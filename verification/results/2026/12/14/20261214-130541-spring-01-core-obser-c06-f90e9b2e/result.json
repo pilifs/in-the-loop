@@ -1,0 +1,513 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-130541-spring-01-core-obser-c06-f90e9b2e",
+  "title": "Spring Framework #37437 · Retry policy text shows only active timeouts",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 5m26s, peak 4.4 GiB (estimated 8m00s, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (Check registered project claims) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-130541-spring-01-core-obser-c06-f90e9b2e.json",
+    "sha256": "8f988b0d152ba216ed5f071e35e990096e70d177972794dc3d3ee5f27161578c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-130541-spring-01-core-obser-c06-f90e9b2e",
+      "title": "Spring Framework #37437 · Retry policy text shows only active timeouts",
+      "description": "Run the 4 registered C06 histories on the original spring-core from each revision. Compare the complete description with the backoff from this instance and query the IOException filter afterward. Verify the unchanged control on the same Temurin 25 build.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-spring-framewo-37437-b99945769e4f",
+      "batch": {
+        "id": "spring-01-core-observations",
+        "row": "c06",
+        "work": "f90e9b2ee57f6ae5d39f716c9e6829a35dd71e9b4705d9876082a9dd35683693"
+      },
+      "submitted": {
+        "at": "2026-12-14T13:05:41Z"
+      },
+      "needs": [
+        {
+          "readiness": "5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "8m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-framework/37437/f19cc58ee11496c2344bec06332c42c345b1dd26-b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356 d09464bdd85bcd7c7af568b073496c802f7fe56908d8d5e57b29809e41e46f7a",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/spring-projects/spring-framework/37437/f19cc58ee11496c2344bec06332c42c345b1dd26-b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/spring-projects/spring-framework/37437/f19cc58ee11496c2344bec06332c42c345b1dd26-b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356",
+        "key": "d09464bdd85bcd7c7af568b073496c802f7fe56908d8d5e57b29809e41e46f7a",
+        "inputs": {
+          "verification/projects/spring-projects/spring-framework/37437/f19cc58ee11496c2344bec06332c42c345b1dd26-b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356/comparison.json": "4dd717432c935fe0dd674dfda85dee00e15d83f1e635bb73db44bd772dc9d5b2",
+          "verification/projects/spring-projects/spring-framework/37437/f19cc58ee11496c2344bec06332c42c345b1dd26-b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356/plan.json": "aa29553e29487d4d7c4c271fcbeebd861cd0f38ab32e05221851d26b54c53e80",
+          "verification/projects/spring-projects/spring-framework/37437/f19cc58ee11496c2344bec06332c42c345b1dd26-b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356/handoff.json": "31986b5c71177d18afc41fc8302ab7041b2a719cee41b818a78060c05e4b6123",
+          "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+          "llm-dlc/tools/project_evidence.py": "8a10db75353f7fc0272584c3f0f7234c3af0e19eb9961e413d3f0eec16851f11",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+          "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "44a5754acceab2940f79d0a70c2a139f8423e7d1381945330c07ada2d0e7c85a",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/spring-projects/spring-framework/37437/f19cc58ee11496c2344bec06332c42c345b1dd26-b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356/public/comparison.json": "a586ae75e34857ff253a11120bc93ab8b90d79963cd1017575227630ae93d742",
+          "verification/projects/spring-projects/spring-framework/37437/f19cc58ee11496c2344bec06332c42c345b1dd26-b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356/public/runtime.json": "940b2d3fe6bfa938de3aaafb181199eddaab89f59e4abd28b69b01a86c9d87dd",
+          "verification/projects/spring-projects/spring-framework/37437/f19cc58ee11496c2344bec06332c42c345b1dd26-b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356/public/caller/PublicCaller.java": "c57b2bad5d5cb09ba110f9f56e944b003cc8b5158b044c18275ffd9926490f21"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "67c2e5b79fe94dda7ef57b9117e9cb3ab8cfb2a4",
+  "runnerRoles": {
+    "source": "67c2e5b79fe94dda7ef57b9117e9cb3ab8cfb2a4",
+    "requiredLevel": 6,
+    "capabilities": [
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "ac7f6f984a1dc6f2be134abd08436ae1f227de1d",
+        "digest": "e9d713264093add4acd5114d07ab474102e58dfd968df485396232576b1b2928",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e",
+          "bundleDigest": "a1fc88748e167aaa258f911ed640afbe5d1c14d151a6d1ee987e8f9aba0ab9a8",
+          "resolvedBy": {
+            "job": "20261214-081407-resolve-5db446cd98e4-c06-build-the-jars",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "ac7f6f984a1dc6f2be134abd08436ae1f227de1d",
+        "digest": "e9d713264093add4acd5114d07ab474102e58dfd968df485396232576b1b2928",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-14T13:21:53+00:00",
+  "finishedAt": "2026-12-14T13:28:04+00:00",
+  "wallSeconds": 371.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3341221,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "e9d713264093add4acd5114d07ab474102e58dfd968df485396232576b1b2928",
+      "commit": "ac7f6f984a1dc6f2be134abd08436ae1f227de1d",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 1920.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 480.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 4763099136,
+    "wallSeconds": 326.4,
+    "cpuSeconds": 820.5,
+    "memoryOfEstimate": 0.74,
+    "durationOfEstimate": 0.68
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-framework/37437/f19cc58ee11496c2344bec06332c42c345b1dd26-b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356 d09464bdd85bcd7c7af568b073496c802f7fe56908d8d5e57b29809e41e46f7a",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1920.0,
+      "cancelled": false,
+      "wallSeconds": 326.446,
+      "cpuSeconds": 820.483,
+      "cpuThrottledSeconds": 48.861,
+      "peakMemoryBytes": 4763099136,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 162,
+        "bytes": 12531,
+        "sha256": "63a3bf919402a712f850af68155f58be965e5e756f544a2a90299dfe7e776359",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :spring-core:compileJava24Kotlin NO-SOURCE",
+        "> Task :spring-core:compileJava24Java",
+        "> Task :spring-core:java21Classes",
+        "> Task :spring-core:java24Classes",
+        "> Task :spring-core:jar",
+        "> Task :spring-core:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :spring-core:compileTestFixturesJava",
+        "> Task :spring-core:testFixturesClasses",
+        "> Task :spring-core:testFixturesJar",
+        "> Task :spring-core:compileTestKotlin",
+        "> Task :spring-core:compileTestJava",
+        "> Task :spring-core:testClasses",
+        "",
+        "> Task :spring-core:test",
+        "OpenJDK 64-Bit Server VM warning: Option AllowRedefinitionToAddDeleteMethods was deprecated in version 13.0 and will likely be removed in a future release.",
+        "",
+        "[Incubating] Problems report is available at: file:///tmp/project-proof-mvul8r4l/build/.build-C06-parent-tfyj_dqc/tree/build/reports/problems/problems-report.html",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 43s",
+        "25 actionable tasks: 25 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"C06\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.7.jar\", \"sha256\": \"a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the ",
+        "binding control on spring-core-7.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/core/retry/DefaultRetryPolicy.class changed it is not bound",
+        "3 jar(s) kept; changed classes found: 1",
+        "Traceback (most recent call last):",
+        "  File \"/srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c06-f90e9b2e/20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e/work/llm-dlc/tools/project_worker.py\", line 436, in <module>",
+        "    main(location)",
+        "    ~~~~^^^^^^^^^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c06-f90e9b2e/20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e/work/llm-dlc/tools/project_worker.py\", line 422, in main",
+        "    worker(plan, handoff, task, asset, out, Path(tmp), result)",
+        "    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c06-f90e9b2e/20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e/work/llm-dlc/tools/project_worker.py\", line 221, in run_public",
+        "    raise Problem(f\"prepare the runtime dependency {path.name} at its registered digest\")",
+        "project_pr.Problem: prepare the runtime dependency reactor-core-3.9.0-SNAPSHOT.jar at its registered digest"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/spring-projects/spring-framework/37437/f19cc58ee11496c2344bec06332c42c345b1dd26-b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356/runs/20261214-130541-spring-01-core-obser-c06-f90e9b2e/execution.json",
+      "change": "added",
+      "bytes": 2633,
+      "sha256": "90e9553c18139c6e462884d7823cc9e6908d05c0d3f6d3c5754ec3f80381c89d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T13:35:31+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/projects/spring-projects/spring-framework/37437/f19cc58ee11496c2344bec06332c42c345b1dd26-b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356/runs/20261214-130541-spring-01-core-obser-c06-f90e9b2e/execution.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "4a8ab0c3a1a986ab22ebf22209f5b5d42737d829badf4ec4fbb690d969529e55",
+    "disk": {
+      "resultBytes": 94208,
+      "retainedBytes": 3495227392
+    }
+  },
+  "attempt": {
+    "id": "20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-130541-spring-01-core-obser-c06-f90e9b2e/001-72116e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e",
+      "view": "/srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c06-f90e9b2e/20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e/readiness/5db446cd98e404da",
+      "env": "SPRING01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c06-f90e9b2e/20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e/readiness/5db446cd98e404da/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c06-f90e9b2e/20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e/readiness/5db446cd98e404da/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c06-f90e9b2e/20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e/readiness/5db446cd98e404da/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "a1fc88748e167aaa258f911ed640afbe5d1c14d151a6d1ee987e8f9aba0ab9a8",
+      "receiptAt": "2026-12-14T09:40:43+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-projects/spring-framework.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261214-081407-resolve-5db446cd98e4-c06-build-the-jars",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 44.1,
+  "declared": [
+    {
+      "path": "verification/projects/spring-projects/spring-framework/37437/f19cc58ee11496c2344bec06332c42c345b1dd26-b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Check registered project claims",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 972.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 371.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 44.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 326.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 820.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 326.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-14T13:11:59+00:00",
+      "admittedAt": "2026-12-14T13:21:53+00:00",
+      "startedAt": "2026-12-14T13:21:53+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 594.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared cpus capacity",
+          "at": "2026-12-14T13:12:04+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T132804Z-660895fcb7fbc990",
+      "outputs": "20261214T132804Z-80262129c11bb03b",
+      "diff": "20261214T132804Z-904799c01361a659",
+      "workdir": "20261214T133043Z-5576516186bb6e50"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e",
+    "generation": "f56e33b41b8f9ec39964ec20826f45fe",
+    "access": "ordinary",
+    "review": {
+      "members": 75,
+      "bytes": 2320469,
+      "allocation": "b0dee0b8f8bd1489a64ec36a6bd7a383",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 283311521792,
+    "peakBytes": 4965011456,
+    "endBytes": 3495206912,
+    "retainedBytes": 3495206912,
+    "samples": 21,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4964990976,
+        "bytes": 3495186432,
+        "inodes": 140695
+      }
+    }
+  }
+}

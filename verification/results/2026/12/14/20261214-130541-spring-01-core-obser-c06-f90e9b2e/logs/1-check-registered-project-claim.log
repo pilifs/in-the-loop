@@ -1,0 +1,162 @@
+case=C06 step=fix revision=b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: spring-core; landed test classes at this pin: org.springframework.core.retry.RetryPolicyTests
+build: /tmp/project-proof-mvul8r4l/build/.build-C06-fix-0vlf_x4y/gradle-dist-9.8.1-bin/gradle-9.8.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c06-f90e9b2e/20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e/readiness/5db446cd98e404da/itl-readiness.init.gradle -I /tmp/project-proof-mvul8r4l/build/.build-C06-fix-0vlf_x4y/preload.init.gradle -I /tmp/project-proof-mvul8r4l/build/.build-C06-fix-0vlf_x4y/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/tmp/project-proof-mvul8r4l/build/.build-C06-fix-0vlf_x4y/mavenlocal-empty --continue :spring-core:test --tests org.springframework.core.retry.RetryPolicyTests :spring-core:jar :spring-core:itlRuntimeClasspath
+
+Welcome to Gradle 9.8.1!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources NO-SOURCE
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:test
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-core:javapoetRepackJar
+> Task :spring-core:objenesisRepackJar
+> Task :spring-core:processResources
+> Task :spring-core:processJava21Resources NO-SOURCE
+> Task :spring-core:processJava24Resources NO-SOURCE
+> Task :spring-core:processTestFixturesResources NO-SOURCE
+> Task :spring-core:processTestResources
+> Task :spring-core:itlRuntimeClasspath
+> Task :spring-core:compileKotlin
+> Task :spring-core:compileJava
+> Task :spring-core:classes
+> Task :spring-core:compileJava21Kotlin NO-SOURCE
+> Task :spring-core:compileJava21Java
+> Task :spring-core:compileJava24Kotlin NO-SOURCE
+> Task :spring-core:compileJava24Java
+> Task :spring-core:java21Classes
+> Task :spring-core:java24Classes
+> Task :spring-core:jar
+> Task :spring-core:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-core:compileTestFixturesJava
+> Task :spring-core:testFixturesClasses
+> Task :spring-core:testFixturesJar
+> Task :spring-core:compileTestKotlin
+> Task :spring-core:compileTestJava
+> Task :spring-core:testClasses
+
+> Task :spring-core:test
+OpenJDK 64-Bit Server VM warning: Option AllowRedefinitionToAddDeleteMethods was deprecated in version 13.0 and will likely be removed in a future release.
+
+[Incubating] Problems report is available at: file:///tmp/project-proof-mvul8r4l/build/.build-C06-fix-0vlf_x4y/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 32s
+25 actionable tasks: 25 executed
+build-exit=0
+{"buildExit": 0, "case": "C06", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [], "runtime": {"spring-core": {"entries": 23, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.core.retry.RetryPolicyTests"], "reports": 3, "revision": "b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356", "skipped": 0, "step": "fix", "tests": 27}
+binding control on spring-core-7.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/core/retry/DefaultRetryPolicy.class changed it is not bound
+3 jar(s) kept; changed classes found: 1
+case=C06 step=parent revision=f19cc58ee11496c2344bec06332c42c345b1dd26 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: spring-core; landed test classes at this pin: org.springframework.core.retry.RetryPolicyTests
+build: /tmp/project-proof-mvul8r4l/build/.build-C06-parent-tfyj_dqc/gradle-dist-9.8.1-bin/gradle-9.8.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c06-f90e9b2e/20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e/readiness/5db446cd98e404da/itl-readiness.init.gradle -I /tmp/project-proof-mvul8r4l/build/.build-C06-parent-tfyj_dqc/preload.init.gradle -I /tmp/project-proof-mvul8r4l/build/.build-C06-parent-tfyj_dqc/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/tmp/project-proof-mvul8r4l/build/.build-C06-parent-tfyj_dqc/mavenlocal-empty --continue :spring-core:test --tests org.springframework.core.retry.RetryPolicyTests :spring-core:jar :spring-core:itlRuntimeClasspath
+
+Welcome to Gradle 9.8.1!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources NO-SOURCE
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:test
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-core:javapoetRepackJar
+> Task :spring-core:objenesisRepackJar
+> Task :spring-core:processResources
+> Task :spring-core:processJava21Resources NO-SOURCE
+> Task :spring-core:processJava24Resources NO-SOURCE
+> Task :spring-core:processTestFixturesResources NO-SOURCE
+> Task :spring-core:processTestResources
+> Task :spring-core:itlRuntimeClasspath
+> Task :spring-core:compileKotlin
+> Task :spring-core:compileJava
+> Task :spring-core:classes
+> Task :spring-core:compileJava21Kotlin NO-SOURCE
+> Task :spring-core:compileJava21Java
+> Task :spring-core:compileJava24Kotlin NO-SOURCE
+> Task :spring-core:compileJava24Java
+> Task :spring-core:java21Classes
+> Task :spring-core:java24Classes
+> Task :spring-core:jar
+> Task :spring-core:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-core:compileTestFixturesJava
+> Task :spring-core:testFixturesClasses
+> Task :spring-core:testFixturesJar
+> Task :spring-core:compileTestKotlin
+> Task :spring-core:compileTestJava
+> Task :spring-core:testClasses
+
+> Task :spring-core:test
+OpenJDK 64-Bit Server VM warning: Option AllowRedefinitionToAddDeleteMethods was deprecated in version 13.0 and will likely be removed in a future release.
+
+[Incubating] Problems report is available at: file:///tmp/project-proof-mvul8r4l/build/.build-C06-parent-tfyj_dqc/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 43s
+25 actionable tasks: 25 executed
+build-exit=0
+{"buildExit": 0, "case": "C06", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "parentSide": {"mode": "tests", "ran": 27}, "profile": [], "runtime": {"spring-core": {"entries": 23, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.core.retry.RetryPolicyTests"], "reports": 3, "revision": "f19cc58ee11496c2344bec06332c42c345b1dd26", "skipped": 0, "step": "parent", "tests": 27}
+binding control on spring-core-7.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/core/retry/DefaultRetryPolicy.class changed it is not bound
+3 jar(s) kept; changed classes found: 1
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c06-f90e9b2e/20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e/work/llm-dlc/tools/project_worker.py", line 436, in <module>
+    main(location)
+    ~~~~^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c06-f90e9b2e/20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e/work/llm-dlc/tools/project_worker.py", line 422, in main
+    worker(plan, handoff, task, asset, out, Path(tmp), result)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c06-f90e9b2e/20261214-130541-spring-01-core-obser-c06-f90e9b2e.001.72116e/work/llm-dlc/tools/project_worker.py", line 221, in run_public
+    raise Problem(f"prepare the runtime dependency {path.name} at its registered digest")
+project_pr.Problem: prepare the runtime dependency reactor-core-3.9.0-SNAPSHOT.jar at its registered digest

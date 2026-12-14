@@ -1,0 +1,172 @@
+case=C09 step=fix revision=6316c06a9772a88001e73f04b595eb10ee42f4cb tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: ; landed test classes at this pin: org.springframework.core.type.StandardMethodMetadataTests org.springframework.core.type.classreading.DefaultMethodMetadataTests
+build: /tmp/project-proof-ktkbo6ia/build/.build-C09-fix-ok7jndzi/gradle-dist-9.7.1-bin/gradle-9.7.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c09-0adfe3c6/20261214-130541-spring-01-core-obser-c09-0adfe3c6.001.335c77/readiness/2189b48d6426ba79/itl-readiness.init.gradle -I /tmp/project-proof-ktkbo6ia/build/.build-C09-fix-ok7jndzi/preload.init.gradle -I /tmp/project-proof-ktkbo6ia/build/.build-C09-fix-ok7jndzi/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/tmp/project-proof-ktkbo6ia/build/.build-C09-fix-ok7jndzi/mavenlocal-empty --continue :spring-core:test --tests org.springframework.core.type.StandardMethodMetadataTests --tests org.springframework.core.type.classreading.DefaultMethodMetadataTests :spring-core:jar :spring-core:itlRuntimeClasspath
+
+Welcome to Gradle 9.7.1!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - Resilient Sync helps you fix broken builds
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources NO-SOURCE
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:test
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-core:javapoetRepackJar
+> Task :spring-core:objenesisRepackJar
+> Task :spring-core:processResources
+> Task :spring-core:processJava21Resources NO-SOURCE
+> Task :spring-core:processJava24Resources NO-SOURCE
+> Task :spring-core:processTestFixturesResources NO-SOURCE
+> Task :spring-core:processTestResources
+> Task :spring-core:itlRuntimeClasspath
+> Task :spring-core:compileKotlin
+> Task :spring-core:compileJava
+> Task :spring-core:classes
+> Task :spring-core:compileJava21Kotlin NO-SOURCE
+> Task :spring-core:compileJava21Java
+> Task :spring-core:compileJava24Kotlin NO-SOURCE
+> Task :spring-core:compileJava24Java
+> Task :spring-core:java21Classes
+> Task :spring-core:java24Classes
+> Task :spring-core:jar
+> Task :spring-core:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-core:compileTestFixturesJava
+> Task :spring-core:testFixturesClasses
+> Task :spring-core:testFixturesJar
+> Task :spring-core:compileTestKotlin
+> Task :spring-core:compileTestJava
+> Task :spring-core:testClasses
+
+> Task :spring-core:test
+OpenJDK 64-Bit Server VM warning: Option AllowRedefinitionToAddDeleteMethods was deprecated in version 13.0 and will likely be removed in a future release.
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction (file:/tmp/project-proof-ktkbo6ia/build/.build-C09-fix-ok7jndzi/gradle-home-C09-fix/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy/1.18.3/c35b2e4bf0e22e4d492936d46506bb2e6d8fafc8/byte-buddy-1.18.3.jar)
+WARNING: Please consider reporting this to the maintainers of class net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+
+[Incubating] Problems report is available at: file:///tmp/project-proof-ktkbo6ia/build/.build-C09-fix-ok7jndzi/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 48s
+25 actionable tasks: 25 executed
+build-exit=0
+{"buildExit": 0, "case": "C09", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [], "runtime": {"spring-core": {"entries": 23, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.core.type.StandardMethodMetadataTests", "org.springframework.core.type.classreading.DefaultMethodMetadataTests"], "reports": 3, "revision": "6316c06a9772a88001e73f04b595eb10ee42f4cb", "skipped": 8, "step": "fix", "tests": 66}
+binding control on spring-core-7.0.10-SNAPSHOT.jar: packed again it is bound at the level of its entries; with META-INF/MANIFEST.MF changed it is not bound
+3 jar(s) kept; changed classes found: 0
+case=C09 step=parent revision=34ed7a5e2262a0999b41215aa8f805c32780245b tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: ; landed test classes at this pin: org.springframework.core.type.StandardMethodMetadataTests org.springframework.core.type.classreading.DefaultMethodMetadataTests
+build: /tmp/project-proof-ktkbo6ia/build/.build-C09-parent-udnxtasj/gradle-dist-9.7.1-bin/gradle-9.7.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c09-0adfe3c6/20261214-130541-spring-01-core-obser-c09-0adfe3c6.001.335c77/readiness/2189b48d6426ba79/itl-readiness.init.gradle -I /tmp/project-proof-ktkbo6ia/build/.build-C09-parent-udnxtasj/preload.init.gradle -I /tmp/project-proof-ktkbo6ia/build/.build-C09-parent-udnxtasj/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/tmp/project-proof-ktkbo6ia/build/.build-C09-parent-udnxtasj/mavenlocal-empty --continue :spring-core:test --tests org.springframework.core.type.StandardMethodMetadataTests --tests org.springframework.core.type.classreading.DefaultMethodMetadataTests :spring-core:jar :spring-core:itlRuntimeClasspath
+
+Welcome to Gradle 9.7.1!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - Resilient Sync helps you fix broken builds
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources NO-SOURCE
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:test
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-core:javapoetRepackJar
+> Task :spring-core:objenesisRepackJar
+> Task :spring-core:processResources
+> Task :spring-core:processJava21Resources NO-SOURCE
+> Task :spring-core:processJava24Resources NO-SOURCE
+> Task :spring-core:processTestFixturesResources NO-SOURCE
+> Task :spring-core:processTestResources
+> Task :spring-core:itlRuntimeClasspath
+> Task :spring-core:compileKotlin
+> Task :spring-core:compileJava
+> Task :spring-core:classes
+> Task :spring-core:compileJava21Kotlin NO-SOURCE
+> Task :spring-core:compileJava21Java
+> Task :spring-core:compileJava24Kotlin NO-SOURCE
+> Task :spring-core:compileJava24Java
+> Task :spring-core:java21Classes
+> Task :spring-core:java24Classes
+> Task :spring-core:jar
+> Task :spring-core:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-core:compileTestFixturesJava
+> Task :spring-core:testFixturesClasses
+> Task :spring-core:testFixturesJar
+> Task :spring-core:compileTestKotlin
+> Task :spring-core:compileTestJava
+> Task :spring-core:testClasses
+
+> Task :spring-core:test
+OpenJDK 64-Bit Server VM warning: Option AllowRedefinitionToAddDeleteMethods was deprecated in version 13.0 and will likely be removed in a future release.
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction (file:/tmp/project-proof-ktkbo6ia/build/.build-C09-parent-udnxtasj/gradle-home-C09-parent/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy/1.18.3/c35b2e4bf0e22e4d492936d46506bb2e6d8fafc8/byte-buddy-1.18.3.jar)
+WARNING: Please consider reporting this to the maintainers of class net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+
+[Incubating] Problems report is available at: file:///tmp/project-proof-ktkbo6ia/build/.build-C09-parent-udnxtasj/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 29s
+25 actionable tasks: 25 executed
+build-exit=0
+{"buildExit": 0, "case": "C09", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "parentSide": {"mode": "tests", "ran": 56}, "profile": [], "runtime": {"spring-core": {"entries": 23, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.core.type.StandardMethodMetadataTests", "org.springframework.core.type.classreading.DefaultMethodMetadataTests"], "reports": 3, "revision": "34ed7a5e2262a0999b41215aa8f805c32780245b", "skipped": 8, "step": "parent", "tests": 64}
+binding control on spring-core-7.0.10-SNAPSHOT.jar: packed again it is bound at the level of its entries; with META-INF/MANIFEST.MF changed it is not bound
+3 jar(s) kept; changed classes found: 0
+pins parent C09.1 {'return': 'count=1 text=public java.lang.String demo.Probe.sample(.String[],.int) return=java.lang.String reflection=(java.lang.String[],int) agrees=false factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=aa9fa7c40d611659ab43da5e8ab41a0de23e4e6ac4b1550dbc91c5b60946ab71 tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6'}
+pins parent C09.2 {'return': 'count=1 text=public java.lang.String demo.Probe.sample(.int,.String[]) return=java.lang.String reflection=(int,java.lang.String[]) agrees=false factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=aa2e06512ccb2aac0212e05308cff052ae5c4b91f89722177d7836b64b296a56 tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6'}
+pins parent C09.3 {'return': 'count=1 text=public java.lang.String demo.Probe.sample(java.lang.String) return=java.lang.String reflection=(java.lang.String) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=490c5f779118261c5078a9ce30dfb38f763aaaccbf2d460fc03c51b2e5437ef8 tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6'}
+pins parent C09.4 {'return': 'count=1 text=public java.lang.String demo.Probe.sample(.String[][],.int) return=java.lang.String reflection=(java.lang.String[][],int) agrees=false factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=d79def598fef9488ff2396201d6e79e9b8738c2cf1631a36de158c337ca5bf1e tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6'}
+pins fix C09.1 {'return': 'count=1 text=public java.lang.String demo.Probe.sample(java.lang.String[],int) return=java.lang.String reflection=(java.lang.String[],int) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=aa9fa7c40d611659ab43da5e8ab41a0de23e4e6ac4b1550dbc91c5b60946ab71 tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6'}
+pins fix C09.2 {'return': 'count=1 text=public java.lang.String demo.Probe.sample(int,java.lang.String[]) return=java.lang.String reflection=(int,java.lang.String[]) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=aa2e06512ccb2aac0212e05308cff052ae5c4b91f89722177d7836b64b296a56 tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6'}
+pins fix C09.3 {'return': 'count=1 text=public java.lang.String demo.Probe.sample(java.lang.String) return=java.lang.String reflection=(java.lang.String) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=490c5f779118261c5078a9ce30dfb38f763aaaccbf2d460fc03c51b2e5437ef8 tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6'}
+pins fix C09.4 {'return': 'count=1 text=public java.lang.String demo.Probe.sample(java.lang.String[][],int) return=java.lang.String reflection=(java.lang.String[][],int) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=d79def598fef9488ff2396201d6e79e9b8738c2cf1631a36de158c337ca5bf1e tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6'}
