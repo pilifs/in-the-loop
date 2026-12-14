@@ -13,33 +13,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-14T04:35:47.525Z",
-  "duration_seconds": 535849,
+  "ended": "2026-12-14T06:16:58.100Z",
+  "duration_seconds": 541919,
   "stats": {
-    "turns": 49,
-    "api_calls": 1649,
-    "tool_calls": 3659,
-    "tool_errors": 66,
-    "compactions": 5,
+    "turns": 50,
+    "api_calls": 1839,
+    "tool_calls": 3983,
+    "tool_errors": 73,
+    "compactions": 6,
     "peak_context_tokens": 550056,
     "usage": {
-      "input_tokens": 5003477,
-      "output_tokens": 694357,
-      "cache_read_input_tokens": 509789312,
+      "input_tokens": 5215876,
+      "output_tokens": 747295,
+      "cache_read_input_tokens": 542566528,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2009,
-    "exec": 1571,
+    "Bash": 2154,
+    "exec": 1746,
     "apply_patch": 53,
     "wait": 19,
     "send_message_to_user_async": 4,
-    "request_user_input_async": 3
+    "request_user_input_async": 3,
+    "spawn_agent": 3,
+    "followup_task": 1
   },
   "files_touched": [
-    "llm-dlc/tools/test_viewer_export_integration.py",
-    "llm-dlc/tools/viewer_export/cli.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/brief_queue.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/single_run.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/test_review_phase.py",
@@ -48,6 +48,8 @@
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/writer_commit.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/writer_projections.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/writer_runs.py",
+    "~/code/in-the-loop-viewer-export/llm-dlc/tools/test_viewer_export_integration.py",
+    "~/code/in-the-loop-viewer-export/llm-dlc/tools/viewer_export/cli.py",
     "~/code/in-the-loop-writer-reinstall/ARCHITECTURE.md",
     "~/code/in-the-loop-writer-reinstall/llm-dlc/specification.md",
     "~/code/in-the-loop-writer-reinstall/llm-dlc/tools/commit_writer.py",
@@ -170,24 +172,38 @@
     {
       "index": 5,
       "started": "2026-12-14T04:33:54.720Z",
-      "ended": "2026-12-14T04:35:47.525Z",
+      "ended": "2026-12-14T05:40:12.307Z",
       "turns": 0,
-      "api_calls": 18,
+      "api_calls": 25,
       "usage": {
-        "input_tokens": 39468,
-        "output_tokens": 1994,
-        "cache_read_input_tokens": 743296,
+        "input_tokens": 42391,
+        "output_tokens": 5109,
+        "cache_read_input_tokens": 1095936,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 48983
+      "peak_context_tokens": 52685
+    },
+    {
+      "index": 6,
+      "started": "2026-12-14T05:40:12.315Z",
+      "ended": "2026-12-14T06:16:58.100Z",
+      "turns": 1,
+      "api_calls": 183,
+      "usage": {
+        "input_tokens": 209476,
+        "output_tokens": 49823,
+        "cache_read_input_tokens": 32424576,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 249872
     }
   ],
   "log": {
-    "sha256": "ce6f6a018a1aa14592fab41ea896410ae200e9d8cc0015ab66079b57d93bad2f",
-    "bytes": 22544353,
-    "lines": 13443,
+    "sha256": "d74d0622a40a4805e838050898ac05587346703f9ed176d8cd84d0bdee12baf9",
+    "bytes": 24660445,
+    "lines": 14913,
     "gzip_bytes": null,
-    "cutId": "80c3a754bd8080a95cc6112a6ee98d066bd66a9aecc8f7f6440228325098412b",
+    "cutId": "9e6e550c681c461637b6a06fdd228b6cdc05e296840f8299af8f561f494a6c07",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2080,6 +2096,14 @@
       "summary": "Prepare the hardened viewer exporter on the current writer line",
       "body": "Combine the factory exporter and the reviewed corrections with the integration line at b958db3ea784 for watcher admission. The code and test inventory merged cleanly. The writer joins the two shared session manifests from the parent records.\n\nAll 19 exporter tests passed again in the combined tree and the test cost inventory passed lint. The preceding affected run passed all 140 files, followed by the focused suite and 60 isolated landing trials for the temporary writer lag fix. Export remains opt-in.",
       "log_sha256": "ce6f6a018a1aa14592fab41ea896410ae200e9d8cc0015ab66079b57d93bad2f"
+    },
+    {
+      "change_id": "xsskyqknzoqvrzpuksryszswsrklrryv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build and reconcile private viewer seeds at a confirmed checkpoint",
+      "body": "Add a historical inventory, read-only watcher capture, deterministic v2 build, evidence-backed upgrades and handoff verification. Preserve ambiguous and unavailable inputs explicitly, bind job results to receipts, fold landing continuations and check the saved writer anchor and withdrawal fences before handoff. The importer writes only to a private run directory.\n\nThe December 9 comparison recovered all 1,121 flat results and left 133 jobs without receipts unknown. Direct and upgraded offline seeds were byte-identical. The fresh 7,098 rows matched the continuous exporter and its dry-run loader. Keep this seed in shadow while queue history, newer briefs, missing metrics and editorial copy remain unresolved. The regression suite exercised a standalone writer with zero outputs on the unchanged scan and one after a completion.\n\nVerified the inventory lint and all 20 files selected by test_costs.py run --changed, including 17 new regressions. No viewer cutover or writer delivery was performed by the importer.",
+      "log_sha256": "d74d0622a40a4805e838050898ac05587346703f9ed176d8cd84d0bdee12baf9"
     }
   ],
   "logs": {
@@ -2881,6 +2905,15 @@
       "lines": 13443,
       "gzip_bytes": null,
       "cutId": "80c3a754bd8080a95cc6112a6ee98d066bd66a9aecc8f7f6440228325098412b",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "d74d0622a40a4805e838050898ac05587346703f9ed176d8cd84d0bdee12baf9": {
+      "url": null,
+      "bytes": 24660445,
+      "lines": 14913,
+      "gzip_bytes": null,
+      "cutId": "9e6e550c681c461637b6a06fdd228b6cdc05e296840f8299af8f561f494a6c07",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }

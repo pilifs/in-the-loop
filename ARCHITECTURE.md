@@ -409,6 +409,14 @@ The site worker builds its release view from the annotated tag and advances its 
 along forward ancestry. A reader can export the same evidence directly from a fresh Git clone with
 `sync.py writer site --rev SHA`. [Site generation](llm-dlc/tools/writer_projections.py)
 
+The [viewer snapshot importer](llm-dlc/tools/viewer_snapshot/README.md) reads a pinned public tree,
+the watcher's queue and complete landing lines into a private migration directory. It takes the reconciled
+writer cursor before sampling mutable inputs, records newer observations separately and checks withdrawal
+fences again at handoff. The historical inventory binds each exported key to its evidence. Missing scopes
+remain explicit. The importer can compare and upgrade a frozen earlier representation alongside the direct
+build. It owns no delivery, sequence, publication or switch of the active generation. Only the two files in
+the verified seed directory go to the continuous exporter.
+
 The [continuous viewer exporter](llm-dlc/viewer-export.md) follows the commit writer through short,
 read-only ledger snapshots. It adds no delivery to admission. Its records worker verifies the authority
 and confirmed develop checkpoint, then reads pinned Git objects and selected watcher labels.
