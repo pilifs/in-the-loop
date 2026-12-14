@@ -1,0 +1,546 @@
+{
+  "schema": "lean-application-attempt/v1",
+  "planSha256": "6b655dbf57071c5381ce941cc7936e20e2edcceddf36d57c4229350697280d9f",
+  "work": "7bba5cbb8d28ff00e337b4b03cf7cba5f832f83a8872daee71b128e97956ecb8",
+  "job": "20261214-014000-stripe-boundary-lz4-first-27454a7b",
+  "attempt": "20261214-014000-stripe-boundary-lz4-first-27454a7b.001.5bca8c",
+  "modelSha256": "3eefbaa69bafa910655102dd53b5ac53174f9fc9110f4de55696b234156b6dd0",
+  "sides": {
+    "parent": {
+      "schema": "lean-java-application/v2",
+      "modelId": "c5c5d0e0b6967c45018f2dc4ebf3ec6721edae0c6dbea3339da7cfa5b98b4d2d",
+      "side": "parent",
+      "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+      "claim": "stripe-boundary-equivalence",
+      "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
+      "binding": {
+        "side": "parent",
+        "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+        "algorithm": "xxh32",
+        "claim": "stripe-boundary-equivalence",
+        "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
+        "required": [
+          "StripeStream.fold_stripes",
+          "StripeStream.update_scan",
+          "StripeStream.all_partitions",
+          "StripeStream.stream_digest",
+          "StripeStream.reset_digest",
+          "StripeStream.folded_iff_length",
+          "StripeStream.lane_digest",
+          "StripeStream.total_digest",
+          "StripeStream.length_test_digest",
+          "StripeStream.empty_vector",
+          "StripeStream.boundary_vector",
+          "StripeStream.neighbour_vectors",
+          "StripeWords.byte_mask",
+          "StripeWords.byte_store",
+          "StripeWords.long_byte_mask",
+          "StripeWords.sign_twice",
+          "StripeWords.unsigned_widening",
+          "StripeWords.long_count",
+          "StripeWords.low_mask",
+          "StripeWords.low_or",
+          "StripeWords.low_shift",
+          "StripeWords.low_zext",
+          "StripeWords.count_width",
+          "StripeWords.count_step",
+          "StripeWords.unit_laws_32",
+          "StripeWords.unit_laws_64",
+          "StripeWords.widening_differs",
+          "StripeWords.rotation",
+          "StripeWords.load_shape",
+          "StripeWords.round_shape",
+          "StripeWords.stripe_shape",
+          "StripeWords.seeded_shape",
+          "StripeWords.converge_shape",
+          "StripeWords.unfolded_shape",
+          "StripeWords.tail_word_shape",
+          "StripeWords.tail_byte_shape",
+          "StripeWords.avalanche_shape",
+          "StripeWords.consume_shape_0",
+          "StripeWords.consume_shape_1",
+          "StripeWords.consume_shape_2",
+          "StripeWords.consume_shape_3",
+          "StripeWords.consume_shape_4",
+          "StripeWords.consume_shape_5",
+          "StripeWords.consume_shape_6",
+          "StripeWords.consume_shape_7",
+          "StripeWords.consume_shape_8",
+          "StripeWords.consume_shape_9",
+          "StripeWords.consume_shape_10",
+          "StripeWords.consume_shape_11",
+          "StripeWords.consume_shape_12",
+          "StripeWords.consume_shape_13",
+          "StripeWords.consume_shape_14",
+          "StripeWords.consume_shape_15",
+          "StripeWords.stripes_shape_16",
+          "StripeWords.stripes_shape_17",
+          "StripeWords.stripes_shape_32",
+          "StripeWords.stripes_shape_33",
+          "StripeWords.lane_read",
+          "StripeWords.flag_read",
+          "StripeWords.total_read",
+          "StripeWords.length_read"
+        ],
+        "binding": "lz4-1.7.1",
+        "release": "1.7.1",
+        "member": "net/jpountz/xxhash/StreamingXXHash32JavaSafe#update([BII)V, getValue()I, reset()V, from XXHashFactory#safeInstance().newStreamingHash32(I)",
+        "read": "totalValue",
+        "premise": "warm: an earlier XXHashFactory.safeInstance() returned in this JVM",
+        "jarSha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+        "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
+        "workerSha256": "cebee182e13155dfc48c31ad3bd756cd3562f4cc3f02e8bc183ed4ec44f9602c",
+        "receipts": {
+          "transition": {
+            "job": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-7-1-50444d45",
+            "receiptSha256": "4f23b7f60581ecf194454601e3ac0d42af42eb7720073d9e29a73a5d9f59a24c",
+            "attemptSha256": "0f8d02f0c7b9a0bb72de16060624c96a47caa579c08c255f810a3f16ebea0f01"
+          },
+          "controls": {
+            "job": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-7-1-d091e44f",
+            "receiptSha256": "2dd53ed75c77ef4453605ea2a88d708e1e7af9479a90e20774ddfe8050cc112b",
+            "attemptSha256": "e5358f0f4780688899afc0ba37a97d602e90b5e94672b2e50cc07f4b05c17778"
+          },
+          "prologue": {
+            "job": "20261214-090000-proof-follow-ups-3-s-prologue-lz4-1-7-1-74e7259a",
+            "receiptSha256": "6534371b29b511570fb858ddbb8c12c6df9c2179a28258d5de2b4a0ee8fa3498",
+            "attemptSha256": "113e4ecd37d5b88f9f76541bf05480ca41f32e4e755ef1d51b572884a5e56e93"
+          }
+        }
+      },
+      "correspondence": "stripe-stream-transitions/v1",
+      "binderSha256": "0287209e3e6fa414c556efd4036fef4f66026de663b3d519379d6a80c3de375f",
+      "status": "qualified",
+      "firstBlocker": null,
+      "evidence": {
+        "release": "1.7.1",
+        "jarSha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+        "member": "net/jpountz/xxhash/StreamingXXHash32JavaSafe#update([BII)V, getValue()I, reset()V, from XXHashFactory#safeInstance().newStreamingHash32(I)",
+        "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
+        "claim": "stripe-boundary-equivalence",
+        "statement": "Each read returns the one-shot XXH32 of the bytes consumed since the last reset, whatever the partition: after the prefix, after the reset and after the partitioned payload, where two consecutive reads agree. The caller's arrays are unchanged, and history returns 1.",
+        "premise": "warm: an earlier XXHashFactory.safeInstance() returned in this JVM",
+        "warmPremise": {
+          "entry": "net/jpountz/xxhash/XXHashFactory.safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+          "paths": [
+            {
+              "outcome": "returns",
+              "class": null,
+              "site": null
+            }
+          ],
+          "environment": [
+            "one thread runs the entry method, so a monitor is free and no other write reaches the factory's fields",
+            "the classes of the ordered class path are defined by one application loader, which Class.getClassLoader returns",
+            "ClassLoader.loadClass(name) returns the first class of that name on the ordered class path, or throws ClassNotFoundException",
+            "Class.getField(name).get(null) initialises the class and returns its public static field",
+            "java.util.Random returns unknown bytes and an unknown int",
+            "no agent, reflection or native code writes the library's private state"
+          ],
+          "lookups": [
+            {
+              "name": "net.jpountz.xxhash.XXHash32JavaSafe",
+              "sha256": "f1dd01b1a05a5f85873ff9e2d249e360a7779291cef2980b3b68a3c36519f4e0",
+              "origin": "lz4-java-1.7.1.jar"
+            },
+            {
+              "name": "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
+              "sha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
+              "origin": "lz4-java-1.7.1.jar"
+            },
+            {
+              "name": "net.jpountz.xxhash.XXHash64JavaSafe",
+              "sha256": "03adc230266e57ff632f4a2a4a7dfcd2dde3c5b56d31ff7483e36ba3befd0e2a",
+              "origin": "lz4-java-1.7.1.jar"
+            },
+            {
+              "name": "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
+              "sha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
+              "origin": "lz4-java-1.7.1.jar"
+            }
+          ],
+          "singleton": "net/jpountz/xxhash/XXHashFactory",
+          "coldUnderEnvironment": {
+            "status": "established",
+            "results": {
+              "1": 262144
+            },
+            "firstBlocker": null
+          }
+        },
+        "read": "totalValue",
+        "readPropositions": [
+          "StripeStream.total_digest",
+          "StripeWords.total_read"
+        ],
+        "entry": "streams.Partitions#history(I)I",
+        "caller": {
+          "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+          "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
+        },
+        "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+        "classes": {
+          "net/jpountz/util/SafeUtils": "b24978d6ab83e84854ac54d5589fee6c8fd230ade81e9c20ed3e5867b9121cd1",
+          "net/jpountz/xxhash/AbstractStreamingXXHash32Java": "265e2cd05597430e0d9b49400b352e6509c2ee8c9e8e7ab7d3a54aebcd3e2791",
+          "net/jpountz/xxhash/StreamingXXHash32": "15a4290d9232dd2c8658f9fd4ddce9e4f42496f505747b087006d566e9854345",
+          "net/jpountz/xxhash/StreamingXXHash32JavaSafe": "b9b0fb4a2ff14e9b447d1f4ddab87b85a83dc310b8e5515925325780b14511ff",
+          "net/jpountz/xxhash/AbstractStreamingXXHash64Java": "8bc9b4be734f8b0059ae01de494f9d7a9b1686a1a082be175b6ea9d98a15ecba",
+          "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
+          "net/jpountz/xxhash/StreamingXXHash64": "643db2c15aef4b4c783fa36ed0554ad270cfd2d37192557c42e92b63f0fffa34",
+          "net/jpountz/xxhash/StreamingXXHash64JavaSafe": "1032020ce6770869e51eb06c94bc2dfc6be5404d186851b4324cde988880cf77",
+          "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
+          "net/jpountz/xxhash/XXHash32": "7152540b891ef10a0cb378e2f87ddb73459827fc9854815acbb26b28f369edb1",
+          "net/jpountz/xxhash/XXHash32JavaSafe": "f1dd01b1a05a5f85873ff9e2d249e360a7779291cef2980b3b68a3c36519f4e0",
+          "net/jpountz/xxhash/XXHash64": "927955a6475951bc4e2a7e193c59b4bab212903c15d593af1b909e52bfb44e5e",
+          "net/jpountz/xxhash/XXHash64JavaSafe": "03adc230266e57ff632f4a2a4a7dfcd2dde3c5b56d31ff7483e36ba3befd0e2a",
+          "net/jpountz/xxhash/XXHashFactory": "72ee9fdaa245634ec0dbf50b980f78a2333ca0bbcb80a0cd41694718c68d02a7"
+        },
+        "selectors": 262144,
+        "results": {
+          "1": 262144
+        },
+        "firstRefutation": null,
+        "relation": {
+          "constructor": 1,
+          "update": 1088,
+          "read": 32,
+          "reset": 16,
+          "emptyUpdate": 32,
+          "fill": 240,
+          "firstStripe": 816,
+          "crossing": 780,
+          "directStripe": 336,
+          "scalar": 68
+        },
+        "rewrites": [
+          "byte_mask",
+          "long_byte_mask",
+          "long_count",
+          "sign_twice",
+          "unsigned_widening"
+        ],
+        "assumptions": {
+          "jdkOperations": [
+            "[B.clone()Ljava/lang/Object;",
+            "java/lang/Class.getClassLoader()Ljava/lang/ClassLoader;",
+            "java/lang/Class.getField(Ljava/lang/String;)Ljava/lang/reflect/Field;",
+            "java/lang/ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;",
+            "java/lang/StringBuilder.<init>()V",
+            "java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+            "java/lang/StringBuilder.toString()Ljava/lang/String;",
+            "java/lang/System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V",
+            "java/lang/reflect/Field.get(Ljava/lang/Object;)Ljava/lang/Object;",
+            "java/util/Arrays.equals([B[B)Z",
+            "java/util/Random.<init>()V",
+            "java/util/Random.nextBytes([B)V",
+            "java/util/Random.nextInt()I"
+          ],
+          "relation": "Every constructor, update, read and reset of the receiver takes a state related to a model state to the state related to the model's next one, with unknown seed, lanes, total, tail bytes and input bytes, a buffer that is not replaced, an input that is not written and no read of a buffer cell past the live tail."
+        },
+        "controls": {
+          "stale-reset": "a reset that leaves the earlier tail live",
+          "missing-crossing-byte": "the copy that completes a stripe takes one byte fewer",
+          "throwing-self-check": "the factory's self-check throws on equal digests",
+          "swapped-helper": "the little-endian read shifts its second byte by nine"
+        },
+        "originalJvm": {
+          "histories": 262144,
+          "failures": 0
+        },
+        "cost": {
+          "elapsedSeconds": 8.644,
+          "cpuSeconds": 4.724,
+          "peakRssBytes": 104321024,
+          "memoryMeasure": "getrusage ru_maxrss of the worker and of its waited-for children"
+        },
+        "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
+        "receipts": {
+          "transition": {
+            "job": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-7-1-50444d45",
+            "receiptSha256": "4f23b7f60581ecf194454601e3ac0d42af42eb7720073d9e29a73a5d9f59a24c",
+            "attemptSha256": "0f8d02f0c7b9a0bb72de16060624c96a47caa579c08c255f810a3f16ebea0f01"
+          },
+          "controls": {
+            "job": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-7-1-d091e44f",
+            "receiptSha256": "2dd53ed75c77ef4453605ea2a88d708e1e7af9479a90e20774ddfe8050cc112b",
+            "attemptSha256": "e5358f0f4780688899afc0ba37a97d602e90b5e94672b2e50cc07f4b05c17778"
+          },
+          "prologue": {
+            "job": "20261214-090000-proof-follow-ups-3-s-prologue-lz4-1-7-1-74e7259a",
+            "receiptSha256": "6534371b29b511570fb858ddbb8c12c6df9c2179a28258d5de2b4a0ee8fa3498",
+            "attemptSha256": "113e4ecd37d5b88f9f76541bf05480ca41f32e4e755ef1d51b572884a5e56e93"
+          }
+        }
+      },
+      "applicationId": "6a4eaec4f0a78d2a2362ddd872754df2a586e2f7254311a9e70424aedf7c1803"
+    },
+    "fix": {
+      "schema": "lean-java-application/v2",
+      "modelId": "c5c5d0e0b6967c45018f2dc4ebf3ec6721edae0c6dbea3339da7cfa5b98b4d2d",
+      "side": "fix",
+      "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+      "claim": "stripe-boundary-equivalence",
+      "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
+      "binding": {
+        "side": "fix",
+        "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+        "algorithm": "xxh32",
+        "claim": "stripe-boundary-equivalence",
+        "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
+        "required": [
+          "StripeStream.fold_stripes",
+          "StripeStream.update_scan",
+          "StripeStream.all_partitions",
+          "StripeStream.stream_digest",
+          "StripeStream.reset_digest",
+          "StripeStream.folded_iff_length",
+          "StripeStream.lane_digest",
+          "StripeStream.total_digest",
+          "StripeStream.length_test_digest",
+          "StripeStream.empty_vector",
+          "StripeStream.boundary_vector",
+          "StripeStream.neighbour_vectors",
+          "StripeWords.byte_mask",
+          "StripeWords.byte_store",
+          "StripeWords.long_byte_mask",
+          "StripeWords.sign_twice",
+          "StripeWords.unsigned_widening",
+          "StripeWords.long_count",
+          "StripeWords.low_mask",
+          "StripeWords.low_or",
+          "StripeWords.low_shift",
+          "StripeWords.low_zext",
+          "StripeWords.count_width",
+          "StripeWords.count_step",
+          "StripeWords.unit_laws_32",
+          "StripeWords.unit_laws_64",
+          "StripeWords.widening_differs",
+          "StripeWords.rotation",
+          "StripeWords.load_shape",
+          "StripeWords.round_shape",
+          "StripeWords.stripe_shape",
+          "StripeWords.seeded_shape",
+          "StripeWords.converge_shape",
+          "StripeWords.unfolded_shape",
+          "StripeWords.tail_word_shape",
+          "StripeWords.tail_byte_shape",
+          "StripeWords.avalanche_shape",
+          "StripeWords.consume_shape_0",
+          "StripeWords.consume_shape_1",
+          "StripeWords.consume_shape_2",
+          "StripeWords.consume_shape_3",
+          "StripeWords.consume_shape_4",
+          "StripeWords.consume_shape_5",
+          "StripeWords.consume_shape_6",
+          "StripeWords.consume_shape_7",
+          "StripeWords.consume_shape_8",
+          "StripeWords.consume_shape_9",
+          "StripeWords.consume_shape_10",
+          "StripeWords.consume_shape_11",
+          "StripeWords.consume_shape_12",
+          "StripeWords.consume_shape_13",
+          "StripeWords.consume_shape_14",
+          "StripeWords.consume_shape_15",
+          "StripeWords.stripes_shape_16",
+          "StripeWords.stripes_shape_17",
+          "StripeWords.stripes_shape_32",
+          "StripeWords.stripes_shape_33",
+          "StripeWords.lane_read",
+          "StripeWords.flag_read",
+          "StripeWords.total_read",
+          "StripeWords.length_read"
+        ],
+        "binding": "lz4-1.8.0",
+        "release": "1.8.0",
+        "member": "net/jpountz/xxhash/StreamingXXHash32JavaSafe#update([BII)V, getValue()I, reset()V, from XXHashFactory#safeInstance().newStreamingHash32(I)",
+        "read": "totalValue",
+        "premise": "warm: an earlier XXHashFactory.safeInstance() returned in this JVM",
+        "jarSha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+        "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
+        "workerSha256": "cebee182e13155dfc48c31ad3bd756cd3562f4cc3f02e8bc183ed4ec44f9602c",
+        "receipts": {
+          "transition": {
+            "job": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5",
+            "receiptSha256": "2954a7ac62e601bad37cfbd90877cdaa386f03f1e9f0f588922f9c85025d02e3",
+            "attemptSha256": "f5b3574f89239818bfba30252a28f626360129205029fa6b7e2a16325520c3a2"
+          },
+          "controls": {
+            "job": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad",
+            "receiptSha256": "accd50c9483c1f70fa5c77e96dd128db3da6c04c42f3b6238cd3bb4477ac05aa",
+            "attemptSha256": "577cd30a3f5e9af6ed2c3bf3d19085d21f55d85526004cefea920753da0dc059"
+          },
+          "prologue": {
+            "job": "20261214-090000-proof-follow-ups-3-s-prologue-lz4-1-8-0-0d029022",
+            "receiptSha256": "7924d115c6cf744620e96a54492f10a516d05ee279647de313d7dbee4db2bb1f",
+            "attemptSha256": "55955e2da20295f90ee5b65aa9abf2bd85bad0ada325db6d5f388ea1581815f5"
+          }
+        }
+      },
+      "correspondence": "stripe-stream-transitions/v1",
+      "binderSha256": "0287209e3e6fa414c556efd4036fef4f66026de663b3d519379d6a80c3de375f",
+      "status": "qualified",
+      "firstBlocker": null,
+      "evidence": {
+        "release": "1.8.0",
+        "jarSha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+        "member": "net/jpountz/xxhash/StreamingXXHash32JavaSafe#update([BII)V, getValue()I, reset()V, from XXHashFactory#safeInstance().newStreamingHash32(I)",
+        "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
+        "claim": "stripe-boundary-equivalence",
+        "statement": "Each read returns the one-shot XXH32 of the bytes consumed since the last reset, whatever the partition: after the prefix, after the reset and after the partitioned payload, where two consecutive reads agree. The caller's arrays are unchanged, and history returns 1.",
+        "premise": "warm: an earlier XXHashFactory.safeInstance() returned in this JVM",
+        "warmPremise": {
+          "entry": "net/jpountz/xxhash/XXHashFactory.safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
+          "paths": [
+            {
+              "outcome": "returns",
+              "class": null,
+              "site": null
+            }
+          ],
+          "environment": [
+            "one thread runs the entry method, so a monitor is free and no other write reaches the factory's fields",
+            "the classes of the ordered class path are defined by one application loader, which Class.getClassLoader returns",
+            "ClassLoader.loadClass(name) returns the first class of that name on the ordered class path, or throws ClassNotFoundException",
+            "Class.getField(name).get(null) initialises the class and returns its public static field",
+            "java.util.Random returns unknown bytes and an unknown int",
+            "no agent, reflection or native code writes the library's private state"
+          ],
+          "lookups": [
+            {
+              "name": "net.jpountz.xxhash.XXHash32JavaSafe",
+              "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e",
+              "origin": "lz4-java-1.8.0.jar"
+            },
+            {
+              "name": "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
+              "sha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
+              "origin": "lz4-java-1.8.0.jar"
+            },
+            {
+              "name": "net.jpountz.xxhash.XXHash64JavaSafe",
+              "sha256": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a",
+              "origin": "lz4-java-1.8.0.jar"
+            },
+            {
+              "name": "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
+              "sha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
+              "origin": "lz4-java-1.8.0.jar"
+            }
+          ],
+          "singleton": "net/jpountz/xxhash/XXHashFactory",
+          "coldUnderEnvironment": {
+            "status": "established",
+            "results": {
+              "1": 262144
+            },
+            "firstBlocker": null
+          }
+        },
+        "read": "totalValue",
+        "readPropositions": [
+          "StripeStream.total_digest",
+          "StripeWords.total_read"
+        ],
+        "entry": "streams.Partitions#history(I)I",
+        "caller": {
+          "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+          "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
+        },
+        "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+        "classes": {
+          "net/jpountz/util/SafeUtils": "52a386a2e2f76465c477d90a31c5f8bb373c83183de5c76aa4ba667222b8724c",
+          "net/jpountz/xxhash/AbstractStreamingXXHash32Java": "29ad3fbd4e5d52d4b6f0b8cb8d848db76b3bc0864eac2cef058396e82fd82a6c",
+          "net/jpountz/xxhash/StreamingXXHash32": "4ffd0c0ad289d3ebbf531fc988df4f67a74e154a9fbdc01731647c5965dd3362",
+          "net/jpountz/xxhash/StreamingXXHash32JavaSafe": "b9b0fb4a2ff14e9b447d1f4ddab87b85a83dc310b8e5515925325780b14511ff",
+          "net/jpountz/xxhash/AbstractStreamingXXHash64Java": "1b2e5d6872bc338d48da478a324f935164f55407ad3a0d92e05a43039a2954a0",
+          "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
+          "net/jpountz/xxhash/StreamingXXHash64": "1f4fafd527cfc6b93569eb8193800d5070cd5ae7e26b1112488b9d5a808aaa94",
+          "net/jpountz/xxhash/StreamingXXHash64JavaSafe": "1032020ce6770869e51eb06c94bc2dfc6be5404d186851b4324cde988880cf77",
+          "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
+          "net/jpountz/xxhash/XXHash32": "a34a2f3b6e8aea62705aaa4b9675ef0692d5b39e78f3979bcdecba7e798ee5d4",
+          "net/jpountz/xxhash/XXHash32JavaSafe": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e",
+          "net/jpountz/xxhash/XXHash64": "4d145cd881687c3373c962433e774c54494e91c902676fa427d8f2d5935db171",
+          "net/jpountz/xxhash/XXHash64JavaSafe": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a",
+          "net/jpountz/xxhash/XXHashFactory": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4"
+        },
+        "selectors": 262144,
+        "results": {
+          "1": 262144
+        },
+        "firstRefutation": null,
+        "relation": {
+          "constructor": 1,
+          "update": 1088,
+          "read": 32,
+          "reset": 16,
+          "emptyUpdate": 32,
+          "fill": 240,
+          "firstStripe": 816,
+          "crossing": 780,
+          "directStripe": 336,
+          "scalar": 68
+        },
+        "rewrites": [
+          "byte_mask",
+          "long_byte_mask",
+          "long_count",
+          "sign_twice",
+          "unsigned_widening"
+        ],
+        "assumptions": {
+          "jdkOperations": [
+            "[B.clone()Ljava/lang/Object;",
+            "java/lang/Class.getClassLoader()Ljava/lang/ClassLoader;",
+            "java/lang/Class.getField(Ljava/lang/String;)Ljava/lang/reflect/Field;",
+            "java/lang/ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;",
+            "java/lang/StringBuilder.<init>()V",
+            "java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;",
+            "java/lang/StringBuilder.toString()Ljava/lang/String;",
+            "java/lang/System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V",
+            "java/lang/reflect/Field.get(Ljava/lang/Object;)Ljava/lang/Object;",
+            "java/util/Arrays.equals([B[B)Z",
+            "java/util/Random.<init>()V",
+            "java/util/Random.nextBytes([B)V",
+            "java/util/Random.nextInt()I"
+          ],
+          "relation": "Every constructor, update, read and reset of the receiver takes a state related to a model state to the state related to the model's next one, with unknown seed, lanes, total, tail bytes and input bytes, a buffer that is not replaced, an input that is not written and no read of a buffer cell past the live tail."
+        },
+        "controls": {
+          "stale-reset": "a reset that leaves the earlier tail live",
+          "missing-crossing-byte": "the copy that completes a stripe takes one byte fewer",
+          "throwing-self-check": "the factory's self-check throws on equal digests",
+          "swapped-helper": "the little-endian read shifts its second byte by nine"
+        },
+        "originalJvm": {
+          "histories": 262144,
+          "failures": 0
+        },
+        "cost": {
+          "elapsedSeconds": 8.774,
+          "cpuSeconds": 4.776,
+          "peakRssBytes": 104984576,
+          "memoryMeasure": "getrusage ru_maxrss of the worker and of its waited-for children"
+        },
+        "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
+        "receipts": {
+          "transition": {
+            "job": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5",
+            "receiptSha256": "2954a7ac62e601bad37cfbd90877cdaa386f03f1e9f0f588922f9c85025d02e3",
+            "attemptSha256": "f5b3574f89239818bfba30252a28f626360129205029fa6b7e2a16325520c3a2"
+          },
+          "controls": {
+            "job": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad",
+            "receiptSha256": "accd50c9483c1f70fa5c77e96dd128db3da6c04c42f3b6238cd3bb4477ac05aa",
+            "attemptSha256": "577cd30a3f5e9af6ed2c3bf3d19085d21f55d85526004cefea920753da0dc059"
+          },
+          "prologue": {
+            "job": "20261214-090000-proof-follow-ups-3-s-prologue-lz4-1-8-0-0d029022",
+            "receiptSha256": "7924d115c6cf744620e96a54492f10a516d05ee279647de313d7dbee4db2bb1f",
+            "attemptSha256": "55955e2da20295f90ee5b65aa9abf2bd85bad0ada325db6d5f388ea1581815f5"
+          }
+        }
+      },
+      "applicationId": "54797e24f309f666bed22392d974afe65466c1dd4bdc9c6ce4a7b5b75a3ee5aa"
+    }
+  }
+}

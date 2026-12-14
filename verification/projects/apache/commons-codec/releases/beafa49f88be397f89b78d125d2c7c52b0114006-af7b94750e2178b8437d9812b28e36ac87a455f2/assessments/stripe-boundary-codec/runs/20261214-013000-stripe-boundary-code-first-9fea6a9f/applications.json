@@ -1,0 +1,419 @@
+{
+  "schema": "lean-application-attempt/v1",
+  "planSha256": "564b59bfef2cc1d209c2b45f5cbf7d264135fe0dc040991f9051f051096de578",
+  "work": "b9ee9ab1585cc8a42df6bdef22e5a2b7b56660263f499588ceb653561983f924",
+  "job": "20261214-013000-stripe-boundary-code-first-9fea6a9f",
+  "attempt": "20261214-013000-stripe-boundary-code-first-9fea6a9f.001.263574",
+  "modelSha256": "b0dc202bd235cc51ff49a7af9e54700c1e950b0f1d09dec94add6a77c7b1e5d4",
+  "sides": {
+    "parent": {
+      "schema": "lean-java-application/v2",
+      "modelId": "c5c5d0e0b6967c45018f2dc4ebf3ec6721edae0c6dbea3339da7cfa5b98b4d2d",
+      "side": "parent",
+      "revision": "beafa49f88be397f89b78d125d2c7c52b0114006",
+      "claim": "signed-length-read",
+      "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver",
+      "binding": {
+        "side": "parent",
+        "revision": "beafa49f88be397f89b78d125d2c7c52b0114006",
+        "algorithm": "xxh32",
+        "claim": "signed-length-read",
+        "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver",
+        "required": [
+          "StripeStream.fold_stripes",
+          "StripeStream.update_scan",
+          "StripeStream.all_partitions",
+          "StripeStream.stream_digest",
+          "StripeStream.reset_digest",
+          "StripeStream.folded_iff_length",
+          "StripeStream.lane_digest",
+          "StripeStream.total_digest",
+          "StripeStream.length_test_digest",
+          "StripeStream.empty_vector",
+          "StripeStream.boundary_vector",
+          "StripeStream.neighbour_vectors",
+          "StripeWords.byte_mask",
+          "StripeWords.byte_store",
+          "StripeWords.long_byte_mask",
+          "StripeWords.sign_twice",
+          "StripeWords.unsigned_widening",
+          "StripeWords.long_count",
+          "StripeWords.low_mask",
+          "StripeWords.low_or",
+          "StripeWords.low_shift",
+          "StripeWords.low_zext",
+          "StripeWords.count_width",
+          "StripeWords.count_step",
+          "StripeWords.unit_laws_32",
+          "StripeWords.unit_laws_64",
+          "StripeWords.widening_differs",
+          "StripeWords.rotation",
+          "StripeWords.load_shape",
+          "StripeWords.round_shape",
+          "StripeWords.stripe_shape",
+          "StripeWords.seeded_shape",
+          "StripeWords.converge_shape",
+          "StripeWords.unfolded_shape",
+          "StripeWords.tail_word_shape",
+          "StripeWords.tail_byte_shape",
+          "StripeWords.avalanche_shape",
+          "StripeWords.consume_shape_0",
+          "StripeWords.consume_shape_1",
+          "StripeWords.consume_shape_2",
+          "StripeWords.consume_shape_3",
+          "StripeWords.consume_shape_4",
+          "StripeWords.consume_shape_5",
+          "StripeWords.consume_shape_6",
+          "StripeWords.consume_shape_7",
+          "StripeWords.consume_shape_8",
+          "StripeWords.consume_shape_9",
+          "StripeWords.consume_shape_10",
+          "StripeWords.consume_shape_11",
+          "StripeWords.consume_shape_12",
+          "StripeWords.consume_shape_13",
+          "StripeWords.consume_shape_14",
+          "StripeWords.consume_shape_15",
+          "StripeWords.stripes_shape_16",
+          "StripeWords.stripes_shape_17",
+          "StripeWords.stripes_shape_32",
+          "StripeWords.stripes_shape_33",
+          "StripeWords.lane_read",
+          "StripeWords.flag_read",
+          "StripeWords.total_read",
+          "StripeWords.length_read"
+        ],
+        "binding": "codec-1.13",
+        "release": "1.13",
+        "member": "org/apache/commons/codec/digest/XXHash32#<init>(I)V, update([BII)V, getValue()J, reset()V",
+        "read": "lengthValue",
+        "premise": "a receiver the caller constructs on classes in their initial state",
+        "jarSha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
+        "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
+        "workerSha256": "cebee182e13155dfc48c31ad3bd756cd3562f4cc3f02e8bc183ed4ec44f9602c",
+        "receipts": {
+          "transition": {
+            "job": "20261214-090000-proof-follow-ups-3-s-transition-codec-1-1-89b17df4",
+            "receiptSha256": "07bd030958083bb3fa63b81a910f0f3508753745374c7198244a0e79fae4f105",
+            "attemptSha256": "c943927e27fce64dcf2a325ec930a8edd92349268b12ba99fb792cefaa3bc80d"
+          },
+          "controls": {
+            "job": "20261214-090000-proof-follow-ups-3-s-controls-codec-1-13-bec33cc4",
+            "receiptSha256": "747cdb7e2bd7f386dcd0e4f7214954bce5cd6482e5fe58635fa0fc32db54c6b3",
+            "attemptSha256": "7dbb9a0791e39accc29a1d0f9cccbf57dbc6cda6ba776699ea9761e1a0147f5d"
+          }
+        },
+        "witness": {
+          "path": "verification/experiments/proof-follow-ups/stripe/witness.json",
+          "sha256": "8746bccaa42a76d23802500a1bf89d7c4d6a4691f8155a9fdd1c87681f9f4078"
+        },
+        "boundary": {
+          "32768": [
+            "f4379fd5",
+            "7e130e81"
+          ],
+          "49152": [
+            "f4379fd5",
+            "7e130e81"
+          ]
+        }
+      },
+      "correspondence": "stripe-stream-transitions/v1",
+      "binderSha256": "0287209e3e6fa414c556efd4036fef4f66026de663b3d519379d6a80c3de375f",
+      "status": "qualified",
+      "firstBlocker": null,
+      "evidence": {
+        "release": "1.13",
+        "jarSha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
+        "member": "org/apache/commons/codec/digest/XXHash32#<init>(I)V, update([BII)V, getValue()J, reset()V",
+        "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver",
+        "claim": "signed-length-read",
+        "statement": "The read starts from the folded lanes only when the signed 32-bit total is greater than 16, where the model asks whether a stripe was folded. history returns 1 on the 196,608 selectors whose payload is not 16 bytes and -3 on the 65,536 whose payload is 16 bytes, first at selector 32768, where the one-shot value is 0xf4379fd5 and the read returns 0x7e130e81.",
+        "premise": "a receiver the caller constructs on classes in their initial state",
+        "warmPremise": null,
+        "read": "lengthValue",
+        "readPropositions": [
+          "StripeStream.length_test_digest",
+          "StripeStream.boundary_vector",
+          "StripeWords.length_read"
+        ],
+        "entry": "streams.Partitions#history(I)I",
+        "caller": {
+          "streams/Partitions.class": "cb0fa3ae94caa3c0ef3066bc3e0a0df11a599a0aa1f089ecef48b6f9c8dbc2b4",
+          "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
+        },
+        "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+        "classes": {
+          "org/apache/commons/codec/digest/XXHash32": "57a25de239e3012f80cb068041df8abcf0c1e7efff6483fa6b0082f127f9ae42"
+        },
+        "selectors": 262144,
+        "results": {
+          "1": 196608,
+          "-3": 65536
+        },
+        "firstRefutation": {
+          "selector": 32768,
+          "result": -3,
+          "seed": 0,
+          "length": 16
+        },
+        "relation": {
+          "constructor": 1,
+          "update": 1088,
+          "read": 32,
+          "reset": 16,
+          "emptyUpdate": 32,
+          "fill": 240,
+          "firstStripe": 816,
+          "crossing": 780,
+          "directStripe": 336,
+          "scalar": 68
+        },
+        "rewrites": [
+          "byte_mask",
+          "long_byte_mask",
+          "low_mask",
+          "low_or",
+          "low_shift",
+          "low_zext",
+          "sign_twice",
+          "unsigned_widening"
+        ],
+        "assumptions": {
+          "jdkOperations": [
+            "[B.clone()Ljava/lang/Object;",
+            "java/lang/System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V",
+            "java/util/Arrays.equals([B[B)Z"
+          ],
+          "relation": "Every constructor, update, read and reset of the receiver takes a state related to a model state to the state related to the model's next one, with unknown seed, lanes, total, tail bytes and input bytes, a buffer that is not replaced, an input that is not written and no read of a buffer cell past the live tail."
+        },
+        "controls": {
+          "stale-reset": "a reset that leaves the earlier tail live",
+          "missing-crossing-byte": "the copy that completes a stripe takes one byte fewer",
+          "signed-widening": "the digest is widened with its sign",
+          "swapped-helper": "the little-endian read shifts its second byte by nine"
+        },
+        "originalJvm": {
+          "histories": 262144,
+          "failures": 65536,
+          "witness": {
+            "path": "verification/experiments/proof-follow-ups/stripe/witness.json",
+            "sha256": "8746bccaa42a76d23802500a1bf89d7c4d6a4691f8155a9fdd1c87681f9f4078"
+          }
+        },
+        "cost": {
+          "elapsedSeconds": 32.874,
+          "cpuSeconds": 4.305,
+          "peakRssBytes": 103911424,
+          "memoryMeasure": "getrusage ru_maxrss of the worker and of its waited-for children"
+        },
+        "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
+        "receipts": {
+          "transition": {
+            "job": "20261214-090000-proof-follow-ups-3-s-transition-codec-1-1-89b17df4",
+            "receiptSha256": "07bd030958083bb3fa63b81a910f0f3508753745374c7198244a0e79fae4f105",
+            "attemptSha256": "c943927e27fce64dcf2a325ec930a8edd92349268b12ba99fb792cefaa3bc80d"
+          },
+          "controls": {
+            "job": "20261214-090000-proof-follow-ups-3-s-controls-codec-1-13-bec33cc4",
+            "receiptSha256": "747cdb7e2bd7f386dcd0e4f7214954bce5cd6482e5fe58635fa0fc32db54c6b3",
+            "attemptSha256": "7dbb9a0791e39accc29a1d0f9cccbf57dbc6cda6ba776699ea9761e1a0147f5d"
+          }
+        }
+      },
+      "applicationId": "44eaf9fee6df8b1b6c8918a18025979762741720bc0f319a5f07e90ef9ccadfc"
+    },
+    "fix": {
+      "schema": "lean-java-application/v2",
+      "modelId": "c5c5d0e0b6967c45018f2dc4ebf3ec6721edae0c6dbea3339da7cfa5b98b4d2d",
+      "side": "fix",
+      "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "claim": "stripe-boundary-equivalence",
+      "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver",
+      "binding": {
+        "side": "fix",
+        "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+        "algorithm": "xxh32",
+        "claim": "stripe-boundary-equivalence",
+        "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver",
+        "required": [
+          "StripeStream.fold_stripes",
+          "StripeStream.update_scan",
+          "StripeStream.all_partitions",
+          "StripeStream.stream_digest",
+          "StripeStream.reset_digest",
+          "StripeStream.folded_iff_length",
+          "StripeStream.lane_digest",
+          "StripeStream.total_digest",
+          "StripeStream.length_test_digest",
+          "StripeStream.empty_vector",
+          "StripeStream.boundary_vector",
+          "StripeStream.neighbour_vectors",
+          "StripeWords.byte_mask",
+          "StripeWords.byte_store",
+          "StripeWords.long_byte_mask",
+          "StripeWords.sign_twice",
+          "StripeWords.unsigned_widening",
+          "StripeWords.long_count",
+          "StripeWords.low_mask",
+          "StripeWords.low_or",
+          "StripeWords.low_shift",
+          "StripeWords.low_zext",
+          "StripeWords.count_width",
+          "StripeWords.count_step",
+          "StripeWords.unit_laws_32",
+          "StripeWords.unit_laws_64",
+          "StripeWords.widening_differs",
+          "StripeWords.rotation",
+          "StripeWords.load_shape",
+          "StripeWords.round_shape",
+          "StripeWords.stripe_shape",
+          "StripeWords.seeded_shape",
+          "StripeWords.converge_shape",
+          "StripeWords.unfolded_shape",
+          "StripeWords.tail_word_shape",
+          "StripeWords.tail_byte_shape",
+          "StripeWords.avalanche_shape",
+          "StripeWords.consume_shape_0",
+          "StripeWords.consume_shape_1",
+          "StripeWords.consume_shape_2",
+          "StripeWords.consume_shape_3",
+          "StripeWords.consume_shape_4",
+          "StripeWords.consume_shape_5",
+          "StripeWords.consume_shape_6",
+          "StripeWords.consume_shape_7",
+          "StripeWords.consume_shape_8",
+          "StripeWords.consume_shape_9",
+          "StripeWords.consume_shape_10",
+          "StripeWords.consume_shape_11",
+          "StripeWords.consume_shape_12",
+          "StripeWords.consume_shape_13",
+          "StripeWords.consume_shape_14",
+          "StripeWords.consume_shape_15",
+          "StripeWords.stripes_shape_16",
+          "StripeWords.stripes_shape_17",
+          "StripeWords.stripes_shape_32",
+          "StripeWords.stripes_shape_33",
+          "StripeWords.lane_read",
+          "StripeWords.flag_read",
+          "StripeWords.total_read",
+          "StripeWords.length_read"
+        ],
+        "binding": "codec-1.14",
+        "release": "1.14",
+        "member": "org/apache/commons/codec/digest/XXHash32#<init>(I)V, update([BII)V, getValue()J, reset()V",
+        "read": "laneValue",
+        "premise": "a receiver the caller constructs on classes in their initial state",
+        "jarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+        "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
+        "workerSha256": "cebee182e13155dfc48c31ad3bd756cd3562f4cc3f02e8bc183ed4ec44f9602c",
+        "receipts": {
+          "transition": {
+            "job": "20261214-090000-proof-follow-ups-3-s-transition-codec-1-1-2816151b",
+            "receiptSha256": "a2ffc57ae8fa8cc0716493e4304520883b3eef0d814759d08ebf9e3e3e2685f8",
+            "attemptSha256": "3cc9d3e28a4257696b1763687039f7138d26c7a9f4f2a3d80e8a29c036228983"
+          },
+          "controls": {
+            "job": "20261214-090000-proof-follow-ups-3-s-controls-codec-1-14-1565b4ff",
+            "receiptSha256": "e6e24e4b99983f3aaa24d94f2250f470f4da56f76be058d0ed34f3e4a8191ee9",
+            "attemptSha256": "b8bf957aac506b1795e58666e4c924d970047c63d05f464fd7c001ee9e364c92"
+          }
+        },
+        "witness": {
+          "path": "verification/experiments/proof-follow-ups/stripe/witness.json",
+          "sha256": "8746bccaa42a76d23802500a1bf89d7c4d6a4691f8155a9fdd1c87681f9f4078"
+        }
+      },
+      "correspondence": "stripe-stream-transitions/v1",
+      "binderSha256": "0287209e3e6fa414c556efd4036fef4f66026de663b3d519379d6a80c3de375f",
+      "status": "qualified",
+      "firstBlocker": null,
+      "evidence": {
+        "release": "1.14",
+        "jarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+        "member": "org/apache/commons/codec/digest/XXHash32#<init>(I)V, update([BII)V, getValue()J, reset()V",
+        "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver",
+        "claim": "stripe-boundary-equivalence",
+        "statement": "Each read returns the one-shot XXH32 of the bytes consumed since the last reset, whatever the partition: after the prefix, after the reset and after the partitioned payload, where two consecutive reads agree. The caller's arrays are unchanged, and history returns 1.",
+        "premise": "a receiver the caller constructs on classes in their initial state",
+        "warmPremise": null,
+        "read": "laneValue",
+        "readPropositions": [
+          "StripeStream.lane_digest",
+          "StripeWords.lane_read"
+        ],
+        "entry": "streams.Partitions#history(I)I",
+        "caller": {
+          "streams/Partitions.class": "cb0fa3ae94caa3c0ef3066bc3e0a0df11a599a0aa1f089ecef48b6f9c8dbc2b4",
+          "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
+        },
+        "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+        "classes": {
+          "org/apache/commons/codec/digest/XXHash32": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc"
+        },
+        "selectors": 262144,
+        "results": {
+          "1": 262144
+        },
+        "firstRefutation": null,
+        "relation": {
+          "constructor": 1,
+          "update": 2176,
+          "read": 32,
+          "reset": 32,
+          "emptyUpdate": 64,
+          "fill": 480,
+          "firstStripe": 816,
+          "crossing": 1560,
+          "directStripe": 672,
+          "scalar": 68
+        },
+        "rewrites": [
+          "byte_mask",
+          "unsigned_widening"
+        ],
+        "assumptions": {
+          "jdkOperations": [
+            "[B.clone()Ljava/lang/Object;",
+            "java/lang/System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V",
+            "java/util/Arrays.equals([B[B)Z"
+          ],
+          "relation": "Every constructor, update, read and reset of the receiver takes a state related to a model state to the state related to the model's next one, with unknown seed, lanes, total, tail bytes and input bytes, a buffer that is not replaced, an input that is not written and no read of a buffer cell past the live tail."
+        },
+        "controls": {
+          "stale-reset": "a reset that leaves the earlier tail live",
+          "missing-crossing-byte": "the copy that completes a stripe takes one byte fewer",
+          "signed-widening": "the digest is widened with its sign",
+          "swapped-helper": "the little-endian read shifts its second byte by nine"
+        },
+        "originalJvm": {
+          "histories": 262144,
+          "failures": 0,
+          "witness": {
+            "path": "verification/experiments/proof-follow-ups/stripe/witness.json",
+            "sha256": "8746bccaa42a76d23802500a1bf89d7c4d6a4691f8155a9fdd1c87681f9f4078"
+          }
+        },
+        "cost": {
+          "elapsedSeconds": 33.506,
+          "cpuSeconds": 4.451,
+          "peakRssBytes": 104378368,
+          "memoryMeasure": "getrusage ru_maxrss of the worker and of its waited-for children"
+        },
+        "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
+        "receipts": {
+          "transition": {
+            "job": "20261214-090000-proof-follow-ups-3-s-transition-codec-1-1-2816151b",
+            "receiptSha256": "a2ffc57ae8fa8cc0716493e4304520883b3eef0d814759d08ebf9e3e3e2685f8",
+            "attemptSha256": "3cc9d3e28a4257696b1763687039f7138d26c7a9f4f2a3d80e8a29c036228983"
+          },
+          "controls": {
+            "job": "20261214-090000-proof-follow-ups-3-s-controls-codec-1-14-1565b4ff",
+            "receiptSha256": "e6e24e4b99983f3aaa24d94f2250f470f4da56f76be058d0ed34f3e4a8191ee9",
+            "attemptSha256": "b8bf957aac506b1795e58666e4c924d970047c63d05f464fd7c001ee9e364c92"
+          }
+        }
+      },
+      "applicationId": "3a6a637fa32cf0ba5d6d6ffa9786b12222b058b916df423129dafbf3fc413e75"
+    }
+  }
+}

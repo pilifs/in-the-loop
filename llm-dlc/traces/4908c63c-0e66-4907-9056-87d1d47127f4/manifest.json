@@ -12,29 +12,31 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-13T23:31:02.211Z",
-  "ended": "2026-12-14T01:41:10.856Z",
-  "duration_seconds": 7809,
+  "ended": "2026-12-14T02:04:31.032Z",
+  "duration_seconds": 9209,
   "stats": {
-    "turns": 2,
-    "api_calls": 298,
-    "tool_calls": 306,
+    "turns": 3,
+    "api_calls": 326,
+    "tool_calls": 336,
     "tool_errors": 6,
-    "compactions": 1,
+    "compactions": 2,
     "peak_context_tokens": 565733,
     "usage": {
-      "input_tokens": 598,
-      "output_tokens": 445551,
-      "cache_read_input_tokens": 98052871,
-      "cache_creation_input_tokens": 1074772
+      "input_tokens": 656,
+      "output_tokens": 472804,
+      "cache_read_input_tokens": 107627998,
+      "cache_creation_input_tokens": 1179036
     }
   },
   "tools": {
-    "Bash": 280,
-    "Write": 14,
-    "Read": 11,
-    "ToolSearch": 1
+    "Bash": 304,
+    "Write": 15,
+    "Read": 14,
+    "ToolSearch": 2,
+    "Edit": 1
   },
   "files_touched": [
+    "llm-dlc/loops/proof-follow-ups-3-results.md",
     "llm-dlc/tools/test_stripe_application.py",
     "verification/experiments/proof-follow-ups/history_cover.py",
     "verification/experiments/proof-follow-ups/stream_machine.py",
@@ -46,6 +48,7 @@
     "verification/experiments/proof-follow-ups/stripe_tables.py",
     "verification/experiments/proof-follow-ups/test_stripe_stream.py",
     "verification/experiments/proof-follow-ups/warm_premise.py",
+    "~/.cache/in-the-loop/proof-follow-ups-3/final-commit.sh",
     "~/.cache/in-the-loop/proof-follow-ups-3/lean/StripeStream.lean",
     "~/.cache/in-the-loop/proof-follow-ups-3/results-body.md",
     "~/.cache/in-the-loop/proof-follow-ups-3/results-draft.md"
@@ -68,24 +71,38 @@
     {
       "index": 1,
       "started": "2026-12-14T00:14:44.387Z",
-      "ended": "2026-12-14T01:41:10.856Z",
+      "ended": "2026-12-14T01:51:05.039Z",
       "turns": 1,
-      "api_calls": 205,
+      "api_calls": 221,
       "usage": {
-        "input_tokens": 412,
-        "output_tokens": 216500,
-        "cache_read_input_tokens": 63635704,
-        "cache_creation_input_tokens": 519280
+        "input_tokens": 444,
+        "output_tokens": 237320,
+        "cache_read_input_tokens": 72355424,
+        "cache_creation_input_tokens": 548473
       },
-      "peak_context_tokens": 532960
+      "peak_context_tokens": 562153
+    },
+    {
+      "index": 2,
+      "started": "2026-12-14T01:52:45.850Z",
+      "ended": "2026-12-14T02:04:31.032Z",
+      "turns": 1,
+      "api_calls": 12,
+      "usage": {
+        "input_tokens": 26,
+        "output_tokens": 6433,
+        "cache_read_input_tokens": 855407,
+        "cache_creation_input_tokens": 75071
+      },
+      "peak_context_tokens": 88751
     }
   ],
   "log": {
-    "sha256": "f4f0bf195808009dc4dc06332aea5568e604c121792a90059014af020806a6d6",
-    "bytes": 2593491,
-    "lines": 1493,
+    "sha256": "aba3c982345b3e6651b7f62db18a98cfe7d87eb39656965e2c7a6630f4b9d64c",
+    "bytes": 2784379,
+    "lines": 1655,
     "gzip_bytes": null,
-    "cutId": "581317306ab929ce6a99cfb4a5e5bee392c7bf97d83447bcf3407ad0af0a7f24",
+    "cutId": "b3e982b42b369616ecb5775cb8d50070dd7720b224eed0e1ec8118317aa0a434",
     "generation": 1,
     "stream": "4908c63c-0e66-4907-9056-87d1d47127f4"
   },
@@ -114,6 +131,14 @@
       "summary": "Register the warm lz4-java stripe-boundary comparison and queue its kernel check (verification pending)",
       "body": "The release comparison lz4-java 1.7.1 (45639f68) to 1.8.0 (78eae489), assessment stripe-boundary-lz4-warm, registers one claim on both releases: stripe-boundary equivalence on the registered caller once an earlier XXHashFactory.safeInstance() has returned in the JVM. Each side names the collected transition, controls and prologue records of batch proof-follow-ups-3-stripe by job, collector digest and record digest, and the same recipe xxh32-stripe-stream/v1 as the Codec comparison. On those records with a stand-in model the binder qualifies both sides. The plan names the earlier refusal of the MurmurHash3 model on this pair (h5-lz4-wrong-consumer) as its previous review.\n\nJob 20261214-014000-stripe-boundary-lz4-first-27454a7b checks the 61 propositions and both bindings. It runs the kernel itself and does not take the model from the Codec review: on the writer-managed line a review is published on the canonical line after a run has landed, so inside this run there is no published review to reuse, and stripe_plan.py loses the option it had for that. The Codec kernel job 20261214-013000-stripe-boundary-code-first-9fea6a9f has passed and is recorded on the canonical line (5064dc99dca6).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "f4f0bf195808009dc4dc06332aea5568e604c121792a90059014af020806a6d6"
+    },
+    {
+      "change_id": "mtylpsqnlrwnptpqzosqxmrkznrvorwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report the XXH32 stripe-boundary proofs on Commons Codec and lz4-java, with the binder's tests",
+      "body": "Brief 12c (llm-dlc/loops/12c-proof-follow-ups-3.md) asked for two proofs: the relation between the consumed byte prefix and the receiver state of Commons Codec's XXHash32 on 1.13 and 1.14, and its transfer to lz4-java 1.7.1 and 1.8.0 under the warm-factory premise. Both are qualified. This commit adds the results page, llm-dlc/loops/proof-follow-ups-3-results.md, and merges the canonical line at cc2eb9e9e8fa, which holds the results of the two kernel jobs (the merge had no conflict).\n\nWhat the jobs found. The kernel jobs 20261214-013000-stripe-boundary-code-first-9fea6a9f (Codec) and 20261214-014000-stripe-boundary-lz4-first-27454a7b (lz4) both passed: each checked all 61 registered propositions of the recipe xxh32-stripe-stream/v1 with foundational axioms only (propext, Quot.sound, Classical.choice), rejected the false control, and qualified both sides of its comparison. Read back with the publisher's validator (project_lean.validate_attempt, which writes nothing), the two jobs give one model identity, c5c5d0e0b696, and four qualified applications. Codec 1.14: stripe-boundary equivalence established on all 262,144 registered histories. Codec 1.13: refuted as registered, with the signed-length read established instead: 65,536 histories return -3, the first at selector 32768, where the one-shot value is 0xf4379fd5 and the stream reads 0x7e130e81. lz4-java 1.7.1 and 1.8.0: established under the warm premise, and also from classes in their initial state under six stated statements about the JDK; a strict cold start stays open at the factory's class lookup (VF-118, updated here with what the run adds).\n\nWhat is not done. The reviews are not published: brief_queue.py project-publish from this workspace answers that the cases await the canonical line, and the brief has the run land nothing. The new finding VF-NEW-proof-follow-ups-3-review-publication gives the two commands for the integration checkout after the landing. Nothing was filed upstream.\n\nAlso here: llm-dlc/tools/test_stripe_application.py, seven tests of the binder added to lib/python/lean_application.py in an earlier commit (it qualifies the four collected sides as they are, and refuses a changed record digest, another worker, an envelope over the limit, a class that is not the archive's, a rewrite outside the checked propositions, a control that was not noticed and a count that differs from the JVM's); notes on examples 649, 652 and 653 with their result; the router and the test inventory refreshed.\n\nVerified: the seven new tests pass; python3 lib/tools/test_costs.py run --changed --only python on this working copy: 166 of 168 suites passed (2,996 tests). The two that fail do so for reasons of the run, not of the change: jobs/test_script_inventory.py until a landing renders the script inventory for the scripts this run added, and one case of llm-dlc/tools/test_review_phase.py, which brief_queue.py refuses inside a loop. The page was read with case_material.py check (nothing to keep in a file), retired.py check (0) and the test inventory's lint (agrees).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "aba3c982345b3e6651b7f62db18a98cfe7d87eb39656965e2c7a6630f4b9d64c"
     }
   ],
   "logs": {
@@ -141,6 +166,15 @@
       "lines": 1493,
       "gzip_bytes": null,
       "cutId": "581317306ab929ce6a99cfb4a5e5bee392c7bf97d83447bcf3407ad0af0a7f24",
+      "stream": "4908c63c-0e66-4907-9056-87d1d47127f4",
+      "generation": 1
+    },
+    "aba3c982345b3e6651b7f62db18a98cfe7d87eb39656965e2c7a6630f4b9d64c": {
+      "url": null,
+      "bytes": 2784379,
+      "lines": 1655,
+      "gzip_bytes": null,
+      "cutId": "b3e982b42b369616ecb5775cb8d50070dd7720b224eed0e1ec8118317aa0a434",
       "stream": "4908c63c-0e66-4907-9056-87d1d47127f4",
       "generation": 1
     }

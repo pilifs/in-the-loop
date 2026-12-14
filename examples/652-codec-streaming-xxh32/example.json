@@ -38,6 +38,8 @@
   },
   "notes": [
     "The sign of a Java int is irrelevant to the long returned by Checksum. Every digest comparison uses its unsigned 32-bit value.",
-    "The paired measurement uses the same compiled caller on both signed releases. See verification/experiments/proof-follow-ups/registration.json."
+    "The paired measurement uses the same compiled caller on both signed releases. See verification/experiments/proof-follow-ups/registration.json.",
+    "Run proof-follow-ups-3 (2026-12-14) related the released receiver to a Lean model of the stream on both releases (verification/experiments/proof-follow-ups/stripe.json, lib/benchmark/stripe-stream). On 1.14 every constructor, update, read and reset shape matches the model with the read that tests the folded flag, and all 262,144 selectors of this entry's caller return 1. On 1.13 the relation holds with the read that tests a signed 32-bit total greater than 16: exactly the 65,536 selectors with a 16-byte payload return -3, first at 32768, where the one-shot value is 0xf4379fd5 and the read returns 0x7e130e81. The kernel checked all 61 registered propositions on foundational axioms and both sides are qualified (release comparison stripe-boundary-codec, job 20261214-013000-stripe-boundary-code-first-9fea6a9f). The pinned baseline checker agrees on both releases in one bounded run. Its review is published after the run lands; the results page is llm-dlc/loops/proof-follow-ups-3-results.md.",
+    "The relation is from any related receiver state, for one update of at most 33 bytes at offset 0 or 1. A longer single update, other offsets and the one-byte update(int) are outside it."
   ]
 }

@@ -38,6 +38,7 @@
   },
   "notes": [
     "The selected archive is checked independently on both releases. The comparison and controls are fixed in the stream-partitions assessment.",
-    "On both shipped lz4-java JARs the safe streaming factory passed every registered seed/length/mask history and the independent controls. The compiled selector mapping was checked separately. The cold strict proof stops at ClassLoader.loadClass in XXHashFactory.classInstance."
+    "On both shipped lz4-java JARs the safe streaming factory passed every registered seed/length/mask history and the independent controls. The compiled selector mapping was checked separately. The cold strict proof stops at ClassLoader.loadClass in XXHashFactory.classInstance.",
+    "The cold start stays this entry's question (VF-118). Run proof-follow-ups-3 (2026-12-14) ran the pinned baseline checker on it again within 1 CPU, 4 GiB and 600 s and it stopped at ClassLoader.loadClass in XXHashFactory.classInstance on both releases. Under six stated statements about the loader and reflection, the transition checker of that run follows the factory's first call on its bytecode, finds both randomized self-checks equal with the random bytes unknown, and all 262,144 selectors of this entry's caller return 1 from classes in their initial state. That is evidence under assumptions the strict checker declines, not a strict result. The warm successor is example 653 (llm-dlc/loops/proof-follow-ups-3-results.md)."
   ]
 }
