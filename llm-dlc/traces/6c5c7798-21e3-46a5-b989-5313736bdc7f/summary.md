@@ -43050,6 +43050,18 @@ change `xynksurtkwpr` · [log `a3241e1e25ea`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261214-211302-resolve-0ee8f651fa22-j04-build-the-jars: passed: 1 passed step(s) in 12m35s, peak 3.1 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
 
+### Record verification results for 1 job(s)
+
+change `tqzpqnwkomom` · [log `a3241e1e25ea`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a3241e1e25ea1d306d513e6f4c58251fbc666f629af73d535e57b2df4b4e4d6a.jsonl.gz)
+
+Outputs applied for 1 of the 1 job(s). 20261214-210208-spring-04-batch-j04-landed-tests-fc5d378d: passed: 3 passed step(s) in 5m22s, peak 1.5 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
+
+### Record verification results for 2 job(s)
+
+change `pukrkuvpvnun` · [log `a3241e1e25ea`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a3241e1e25ea1d306d513e6f4c58251fbc666f629af73d535e57b2df4b4e4d6a.jsonl.gz)
+
+Outputs applied for 0 of the 2 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261214-211302-resolve-2dd95bd913bf-j03-build-the-jars: failed: 1 failed step(s) in 6m54s, peak 2.4 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261214-211302-resolve-8ffb1296d5e1-j02-build-the-jars: failed: 1 failed step(s) in 5m43s, peak 2.0 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/a3241e1e25ea1d306d513e6f4c58251fbc666f629af73d535e57b2df4b4e4d6a.jsonl.gz) has every step in between: reasoning, tool calls and their results.
