@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "2d3d5fd37b93763f9f0b0d6eddf66576c7235f1e04ba49d1879a2347f9b4bdac",
+  "runtimeSha256": "b22ff08da92196b881baa21219d5911ba9070c3dc336a6ce77fc46dc633b718c",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "1ae0539022a53246725e0c388714d8ecdb19401c4f4e3e4ae9b291b56dc4f24a"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "10e44e75a51c529bba707b0f40bca5de9843248f2d73e19b87c48707b02e250c",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "B09.1",
+          "outcome": {
+            "return": "[POST, GET] / [GET, DELETE]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B09.2",
+          "outcome": {
+            "return": "[GET, POST] / [POST, DELETE]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B09.3",
+          "outcome": {
+            "return": "[POST, GET] / [DELETE, POST]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B09.4",
+          "outcome": {
+            "return": "before=[POST, GET] / switched=[POST, GET] / added=[GET, DELETE] / reversed=[GET, DELETE] / repeated=[GET, DELETE] / retained=[POST, GET]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B09.1",
+          "outcome": {
+            "return": "[GET, POST] / [POST, DELETE]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B09.2",
+          "outcome": {
+            "return": "[POST, GET] / [GET, DELETE]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B09.3",
+          "outcome": {
+            "return": "[POST, GET] / [DELETE, POST]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B09.4",
+          "outcome": {
+            "return": "before=[POST, GET] / switched=[GET, POST] / added=[POST, DELETE] / reversed=[DELETE, POST] / repeated=[DELETE, POST] / retained=[POST, GET]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

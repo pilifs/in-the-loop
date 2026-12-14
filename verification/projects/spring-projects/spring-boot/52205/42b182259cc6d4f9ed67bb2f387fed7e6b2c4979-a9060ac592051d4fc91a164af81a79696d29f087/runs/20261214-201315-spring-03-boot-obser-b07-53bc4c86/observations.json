@@ -1,0 +1,84 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "6d3a29766fb0a0512f77bda9f409a9d429571aa359447b34d6d6d379b92ccae7",
+  "runtimeSha256": "157caf64164837d74ba090033b7ea00b3c1f6c59911f521275bcad77683a0e54",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "8ec608a6ac1f570abeb69a08f0ec222c1fc3b3fd9e82ef27717feb2ebc6d2a26"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Source.class": "c83de14766b10399b3c8baa91dcff10092062254081f772f9ab70b2b1c2678e9",
+        "PublicCaller.class": "80a5cc6279ac4fbdd24abaf4f71f3d0e91094b66080599e0cbf61f701cb86882",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "B07.1",
+          "outcome": {
+            "return": "distinct=true a.equals(b)=false sameHash=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B07.2",
+          "outcome": {
+            "return": "distinct=true b.equals(a)=false sameHash=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B07.3",
+          "outcome": {
+            "return": "distinct=true a.equals(b)=false b.equals(a)=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B07.4",
+          "outcome": {
+            "return": "distinct=true previous=null size=2 a=old b=new"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B07.1",
+          "outcome": {
+            "return": "distinct=true a.equals(b)=true sameHash=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B07.2",
+          "outcome": {
+            "return": "distinct=true b.equals(a)=true sameHash=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B07.3",
+          "outcome": {
+            "return": "distinct=true a.equals(b)=false b.equals(a)=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B07.4",
+          "outcome": {
+            "return": "distinct=true previous=old size=1 a=new b=new"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
