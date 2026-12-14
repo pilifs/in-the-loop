@@ -13,35 +13,37 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-14T15:10:35.786Z",
-  "duration_seconds": 1380286,
+  "ended": "2026-12-14T15:11:12.684Z",
+  "duration_seconds": 1380323,
   "stats": {
     "turns": 93,
-    "api_calls": 4370,
-    "tool_calls": 8795,
+    "api_calls": 4376,
+    "tool_calls": 8804,
     "tool_errors": 210,
     "compactions": 10,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 10379386,
-      "output_tokens": 1805091,
-      "cache_read_input_tokens": 1306378368,
+      "input_tokens": 10380899,
+      "output_tokens": 1805760,
+      "cache_read_input_tokens": 1308755840,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4487,
-    "exec": 4068,
+    "Bash": 4491,
+    "exec": 4072,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
-    "send_message_to_user_async": 7,
+    "send_message_to_user_async": 8,
     "request_user_input_async": 5,
     "followup_task": 4,
     "send_message": 1,
     "spawn_agent": 1
   },
   "files_touched": [
+    "llm-dlc/tools/redaction_rules.py",
+    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -72,8 +74,6 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
-    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
-    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-lifecycle-brief.md",
@@ -224,24 +224,24 @@
     {
       "index": 10,
       "started": "2026-12-14T13:35:47.220Z",
-      "ended": "2026-12-14T15:10:35.786Z",
+      "ended": "2026-12-14T15:11:12.684Z",
       "turns": 3,
-      "api_calls": 343,
+      "api_calls": 349,
       "usage": {
-        "input_tokens": 318607,
-        "output_tokens": 100509,
-        "cache_read_input_tokens": 84492544,
+        "input_tokens": 320120,
+        "output_tokens": 101178,
+        "cache_read_input_tokens": 86870016,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 395558
+      "peak_context_tokens": 397053
     }
   ],
   "log": {
-    "sha256": "23cc08fe52e2294aa10e2275a9becc11a0c00025b16310d5bbda746bca051adb",
-    "bytes": 48342315,
-    "lines": 33032,
+    "sha256": "0190d7f7483a08a4f6dc722afba82be1013c9c097f77791e8038d84d92977e86",
+    "bytes": 48360984,
+    "lines": 33074,
     "gzip_bytes": null,
-    "cutId": "0dd0233fa6d33047c15cc46db6f4fb416657e600838dc64a15c80bb5b4aa73cf",
+    "cutId": "5f0ad96752ada38b59002b06db2f6d202fe889b6fac90ab50b9a91ce7e02198c",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7270,6 +7270,14 @@
       "summary": "Refresh the setup recovery handoff after Spring job collection",
       "body": "Join the tested changes in 43eb4ede with the writer line at 6718c560889a. Only the producer manifest conflicted. Verified the writer union preserves both parents' bindings. The incoming job results and generated pages selected no additional suites.",
       "log_sha256": "23cc08fe52e2294aa10e2275a9becc11a0c00025b16310d5bbda746bca051adb"
+    },
+    {
+      "change_id": "potwsqnxrrmysuvwplouqwzmnlrnytlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261214-143000-spring-02-web-w09-landed-tests-c642da03: passed: 3 passed step(s) in 8m09s, peak 5.6 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the spring-02-web-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "0190d7f7483a08a4f6dc722afba82be1013c9c097f77791e8038d84d92977e86"
     }
   ],
   "logs": {
@@ -9526,6 +9534,15 @@
       "lines": 33032,
       "gzip_bytes": null,
       "cutId": "0dd0233fa6d33047c15cc46db6f4fb416657e600838dc64a15c80bb5b4aa73cf",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "0190d7f7483a08a4f6dc722afba82be1013c9c097f77791e8038d84d92977e86": {
+      "url": null,
+      "bytes": 48360984,
+      "lines": 33074,
+      "gzip_bytes": null,
+      "cutId": "5f0ad96752ada38b59002b06db2f6d202fe889b6fac90ab50b9a91ce7e02198c",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }
