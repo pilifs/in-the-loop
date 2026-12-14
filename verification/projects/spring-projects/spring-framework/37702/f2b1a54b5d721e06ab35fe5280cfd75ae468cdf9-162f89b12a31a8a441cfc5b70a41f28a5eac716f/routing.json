@@ -1,0 +1,79 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37702",
+  "revisions": {
+    "parent": "f2b1a54b5d721e06ab35fe5280cfd75ae468cdf9",
+    "fix": "162f89b12a31a8a441cfc5b70a41f28a5eac716f"
+  },
+  "trees": {
+    "parent": "998f99896dec0e989b0f53a440a86a4c51b1bbc1",
+    "fix": "1e66240ea2a0c972de1925954a859a4e069ce282"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-context/src/main/java/org/springframework/jmx/support/MBeanRegistrationSupport.java",
+          "blob": "10de319eefaacb97010e3a13d53afb5cd413760c",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-context/src/main/java/org/springframework/jmx/support/MBeanRegistrationSupport.java",
+          "blob": "657a2dc75170d7e52cd3a8b2de9de8bc0573b4d1",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-context/src/test/java/org/springframework/jmx/export/MBeanExporterTests.java",
+          "blob": "5c1345abe7d3ac5c82e0c9dcbbe08e8a2b026ea2",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-context/src/test/java/org/springframework/jmx/export/MBeanExporterTests.java",
+          "blob": "1ee55761918cfb14015474f1b2d5d388ab8b52fd",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

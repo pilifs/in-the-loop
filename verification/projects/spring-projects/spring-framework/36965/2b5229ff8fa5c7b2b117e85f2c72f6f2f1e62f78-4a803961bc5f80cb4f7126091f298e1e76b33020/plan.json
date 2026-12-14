@@ -1,0 +1,168 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/36965",
+  "revisions": {
+    "parent": "2b5229ff8fa5c7b2b117e85f2c72f6f2f1e62f78",
+    "fix": "4a803961bc5f80cb4f7126091f298e1e76b33020"
+  },
+  "routingSha256": "2d0864a0b30f2b71235a40875bb67f61646fc9fbce8f02ce6a5dc484f3fc202d",
+  "brief": "llm-dlc/loops/spring-01-core.md",
+  "summary": "Spring Framework #36965 · Generated Java expressions preserve non-finite floating values",
+  "entry": "Render `ValueCodeGenerator.withDefaults().generateCode(value).toString()`. Insert the unmodified expression into a fresh static method returning `Object` in an otherwise empty class. Compile in memory with `ToolProvider.getSystemJavaCompiler()` and invoke on success. Record expression, compilation status, boxed class and value.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/36965/2b5229ff8fa5c7b2b117e85f2c72f6f2f1e62f78-4a803961bc5f80cb4f7126091f298e1e76b33020/public",
+    "module": "spring-core",
+    "provider": "org.springframework.aot.generate.ValueCodeGenerator",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "0c6b67e1f4936ecc26e6c0eed916a160af14f74e37fa5cefcc0daa1b4ac0e0c1",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium",
+      "task": "landed-tests"
+    },
+    "observation": {
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium",
+      "task": "landed-tests"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-01-core-observations",
+    "row": "c05"
+  },
+  "claims": [
+    {
+      "id": "C05.1",
+      "role": "Intent",
+      "basis": "No binding for `InfinityF` exists in the fixture. The wrapper constant is typed and signed.",
+      "deployment": "pins",
+      "control": "C05.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "expression=[InfinityF] compiled=false errors=[compiler.err.cant.resolve"
+          ]
+        },
+        "fix": {
+          "return": "expression=[java.lang.Float.POSITIVE_INFINITY] compiled=true type=java.lang.Float value=Infinity nan=false"
+        }
+      },
+      "domain": "Use `Float.POSITIVE_INFINITY`.",
+      "statement": "`InfinityF`, compilation fails → `java.lang.Float.POSITIVE_INFINITY`, compiles and returns positive infinite `Float`.",
+      "falsifier": "The merge fails compilation, widens to `Double` or loses the sign.",
+      "observerChallenge": {
+        "alternative": "The merge fails compilation, widens to `Double` or loses the sign.",
+        "observation": "Use `Float.POSITIVE_INFINITY`. `InfinityF`, compilation fails → `java.lang.Float.POSITIVE_INFINITY`, compiles and returns positive infinite `Float`.",
+        "independentControl": "C05.3 — One half is exactly representable. The suffix determines boxing."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "C05.2",
+      "role": "Variation",
+      "basis": "Negation reverses infinity’s sign and preserves its precision.",
+      "deployment": "pins",
+      "control": "C05.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "expression=[-InfinityF] compiled=false errors=[compiler.err.cant.resolve"
+          ]
+        },
+        "fix": {
+          "return": "expression=[java.lang.Float.NEGATIVE_INFINITY] compiled=true type=java.lang.Float value=-Infinity nan=false"
+        }
+      },
+      "domain": "Change only the sign of the infinity.",
+      "statement": "`-InfinityF`, fails → `java.lang.Float.NEGATIVE_INFINITY`, compiles and returns negative infinite `Float`.",
+      "falsifier": "Same sign as the intent or different type on the merge.",
+      "observerChallenge": {
+        "alternative": "Same sign as the intent or different type on the merge.",
+        "observation": "Change only the sign of the infinity. `-InfinityF`, fails → `java.lang.Float.NEGATIVE_INFINITY`, compiles and returns negative infinite `Float`.",
+        "independentControl": "C05.3 — One half is exactly representable. The suffix determines boxing."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "C05.3",
+      "role": "Control",
+      "basis": "One half is exactly representable. The suffix determines boxing.",
+      "deployment": "pins",
+      "control": "C05.3",
+      "expected": {
+        "parent": {
+          "return": "expression=[0.5F] compiled=true type=java.lang.Float value=0.5 nan=false"
+        },
+        "fix": {
+          "return": "expression=[0.5F] compiled=true type=java.lang.Float value=0.5 nan=false"
+        }
+      },
+      "domain": "Use finite `0.5f`.",
+      "statement": "Both emit `0.5F`, compile and return `Float` equal to 0.5.",
+      "falsifier": "Either produces a different expression or boxed value.",
+      "observerChallenge": {
+        "alternative": "Either produces a different expression or boxed value.",
+        "observation": "Use finite `0.5f`. Both emit `0.5F`, compile and return `Float` equal to 0.5.",
+        "independentControl": "One half is exactly representable. The suffix determines boxing."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "C05.4",
+      "role": "Challenge",
+      "basis": "Check wrapper type before the corresponding `isNaN` predicate. NaN has no equal numeric counterpart.",
+      "deployment": "pins",
+      "control": "C05.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "expression=[(double) NaN] compiled=false errors=[compiler.err.cant.resolve",
+            "expression=[NaNF] compiled=false errors=[compiler.err.cant.resolve"
+          ]
+        },
+        "fix": {
+          "return": "expression=[java.lang.Double.NaN] compiled=true type=java.lang.Double value=NaN nan=true / expression=[java.lang.Float.NaN] compiled=true type=java.lang.Float value=NaN nan=true"
+        }
+      },
+      "domain": "In separate compilations use `Double.NaN`, then `Float.NaN`.",
+      "statement": "Parent emits `(double) NaN` and `NaNF`, both fail. Merge emits `java.lang.Double.NaN` and `java.lang.Float.NaN`, both compile with respective wrapper and `isNaN` true.",
+      "falsifier": "Either merged expression compiles into a finite or wrong-precision result, or fails.",
+      "observerChallenge": {
+        "alternative": "The generated token looks plausible but javac rejects it or the result boxes at a different precision.",
+        "observation": "Compile each expression in isolation as Object, then inspect the actual wrapper, sign and NaN predicate.",
+        "independentControl": "C05.3 — One half is exactly representable. The suffix determines boxing."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "Fresh in-memory Java compiler and isolated class loader for each expression. No earlier caller or verdict reused."
+}

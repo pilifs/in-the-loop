@@ -1,0 +1,50 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37737",
+  "revisions": {
+    "parent": "ecd5e5ee2e1fd50c57abe1acd762b7db945309bf",
+    "fix": "9d3ca1146f5640abbc9cce31140d13313ca73f09"
+  },
+  "trees": {
+    "parent": "f6272aa93e118d674eba0f125caa666acd9873d6",
+    "fix": "6219da564a3378d88d75e07116c06c9d99d989ef"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-core/src/main/java/org/springframework/util/LinkedCaseInsensitiveMap.java",
+          "blob": "e54e4b4864c2fe1037d0bbd3caafac57f1a55fe4",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-core/src/main/java/org/springframework/util/LinkedCaseInsensitiveMap.java",
+          "blob": "b2838658324daba1fe5ed99902fa26cdea7577ef",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

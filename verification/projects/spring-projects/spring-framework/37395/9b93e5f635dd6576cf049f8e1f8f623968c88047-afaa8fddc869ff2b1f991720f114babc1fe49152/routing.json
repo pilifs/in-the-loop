@@ -1,0 +1,50 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37395",
+  "revisions": {
+    "parent": "9b93e5f635dd6576cf049f8e1f8f623968c88047",
+    "fix": "afaa8fddc869ff2b1f991720f114babc1fe49152"
+  },
+  "trees": {
+    "parent": "5303cf47ab746df1b51c8984aec828a64f0837d3",
+    "fix": "bd478619d45202a3707871dad0c80476cbf8cda0"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-core/src/main/java/org/springframework/core/annotation/AnnotationAttributes.java",
+          "blob": "82941489e6d684d24787b3010b55417f6d5e39e9",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-core/src/main/java/org/springframework/core/annotation/AnnotationAttributes.java",
+          "blob": "73275f36d0be52f7d456d5ad68531e514d7f5f76",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

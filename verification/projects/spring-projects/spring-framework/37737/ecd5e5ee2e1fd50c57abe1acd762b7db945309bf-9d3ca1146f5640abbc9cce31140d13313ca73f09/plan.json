@@ -1,0 +1,161 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37737",
+  "revisions": {
+    "parent": "ecd5e5ee2e1fd50c57abe1acd762b7db945309bf",
+    "fix": "9d3ca1146f5640abbc9cce31140d13313ca73f09"
+  },
+  "routingSha256": "eaf9ec07e5626e8d1df66239cc9e9c85d1402a43f3e5b351201b1123f0c74a60",
+  "brief": "llm-dlc/loops/spring-01-core.md",
+  "summary": "Spring Framework #37737 · A null mapping still counts as a removal",
+  "entry": "Create a fresh `LinkedCaseInsensitiveMap<String>(Locale.ROOT)` with `Key → null`, then `Keep → y`. Retain `s = m.keySet()`. Record `m.containsKey(\"KEY\")`, the result of `s.remove(\"KEY\")`, then `m.containsKey(\"key\")`, the ordered keys in `s` and a second identical removal.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37737/ecd5e5ee2e1fd50c57abe1acd762b7db945309bf-9d3ca1146f5640abbc9cce31140d13313ca73f09/public",
+    "module": "spring-core",
+    "provider": "org.springframework.util.LinkedCaseInsensitiveMap",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "37fe74e4e460eba8676d8f5ad60810ba01c21b1ded2974dbdb14fa315b60020a",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium",
+      "task": "landed-tests"
+    },
+    "observation": {
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium",
+      "task": "landed-tests"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-01-core-observations",
+    "row": "c01"
+  },
+  "claims": [
+    {
+      "id": "C01.1",
+      "role": "Intent",
+      "basis": "A set removal reports a change in membership. A null old value is compatible with membership.",
+      "deployment": "pins",
+      "control": "C01.3",
+      "expected": {
+        "parent": {
+          "return": "before=true first=false present=false keys=[Keep] size=1 KEY=null KEEP=y / second=false present=false keys=[Keep] size=1 KEY=null KEEP=y"
+        },
+        "fix": {
+          "return": "before=true first=true present=false keys=[Keep] size=1 KEY=null KEEP=y / second=false present=false keys=[Keep] size=1 KEY=null KEEP=y"
+        }
+      },
+      "domain": "Remove `KEY` twice, sampling state between calls.",
+      "statement": "First return `false → true`. Both go from present to absent, retain `[Keep]` and return `false` on the second call.",
+      "falsifier": "The merge returns false first, leaves a folded key present or reports a second change.",
+      "observerChallenge": {
+        "alternative": "The merge returns false first, leaves a folded key present or reports a second change.",
+        "observation": "Remove `KEY` twice, sampling state between calls. First return `false → true`. Both go from present to absent, retain `[Keep]` and return `false` on the second call.",
+        "independentControl": "C01.3 — The old mapping now has an unambiguous non-null value."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "C01.2",
+      "role": "Variation",
+      "basis": "Exact and folded spellings designate one entry.",
+      "deployment": "pins",
+      "control": "C01.3",
+      "expected": {
+        "parent": {
+          "return": "before=true first=false present=false keys=[Keep] size=1 KEY=null KEEP=y / second=false present=false keys=[Keep] size=1 KEY=null KEEP=y"
+        },
+        "fix": {
+          "return": "before=true first=true present=false keys=[Keep] size=1 KEY=null KEEP=y / second=false present=false keys=[Keep] size=1 KEY=null KEEP=y"
+        }
+      },
+      "domain": "Change only the requested spelling to `Key` in both removals.",
+      "statement": "The first return remains `false → true`. Both leave `[Keep]`, the key absent and the second return false.",
+      "falsifier": "Exact case repairs the parent or changes the merged result.",
+      "observerChallenge": {
+        "alternative": "Exact case repairs the parent or changes the merged result.",
+        "observation": "Change only the requested spelling to `Key` in both removals. The first return remains `false → true`. Both leave `[Keep]`, the key absent and the second return false.",
+        "independentControl": "C01.3 — The old mapping now has an unambiguous non-null value."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "C01.3",
+      "role": "Control",
+      "basis": "The old mapping now has an unambiguous non-null value.",
+      "deployment": "pins",
+      "control": "C01.3",
+      "expected": {
+        "parent": {
+          "return": "before=true first=true present=false keys=[Keep] size=1 KEY=null KEEP=y / second=false present=false keys=[Keep] size=1 KEY=null KEEP=y"
+        },
+        "fix": {
+          "return": "before=true first=true present=false keys=[Keep] size=1 KEY=null KEEP=y / second=false present=false keys=[Keep] size=1 KEY=null KEEP=y"
+        }
+      },
+      "domain": "Change only the original value to `x`.",
+      "statement": "Both return true then false, with only `[Keep]` left after the first call.",
+      "falsifier": "Either misses the first removal or touches the survivor.",
+      "observerChallenge": {
+        "alternative": "Either misses the first removal or touches the survivor.",
+        "observation": "Change only the original value to `x`. Both return true then false, with only `[Keep]` left after the first call.",
+        "independentControl": "The old mapping now has an unambiguous non-null value."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "C01.4",
+      "role": "Challenge",
+      "basis": "A new insertion belongs at the end and must use the new spelling.",
+      "deployment": "pins",
+      "control": "C01.3",
+      "expected": {
+        "parent": {
+          "return": "before=true first=false present=false keys=[Keep] size=1 KEY=null KEEP=y / put=null present=true keys=[Keep, key] size=2 KEY=z KEEP=y"
+        },
+        "fix": {
+          "return": "before=true first=true present=false keys=[Keep] size=1 KEY=null KEEP=y / put=null present=true keys=[Keep, key] size=2 KEY=z KEEP=y"
+        }
+      },
+      "domain": "After the original first removal, put `key → z` and iterate the retained view, then read `m.get(\"KEY\")`.",
+      "statement": "Despite the different first return, both must expose `[Keep, key]`, size 2 and `z`.",
+      "falsifier": "A stale spelling, wrong order or failed uppercase read on either side.",
+      "observerChallenge": {
+        "alternative": "The folded index is stale, or the view caches the old spelling after removal.",
+        "observation": "Read the first change flag separately, then iterate the original view and query both uppercase keys after reinsertion.",
+        "independentControl": "C01.3 — The old mapping now has an unambiguous non-null value."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "The retained key view follows Spring #37394. The Locale.ROOT map and folded readback adapt example 483 (#37351) to a null-valued removal and reinsertion."
+}

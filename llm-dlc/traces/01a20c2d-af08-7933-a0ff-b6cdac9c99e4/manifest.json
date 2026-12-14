@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review and implement `~/code/scripts/analysis/beyond-jbmc-java-change-verification-campaign.md`. The last few runs have gone quite well, so be aspirational with how you approach the work to maximize q",
   "client": {
@@ -9,29 +9,30 @@
     "version": "0.170.0"
   },
   "models": [
-    "gpt-6.2-astra"
+    "gpt-6.2-astra",
+    "gpt-6.3-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-07T15:15:28.928Z",
-  "duration_seconds": 1155878,
+  "ended": "2026-12-14T13:08:05.385Z",
+  "duration_seconds": 1753035,
   "stats": {
-    "turns": 97,
-    "api_calls": 14460,
-    "tool_calls": 34457,
-    "tool_errors": 724,
+    "turns": 98,
+    "api_calls": 14522,
+    "tool_calls": 34757,
+    "tool_errors": 729,
     "compactions": 63,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 20690161,
-      "output_tokens": 8408429,
-      "cache_read_input_tokens": 3993126784,
+      "input_tokens": 20964405,
+      "output_tokens": 8433046,
+      "cache_read_input_tokens": 4007466496,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 18362,
-    "exec": 13687,
-    "apply_patch": 1858,
+    "Bash": 18597,
+    "exec": 13749,
+    "apply_patch": 1861,
     "wait": 360,
     "sleep": 126,
     "send_message": 43,
@@ -734,6 +735,21 @@
     "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/public/caller/PublicCaller.java",
     "verification/projects/netty/netty/17610/45042366d326714decc35516aa458d0da57ec8a3-751a5edc226a9cc40eff7a8a550d42ae0463f75c/public/caller/PublicCaller.java",
     "verification/projects/spring-projects/spring-boot/52368/215ec656c80b8d24852b9b9489226d2bc205b0f3-b4e4837b73228444f6437f50349ea873c1d80b92/public/caller/PublicCaller.java",
+    "verification/projects/spring-projects/spring-framework/36915/42c0a9bcc6755d0938f5b4854308c5e62856bfb9-d4fa386f8136d2330af1fa4f3b92d1888654e13b/public/caller/PublicCaller.java",
+    "verification/projects/spring-projects/spring-framework/36919/34ed7a5e2262a0999b41215aa8f805c32780245b-6316c06a9772a88001e73f04b595eb10ee42f4cb/public/caller/PublicCaller.java",
+    "verification/projects/spring-projects/spring-framework/36919/34ed7a5e2262a0999b41215aa8f805c32780245b-6316c06a9772a88001e73f04b595eb10ee42f4cb/public/fixtures/1/Probe.java",
+    "verification/projects/spring-projects/spring-framework/36919/34ed7a5e2262a0999b41215aa8f805c32780245b-6316c06a9772a88001e73f04b595eb10ee42f4cb/public/fixtures/2/Probe.java",
+    "verification/projects/spring-projects/spring-framework/36919/34ed7a5e2262a0999b41215aa8f805c32780245b-6316c06a9772a88001e73f04b595eb10ee42f4cb/public/fixtures/3/Probe.java",
+    "verification/projects/spring-projects/spring-framework/36919/34ed7a5e2262a0999b41215aa8f805c32780245b-6316c06a9772a88001e73f04b595eb10ee42f4cb/public/fixtures/4/Probe.java",
+    "verification/projects/spring-projects/spring-framework/36919/34ed7a5e2262a0999b41215aa8f805c32780245b-6316c06a9772a88001e73f04b595eb10ee42f4cb/public/fixtures/Tag.java",
+    "verification/projects/spring-projects/spring-framework/36965/2b5229ff8fa5c7b2b117e85f2c72f6f2f1e62f78-4a803961bc5f80cb4f7126091f298e1e76b33020/public/caller/PublicCaller.java",
+    "verification/projects/spring-projects/spring-framework/37395/9b93e5f635dd6576cf049f8e1f8f623968c88047-afaa8fddc869ff2b1f991720f114babc1fe49152/public/caller/PublicCaller.java",
+    "verification/projects/spring-projects/spring-framework/37413/46c87e4577beabcaa28500948268a8b2c06df334-9b14f1c0337cca18e5678dff6dc624cad1a26e90/public/caller/PublicCaller.java",
+    "verification/projects/spring-projects/spring-framework/37415/2c4183c327bf700b704cbb5d64c569df9ebfd1a5-bba8142174471a8b3370bfca8cb6ddaa7514a789/public/caller/PublicCaller.java",
+    "verification/projects/spring-projects/spring-framework/37437/f19cc58ee11496c2344bec06332c42c345b1dd26-b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356/public/caller/PublicCaller.java",
+    "verification/projects/spring-projects/spring-framework/37702/f2b1a54b5d721e06ab35fe5280cfd75ae468cdf9-162f89b12a31a8a441cfc5b70a41f28a5eac716f/public/caller/PublicCaller.java",
+    "verification/projects/spring-projects/spring-framework/37737/ecd5e5ee2e1fd50c57abe1acd762b7db945309bf-9d3ca1146f5640abbc9cce31140d13313ca73f09/public/caller/PublicCaller.java",
+    "verification/projects/spring-projects/spring-framework/37865/968d10cb65b8b851b7acfb28886f912749c0a069-6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0/public/caller/PublicCaller.java",
     "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/public/caller/PublicCaller.java",
     "verification/projects/xerial/sqlite-jdbc/1486/77ea1b1a9b6238f3c7c64fc46e90af2f7206c286-201218fa2e0aa974529bc9b283d9a33b54289f9f/public/fixtures/readback.py",
     "verification/setups/java-pr-intake-2026-11-30-observation-jdk/retain.py",
@@ -1936,24 +1952,26 @@
     {
       "index": 63,
       "started": "2026-12-07T15:13:11.564Z",
-      "ended": "2026-12-07T15:15:28.928Z",
-      "turns": 1,
-      "api_calls": 6,
+      "ended": "2026-12-14T13:08:05.385Z",
+      "turns": 2,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 56737,
-        "output_tokens": 5299,
-        "cache_read_input_tokens": 318848,
+        "input_tokens": 330981,
+        "output_tokens": 29916,
+        "cache_read_input_tokens": 14658560,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 72484
+      "peak_context_tokens": 292885
     }
   ],
   "log": {
-    "sha256": "a82ce2d1bea8b1a24b14e933c01de973ec38d5999761bffb23dbf47d43a6caf5",
-    "bytes": 240052844,
-    "lines": 113876,
-    "gzip_bytes": 44313904,
-    "path": "llm-dlc/traces/01a20c2d-af08-7933-a0ff-b6cdac9c99e4/logs/a82ce2d1bea8b1a24b14e933c01de973ec38d5999761bffb23dbf47d43a6caf5.jsonl.gz"
+    "sha256": "ecd467a2c715d00a370347d3e2c8d15d8d16c585a5851d1bedff9ce521a0285b",
+    "bytes": 176755401,
+    "lines": 114521,
+    "gzip_bytes": null,
+    "cutId": "f40aadba4878ddf3803e21e128a404f2d681bb6ac906861b2da10932cc478783",
+    "generation": 1,
+    "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4"
   },
   "subagents": [],
   "commits": [
@@ -8863,6 +8881,14 @@
       "summary": "Link each replayed Jackson claim to its original evidence",
       "body": "The readback returns each registered domain and four paths relative to the case. A reader can open the original verdict, private frames, independent graph reconstruction and corresponding JVM control directly from either claim.\n\nChecked both modes of the reader, all eight claim-to-receipt links, the independent graph digests and the actual JVM control names against the registered plan. All four affected suites passed.",
       "log_sha256": "430b5a37a2305d544e64cf6fe1496d54d2cb3cf924a011a23f1b71eb336a4bb7"
+    },
+    {
+      "change_id": "mwkyppunoqxltzutwnvmszyqtmrmpnlq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 41 Spring caller histories (verification pending)",
+      "body": "Bind all ten comparisons to the original setup, including the corrected multi-release build for #36919. Each job compiles its caller once and measures each history on both locked deployments in separate JVMs. The self-removal claim records partial state on failure. The compiler, annotation, XML, retry and MBean callers each preserve an independent control and a challenge.\n\nThe local tree classifier reproduced all ten decision digests. The ordered classpaths, original inventories, provider entries, exact Temurin 25 environments, 41 registrations and ten job input identities checked out. All six affected suites passed, covering 205 tests.\n\nBatch spring-01-core-observations contains jobs 20261214-130541-spring-01-core-obser-c01-afa99228, 20261214-130541-spring-01-core-obser-c02-8d295e05, 20261214-130541-spring-01-core-obser-c03-3ccb39ea, 20261214-130541-spring-01-core-obser-c04-5f890eb5, 20261214-130541-spring-01-core-obser-c05-d78075a0, 20261214-130541-spring-01-core-obser-c06-f90e9b2e, 20261214-130541-spring-01-core-obser-c07-189c426d, 20261214-130541-spring-01-core-obser-c08-bef747ae, 20261214-130541-spring-01-core-obser-c09-0adfe3c6 and 20261214-130541-spring-01-core-obser-c10-17065559.",
+      "log_sha256": "ecd467a2c715d00a370347d3e2c8d15d8d16c585a5851d1bedff9ce521a0285b"
     }
   ],
   "logs": {
@@ -11854,6 +11880,15 @@
       "gzip_bytes": 42414081,
       "url": null,
       "resealed": "bbcacdde32c6d46b0fdff645900fa130dbacc988890335ae8d3148aa913b73b3"
+    },
+    "ecd467a2c715d00a370347d3e2c8d15d8d16c585a5851d1bedff9ce521a0285b": {
+      "url": null,
+      "bytes": 176755401,
+      "lines": 114521,
+      "gzip_bytes": null,
+      "cutId": "f40aadba4878ddf3803e21e128a404f2d681bb6ac906861b2da10932cc478783",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
     }
   },
   "redaction_policy": 11,

@@ -1,0 +1,119 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37437",
+  "revisions": {
+    "parent": "f19cc58ee11496c2344bec06332c42c345b1dd26",
+    "fix": "b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356"
+  },
+  "entry": "org.springframework.core.retry.RetryPolicy",
+  "questions": [
+    {
+      "id": "C06.1",
+      "role": "Intent",
+      "basis": "42 milliseconds is 0.042 seconds. Use the duration’s ISO rendering.",
+      "deployment": "pins",
+      "control": "C06.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "getter=PT0.042S omitted=true active=false B=",
+            " text=DefaultRetryPolicy["
+          ]
+        },
+        "fix": {
+          "contains": [
+            "getter=PT0.042S omitted=false active=true B=",
+            " text=DefaultRetryPolicy["
+          ]
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "Set `d = Duration.ofMillis(42)`.",
+      "prediction": "`DefaultRetryPolicy[backOff=B] → DefaultRetryPolicy[timeout=PT0.042S, backOff=B]`.",
+      "refutation": "The merge loses the fraction or omits or duplicates the field."
+    },
+    {
+      "id": "C06.2",
+      "role": "Variation",
+      "basis": "Zero disables the timeout and should have no diagnostic field.",
+      "deployment": "pins",
+      "control": "C06.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "getter=PT0S omitted=true active=false B=",
+            " text=DefaultRetryPolicy["
+          ]
+        },
+        "fix": {
+          "contains": [
+            "getter=PT0S omitted=true active=false B=",
+            " text=DefaultRetryPolicy["
+          ]
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Change only `d` to `Duration.ZERO`.",
+      "prediction": "Both give `DefaultRetryPolicy[backOff=B]` with zero from the timeout getter.",
+      "refutation": "Either renders `timeout=PT0S` or changes the getter."
+    },
+    {
+      "id": "C06.3",
+      "role": "Control",
+      "basis": "Default and explicitly disabled describe the same configuration.",
+      "deployment": "pins",
+      "control": "C06.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "getter=PT0S omitted=true active=false B=",
+            " text=DefaultRetryPolicy["
+          ]
+        },
+        "fix": {
+          "contains": [
+            "getter=PT0S omitted=true active=false B=",
+            " text=DefaultRetryPolicy["
+          ]
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Leave the builder at defaults, with no `timeout` call.",
+      "prediction": "Both have zero timeout and render `DefaultRetryPolicy[backOff=B]`.",
+      "refutation": "Default output and explicit-zero output differ on either side."
+    },
+    {
+      "id": "C06.4",
+      "role": "Challenge",
+      "basis": "Enabled filters precede the timeout, which precedes the backoff. Reporting must leave the inclusion active.",
+      "deployment": "pins",
+      "control": "C06.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "getter=PT0.042S omitted=true active=false retry=true B=",
+            " text=DefaultRetryPolicy["
+          ]
+        },
+        "fix": {
+          "contains": [
+            "getter=PT0.042S omitted=false active=true retry=true B=",
+            " text=DefaultRetryPolicy["
+          ]
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "Add `.includes(IOException.class)` before the original timeout and call `shouldRetry(new IOException())` after rendering.",
+      "prediction": "Both return true. Both start with `DefaultRetryPolicy[includes=[java.io.IOException], ` then the parent has `backOff=B]` and the merge has `timeout=PT0.042S, backOff=B]`.",
+      "refutation": "Missing filter, reordered fields or the included exception no longer qualifies."
+    }
+  ]
+}

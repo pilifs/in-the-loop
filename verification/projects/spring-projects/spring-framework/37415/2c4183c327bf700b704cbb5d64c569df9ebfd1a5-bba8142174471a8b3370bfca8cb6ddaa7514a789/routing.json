@@ -1,0 +1,79 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37415",
+  "revisions": {
+    "parent": "2c4183c327bf700b704cbb5d64c569df9ebfd1a5",
+    "fix": "bba8142174471a8b3370bfca8cb6ddaa7514a789"
+  },
+  "trees": {
+    "parent": "24340bb2afb5d8104f16ae044367c05944b5b3d3",
+    "fix": "5b5798e9b8b078f0fa8750ac0eadeee914fd5304"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotationCollectors.java",
+          "blob": "3200a0bed8bc0392c07e57af09e7031d385f673f",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotationCollectors.java",
+          "blob": "b5fc8d85ca6c2e3cd943af872390a2ca20f705f4",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-core/src/test/java/org/springframework/core/annotation/MergedAnnotationCollectorsTests.java",
+          "blob": "6fae2feddbff62a604c1b8cb2892f504379d6f3e",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-core/src/test/java/org/springframework/core/annotation/MergedAnnotationCollectorsTests.java",
+          "blob": "5babd9de5aa2319d1562104f47b6acf646cb3b9f",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
