@@ -129,6 +129,63 @@
       }
     },
     {
+      "row": "W02-caller-runtime",
+      "override": {
+        "title": "W02: caller-runtime on the prepared inputs",
+        "case": "W02",
+        "description": "A task of the setup spring-02-web (request verification/setups/spring-02-web/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/673ab0c97e93df6ddfe6e556d8615019529ac5b0355f8e51b0faeb691cf6bb8a.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "673ab0c97e93df6ddfe6e556d8615019529ac5b0355f8e51b0faeb691cf6bb8a"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W02.json fix verification/setups/spring-02-web/out/W02/caller-runtime",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-02-web/out/W02/caller-runtime/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W02.json parent verification/setups/spring-02-web/out/W02/caller-runtime",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W02.json transplant verification/setups/spring-02-web/out/W02/caller-runtime",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-02-web/out/W02/caller-runtime/tests-fix.json",
+          "verification/setups/spring-02-web/out/W02/caller-runtime/artifacts-fix.json",
+          "verification/setups/spring-02-web/out/W02/caller-runtime/tests-parent.json",
+          "verification/setups/spring-02-web/out/W02/caller-runtime/artifacts-parent.json",
+          "verification/setups/spring-02-web/out/W02/caller-runtime/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
       "row": "W03-landed-tests",
       "override": {
         "title": "W03: landed-tests on the prepared inputs",
@@ -174,6 +231,63 @@
           "verification/setups/spring-02-web/out/W03/landed-tests/tests-parent.json",
           "verification/setups/spring-02-web/out/W03/landed-tests/artifacts-parent.json",
           "verification/setups/spring-02-web/out/W03/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "W03-caller-runtime",
+      "override": {
+        "title": "W03: caller-runtime on the prepared inputs",
+        "case": "W03",
+        "description": "A task of the setup spring-02-web (request verification/setups/spring-02-web/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/46581051a48b5203c652b1c38e6991f75cd32e1593df7b5e2e4dc10b2dc587e7.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "46581051a48b5203c652b1c38e6991f75cd32e1593df7b5e2e4dc10b2dc587e7"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W03.json fix verification/setups/spring-02-web/out/W03/caller-runtime",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-02-web/out/W03/caller-runtime/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W03.json parent verification/setups/spring-02-web/out/W03/caller-runtime",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W03.json transplant verification/setups/spring-02-web/out/W03/caller-runtime",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-02-web/out/W03/caller-runtime/tests-fix.json",
+          "verification/setups/spring-02-web/out/W03/caller-runtime/artifacts-fix.json",
+          "verification/setups/spring-02-web/out/W03/caller-runtime/tests-parent.json",
+          "verification/setups/spring-02-web/out/W03/caller-runtime/artifacts-parent.json",
+          "verification/setups/spring-02-web/out/W03/caller-runtime/tests-transplant.json"
         ],
         "resources": {
           "cpus": 4,
@@ -243,6 +357,63 @@
       }
     },
     {
+      "row": "W04-caller-runtime",
+      "override": {
+        "title": "W04: caller-runtime on the prepared inputs",
+        "case": "W04",
+        "description": "A task of the setup spring-02-web (request verification/setups/spring-02-web/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/23d5fa3d67091c419d196643715e3c667242874137538a8f76324696fa068437.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "23d5fa3d67091c419d196643715e3c667242874137538a8f76324696fa068437"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W04.json fix verification/setups/spring-02-web/out/W04/caller-runtime",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-02-web/out/W04/caller-runtime/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W04.json parent verification/setups/spring-02-web/out/W04/caller-runtime",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W04.json transplant verification/setups/spring-02-web/out/W04/caller-runtime",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-02-web/out/W04/caller-runtime/tests-fix.json",
+          "verification/setups/spring-02-web/out/W04/caller-runtime/artifacts-fix.json",
+          "verification/setups/spring-02-web/out/W04/caller-runtime/tests-parent.json",
+          "verification/setups/spring-02-web/out/W04/caller-runtime/artifacts-parent.json",
+          "verification/setups/spring-02-web/out/W04/caller-runtime/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
       "row": "W05-landed-tests",
       "override": {
         "title": "W05: landed-tests on the prepared inputs",
@@ -288,6 +459,63 @@
           "verification/setups/spring-02-web/out/W05/landed-tests/tests-parent.json",
           "verification/setups/spring-02-web/out/W05/landed-tests/artifacts-parent.json",
           "verification/setups/spring-02-web/out/W05/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "W05-caller-runtime",
+      "override": {
+        "title": "W05: caller-runtime on the prepared inputs",
+        "case": "W05",
+        "description": "A task of the setup spring-02-web (request verification/setups/spring-02-web/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a1c29dc8efac5f70ce765290245cdcc385fd48bc51503175347ac73f562210ce.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "a1c29dc8efac5f70ce765290245cdcc385fd48bc51503175347ac73f562210ce"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W05.json fix verification/setups/spring-02-web/out/W05/caller-runtime",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-02-web/out/W05/caller-runtime/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W05.json parent verification/setups/spring-02-web/out/W05/caller-runtime",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W05.json transplant verification/setups/spring-02-web/out/W05/caller-runtime",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-02-web/out/W05/caller-runtime/tests-fix.json",
+          "verification/setups/spring-02-web/out/W05/caller-runtime/artifacts-fix.json",
+          "verification/setups/spring-02-web/out/W05/caller-runtime/tests-parent.json",
+          "verification/setups/spring-02-web/out/W05/caller-runtime/artifacts-parent.json",
+          "verification/setups/spring-02-web/out/W05/caller-runtime/tests-transplant.json"
         ],
         "resources": {
           "cpus": 4,
@@ -414,6 +642,63 @@
       }
     },
     {
+      "row": "W07-caller-runtime",
+      "override": {
+        "title": "W07: caller-runtime on the prepared inputs",
+        "case": "W07",
+        "description": "A task of the setup spring-02-web (request verification/setups/spring-02-web/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5d39b3b4086282425c2adc1146e17134b8f26af702cb02def86229403804da50.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "5d39b3b4086282425c2adc1146e17134b8f26af702cb02def86229403804da50"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W07.json fix verification/setups/spring-02-web/out/W07/caller-runtime",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-02-web/out/W07/caller-runtime/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W07.json parent verification/setups/spring-02-web/out/W07/caller-runtime",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W07.json transplant verification/setups/spring-02-web/out/W07/caller-runtime",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-02-web/out/W07/caller-runtime/tests-fix.json",
+          "verification/setups/spring-02-web/out/W07/caller-runtime/artifacts-fix.json",
+          "verification/setups/spring-02-web/out/W07/caller-runtime/tests-parent.json",
+          "verification/setups/spring-02-web/out/W07/caller-runtime/artifacts-parent.json",
+          "verification/setups/spring-02-web/out/W07/caller-runtime/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
       "row": "W08-landed-tests",
       "override": {
         "title": "W08: landed-tests on the prepared inputs",
@@ -516,6 +801,63 @@
           "verification/setups/spring-02-web/out/W09/landed-tests/tests-parent.json",
           "verification/setups/spring-02-web/out/W09/landed-tests/artifacts-parent.json",
           "verification/setups/spring-02-web/out/W09/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "W09-caller-runtime",
+      "override": {
+        "title": "W09: caller-runtime on the prepared inputs",
+        "case": "W09",
+        "description": "A task of the setup spring-02-web (request verification/setups/spring-02-web/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/4e228b0d6b71f7a8ac47f8e95a274d3bfca701ee4681d8b5c65c76aee73c4224.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "4e228b0d6b71f7a8ac47f8e95a274d3bfca701ee4681d8b5c65c76aee73c4224"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W09.json fix verification/setups/spring-02-web/out/W09/caller-runtime",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-02-web/out/W09/caller-runtime/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W09.json parent verification/setups/spring-02-web/out/W09/caller-runtime",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W09.json transplant verification/setups/spring-02-web/out/W09/caller-runtime",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-02-web/out/W09/caller-runtime/tests-fix.json",
+          "verification/setups/spring-02-web/out/W09/caller-runtime/artifacts-fix.json",
+          "verification/setups/spring-02-web/out/W09/caller-runtime/tests-parent.json",
+          "verification/setups/spring-02-web/out/W09/caller-runtime/artifacts-parent.json",
+          "verification/setups/spring-02-web/out/W09/caller-runtime/tests-transplant.json"
         ],
         "resources": {
           "cpus": 4,

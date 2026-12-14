@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-14T14:07:03.567Z",
-  "duration_seconds": 1756573,
+  "ended": "2026-12-14T15:56:29.563Z",
+  "duration_seconds": 1763139,
   "stats": {
-    "turns": 99,
-    "api_calls": 14749,
-    "tool_calls": 35459,
-    "tool_errors": 744,
+    "turns": 100,
+    "api_calls": 14792,
+    "tool_calls": 35637,
+    "tool_errors": 752,
     "compactions": 64,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 21675598,
-      "output_tokens": 8501860,
-      "cache_read_input_tokens": 4099494528,
+      "input_tokens": 21818518,
+      "output_tokens": 8512988,
+      "cache_read_input_tokens": 4106836000,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 19066,
-    "exec": 13972,
+    "Bash": 19201,
+    "exec": 14015,
     "apply_patch": 1870,
     "wait": 360,
     "sleep": 127,
@@ -1972,24 +1972,24 @@
     {
       "index": 64,
       "started": "2026-12-14T14:04:53.255Z",
-      "ended": "2026-12-14T14:07:03.567Z",
-      "turns": 1,
-      "api_calls": 8,
+      "ended": "2026-12-14T15:56:29.563Z",
+      "turns": 2,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 63407,
-        "output_tokens": 4110,
-        "cache_read_input_tokens": 433792,
+        "input_tokens": 206327,
+        "output_tokens": 15238,
+        "cache_read_input_tokens": 7775264,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 74122
+      "peak_context_tokens": 218700
     }
   ],
   "log": {
-    "sha256": "84c005b92a3bb714041766ab8d94ce385d30dc20f8a532f7fa01b7d2aa06eb71",
-    "bytes": 179188800,
-    "lines": 116654,
+    "sha256": "8ccb61ba5be8d2599bbcc8c2f1edcf7b83a8888e9f17dd7bb0500c1ab4fc9a1a",
+    "bytes": 180480832,
+    "lines": 117069,
     "gzip_bytes": null,
-    "cutId": "482f79823f2e8e4d313f058a92da93f6e08420565e624365c2f53f5b92924c16",
+    "cutId": "dedf7c872086d690e30bb869d9bd0e5458f0f46251eaa21e6e512f4edc8803dd",
     "generation": 1,
     "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4"
   },
@@ -8941,6 +8941,14 @@
       "summary": "Ask for the spring-02-web setup and pin its ten cases (verification pending)",
       "body": "One setup request for the ten merged Spring Framework web pull requests of llm-dlc/loops/spring-02-web.md (W01-W10), every case from the task template landed-tests, with the runtime closure kept of the module each brief caller uses: spring-web (W01, W08, W10), spring-web and spring-test (W02-W04, W07), spring-webmvc and spring-test (W05, W09), spring-test (W06, with spring-webmvc). W07 also keeps a detached closure of the JAXB provider the landed tests use (com.sun.xml.bind jaxb-impl and jaxb-core 3.0.2). expand read the profile and each pin's wrapper: JDK 25 with toolchains 17, 21, 25 from sdkman, Gradle 9.7.1 to 9.9.3. All 19 distinct commits are in the bare mirror. Pin job 20261214-143000-spring-02-web-pin-pin-663c97fd, batch spring-02-web-pin.",
       "log_sha256": "84c005b92a3bb714041766ab8d94ce385d30dc20f8a532f7fa01b7d2aa06eb71"
+    },
+    {
+      "change_id": "mknlnzqpuoyzumyovquovuxomkztyvxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare matching Spring Test mocks (verification pending)",
+      "body": "Six test receipts kept only changed modules. Request the public mock JAR and the changed Spring modules together on the original pins, retaining all prior tests and their receipts. The ten existing jobs were unchanged. Checked every new task spec against its operation, validated the request and dry run, and passed all 830 tests in 37 affected suites.\n\nBatch spring-02-web adds 20261214-143000-spring-02-web-w02-caller-runtime-a023ea78, 20261214-143000-spring-02-web-w03-caller-runtime-ac980b59, 20261214-143000-spring-02-web-w04-caller-runtime-b559c947, 20261214-143000-spring-02-web-w05-caller-runtime-af8084c6, 20261214-143000-spring-02-web-w07-caller-runtime-0bc16682 and 20261214-143000-spring-02-web-w09-caller-runtime-e901e009.",
+      "log_sha256": "8ccb61ba5be8d2599bbcc8c2f1edcf7b83a8888e9f17dd7bb0500c1ab4fc9a1a"
     }
   ],
   "logs": {
@@ -11975,6 +11983,15 @@
       "lines": 116654,
       "gzip_bytes": null,
       "cutId": "482f79823f2e8e4d313f058a92da93f6e08420565e624365c2f53f5b92924c16",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "8ccb61ba5be8d2599bbcc8c2f1edcf7b83a8888e9f17dd7bb0500c1ab4fc9a1a": {
+      "url": null,
+      "bytes": 180480832,
+      "lines": 117069,
+      "gzip_bytes": null,
+      "cutId": "dedf7c872086d690e30bb869d9bd0e5458f0f46251eaa21e6e512f4edc8803dd",
       "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
       "generation": 1
     }

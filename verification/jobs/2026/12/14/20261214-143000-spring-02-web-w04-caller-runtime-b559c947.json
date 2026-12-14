@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-143000-spring-02-web-w04-caller-runtime-b559c947",
+  "title": "W04: caller-runtime on the prepared inputs",
+  "description": "A task of the setup spring-02-web (request verification/setups/spring-02-web/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/23d5fa3d67091c419d196643715e3c667242874137538a8f76324696fa068437.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "spring-02-web"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "W04",
+  "batch": {
+    "id": "spring-02-web",
+    "row": "W04-caller-runtime",
+    "work": "b559c9479350c7513e13152c02ce10f0a2b1b863d625361bfed669b84b49a864"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/spring-02-web.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-14T14:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "23d5fa3d67091c419d196643715e3c667242874137538a8f76324696fa068437"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W04.json fix verification/setups/spring-02-web/out/W04/caller-runtime",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/spring-02-web/out/W04/caller-runtime/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W04.json parent verification/setups/spring-02-web/out/W04/caller-runtime",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-02-web/caller/cases/W04.json transplant verification/setups/spring-02-web/out/W04/caller-runtime",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/spring-02-web/out/W04/caller-runtime/tests-fix.json",
+    "verification/setups/spring-02-web/out/W04/caller-runtime/artifacts-fix.json",
+    "verification/setups/spring-02-web/out/W04/caller-runtime/tests-parent.json",
+    "verification/setups/spring-02-web/out/W04/caller-runtime/artifacts-parent.json",
+    "verification/setups/spring-02-web/out/W04/caller-runtime/tests-transplant.json"
+  ]
+}

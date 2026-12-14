@@ -29,5 +29,12 @@
     "what": "Dependencies at a -SNAPSHOT version (micrometer-bom 1.18.1-SNAPSHOT, and reactor-bom 2026.0.1-SNAPSHOT where a pin names it) are resolved as repo.spring.io/snapshot serves them now, and recorded by digest",
     "why": "The pins of W01-W06 are on main at 7.1.1-SNAPSHOT and their platform imports snapshot BOMs. repo.spring.io/snapshot is the profile's repository and allowed; a snapshot it serves today may be a later build than the one the pin was tested against in December 2026. The receipt's runtime closure names each resolved jar by coordinates and digest, which is what the domain agent's classpath uses on both sides of a case, so the two sides share them; the domain agent should say that the dependency was the served snapshot, not the one of the pin's date, where a claim could depend on it.",
     "at": "2026-12-14T14:19:50+00:00"
+  },
+  {
+    "by": "Spring Web domain agent (Codex)",
+    "what": "Keep the original test receipts. W02 through W05, W07 and W09 need a second task with spring-test listed in jarModules.",
+    "why": "The first offline inventories had scopes only for changed modules. The runtime selection alone did not build the unmodified spring-test archive. The new caller-runtime tasks keep the original pins, tests and tools and explicitly build the mocks beside each changed module. W06 already has spring-webmvc as a sibling of spring-test. W01, W08 and W10 need only the original spring-web scope.",
+    "supersedes": 2,
+    "at": "2026-12-14T15:52:06+00:00"
   }
 ]
