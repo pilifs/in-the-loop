@@ -1,0 +1,121 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign, as in spring-02-web and spring-03-boot: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the build tool's distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "SPRING04_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "J09: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "J09",
+  "describes": {
+    "batch": "spring-04-batch",
+    "case": "J09",
+    "project": "https://github.com/spring-projects/spring-batch.git",
+    "pullRequest": "https://github.com/spring-projects/spring-batch/pull/3682",
+    "revisions": {
+      "parent": "0ecc0521908a9892e4e18e09cee20dfd20580871",
+      "fix": "b9fa9c37867829762e61e499c1d16a20b1c9e9c9"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-1.8.0_512",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/case_task.py",
+    "templateSha256": "3ca777485da9dee71f249f2c9322d47a72683aa77fcb7b22d72a535fc429144f",
+    "spec": {
+      "path": "verification/setups/spring-04-batch/cases/J09.json",
+      "sha256": "3914313eb85819c19bc8dcd93d3fd7c2f6892a30a65f16a6970c3cca5d44d85e"
+    },
+    "build": "gradle on JDK 8",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "gradleHome": "the step's own, kept between a resolution's rounds",
+    "runtime": "the runtime closure of spring-batch-infrastructure is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "spring-projects/spring-batch",
+      "settings": []
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/",
+    "https://repo.spring.io/plugins-release/",
+    "https://repo.spring.io/release/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/spring-batch.git",
+    {
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-6.0.1-all.zip",
+      "url": "https://services.gradle.org/distributions/gradle-6.0.1-all.zip",
+      "sha256": "6f6cfdbb12a577c3845522a1c7fbfe1295ea05d87edabedd4e23fd2bf02b88b1"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/spring-04-batch/input-lock.json",
+    "entries": [
+      "revision:spring-batch@0ecc0521908a9892e4e18e09cee20dfd20580871",
+      "revision:spring-batch@b9fa9c37867829762e61e499c1d16a20b1c9e9c9",
+      "tool:gradle-6.0.1-all",
+      "tool:jdk-1.8.0_512"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  }
+}
