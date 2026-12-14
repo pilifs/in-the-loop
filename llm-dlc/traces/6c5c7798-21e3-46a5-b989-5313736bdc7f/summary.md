@@ -43232,6 +43232,12 @@ change `kvyyuqpkynnk` · [log `8fbae98a4d4b`](https://terminalvalue.net/raw-trac
 
 Jobs: 20261214-231217-resolve-b4d514c2ec19-j01-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: b4d514c2ec19 for 20261214-210208-spring-04-batch-j01-landed-tests-5ad346ed. Admitted by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
 
+### Record verification results for 1 job(s)
+
+change `zztvkrqnlvrv` · [log `8fbae98a4d4b`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8fbae98a4d4baa22556b0b25aa89219352372f8ae73b7f62b5840915ff8f3adf.jsonl.gz)
+
+Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261214-231217-resolve-b4d514c2ec19-j01-build-the-jars: failed: 1 failed step(s) in 6m37s, peak 3.4 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/8fbae98a4d4baa22556b0b25aa89219352372f8ae73b7f62b5840915ff8f3adf.jsonl.gz) has every step in between: reasoning, tool calls and their results.
