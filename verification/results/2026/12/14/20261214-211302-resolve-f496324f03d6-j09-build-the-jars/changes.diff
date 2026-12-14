@@ -1,0 +1,1514 @@
+--- /dev/null
++++ b/verification/readiness/receipts/f496324f03d62682fd3a0345f33b9403c4a36917afed855e2b211c78683e1ca6.json
+@@ -0,0 +1,1511 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "f496324f03d62682fd3a0345f33b9403c4a36917afed855e2b211c78683e1ca6",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "No cache of an earlier campaign, as in spring-02-web and spring-03-boot: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the build tool's distribution as a pinned input in the view."
++    },
++    "view": {
++      "env": "SPRING04_VIEW"
++    },
++    "door": {
++      "tools": [
++        "gradle"
++      ]
++    },
++    "schema": "itl-readiness-operation/v1",
++    "title": "J09: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
++    "consumer": "J09",
++    "describes": {
++      "batch": "spring-04-batch",
++      "case": "J09",
++      "project": "https://github.com/spring-projects/spring-batch.git",
++      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/3682",
++      "revisions": {
++        "parent": "0ecc0521908a9892e4e18e09cee20dfd20580871",
++        "fix": "b9fa9c37867829762e61e499c1d16a20b1c9e9c9"
++      },
++      "task": "landed-tests",
++      "jdk": "jdk-1.8.0_512",
++      "platform": "linux-x86_64",
++      "start": "empty dependency caches, the S batch's mirror first",
++      "template": "jobs/case_task.py",
++      "templateSha256": "3ca777485da9dee71f249f2c9322d47a72683aa77fcb7b22d72a535fc429144f",
++      "spec": {
++        "path": "verification/setups/spring-04-batch/cases/J09.json",
++        "sha256": "3914313eb85819c19bc8dcd93d3fd7c2f6892a30a65f16a6970c3cca5d44d85e"
++      },
++      "build": "gradle on JDK 8",
++      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
++      "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
++      "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
++      "gradleHome": "the step's own, kept between a resolution's rounds",
++      "runtime": "the runtime closure of spring-batch-infrastructure is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
++      "profile": {
++        "repository": "spring-projects/spring-batch",
++        "settings": []
++      }
++    },
++    "level": "tests-run",
++    "repositories": [
++      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
++      "https://repo.maven.apache.org/maven2/",
++      "https://plugins.gradle.org/m2/",
++      "https://repo.spring.io/milestone/",
++      "https://repo.spring.io/snapshot/",
++      "https://repo.spring.io/plugins-release/",
++      "https://repo.spring.io/release/"
++    ],
++    "reads": [
++      "~/.cache/in-the-loop/git-mirrors/spring-batch.git",
++      {
++        "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++      }
++    ],
++    "pinned": [
++      {
++        "path": "downloads/gradle-6.0.1-all.zip",
++        "url": "https://services.gradle.org/distributions/gradle-6.0.1-all.zip",
++        "sha256": "6f6cfdbb12a577c3845522a1c7fbfe1295ea05d87edabedd4e23fd2bf02b88b1"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/spring-04-batch/input-lock.json",
++      "entries": [
++        "revision:spring-batch@0ecc0521908a9892e4e18e09cee20dfd20580871",
++        "revision:spring-batch@b9fa9c37867829762e61e499c1d16a20b1c9e9c9",
++        "tool:gradle-6.0.1-all",
++        "tool:jdk-1.8.0_512"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "fix",
++          "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json fix \"$ITL_READINESS_OUT\""
++        },
++        {
++          "name": "parent",
++          "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json parent \"$ITL_READINESS_OUT\""
++        }
++      ],
++      "timeout": 5400,
++      "tests": {
++        "reports": [
++          "reports/**/TEST-*.xml"
++        ],
++        "min": 1
++      },
++      "independent": true
++    },
++    "outputs": [
++      {
++        "path": "tests-fix.json"
++      },
++      {
++        "path": "artifacts-fix.json",
++        "archives": true
++      },
++      {
++        "path": "tests-parent.json"
++      },
++      {
++        "path": "artifacts-parent.json",
++        "archives": true
++      }
++    ],
++    "resources": {
++      "cpus": 4,
++      "memory": "6G",
++      "duration": "60m"
++    }
++  },
++  "level": "tests-run",
++  "state": "failed",
++  "stage": "fetch",
++  "outcome": "repository-unavailable",
++  "why": "io.spring.gradle:spring-io-plugin:0.0.5.RELEASE: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: no such file; https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/milestone/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/snapshot/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/plugins-release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 401; https://repo.spring.io/release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 401",
++  "bundle": null,
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/f496324f03d62682-6c71e85a",
++          "/home/filip/.cache/in-the-loop/git-mirrors/spring-batch.git",
++          "/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      },
++      "door": {
++        "state": "closed",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "closed",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json fix \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 5.2,
++        "logStart": 8,
++        "logEnd": 5443
++      },
++      {
++        "name": "parent",
++        "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json parent \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 5.3,
++        "logStart": 5454,
++        "logEnd": 11145
++      }
++    ],
++    "round": 6,
++    "log": "/srv/in-the-loop/proof-data/work/20261214-211302-resolve-f496324f03d6-j09-build-the-jars/20261214-211302-resolve-f496324f03d6-j09-build-the-jars.001.3c54c6/resolution/f496324f03d62682-5f14e865/consumer-6.log"
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "failed",
++      "offlineSeconds": 22.0,
++      "askedNew": 7,
++      "door": {
++        "paths": 8,
++        "held": 0,
++        "staged": 1,
++        "notFound": 7
++      },
++      "upstream": {
++        "asked": 30,
++        "fetched": 0,
++        "reused": 4,
++        "absent": 20,
++        "outside": [
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/asciidoctor/asciidoctor-gradle-plugin/1.5.6/asciidoctor-gradle-plugin-1.5.6.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-plugin/1.5.6/asciidoctor-gradle-plugin-1.5.6.pom",
++            "outcome": "reused",
++            "bytes": 3457,
++            "seconds": 0.032
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/io/spring/gradle/dependency-management-plugin/0.6.0.RELEASE/dependency-management-plugin-0.6.0.RELEASE.pom",
++            "outcome": "reused",
++            "bytes": 1383,
++            "seconds": 0.015
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/asciidoctor/asciidoctorj-pdf/1.5.0-alpha.16/asciidoctorj-pdf-1.5.0-alpha.16.pom",
++            "outcome": "reused",
++            "bytes": 2605,
++            "seconds": 0.001
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/2.6.2/sonarqube-gradle-plugin-2.6.2.pom",
++            "outcome": "reused",
++            "bytes": 2016,
++            "seconds": 0.001
++          }
++        ]
++      }
++    },
++    {
++      "n": 2,
++      "fetched": [
++        {
++          "path": "m2/org/asciidoctor/asciidoctor-gradle-plugin/1.5.6/asciidoctor-gradle-plugin-1.5.6.pom",
++          "source": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-plugin/1.5.6/asciidoctor-gradle-plugin-1.5.6.pom",
++          "bytes": 3457,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.032,
++          "phase": "before round 2"
++        },
++        {
++          "path": "m2/io/spring/gradle/dependency-management-plugin/0.6.0.RELEASE/dependency-management-plugin-0.6.0.RELEASE.pom",
++          "source": "https://repo.maven.apache.org/maven2/io/spring/gradle/dependency-management-plugin/0.6.0.RELEASE/dependency-management-plugin-0.6.0.RELEASE.pom",
++          "bytes": 1383,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.015,
++          "phase": "before round 2"
++        },
++        {
++          "path": "m2/org/asciidoctor/asciidoctorj-pdf/1.5.0-alpha.16/asciidoctorj-pdf-1.5.0-alpha.16.pom",
++          "source": "https://repo.maven.apache.org/maven2/org/asciidoctor/asciidoctorj-pdf/1.5.0-alpha.16/asciidoctorj-pdf-1.5.0-alpha.16.pom",
++          "bytes": 2605,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.001,
++          "phase": "before round 2"
++        },
++        {
++          "path": "m2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/2.6.2/sonarqube-gradle-plugin-2.6.2.pom",
++          "source": "https://repo.maven.apache.org/maven2/org/sonarsource/scanner/gradle/sonarqube-gradle-plugin/2.6.2/sonarqube-gradle-plugin-2.6.2.pom",
++          "bytes": 2016,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.001,
++          "phase": "before round 2"
++        }
++      ],
++      "missing": [],
++      "result": "failed",
++      "offlineSeconds": 9.7,
++      "askedNew": 3,
++      "fetchRun": {
++        "exitedZero": false,
++        "seconds": 29.0,
++        "slot": {
++          "slot": 1,
++          "of": 10,
++          "waitedSeconds": 0.0
++        },
++        "steps": [
++          {
++            "name": "fix",
++            "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json fix \"$ITL_READINESS_OUT\"",
++            "exitCode": 1,
++            "seconds": 15.4,
++            "logStart": 8,
++            "logEnd": 5854
++          },
++          {
++            "name": "parent",
++            "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json parent \"$ITL_READINESS_OUT\"",
++            "exitCode": 1,
++            "seconds": 13.0,
++            "logStart": 5865,
++            "logEnd": 11970
++          }
++        ],
++        "network": {
++          "mode": "none",
++          "enforced": true,
++          "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++          "probe": {
++            "interfaces": [
++              "lo"
++            ],
++            "connect": "OSError: Network is unreachable",
++            "lookup": "gaierror: Temporary failure in name resolution",
++            "processes": 2,
++            "sockets": []
++          },
++          "alone": {
++            "home": "empty, of this run",
++            "tmp": "empty, of this run",
++            "reads": [
++              "/usr/share/base-files",
++              "/home/filip/.cache/in-the-loop/readiness/staging/f496324f03d62682-6c71e85a",
++              "/home/filip/.cache/in-the-loop/git-mirrors/spring-batch.git",
++              "/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem"
++            ],
++            "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
++          },
++          "door": {
++            "state": "open",
++            "address": "http://127.0.0.1:18480/",
++            "probe": {
++              "interfaces": [
++                "lo"
++              ],
++              "door": "open",
++              "connect": "OSError: Network is unreachable"
++            },
++            "enforced": true
++          }
++        },
++        "log": "/srv/in-the-loop/proof-data/work/20261214-211302-resolve-f496324f03d6-j09-build-the-jars/20261214-211302-resolve-f496324f03d6-j09-build-the-jars.001.3c54c6/resolution/f496324f03d62682-5f14e865/consumer-fetch-2.log",
++        "door": {
++          "requests": 8,
++          "paths": 2,
++          "served": {
++            "held": 0,
++            "staged": 1,
++            "upstream": 0,
++            "unverified": 0
++          },
++          "unverifiable": [],
++          "refused": [
++            {
++              "path": "org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++              "outcome": "repository-unavailable",
++              "asked": null,
++              "why": "https://repo.spring.io/plugins-release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar: HTTP 401"
++            }
++          ],
++          "notFound": 0
++        },
++        "upstream": {
++          "asked": 7,
++          "fetched": 0,
++          "reused": 0,
++          "absent": 5,
++          "outside": [
++            {
++              "url": "https://repo.maven.apache.org/maven2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++              "outcome": "absent"
++            },
++            {
++              "url": "https://plugins.gradle.org/m2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++              "outcome": "absent"
++            },
++            {
++              "url": "https://repo.spring.io/milestone/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++              "outcome": "absent"
++            },
++            {
++              "url": "https://repo.spring.io/snapshot/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++              "outcome": "absent"
++            },
++            {
++              "url": "https://repo.spring.io/plugins-release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++              "outcome": "repository-unavailable"
++            },
++            {
++              "url": "https://repo.spring.io/release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++              "outcome": "repository-unavailable"
++            }
++          ]
++        },
++        "fetched": []
++      },
++      "forgot": [
++        {
++          "tool": "gradle",
++          "home": "gradle-home-J09-fix",
++          "cleared": [
++            "caches/modules-2/metadata-2.82"
++          ],
++          "bytes": 56490
++        },
++        {
++          "tool": "gradle",
++          "home": "gradle-home-J09-parent",
++          "cleared": [
++            "caches/modules-2/metadata-2.82"
++          ],
++          "bytes": 56493
++        }
++      ],
++      "door": {
++        "paths": 11,
++        "held": 0,
++        "staged": 5,
++        "notFound": 6
++      },
++      "upstream": {
++        "asked": 27,
++        "fetched": 0,
++        "reused": 3,
++        "absent": 18,
++        "outside": [
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/sonarsource/scanner/api/sonar-scanner-api/2.9.0.887/sonar-scanner-api-2.9.0.887.pom",
++            "outcome": "reused",
++            "bytes": 5065,
++            "seconds": 0.032
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/asciidoctor/asciidoctorj/1.5.5/asciidoctorj-1.5.5.pom",
++            "outcome": "reused",
++            "bytes": 2162,
++            "seconds": 0.001
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/jruby/jruby-complete/9.1.12.0/jruby-complete-9.1.12.0.pom",
++            "outcome": "reused",
++            "bytes": 11023,
++            "seconds": 0.001
++          }
++        ]
++      }
++    },
++    {
++      "n": 3,
++      "fetched": [
++        {
++          "path": "m2/org/sonarsource/scanner/api/sonar-scanner-api/2.9.0.887/sonar-scanner-api-2.9.0.887.pom",
++          "source": "https://repo.maven.apache.org/maven2/org/sonarsource/scanner/api/sonar-scanner-api/2.9.0.887/sonar-scanner-api-2.9.0.887.pom",
++          "bytes": 5065,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.032,
++          "phase": "before round 3"
++        },
++        {
++          "path": "m2/org/asciidoctor/asciidoctorj/1.5.5/asciidoctorj-1.5.5.pom",
++          "source": "https://repo.maven.apache.org/maven2/org/asciidoctor/asciidoctorj/1.5.5/asciidoctorj-1.5.5.pom",
++          "bytes": 2162,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.001,
++          "phase": "before round 3"
++        },
++        {
++          "path": "m2/org/jruby/jruby-complete/9.1.12.0/jruby-complete-9.1.12.0.pom",
++          "source": "https://repo.maven.apache.org/maven2/org/jruby/jruby-complete/9.1.12.0/jruby-complete-9.1.12.0.pom",
++          "bytes": 11023,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.001,
++          "phase": "before round 3"
++        }
++      ],
++      "missing": [],
++      "result": "failed",
++      "offlineSeconds": 10.8,
++      "askedNew": 3,
++      "forgot": [
++        {
++          "tool": "gradle",
++          "home": "gradle-home-J09-fix",
++          "cleared": [
++            "caches/modules-2/metadata-2.82"
++          ],
++          "bytes": 59750
++        },
++        {
++          "tool": "gradle",
++          "home": "gradle-home-J09-parent",
++          "cleared": [
++            "caches/modules-2/metadata-2.82"
++          ],
++          "bytes": 59765
++        }
++      ],
++      "door": {
++        "paths": 14,
++        "held": 0,
++        "staged": 8,
++        "notFound": 6
++      },
++      "upstream": {
++        "asked": 27,
++        "fetched": 0,
++        "reused": 3,
++        "absent": 18,
++        "outside": [
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/sonarsource/scanner/api/sonar-scanner-api-parent/2.9.0.887/sonar-scanner-api-parent-2.9.0.887.pom",
++            "outcome": "reused",
++            "bytes": 4660,
++            "seconds": 0.001
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/jruby/jruby-artifacts/9.1.12.0/jruby-artifacts-9.1.12.0.pom",
++            "outcome": "reused",
++            "bytes": 3348,
++            "seconds": 0.001
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/com/beust/jcommander/1.35/jcommander-1.35.pom",
++            "outcome": "reused",
++            "bytes": 7225,
++            "seconds": 0.001
++          }
++        ]
++      }
++    },
++    {
++      "n": 4,
++      "fetched": [
++        {
++          "path": "m2/org/sonarsource/scanner/api/sonar-scanner-api-parent/2.9.0.887/sonar-scanner-api-parent-2.9.0.887.pom",
++          "source": "https://repo.maven.apache.org/maven2/org/sonarsource/scanner/api/sonar-scanner-api-parent/2.9.0.887/sonar-scanner-api-parent-2.9.0.887.pom",
++          "bytes": 4660,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.001,
++          "phase": "before round 4"
++        },
++        {
++          "path": "m2/org/jruby/jruby-artifacts/9.1.12.0/jruby-artifacts-9.1.12.0.pom",
++          "source": "https://repo.maven.apache.org/maven2/org/jruby/jruby-artifacts/9.1.12.0/jruby-artifacts-9.1.12.0.pom",
++          "bytes": 3348,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.001,
++          "phase": "before round 4"
++        },
++        {
++          "path": "m2/com/beust/jcommander/1.35/jcommander-1.35.pom",
++          "source": "https://repo.maven.apache.org/maven2/com/beust/jcommander/1.35/jcommander-1.35.pom",
++          "bytes": 7225,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.001,
++          "phase": "before round 4"
++        }
++      ],
++      "missing": [],
++      "result": "failed",
++      "offlineSeconds": 10.9,
++      "askedNew": 3,
++      "forgot": [
++        {
++          "tool": "gradle",
++          "home": "gradle-home-J09-fix",
++          "cleared": [
++            "caches/modules-2/metadata-2.82"
++          ],
++          "bytes": 61543
++        },
++        {
++          "tool": "gradle",
++          "home": "gradle-home-J09-parent",
++          "cleared": [
++            "caches/modules-2/metadata-2.82"
++          ],
++          "bytes": 61567
++        }
++      ],
++      "door": {
++        "paths": 17,
++        "held": 0,
++        "staged": 11,
++        "notFound": 6
++      },
++      "upstream": {
++        "asked": 27,
++        "fetched": 0,
++        "reused": 3,
++        "absent": 18,
++        "outside": [
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/sonarsource/parent/parent/40/parent-40.pom",
++            "outcome": "reused",
++            "bytes": 30643,
++            "seconds": 0.032
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/jruby/jruby-parent/9.1.12.0/jruby-parent-9.1.12.0.pom",
++            "outcome": "reused",
++            "bytes": 25024,
++            "seconds": 0.003
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/sonatype/oss/oss-parent/3/oss-parent-3.pom",
++            "outcome": "reused",
++            "bytes": 3351,
++            "seconds": 0.005
++          }
++        ]
++      }
++    },
++    {
++      "n": 5,
++      "fetched": [
++        {
++          "path": "m2/org/sonarsource/parent/parent/40/parent-40.pom",
++          "source": "https://repo.maven.apache.org/maven2/org/sonarsource/parent/parent/40/parent-40.pom",
++          "bytes": 30643,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.032,
++          "phase": "before round 5"
++        },
++        {
++          "path": "m2/org/jruby/jruby-parent/9.1.12.0/jruby-parent-9.1.12.0.pom",
++          "source": "https://repo.maven.apache.org/maven2/org/jruby/jruby-parent/9.1.12.0/jruby-parent-9.1.12.0.pom",
++          "bytes": 25024,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.003,
++          "phase": "before round 5"
++        },
++        {
++          "path": "m2/org/sonatype/oss/oss-parent/3/oss-parent-3.pom",
++          "source": "https://repo.maven.apache.org/maven2/org/sonatype/oss/oss-parent/3/oss-parent-3.pom",
++          "bytes": 3351,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.005,
++          "phase": "before round 5"
++        }
++      ],
++      "missing": [],
++      "result": "failed",
++      "offlineSeconds": 10.8,
++      "askedNew": 1,
++      "forgot": [
++        {
++          "tool": "gradle",
++          "home": "gradle-home-J09-fix",
++          "cleared": [
++            "caches/modules-2/metadata-2.82"
++          ],
++          "bytes": 63104
++        },
++        {
++          "tool": "gradle",
++          "home": "gradle-home-J09-parent",
++          "cleared": [
++            "caches/modules-2/metadata-2.82"
++          ],
++          "bytes": 63137
++        }
++      ],
++      "door": {
++        "paths": 18,
++        "held": 0,
++        "staged": 14,
++        "notFound": 4
++      },
++      "upstream": {
++        "asked": 22,
++        "fetched": 0,
++        "reused": 1,
++        "absent": 15,
++        "outside": [
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "repository-unavailable"
++          }
++        ]
++      }
++    },
++    {
++      "n": 6,
++      "fetched": [
++        {
++          "path": "m2/org/sonatype/oss/oss-parent/7/oss-parent-7.pom",
++          "source": "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/org/sonatype/oss/oss-parent/7/oss-parent-7.pom",
++          "bytes": 4824,
++          "verifiedBy": "the repository's sha1",
++          "reused": true,
++          "seconds": 0.033,
++          "phase": "before round 6"
++        }
++      ],
++      "missing": [
++        "io.spring.gradle:spring-io-plugin:0.0.5.RELEASE",
++        "org.springframework.build.gradle:propdeps-plugin:0.0.7"
++      ],
++      "result": "failed",
++      "offlineSeconds": 10.7,
++      "askedNew": 2,
++      "forgot": [
++        {
++          "tool": "gradle",
++          "home": "gradle-home-J09-fix",
++          "cleared": [
++            "caches/modules-2/metadata-2.82"
++          ],
++          "bytes": 86432
++        },
++        {
++          "tool": "gradle",
++          "home": "gradle-home-J09-parent",
++          "cleared": [
++            "caches/modules-2/metadata-2.82"
++          ],
++          "bytes": 86483
++        }
++      ],
++      "door": {
++        "paths": 18,
++        "held": 0,
++        "staged": 15,
++        "notFound": 3
++      },
++      "upstream": {
++        "asked": 21,
++        "fetched": 0,
++        "reused": 0,
++        "absent": 15,
++        "outside": [
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/milestone/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/snapshot/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "absent"
++          },
++          {
++            "url": "https://repo.spring.io/plugins-release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "repository-unavailable"
++          },
++          {
++            "url": "https://repo.spring.io/release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++            "outcome": "repository-unavailable"
++          }
++        ]
++      }
++    },
++    {
++      "n": 7,
++      "fetched": [],
++      "missing": [],
++      "result": null,
++      "offlineSeconds": null,
++      "askedNew": 0,
++      "forgot": [
++        {
++          "tool": "gradle",
++          "home": "gradle-home-J09-fix",
++          "cleared": [
++            "caches/modules-2/metadata-2.82"
++          ],
++          "bytes": 89012
++        },
++        {
++          "tool": "gradle",
++          "home": "gradle-home-J09-parent",
++          "cleared": [
++            "caches/modules-2/metadata-2.82"
++          ],
++          "bytes": 89075
++        }
++      ]
++    }
++  ],
++  "fetch": {
++    "files": 16,
++    "bytes": 141397097,
++    "seconds": 2.213,
++    "reused": 15,
++    "reusedBytes": 107448,
++    "outside": {
++      "files": 1,
++      "bytes": 141289649
++    },
++    "doorAsked": {
++      "questions": 171,
++      "outside": 136
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [
++      {
++        "from": "https://services.gradle.org/distributions/gradle-6.0.1-all.zip",
++        "to": "https://github.com/gradle/gradle-distributions/releases/download/v6.0.1/gradle-6.0.1-all.zip",
++        "code": 307
++      },
++      {
++        "from": "https://github.com/gradle/gradle-distributions/releases/download/v6.0.1/gradle-6.0.1-all.zip",
++        "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/2cc00b23-65af-4306-bb47-e5bc971e3da6?\u2026",
++        "code": 302
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++        "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++        "code": 303
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++        "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++        "code": 303
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++        "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++        "code": 303
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++        "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++        "code": 303
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++        "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++        "code": 303
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++        "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++        "code": 303
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++        "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++        "code": 303
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++        "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++        "code": 303
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++        "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++        "code": 303
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++        "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++        "code": 303
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++        "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
++        "code": 303
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++        "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++        "code": 303
++      },
++      {
++        "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++        "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
++        "code": 303
++      }
++    ],
++    "downloadWaitSeconds": 0
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "No cache of an earlier campaign, as in spring-02-web and spring-03-boot: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the build tool's distribution as a pinned input in the view."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/spring-batch.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++      "verified": true,
++      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
++      "files": 407,
++      "bytes": 205694412
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261214-211302-resolve-f496324f03d6-j09-build-the-jars",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-14T21:50:14+00:00",
++  "at": "2026-12-14T21:52:57+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/spring-04-batch/input-lock.json",
++    "entries": [
++      "revision:spring-batch@0ecc0521908a9892e4e18e09cee20dfd20580871",
++      "revision:spring-batch@b9fa9c37867829762e61e499c1d16a20b1c9e9c9",
++      "tool:gradle-6.0.1-all",
++      "tool:jdk-1.8.0_512"
++    ]
++  },
++  "fetchRun": {
++    "exitedZero": false,
++    "seconds": 31.6,
++    "slot": {
++      "slot": 1,
++      "of": 10,
++      "waitedSeconds": 0.0
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json fix \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 15.4,
++        "logStart": 8,
++        "logEnd": 5838
++      },
++      {
++        "name": "parent",
++        "run": "python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J09.json parent \"$ITL_READINESS_OUT\"",
++        "exitCode": 1,
++        "seconds": 13.1,
++        "logStart": 5849,
++        "logEnd": 11938
++      }
++    ],
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/f496324f03d62682-6c71e85a",
++          "/home/filip/.cache/in-the-loop/git-mirrors/spring-batch.git",
++          "/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem"
++        ],
++        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
++      },
++      "door": {
++        "state": "open",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "open",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "log": "/srv/in-the-loop/proof-data/work/20261214-211302-resolve-f496324f03d6-j09-build-the-jars/20261214-211302-resolve-f496324f03d6-j09-build-the-jars.001.3c54c6/resolution/f496324f03d62682-5f14e865/consumer-fetch.log",
++    "door": {
++      "requests": 8,
++      "paths": 2,
++      "served": {
++        "held": 0,
++        "staged": 0,
++        "upstream": 1,
++        "unverified": 0
++      },
++      "unverifiable": [],
++      "refused": [
++        {
++          "path": "org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++          "outcome": "repository-unavailable",
++          "asked": null,
++          "why": "https://repo.spring.io/plugins-release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar: HTTP 401"
++        }
++      ],
++      "notFound": 0
++    },
++    "upstream": {
++      "asked": 10,
++      "fetched": 0,
++      "reused": 1,
++      "absent": 7,
++      "outside": [
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.pom",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.pom",
++          "outcome": "reused",
++          "bytes": 662,
++          "seconds": 0.002
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://plugins.gradle.org/m2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.spring.io/milestone/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.spring.io/snapshot/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++          "outcome": "absent"
++        },
++        {
++          "url": "https://repo.spring.io/plugins-release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++          "outcome": "repository-unavailable"
++        },
++        {
++          "url": "https://repo.spring.io/release/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.jar",
++          "outcome": "repository-unavailable"
++        }
++      ]
++    },
++    "fetched": [
++      {
++        "path": "downloads/gradle-6.0.1-all.zip",
++        "source": "https://services.gradle.org/distributions/gradle-6.0.1-all.zip",
++        "bytes": 141289649,
++        "verifiedBy": "the operation's sha256",
++        "seconds": 2.052,
++        "phase": "pinned"
++      },
++      {
++        "path": "m2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.pom",
++        "source": "https://plugins.gradle.org/m2/org/sonarqube/org.sonarqube.gradle.plugin/2.6.2/org.sonarqube.gradle.plugin-2.6.2.pom",
++        "bytes": 662,
++        "verifiedBy": "the repository's sha1",
++        "reused": true,
++        "seconds": 0.002,
++        "phase": "the fetch run"
++      }
++    ]
++  },
++  "starts": {
++    "fetchRun": 2,
++    "offline": 7
++  },
++  "resolution": {
++    "rounds": 7,
++    "fetchRuns": 2,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      7,
++      3,
++      3,
++      3,
++      1,
++      2,
++      0
++    ],
++    "stopped": "withheld",
++    "why": "withheld at the fetch stage (repository-unavailable)"
++  },
++  "disk": {
++    "peakBytes": 1164648448,
++    "endBytes": 585375744,
++    "samples": 12,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 0
++  }
++}
