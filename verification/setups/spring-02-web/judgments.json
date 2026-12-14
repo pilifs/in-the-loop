@@ -1,0 +1,33 @@
+[
+  {
+    "by": "setup agent of spring-02-web (Claude Opus 5.5)",
+    "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan",
+    "why": "The brief is a single-agent run's brief (llm-dlc/loops/spring-02-web.md, identical to the run input e49991dc), not a Proof Workflow entry; it has no .routing.json sibling, and no file in the repository holds its decision digests (subject-af0190bfc1b8 is a generic runtime subject). None of the ten pull requests has a comparison under verification/projects/. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares the pins and tasks by case label (W01-W10), as spring-01-core's setup did (its J1).",
+    "at": "2026-12-14T14:19:49+00:00"
+  },
+  {
+    "by": "setup agent of spring-02-web (Claude Opus 5.5)",
+    "what": "Every case uses the task template with the runtime closure kept of the modules its brief caller uses: spring-web (W01, W08, W10); spring-web and spring-test (W02, W03, W04, W07); spring-webmvc and spring-test (W05, W09); spring-test and spring-webmvc (W06)",
+    "why": "The brief asks for the original module on each side with an independently compiled caller, an ordered classpath and matching Web, MVC, Core and Test artifacts. Spring's optional configuration extends each source set's runtimeClasspath (buildSrc OptionalDependenciesPlugin), so these closures carry what the callers name: Jakarta Servlet, Micrometer Observation, Reactor Core (through reactor-netty-http and reactor-test), the JAXB API, and spring-test's servlet, reactive and HTTP mocks with spring-webmvc and spring-web as sibling jars at the same pin. The domain agent writes each classpath with jobs/classpath.py write RECEIPT --module MODULE (again for the second module), not by hand.",
+    "at": "2026-12-14T14:19:49+00:00"
+  },
+  {
+    "by": "setup agent of spring-02-web (Claude Opus 5.5)",
+    "what": "W07 keeps a detached closure jaxbProvider of com.sun.xml.bind:jaxb-impl:3.0.2 and jaxb-core:3.0.2 (inspectConfigurations), the same on both sides",
+    "why": "The brief asks for the Jakarta XML Binding API plus a compatible runtime provider, the same on both sides. spring-web's runtime closure has the API (jakarta.xml.bind-api 3.0.1) but no provider; the provider its own Jaxb2 converter tests run with is testRuntimeOnly com.sun.xml.bind:jaxb-core and jaxb-impl, which framework-platform pins at 3.0.2 at both W07 pins. A detached closure of those two release coordinates gives that provider by digest without resolving spring-test's whole test classpath. Read it with jobs/classpath.py write RECEIPT --module spring-web --scope jaxbProvider.",
+    "case": "W07",
+    "at": "2026-12-14T14:19:49+00:00"
+  },
+  {
+    "by": "setup agent of spring-02-web (Claude Opus 5.5)",
+    "what": "Every case asks for the level tests-run, with the template's default landed test classes; W03's task also builds and tests spring-webflux, which its landing changed",
+    "why": "Every landing changed at least one test class (W01: FormHttpMessageConverterTests, MultipartHttpMessageConverterTests, RestClientAdapterTests; W03: six observation convention tests in spring-web and spring-webflux; W09: three handler mapping tests; the others one each), so the regression can be seen to run at the fix and, where the parent holds the class, at the parent. The brief's claims are the domain agent's JVM observations on the built jars; the landed tests are evidence of intent.",
+    "at": "2026-12-14T14:19:49+00:00"
+  },
+  {
+    "by": "setup agent of spring-02-web (Claude Opus 5.5)",
+    "what": "Dependencies at a -SNAPSHOT version (micrometer-bom 1.18.1-SNAPSHOT, and reactor-bom 2026.0.1-SNAPSHOT where a pin names it) are resolved as repo.spring.io/snapshot serves them now, and recorded by digest",
+    "why": "The pins of W01-W06 are on main at 7.1.1-SNAPSHOT and their platform imports snapshot BOMs. repo.spring.io/snapshot is the profile's repository and allowed; a snapshot it serves today may be a later build than the one the pin was tested against in December 2026. The receipt's runtime closure names each resolved jar by coordinates and digest, which is what the domain agent's classpath uses on both sides of a case, so the two sides share them; the domain agent should say that the dependency was the served snapshot, not the one of the pin's date, where a claim could depend on it.",
+    "at": "2026-12-14T14:19:50+00:00"
+  }
+]
