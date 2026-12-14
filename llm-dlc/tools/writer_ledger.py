@@ -16,9 +16,21 @@ def encoded(value):
 
 
 class Ledger:
-    def __init__(self, path: Path):
-        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        self.db = sqlite3.connect(path, timeout=30, isolation_level=None)
+    def __init__(self, path: Path, *, readonly: bool = False):
+        self.path = Path(path)
+        self.readonly = bool(readonly)
+        if self.readonly:
+            self.db = sqlite3.connect(
+                f"file:{self.path}?mode=ro",
+                uri=True,
+                timeout=10,
+                isolation_level=None,
+            )
+            self.db.row_factory = sqlite3.Row
+            self.db.execute("PRAGMA query_only=ON")
+            return
+        self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        self.db = sqlite3.connect(self.path, timeout=30, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
@@ -294,3 +306,64 @@ class Ledger:
 
     def status(self, event=None):
         return self.lookup(event=event, deliveries=True)
+
+    def scan_events(self, *, after_seq: int = 0, limit: int = 500):
+        """Read-only ordered scan of ledger events strictly after after_seq."""
+        rows = self.db.execute(
+            "SELECT seq, id, kind, payload FROM events WHERE seq > ? ORDER BY seq LIMIT ?",
+            (int(after_seq), int(limit)),
+        ).fetchall()
+        return [
+            {
+                "seq": int(row["seq"]),
+                "id": row["id"],
+                "kind": row["kind"],
+                "payload": json.loads(row["payload"]),
+            }
+            for row in rows
+        ]
+
+    def event_at(self, seq: int):
+        """Read-only lookup of one event by exact seq."""
+        row = self.db.execute(
+            "SELECT seq, id, kind, payload FROM events WHERE seq = ?",
+            (int(seq),),
+        ).fetchone()
+        if row is None:
+            return None
+        return {
+            "seq": int(row["seq"]),
+            "id": row["id"],
+            "kind": row["kind"],
+            "payload": json.loads(row["payload"]),
+        }
+
+    def last_event(self):
+        """Read-only lookup of the newest event in the ledger."""
+        row = self.db.execute(
+            "SELECT seq, id, kind, payload FROM events ORDER BY seq DESC LIMIT 1"
+        ).fetchone()
+        if row is None:
+            return None
+        return {
+            "seq": int(row["seq"]),
+            "id": row["id"],
+            "kind": row["kind"],
+            "payload": json.loads(row["payload"]),
+        }
+
+    def views_snapshot(self, *, prefix: str | None = None):
+        """Read-only snapshot of materialized views, optionally filtered by aggregate prefix."""
+        if prefix is None:
+            rows = self.db.execute(
+                "SELECT aggregate, seq, payload FROM views ORDER BY aggregate"
+            ).fetchall()
+        else:
+            rows = self.db.execute(
+                "SELECT aggregate, seq, payload FROM views WHERE aggregate LIKE ? ORDER BY aggregate",
+                (prefix + "%",),
+            ).fetchall()
+        return {
+            row["aggregate"]: {"seq": int(row["seq"]), "payload": json.loads(row["payload"])}
+            for row in rows
+        }

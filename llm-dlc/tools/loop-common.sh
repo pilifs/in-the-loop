@@ -7,8 +7,8 @@ log() { printf '[%s] %s\n' "$(date '+%F %T')" "$*"; }
 # until it ends, which can be hours. This only displays, so it must outlive any
 # line it cannot read, or a closed pipe would kill claude.
 show_progress() {
-  python3 -u -c '
-import json, os, signal, subprocess, sys, threading, time
+  ITL_PROGRESS_SCRIPT="${BASH_SOURCE[0]}" python3 -u -c '
+import datetime, json, os, signal, socket, subprocess, sys, threading, time
 
 def say(text):
     print(time.strftime("[%F %T]"), text, flush=True)
@@ -25,6 +25,16 @@ conductor_dir = os.environ.get("LOOP_CONDUCTOR")
 conductor_wait = int(os.environ.get("FEATURE_LOOP_CONDUCTOR_WAIT") or 900)
 over = threading.Event()  # the turn has ended by itself
 waiter = None
+
+# The relay is optional. Neither module loading nor a slow fallback file belongs on the turn path.
+mirror = None
+if os.environ.get("ITL_VIEWER_LIVE_SOCKET") or os.environ.get("ITL_VIEWER_LIVE_SPOOL"):
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.realpath(os.environ["ITL_PROGRESS_SCRIPT"])))
+        from viewer_export.live import LoopMirror
+        mirror = LoopMirror()
+    except Exception:
+        pass
 
 # What the turn cost (llm-dlc/tools/session_costs.py): the two clients mean different things by the cost a turn ends
 # with, so every turn is recorded there once, as the cost of the turn alone with the total of its session beside it,
@@ -234,6 +244,11 @@ try:
             except Exception:
                 pass
         try:
+            if mirror is not None:
+                mirror.accept(read)
+        except Exception:
+            pass
+        try:
             event(read)
         except (ValueError, KeyError, TypeError, AttributeError):
             pass
@@ -249,6 +264,8 @@ if not results and costs is not None and conductor_dir and os.environ.get("LOOP_
         pass
 # A question still open when the turn ends is settled before the loop reads what came of it.
 over.set()
+if mirror is not None:
+    mirror.close()
 if waiter is not None:
     waiter.join(10)
 '

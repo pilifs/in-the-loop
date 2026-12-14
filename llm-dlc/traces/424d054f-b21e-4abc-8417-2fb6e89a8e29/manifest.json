@@ -176,6 +176,14 @@
   ],
   "commits": [
     {
+      "change_id": "wxrzkynoxwtyxxvkpstvsltvyprlnqls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Implement continuous factory export for in-the-loop@2 viewer pipeline",
+      "body": "Add the independently restartable, read-only continuous factory export service under llm-dlc/tools/viewer_export/ (with CLI wrapper llm-dlc/tools/viewer_export.py and operating instructions llm-dlc/viewer-export.md) implementing Agent A of the ITL viewer handoff 1 contract (stream=in-the-loop, schema=in-the-loop@2, envelope v=1).\n\nIncludes:\n- Pinned in-the-loop@2 JSON Schemas (17 files under llm-dlc/tools/viewer_export/schemas/v2/) derived from viewer v1 with required v2 fields, log-event.arg=null narrowing, strict additionalProperties: false on non-map objects, x-dev-only stripping, canonical JSON + LF framing, SHA-256 segment/manifest validation, delimiter/collision checks, and local secret/home-path redaction.\n- Transactional per-lane SQLite state stores (records.sqlite + records.lock, live.sqlite + live.lock) outside the repo and writer backup tree, atomic seed adoption (itl-viewer-seed/1), sibling-staged fsync+rename outbox (itl-viewer-batch/1), multi-destination receipt reconciliation (itl-viewer-receipt/1), and retention-aware GC.\n- Narrow read-only Ledger methods in llm-dlc/tools/writer_ledger.py (readonly mode, scan_events, event_at, last_event, views_snapshot) and short read-only authority/ledger scanner (ledger_reader.py) with baseline/journal/cursor continuity checks and zero mandatory admission consumers.\n- Shared pinned current-format reader interface for Agent C (SourceInputs, read_pinned_rows, read_pinned_bundle) and incremental data dependency engine covering all 13 record types, checkpoint-gated Git evidence, reassessment preservation, stale review candidates, public trace resolution + withdrawal fences, usage-day attribution invalidation, missing-queue presence checks, layout-aware job lifecycle facets, and continuation-folded/rotation-aware landings.\n- Independent live publisher joining ContinueRun and AgentLegStarted/AgentLegEnded by cause under opaque 32-hex streamIds, bounded spool with display-position preservation across drops, and optional nonblocking normalized loop event mirror in llm-dlc/tools/loop-common.sh (with ITL_VIEWER_LIVE_* stripped from agent subshells in llm-dlc/tools/feature-loop.sh; free-form text disabled by default).\n- Updated ARCHITECTURE.md and registered 14 new tests (8 unit in test_viewer_export_protocol.py, 6 tool in test_viewer_export_integration.py) in lib/tests/costs.json.\n\nVerified with:\n- lib/tools/tests_leave_nothing.py --files llm-dlc/tools/test_viewer_export --strict: clean-pass (14/14, 0 leftover writes).\n- lib/tools/test_costs.py lint: passed.\n- lib/tools/test_costs.py run --changed: 139/139 affected Python test files (2,617 tests) passed; re-ran all 11 directly affected suites (73 tests) after fixing cwd isolation in test_viewer_export_integration.py.\n- llm-dlc/tools/retired.py check: 0 problems.\n- Cross-validated all 16 pinned v2 schemas and 55 generated envelopes across 20 outbox batches against viewer @cfworker/json-schema, plus off/on/offline commit admission and queue-lock p95 latency benchmark.",
+      "log_sha256": "e8bc774fb17a2bfacac904a1c6bf49a2bbca9eff95deca069d4fa6a8c06b7ea0"
+    },
+    {
       "change_id": "rspoxxqryrvkllmoqrttmuvrmwznrrmo",
       "commit_id": null,
       "immutable": false,
@@ -201,48 +209,57 @@
     }
   ],
   "logs": {
-    "0bfd5e6313cfd6bc9fac3b550483460e6177bd7814e38f85f2cbb452f335c259": {
-      "url": null,
-      "bytes": 1604815,
-      "lines": 273,
-      "gzip_bytes": null,
-      "cutId": "6c8f1fe036b2cb55e69973dd3ddc8154f2ab5ca8eb214172f50f3ef4bac67014",
-      "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29",
-      "generation": 1
-    },
-    "6db1e097d87d8b539b083a6d3079c1bffafcf66f2be83b5093fcee3ddcc285f6": {
-      "url": null,
-      "bytes": 356539,
-      "lines": 39,
-      "gzip_bytes": null,
-      "cutId": "400bbdbbdb20a1e8f8cc9a8d71f8c5fd0295d2a6850b9dcf973cd91a3fcec69b",
-      "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29/55755b15-4ad6-4996-9bd8-3493f8f410e3",
-      "generation": 1
-    },
-    "0f66c13e86784e46670d5540444ad00e02bc76376c7097f9360263c80e2a8318": {
-      "url": null,
-      "bytes": 1227463,
-      "lines": 96,
-      "gzip_bytes": null,
-      "cutId": "31d365fe5bd5759d795367b5b32edc3b508eb57af06f18be363b38e28269f7fb",
-      "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29/d6ba9920-c16d-4149-b268-3cf15149f91e",
-      "generation": 1
-    },
     "022c0b4906435ef7cdbc984d41dca2fa72f12f0be5cf1f8ebd365c345382b377": {
-      "url": null,
       "bytes": 1620758,
       "lines": 278,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "6beddb0ead4c4c95cdf5a2498c24ece92a0379ff9fa638bd0a5e5006d0497330",
       "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29",
       "generation": 1
     },
-    "5589d62372e25a4352bc604b5ba6179713c1c143ea36dec07173cc2faecc36bb": {
+    "0bfd5e6313cfd6bc9fac3b550483460e6177bd7814e38f85f2cbb452f335c259": {
+      "bytes": 1604815,
+      "lines": 273,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "6c8f1fe036b2cb55e69973dd3ddc8154f2ab5ca8eb214172f50f3ef4bac67014",
+      "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29",
+      "generation": 1
+    },
+    "0f66c13e86784e46670d5540444ad00e02bc76376c7097f9360263c80e2a8318": {
+      "bytes": 1227463,
+      "lines": 96,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "31d365fe5bd5759d795367b5b32edc3b508eb57af06f18be363b38e28269f7fb",
+      "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29/d6ba9920-c16d-4149-b268-3cf15149f91e",
+      "generation": 1
+    },
+    "5589d62372e25a4352bc604b5ba6179713c1c143ea36dec07173cc2faecc36bb": {
       "bytes": 1713321,
       "lines": 331,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "3573caa6358c5e96d0259fcff5659a7aff02655502f97893dcb3f3ab97587563",
+      "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29",
+      "generation": 1
+    },
+    "6db1e097d87d8b539b083a6d3079c1bffafcf66f2be83b5093fcee3ddcc285f6": {
+      "bytes": 356539,
+      "lines": 39,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "400bbdbbdb20a1e8f8cc9a8d71f8c5fd0295d2a6850b9dcf973cd91a3fcec69b",
+      "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29/55755b15-4ad6-4996-9bd8-3493f8f410e3",
+      "generation": 1
+    },
+    "e8bc774fb17a2bfacac904a1c6bf49a2bbca9eff95deca069d4fa6a8c06b7ea0": {
+      "bytes": 1681705,
+      "lines": 311,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "655804262f1ce356b73375022ce8cdc4493a5a341e00ff8b378956a8d39aa952",
       "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29",
       "generation": 1
     }

@@ -473,7 +473,7 @@ run_claude() {
     # variables in its shell, a test it ran of these very scripts asked the real watcher its made-up questions
     # (2026-11-17). The first and the last prefix are those of two retired workflows, whose variables an old
     # shell may still hold.
-    unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" LOOP_CONDUCTOR
+    unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" "${!ITL_VIEWER_LIVE_@}" LOOP_CONDUCTOR
     if [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
       # The same instruction, through the other client: agent_client.py prints the stream this pipe reads.
       # Compacting is an operation of the client's, not a text the model is sent.
@@ -760,7 +760,7 @@ fork_codex() {
   [[ -n "$COMPACT_FIRST" && ( "$CLIENT" != agy || "${FEATURE_LOOP_AGY_COMPACT:-}" == 1 ) ]] && compact=(--compact)
   log "starting session $SESSION_ID as a fork of $FORK_FROM, the $CLIENT session bound in $FORK_FOLDER${compact:+; its copy is compacted before the first text}"
   (
-    unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" LOOP_CONDUCTOR
+    unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" "${!ITL_VIEWER_LIVE_@}" LOOP_CONDUCTOR
     exec python3 "$AGENT_CLIENT" fork --client "$CLIENT" --session "$SESSION_ID" --of "$FORK_FROM" --of-cwd "$FORK_FOLDER" \
       --cwd "$ROOT" --model "$MODEL" --effort "$EFFORT" "${compact[@]}"
   ) | tee "$STATE.fork" | LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=fork LOOP_TURN_FORK_OF=$FORK_FROM show_progress

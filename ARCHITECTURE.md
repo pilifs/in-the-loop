@@ -409,6 +409,21 @@ The site worker builds its release view from the annotated tag and advances its 
 along forward ancestry. A reader can export the same evidence directly from a fresh Git clone with
 `sync.py writer site --rev SHA`. [Site generation](llm-dlc/tools/writer_projections.py)
 
+The [continuous viewer exporter](llm-dlc/viewer-export.md) follows the commit writer through short,
+read-only ledger snapshots. It adds no delivery to admission. Its records worker verifies the authority
+and confirmed develop checkpoint, then reads pinned Git objects and selected watcher labels.
+[The shared publication rules](llm-dlc/tools/trace_publication.py) resolve public and resealed trace
+receipts. Either representation's withdrawal fence takes precedence. The private exporter database
+commits landing offsets, usage attribution, affected rows, source pin and immutable batch bytes together.
+A seed without an anchor or accepted coverage stays private. Conflicting receipts suspend the records
+lane and prevent reclamation. The collector owns transport and destination acknowledgements.
+
+The live worker has its own thread, SQLite connection, sequence and lock. The controller passes the
+writer launch identity to the loop mirror, which uses a nonblocking datagram and a bounded file fallback.
+The publisher retains the file cursor with the corresponding events. Text is disabled by default.
+The two workers share one environment-bound outbox epoch and no writer or queue lock.
+[Reader interface and commands](llm-dlc/tools/viewer_export/)
+
 For a conditional two-frame proof, the case owns the entry assumptions, public controls and exact compiled sites. The shared frame executor owns the private store, clearing reference-array exchange and strong installing CAS. When the interval starts at the exchange, the publisher also binds its narrowed return to the actual defining loader, original interface and admitted pool classes. It checks the empty and occupied cases against every labelled successor. The project publisher requalifies the collected labelled prefixes against the model and binds the class, JDK accessors and unchanged controls before attaching `conditionalFrameTransfer` to the review. The qualified question names the implementation side. The public-entry operation, its evidence and the unknown Java schedule denominator travel with that narrower verdict. [Frame semantics](examples/tools/targets/frame_transfer.py) · [Publication and evidence checks](llm-dlc/tools/project_frame_transfer.py)
 
 For a question about every schedule of a few calls, the case owns the scenario (the initial state, one call an actor, the terminal observation), the observations its property allows and each revision's prediction, registered in its plan before any run. The shared explorer owns the execution: it steps the original classes on the pinned JVM under the debugger interface, one instruction of one actor at a time, and runs every order of the transitions that touch the same field, array, monitor or park permit. Its receipt (`schedule-cover/v1`, with one record a run) says which observations were reached and by which schedule, or the first operation the controller refused. The independent checker owns the acceptance: it rebuilds the tree of runs from the records and requires interception, footprints, determinism and the other order of every race, and from a search that stopped short it accepts one conclusion only, a refutation by a schedule that was run twice. The project publisher reads the records again with it, binds the explored archives to the ones the job's public comparison ran, and writes `schedule cover`, `schedule counterexample` or an open row; a cover is counted apart from a strict native proof. `python3 examples/tools/targets/schedule_explorer.py explore|check|witness` is the command. [Explorer](examples/tools/targets/schedule_explorer.py) · [Independent check](lib/python/schedule_cover.py) · [Publication](llm-dlc/tools/project_schedule_cover.py) · [Method and limits](lib/README.md#every-schedule-on-the-jvm)
