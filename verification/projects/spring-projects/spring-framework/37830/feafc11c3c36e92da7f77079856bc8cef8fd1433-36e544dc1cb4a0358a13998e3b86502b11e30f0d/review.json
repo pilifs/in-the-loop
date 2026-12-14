@@ -1,0 +1,640 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37830",
+  "kind": "landed",
+  "summary": "Spring Framework #37830 · Distinguish an unchecked checkbox from an omitted field",
+  "revisions": {
+    "parent": "feafc11c3c36e92da7f77079856bc8cef8fd1433",
+    "fix": "36e544dc1cb4a0358a13998e3b86502b11e30f0d"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/feafc11c3c36e92da7f77079856bc8cef8fd1433...36e544dc1cb4a0358a13998e3b86502b11e30f0d",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "W04.1",
+      "role": "Intent",
+      "basis": "A visible checkbox with no selected value has the binder’s empty Boolean value, distinct from absence.",
+      "deployment": "pins",
+      "control": "W04.3",
+      "expected": {
+        "parent": {
+          "return": "errors=[] newsletter=null"
+        },
+        "fix": {
+          "return": "errors=[] newsletter=false"
+        }
+      },
+      "domain": "Submit only `_newsletter=visible`.",
+      "statement": "`null` → `false`.",
+      "falsifier": "The merge leaves it unset, sets true, or reports a conversion error.",
+      "observerChallenge": {
+        "alternative": "The merge leaves it unset, sets true, or reports a conversion error.",
+        "observation": "Submit only `_newsletter=visible`. `null` → `false`.",
+        "independentControl": "W04.3 — The explicit field takes precedence over either fallback."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W04.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "errors=[] newsletter=null"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W04.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "errors=[] newsletter=false"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W04.2",
+      "role": "Variation",
+      "basis": "An explicit default supplies a value before the marker is considered.",
+      "deployment": "pins",
+      "control": "W04.3",
+      "expected": {
+        "parent": {
+          "return": "errors=[] newsletter=null"
+        },
+        "fix": {
+          "return": "errors=[] newsletter=true"
+        }
+      },
+      "domain": "Add only the field default `!newsletter=on` to that form.",
+      "statement": "`null` → `true`.",
+      "falsifier": "The marker overrides the default or the default is ignored.",
+      "observerChallenge": {
+        "alternative": "The marker overrides the default or the default is ignored.",
+        "observation": "Add only the field default `!newsletter=on` to that form. `null` → `true`.",
+        "independentControl": "W04.3 — The explicit field takes precedence over either fallback."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W04.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "errors=[] newsletter=null"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W04.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "errors=[] newsletter=true"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W04.3",
+      "role": "Control",
+      "basis": "The explicit field takes precedence over either fallback.",
+      "deployment": "pins",
+      "control": "W04.3",
+      "expected": {
+        "parent": {
+          "return": "errors=[] newsletter=false"
+        },
+        "fix": {
+          "return": "errors=[] newsletter=false"
+        }
+      },
+      "domain": "Include `newsletter=off` alongside `!newsletter=on` and `_newsletter=visible`.",
+      "statement": "Both bind `false`.",
+      "falsifier": "A fallback replaces the submitted value.",
+      "observerChallenge": {
+        "alternative": "A fallback replaces the submitted value.",
+        "observation": "Include `newsletter=off` alongside `!newsletter=on` and `_newsletter=visible`. Both bind `false`.",
+        "independentControl": "The explicit field takes precedence over either fallback."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W04.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "errors=[] newsletter=false"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W04.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "errors=[] newsletter=false"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W04.4",
+      "role": "Challenge",
+      "basis": "The single underscore no longer marks this field. Omission must stay distinguishable from unchecked.",
+      "deployment": "pins",
+      "control": "W04.3",
+      "expected": {
+        "parent": {
+          "return": "errors=[] newsletter=null"
+        },
+        "fix": {
+          "return": "errors=[] newsletter=null"
+        }
+      },
+      "domain": "Keep the original marker form. Change only the binder’s marker prefix to `__` via `setFieldMarkerPrefix`.",
+      "statement": "Both return `null`.",
+      "falsifier": "A hard-coded prefix still resets the omitted field to false.",
+      "observerChallenge": {
+        "alternative": "The resolver might always consume single-underscore markers or give the marker priority over an explicit default.",
+        "observation": "Await construct with a five-second bound, read errors before the boxed Boolean and change only the marker prefix in the challenge.",
+        "independentControl": "W04.3 — The explicit field takes precedence over either fallback."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W04.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "errors=[] newsletter=null"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W04.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "errors=[] newsletter=null"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261214-155830-spring-02-web-observ-w04-d9e68fff",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "295577764eaf92fe354a7bc2336700839474b4bc",
+      "finishedAt": "2026-12-14T16:53:03+00:00",
+      "receiptSha256": "2d3b50a18505b13530e41f998be45e97680166638c901a1a70f914bb54a11b2e",
+      "specification": "../../../../../jobs/2026/12/14/20261214-155830-spring-02-web-observ-w04-d9e68fff.json",
+      "wallSeconds": 366.0,
+      "evidence": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-02-web/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/2d9ee6bb75732ddd5c392cb359f0af82a621ee49eeb5195d91669229570ceb13.json",
+        "job": "20261214-143000-spring-02-web-w04-landed-tests-8f37f4f9",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/23d5fa3d67091c419d196643715e3c667242874137538a8f76324696fa068437.json",
+        "job": "20261214-143000-spring-02-web-w04-caller-runtime-b559c947",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "W04.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 3272.443506,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Adapt the nullable record and construct-only readback from WebExchangeDataBinderTests at 36e544dc1cb4. Use public Spring Test mocks and a new one-field form.",
+  "planSha256": "68329ee157830c8d2216cbcddcb7b5deddb2c7353af42208d99ec1aa51f375fa",
+  "assessment": null,
+  "firstPublicationStop": {
+    "receipt": "first-publication-stop.json",
+    "sha256": "3959083c4c35154fb2887c6c10f6941955d3bc7133cef3b8e36b41fbb38ee82c",
+    "reason": "Checking provider origins in 20261214-155830-spring-02-web-observ-w04-d9e68fff stopped at reactor.core.publisher.Mono (Reactor Core, index 80). The publisher reported “the observed public provider is not the setup-bound original”. The JVM had checked both the Spring providers and this dependency against their registered positions."
+  },
+  "setupLimitation": {
+    "operation": "Building the caller classpath stopped before compilation. The receipt 2d9ee6bb7573 records no runtime scope of spring-test at the fix: it has spring-web. The caller-runtime task explicitly built the public mocks with the same source pair and retained both scopes.",
+    "receipts": [
+      {
+        "title": "Original landed-tests receipt",
+        "path": "../../../../../readiness/receipts/2d9ee6bb75732ddd5c392cb359f0af82a621ee49eeb5195d91669229570ceb13.json",
+        "sha256": "a42add34101658256018319ad9c23d369a15e746c217c9d5f490bdc180c7b6a6"
+      },
+      {
+        "title": "Caller runtime with matching Spring Test",
+        "path": "../../../../../readiness/receipts/23d5fa3d67091c419d196643715e3c667242874137538a8f76324696fa068437.json",
+        "sha256": "3d19c64f86dd768176c050403194f480e2d4a938163cd0bf0fe6470de2489bf1"
+      }
+    ]
+  },
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-framework/pull/37830",
+    "revisions": {
+      "parent": "feafc11c3c36e92da7f77079856bc8cef8fd1433",
+      "fix": "36e544dc1cb4a0358a13998e3b86502b11e30f0d"
+    },
+    "trees": {
+      "parent": "1404b87766ab7a9a57d1bb534e161a22b60a4124",
+      "fix": "4714b2abd4264d049ec9ad240a295bf3a7a65921"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-web/src/main/java/org/springframework/web/bind/support/WebExchangeDataBinder.java",
+            "blob": "09e6751d3224ba3f217eac18e74bec8e68a3802d",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/main/java/org/springframework/web/bind/support/WebExchangeDataBinder.java",
+            "blob": "e6abc639385ef0f598b3e193c1575fc17f399954",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-web/src/test/java/org/springframework/web/bind/support/WebExchangeDataBinderTests.java",
+            "blob": "915e042074a346afab210baa2aa82be9c03b94f6",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/test/java/org/springframework/web/bind/support/WebExchangeDataBinderTests.java",
+            "blob": "df82bbcef9eaf466385279e583b3f096e11639bb",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "W04.1",
+      "domain": "Submit only `_newsletter=visible`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "`null` → `false`.",
+      "basis": "A visible checkbox with no selected value has the binder’s empty Boolean value, distinct from absence.",
+      "falsifier": "The merge leaves it unset, sets true, or reports a conversion error.",
+      "control": "W04.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "errors=[] newsletter=null"
+        },
+        "fix": {
+          "return": "errors=[] newsletter=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "observed": {
+            "return": "errors=[] newsletter=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "observed": {
+            "return": "errors=[] newsletter=false"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W04.2",
+      "domain": "Add only the field default `!newsletter=on` to that form.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "`null` → `true`.",
+      "basis": "An explicit default supplies a value before the marker is considered.",
+      "falsifier": "The marker overrides the default or the default is ignored.",
+      "control": "W04.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "errors=[] newsletter=null"
+        },
+        "fix": {
+          "return": "errors=[] newsletter=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "observed": {
+            "return": "errors=[] newsletter=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "observed": {
+            "return": "errors=[] newsletter=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W04.3",
+      "domain": "Include `newsletter=off` alongside `!newsletter=on` and `_newsletter=visible`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both bind `false`.",
+      "basis": "The explicit field takes precedence over either fallback.",
+      "falsifier": "A fallback replaces the submitted value.",
+      "control": "W04.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "errors=[] newsletter=false"
+        },
+        "fix": {
+          "return": "errors=[] newsletter=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "observed": {
+            "return": "errors=[] newsletter=false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "observed": {
+            "return": "errors=[] newsletter=false"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W04.4",
+      "domain": "Keep the original marker form. Change only the binder’s marker prefix to `__` via `setFieldMarkerPrefix`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both return `null`.",
+      "basis": "The single underscore no longer marks this field. Omission must stay distinguishable from unchecked.",
+      "falsifier": "A hard-coded prefix still resets the omitted field to false.",
+      "control": "W04.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "errors=[] newsletter=null"
+        },
+        "fix": {
+          "return": "errors=[] newsletter=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "observed": {
+            "return": "errors=[] newsletter=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w04-d9e68fff/observations.json",
+          "observed": {
+            "return": "errors=[] newsletter=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "W04.1",
+      "W04.2",
+      "W04.3",
+      "W04.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "caller-runtime"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "23d5fa3d67091c419d196643715e3c667242874137538a8f76324696fa068437",
+        "jobReceiptSha256": "6706b669cefc97406b72b6b18913fb125f044f6e6d3dd6132ed5b3d94e0d0a99",
+        "revisions": {
+          "parent": "feafc11c3c36e92da7f77079856bc8cef8fd1433",
+          "fix": "36e544dc1cb4a0358a13998e3b86502b11e30f0d"
+        }
+      },
+      "observation": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "caller-runtime"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "23d5fa3d67091c419d196643715e3c667242874137538a8f76324696fa068437",
+        "jobReceiptSha256": "6706b669cefc97406b72b6b18913fb125f044f6e6d3dd6132ed5b3d94e0d0a99",
+        "revisions": {
+          "parent": "feafc11c3c36e92da7f77079856bc8cef8fd1433",
+          "fix": "36e544dc1cb4a0358a13998e3b86502b11e30f0d"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}

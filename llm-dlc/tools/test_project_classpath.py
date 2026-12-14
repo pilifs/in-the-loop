@@ -21,6 +21,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "jobs"))
 import archives  # noqa: E402
 import project_evidence  # noqa: E402
+import project_review  # noqa: E402
 import project_worker  # noqa: E402
 
 
@@ -138,6 +139,40 @@ class ACallersRuntime(unittest.TestCase):
             self.assertEqual([r["file"] for r in rows], worker["deployments"]["pins"]["classpath"][side])
             self.assertEqual([r["sha256"] for r in rows], [worker["sha256"][r["file"]] for r in rows])
         project_evidence.verify_public_runtime(project_evidence.scoped_runtime(self.root, pinned, task, self.jars), worker, [])
+
+        # A dependency can supply an additional class loaded by the same call as the original.
+        receipt = self.root / task["receipt"]
+        ready = json.loads(receipt.read_bytes())
+        bundle = ready["bundle"]
+        bundle["digest"] = project_evidence.job_setup.readiness.tree_digest(bundle["files"])
+        project_evidence.write(receipt, ready)
+        job = {"readiness": [{"key": task["receiptKey"], "bundleDigest": bundle["digest"]}]}
+        dependencies = {}
+        deploy = project_worker.scoped(runtime, task, self.jars, dependencies=dependencies)["deployments"]["pins"]
+        deploy["providers"] = {"j.CacheProxy": 0, "javax.cache.Cache": 2}
+        api = dependencies["pins", "fix", deploy["classpath"]["fix"][2]]
+
+        def qualify(primary="j.CacheProxy", question=None, row=api):
+            project_review.verify_supporting_providers(self.root, task, job, primary, deploy,
+                                                       [question or {"id": "call"}], {"javax.cache.Cache": row})
+
+        qualify()
+        with self.assertRaisesRegex(project_worker.Problem, "replace the original"):
+            qualify(primary="javax.cache.Cache")
+        with self.assertRaisesRegex(project_worker.Problem, "same call"):
+            qualify(question={"id": "control", "callProviders": ["javax.cache.Cache"]})
+        for other in ({"bundle": "elsewhere/cache-api-1.1.1.jar"}, {"sha256": sha(b"other bytes")}):
+            with self.subTest(other=other), self.assertRaisesRegex(project_worker.Problem, "prepared bundle"):
+                qualify(row={**api, **other})
+        bundle["files"][0]["sha256"] = sha(b"changed receipt")
+        project_evidence.write(receipt, ready)
+        with self.assertRaisesRegex(project_worker.Problem, "collected job"):
+            qualify()
+        bundle["digest"] = project_evidence.job_setup.readiness.tree_digest(bundle["files"])
+        project_evidence.write(receipt, ready)
+        with self.assertRaisesRegex(project_worker.Problem, "collected job"):
+            qualify()
+
         task["receiptKey"] = "another"
         with self.assertRaisesRegex(project_worker.Problem, "another readiness receipt"):
             project_evidence.ordered_inputs(self.root, {"url": "pr"}, plan, handoff)
