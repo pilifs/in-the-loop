@@ -13,26 +13,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-14T17:11:40.876Z",
-  "duration_seconds": 1767650,
+  "ended": "2026-12-14T17:20:56.670Z",
+  "duration_seconds": 1768206,
   "stats": {
     "turns": 100,
-    "api_calls": 15016,
-    "tool_calls": 36425,
-    "tool_errors": 765,
+    "api_calls": 15032,
+    "tool_calls": 36480,
+    "tool_errors": 769,
     "compactions": 64,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 22022719,
-      "output_tokens": 8570364,
-      "cache_read_input_tokens": 4182560566,
+      "input_tokens": 22032973,
+      "output_tokens": 8574298,
+      "cache_read_input_tokens": 4189382423,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 19761,
-    "exec": 14239,
-    "apply_patch": 1874,
+    "Bash": 19798,
+    "exec": 14255,
+    "apply_patch": 1876,
     "wait": 360,
     "sleep": 127,
     "send_message": 43,
@@ -292,6 +292,7 @@
     "jobs/readiness.py",
     "jobs/schema/job-format.json",
     "jobs/setup.py",
+    "jobs/template.py",
     "jobs/test_assembly_publication.py",
     "jobs/test_case_task.py",
     "jobs/test_classpath.py",
@@ -1973,24 +1974,24 @@
     {
       "index": 64,
       "started": "2026-12-14T14:04:53.255Z",
-      "ended": "2026-12-14T17:11:40.876Z",
+      "ended": "2026-12-14T17:20:56.670Z",
       "turns": 2,
-      "api_calls": 275,
+      "api_calls": 291,
       "usage": {
-        "input_tokens": 410528,
-        "output_tokens": 72614,
-        "cache_read_input_tokens": 83499830,
+        "input_tokens": 420782,
+        "output_tokens": 76548,
+        "cache_read_input_tokens": 90321687,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 421384
+      "peak_context_tokens": 431484
     }
   ],
   "log": {
-    "sha256": "b4e2464fba9addb7c2e84842068172a334b0e5b897f97d9229a431529af14f15",
-    "bytes": 182598733,
-    "lines": 119288,
+    "sha256": "f0da38d3b1bd735b6fbbdf14d483e414f1ae4cd7da25c694d053f6c3b9cc6ca3",
+    "bytes": 182732725,
+    "lines": 119445,
     "gzip_bytes": null,
-    "cutId": "ed6bf9d49817edfadd41dd6931ef26ec049ac2d27a23c289017015a5534b3cbf",
+    "cutId": "aba009d0d7b03a2e4f63742aad58d0cd7bc9d6c2c505df8b3d72439c04bc626f",
     "generation": 1,
     "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4"
   },
@@ -9030,6 +9031,14 @@
       "summary": "Bind tracing and MVC error callers (verification pending)",
       "body": "All 16 setup tasks passed. The new W02 and W05 launches use both requested modules from each original revision. All 196 classpath digests at the W02 landing match the corresponding W03 parent positions, including every resolved snapshot. The callers run independently.\n\nChecked the two setup jobs, 11 and 15 upstream tests respectively, the exact toolchain roles, class origins and ordered deployments. The ten-row dry run reproduced all identities. All 1,057 tests in 51 affected suites passed.\n\nThe final observation rows are 20261214-155830-spring-02-web-observ-w02-6a5b6b08 and 20261214-155830-spring-02-web-observ-w05-e3d2eadb.",
       "log_sha256": "b4e2464fba9addb7c2e84842068172a334b0e5b897f97d9229a431529af14f15"
+    },
+    {
+      "change_id": "vwoosopwqlnolvmmlzzmmylvnmmvzynx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep unchanged Gradle modules named by the caller",
+      "body": "The Spring Web request named its mock module but six original jobs never selected its JAR. For default Gradle source layouts, combine named runtime modules with the changed modules and multi-release owners. Keep an explicit jarModules override authoritative and avoid changing existing operations when the default selection suffices.\n\nA regression for an unchanged fixture failed before the change. Expansion now reproduces the six supplemental specifications and leaves all ten Spring Core specifications unchanged. Checked implicit and explicit module selection, versioned sources and invalid module paths. All 2,443 tests across 131 affected suites passed.",
+      "log_sha256": "f0da38d3b1bd735b6fbbdf14d483e414f1ae4cd7da25c694d053f6c3b9cc6ca3"
     }
   ],
   "logs": {
@@ -12163,6 +12172,15 @@
       "lines": 119288,
       "gzip_bytes": null,
       "cutId": "ed6bf9d49817edfadd41dd6931ef26ec049ac2d27a23c289017015a5534b3cbf",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "f0da38d3b1bd735b6fbbdf14d483e414f1ae4cd7da25c694d053f6c3b9cc6ca3": {
+      "url": null,
+      "bytes": 182732725,
+      "lines": 119445,
+      "gzip_bytes": null,
+      "cutId": "aba009d0d7b03a2e4f63742aad58d0cd7bc9d6c2c505df8b3d72439c04bc626f",
       "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
       "generation": 1
     }

@@ -625,8 +625,10 @@ The watcher resumes the stopped setup by name from the integration checkout. The
 commits and can read a conflicting output through its job receipt and recorded diff before landing.
 
 For Gradle builds with the default source layout, expansion includes modules with changed production
-Java files under versioned folders such as `spring-core/src/main/java24/`. The step keeps their JARs
-alongside the other changed modules. An explicit `jarModules` list takes precedence. Keeping the archive
+Java files under versioned folders such as `spring-core/src/main/java24/`. When `runtime` lists modules,
+expansion also selects their JARs even if their sources are unchanged. For example, a caller can request
+`"runtime": ["spring-web", "spring-test"]` to load servlet mocks from the same pin. The step keeps
+the changed modules as well. An explicit `jarModules` list takes precedence. Keeping the archive
 does not establish which version of a class the JVM loaded.
 
 A resolution job uses the requesting consumer's immutable source revision when that revision contains
