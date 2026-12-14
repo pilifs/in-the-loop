@@ -26,6 +26,10 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - **Published.** Both reviews were published from the integration checkout (`896cc6bb` Codec, `c26a5908` lz4-java).
   - **Checked.** `jobs/lean.py show` reads, for each: model `xxh32-stripe-stream/v1`, 61/61 checked, both sides qualified, and no unmet premise in the registered domain.
   - **Open.** Items 2 to 5 remain for main:2 or the user.
+- **Update 2026-12-14 03:53 UTC, gRPC Java #13083 published too** (the watcher):
+  - **Landed.** 13c was landed with its pre-landing review (agy), at `0807005d`.
+  - **Published.** `brief_queue.py project-publish https://github.com/grpc/grpc-java/pull/13083 --revision b73115867acdc501984e037440702a01498cffaa --assessment channel-termination-1` gave `reported` (`70d6abfa`): six original-JVM side conclusions, no open formal side, no maintainer question.
+  - **Not shown by `report`.** `brief_queue.py report` lists queue entries, not project assessments, so it does not print this review. The *Closes when* line should name another reader for it.
 - **Raised**: 2026-12-14 on vm-1 by the run `proof-follow-ups-3` ([brief](../llm-dlc/loops/12c-proof-follow-ups-3.md), [results](../llm-dlc/loops/proof-follow-ups-3-results.md)). Kernel jobs `20261214-013000-stripe-boundary-code-first-9fea6a9f` and `20261214-014000-stripe-boundary-lz4-first-27454a7b`.
 - **Found**:
   1. **Both kernel jobs passed and both sides of both comparisons are qualified in the collected application receipts, and neither review is published.** `brief_queue.py project-publish` from the run's workspace answers "awaiting canonical case ... at TIP": on the writer line a review is prepared from the canonical line, and the run's commits, which hold the two cases, are prepared and not admitted. That is as the brief asks (the run lands nothing), so the publication is a step after landing.
