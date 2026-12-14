@@ -5804,6 +5804,18 @@ change `moustwyszvzy` · [log `0190d7f7483a`](https://terminalvalue.net/raw-trac
 
 The brief ~/code/in-the-loop/llm-dlc/loops/21-writer-hardening.md is copied unchanged to llm-dlc/loops/21-writer-hardening.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after spring-02-web, with its own settings {"kind": "product", "generate": "none", "setup": "none", "client": "codex", "model": "gpt-6.2-astra", "effort": "ultra", "session": "new", "proofMode": "single-parent"}.
 
+### Record verification results for 1 job(s)
+
+change `ywutwusmszzs` · [log `0190d7f7483a`](https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/0190d7f7483a08a4f6dc722afba82be1013c9c097f77791e8038d84d92977e86.jsonl.gz)
+
+Outputs applied for 1 of the 1 job(s). 20261214-141953-resolve-95059475674e-w06-build-the-jars: passed: 1 passed step(s) in 13m04s, peak 7.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-02-web-setup run, which keeps the queue while the run is under way.
+
+### Change the settings of 21-writer-hardening on the brief queue
+
+change `noxtrrptnsoy` · [log `0190d7f7483a`](https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/0190d7f7483a08a4f6dc722afba82be1013c9c097f77791e8038d84d92977e86.jsonl.gz)
+
+`brief_queue.py set 21-writer-hardening`: {"model": "gpt-6.3-astra"}. The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/0190d7f7483a08a4f6dc722afba82be1013c9c097f77791e8038d84d92977e86.jsonl.gz) has every step in between: reasoning, tool calls and their results.
