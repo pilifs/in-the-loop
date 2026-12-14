@@ -357,7 +357,7 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False):
             raise WriterError("producer head or writer generation changed")
         old = authority.ref(LINE)
         candidate = incoming
-        if not authority.ancestor(incoming, old):
+        if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
             candidate = merge_candidate(root, old, incoming, message or [generated_subject("Merge", target)])
 
         def fence(request):

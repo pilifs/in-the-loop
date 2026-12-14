@@ -19,21 +19,19 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import script_inventory as inventory  # noqa: E402
 
-sys.path.append(str(ROOT / "lib/tools"))
-from cost_tier import cost  # noqa: E402
-sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+sys.path.append(str(HERE.parent / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 
 def pending_scripts(root):
     """The worker's own script changes await the post-admission projection."""
-    sys.path.append(str(ROOT / "llm-dlc/tools"))
+    sys.path.append(str(HERE.parent / "llm-dlc/tools"))
     import queue_state
     from writer_workspace import LINE, configured
     import run_common
 
     authority = configured(root)
-    if not authority or authority.mode()["mode"] != "active" or queue_state.watcher_root(root) == root.resolve():
+    if not authority or authority.mode()["mode"] != "active" or queue_state.watcher_root(root).resolve() == root.resolve():
         return set()
     parents = run_common.working_parents(root)
     if len(parents) != 1:
@@ -52,7 +50,7 @@ class TheInventoryAsCommitted(unittest.TestCase):
 
     @cost("tool")
     def test_only_the_private_addition_can_await_the_writer_projection(self):
-        sys.path.append(str(ROOT / "llm-dlc/tools"))
+        sys.path.append(str(HERE.parent / "llm-dlc/tools"))
         import test_commit_writer
         from unittest import mock
 

@@ -97,6 +97,19 @@ class Gates(unittest.TestCase):
             self.assertEqual(writer_runs.finish(f.authority, f.root, "fixer", None, self.fail), three)
             journal.assert_called_once()
             self.assertEqual(calls, ["land", "checkpoint", "cleanup"])
+            whole = {"name": "whole", "wholeBrief": True, "state": "domain", "runs": {"domain": "whole-run"},
+                     "generation": 1, "done": ["domain-start"]}
+            state["entries"].append(whole)
+
+            def finish_whole():
+                whole["state"] = "done"
+                return {"done": ["whole"], "logNotCommitted": "stale"}
+
+            first_whole = writer_runs.finish(f.authority, f.root, "whole-run", None, finish_whole)
+            self.assertEqual(first_whole["logNotCommitted"], "stale")
+            done_whole = writer_runs.finish(f.authority, f.root, True, None, self.fail)
+            self.assertEqual(done_whole["receipt"]["run"], "whole-run")
+            self.assertEqual(journal.call_count, 2)
 
     @cost("tool")
     def test_dead_domain_must_match_the_selected_controller_and_have_a_free_loop_lock(self):

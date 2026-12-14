@@ -23,7 +23,6 @@ import writer_effects
 import writer_staging
 from writer_workspace import jj
 
-from cost_tier import cost
 import immutable
 import lean
 import lean_kernel as kernel

@@ -63,8 +63,10 @@ class Merges(unittest.TestCase):
         f.jj("new", left, right)
         incoming = f.commit("Producer merge", {"three": "joined"})
         f.jj("new", f.base)
+        earlier = f.commit("Earlier line", {"earlier": "line"})
         projection = f.commit("Projection", {"metrics": "update"})
-        f.jj("new", f.base)
+        f.jj("new", earlier)
+        f.send("earlier", earlier)
         before = f.authority.call("show-ref")
         self.assertEqual(f.cli("land-candidate", incoming, "--dry-run")["state"], "planned")
         self.assertEqual(f.authority.call("show-ref"), before)
@@ -75,11 +77,12 @@ class Merges(unittest.TestCase):
             if request["submission"].startswith("land-candidate/"):
                 seen.append(request)
                 if len(seen) == 1:
-                    f.send("projection", projection)
+                    f.send("projection", projection, expected=earlier)
             return original(check, request, satisfied)
 
         with mock.patch.object(writer.Evidence, "evaluate", race):
             result = f.cli("land-candidate", incoming)
+        self.assertNotEqual(seen[0]["candidate"], incoming)
         self.assertEqual(result["parents"], [projection, incoming])
         self.assertEqual(result["predecessor"], seen[0]["attempt"])
         self.assertEqual(result["evidence"]["integrity"]["errors"], 0)
@@ -87,6 +90,13 @@ class Merges(unittest.TestCase):
         self.assertFalse(f.jj("log", "--no-graph", "-r", "visible_heads() & " + seen[0]["candidate"], "-T", "commit_id"))
         self.assertEqual(run_common.working_parents(f.root), [result["after"]])
         self.assertEqual(f.cli("land-candidate", incoming)["descriptor"], result["descriptor"])
+        # A direct descendant of the current tip fast-forwards without a redundant triangle merge.
+        fast = f.commit("Direct follow-up", {"four": "ff"})
+        f.jj("new", result["after"])
+        ff = f.cli("land-candidate", fast)
+        self.assertEqual(ff["after"], fast)
+        self.assertEqual(ff["parents"], [result["after"]])
+        self.assertEqual(run_common.working_parents(f.root), [fast])
 
     @cost("tool")
     def test_private_merge_resolves_each_heading_and_refuses_competing_edits(self):

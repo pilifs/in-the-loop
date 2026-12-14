@@ -925,7 +925,7 @@ def drive_inline(services, authority, command):
     if rows and rows[0]["state"] in ("done", "blocked"):
         return rows[0]["result"]
     with authority.ledger() as ledger:
-        recorded = ledger.status(event)
+        recorded = ledger.lookup(event=event, consumer="launch", deliveries=True)
         if recorded and recorded[0]["state"] == "done":
             return recorded[0]["detail"]
     raise WriterError("launch awaits its delivery receipt for " + command["id"])
@@ -1123,7 +1123,8 @@ def _finish(authority, root, finished, acknowledge, advance, bind=False, carry=N
 
         if complete(entry) and not carry:
             result = {"alreadyFinished": run}
-            if not entry.get("project") and not entry.get("wholeBrief"):
+            if (old and (old.get("answer") or {}).get("journalPending")) or (
+                    not entry.get("project") and not entry.get("wholeBrief")):
                 # The phase and its durable journal are separate submissions. A
                 # crash after saving queue.json can leave the latter uncommitted.
                 brief_queue.commit_log(root, result, "Recover the brief queue's handover",
