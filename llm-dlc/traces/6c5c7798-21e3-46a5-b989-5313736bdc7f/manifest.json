@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-14T22:16:52.708Z",
-  "duration_seconds": 2522966,
+  "ended": "2026-12-14T22:44:05.306Z",
+  "duration_seconds": 2524599,
   "stats": {
-    "turns": 4173,
-    "api_calls": 18735,
-    "tool_calls": 16297,
+    "turns": 4175,
+    "api_calls": 18746,
+    "tool_calls": 16307,
     "tool_errors": 164,
     "compactions": 44,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 46348,
-      "output_tokens": 7694703,
-      "cache_read_input_tokens": 5931698845,
-      "cache_creation_input_tokens": 27399967
+      "input_tokens": 46374,
+      "output_tokens": 7699404,
+      "cache_read_input_tokens": 5936459500,
+      "cache_creation_input_tokens": 27408337
     }
   },
   "tools": {
-    "Bash": 15660,
+    "Bash": 15670,
     "SendMessage": 305,
     "Edit": 99,
     "ToolSearch": 52,
@@ -733,24 +733,24 @@
     {
       "index": 44,
       "started": "2026-12-14T12:24:35.192Z",
-      "ended": "2026-12-14T22:16:52.708Z",
-      "turns": 87,
-      "api_calls": 363,
+      "ended": "2026-12-14T22:44:05.306Z",
+      "turns": 89,
+      "api_calls": 374,
       "usage": {
-        "input_tokens": 904,
-        "output_tokens": 162355,
-        "cache_read_input_tokens": 102770974,
-        "cache_creation_input_tokens": 410477
+        "input_tokens": 930,
+        "output_tokens": 167056,
+        "cache_read_input_tokens": 107531629,
+        "cache_creation_input_tokens": 418847
       },
-      "peak_context_tokens": 428615
+      "peak_context_tokens": 436985
     }
   ],
   "log": {
-    "sha256": "f1e984fa9abc0235df6c8a65cfe3089d78d6b33f5848b17cf7812f37caa1b2b3",
-    "bytes": 70522819,
-    "lines": 92277,
+    "sha256": "1103c04736e6843e2133797c5b2fee526dea2ef2dc6da9c2f4f733ed05e58b7d",
+    "bytes": 70564180,
+    "lines": 92327,
     "gzip_bytes": null,
-    "cutId": "505ff4de68802c662b22075da43d1aaa4423c435935fb2c849c63baf51ccfbe6",
+    "cutId": "eae4b3761a74c91469cc571ca12ebc9f1c428c1c289fefb15693ba5377f12973",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -52745,6 +52745,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261214-210208-spring-04-batch-j08-landed-tests-4b234a28: passed: 3 passed step(s) in 6m56s, peak 1.6 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed; signals: memory:out-of-memory×2 Applied 5 output(s). Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "f1e984fa9abc0235df6c8a65cfe3089d78d6b33f5848b17cf7812f37caa1b2b3"
+    },
+    {
+      "change_id": "pxsluwrzpltukqtxxtwturumlpswsmln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that setup.py released cannot find the git mirror in a job's sandbox",
+      "body": "spring-04-batch's J09 and J10 fell back to released Spring Batch jars because repo.spring.io/plugins-release now answers 401. Every released-match pin then crashed before comparing anything: the job sandbox's HOME is empty and setup.py released looks for the mirror under it. The new open finding names the jobs, the cause and the fix needed in jobs/.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "1103c04736e6843e2133797c5b2fee526dea2ef2dc6da9c2f4f733ed05e58b7d"
     }
   ],
   "logs": {
@@ -73718,6 +73726,15 @@
       "lines": 92277,
       "gzip_bytes": null,
       "cutId": "505ff4de68802c662b22075da43d1aaa4423c435935fb2c849c63baf51ccfbe6",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "1103c04736e6843e2133797c5b2fee526dea2ef2dc6da9c2f4f733ed05e58b7d": {
+      "url": null,
+      "bytes": 70564180,
+      "lines": 92327,
+      "gzip_bytes": null,
+      "cutId": "eae4b3761a74c91469cc571ca12ebc9f1c428c1c289fefb15693ba5377f12973",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

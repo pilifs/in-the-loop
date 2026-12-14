@@ -18,6 +18,19 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-released-match-empty-home: `setup.py released` looks for the git mirror under the job's empty home, so a released-inputs fallback cannot run
+
+- **Status**: open. For main:2 or main:4: a fix in `jobs/` (the job sandbox or `setup.py released`), then rerun spring-04-batch's J09 and J10 pins unchanged.
+- **Raised**: 2026-12-14 by the watcher, from the spring-04-batch setup.
+  - Jobs: `20261214-210208-spring-04-batch-pin-released-j09-8294d25f` and `-cf469892`; the `released-j09-parent`, `released-j10` and `released-j10-parent` pins.
+  - Line: `2d2ec22de2be`.
+- **Found**:
+  - **Why the fallback was needed.** J09 and J10 (Spring Batch 4.x, Gradle) need `io.spring.gradle:spring-io-plugin:0.0.5.RELEASE`. Only `repo.spring.io/plugins-release` served it, and that now answers HTTP 401, so their resolutions were withheld at the fetch stage (`repository-unavailable`).
+  - **What failed.** Under the user's 2026-11-26 decision, the setup fell back to released Spring Batch jars (candidates 4.2.0–4.3.0) with `setup.py released` match jobs. Each crashed in under a second, before comparing anything. `git -C /run/itl-home/.cache/in-the-loop/git-mirrors/spring-batch.git diff …` exited 128: the job sandbox gives an empty `HOME` (`/run/itl-home`), and the tool resolves the mirror under `~`, where nothing is.
+  - **Effect.** No request change can work around it. J09 and J10 stay withheld, and the spring-04-batch domain run goes ahead on the other cases.
+- **Needs**: `setup.py released` to read the mirror from a declared input (as `reads` does for other operations), or the sandbox to provide the mirror path. Then pin the two cases again; the same candidates should match.
+- **Closes when**: J09 and J10's released-match pins pass, and their tasks are ready or withheld for a reason in the releases themselves.
+
 ### VF-132: two qualified release reviews wait for a landing to be published, and a run on the writer line cannot publish or reuse one itself
 
 - **Brief 21, private verification of items 1–4.** [Staging tests](../llm-dlc/tools/test_writer_staging.py)
