@@ -1,0 +1,65 @@
+case=C01 step=fix revision=9d3ca1146f5640abbc9cce31140d13313ca73f09 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: spring-core; landed test classes at this pin: 
+build: /srv/in-the-loop/proof-data/work/20261214-070000-spring-01-core-c01-landed-tests-7be37fe0/20261214-070000-spring-01-core-c01-landed-tests-7be37fe0.001.283cf4/work/verification/setups/spring-01-core/out/C01/landed-tests/.build-C01-fix-9x5qkkdn/gradle-dist-9.9.2-bin/gradle-9.9.2/bin/gradle -I /srv/in-the-loop/proof-data/work/20261214-070000-spring-01-core-c01-landed-tests-7be37fe0/20261214-070000-spring-01-core-c01-landed-tests-7be37fe0.001.283cf4/readiness/fef6a16acf89fffc/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261214-070000-spring-01-core-c01-landed-tests-7be37fe0/20261214-070000-spring-01-core-c01-landed-tests-7be37fe0.001.283cf4/work/verification/setups/spring-01-core/out/C01/landed-tests/.build-C01-fix-9x5qkkdn/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261214-070000-spring-01-core-c01-landed-tests-7be37fe0/20261214-070000-spring-01-core-c01-landed-tests-7be37fe0.001.283cf4/work/verification/setups/spring-01-core/out/C01/landed-tests/.build-C01-fix-9x5qkkdn/mavenlocal-empty --continue :spring-core:jar :spring-core:itlRuntimeClasspath
+
+Welcome to Gradle 9.9.2!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources NO-SOURCE
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:test
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-core:javapoetRepackJar
+> Task :spring-core:objenesisRepackJar
+> Task :spring-core:processResources
+> Task :spring-core:processJava21Resources NO-SOURCE
+> Task :spring-core:processJava24Resources NO-SOURCE
+> Task :spring-core:itlRuntimeClasspath
+> Task :spring-core:compileKotlin
+> Task :spring-core:compileJava
+> Task :spring-core:classes
+> Task :spring-core:compileJava21Kotlin NO-SOURCE
+> Task :spring-core:compileJava21Java
+> Task :spring-core:compileJava24Kotlin NO-SOURCE
+> Task :spring-core:compileJava24Java
+> Task :spring-core:java21Classes
+> Task :spring-core:java24Classes
+> Task :spring-core:jar
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261214-070000-spring-01-core-c01-landed-tests-7be37fe0/20261214-070000-spring-01-core-c01-landed-tests-7be37fe0.001.283cf4/work/verification/setups/spring-01-core/out/C01/landed-tests/.build-C01-fix-9x5qkkdn/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 24s
+19 actionable tasks: 19 executed
+build-exit=0
+{"buildExit": 0, "case": "C01", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [], "runtime": {"spring-core": {"entries": 23, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 1, "revision": "9d3ca1146f5640abbc9cce31140d13313ca73f09", "skipped": 0, "step": "fix", "tests": 4}
+binding control on spring-core-7.1.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/util/LinkedCaseInsensitiveMap$1.class changed it is not bound
+3 jar(s) kept; changed classes found: 9
