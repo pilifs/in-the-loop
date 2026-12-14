@@ -1,0 +1,91 @@
+{
+  "case": "337-caller-extra-any-length",
+  "job": "20261214-064107-jvmcontract-20-z3-337-caller-extra-any-1e057cb1",
+  "schema": "jvmcontract-controls/v1",
+  "repeated": true,
+  "status": "unresolved",
+  "certificateSha256": "d99835a0d93b55cf99cadb7030385b1095da11771618649f7b771404ba6f572d",
+  "classes": {
+    "fill/Range": "b180ea7555fe22eb7c84af1a6812cd86ee76650f967d12c7f9ec5060224b3ebe",
+    "java/util/Arrays": "4a41d89cb79284298b95303a66b3738955d22694f9b34016d87241d9ae8193ab"
+  },
+  "obligations": [
+    {
+      "expected": "sat",
+      "name": "nonempty input domain",
+      "obtained": "sat"
+    },
+    {
+      "expected": "sat",
+      "name": "maximal signed length admitted",
+      "obtained": "sat"
+    },
+    {
+      "expected": "unsat",
+      "name": "unreachable new at 64 in java/util/Arrays#rangeCheck(III)V",
+      "obtained": "unsat"
+    },
+    {
+      "expected": "unsat",
+      "name": "unreachable new at 50 in java/util/Arrays#rangeCheck(III)V",
+      "obtained": "unsat"
+    },
+    {
+      "expected": "unsat",
+      "name": "unreachable new at 5 in java/util/Arrays#rangeCheck(III)V",
+      "obtained": "unsat"
+    },
+    {
+      "expected": "unsat",
+      "name": "entry establishes invariant",
+      "obtained": "unsat"
+    },
+    {
+      "expected": "unsat",
+      "name": "safe array access at 20",
+      "obtained": "unsat"
+    },
+    {
+      "expected": "unsat",
+      "name": "return with exactly the range written",
+      "obtained": "unsat"
+    },
+    {
+      "expected": "unsat",
+      "name": "iteration preserves invariant",
+      "obtained": "unsat"
+    },
+    {
+      "expected": "unsat",
+      "name": "nonnegative strictly decreasing Java-int variant",
+      "obtained": "unsat"
+    },
+    {
+      "expected": "unsat",
+      "name": "caller establishes the helper precondition",
+      "obtained": "unsat"
+    },
+    {
+      "expected": "unsat",
+      "name": "caller read follows from the proved frame",
+      "obtained": "unsat"
+    },
+    {
+      "expected": "unsat",
+      "name": "caller establishes the helper precondition",
+      "obtained": "unsat"
+    },
+    {
+      "expected": "unsat",
+      "name": "caller read follows from the proved frame",
+      "obtained": "sat"
+    }
+  ],
+  "solver": {
+    "sha256": "fcd0ca765d1c0b4eac776f442ec0f10294b9a6416be91fad4e52fa19012c8d01",
+    "version": "5.3.3"
+  },
+  "matched": [
+    "records/array-induction/caller-extra-any-length/98d5d5ae53cf2d12ce0c/result.json"
+  ]
+}

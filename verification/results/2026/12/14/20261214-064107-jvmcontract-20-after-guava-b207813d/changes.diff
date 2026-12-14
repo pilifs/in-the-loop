@@ -1,0 +1,188 @@
+--- /dev/null
++++ b/verification/experiments/jvmcontract-20/after/guava.json
+@@ -0,0 +1,185 @@
++{
++  "schema": "jvmcontract-measure/v1",
++  "case": "guava",
++  "job": "20261214-064107-jvmcontract-20-after-guava-b207813d",
++  "commit": "6fdbea681b628ab1b97f0d09a37aced6ac06637e",
++  "tree": "fabcd699474a1ab4a4f102eaf2c9b278a37ded0c",
++  "checker": "2583473d4cb988a2ce4d019f9aaa13ab4c51cf93d548871c880a5e41638b5636",
++  "receipt": "runs/20261201-180000-java-pr-intake-2026-guava-8921-3ca7f82b/native-parent.json",
++  "jdk": "jdk-17.0.10+7",
++  "argv": [
++    "prove",
++    "PublicCaller#terminalIsRoot(int)",
++    "--classes",
++    "prepare/caller",
++    "--classpath",
++    "/home/filip/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
++    "--engine",
++    "native",
++    "--gaps",
++    "strict",
++    "--assume",
++    "links >= 0 && links <= 8",
++    "--assert",
++    "result",
++    "--timeout",
++    "60",
++    "--unwind",
++    "32",
++    "--max-array-length",
++    "96",
++    "--json",
++    "--observed-initializer",
++    "com.google.common.base.Throwables",
++    "--work",
++    "verifier/work"
++  ],
++  "measurements": [
++    {
++      "verdict": "verified",
++      "target": "PublicCaller#terminalIsRoot(int)",
++      "problem": null,
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "replay": null,
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "links >= 0 && links <= 8",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
++          "basis": "engine",
++          "id": "observed-initializer:com.google.common.base.Throwables:0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046:620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++        }
++      ],
++      "driver": {
++        "seconds": 0.276,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.013,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.262
++      },
++      "runs": 2,
++      "symbolic": 0.013,
++      "encoding": 0.0,
++      "solving": 0.0,
++      "wall": 0.291,
++      "exit": 0,
++      "sha256": "c31851c891f58822a02da8db8da716bf1e54cebd117695daf010d2b82f15d076",
++      "cpuSeconds": 0.3028,
++      "peakRssBytes": 59039744,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++      "helper": {
++        "elapsedSeconds": 0.246450121,
++        "independentComparisons": 0,
++        "origin": "embedded",
++        "preparationSeconds": 0.001790481,
++        "rootLaunches": 1
++      },
++      "launches": 1
++    },
++    {
++      "verdict": "verified",
++      "target": "PublicCaller#terminalIsRoot(int)",
++      "problem": null,
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "replay": null,
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "links >= 0 && links <= 8",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "the class initializer of com.google.common.base.Throwables was not run by the checker: its static state is the one a JVM (JDK 17.0.10, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0e772c644f2c), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
++          "basis": "engine",
++          "id": "observed-initializer:com.google.common.base.Throwables:0e772c644f2c4c9edef8d4aa2c8a86a398072e18b9d5c9a95935178fcad86046:620aecb4d6bba21994084823c272d2a6cf3da546fcccf5afe6b7cf9493f36002"
++        }
++      ],
++      "driver": {
++        "seconds": 0.232,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.017,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.214
++      },
++      "runs": 2,
++      "symbolic": 0.016,
++      "encoding": 0.0,
++      "solving": 0.0,
++      "wall": 0.245,
++      "exit": 0,
++      "sha256": "2f79e07a949aca1f93bb6e39fc93d0b7971a6dc3f6db60f5d85e765e450786a3",
++      "cpuSeconds": 0.3011,
++      "peakRssBytes": 59039744,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++      "helper": {
++        "elapsedSeconds": 0.198408887,
++        "independentComparisons": 0,
++        "origin": "cache",
++        "preparationSeconds": 0.001092721,
++        "rootLaunches": 1
++      },
++      "launches": 1
++    }
++  ],
++  "assembly": [
++    {
++      "javaToolOptions": "-XX:ActiveProcessorCount=2",
++      "helper": {
++        "elapsedSeconds": 0.190349108,
++        "independentComparisons": 0,
++        "origin": "embedded",
++        "preparationSeconds": 0.002198898,
++        "rootLaunches": 1
++      },
++      "wall": 0.224,
++      "verdict": "verified",
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "cpuSeconds": 0.2664,
++      "peakRssBytes": 59039744,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++    },
++    {
++      "javaToolOptions": "-XX:ActiveProcessorCount=2",
++      "helper": {
++        "elapsedSeconds": 0.177871798,
++        "independentComparisons": 0,
++        "origin": "cache",
++        "preparationSeconds": 0.0009962,
++        "rootLaunches": 1
++      },
++      "wall": 0.219,
++      "verdict": "verified",
++      "complete": true,
++      "vacuity": "non-vacuous",
++      "cpuSeconds": 0.2816,
++      "peakRssBytes": 59039744,
++      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++    }
++  ]
++}
