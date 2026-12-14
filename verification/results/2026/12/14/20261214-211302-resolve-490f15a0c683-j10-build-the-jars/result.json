@@ -1,0 +1,591 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-211302-resolve-490f15a0c683-j10-build-the-jars",
+  "title": "Resolve readiness 490f15a0c683: J10: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 2m40s, peak 2.5 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-211302-resolve-490f15a0c683-j10-build-the-jars.json",
+    "sha256": "3a497ec85056fce9e29038256b50dedb68bf4c1704f0a11e6bc9d77eb92a8f35",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-211302-resolve-490f15a0c683-j10-build-the-jars",
+      "title": "Resolve readiness 490f15a0c683: J10: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/490f15a0c68377379c3e3e25b5c6f3b89e25c57ee24ec24876672abe9ae030a1.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261214-210208-spring-04-batch-j10-landed-tests-493dbdae.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "490f15a0c68377379c3e3e25b5c6f3b89e25c57ee24ec24876672abe9ae030a1"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261214-210208-spring-04-batch-j10-landed-tests-493dbdae"
+        ],
+        "paths": [
+          "verification/readiness/490f15a0c68377379c3e3e25b5c6f3b89e25c57ee24ec24876672abe9ae030a1.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "J10",
+      "submitted": {
+        "at": "2026-12-14T21:13:02+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the spring-04-batch-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "ebdb436556444ab6fa878b5cfe9bfadf0ad9cbca"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/490f15a0c68377379c3e3e25b5c6f3b89e25c57ee24ec24876672abe9ae030a1.json --receipt verification/readiness/receipts/490f15a0c68377379c3e3e25b5c6f3b89e25c57ee24ec24876672abe9ae030a1.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/490f15a0c68377379c3e3e25b5c6f3b89e25c57ee24ec24876672abe9ae030a1.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "ebdb436556444ab6fa878b5cfe9bfadf0ad9cbca",
+  "runnerRoles": {
+    "source": "ebdb436556444ab6fa878b5cfe9bfadf0ad9cbca",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "6a1eabdaadaef860a0a57ed373f0cca42161abcd",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "6a1eabdaadaef860a0a57ed373f0cca42161abcd",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    }
+  },
+  "startedAt": "2026-12-14T21:22:29+00:00",
+  "finishedAt": "2026-12-14T21:25:26+00:00",
+  "wallSeconds": 177.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1994315,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+      "commit": "6a1eabdaadaef860a0a57ed373f0cca42161abcd",
+      "formatLevel": 8
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2719756288,
+    "wallSeconds": 160.2,
+    "cpuSeconds": 193.4,
+    "memoryOfEstimate": 0.42,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/490f15a0c68377379c3e3e25b5c6f3b89e25c57ee24ec24876672abe9ae030a1.json --receipt verification/readiness/receipts/490f15a0c68377379c3e3e25b5c6f3b89e25c57ee24ec24876672abe9ae030a1.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 160.183,
+      "cpuSeconds": 193.361,
+      "cpuThrottledSeconds": 0.012,
+      "peakMemoryBytes": 2719756288,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 1176,
+        "sha256": "1c6f439010d66d9e7599e95077a0217f57506cfd0bb736b94e8d09c377e92460",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 490f15a0c683: failed after 2 fetch run(s) and 7 round(s), 24 file(s) fetched; withheld at the fetch stage (repository-unavailable); withheld at the fetch stage (repository-unavailable): io.spring.gradle:spring-io-plugin:0.0.5.RELEASE: file:///home/filip/.cache/in-the-loop/readiness-gates/s"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/490f15a0c68377379c3e3e25b5c6f3b89e25c57ee24ec24876672abe9ae030a1.json",
+      "change": "added",
+      "bytes": 93275,
+      "sha256": "f240ede4498e206d177bee90ae901aabdf8836d0ad71e4996e655703964d9a00",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T21:26:23+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/490f15a0c68377379c3e3e25b5c6f3b89e25c57ee24ec24876672abe9ae030a1.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "d27e386d57ee2878d104154aaea6a07970a4b87eb82da5a0a932d6230fc1a3a0",
+    "disk": {
+      "resultBytes": 249856,
+      "retainedBytes": 4121997312
+    }
+  },
+  "attempt": {
+    "id": "20261214-211302-resolve-490f15a0c683-j10-build-the-jars.001.dee297",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-211302-resolve-490f15a0c683-j10-build-the-jars/001-dee297",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.1,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/490f15a0c68377379c3e3e25b5c6f3b89e25c57ee24ec24876672abe9ae030a1.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-211302-resolve-490f15a0c683-j10-build-the-jars.001.dee297"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 567.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 177.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 160.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 193.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 160.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-14T21:13:02+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-14T21:13:33+00:00",
+      "admittedAt": "2026-12-14T21:22:29+00:00",
+      "startedAt": "2026-12-14T21:22:29+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 536.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 567.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared downloads capacity",
+          "at": "2026-12-14T21:13:36+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "490f15a0c68377379c3e3e25b5c6f3b89e25c57ee24ec24876672abe9ae030a1",
+        "verdict": "withheld",
+        "stage": "fetch",
+        "outcome": "repository-unavailable",
+        "why": "io.spring.gradle:spring-io-plugin:0.0.5.RELEASE: file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: no such file; https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/milestone/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/snapshot/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/plugins-release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 401; https://repo.spring.io/release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 401",
+        "level": "tests-run",
+        "rounds": 7,
+        "fetch": {
+          "files": 24,
+          "bytes": 145464571,
+          "seconds": 14.337,
+          "reused": 2,
+          "reusedBytes": 8175,
+          "outside": {
+            "files": 22,
+            "bytes": 145456396
+          },
+          "doorAsked": {
+            "questions": 314,
+            "outside": 253
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://services.gradle.org/distributions/gradle-4.10.3-all.zip",
+              "to": "https://github.com/gradle/gradle-distributions/releases/download/v4.10.3/gradle-4.10.3-all.zip",
+              "code": 307
+            },
+            {
+              "from": "https://github.com/gradle/gradle-distributions/releases/download/v4.10.3/gradle-4.10.3-all.zip",
+              "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/31141c6f-eb49-49d1-a8bb-d5f326da5794?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-plugin/1.5.6/asciidoctor-gradle-plugin-1.5.6.pom",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-plugin/1.5.6/48c1008a43b4c7cd2b4f03d71fff6b8c43ed8f61706177187e1280b73f6f4fe3/asciidoctor-gradle-plugin-1.5.6.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-plugin/1.5.6/asciidoctor-gradle-plugin-1.5.6.pom.sha1",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-plugin/1.5.6/3a0698bc97d9069a15b7ed18a6f7046d297a227abe2761216317477975207e23/asciidoctor-gradle-plugin-1.5.6.pom.sha1",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-plugin/1.5.6/asciidoctor-gradle-plugin-1.5.6.jar",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-plugin/1.5.6/00e0a1d25aae5588b054a4f259bec5b98aa18b9a244b08cd1081e25dd34b4f04/asciidoctor-gradle-plugin-1.5.6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/asciidoctor/asciidoctor-gradle-plugin/1.5.6/asciidoctor-gradle-plugin-1.5.6.jar.sha1",
+              "to": "https://plugins-artifacts.gradle.org/org.asciidoctor/asciidoctor-gradle-plugin/1.5.6/c8802a743aae6f71eb339247c8da9eb2f2adda1f4264fe7e0726b237884513bf/asciidoctor-gradle-plugin-1.5.6.jar.sha1",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonarsource/scanner/api/sonar-scanner-api-parent/2.9.0.887/sonar-scanner-api-parent-2.9.0.887.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/sonarsource/scanner/api/sonar-scanner-api-parent/2.9.0.887/sonar-scanner-api-parent-2.9.0.887.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jruby/jruby-artifacts/9.1.12.0/jruby-artifacts-9.1.12.0.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/jruby/jruby-artifacts/9.1.12.0/jruby-artifacts-9.1.12.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonarsource/parent/parent/40/parent-40.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/sonarsource/parent/parent/40/parent-40.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/jruby/jruby-parent/9.1.12.0/jruby-parent-9.1.12.0.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/jruby/jruby-parent/9.1.12.0/jruby-parent-9.1.12.0.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonatype/oss/oss-parent/3/oss-parent-3.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/sonatype/oss/oss-parent/3/oss-parent-3.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/sonatype/oss/oss-parent/7/oss-parent-7.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/sonatype/oss/oss-parent/7/oss-parent-7.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/build/gradle/propdeps-plugin/0.0.7/propdeps-plugin-0.0.7.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom",
+              "code": 303
+            }
+          ],
+          "downloadWaitSeconds": 0
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "downloadWaitSeconds": 0,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T212526Z-392942c8c51f815c",
+      "outputs": "20261214T212526Z-4392956a237a7f50",
+      "diff": "20261214T212526Z-47673736b448881e",
+      "workdir": "20261214T212537Z-796113378f9bb581"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-211302-resolve-490f15a0c683-j10-build-the-jars.001.dee297",
+    "generation": "584c9bc8837e1a6dae74b76ae25379e2",
+    "access": "ordinary",
+    "review": {
+      "members": 31,
+      "bytes": 136717,
+      "allocation": "ffc3fd722b3ed60279d8fb7325f67518",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 272051015680,
+    "peakBytes": 4655779840,
+    "endBytes": 4121968640,
+    "retainedBytes": 4121968640,
+    "samples": 14,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4655763456,
+        "bytes": 4121948160,
+        "inodes": 155821
+      }
+    }
+  }
+}
