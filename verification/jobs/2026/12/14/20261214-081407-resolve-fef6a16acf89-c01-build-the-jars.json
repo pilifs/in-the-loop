@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-081407-resolve-fef6a16acf89-c01-build-the-jars",
+  "title": "Resolve readiness fef6a16acf89: C01: build the jars, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/fef6a16acf89fffceb3ab36aba9cde4386e69dbc2d5e1d9f3ee4703a89f8bc41.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261214-070000-spring-01-core-c01-landed-tests-7be37fe0.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "fef6a16acf89fffceb3ab36aba9cde4386e69dbc2d5e1d9f3ee4703a89f8bc41"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261214-070000-spring-01-core-c01-landed-tests-7be37fe0"
+    ],
+    "paths": [
+      "verification/readiness/fef6a16acf89fffceb3ab36aba9cde4386e69dbc2d5e1d9f3ee4703a89f8bc41.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "C01",
+  "submitted": {
+    "at": "2026-12-14T08:14:07+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the spring-01-core-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "01ec9ceaa0fa86699b64f44080aab16e16a165f1"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/fef6a16acf89fffceb3ab36aba9cde4386e69dbc2d5e1d9f3ee4703a89f8bc41.json --receipt verification/readiness/receipts/fef6a16acf89fffceb3ab36aba9cde4386e69dbc2d5e1d9f3ee4703a89f8bc41.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/fef6a16acf89fffceb3ab36aba9cde4386e69dbc2d5e1d9f3ee4703a89f8bc41.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
