@@ -55,6 +55,24 @@ def save(path, doc, *, replace=True):
     artifacts.write_durably(path, (encoded(doc) + "\n").encode(), replace=replace)
 
 
+def checkpoint_digest(state):
+    """Reject a damaged or transplanted parser checkpoint independently of the v1 cut."""
+    return key([state.get(k) for k in (
+        "sourceIdentity", "sourceBytes", "sourceSha256", "generation", "cutId", "sha256",
+        "unknownRecordTypes", "parser", "marker",
+    )])
+
+
+def normalize_suffix(raw, start=0, state=None):
+    rows, offsets = trace_cut.complete(raw[start:])
+    if start:
+        offsets = [offset + start for offset in offsets]
+    unknown = {provider: set(names) for provider, names in (state or {}).get("unknownRecordTypes", {}).items()}
+    cursor = trace_cut.Cursor(raw, offsets, (state or {}).get("parser"))
+    normalized, safe = trace_cut.normalize(rows, unknown=unknown, cursor=cursor)
+    return normalized, offsets, safe, cursor.checkpoint(safe), unknown
+
+
 class CaptureStore:
     def __init__(self, directory=None, *, legacy=False, progress=False):
         self.legacy = legacy
@@ -122,72 +140,85 @@ class CaptureStore:
             st = os.fstat(f.fileno())
             raw = f.read(st.st_size)
             after = os.fstat(f.fileno())
-        if len(raw) != st.st_size or (st.st_size == after.st_size and st.st_mtime_ns != after.st_mtime_ns):
+        read = time.monotonic()
+        if (len(raw) != st.st_size or not os.path.samestat(st, source.stat())
+                or (st.st_size == after.st_size and
+                    (st.st_mtime_ns, st.st_ctime_ns) != (after.st_mtime_ns, after.st_ctime_ns))):
             raise WriterError("capture source changed while it was frozen")
         old = load(directory / "state.json", {})
         prior_end = old.get("sourceBytes", 0)
+        # Hash *all* of the previous source, including pending bytes, then extend the same digest.
+        # The provider may rewrite an arbitrary interior byte without changing size or mtime.
+        before_hash = time.monotonic()
+        source_hash = hashlib.sha256(memoryview(raw)[:prior_end])
         same_source = bool(
             old
             and old["sourceIdentity"] == [st.st_dev, st.st_ino]
             and len(raw) >= prior_end
-            and digest(memoryview(raw)[:prior_end]) == old["sourceSha256"]
+            and source_hash.hexdigest() == old["sourceSha256"]
         )
+        source_hash.update(memoryview(raw)[prior_end:])
+        timing = {"sourceRead": read - started, "sourceHash": time.monotonic() - before_hash,
+                  "normalize": 0.0, "redact": 0.0, "verifyPrefix": 0.0}
         safe_at = time.time()
         scanner = redact.fingerprint()
-        decisions = sorted(set(redact.approved_ids()) | set(redact.reviewed))
-        allowed = set(decisions)
-        policy_selection = key(decisions)
+        # The scanner fingerprint excludes marking choices. Detect a different marker namespace
+        # even when the two policies both have an empty decision list.
+        marker = key(redact.id_of("public-ip", "capture-marker-namespace"))
+        allowed = set(redact.approved_ids()) | set(redact.reviewed)
+        policy_selection = key(sorted(allowed))
         prior = load(directory / "cuts" / old["cutId"]) if same_source and old.get("cutId") else None
-        if (
-            same_source
-            and len(raw) == prior_end
-            and not full
-            and prior
-            and not old.get("unknownRecordTypes")
-            and (
-                prior.get("session"),
-                prior.get("stream"),
-                prior.get("normalizer"),
-                prior.get("scanner"),
-                prior.get("policySelection"),
-            )
+        generation = old.get("generation", 0) + (0 if same_source else 1)
+        reusable = (
+            not full and prior and prior.get("generation") == generation and old.get("marker") == marker
+            and old.get("checkpointSha256") == checkpoint_digest(old)
+            and (prior["session"], prior["stream"], prior["normalizer"], prior["scanner"], prior["policySelection"])
             == (session, stream, NORMALIZER, scanner, policy_selection)
             and (not self.legacy or "segments" in prior)
-            and (self.root / "bindings" / key([session, prior["sha256"]]) / old["cutId"]).is_file()
-        ):
-            cut = store.expand(prior)
-            if return_plain:
-                cut, plain = self.verify(cut, old["cutId"], session, cut["sha256"], store)
-            else:
-                if key(cut) != old["cutId"] or (cut["session"], cut["sha256"]) != (session, old.get("sha256")):
-                    raise WriterError("immutable cut descriptor failed verification")
-                plain = b""
-            if not self.legacy or all(self.object(p["sha256"]).exists() for p in cut["segments"]):
-                state = {
-                    **old,
-                    "safeAt": safe_at,
-                    "sealedAt": time.time(),
-                    "recordsRedacted": 0,
-                    "batches": 0,
-                    "bytesHashed": cut["bytes"],
-                    "pendingSourceBytes": len(raw) - cut["sourceEnd"],
-                }
-                return cut, state, plain
-        generation = old.get("generation", 0) + (0 if same_source else 1)
-        rows, offsets = trace_cut.complete(raw)
-        unknown: dict[str, set[str]] = {}
-        normalized, safe = trace_cut.normalize(rows, unknown=unknown)
+            and load(self.root / "bindings" / key([session, prior["sha256"]]) / old["cutId"])
+            == {"stream": stream, "cutId": old["cutId"]}
+        )
+        running = hashlib.sha256()
+        verified = None
+        if reusable and (len(raw) == prior_end or old.get("parser")):
+            tick = time.monotonic()
+            verified, plain = self.verify(prior, old["cutId"], session, old["sha256"], store,
+                                          running=running, return_plain=return_plain)
+            timing["verifyPrefix"] = time.monotonic() - tick
+            if self.legacy and not all(self.object(p["sha256"]).exists() for p in verified["segments"]):
+                verified = None
+            elif len(raw) == prior_end:
+                for warning in trace_cut.format_unknown_warnings(old.get("unknownRecordTypes", {})):
+                    print(warning, file=sys.stderr)
+                return verified, {
+                    **old, "safeAt": safe_at, "sealedAt": time.time(), "recordsRedacted": 0,
+                    "recordsNormalized": 0, "segmentsReused": len(verified["segments"]), "batches": 0,
+                    "bytesHashed": verified["bytes"], "seconds": timing,
+                }, plain
+        tick = time.monotonic()
+        try:
+            batch = normalize_suffix(raw, verified["sourceEnd"], old) if verified else normalize_suffix(raw)
+        except trace_cut.ReplayRequired:
+            # A later Codex usage record can change the rendering of a previous response.
+            verified = None
+            batch = normalize_suffix(raw)
+        if verified:
+            parts = verified["segments"]
+            chain, previous_end = verified["head"], verified["sourceEnd"]
+            hashed, line_count = verified["bytes"], verified["lines"]
+            chunks = [plain] if return_plain else []
+        else:
+            running = hashlib.sha256()
+            parts, chunks, chain, hashed, line_count, previous_end = [], [], None, 0, 0, 0
+        reused = len(parts)
+        normalized, offsets, safe, parser, unknown = batch
+        timing["normalize"] = time.monotonic() - tick
         for warning in trace_cut.format_unknown_warnings(unknown):
             print(warning, file=sys.stderr)
         need_renditions = bool(prior and (prior["policySelection"], prior["scanner"]) != (policy_selection, scanner))
         keep_chunks = return_plain or need_renditions
-        chunks, parts, chain, hashed, line_count, rescanned, previous_end = [], [], None, 0, 0, 0, 0
-        running = hashlib.sha256()
-        # The source is private and provider-dependent. Replay the verified prefix to restore provider state.
-        # Cached normalized records avoid re-redacting it and the concatenated digest is rebuilt outside admission.
         loose_cache = (directory / "records").is_dir()
-        records_cache = store.all_records() if normalized else {}
-        observed_heads = store.all_observation_heads() if normalized else set()
+        rescanned = 0
         for index, row in enumerate(normalized):
             if self.progress and time.monotonic() >= report_at:
                 print(f"capture {stream}: {index}/{len(normalized)} records, {rescanned} redacted, "
@@ -197,16 +228,19 @@ class CaptureStore:
             if row is None:
                 previous_end = end
                 continue
+            tick = time.monotonic()
             text = trace_cut.serialize(row)
+            timing["normalize"] += time.monotonic() - tick
             normalized_sha = digest(text.encode())
-            identity = key([NORMALIZER, scanner, normalized_sha])
-            cached = records_cache.get(identity)
+            identity = key([NORMALIZER, scanner, marker, normalized_sha])
+            cached = store.record(identity)
             if cached is None:
                 cached = load(directory / "records" / identity, {}) if loose_cache else {}
             affected = sorted(set(cached.get("findings", ())) & allowed)
             variant = key(affected)
             segment = (cached.get("variants") or {}).get(variant)
             if full or not segment:
+                tick = time.monotonic()
                 data = redact(text)
                 segment = digest(data)
                 hits = redact.raw_hits(text)
@@ -218,6 +252,7 @@ class CaptureStore:
                         for value in values
                     }
                 )
+                timing["redact"] += time.monotonic() - tick
                 affected = sorted(set(findings) & allowed)
                 variants = dict(cached.get("variants", {}))
                 if variants.get(key(affected), segment) != segment:
@@ -225,7 +260,6 @@ class CaptureStore:
                 variants[key(affected)] = segment
                 meta = {"findings": findings, "variants": variants}
                 store.remember(identity, meta, segment, data)
-                records_cache[identity] = meta
                 rescanned += 1
             else:
                 data = self.read_object(segment, store)
@@ -245,9 +279,7 @@ class CaptureStore:
                 "normalizer": NORMALIZER,
             }
             chain = key(item)
-            if chain not in observed_heads:
-                store.observe(chain, item, safe_at, time.time())
-                observed_heads.add(chain)
+            store.observe(chain, item, safe_at, time.time())
             store.flush()
             parts.append(item)
             running.update(data)
@@ -270,7 +302,7 @@ class CaptureStore:
             "bytes": hashed,
             "lines": line_count,
             "head": chain,
-            "sourceEnd": offsets[safe - 1] if safe else 0,
+            "sourceEnd": offsets[safe - 1] if safe else previous_end,
             "segments": parts,
         }
         cut_id = self.save_cut(directory, cut)
@@ -281,7 +313,12 @@ class CaptureStore:
         state = {
             "sourceIdentity": [st.st_dev, st.st_ino],
             "sourceBytes": len(raw),
-            "sourceSha256": digest(raw),
+            "sourceSha256": source_hash.hexdigest(),
+            "parser": parser,
+            "marker": marker,
+            "recordsNormalized": len(normalized),
+            "segmentsReused": reused,
+            "seconds": timing,
             "generation": generation,
             "cutId": cut_id,
             "sha256": sha,
@@ -297,10 +334,13 @@ class CaptureStore:
                 else {}
             ),
         }
+        state["checkpointSha256"] = checkpoint_digest(state)
         save(directory / "state.json", state)
         if self.progress and time.monotonic() - started >= 1:
             print(f"sealed {stream}: {len(parts)} records, {rescanned} redacted, {store.batches} batches, "
-                  f"{time.monotonic() - started:.1f}s", file=sys.stderr, flush=True)
+                  f"{time.monotonic() - started:.1f}s, {reused} reused, "
+                  + ", ".join(f"{name} {value:.3f}s" for name, value in timing.items()),
+                  file=sys.stderr, flush=True)
         return cut, state, b"".join(chunks) if return_plain else b""
 
     def record_renditions(self, directory, new, chunks, store):
@@ -397,37 +437,51 @@ class CaptureStore:
         if not names or not names[0].is_file():
             return None
         ref = load(names[0])
+        if not isinstance(ref, dict) or ref.get("cutId") != names[0].name or not isinstance(ref.get("stream"), str):
+            raise WriterError("capture binding differs from the requested cut")
+        self.object(ref["cutId"])
         directory = self.stream(ref["stream"])
         try:
             with self._read_lock(directory), contextlib.closing(CaptureIndex(directory, readonly=True)) as index:
                 raw_cut = load(directory / "cuts" / ref["cutId"])
                 if raw_cut is None:
                     raise WriterError("missing capture cut descriptor " + ref["cutId"])
-                cut = index.expand(raw_cut)
-                return self.verify(cut, ref["cutId"], session, sha, index)
+                return self.verify(raw_cut, ref["cutId"], session, sha, index)
         except sqlite3.Error as exc:
             raise WriterError(f"capture index unavailable for {session} {sha}: {exc}") from exc
 
-    def verify(self, cut, cut_id, session, sha, index):
+    def verify(self, descriptor, cut_id, session, sha, index, *, running=None, return_plain=True):
+        # Use a single read transaction for immutable segments. expand verifies every link of a
+        # packed chain. Loose v1 descriptors carry their own links, so check those here.
+        if index.db is not None and not index.db.in_transaction:
+            index.db.execute("BEGIN")
+        cut = index.expand(descriptor)
         if key(cut) != cut_id or (cut["session"], cut["sha256"]) != (session, sha):
             raise WriterError("immutable cut descriptor failed verification")
-        data, previous = bytearray(), None
-        for seq, item in enumerate(cut["segments"]):
-            if (item["sequence"], item["predecessor"], item["stream"], item["generation"]) != (
-                seq,
-                previous,
-                cut["stream"],
-                cut["generation"],
-            ):
-                raise WriterError("segment order or predecessor differs from the sealed cut")
+        if "segments" in descriptor:
+            previous = None
+            for seq, item in enumerate(cut["segments"]):
+                if (item["sequence"], item["predecessor"], item["stream"], item["generation"]) != (
+                    seq, previous, cut["stream"], cut["generation"]
+                ):
+                    raise WriterError("segment order or predecessor differs from the sealed cut")
+                previous = key(item)
+            if previous != cut["head"]:
+                raise WriterError("segment head differs from the sealed cut")
+        if running is None:
+            running = hashlib.sha256()
+        chunks, length = [], 0
+        for item in cut["segments"]:
             part = self.read_object(item["sha256"], index)
             if len(part) != item["bytes"]:
                 raise WriterError("segment length differs from the sealed cut")
-            data.extend(part)
-            previous = key(item)
-        if previous != cut["head"] or len(data) != cut["bytes"] or digest(data) != sha:
+            running.update(part)
+            length += len(part)
+            if return_plain:
+                chunks.append(part)
+        if length != cut["bytes"] or running.hexdigest() != sha:
             raise WriterError("restored bytes differ from the sealed cut")
-        return cut, bytes(data)
+        return cut, b"".join(chunks)
 
     def assemble(self, session, sha, cut_id, archive):
         restored = self.restore(session, sha, cut_id)
@@ -544,6 +598,9 @@ def capture_session(services, authority, sid, *, register=True):
                     "safeAt",
                     "sealedAt",
                     "recordsRedacted",
+                    "recordsNormalized",
+                    "segmentsReused",
+                    "seconds",
                     "bytesHashed",
                     "pendingSourceBytes",
                 )

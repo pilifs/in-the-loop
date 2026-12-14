@@ -3863,7 +3863,7 @@ def session_check_key(sid, manifest, reader, policy, view):
 
 
 def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
-                   scans: ScanCache | None = None, checks: CheckCache | None = None, rendered: bool = True, view=None, bound=None):
+                   scans: ScanCache | None = None, checks: CheckCache | None = None, rendered: bool = True, view=None, bound=None, *, inputs_only=False):
     """Reuse a session verdict only for its checked inputs and the objects still in custody."""
     bound = bound or services()
     for counter in (redactor.WORKSPACE_VERIFICATIONS, redactor.WORKSPACE_INFLATED, "archive snapshot byte verifications"):
@@ -3878,14 +3878,16 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
         verdicts = trace_store.SessionChecks(checks.path.parent / "session-verdicts", bound.state.atomic_write)
         policy = sha256(json.dumps([bound.state.tools_digest(), artifacts.LOADED_CODE, checks.byte_cache.fingerprint,
                                     checks.fingerprint, redact.reviewed, redact.marking,
-                                    bound.traces.PRICING.read_text(), rendered], sort_keys=True).encode())
+                                    bound.traces.PRICING.read_text(), rendered, inputs_only], sort_keys=True).encode())
+    from writer_checks import prepared_cuts
+    pending = prepared_cuts(bound) if not (rendered or remote or getattr(view, "blobs", None) is not None) else {}
     for sid, manifest in manifests.items():
         perf.count("trace manifests examined")
         if manifest.get("session_id", sid) != sid:
             errors.append(f"{sid}: manifest belongs to another session")
             continue
         try:
-            key = session_check_key(sid, manifest, reader, policy, view) if use_receipts else None
+            key = session_check_key(sid, manifest, reader, policy, view) if use_receipts and sid not in pending else None
         except (TraceInputError, OSError) as exc:
             errors.append(f"{sid}: trace input lookup failed: {exc}")
             continue
@@ -3901,7 +3903,8 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
             continue
         skipped = redact.skipped.copy()
         try:
-            es, ws, ns, left = _check_session(sid, manifest, redact, remote, scans, checks, rendered, reader, view)
+            es, ws, ns, left = _check_session(sid, manifest, redact, remote, scans, checks, rendered, reader, view,
+                                              pending.get(sid), inputs_only=inputs_only)
         except (ValueError, OSError, EOFError, zlib.error) as exc:
             errors.append(f"{sid}: trace check failed: {exc}")
             continue
@@ -3923,7 +3926,8 @@ def check_sessions(manifests: dict[str, dict], redact: Redactor, remote: bool,
     return errors, warnings, notes, left_out
 
 
-def _check_session(sid, m, redact, remote, scans, checks, rendered, reader, view):
+def _check_session(sid, m, redact, remote, scans, checks, rendered, reader, view, prepared=None, *, inputs_only=False):
+    from writer_checks import verified_cut
     errors, warnings, notes, left_out = [], [], [], 0
     if m.get("schema") != SCHEMA:
         errors.append(f"{sid}: unknown schema {m.get('schema')}")
@@ -3943,6 +3947,7 @@ def _check_session(sid, m, redact, remote, scans, checks, rendered, reader, view
     known_prefixes = checks.get("prefixes:" + current_sha) or {}
     missing_prefixes = {sha for sha in pointed - {current_sha}
                         if known_prefixes.get(str(logs.get(sha, {}).get("bytes"))) != sha}
+    pending_projection = False
     for sha, info in logs.items():
         url = info.get("url")
         if url and url != log_url(sid, sha):
@@ -3964,20 +3969,30 @@ def _check_session(sid, m, redact, remote, scans, checks, rendered, reader, view
         # snapshot. Otherwise both inputs have to be available to recompute it.
         required = (not url or (rendered and sha in metric_inputs) or sha in missing_prefixes
                     or (sha == current_sha and bool(missing_prefixes)))
-        try:
-            path = reader.resolve(sid, sha, logs, "trace check", required=required)
-        except TraceInputError as exc:
-            errors.append(str(exc))
-            continue
-        try:
-            if path in reader.verified:
-                actual, size = reader.verified[path]
-                stored = (actual, size, None, lambda sha=sha: reader.read(sid, sha, logs, "trace content")[0])
-            else:
-                stored = checks.for_check(path) if path else None
-        except (OSError, EOFError, zlib.error):
-            errors.append(f"{sid}: trace check cannot verify log {sha}")
-            continue
+        if prepared and sha in prepared and not url:
+            if info != prepared[sha]:
+                errors.append(f"{sid}: prepared cut binding changed for {sha}")
+                continue
+            data = verified_cut(sid, sha, info)
+            stored = (sha256(data), len(data), data, lambda data=data: data)
+            notes.append(f"{sid}: verified prepared cut {sha[:12]} awaits canonical admission")
+            pending_projection |= sha == current_sha
+            path = None
+        else:
+            try:
+                path = reader.resolve(sid, sha, logs, "trace check", required=required)
+            except TraceInputError as exc:
+                errors.append(str(exc))
+                continue
+            try:
+                if path in reader.verified:
+                    actual, size = reader.verified[path]
+                    stored = (actual, size, None, lambda sha=sha: reader.read(sid, sha, logs, "trace content")[0])
+                else:
+                    stored = checks.for_check(path) if path else None
+            except (OSError, EOFError, zlib.error):
+                errors.append(f"{sid}: trace check cannot verify log {sha}")
+                continue
         if stored is None:
             if url and sha in pointed and isinstance(info.get("bytes"), int):
                 verified[sha] = info["bytes"]
@@ -3995,7 +4010,7 @@ def _check_session(sid, m, redact, remote, scans, checks, rendered, reader, view
             verified[sha] = size
         else:
             errors.append(f"{sid}: log {sha[:12]} content does not match its name")
-        if older_than_stamp(path):
+        if path is not None and older_than_stamp(path):
             left_out += 1
             continue
         # by what it holds, not by its name; decompressed only if it is scanned
@@ -4037,9 +4052,12 @@ def _check_session(sid, m, redact, remote, scans, checks, rendered, reader, view
         notes.append(f"{sid}: {len(as_found[0])} value(s) of review kinds ({_kinds_of(as_found[0])}) stand as found in "
                      f"{len(as_found[1])} log(s) made before redaction policy 10 and not uploaded yet, and nobody has "
                      "reviewed them: each is redacted when its log is sealed again before its upload")
-    if view.identity(summary_path(sid)) is None:
+    if not inputs_only and not pending_projection and view.identity(summary_path(sid)) is None:
         errors.append(f"{sid}: summary.md is missing (run: python3 llm-dlc/tools/sync.py sync {sid})")
-    for path in (summary_path(sid), manifest_path(sid), metrics_path(sid), notes_path(sid)):  # committed, so published
+    checked_files = [manifest_path(sid), notes_path(sid)]
+    if not inputs_only:
+        checked_files.extend((summary_path(sid), metrics_path(sid)))
+    for path in checked_files:
         if (content := view.read(path)) is not None and (leaks := redact.cached_leaks(scans.hits(None, sha256(content), content))):
             errors.append(f"{sid}: unredacted {leaks} in {path.relative_to(REPO)}")
     for path in view.run_files(runs_dir(sid)):  # a loop's record, redacted: like a log not yet published
@@ -4057,12 +4075,14 @@ def _check_session(sid, m, redact, remote, scans, checks, rendered, reader, view
     # The inputs of the metrics by content: known only when every log they read was verified here.
     inputs = [actual_of.get(current_sha)] + [actual_of.get(s["log"]["sha256"]) if s["log"]["sha256"] in logs
                                              else "unverified" for s in m.get("subagents", [])]
-    with perf.phase("metrics"):
-        found_errors, found_warnings = metrics_problems(sid, m, content if present else None, redact, checks,
-                                                        inputs if current_gz is not None and "unverified" not in inputs else None,
-                                                        rendered, view=view, reader=reader)
-    errors += found_errors
-    warnings += found_warnings
+    if not inputs_only and not (pending_projection and view.identity(metrics_path(sid)) is None):
+        with perf.phase("metrics"):
+            found_errors, found_warnings = metrics_problems(
+                sid, m, content if present else None, redact, checks,
+                inputs if current_gz is not None and "unverified" not in inputs else None,
+                rendered, view=view, reader=reader)
+        errors += found_errors
+        warnings += found_warnings
     # Logs are append-only: every log a commit points at should be a prefix of the current one.
     # A verified log is one when the current log's first as many bytes have its hash.
     pointed = {sha for c in m.get("commits", []) for sha in commit_logs(c)}
@@ -4735,7 +4755,8 @@ class TraceReader:
                     if self.archive:
                         dest = paths[-1]
                     else:
-                        self.scratch = self.scratch or tempfile.TemporaryDirectory()
+                        from writer_workspace import scratch
+                        self.scratch = self.scratch or scratch("trace-read-")
                         dest = Path(self.scratch.name) / (sha + ".gz")
                     self.bound.state.atomic_write(dest, gz, private=True)
                     dest.chmod(0o400)

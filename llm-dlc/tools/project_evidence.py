@@ -439,12 +439,12 @@ class JobOutput:
             raise project_pr.Problem("invalid job identifier in evidence")
         self.root = root
         self.commit = (result or {}).get("commit") if (result or {}).get("where") == "other-head" else None
-        base = Path("verification/results")
-        self.directory = base / job[:4] / job[4:6] / job[6:8] / job
-        data = self.read(self.directory / "result.json")
-        if not data:
-            self.directory = base / job
+        from records import layout
+        for shape in ("flat", "shards"):
+            self.directory = Path(layout.result_rel(job, shape))
             data = self.read(self.directory / "result.json")
+            if data:
+                break
         if not data:
             raise project_pr.Problem(f"collect the receipt for job {job}")
         self.raw = data

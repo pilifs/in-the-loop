@@ -594,7 +594,7 @@ def finished_entry(root: Path, data: dict, working: list[dict], named: str | Non
     time, in the order the runs are said to have finished."""
     if named:
         for e in working:
-            if named in (e.get("runs") or {}).values():
+            if named == e["name"] or named in (e.get("runs") or {}).values():
                 return e["name"]
         raise Problem(f"no run {named} among the entries at work ({', '.join(e['name'] for e in working)}): "
                       f"`brief_queue.py report` lists each entry's runs")
@@ -2136,6 +2136,14 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
                      f"`brief_queue.py waive-review {domain_run} --reason TEXT`")
         return {"reviewPending": domain_run, "reason": reason, "next": next_step}
 
+    if authority:
+        import writer_runs
+
+        try:
+            writer_runs.reconcile_domain(authority, single_run.Run(root, domain_run), entry)
+        except (ValueError, OSError) as exc:
+            return pending(str(exc))
+
     state = review_launch_state(authority, run)
     if state in ("launching", "launch_unknown"):
         return pending("review launch is unconfirmed", reconcile=True)
@@ -2151,8 +2159,9 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
         return {"started": run, "phase": "review", "recovered": True,
                 "next": f"watch it (`single_run.py wait {run}` as a background task); when it has finished, `brief_queue.py next --finished`"}
 
-    def skip(reason: str) -> None:
-        queue_state.update_entry(entry, reviewNote={"status": "skipped", "reason": reason, "at": now()})
+    def skip(reason: str, head=None) -> None:
+        queue_state.update_entry(entry, reviewNote={"status": "skipped", "reason": reason, "at": now(),
+                                                    **({"head": head} if head else {})})
         log(root, "review-skipped", entry["name"], domainRun=domain_run, why=reason)
         return None
 
@@ -2179,11 +2188,11 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
         return pending(recordable(root, str(exc))[:400])
     if authority and (tip := authority.ref(WRITER_LINE)):
         if authority.ancestor(parents[0], tip):
-            return skip("no unlanded commits in workspace")
+            return skip("no unlanded commits in workspace", parents)
     else:
         try:
             if landing.merged_in(root, workspace):
-                return skip("no unlanded commits in workspace")
+                return skip("no unlanded commits in workspace", parents)
         except (run_common.Problem, OSError):
             pass
 
@@ -2524,6 +2533,8 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             if entry.get("agent"):  # what the run's own record says of it: whose agent it is, where, and what it was forked from
                 ran["agent"] = {**entry["agent"], **({"forkOf": forked["parent"], "forkedAt": forked["at"]} if forked else {})}
                 common[-1] = json.dumps(ran, sort_keys=True)
+            if not entry.get("project") and ran.get("watcherLanding") and WORK is not None and WORK.data is data:
+                WORK.reserve_domain(entry, run)
             out = run_tool(root, "start", run, "--prompt-file", first, "--continue-file", cont, "--brief", entry["copy"],
                            "--client", s["client"], "--model", s["model"], "--effort", s["effort"], *common,
                            *(["--session", session] if session else []), *(["--fork", forked["parent"]] if forked else []),
@@ -2541,7 +2552,8 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         if kind == "domain" and by_kind and not entry.get("agent"):
             session_record.primary(data, began, client, ran["kind"])
         queue_state.bind_run(entry, kind, run)
-        queue_state.transition(entry, "phase-start", "queue", "controller returned a run", phase=kind)
+        if entry.get("state") != kind:
+            queue_state.transition(entry, "phase-start", "queue", "controller returned a run", phase=kind)
         queue_state.run_settings(entry, kind, ran)
         if entry.get("durableBrief"):
             with contextlib.suppress(durable_brief.Problem, OSError):
@@ -2961,6 +2973,7 @@ class OwnCode:
     already (the calls before it in the same handover), and what it could not hand over to."""
 
     def __init__(self, carried: dict | None):
+        self.finish = (carried or {}).get("finish")
         self.loaded = own_code_digest() if AS_COMMAND else None
         self.chain = [d for d in (carried or {}).get("to") or [] if isinstance(d, str)]
         self.declined: set[str] = set()
@@ -3030,7 +3043,8 @@ def hand_over(root: Path, own: OwnCode, landed: str, so_far: dict) -> str:
     carry = root / "llm-dlc" / "loop-summaries" / f"queue-next-handover-{os.getpid()}.json"
     try:
         carry.parent.mkdir(parents=True, exist_ok=True)
-        carry.write_text(json.dumps({"root": str(root), "from": own.loaded, "to": [*own.chain, landed], "report": so_far}))
+        carry.write_text(json.dumps({"root": str(root), "from": own.loaded, "to": [*own.chain, landed], "report": so_far,
+                                     **({"finish": own.finish} if getattr(own, "finish", None) else {})}))
     except OSError as e:
         return declined(f"what this call did could not be left for it ({type(e).__name__}: {e})")
     log(root, "handover", None, code={"from": own.loaded, "to": landed}, after=(so_far.get("steps") or [None])[-1])
@@ -3350,14 +3364,26 @@ def next_context(root, wait):
 
 
 def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resume_run=None, wait: float | None = None) -> dict:
-    def advance():
-        return queue_dispatch.advance(root, finished, begin=next_context, steps=next_steps, merge_report=merged_report,
-                                      acknowledge=acknowledge, parked=parked, resume_run=resume_run, wait=wait)
     from writer_workspace import configured
-    if (finished or acknowledge) and (authority:=configured(root)):
+
+    def dispatch(root, finished, carried, **options):
+        # Selection, resolution of a bare --finished and execution share the
+        # handover lock, including a restart into code the phase just landed.
+        carry = (carried or {}).get("finish")
+        if not (finished or acknowledge or carry) or not (authority := configured(root)):
+            return next_steps(root, finished, carried, **options)
         import writer_runs
-        return writer_runs.finish(authority,root,finished,acknowledge,advance)
-    return advance()
+
+        def advance(selection):
+            OWN.finish = selection
+            # A handover already consumed the original finish. Its remaining
+            # steps must not apply that verdict to the next phase.
+            return next_steps(root, selection["run"] if finished and not carry else False, carried, **options)
+
+        return writer_runs.finish(authority, root, finished, acknowledge, advance, bind=True, carry=carry)
+
+    return queue_dispatch.advance(root, finished, begin=next_context, steps=dispatch, merge_report=merged_report,
+                                  acknowledge=acknowledge, parked=parked, resume_run=resume_run, wait=wait)
 
 
 # -- a wait on the queue itself
@@ -3633,7 +3659,7 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
             # has to match the workspace again if landing was interrupted.
             if (its and entry.get("state") == "domain" and "review-start" in entry["done"]
                     and "domain-land" not in entry["done"] and not entry["runs"].get("review")
-                    and (entry.get("reviewNote") or {}).get("status") in ("warning", "waived")):
+                    and (entry.get("reviewNote") or {}).get("status") in ("warning", "waived", "skipped")):
                 queue_state.transition(entry, "retry-review", "queue", "recheck unstarted review before landing")
             todo = [n for n in steps_of(s, review_required=_watcher_landing_active(root, entry)) if n not in entry["done"]]
             stop = None
@@ -4606,6 +4632,9 @@ def cli_project_publish(root: Path, args: argparse.Namespace):
     import project_review
     pair = project_pr.lookup(root, args.url, args.revision, args.assessment)
     try:
+        if getattr(args, "stage", False):
+            import writer_staging
+            return print(json.dumps(writer_staging.stage(root, pair), indent=2))
         review = project_review.publish(root, pair, project_evidence.job_setup.queue_view())
     except (KeyError, ValueError, OSError, project_evidence.job_setup.Problem) as exc:
         raise Problem(f"cannot publish the project review: {exc}") from None
@@ -5485,6 +5514,8 @@ def queue_parser() -> argparse.ArgumentParser:
     publication = sub.add_parser("project-publish", help="render the review from the registered plan and collected receipts")
     publication.add_argument("url")
     publication.add_argument("--revision")
+    publication.add_argument("--stage", action="store_true",
+                             help="qualify this private prepared case against canonical collector receipts")
     sub.add_parser("inbox", help="add the inbox's new briefs")
     for c in ("list", "status"):
         view = sub.add_parser(c, help="the queue or a submitted PR")

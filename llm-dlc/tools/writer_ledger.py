@@ -141,10 +141,11 @@ class Ledger:
         }
 
     def issue(
-        self, repository, identity, kind, aggregate, payload, consumers, *, expected=None, select=True, extra_events=(), supersede=None
+        self, repository, identity, kind, aggregate, payload, consumers, *, expected=None, select=True, extra_events=(), supersede=None, immediate=False
     ):
         """The command and its work survive a crash together. Existing keys never change meaning."""
-        with self.transaction():
+        # A leg's completion records its wake and poll in its own transaction.
+        with contextlib.nullcontext() if self.db.in_transaction else self.transaction():
             former = self.command(identity)
             if former:
                 if (former["kind"], former["aggregate"], former["payload"]) != (kind, aggregate, payload):
@@ -181,7 +182,25 @@ class Ledger:
             self.insert_event(event, consumers)
             for extra, deliveries in extra_events:
                 self.insert_event(extra, deliveries)
+            if supersede is not None:
+                self.cover_command(supersede, "launch", {"state": "superseded", "successor": identity})
+            if immediate:
+                if consumers or not select:
+                    raise ValueError("only a selection without deliveries can complete upon issue")
+                return self.answer(identity, "completed", {"state": "selected", "generation": generation, "command": identity})
             return self.command(identity)
+
+    def cover(self, event, consumer, detail):
+        """A matching receipt completes unclaimed work. Never take a lease from its owner."""
+        return self.db.execute(
+            """UPDATE deliveries SET state='done',due=0,detail=?
+            WHERE event=? AND consumer=? AND state IN ('pending','waiting','retry','blocked')""",
+            (encoded(detail), event, consumer),
+        ).rowcount == 1
+
+    def cover_command(self, command, consumer, detail):
+        for event in self.lookup(command=command):
+            self.cover(event["id"], consumer, detail)
 
     def answer(self, identity, state, answer):
         command = self.command(identity)
@@ -254,7 +273,7 @@ class Ledger:
         ).rowcount == 1
 
     def settle(self, lease, state, detail, *, delay=0, now=None):
-        if state not in {"done", "retry", "blocked"}:
+        if state not in {"done", "retry", "blocked", "waiting"}:
             raise ValueError("unknown delivery outcome")
         now = time.time() if now is None else now
         changed = self.db.execute(
@@ -273,7 +292,7 @@ class Ledger:
         return changed.rowcount == 1
 
     def retry(self, event, consumer, *, include_leased=False):
-        states = "('retry','blocked','leased')" if include_leased else "('retry','blocked')"
+        states = "('retry','blocked','waiting','leased')" if include_leased else "('retry','blocked','waiting')"
         return bool(
             self.db.execute(
                 f"""UPDATE deliveries SET state='pending',token=NULL,expiry=NULL,due=0
@@ -394,3 +413,33 @@ class Ledger:
             row["aggregate"]: {"seq": int(row["seq"]), "payload": json.loads(row["payload"])}
             for row in rows
         }
+
+
+@contextlib.contextmanager
+def snapshot(authority):
+    """Read a stable SQLite boundary without creating a side file in the writer."""
+    import shutil
+    from writer_workspace import scratch
+    from commit_writer import WriterError
+
+    # Even a mode=ro open on a WAL database can create or update its shared memory.
+    # Open a private copy for the preview. Never apply a decision from the copy.
+    with scratch("writer-retention-") as folder:
+        src = authority.directory / "events.sqlite"
+        dest = Path(folder) / src.name
+        if not src.is_file() or src.with_name(src.name + "-journal").exists():
+            raise WriterError("preview needs a recovered command ledger")
+        wal = src.with_name(src.name + "-wal")
+
+        def version():
+            stats = (path.stat() for path in (src, wal) if path.exists())
+            return [(st.st_dev, st.st_ino, st.st_size, st.st_ctime_ns) for st in stats]
+
+        before = version()
+        shutil.copyfile(src, dest)
+        if wal.is_file():
+            shutil.copyfile(wal, dest.with_name(dest.name + "-wal"))
+        if before != version():
+            raise WriterError("the command ledger changed while taking the preview")
+        with Ledger(dest, readonly=True) as ledger:
+            yield ledger

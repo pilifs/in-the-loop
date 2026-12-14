@@ -1,0 +1,223 @@
+"""Rehearse an upgrade using a disposable local authority with historical work."""
+
+from collections import Counter
+import contextlib
+import io
+import json
+from pathlib import Path
+import sys
+import unittest
+from unittest import mock
+
+from commit_writer import LINE, key
+import project_pr
+import project_review
+import queue_state
+import run_common
+import subprocess
+import brief_queue
+import sync
+from test_writer_workflows import Outage
+import writer_effects
+import writer_workspace
+import single_run
+import writer_polls
+import writer_runs
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+
+class Backlog(unittest.TestCase):
+    def registration(self):
+        pair = {
+            "url": "https://github.com/fixture/project/pull/4", "before": "a" * 40, "after": "b" * 40,
+            "entry": "early-receipt", "kind": "submitted", "compare": "fixture", "submittedHead": "b" * 40,
+            "targetTip": "a" * 40, "submittedAt": "2026-12-07T00:00:00Z",
+        }
+        case = str(project_pr.folder(pair))
+        plan = {
+            "schema": "project-review-plan/v1", "url": pair["url"], "summary": "Operator backlog sample",
+            "revisions": {"parent": pair["before"], "fix": pair["after"]},
+            "claims": [{"id": "Q", "role": "Control", "statement": "Observe the fixture",
+                        "basis": "Receipt", "domain": "one sample"}],
+        }
+        return pair, case, plan
+
+    @cost("tool")
+    def test_inline_setup_domain_review_and_landing_close_all_operator_work(self):
+        pair, case, plan = self.registration()
+        review_template = "llm-dlc/loops/review-agent-template.md"
+        host = Outage(self, baseline_files={
+            "llm-dlc/tools/feature-loop.sh": "# fixture single-agent)\n",
+            review_template: (Path(__file__).resolve().parents[2] / review_template).read_bytes(),
+            "brief.md": "# Check the operator workflow\n",
+        })
+        writer = host.authority
+        entry = {"name": "operator", "state": "setup", "runs": {}, "generation": "g1",
+                 "done": [], "settings": {"review": "gemini-4-neon"}, "copy": "brief.md"}
+        state = {"entries": [entry], "defaults": {}}
+        self.enterContext(mock.patch.object(queue_state, "read", return_value=state))
+        self.enterContext(mock.patch.object(run_common, "nested_run_refusal", return_value=None))
+        self.enterContext(mock.patch.object(run_common, "loops_in", return_value=[]))
+        self.enterContext(mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"}, None)))
+        spawn = self.enterContext(mock.patch.object(run_common, "detached", side_effect=[111111, 222222, 333333]))
+        self.enterContext(mock.patch.object(single_run.landing, "commit_pending_decisions"))
+
+        def leg(phase, files):
+            run = single_run.Run(host.root, "operator-" + phase)
+            entry["runs"][phase] = run.name
+            entry["state"] = phase
+            workspace = "operator-setup" if phase == "setup" else "operator-work"
+            review = phase == "review"
+            args = ["review" if review else "start", run.name, "--workspace", workspace, "--brief", "brief.md",
+                    "--queue-record", json.dumps({"entry": entry["name"], "phase": phase}), "--memory", "1G"]
+            args.extend(["--domain-run", entry["runs"]["domain"]] if review else ["--prompt", "Do this phase"])
+            with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(single_run.main(args, root=host.root), 0, err.getvalue())
+            reply = json.loads(out.getvalue())
+            identity = run.read()["launchIntent"]
+            with writer.ledger() as ledger:
+                command = ledger.command(identity)
+            self.assertEqual(writer_runs.drive_inline(sync.services(), writer, command), reply)
+            entry["done"].append(phase + "-start")
+            for name, data in files.items():
+                path = run.folder / name
+                path.parent.mkdir(exist_ok=True, parents=True)
+                path.write_text(data)
+            if files:
+                writer_workspace.jj(run.folder, "commit", "-m", "Exercise " + phase, snapshot=True)
+            receipt = writer_runs.ended(writer, run, identity, 0)
+            self.assertEqual(writer_runs.ended(writer, run, identity, 0), receipt)
+            return run
+
+        setup = leg("setup", {"fixture.txt": "setup"})
+        def setup_steps(root, selected, carried, **options):
+            self.assertEqual(selected, setup.name)
+            self.assertEqual(writer_workspace.land(setup, "operator-setup", None, writer)["landed"], "accepted")
+            entry["done"].append("setup-land")
+            return {"steps": ["operator: setup-land"]}
+
+        with mock.patch.object(brief_queue, "next_steps", side_effect=setup_steps):
+            self.assertEqual(brief_queue.cmd_next(host.root, True)["receipt"]["stage"], "setup")
+        self.assertEqual(subprocess.check_output(["git", "rev-parse", LINE], cwd=host.root,
+                                                text=True).strip(), writer.ref(LINE))
+        domain = leg("domain", {case + "/comparison.json": json.dumps(pair), case + "/plan.json": json.dumps(plan)})
+        leg("review", {})
+        self.assertEqual(spawn.call_count, 3)
+        with writer_workspace.queue_landing(host.root, entry):
+            result = writer_workspace.land(domain, "operator-work", None, writer)
+            self.assertEqual(result["landed"], "accepted")
+            self.assertEqual(writer_workspace.land(domain, "operator-work", None, writer)["receipt"], result["receipt"])
+        rows = writer_effects.maintenance(sync.services(), writer)
+        self.assertTrue(any(r["consumer"] == "review" and r["state"] == "done" for r in rows), rows)
+        self.assertTrue(writer.call("cat-file", "blob", f"{writer.ref(LINE)}:{case}/review.json"))
+        with writer.ledger() as ledger:
+            counted = Counter()
+            for row in ledger.status():
+                if row["consumer"] in ("launch", "wake-queue", "poll", "review-intake", "review"):
+                    self.assertEqual(row["state"], "done", row)
+                    self.assertTrue(row["detail"])
+                    counted[row["consumer"]] += 1
+            self.assertEqual(counted, {"launch": 3, "wake-queue": 3, "poll": 3, "review-intake": 1, "review": 1})
+            self.assertEqual(ledger.db.execute("SELECT count(*) FROM commands WHERE state='recorded'").fetchone()[0], 0)
+
+    @cost("tool")
+    def test_historical_receipts_do_not_replay_launch_attention_or_review(self):
+        pair, case, plan = self.registration()
+        host = Outage(self, baseline_files={
+            case + "/comparison.json": json.dumps(pair), case + "/plan.json": json.dumps(plan),
+        })
+        writer = host.authority
+        repo = writer.baseline()["repository"]
+
+        def evidence(ledger, cause, **fields):
+            return ledger.fact(repo, "ReviewEvidenceAvailable", "review/" + case, cause,
+                               {"case": case, "revision": host.base, **fields}, ["review-intake"])
+
+        with writer.ledger() as ledger:
+            first = evidence(ledger, "manual")
+        project_review.publish(host.root, pair, {"jobs": []})
+        entries = []
+        with writer.ledger() as ledger:
+            self.assertEqual(ledger.status(first["id"])[0]["detail"]["state"], "covered")
+            for i in range(24):
+                evidence(ledger, str(i))
+            for i in range(14):
+                name, run = f"member-{i}", f"run-{i}"
+                approval = {"generation": "g1", "digest": key(name), "copy": name + ".md"}
+                entries.append({"name": name, "state": "done", "done": ["domain-start", "domain-land"],
+                                "generation": "g1", "approvedBrief": approval, "runs": {"domain": run}})
+                fields = {"run": run, "leg": "1", "memberGeneration": "g1", "phase": "domain", "entry": name}
+                ledger.issue(repo, run, "ContinueRun", "run/" + run, fields, ["launch"])
+                if i < 11:
+                    end = ledger.fact(repo, "AgentLegEnded", "run/" + run, run,
+                                      {**fields, "outcome": "clean", "pollGeneration": 0},
+                                      ["wake-queue"] if i < 10 else [])
+                    ledger.answer(run, "completed", end)
+                    if i < 10:
+                        writer_polls.trigger(writer, run, "g1", end["id"], outcome="clean")
+                if i < 4:
+                    ledger.issue(repo, "finish-" + run, "FinishRun", "finish/" + run,
+                                 {"run": run, "memberGeneration": "g1", "stage": "domain"}, [], select=False)
+                if i < 2:
+                    ledger.issue(repo, "approve-" + run, "ApproveBriefGeneration", "brief/" + name, approval, [])
+            self.assertEqual(sum(r["state"] == "pending" for r in ledger.status()
+                                 if r["consumer"] in ("poll", "wake-queue", "launch", "review-intake")), 58)
+            self.assertEqual(ledger.db.execute("SELECT count(*) FROM commands WHERE state='recorded'").fetchone()[0], 19)
+            before_gap = ledger.lookup(command="run-13")[0]["id"]
+            ledger.issue(repo, "live", "ContinueRun", "run/live", {"run": "live", "memberGeneration": "g2"}, ["launch"])
+            gap = ledger.lookup(command="live")[0]["id"]
+            lease = ledger.claim("launch", event=gap)
+            ledger.issue(repo, "uncertain", "ContinueRun", "run/uncertain", {"run": "uncertain"}, ["launch"])
+            ledger.answer("uncertain", "launch_unknown", {"state": "launch_unknown"})
+            wrong = evidence(ledger, "wrong", job="wrong", receipt=key("wrong"))
+            ledger.issue(repo, "partial", "FinishRun", "finish/run-0",
+                         {"run": "run-0", "memberGeneration": "g1", "stage": "domain"}, [], select=False)
+            ledger.answer("partial", "recorded", {"progress": ["domain-land"]})
+            ledger.issue(repo, "new", "FinishRun", "finish/run-1",
+                         {"run": "run-1", "memberGeneration": "g2", "stage": "domain"}, [], select=False)
+
+        path = host.root / queue_state.QUEUE
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_text(json.dumps({"version": 1, "entries": entries, "defaults": {}}))
+
+        def cli(*args):
+            with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(sync.run("writer", ["reconcile-backlog", *args]), 0, err.getvalue())
+            return json.loads(out.getvalue())
+
+        self.assertEqual(subprocess.check_output(["git", "rev-parse", LINE], cwd=host.root,
+                                                text=True).strip(), writer.ref(LINE))
+
+        def snapshot():
+            with writer.ledger() as ledger:
+                return (list(ledger.db.iterdump()), path.read_bytes(), writer.call("for-each-ref"))
+
+        with (mock.patch.object(run_common, "detached", side_effect=self.fail),
+              mock.patch.object(writer_runs, "drive", side_effect=self.fail),
+              mock.patch.object(writer_polls, "deliver", side_effect=self.fail)):
+            original = snapshot()
+            plan = cli("--dry-run")
+            self.assertEqual(snapshot(), original)
+            self.assertEqual(Counter(item["consumer"] for item in plan["deliveries"]),
+                             {"review-intake": 24, "launch": 14, "wake-queue": 10, "poll": 10})
+            self.assertEqual(len(plan["commands"]), 19)
+            self.assertTrue(all(item["successor"] and item["reason"] for item in plan["commands"] + plan["deliveries"]))
+            self.assertEqual(len(plan["preserved"]), 6)
+            result = cli()
+            self.assertEqual(result, {**plan, "dryRun": False})
+            changed = snapshot()
+            self.assertEqual(cli()["deliveries"], [])
+            self.assertEqual(snapshot(), changed)
+        with writer.ledger() as ledger:
+            progress = ledger.consumer_progress("launch")[0]
+            self.assertEqual((progress["settledThrough"], progress["nextOutstanding"]), (before_gap, gap))
+            self.assertEqual(ledger.status(wrong["id"])[0]["state"], "pending")
+            self.assertTrue(ledger.renew(lease, 120))
+            self.assertEqual(ledger.command("uncertain")["state"], "launch_unknown")
+            self.assertEqual(ledger.command("partial")["state"], "recorded")
+            self.assertEqual(ledger.command("new")["state"], "recorded")
+            self.assertEqual(ledger.db.execute(
+                "SELECT count(*) FROM events WHERE kind IN ('WatcherAttentionRequested','LaunchAgentLeg')"
+            ).fetchone()[0], 0)

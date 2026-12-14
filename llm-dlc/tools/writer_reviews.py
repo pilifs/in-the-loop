@@ -31,7 +31,10 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def collect_inputs(authority, revision, pair, view, root):
+def collect_inputs(authority, revision, pair, view, root, *, collected_at=None):
+    from promotion_records import layout
+
+    receipts_at = collected_at or revision
     case = project_pr.folder(pair)
     writer_outputs.materialize(authority, revision, [case], root)
     plan_path = root / case / "plan.json"
@@ -42,15 +45,25 @@ def collect_inputs(authority, revision, pair, view, root):
         if pair.get(field) != registered.get(field):
             raise WriterError("review registration changed at " + field)
     plan = read(plan_path)
-    inputs = [plan, registered, *preparation.qualification_inputs(root,plan)]
+    launches = [r["launch"]["path"] for r in plan.get("firstEvidence", {}).get("rules", []) if r.get("launch")]
+    writer_outputs.materialize(authority, revision, launches, root)
+    inputs = [plan, registered, *preparation.qualification_inputs(root, plan)]
     if (root / case / "handoff.json").is_file():
         inputs.append(read(root / case / "handoff.json"))
     selected = plan.get("verificationBatch") or {"name": pair["entry"] + "-proof", "row": "review"}
     batch = Path("verification/batches") / (selected["name"] + ".json")
     references = set(preparation.input_paths(inputs))
-    writer_outputs.materialize(authority, revision, [batch, *references], root)
-    referenced = set(JOB.findall(json.dumps(inputs)))
+    results = {p for p in references if p.is_relative_to("verification/results")}
+    writer_outputs.materialize(authority, revision, [batch, *(references - results)], root)
+    writer_outputs.materialize(authority, receipts_at, results, root)
+    referenced = preparation.referenced_jobs(json.dumps(inputs))
     jobs = {row["id"] for row in view.get("jobs", []) if row["id"] in referenced}
+    # Private staging and automatic intake have no complete queue view. Include each named collector
+    # already present at the selected revision, independently of which delivery woke this review.
+    for job in referenced - jobs:
+        names = [layout.result_rel(job, shape) + "/result.json" for shape in ("flat", "shards")]
+        if authority.call("--literal-pathspecs", "ls-tree", "-z", receipts_at, "--", *names):
+            jobs.add(job)
     for rule in plan.get("firstEvidence",{}).get("rules",[]):
         jobs.add(rule["collector"]["job"])
         jobs.update(r["job"] for r in rule.get("nativeRechecks",{}).values())
@@ -64,9 +77,12 @@ def collect_inputs(authority, revision, pair, view, root):
     for job in sorted(jobs):
         if not re.fullmatch(r"[A-Za-z0-9._-]+", job):
             raise WriterError("invalid registered proof job")
-        names = [Path("verification/results") / job[:4] / job[4:6] / job[6:8] / job, Path("verification/results") / job]
-        writer_outputs.materialize(authority, revision, names, root)
-        receipt = next((root / rel / "result.json" for rel in names if (root / rel / "result.json").is_file()), None)
+        names = [layout.result_rel(job, shape) for shape in ("flat", "shards")]
+        writer_outputs.materialize(authority, receipts_at, names, root)
+        found = [root / rel / "result.json" for rel in names if (root / rel / "result.json").is_file()]
+        if len(found) > 1 and preparation.sha(found[0]) != preparation.sha(found[1]):
+            raise WriterError("conflicting copies of collector receipt " + job)
+        receipt = found[0] if found else None
         prior = rows.get(job, {"id": job, "state": "queued"})
         if receipt:
             result = read(receipt)
@@ -76,17 +92,19 @@ def collect_inputs(authority, revision, pair, view, root):
             if claimed and claimed != preparation.sha(receipt):
                 raise WriterError("collector receipt differs from the canonical result")
             rows[job] = {**prior, "state": "collected", "result": {"where": "collected", "status": result["status"]}}
-            extra = [item["path"] for item in result.get("outputs", []) if Path(item["path"]) in references
-                     or plan.get("retainedAttempt", {}).get("job") == job
-                     and preparation.delivered_run_member(pair, plan, job, Path(item["path"]))]
-            writer_outputs.materialize(authority, revision, extra, root)
-        elif prior.get("result"):
+            extra = [item["path"] for item in result.get("outputs", [])
+                     if (Path(item["path"]) in references
+                         or preparation.delivered_run_member(pair, plan, job, Path(item["path"])))
+                     and not (root / item["path"]).exists()]
+            writer_outputs.materialize(authority, receipts_at, extra, root)
+        elif collected_at or prior.get("result"):
             raise WriterError("awaiting canonical collection of " + job)
     return {"jobs": list(rows.values())}
 
 
-def register(authority, pair, view):
-    revision = authority.ref(LINE)
+def register(authority, pair, view, *, revision=None):
+    generation = authority.mode()
+    revision = revision or authority.ref(LINE)
     case = project_pr.folder(pair)
     aggregate = "review/" + str(case)
     home = authority.directory / "prepared-reviews"
@@ -146,6 +164,8 @@ def register(authority, pair, view):
     logical = key([aggregate, basis])
     repo = authority.baseline()["repository"]
     with authority.lock(), authority.ledger() as ledger:
+        if authority.mode() != generation or generation["mode"] != "active" or authority.ref(LINE) != revision:
+            raise WriterError("stale review inputs during registration")
         if old := ledger.command(logical):
             return old
         current = ledger.selected(aggregate)
@@ -172,7 +192,7 @@ def register(authority, pair, view):
 def apply(services, authority, event):
     with authority.ledger() as ledger:
         cmd = ledger.command(event["command"])
-        if cmd["state"] == "completed":
+        if cmd["state"] in ("completed", "cancelled"):
             return cmd["answer"]
         archive = authority.directory / "prepared-reviews" / cmd["payload"]["input"]
         publication = "review/" + cmd["id"]
@@ -181,7 +201,12 @@ def apply(services, authority, event):
             identity = already["evidence"]["preparedManifest"]
             return accepted(ledger, authority, event, cmd, already, read(archive / ("manifest-" + identity + ".json")))
         if ledger.selected(cmd["aggregate"])["command"] != cmd["id"]:
-            return {"state": "superseded", "command": cmd["id"]}
+            with authority.lock(), ledger.transaction():
+                next_command = ledger.selected(cmd["aggregate"])["command"]
+                if next_command == cmd["id"] or authority.receipt(publication):
+                    raise WriterError("stale review selection, reconcile the published receipt")
+                detail = {"state": "superseded", "command": cmd["id"], "successor": next_command}
+                return ledger.answer(cmd["id"], "cancelled", detail)["answer"]
         frozen = archive / "input"
         snap = read(frozen / "input.json")
         if snap["inputSha256"] != cmd["payload"]["digest"]:
@@ -279,8 +304,10 @@ def intake(authority, event):
     case = event["case"]
     if not case.startswith("verification/projects/") or ".." in Path(case).parts:
         raise WriterError("unexpected case path in collected evidence")
-    if not authority.call("--literal-pathspecs", "ls-tree", revision, "--", case + "/comparison.json"):
-        raise WriterError("awaiting canonical case " + case)
+    for member in ("comparison.json", "plan.json"):
+        if not authority.call("--literal-pathspecs", "ls-tree", revision, "--", case + "/" + member):
+            return {"state": "waiting", "reason": "awaiting canonical case " + case,
+                    "member": member, "revision": revision}
     pair = json.loads(authority.call("cat-file", "blob", revision + ":" + case + "/comparison.json"))
     if project_pr.folder(pair).as_posix() != case:
         raise WriterError("collected result and registered case disagree")
@@ -296,8 +323,53 @@ def intake(authority, event):
         if event.get("job")
         else []
     )
-    cmd = register(authority, pair, {"jobs": jobs})
+    cmd = register(authority, pair, {"jobs": jobs}, revision=revision)
     return {"reviewCommand": cmd["id"], "source": cmd["payload"]["source"], "generation": cmd["generation"]}
+
+
+def covers(authority, cmd, evidence, tip):
+    """Match only a published generation containing this exact receipt or registration."""
+    answer, payload = cmd["answer"] or {}, cmd["payload"]
+    if (cmd["kind"] != "PrepareReview" or cmd["state"] != "completed"
+            or evidence.get("kind") != "ReviewEvidenceAvailable"
+            or evidence.get("aggregate") != cmd["aggregate"]
+            or cmd["aggregate"] != "review/" + evidence.get("case", "")
+            or not evidence.get("revision") or not payload.get("source")
+            or not authority.ancestor(evidence["revision"], payload["source"])
+            or not authority.ancestor(answer["revision"], tip)):
+        return False
+    published = authority.receipt("review/" + cmd["id"])
+    if not published or published["after"] != answer["revision"]:
+        return False
+    visible = authority.command("cat-file", "blob", f"{tip}:{evidence['case']}/review.json")
+    if visible.returncode or hashlib.sha256(visible.stdout).hexdigest() != answer["files"].get("review.json"):
+        return False
+    if job := evidence.get("job"):
+        if not evidence.get("receipt") or answer["receipts"].get(job, {}).get("receipt") != evidence["receipt"]:
+            return False
+    for revision in {tip} if evidence.get("job") else {tip, evidence["revision"]}:
+        for name, field in (("comparison.json", "registration"), ("plan.json", "plan")):
+            raw = authority.command("cat-file", "blob", f"{revision}:{evidence['case']}/{name}")
+            if raw.returncode or hashlib.sha256(raw.stdout).hexdigest() != payload.get(field):
+                return False
+    return True
+
+
+def cover_intake(authority, ledger, cmd):
+    with authority.lock(), ledger.transaction():
+        if ledger.selected(cmd["aggregate"])["command"] != cmd["id"]:
+            return
+        tip = authority.ref(LINE)
+        rows = ledger.db.execute(
+            """SELECT e.payload FROM deliveries d JOIN events e ON d.event=e.id
+            WHERE d.consumer='review-intake' AND d.state IN ('pending','waiting','retry','blocked')
+            AND json_extract(e.payload,'$.aggregate')=?""", (cmd["aggregate"],)
+        ).fetchall()
+        for row in rows:
+            evidence = json.loads(row[0])
+            if covers(authority, cmd, evidence, tip):
+                ledger.cover(evidence["id"], "review-intake", {"state": "covered", "reviewCommand": cmd["id"],
+                                                               "revision": cmd["answer"]["revision"]})
 
 
 def publish(services, authority, pair, view):
@@ -308,6 +380,8 @@ def publish(services, authority, pair, view):
     result = writer_effects.work(authority, "review", lambda e: apply(services, authority, e), event=event)
     with authority.ledger() as ledger:
         observed = ledger.command(cmd["id"])
+        if observed["state"] == "completed":
+            cover_intake(authority, ledger, observed)
     if observed["state"] != "completed":
         raise project_pr.Problem(f"review delivery {cmd['id']} is pending: {result}")
     target = f"{observed['answer']['revision']}:{project_pr.folder(pair)}/review.json"

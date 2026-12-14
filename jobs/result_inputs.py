@@ -1,0 +1,169 @@
+"""Make a collector's immutable result tree available only inside a second job's export."""
+
+import json
+from pathlib import Path
+import re
+import sys
+
+import immutable
+
+sys.path.append(str(Path(__file__).resolve().parents[1] / "llm-dlc/tools"))
+from commit_writer import Authority, LINE, PREFIX, full_sha, path_scope
+from records import layout
+from writer_outputs import materialize
+from writer_workspace import scratch
+
+
+def canonical(authority, commit):
+    """A private merge parent is an ancestor too. It has no admission receipt of its own."""
+    tip = authority.ref(LINE)
+    full_sha(commit)
+    if not tip or not authority.ancestor(commit, tip):
+        raise ValueError("result input is outside the canonical writer line")
+    if commit != tip and commit != authority.baseline()["after"]:
+        descriptor = authority.ref(PREFIX + "checked/" + commit)
+        if not descriptor or authority.read(descriptor)[0].get("after") != commit:
+            raise ValueError("result input lacks a canonical admission receipt")
+
+
+def receipt(authority, commit, job):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", job):
+        raise ValueError("invalid result input job")
+    matches = []
+    for shape in ("flat", "shards"):
+        directory = layout.result_rel(job, shape)
+        path = f"{directory}/result.json"
+        if authority.call("--literal-pathspecs", "ls-tree", commit, "--", path):
+            raw = authority.call("cat-file", "blob", f"{commit}:{path}")
+            matches.append((directory, raw))
+    if not matches:
+        raise ValueError(f"{job} has no collected result at {commit}")
+    directory, raw = matches[0]
+    if any(data != raw for _, data in matches) or json.loads(raw).get("id") != job:
+        raise ValueError(f"{job} has inconsistent collector identities")
+    return directory, raw
+
+
+def pins(root, jobs):
+    authority = Authority(root)
+    tip = authority.ref(LINE)
+    if not tip:
+        raise ValueError("--use-result needs the canonical writer line")
+    selected = []
+    for job in dict.fromkeys(jobs):
+        directory, raw = receipt(authority, tip, job)
+        # Keep a repeated batch submission stable while unrelated projections advance the line.
+        origin = authority.call("log", "-1", "--first-parent", "--format=%H", tip, "--",
+                                directory + "/result.json").decode().strip()
+        if origin and authority.ancestor(origin, authority.baseline()["after"]):
+            origin = authority.baseline()["after"]
+        canonical(authority, origin)
+        if receipt(authority, origin, job)[1] != raw:
+            raise ValueError(f"{job} has no unambiguous canonical receipt")
+        selected.append({"job": job, "canonicalCommit": origin, "receiptSha256": immutable.digest(raw)})
+    return selected
+
+
+def verified(authority, pin):
+    job, commit = pin["job"], pin["canonicalCommit"]
+    canonical(authority, commit)
+    directory, raw = receipt(authority, commit, job)
+    if immutable.digest(raw) != pin["receiptSha256"]:
+        raise ValueError(f"{job} collector digest differs from the requested result")
+    return directory, raw
+
+
+def admission(root, inputs):
+    """A missing or contradictory collector blocks before consuming an attempt."""
+    try:
+        authority = Authority(root)
+        seen = set()
+        for pin in inputs:
+            verified(authority, pin)
+            if pin["job"] in seen:
+                return ["each result input needs one unambiguous collector"]
+            seen.add(pin["job"])
+    except (AttributeError, KeyError, TypeError, ValueError, OSError) as exc:
+        return [f"invalid result input: {exc}"]
+    return []
+
+
+def destination(work, name):
+    """An export can already contain links and files. Do not write through one or replace other bytes."""
+    path_scope([str(name)])
+    target = work / name
+    if target.resolve() != work.resolve() / name:
+        raise ValueError(f"linked result input destination {name}")
+    return target
+
+
+def install(work, name, data):
+    target = destination(work, name)
+    if target.exists():
+        if not target.is_file() or target.read_bytes() != data:
+            raise ValueError(f"result input differs from the job's source at {name}")
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("xb") as stream:
+        stream.write(data)
+
+
+def export(root, source, work, inputs):
+    """Keep applied, retained and reconstructed bytes under the receipt. Never patch the consumer's sources."""
+    import setup
+
+    authority = Authority(root)
+    for pin in inputs:
+        job, commit = pin["job"], pin["canonicalCommit"]
+        directory, raw = verified(authority, pin)
+        for shape in ("flat", "shards"):
+            other = layout.result_rel(job, shape)
+            if other != directory and destination(work, other).exists():
+                raise ValueError(f"{job} already has a result at a different source path")
+        result = json.loads(raw)
+        where = {}
+        with scratch("result-input-") as tmp:
+            stage = Path(tmp)
+            materialize(authority, commit, [directory], stage)
+            kept = stage / directory
+            delta = kept / "changes.diff.gz"
+            if not delta.is_file():
+                delta = kept / "changes.diff"
+            change = delta.read_bytes() if delta.is_file() else None
+            for item in result.get("outputs", []):
+                name = item["path"]
+                path_scope([name])
+                if item.get("change") == "deleted":
+                    continue
+                target = Path(directory) / "outputs" / name
+                if (stage / target).is_file():
+                    data, origin = (stage / target).read_bytes(), "retained"
+                elif item["bytes"] == 0:
+                    data, origin = b"", "empty"
+                else:
+                    applied = authority.command("cat-file", "blob", f"{commit}:{name}")
+                    if not applied.returncode and immutable.digest(applied.stdout) == item["sha256"]:
+                        data, origin = applied.stdout, "applied"
+                    else:
+                        base = None
+                        if item.get("sourceSha256"):
+                            original = full_sha(result["sourceCommit"])
+                            base = authority.call("cat-file", "blob", f"{original}:{name}")
+                            if immutable.digest(base) != item["sourceSha256"]:
+                                raise ValueError(f"{job} has a different collector patch base at {name}")
+                        data, origin = setup.from_diff(change, name, raw, base=base), "patch"
+                if data is None or immutable.digest(data) != item["sha256"] or len(data) != item["bytes"]:
+                    raise ValueError(f"{job} lacks verified output bytes for {name}")
+                install(stage, target, data)
+                where[name] = origin
+            for existing in destination(work, directory).rglob("*"):
+                if existing.is_symlink() or not (stage / existing.relative_to(work)).exists():
+                    raise ValueError(f"{job} has an unrelated source member at {existing.relative_to(work)}")
+            for member in sorted(kept.rglob("*")):
+                if member.is_file():
+                    install(work, member.relative_to(stage), member.read_bytes())
+        if pin.get("review"):
+            import writer_staging
+            writer_staging.export(authority, source, pin, work)
+        install(work, f"verification/.state/result-inputs/{job}.json",
+                immutable.encoded({**pin, "directory": directory, "outputs": where}))

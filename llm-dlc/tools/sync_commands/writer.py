@@ -32,11 +32,27 @@ def check_owners(authority, expected, candidate, phase=None):
     """A fresh submission key or a descendant commit must retain its private ancestors' owners."""
     from commit_writer import PREFIX
 
-    if not authority.ancestor(expected, candidate):
-        return
     revisions = authority.call("rev-list", candidate, "--not", expected).decode().splitlines()
     if not revisions:
         return
+    if (authority.root / ".jj").exists():
+        from writer_workspace import jj
+
+        # evolog follows both inputs to a squash and the predecessors of a
+        # rebase. Do not include the original parents of these changes.
+        history = jj(authority.root, "evolog", "--no-graph", "-r", f"{expected}..{candidate}",
+                     "-T", 'commit.commit_id() ++ "\n"')
+        revisions = sorted(set(revisions) | set(history.split()))
+        if not phase:
+            from writer_workspace import review_owner
+
+            heads = jj(authority.root, "workspace", "list", "-T",
+                       'name ++ " " ++ target.parents().map(|p| p.commit_id()).join(" ") ++ "\n"')
+            for row in heads.splitlines():
+                workspace, *parents = row.split()
+                if set(parents).intersection(revisions) and (workspace.startswith("proof-line-")
+                                                            or review_owner(authority.root, workspace)):
+                    raise WriterError("producer head is reserved for its watcher's scoped landing")
     oids = []
     for start in range(0, len(revisions), 200):
         patterns = [PREFIX + "candidates/" + rev + "/" for rev in revisions[start : start + 200]]
@@ -68,6 +84,8 @@ def submit(
     producer_root=None,
     producer=None,
     fence=None,
+    predecessor=None,
+    selection=None,
 ):
     candidate = full_sha(candidate)
     check = Evidence(authority, services, producer_root=producer_root)
@@ -85,8 +103,14 @@ def submit(
         producer=producer or attributed(services, candidate),
         policy=check.policy(candidate),
         phase=phase,
+        predecessor=predecessor,
+        selection=selection,
     )
-    return authority.admit(request["attempt"], check.evaluate, fence=fence)
+    def authorize(frozen):
+        check_owners(authority, expected, candidate, phase)
+        return fence(frozen) if fence else None
+
+    return authority.admit(request["attempt"], check.evaluate, fence=authorize)
 
 
 def _log_serve(stream, scope, message):
@@ -145,6 +169,10 @@ def run(services: Services, argv: list[str]) -> int:
     replace_brief.add_argument("--entry", required=True)
     replace_brief.add_argument("--source", required=True)
     replace_brief.add_argument("--expected-digest", required=True)
+    land = commands.add_parser("land-candidate", help="merge and admit an unscoped producer from integration")
+    land.add_argument("target", metavar="WORKSPACE|REV")
+    land.add_argument("--message", "-m", action="append")
+    land.add_argument("--dry-run", action="store_true")
     send = commands.add_parser("submit", help="pin and evaluate a committed candidate")
     send.add_argument("--submission", required=True)
     send.add_argument("--attempt")
@@ -171,8 +199,13 @@ def run(services: Services, argv: list[str]) -> int:
     retry.add_argument("event")
     retry.add_argument("consumer")
     retry.add_argument("--include-leased", action="store_true", help="rescue a stranded lease when no delivery worker is active")
+    gc = commands.add_parser("gc", help="retire obsolete private pins at a paused, verified backup")
+    gc.add_argument("--dry-run", action="store_true")
+    gc.add_argument("--keep-days", type=int, help="days since observing eligibility (default 7)")
     prune = commands.add_parser("prune-heads", help="abandon only unpinned empty, undescribed jj heads off the canonical line")
     prune.add_argument("--dry-run", action="store_true", help="list prunable heads without abandoning them")
+    backlog = commands.add_parser("reconcile-backlog", help="retire operator work proven redundant by later receipts")
+    backlog.add_argument("--dry-run", action="store_true", help="list superseded and unproven work without settling it")
     commands.add_parser("rebuild", help="rebuild read-only views from recorded facts without running effects")
     backup = commands.add_parser("backup", help="preserve the paused refs, command ledger and accepted cut bytes")
     backup.add_argument("--to", required=True)
@@ -241,7 +274,7 @@ def run(services: Services, argv: list[str]) -> int:
             result = writer_migration.install(
                 services, writer, full_sha(args.base), args.repository, args.binding_index
             )
-        elif args.action in ("submit", "resume"):
+        elif args.action in ("submit", "resume", "land-candidate"):
             import landing
             import queue_state
             from writer_workspace import private_phase, refresh
@@ -249,17 +282,30 @@ def run(services: Services, argv: list[str]) -> int:
             integration = queue_state.watcher_root(writer.root).resolve() == writer.root.resolve()
             if not integration and private_phase(writer.root):
                 raise WriterError("a private phase submits through its watcher's scoped landing")
-            if args.action == "submit":
+            if args.action == "land-candidate":
+                from writer_workspace import land_candidate
+
+                result = land_candidate(services, writer, args.target, args.message, dry_run=args.dry_run)
+            elif args.action == "submit":
                 result = submit(
                     services, writer, args.submission, args.expected, args.rev, paths=args.only, attempt=args.attempt
                 )
             else:
-                request = writer.saved_attempt(args.attempt)
+                request, retired = writer.attempt_data(args.attempt)
                 if request.get("phase"):
                     raise WriterError("resume this scoped phase through the owning watcher's landing")
-                check_owners(writer, request["before"], request["candidate"])
-                result = writer.admit(args.attempt, Evidence(writer, services).evaluate)
-            if integration and result.get("state") in ("accepted", "satisfied"):
+                if retired:
+                    result = writer.receipt(request["submission"]) or retired
+                else:
+                    check_owners(writer, request["before"], request["candidate"])
+                    def resume_fence(r):
+                        check_owners(writer, r["before"], r["candidate"])
+                        if selected := r.get("selection"):
+                            from writer_workspace import check_selection
+                            return check_selection(writer, selected)
+
+                    result = writer.admit(args.attempt, Evidence(writer, services).evaluate, fence=resume_fence)
+            if integration and not getattr(args, "dry_run", False) and result.get("state") in ("accepted", "satisfied"):
                 with landing.sync_lock(writer.root):
                     try:
                         checkout = refresh(writer)
@@ -353,6 +399,15 @@ def run(services: Services, argv: list[str]) -> int:
                 if args.action == "restore"
                 else writer_recovery.rollback(services, writer, args.backup)
             )
+        elif args.action == "reconcile-backlog":
+            import writer_backlog
+
+            result = writer_backlog.reconcile(writer, dry_run=args.dry_run)
+        elif args.action == "gc":
+            import writer_gc
+
+            days = writer_gc.KEEP_DAYS if args.keep_days is None else args.keep_days
+            result = writer_gc.collect(writer, services.state.STATE, dry_run=args.dry_run, keep_days=days)
         elif args.action == "prune-heads":
             result = _prune_heads(writer, dry_run=args.dry_run)
         elif args.action == "status" and not writer.ref(LINE):

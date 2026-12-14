@@ -76,11 +76,24 @@ def validate_attempt(root, pair, plan, reader):
             "missing model or Java deployment")
     if "reuseModel" in reg:
         prior = reg["reuseModel"]
-        previous = json.loads(original(str(Path(prior["case"])/"review.json")))
-        require(digest(original(str(Path(prior["case"])/"review.json"))) == prior["reviewSha256"], "prior review changed")
+        if prior.get("stage"):
+            from commit_writer import Authority
+            from review_preparation import git_root
+            import writer_staging
+            pins = rec["job"]["spec"].get("resultInputs", [])
+            require(any(p.get("review") == prior and p["job"] == prior["job"]
+                        and p["receiptSha256"] == prior["collectorSha256"]
+                        and p["canonicalCommit"] == prior["stage"]["canonicalCommit"] for p in pins),
+                    "collector did not bind the staged model")
+            previous, prior_bytes = writer_staging.requalify(Authority(git_root(root)), source, prior)
+        else:
+            raw = original(str(Path(prior["case"]) / "review.json"))
+            require(digest(raw) == prior["reviewSha256"], "prior review changed")
+            previous = json.loads(raw)
         match, = [v for v in previous["attempts"] if v["job"] == prior["job"] and v["collectorSha256"] == prior["collectorSha256"]]
         ref = match["receipts"]["model"]
-        prior_bytes = original(str(Path(prior["case"])/ref["path"]))
+        if not prior.get("stage"):
+            prior_bytes = original(str(Path(prior["case"]) / ref["path"]))
         require(ref["sha256"] == digest(prior_bytes) == prior["modelReceiptSha256"]
                 and model["reusedFrom"] == {**prior,"attempt":match["attempt"]} and model["kernelExecutions"] == 0
                 and model["modelId"] == json.loads(prior_bytes)["modelId"]

@@ -9,7 +9,6 @@ import os
 from pathlib import PurePosixPath, Path
 import sys
 import tempfile
-import uuid
 
 from commit_writer import Authority, BASE, LINE, WriterError
 import run_common
@@ -92,7 +91,7 @@ def queue_landing(root, entry):
     note = entry.get("reviewNote") or {}
     owner = (root.resolve(), entry["name"], entry.get("generation") or 0, domain)
     authorized = entry["runs"].get("review") or note.get("status") in ("skipped", "waived")
-    ticket = (owner, note.get("head") if note.get("status") == "waived" else None) if authorized else None
+    ticket = (owner, note.get("head") if note.get("status") in ("waived", "skipped") else None) if authorized else None
     token = _REVIEW_LANDING.set(ticket)
     try:
         yield
@@ -229,22 +228,153 @@ def phase_checks(authority, scope, incoming, expected):
 
 
 def merge_candidate(root, expected, incoming, message):
-    """Create a private jj candidate beside both working copies. Only its identity is returned."""
-    mark = "Prepare private landing " + uuid.uuid4().hex
-    jj(root, "new", "--no-edit", expected, incoming, "-m", mark)
-    query = "description(substring:" + json.dumps(mark) + ")"
-    change = jj(root, "log", "--no-graph", "-r", query, "-T", "change_id")
-    if not change or len(change) != 32:
-        raise WriterError("the private merge candidate could not be identified")
-    conflict = jj(root, "log", "--no-graph", "-r", change, "-T", "conflict")
-    if conflict == "true":
-        raise WriterError(f"producer must resolve private merge {change} against {expected}")
-    args = [arg for paragraph in message for arg in ("-m", paragraph)]
-    jj(root, "describe", "-r", change, *args)
-    return jj(root, "log", "--no-graph", "-r", change, "-T", "commit_id")
+    """Resolve the pinned parents in disposable scratch, never in a producer checkout."""
+    import merge_resolution as resolver
+    import sync
+    from writer_checks import Evidence
+    from writer_commit import merge_inputs, preparation
+
+    authority = Authority(root)
+    parents = [expected, incoming]
+    joined = merge_inputs(authority, Evidence(authority, sync.services()), parents, set())
+    updates = {
+        f"llm-dlc/traces/{sid}/manifest.json": json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+        for sid, doc in joined.items()
+    }
+    # jj can merge different lines of a single authored entry without flagging a conflict.
+    base = authority.call("merge-base", *parents).decode().strip()
+    for path in (resolver.FINDINGS, resolver.queue_state.JOURNAL):
+        def read(rev):
+            member = RevisionPath(authority, rev) / path
+            return member.read_bytes() if member.is_file() else None
+
+        before, left, right = map(read, (base, *parents))
+        if left == right or before in (left, right):
+            continue
+        if left is None or right is None:
+            raise WriterError(f"competing deletion at {path}")
+        merged = resolver.MERGES[resolver.kind(path)]((before or b"").decode(), left.decode(), right.decode())
+        if merged is None:
+            raise WriterError(f"competing edits at {path}")
+        updates[path] = merged
+
+    # A colocated scratch allows the legacy renderers to use Git when needed.
+    with preparation(root, parents, sparse=tuple(updates) or (resolver.FINDINGS,)) as folder:
+        for path, text in updates.items():
+            file = folder / path
+            if file.is_symlink() or not file.resolve().is_relative_to(folder):
+                raise WriterError("invalid merge output " + path)
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(text)
+        conflicts = resolver.conflicted(folder)
+        if conflicts:
+            unknown = [p for p in conflicts if resolver.kind(p) == "work" or resolver.MANIFEST.fullmatch(p)]
+            if unknown:
+                raise WriterError("unresolved producer conflict: " + ", ".join(unknown[:8]))
+            jj(folder, "sparse", "reset", snapshot=True)
+            report = resolver.resolve(folder)
+            if report["left"]:
+                raise WriterError("unresolved producer conflict: " + ", ".join(report["left"][:8]))
+            if any("reason" in row for row in report["files"].values()):
+                raise WriterError("a generated file renderer failed")
+            if "regenerate" in report:
+                # Regeneration can initially report another renderer's conflict.
+                # Require an affirmative final result even if the files now parse.
+                final = report.get("regenerateAgain", report["regenerate"])
+                if not final or final["exit"]:
+                    again = resolver.regenerate(folder)
+                    if not again or again.returncode:
+                        raise WriterError("trace regeneration failed")
+            for path, text in updates.items():
+                target = folder / path
+                if (target.is_symlink() or not target.resolve().is_relative_to(folder)
+                        or target.read_bytes() != text.encode()):
+                    raise WriterError("renderer changed a merged input: " + path)
+            for path in jj(folder, "diff", "--name-only", snapshot=True).splitlines():
+                if path not in updates and (resolver.kind(path) in ("work", "findings", "journal")
+                                             or resolver.MANIFEST.fullmatch(path)):
+                    raise WriterError("renderer changed a source file: " + path)
+        args = [arg for paragraph in message for arg in ("-m", paragraph)]
+        jj(folder, "describe", *args, snapshot=True)
+        return jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id")
 
 
-def land(run, workspace, message, authority):
+def check_selection(authority, selected):
+    import queue_state
+
+    root = authority.root
+    if queue_state.watcher_root(root).resolve() != root.resolve() or selected["mode"] != authority.mode():
+        return "integration workspace or writer generation changed"
+    if name := selected.get("workspace"):
+        folder = jj(root, "workspace", "root", "--name", name)
+        if (name.startswith("proof-line-") or review_owner(root, name) or str(folder) != selected["folder"]
+                or run_common.working_parents(Path(folder)) != [selected["incoming"]]):
+            return "producer head or ownership changed"
+
+
+def land_candidate(services, authority, target, message=None, *, dry_run=False):
+    """Admit one immutable producer head, rebuilding only the merge on a lost race."""
+    import queue_state
+    from sync_commands.writer import attributed, check_owners, submit
+
+    root = authority.root
+    if queue_state.watcher_root(root).resolve() != root.resolve():
+        raise WriterError("land-candidate belongs to the integration checkout")
+    workspaces = run_common.workspaces(root)
+    folder = workspaces.get(target)
+
+    def resolve():
+        if target in workspaces:
+            if not folder or target == "default" or target.startswith("proof-line-") or review_owner(root, target):
+                raise WriterError("this workspace requires its watcher's scoped landing")
+            if jj(root, "workspace", "root", "--name", target) != str(folder):
+                raise WriterError("producer workspace changed")
+            parents = run_common.working_parents(folder)
+            if len(parents) != 1:
+                raise WriterError("select one committed producer revision")
+            return parents[0]
+        revisions = jj(root, "log", "--no-graph", "-r", target, "-T", 'commit_id ++ "\\n"').split()
+        if len(revisions) != 1 or jj(root, "log", "--no-graph", "-r",
+                                    f"{revisions[0]} & (working_copies() | conflicts())", "-T", "commit_id"):
+            raise WriterError("select one committed, conflict-free revision")
+        return revisions[0]
+
+    incoming = resolve()
+    submission = "land-candidate/" + incoming
+    if prior := authority.receipt(submission):
+        return prior
+    old = authority.ref(LINE)
+    check_owners(authority, old, incoming)
+    if dry_run:
+        return {"state": "planned", "before": old, "incoming": incoming, "submission": submission}
+    mode = authority.mode()
+    selection = {"incoming": incoming, "mode": mode}
+    if folder:
+        selection.update(workspace=target, folder=str(folder))
+    previous = None
+    for _ in range(3):
+        if resolve() != incoming or authority.mode() != mode:
+            raise WriterError("producer head or writer generation changed")
+        old = authority.ref(LINE)
+        candidate = incoming
+        if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
+            candidate = merge_candidate(root, old, incoming, message or [generated_subject("Merge", target)])
+
+        def fence(request):
+            if resolve() != incoming or authority.mode() != mode:
+                return "producer head or writer generation changed"
+
+        result = submit(services, authority, submission, old, candidate, producer_root=folder,
+                        producer=attributed(services, incoming), fence=fence, predecessor=previous, selection=selection)
+        if result["state"] != "stale":
+            return result
+        previous = result["attempt"]
+        if candidate != incoming:
+            abandon_candidate(root, candidate)
+    return result
+
+
+def land(run, workspace, message, authority, *, attempts=1):
     import landing
     from sync_commands.writer import attributed, submit
     import sync
@@ -276,45 +406,62 @@ def land(run, workspace, message, authority):
                         or owner != (root.resolve(), scope["entry"], scope["generation"], name)):
                     raise WriterError("the watcher lands reviewed work through the queue's domain-land step")
                 if waived is not None and waived != [incoming]:
-                    raise WriterError("review waiver no longer matches the incoming workspace")
+                    raise WriterError("review waiver or skip no longer matches the incoming workspace")
             import queue_state as _qs
             if _qs.watcher_root(root).resolve() == root.resolve():
                 with landing.sync_lock(root), suppress(WriterError):
                     refresh(authority)
             with landing.timing.stage("preparation", "watcher decisions"):
                 landing.commit_pending_decisions(run)
-            old = authority.ref(LINE)
-            if workspace.startswith("proof-line-"):
-                sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
-                scope = landing.phase_scope(root, run, folder)
-                phase_checks(authority, scope, incoming, old)
-            candidate = incoming
-            if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
-                words = message or (generated_subject("Merge", name + " into the line"),)
-                candidate = merge_candidate(root, old, incoming, words)
+            previous = None
+            mode = authority.mode()
+            for _ in range(attempts):
+                if run_common.working_parents(folder) != [incoming] or authority.mode() != mode:
+                    raise WriterError("producer head or writer generation changed before retry")
+                old = authority.ref(LINE)
+                if workspace.startswith("proof-line-"):
+                    sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
+                    if scope and landing.phase_scope(root, run, folder) != scope:
+                        raise WriterError("phase ownership changed before retry")
+                    scope = landing.phase_scope(root, run, folder)
+                    phase_checks(authority, scope, incoming, old)
+                candidate = incoming
+                if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
+                    words = message or (generated_subject("Merge", name + " into the line"),)
+                    candidate = merge_candidate(root, old, incoming, words)
 
-            def fence(request):
-                if scope and "domain" in scope:
-                    if (review_owner(root, workspace) != scope or run_common.working_parents(folder) != [incoming]):
-                        return "review ownership or workspace head changed during preparation"
-                elif scope and landing.phase_scope(root, run, folder) != scope:
-                    return "phase ownership or generation changed during preparation"
+                def fence(request):
+                    if authority.mode() != mode or run_common.working_parents(folder) != [incoming]:
+                        return "producer workspace head changed during preparation"
+                    if not scope and review_owner(root, workspace):
+                        return "producer acquired a review owner during preparation"
+                    if scope and "domain" in scope:
+                        if (review_owner(root, workspace) != scope or run_common.working_parents(folder) != [incoming]):
+                            return "review ownership or workspace head changed during preparation"
+                    elif scope and landing.phase_scope(root, run, folder) != scope:
+                        return "phase ownership or generation changed during preparation"
 
-            result = submit(
-                services,
-                authority,
-                submission,
-                old,
-                candidate,
-                producer_root=folder,
-                producer=attributed(services, incoming),
-                phase=scope,
-                fence=fence,
-            )
-            if result["state"] == "stale" and candidate != incoming:
-                abandon_candidate(root, candidate)
+                result = submit(
+                    services,
+                    authority,
+                    submission,
+                    old,
+                    candidate,
+                    producer_root=folder,
+                    producer=attributed(services, incoming),
+                    phase=scope,
+                    fence=fence,
+                    predecessor=previous,
+                )
+                if result["state"] == "stale" and candidate != incoming:
+                    abandon_candidate(root, candidate)
+                if result["state"] != "stale":
+                    break
+                previous = result["attempt"]
         if result["state"] not in ("accepted", "satisfied"):
             raise WriterError(json.dumps(result, sort_keys=True))
+        if not authority.ancestor(incoming, result["after"]):
+            raise WriterError("producer change was rewritten after admission. Review the new head separately")
         # Publishing the canonical ref also covers an exit before the jj workspace reflects it.
         with landing.sync_lock(root):
             try:

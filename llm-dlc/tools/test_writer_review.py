@@ -114,10 +114,11 @@ class PublishedReviews(unittest.TestCase):
         def dispatch(consumer, handler):
             return writer_effects.work(host.authority, consumer, lambda event: handler(host.authority, event), limit=8)
 
-        dispatch("projections", writer_projections.schedule)
-        (pending,) = dispatch("review-intake", writer_reviews.intake)
-        self.assertEqual(pending["state"], "retry")
+        first_tick = writer_effects.maintenance(sync.services(), host.authority)
+        (pending,) = [r for r in first_tick if r["consumer"] == "review-intake"]
+        self.assertEqual(pending["state"], "waiting")
         self.assertIn("awaiting canonical case", pending["result"]["reason"])
+        self.assertEqual(dispatch("review-intake", writer_reviews.intake), [])
         plan = {
             "schema": "project-review-plan/v1",
             "url": pair["url"],
@@ -153,12 +154,14 @@ class PublishedReviews(unittest.TestCase):
         self.assertEqual(
             submit(sync.services(), host.authority, "new-assessment", second, next_sha)["state"], "accepted"
         )
-        dispatch("projections", writer_projections.schedule)
-        dispatch("review-intake", writer_reviews.intake)
+        tick = writer_effects.maintenance(sync.services(), host.authority)
+        self.assertIn("review-intake", [row["consumer"] for row in tick])
         self.assertEqual(writer_reviews.apply(sync.services(), host.authority, event)["state"], "superseded")
-        finished = writer_effects.work(
-            host.authority, "review", lambda e: writer_reviews.apply(sync.services(), host.authority, e), limit=8
-        )
+        finished = [row for row in tick if row["consumer"] == "review"]
+        with host.authority.ledger() as ledger:
+            self.assertEqual(ledger.db.execute("SELECT count(*) FROM commands WHERE state='recorded'").fetchone()[0], 0)
+            for consumer in ("review", "review-intake"):
+                self.assertEqual(ledger.consumer_progress(consumer)[0]["outstanding"], 0)
         visible = [item["result"] for item in finished if item["state"] == "done" and "revision" in item["result"]]
         self.assertEqual(len(visible), 1, finished)
         review = json.loads(

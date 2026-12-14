@@ -99,8 +99,8 @@ def schedule(authority, event):
                 ["review-intake"],
             )
             ledger.db.execute(
-                """UPDATE deliveries SET due=0 WHERE consumer='review-intake' AND state='retry'
-                AND event IN (SELECT id FROM events WHERE json_extract(payload,'$.aggregate')=?)""",
+                """UPDATE deliveries SET due=0,state='pending' WHERE consumer='review-intake'
+                AND state IN ('retry','waiting') AND event IN (SELECT id FROM events WHERE json_extract(payload,'$.aggregate')=?)""",
                 ("review/" + record["case"],),
             )
         for consumer in sorted(consumers):
@@ -112,6 +112,12 @@ def schedule(authority, event):
                 {"revision": revision, "handler": consumer},
                 [consumer],
             )
+        if "metrics" in consumers:
+            # Debounce only unclaimed work. A retry retains its own backoff and a
+            # lease remains solely its worker's. Bound postponement per request.
+            ledger.db.execute("""UPDATE deliveries SET due=min(created+120, (
+                SELECT max(created)+45 FROM deliveries WHERE consumer='metrics' AND state='pending'
+            )) WHERE consumer='metrics' AND state='pending' AND tries=0""")
     return {"reviews": reviews, "projections": sorted(consumers)}
 
 

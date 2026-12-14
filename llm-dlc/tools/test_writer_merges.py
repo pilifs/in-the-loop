@@ -1,0 +1,185 @@
+"""Producer admission rehearsals against disposable jj and writer authorities."""
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+import sys
+import unittest
+from unittest import mock
+
+import commit_writer
+import merge_resolution
+import run_common
+import sync
+from sync_commands import writer
+import test_commit_writer
+import trace_publication
+import writer_workspace
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+
+
+def snapshot(start, count):
+    logs = {}
+    for n in range(start, start + count):
+        digest = hashlib.sha256(str(n).encode()).hexdigest()
+        logs[digest] = {"cutId": str(n), "stream": "s", "generation": 1, "bytes": 12, "url": None}
+    return {"session_id": "s", "ended": str(start + count), "log": {"sha256": digest}, "logs": logs}
+
+
+class Merges(unittest.TestCase):
+    def test_cut_only_entries_and_acknowledgments_survive_a_manifest_join(self):
+        one, two = snapshot(0, 359), snapshot(1, 360)
+        merged = trace_publication.union(one, two)
+        self.assertEqual(len(merged["logs"]), 361)
+        self.assertEqual(json.loads(merge_resolution.merged_manifest("", json.dumps(one), json.dumps(two))), merged)
+        frozen = json.loads(json.dumps(one))
+        digest = next(iter(one["logs"]))
+        frozen["logs"][digest]["url"] = "published"
+        joined = trace_publication.reconcile(one, frozen, two, lambda *_: "published")
+        self.assertEqual(len(joined["logs"]), 361)
+        self.assertEqual(joined["logs"][digest]["url"], "published")
+        for field in trace_publication.CUT_FACTS:
+            other = json.loads(json.dumps(two))
+            other["logs"][next(iter(two["logs"]))][field] = "different"
+            self.assertIsNone(trace_publication.union(one, other))
+
+    def set_writer(self):
+        fixture = test_commit_writer.Writer()
+        fixture.setUp()
+        self.addCleanup(fixture.tearDown)
+        self.addCleanup(fixture.doCleanups)
+        line = subprocess.check_output(["git", "rev-parse", commit_writer.LINE], cwd=fixture.root, text=True)
+        self.assertEqual(line.strip(), fixture.base)
+        return fixture
+
+    @cost("tool")
+    def test_two_parent_producer_survives_a_stale_merge_and_lost_acknowledgment(self):
+        f = self.set_writer()
+        left = f.commit("Private one", {"one": "left"})
+        f.jj("new", f.base)
+        right = f.commit("Private two", {"two": "right"})
+        f.jj("new", left, right)
+        incoming = f.commit("Producer merge", {"three": "joined"})
+        f.jj("new", f.base)
+        earlier = f.commit("Earlier line", {"earlier": "line"})
+        projection = f.commit("Projection", {"metrics": "update"})
+        f.jj("new", earlier)
+        f.send("earlier", earlier)
+        before = f.authority.call("show-ref")
+        self.assertEqual(f.cli("land-candidate", incoming, "--dry-run")["state"], "planned")
+        self.assertEqual(f.authority.call("show-ref"), before)
+        original = writer.Evidence.evaluate
+        seen = []
+
+        def race(check, request, satisfied):
+            if request["submission"].startswith("land-candidate/"):
+                seen.append(request)
+                if len(seen) == 1:
+                    f.send("projection", projection, expected=earlier)
+            return original(check, request, satisfied)
+
+        with mock.patch.object(writer.Evidence, "evaluate", race):
+            result = f.cli("land-candidate", incoming)
+        self.assertNotEqual(seen[0]["candidate"], incoming)
+        self.assertEqual(result["parents"], [projection, incoming])
+        self.assertEqual(result["predecessor"], seen[0]["attempt"])
+        self.assertEqual(result["evidence"]["integrity"]["errors"], 0)
+        self.assertEqual(f.authority.saved_attempt(seen[0]["attempt"]), seen[0])
+        self.assertFalse(f.jj("log", "--no-graph", "-r", "visible_heads() & " + seen[0]["candidate"], "-T", "commit_id"))
+        self.assertEqual(run_common.working_parents(f.root), [result["after"]])
+        self.assertEqual(f.cli("land-candidate", incoming)["descriptor"], result["descriptor"])
+        # A direct descendant of the current tip fast-forwards without a redundant triangle merge.
+        fast = f.commit("Direct follow-up", {"four": "ff"})
+        f.jj("new", result["after"])
+        ff = f.cli("land-candidate", fast)
+        self.assertEqual(ff["after"], fast)
+        self.assertEqual(ff["parents"], [result["after"]])
+        self.assertEqual(run_common.working_parents(f.root), [fast])
+
+    @cost("tool")
+    def test_private_merge_resolves_each_heading_and_refuses_competing_edits(self):
+        f = self.set_writer()
+        page = merge_resolution.FINDINGS
+        first = f.commit("One", {page: "### VF-001\nFirst\n"})
+        f.jj("new", f.base)
+        second = f.commit("Two", {page: "### VF-002\nSecond\n"})
+        f.jj("new", f.base)
+        bad = f.commit("Conflict", {page: "### VF-001\nElse\n"})
+        f.jj("new", f.base)
+        f.send("one", first)
+        with self.assertRaisesRegex(commit_writer.WriterError, "competing edits"):
+            writer_workspace.land_candidate(sync.services(), f.authority, bad)
+        self.assertEqual(f.authority.ref(commit_writer.LINE), first)
+        self.assertEqual(f.jj("log", "--no-graph", "-r", bad, "-T", "commit_id"), bad)
+        result = f.cli("land-candidate", second)
+        self.assertEqual(result["state"], "accepted")
+        self.assertIn("VF-001", (f.root / page).read_text())
+        self.assertIn("VF-002", (f.root / page).read_text())
+
+    @cost("tool")
+    def test_workspace_owner_and_head_are_checked_again_before_admission(self):
+        f = self.set_writer()
+        folder = f.root.parent / "workspace"
+        f.jj("workspace", "add", "--name", "producer", "-r", f.base, str(folder))
+        (folder / "private").write_text("mine")
+        writer_workspace.jj(folder, "commit", "-m", "Producer", snapshot=True)
+        with mock.patch.object(writer_workspace, "review_owner", return_value={"domain": "active"}):
+            with self.assertRaisesRegex(commit_writer.WriterError, "scoped landing"):
+                writer_workspace.land_candidate(sync.services(), f.authority, "producer")
+        f.jj("workspace", "add", "--name", "proof-line-x", "-r", f.base, str(f.root.parent / "proof"))
+        with self.assertRaisesRegex(commit_writer.WriterError, "scoped landing"):
+            writer_workspace.land_candidate(sync.services(), f.authority, "proof-line-x")
+        original = writer.Evidence.evaluate
+
+        def change(check, request, satisfied):
+            writer_workspace.jj(folder, "commit", "-m", "New head", snapshot=True)
+            return original(check, request, satisfied)
+
+        with mock.patch.object(writer.Evidence, "evaluate", change):
+            blocked = f.cli("land-candidate", "producer", status=1)
+        self.assertEqual(blocked["state"], "blocked")
+        self.assertIn("head", blocked["reason"])
+        resumed = f.cli("resume", blocked["attempt"], status=1)
+        self.assertEqual(resumed["state"], "blocked")
+        self.assertIn("head", resumed["reason"])
+        self.assertEqual(f.authority.ref(commit_writer.LINE), f.base)
+
+    @cost("tool")
+    def test_writer_regenerates_conflicted_index_and_verifies_cut_only_inventory(self):
+        from capture_store import CaptureStore
+        import redactor
+
+        f = self.set_writer()
+        path = "llm-dlc/traces/worker_1/manifest.json"
+        source = f.root.parent / "fixture"
+        policy = redactor.Redactor(([], "fixtureuser"), {}, (bytes(range(32)).hex(), [], []))
+        digests = []
+
+        def manifest(n):
+            logs = {}
+            for offset in range(2):
+                with source.open("a") as out:
+                    out.write(json.dumps({"type": "user", "message": {"role": "user", "content": str(n + offset)}}) + "\n")
+                _, log = CaptureStore().snapshot(source, "worker_1", "worker_1", policy)
+                digest = log.pop("sha256")
+                digests.append(digest)
+                logs[digest] = {**log, "url": None}
+            return json.dumps({"session_id": "worker_1", "ended": str(n), "log": {"sha256": digest}, "logs": logs})
+
+        tool = """from pathlib import Path
+import json, sys
+assert sys.argv[1:] == ['regenerate']
+p = Path('llm-dlc/traces/worker_1/manifest.json')
+Path('llm-dlc/index.json').write_text(json.dumps(sorted(json.loads(p.read_text())['logs'])))
+"""
+        left = f.commit("Left", {path: manifest(1), "llm-dlc/index.json": "[]", "llm-dlc/tools/sync.py": tool})
+        f.jj("new", f.base)
+        right = f.commit("Right", {path: manifest(3), "llm-dlc/index.json": "{}", "llm-dlc/tools/sync.py": tool})
+        f.jj("new", f.base)
+        f.send("left", left)
+        result = f.cli("land-candidate", right)
+        self.assertEqual(result["evidence"]["integrity"]["errors"], 0)
+        self.assertEqual(sorted(json.loads((f.root / path).read_text())["logs"]), sorted(digests))
+        self.assertEqual(json.loads((f.root / "llm-dlc/index.json").read_text()), sorted(digests))

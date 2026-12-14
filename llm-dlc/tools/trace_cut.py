@@ -1,6 +1,7 @@
 """Completed public provider records for a commit cut. Unfinished or private input stays at its source."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 
@@ -98,13 +99,75 @@ def visible(value):
             and (clean := visible(v)) is not None}
 
 
-def normalize(records, *, unknown: dict[str, set[str]] | None = None):
+class ReplayRequired(Exception):
+    """New input might change the rendering of an earlier record."""
+
+
+class Cursor:
+    """A checkpoint at a provider-safe boundary. Save coordinates, never unredacted provider values.
+
+    Rehydrate context from the already verified source in memory. Record numbers count nonblank
+    JSON records, including ones dropped by the public filter. End offsets count every byte.
+    """
+
+    def __init__(self, raw, offsets, state=None):
+        self.raw, self.offsets = raw, offsets
+        self.state = dict(state or {})
+        self.start = self.state.get("records", 0)
+        self.valid = True
+        self._recalled = {}
+
+    def reference(self, i):
+        return [self.start + i, self.offsets[i]]
+
+    def read(self, ref):
+        _, end = ref
+        if end not in self._recalled:
+            self._recalled[end] = json.loads(self.raw[self.raw.rfind(b"\n", 0, end - 1) + 1:end])
+        return self._recalled[end]
+
+    def checkpoint(self, safe):
+        if self.valid and self.start + safe:
+            return {**self.state, "records": self.start + safe}
+        return None
+
+    def responses(self, records):
+        # A repeated ID can change usage on *earlier* assistant rows. An explicit ID in the
+        # synthetic namespace can also alias an interrupted turn or a command without a response.
+        prior = set(self.state.get("responses", ()))
+        fresh = set()
+        for row in records:
+            if row.get("type") != "token_usage_record":
+                continue
+            payload = row.get("payload") or {}
+            rid = payload.get("response_id")
+            if not rid:
+                continue
+            if not isinstance(rid, str) or rid.startswith("codex-response-"):
+                if self.start:
+                    raise ReplayRequired
+                self.valid = False
+                continue
+            identity = hashlib.sha256(rid.encode()).hexdigest()
+            if identity in prior:
+                raise ReplayRequired
+            fresh.add(identity)
+        self.state["responses"] = sorted(prior | fresh)
+
+
+def normalize(records, *, unknown: dict[str, set[str]] | None = None, cursor=None):
     """One slot per input record. Codex output that can still acquire a response ID is deferred.
     Unrecognized Claude Code and Antigravity record types drop cleanly (None) and record their sanitized
     type name in UNKNOWN when supplied so callers can warn without exposing record bodies."""
     if not records:
         return [], 0
-    if codex_rollout.looks_like_rollout(records):
+    provider = cursor.state.get("provider") if cursor else None
+    if not provider:
+        provider = ("codex" if codex_rollout.looks_like_rollout(records) else
+                    "antigravity" if agy_transcript.looks_like_agy(records) else "claude")
+        if cursor:
+            cursor.state["provider"] = provider
+    if provider == "codex":
         end, pending = len(records), None
         for i, row in enumerate(records):
             payload = row.get("payload") or {}
@@ -122,11 +185,18 @@ def normalize(records, *, unknown: dict[str, set[str]] | None = None):
         for row in records[:end]:
             payload = row.get("payload") or {}
             if private(row) or private(payload) or payload.get("type") == "reasoning":
+                if cursor and (row.get("type") == "token_usage_record" or
+                               (row.get("type") == "event_msg" and payload.get("type") in ("task_complete", "turn_aborted"))):
+                    # A dropped completion may have closed a pending response in the outer reader
+                    # only. In that case the inner reader can still assign its items a later ID.
+                    cursor.valid = False
                 safe.append({"type": "private-boundary", "timestamp": row.get("timestamp")})
             else:
                 safe.append(row)
-        return list(map(visible, codex_rollout.claude_view(safe))), end
-    if agy_transcript.looks_like_agy(records):
+        if cursor:
+            cursor.responses(safe)
+        return list(map(visible, codex_rollout.claude_view(safe, cursor=cursor))), end
+    if provider == "antigravity":
         dropped: set[int] = set()
         safe = []
         for i, row in enumerate(records):
@@ -140,7 +210,7 @@ def normalize(records, *, unknown: dict[str, set[str]] | None = None):
                 safe.append({"type": "PRIVATE_BOUNDARY"})
             else:
                 safe.append(row)
-        viewed = agy_transcript.claude_view(safe)
+        viewed = agy_transcript.claude_view(safe, cursor=cursor)
         return [None if i in dropped else visible(item) for i, item in enumerate(viewed)], len(records)
     result = []
     for row in records:

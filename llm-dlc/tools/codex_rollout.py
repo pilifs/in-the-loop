@@ -142,7 +142,7 @@ def _tool_input(p: dict) -> tuple[str, dict]:
     return name, raw
 
 
-def _response_ids(entries: list[dict]) -> list[str | None]:
+def _response_ids(entries: list[dict], start: int = 0) -> list[str | None]:
     """For each line, the id of the model response it belongs to: a model item belongs to the
     response of the next token_usage_record; a command or patch a tool ran, to the response whose
     call is still waiting for its output."""
@@ -154,22 +154,27 @@ def _response_ids(entries: list[dict]) -> list[str | None]:
             if p.get("type") != "message" or p.get("role") == "assistant":
                 pending.append(i)
         elif e.get("type") == "token_usage_record":
-            rid = p.get("response_id") or f"codex-response-{i}"
+            rid = p.get("response_id") or f"codex-response-{start + i}"
             for j in pending:
                 ids[j] = rid
             ids[i], pending = rid, []
         elif e.get("type") == "event_msg" and p.get("type") in ("task_complete", "turn_aborted") and pending:
             for j in pending:  # a response that never reported its usage (an interrupted turn)
-                ids[j] = f"codex-response-{pending[0]}"
+                ids[j] = f"codex-response-{start + pending[0]}"
             pending = []
     for j in pending:
-        ids[j] = f"codex-response-{pending[0]}"
+        ids[j] = f"codex-response-{start + pending[0]}"
     return ids
 
 
-def claude_view(entries: list[dict]) -> list[dict]:
+def _effort(payload):
+    return ((payload.get("collaboration_mode") or {}).get("settings") or {}).get("reasoning_effort") or payload.get("effort")
+
+
+def claude_view(entries: list[dict], *, cursor=None) -> list[dict]:
     """A rollout's entries as Claude Code transcript entries, one per line (see the module doc)."""
-    ids = _response_ids(entries)
+    start = cursor.start if cursor else 0
+    ids = _response_ids(entries, start)
     usage: dict[str, dict] = {}
     for i, e in enumerate(entries):
         if e.get("type") == "token_usage_record" and isinstance(e.get("payload"), dict):
@@ -181,6 +186,22 @@ def claude_view(entries: list[dict]) -> list[dict]:
                   if e.get("type") == "turn_context" and isinstance(e.get("payload"), dict) and e["payload"].get("model")), None)
     effort, last_response = None, None
     asked = None  # when the model was last handed the turn: a prompt, a tool's output, a compaction
+    if cursor:
+        state = cursor.state
+        if start:
+            model = cursor.read(state["model"])["payload"]["model"]
+            effort = _effort(cursor.read(state["turn"]).get("payload") or {})
+            if "asked" in state:
+                asked = cursor.read(state["asked"]).get("timestamp")
+            if "response" in state:
+                ref = state["response"]
+                payload = cursor.read(ref).get("payload")
+                last_response = (payload or {}).get("response_id") or f"codex-response-{ref[0]}"
+                if isinstance(payload, dict):
+                    usage[last_response] = _usage(payload.get("usage") or {})
+        # An initial compaction can still acquire a model from the first future turn.
+        if not model:
+            cursor.valid = False
     for i, e in enumerate(entries):
         p = e.get("payload") if isinstance(e.get("payload"), dict) else {}
         kind, sub, ts = e.get("type"), p.get("type"), e.get("timestamp")
@@ -202,15 +223,23 @@ def claude_view(entries: list[dict]) -> list[dict]:
             out.append({**filler, "version": p.get("cli_version"), "cwd": p.get("cwd")})
         elif kind == "turn_context":
             model = p.get("model") or model
-            effort = ((p.get("collaboration_mode") or {}).get("settings") or {}).get("reasoning_effort") or p.get("effort")
+            effort = _effort(p)
+            if cursor:
+                state["turn"] = cursor.reference(i)
+                if p.get("model"):
+                    state["model"] = cursor.reference(i)
             out.append(filler)
         elif kind == "compacted":
             asked = ts
+            if cursor:
+                state["asked"] = cursor.reference(i)
             size = ((p.get("latest_token_usage_record") or {}).get("usage") or {}).get("total_tokens")
             out.append({"type": "system", "subtype": "compact_boundary", "timestamp": ts,
                         "compactMetadata": {"preTokens": size} if size else {}})
         elif kind == "token_usage_record":
             last_response = ids[i]
+            if cursor:
+                state["response"] = cursor.reference(i)
             out.append(assistant([]))
         elif kind == "response_item" and sub == "message" and p.get("role") == "assistant":
             out.append(assistant([{"type": "text", "text": _text(p.get("content"))}]))
@@ -221,6 +250,8 @@ def claude_view(entries: list[dict]) -> list[dict]:
             out.append(assistant([{"type": "tool_use", "id": p.get("call_id") or p.get("id"), "name": name, "input": inp}]))
         elif kind == "response_item" and sub in OUTPUT_ITEMS:
             asked = ts
+            if cursor:
+                state["asked"] = cursor.reference(i)
             o = p.get("output")
             text = o if isinstance(o, str) else _text(o) if isinstance(o, list) else json.dumps(o)
             out.append({"type": "user", "timestamp": ts, "message": {"role": "user", "content": [
@@ -231,9 +262,11 @@ def claude_view(entries: list[dict]) -> list[dict]:
             itype = item.get("type")
             if itype == "UserMessage":
                 asked = ts
+                if cursor:
+                    state["asked"] = cursor.reference(i)
                 # A prompt's id, as Claude Code gives each entry one: the turn and the line, which do not change
                 # as the log grows (what was sent to Langfuse is remembered by it).
-                out.append({"type": "user", "timestamp": ts, "uuid": f"codex-{p.get('turn_id') or 'turn'}-{i}",
+                out.append({"type": "user", "timestamp": ts, "uuid": f"codex-{p.get('turn_id') or 'turn'}-{start + i}",
                             "message": {"role": "user", "content": _text(item.get("content"))}})
             elif itype in ("CommandExecution", "FileChange"):
                 end = _iso_ms(p.get("completed_at_ms")) or ts
@@ -247,9 +280,9 @@ def claude_view(entries: list[dict]) -> list[dict]:
                     name, inp = "apply_patch", {"file_paths": sorted(changes), "file_path": next(iter(sorted(changes)), None)}
                     result = (item.get("stdout") or "") + (item.get("stderr") or "")
                     failed = item.get("status") == "failed"
-                block = {"type": "tool_use", "id": item.get("id") or f"codex-item-{i}", "name": name, "input": inp,
+                block = {"type": "tool_use", "id": item.get("id") or f"codex-item-{start + i}", "name": name, "input": inp,
                          "codexResult": {"end": end, "content": result, "is_error": failed}}
-                out.append(assistant([block], rid=last_response or f"codex-response-{i}",
+                out.append(assistant([block], rid=last_response or f"codex-response-{start + i}",
                                      when=_iso_ms(p.get("started_at_ms")) or ts))
             else:
                 out.append(filler)

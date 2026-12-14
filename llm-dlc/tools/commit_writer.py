@@ -244,7 +244,7 @@ class Authority:
         return path_scope([s.decode() for s in raw.split(b"\0") if s])
 
     def request(
-        self, submission, expected, candidate, *, paths=None, attempt=None, producer=None, policy=None, phase=None
+        self, submission, expected, candidate, *, paths=None, attempt=None, producer=None, policy=None, phase=None, predecessor=None, selection=None
     ):
         base = self.baseline()
         expected, candidate = full_sha(expected), full_sha(candidate)
@@ -264,6 +264,13 @@ class Authority:
             "policy": policy,
             "phase": phase,
         }
+        if selection:
+            request["selection"] = selection
+        if predecessor:
+            prior = self.saved_attempt(predecessor)
+            if prior["submission"] != submission or prior["phase"] != phase:
+                raise WriterError("replacement attempt has a different owner or submission")
+            request["predecessor"] = predecessor
         request["attempt"] = identifier(attempt or key(request))
         name = PREFIX + "attempts/" + key(request["attempt"])
         by_submission = PREFIX + "submissions/" + key(submission) + "/" + key(request["attempt"])
@@ -274,6 +281,10 @@ class Authority:
             if previous and previous != oid:
                 raise WriterError("attempt ID already names different frozen inputs")
             if not previous:
+                if retired := self.retired_attempt(request["attempt"]):
+                    if retired[0] != request:
+                        raise WriterError("attempt ID already names different frozen inputs")
+                    return retired[0]
                 if self.mode()["mode"] != "active":
                     raise WriterError("writer intake is paused at the cutover barrier")
                 self.transaction(
@@ -305,13 +316,50 @@ class Authority:
                         **(json.loads(row["detail"]) if row else {}),
                     }
                 )
+            found = {item["attempt"] for item in attempts}
+            for row in ledger.db.execute(
+                "SELECT id FROM attempts WHERE submission=? AND state IN ('stale','superseded')",
+                (submission,),
+            ):
+                if row["id"] not in found:
+                    _, retained = self.retired_attempt(row["id"])
+                    attempts.append({**retained, "retired": True})
         return {"submission": submission, "state": "pending" if attempts else "unknown", "attempts": attempts}
 
-    def saved_attempt(self, attempt):
+    def retired_attempt(self, attempt):
+        """Collection releases Git object pins, never the identity of a frozen request."""
+        with self.ledger() as ledger:
+            row = ledger.db.execute("SELECT state,detail FROM attempts WHERE id=?", (attempt,)).fetchone()
+            if not row:
+                return None
+            event = ledger.db.execute(
+                "SELECT payload FROM events WHERE kind='SubmissionRecorded' AND json_extract(payload,'$.attempt')=?",
+                (attempt,),
+            ).fetchone()
+            alias = PREFIX + "attempts/" + key(attempt)
+            proof = ledger.db.execute(
+                "SELECT 1 FROM events WHERE kind='WriterRetentionPlanned' AND json_extract(payload,?)=?",
+                (f'$.receipt.pruned."{alias}".oid', json.loads(event[0])["pin"] if event else None),
+            ).fetchone()
+            if not event or not proof or row["state"] not in ("stale", "superseded"):
+                raise WriterError("attempt has lost its private pin")
+            request = json.loads(event[0])
+            request.pop("id")
+            request.pop("pin")
+            receipt = {**json.loads(row["detail"]), "schema": FORMAT, "submission": request["submission"],
+                       "attempt": attempt, "state": row["state"]}
+            return request, receipt
+
+    def attempt_data(self, attempt):
         oid = self.ref(PREFIX + "attempts/" + key(identifier(attempt)))
-        if not oid:
-            raise WriterError("unknown attempt " + attempt)
-        return self.read(oid)[0]
+        if oid:
+            return self.read(oid)[0], None
+        if retired := self.retired_attempt(attempt):
+            return retired
+        raise WriterError("unknown attempt " + attempt)
+
+    def saved_attempt(self, attempt):
+        return self.attempt_data(attempt)[0]
 
     def receipt(self, submission):
         oid = self.ref(PREFIX + "accepted/" + key(identifier(submission)))
@@ -327,10 +375,12 @@ class Authority:
 
     def admit(self, attempt, evaluate, *, fence=None):
         """The evaluator reads immutable objects and acquires custody outside the authority lock."""
-        request = self.saved_attempt(attempt)
+        request, retired = self.attempt_data(attempt)
         submission = request["submission"]
         if accepted := self.receipt(submission):
             return accepted
+        if retired:
+            return retired
         authorization = self.mode()
         if authorization["mode"] != "active":
             return self.pending(request, "blocked", reason="writer admission is paused")
@@ -368,6 +418,7 @@ class Authority:
                 "submission": submission,
                 "attempt": attempt,
                 "previous": previous,
+                **({"predecessor": request["predecessor"]} if "predecessor" in request else {}),
                 "before": old,
                 "after": old if satisfied else new,
                 "candidate": new,

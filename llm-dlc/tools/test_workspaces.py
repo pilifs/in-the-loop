@@ -1236,7 +1236,7 @@ class Workspaces(unittest.TestCase):
     def test_one_session_synced_from_two_workspaces_is_merged_as_a_union_at_the_landing(self):
         # 2026-12-02: the advisor's commits in its own workspace and the watcher's in the default checkout each
         # added logs to the advisor session's manifest, and every landing left it in conflict.
-        sid, first, ours, theirs = "00000000-0000-4000-8000-000000000456", "1" * 64, "2" * 64, "3" * 64
+        sid, first, ours, theirs = "writer_456", "1" * 64, "2" * 64, "3" * 64
         size = lambda n: {"bytes": n, "lines": n, "gzip_bytes": n, "url": None}
         with self.at(self.a):
             self.add_session(sid, first, "A standing session")
@@ -1255,7 +1255,7 @@ class Workspaces(unittest.TestCase):
                 m.update(log={"sha256": log}, ended=ended, stats={**m["stats"], "turns": turns},
                          commits=m["commits"] + [{"change_id": change, "commit_id": None, "immutable": False,
                                                    "summary": change_summary, "body": "", "log_sha256": log}],
-                         logs={**m["logs"], log: size(turns)})
+                         logs={**m["logs"], log: size(turns), str(turns+3) * 64: {**size(turns), "cutId": str(turns)}})
                 sync.manifest_path(sid).write_text(json.dumps(m, indent=2) + "\n")
                 return self.traced(change_summary, sid, log)
         line_a = grow(self.a, ours, "2026-01-01T02:00:00Z", 2, "The watcher's commit beside it")
@@ -1268,7 +1268,7 @@ class Workspaces(unittest.TestCase):
             m = json.loads(sync.manifest_path(sid).read_text())
             self.assertEqual((m["log"]["sha256"], m["ended"], m["stats"]["turns"]), (theirs, "2026-01-01T03:00:00Z", 3))  # the later snapshot
             self.assertEqual([c["log_sha256"] for c in m["commits"]], [first, ours, theirs])  # both lines' commits
-            self.assertEqual(sorted(m["logs"]), [first, ours, theirs])                        # and every log they name
+            self.assertEqual(sorted(m["logs"]), [first, ours, theirs, "5"*64, "6"*64])                        # and every log they name
             self.assertEqual(m["logs"][ours], size(2))
             self.assertEqual(sync.check_trailers(sync.all_manifests())[0], [])
 

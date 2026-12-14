@@ -1175,7 +1175,7 @@ as data, and nothing else decides what state a job is in.
 | `running` | A runner holds its claim: this workspace's, or the runner of another workspace of the repository, which the row's `claim` then names (`where: another-workspace`, its root and pid) | |
 | `finished` | Its result is on this machine and not collected: in this workspace's state, or staged in the workspace whose runner ran it (`result.where` is then `staged-elsewhere`, with its root) | `collect`, in the workspace that holds it |
 | `collected` | Its result is in `verification/results/` | |
-| `recorded-elsewhere` | Its result is in a commit this working copy is not on (`result.commit`, and `result.change` in jj, where a working-copy commit gets another id when it is described and the change stays). It is not run again | Merge that commit |
+| `recorded-elsewhere` | Its result is in a commit this working copy is not on (`result.commit`, and `result.change` in jj, where a working-copy commit gets another id when it is described and the change stays). It is not run again | On the writer line, use `submit --use-result JOB` once the collector is admitted. The watcher owns landing. |
 
 A job stopped before it ended (cancelled) is none of the last four: it runs again, so it is `queued` or whatever
 stands in its way, and the stopped attempt is in its `attempts`, with a `cancelled` block.
@@ -1205,7 +1205,7 @@ taking it, and says so in `runner.elsewhere` (the runner's pid, its workspace an
 there). A job it has claimed is `running` here too, with the workspace in its reason; one it has not yet claimed
 is `queued`, and the reason names the runner that will find it. When the job has ended there it is `finished`
 here, whether or not that runner is still at work, until that workspace's collect commits its result; from
-then it is `recorded-elsewhere` until the commit is merged. So a job submitted from a workspace is never
+then it is `recorded-elsewhere` until the result is on the checkout’s line. A downstream export can read an admitted receipt before that happens. So a job submitted from a workspace is never
 `queued` again between its start and its merge. The attempt and the logs stay in that workspace's state. `wait` in a workspace with no runner still answers `no-runner` at
 once, and names the one elsewhere: it has nothing here to wait for.
 
@@ -1438,3 +1438,36 @@ These conditions were moved here from the old [`ARCHITECTURE.md`](https://github
 The result view corroborates a receipt from another head by its job ID and digest on the canonical ancestry.
 An unadmitted result stays pending collection. The original job retains its identity while the watcher admits
 the collector's work. A landed result can still have a pending review delivery. [Writer contract](../llm-dlc/specification.md#review-and-run-receipts)
+
+
+## Collected inputs in a private workspace
+
+Watch `python3 jobs/pipeline.py view` for the first job. When the writer has admitted its result,
+add `--use-result JOB` to the second `python3 jobs/pipeline.py submit`. Repeat the option for each input.
+The producer stays in its private workspace. The watcher handles collection, review and landing,
+including incomplete setups. A receipt on another private head alone cannot supply an input.
+
+The level 8 job field `resultInputs` is an array. A batch can supply the same pins in its job definition.
+Each entry has a `job`, the full `canonicalCommit` and the SHA-256 of its exact `result.json` bytes
+in `receiptSha256`. The runner checks those identities against the writer, including after later
+collections. The export contains the receipt in its usual directory under `verification/results/`.
+Read its output at `outputs/<original path>` below that directory, including when collection had to
+retain the bytes separately or record a patch. `verification/.state/result-inputs/<job>.json` names
+the directory and each output's origin. Conflicting bytes in the export stop preparation.
+
+For a private project comparison, commit the case and wait for its collector receipts. Run
+`python3 llm-dlc/tools/brief_queue.py project-publish URL --assessment NAME --stage` from the
+owning workspace. The response points at a verified review under `verification/.state/staged-reviews/`.
+If the kernel validated a reusable model, copy the returned `reuseModel` object into the next case's
+`route.lean.reuseModel`. Commit that case on the same producer line. Export and publication reopen the
+pinned proof, collector, model digest and producer generation without another kernel invocation.
+The private directory is a cache. Maintenance prepares the canonical reviews after the cases land.
+
+Collection coalesces successful jobs while their batch still runs. It proceeds after 45 seconds without
+a finish, when the oldest finish reaches 120 seconds or when the batch settles. Readiness resolutions,
+failures and interrupted admissions proceed on the next look. Staged receipts remain until the matching
+bytes are admitted, even when a newer attempt already owns the current result.
+
+An admitted result pin uses the canonical history. Writer retention preserves the accepted and checked
+refs and the ledger's producer evidence. It does not remove collected output trees or the inputs a live
+delivery needs. [Retention and recovery](../llm-dlc/specification.md#retaining-private-writer-refs)

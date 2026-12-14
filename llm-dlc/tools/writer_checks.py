@@ -12,9 +12,9 @@ import artifacts
 import checkpoint
 from commit_writer import BASE, WriterError, key
 from repo_context import LEGACY_TRACES
+from trace_publication import MANIFEST, CUT_FACTS
 
 
-MANIFEST = re.compile(r"^(?:llm-dlc/traces|changes/traces|traces)/([A-Za-z0-9_-]+)/manifest\.json$")
 SHA = re.compile(r"[0-9a-f]{64}")
 
 
@@ -82,6 +82,13 @@ class Evidence:
             logs = current.get("logs", {})
             for name in before.keys() - logs.keys():
                 raise WriterError(f"missing prior binding {session} {name} at {new}. The manifest producer owns repair")
+            for digest in logs.keys() & before.keys():
+                for field in CUT_FACTS:
+                    prior = before[digest].get(field)
+                    if prior is not None and logs[digest].get(field) != prior:
+                        raise WriterError(f"changed prior {field} binding {session} {digest} at {new}")
+                if logs[digest].get("cutId") and not before[digest].get("cutId"):
+                    wanted.setdefault((session, digest), new)
             for digest in logs.keys() - before.keys():
                 wanted.setdefault((session, digest), new)
             named = [current.get("log") or {}, *((row.get("log") or {}) for row in current.get("subagents", []))]
@@ -138,7 +145,8 @@ class Evidence:
                 raise WriterError(
                     f"local capture custody unavailable for {session} {digest} ({type(exc).__name__})"
                 ) from exc
-            if not restored or row.get("bytes") != len(restored[1]):
+            if (not restored or row.get("bytes") != len(restored[1])
+                    or any(k in row and row[k] != restored[0].get(k) for k in ("stream", "generation"))):
                 raise WriterError(f"missing verified segment custody for {session} {digest}")
             return {
                 "session": session,
@@ -214,3 +222,48 @@ class Evidence:
             "legacyLinks": legacy,
             "changedPaths": changed,
         }
+
+
+def prepared_cuts(services):
+    """Unadmitted cuts from pinned producers reachable in this private working copy."""
+    import queue_state
+    import run_common
+    from commit_writer import LINE, PREFIX
+    from writer_workspace import configured
+
+    root = services.repo.REPO
+    authority = configured(root)
+    if not authority or queue_state.watcher_root(root) == root.resolve() or authority.mode()["mode"] != "active":
+        return {}
+    tip = authority.ref(LINE)
+    parents = run_common.working_parents(root)
+    private = set(authority.call("rev-list", *parents, "--not", tip).decode().split())
+    if not private:
+        return {}
+    pins = authority.call("for-each-ref", "--format=%(objectname)", PREFIX + "prepared/").decode().split()
+    selected = sorted(private.intersection(pins))
+    if not selected:
+        return {}
+    evidence = Evidence(authority, services)
+    found = {}
+    for revision in selected:
+        before = authority.call("rev-parse", revision + "^1").decode().strip()
+        for path in authority.changes(before, revision):
+            if match := MANIFEST.fullmatch(path):
+                session = match[1]
+                current = evidence.manifest(revision, session).get("logs", {})
+                prior = evidence.manifest(before, session).get("logs", {})
+                for sha in current.keys() - prior.keys():
+                    if current[sha].get("cutId"):
+                        found.setdefault(session, {})[sha] = current[sha]
+    return found
+
+
+def verified_cut(session, digest, row):
+    from capture_store import CaptureStore
+
+    held = CaptureStore().restore(session, digest, row["cutId"])
+    if (not held or len(held[1]) != row.get("bytes")
+            or any(held[0].get(k) != row.get(k) for k in ("stream", "generation"))):
+        raise WriterError(f"missing or inconsistent segment custody for {session} {digest}")
+    return held[1]

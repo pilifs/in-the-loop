@@ -48,7 +48,7 @@ def run(services: Services, args: list[str]=(), redact=None, notes_listed: bool=
         redact = redact or services.state.Redactor(at=revision)
         trusted = not services.state.full_audit(args)
         checks, scans = services.state.CheckCache(redact, trusted=trusted), services.state.ScanCache(redact, trusted=trusted)
-        errors, warnings, _, _ = services.operations.check_sessions(manifests, redact, False, scans, checks, rendered=False, view=view, bound=services)
+        errors, warnings, _, _ = services.operations.check_sessions(manifests, redact, False, scans, checks, rendered=False, view=view, bound=services, inputs_only=True)
         bindings, _ = services.operations.check_trailers(manifests, full=not trusted, revision=revision, strict_elsewhere=True)
         checks.save()
         scans.save()

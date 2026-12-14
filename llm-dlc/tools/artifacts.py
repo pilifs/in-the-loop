@@ -2860,7 +2860,7 @@ def canary() -> list[tuple[str, bool, str]]:
     public Worker serves neither class, that the public traces' token reads neither). The canary objects stay in
     the buckets, a few kilobytes each run, since nothing here can delete; the one DELETE sent is a reader's, on a
     canary key, to see it refused. Prints no credential and no key."""
-    import tempfile
+    from writer_workspace import scratch
     import urllib.error
     import urllib.request
     out: list[tuple[str, bool, str]] = []
@@ -2879,7 +2879,7 @@ def canary() -> list[tuple[str, bool, str]]:
             return "HTTP 403" in str(e) or "refused" in str(e), str(e)
         return False, f"answered {got!r}"
 
-    with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or None) as tmp:
+    with scratch("archive-canary-") as tmp:
         tmp = Path(tmp)
         archive = Archive(tmp / "home")
         tree = tmp / "canary"

@@ -420,7 +420,7 @@ def rollback(services, authority, directory):
             for cmd in commands:
                 kind, state = cmd["kind"], cmd["state"]
                 if kind in ("ApproveBriefGeneration", "CancelRunGeneration"):
-                    if state != "recorded":
+                    if not writer_migration.selection_only(cmd["id"], cmd["generation"], state, cmd["answer"]):
                         raise WriterError(f"pre-admission rollback refuses command {cmd['id']} in state {state}")
                 elif kind == "ContinueRun":
                     if state not in ("recorded", "cancelled"):
@@ -468,6 +468,7 @@ def rollback(services, authority, directory):
                     "run-control/" + run_name,
                     {"run": run_name, "leg": cmd_id, "reason": reason},
                     [],
+                    immediate=True,
                 )
                 ledger.answer(cmd_id, "cancelled", {"state": "cancelled", "run": run_name, "reason": reason})
                 cancelled.append({"command": cmd_id, "run": run_name, "cancelCommand": cancel["id"]})

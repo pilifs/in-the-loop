@@ -9,14 +9,23 @@ from project_lean import reopen, require
 
 
 def retain(root, recipe, selection, destination):
-    directory = kernel.inside(root, selection["case"])
+    records = root
+    if selection.get("stage"):
+        records = kernel.inside(root, Path("verification/.state/staged-reviews") / selection["reviewSha256"])
+    directory = kernel.inside(records, selection["case"])
     kernel.checked(directory / "review.json",selection["reviewSha256"])
-    review = reopen(root, directory)
+    review = reopen(records, directory)
     matches = [a for a in review["attempts"] if a.get("job") == selection["job"]
                and a.get("collectorSha256") == selection["collectorSha256"]
                and a.get("receipts",{}).get("model",{}).get("sha256") == selection["modelReceiptSha256"]]
     require(len(matches) == 1, "the selected review lacks this validated model attempt")
     attempt = matches[0]
+    if selection.get("stage"):
+        from project_evidence import JobOutput
+        collector = JobOutput(root, selection["job"])
+        require(collector.receipt["sourceCommit"] == selection["stage"]["sourceCommit"] == attempt["source"]
+                and kernel.immutable.digest(collector.raw) == selection["collectorSha256"],
+                "staged model differs from the exported collector")
     model = kernel.load(kernel.inside(directory,attempt["raw"]))
     require(model["run"] == "completed" and model["control"]["status"] == "false proposition rejected"
             and any(d["status"] == "checked" for d in model["declarations"]), "retained attempt has no qualified mathematics")

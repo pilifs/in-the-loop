@@ -20,6 +20,15 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-132: two qualified release reviews wait for a landing to be published, and a run on the writer line cannot publish or reuse one itself
 
+- **Brief 21, private verification of items 1–4.** [Staging tests](../llm-dlc/tools/test_writer_staging.py)
+  publish two synthetic cases through maintenance after a private model reuse, and reconstruct five
+  conflicting outputs without replacing local edits. [Private checks](../llm-dlc/tools/test_writer_private.py)
+  cover custody, projection lag and collection timing. A delayed-setup test also exposed a
+  runner releasing a claim during the view. The [reader](../jobs/pipeline.py) now continues
+  to the completed-result spool when that individual claim disappears. The original cases still require watcher readback.
+- **Brief 21, private verification of item 2.** Maintenance parks intake until registration lands.
+  [Review tests](../llm-dlc/tools/test_writer_review.py) check reawakening and publication.
+
 - **Status**: open. For the watcher after landing brief 12c's line, then for main:2 or the user on the items under *Found*.
 - **Update 2026-12-14 02:46 UTC, item 1 done** (the watcher):
   - **Landed.** 12c was landed with its pre-landing review (agy, `029b5685`), at `b5e1aa44`.
@@ -53,6 +62,18 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-131: the local commit writer's first live use: every commit's metrics delivery fails, and admission, deliveries and a session's first capture need attention
 
+- **Brief 21, private verification of items 1–6 and retention.** The synthetic warm capture median
+  was 0.320 seconds for 74.3 MB. The [retention drill](../llm-dlc/tools/test_writer_gc.py) reduced
+  28 fixture refs to 23 and restored a verified post-cleanup backup. The [results page](../llm-dlc/loops/21-writer-hardening-results.md)
+  separates private evidence from live follow-up.
+- **Brief 21, private verification of items 8–11.** [Lifecycle and backlog tests](../llm-dlc/tools/test_writer_backlog.py)
+  cover 11 terminal deliveries and a 58-delivery, 19-command historical queue. [Review controls](../llm-dlc/tools/test_writer_gates.py)
+  exercise rewritten commits, controller identity, a failed checkpoint, a pending journal and finish replay.
+  The watcher still owns live reconciliation and the operational acceptance check.
+- **Brief 21, private verification of item 7.** [Producer merge tests](../llm-dlc/tools/test_writer_merges.py)
+  join 359 and 360 bindings into 361, exercise capture custody and regenerate a conflicting index.
+  A racing projection forces a second attempt against the original two-parent producer. Admission
+  and the first operational check remain with the watcher.
 - **Status**: open. Items 1 to 5 are fixed and piloted live: the fixes landed and the maintenance consumer is running (see *Update 17:40*). Left: one closing condition not yet seen live, and item 7, a defect found while landing brief 19.
 - **Raised**: 2026-12-13 by the brief queue's watcher (vm-1).
   - **Install.** The user asked to enable the writer on their return. `sync.py writer init --base 6c545ae54169` was refused at first by an orphan `events.sqlite-shm` (from 02:33 the same day, with no database or WAL beside it and no process holding it). The same attempt had already retired an earlier ledger, with no events, attempts or commands, into `.git/itl-writer-v1/retired-eqhx5uwm/`. The watcher moved the orphan beside it, and the second `init` installed paused (import `0597b230`). `writer activate --version 1` then made it active (generation 2) at 15:20 UTC.

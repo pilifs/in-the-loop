@@ -355,12 +355,38 @@ on the receipt. `sync.py writer prune-heads [--dry-run]` only targets unpinned, 
 single-parent heads outside the canonical ancestry, workspaces and named refs.
 [Commit preparation](llm-dlc/tools/writer_commit.py) · [Watcher landing](llm-dlc/tools/writer_workspace.py)
 
+From integration, `sync.py writer land-candidate WORKSPACE|REV [--message TEXT] [--dry-run]`
+selects one committed producer head. A preview reports that selection without creating an attempt.
+[Merge preparation](llm-dlc/tools/writer_workspace.py) joins the parents' trace inventories, merges
+findings by heading and the frozen queue journal by append order, and rerenders conflicted derived
+files in scratch. A source conflict or contradictory cut identity stops admission. A moving line
+allows three attempts against the same producer head, each replacement naming its predecessor.
+`writer resume` always reuses the original inputs. Reviewed and proof work requires scoped landing.
+
 A producer reports `prepared` and pending integrity checks until admission. The canonical receipt records
 the checked range and binding count, or that the candidate was already reachable. The watcher can run
 `sync.py writer serve maintenance` independently to drain local projections, notifications and private
 transfers. Workers renew leases during long deliveries and release interrupted leases by token. After 20 consecutive non-transient failures the
 worker records a blocked delivery. Operators can retry one delivery and rescue a stranded lease once
 workers are idle. [Delivery worker](llm-dlc/tools/writer_effects.py)
+
+A synchronous controller launch leases only its own event. A completed leg settles the wake in
+the same ledger transaction. In watcher-only mode this also records the poll outcome. The armed
+poller retains dispatch authority. Maintenance consumes `review-intake` and `review`. Missing case
+registration parks intake until the matching projection arrives. Manual publication covers matching
+receipts. The release operator owns `writer work site` or `writer serve site` separately.
+[Backlog reconciliation](llm-dlc/tools/writer_backlog.py) powers
+`sync.py writer reconcile-backlog [--dry-run]` from integration. It rechecks the terminal or successor
+receipt, generation and tip under lock. It neither launches controllers nor delivers notifications.
+Leases, ambiguous launches and outstanding reviews remain visible.
+
+[Retention](llm-dlc/tools/writer_gc.py) owns `sync.py writer gc [--dry-run] [--keep-days N]`.
+The integration operator previews a reconciled writer, then pauses it before applying. The writer
+measures age from its first recorded observation of eligibility. It verifies a private backup and
+checks the same barrier, references, aliases and owners under lock before deleting redundant pins
+in one Git transaction. Recovery uses the recorded inventory digest and retained attempt evidence.
+[Migration](llm-dlc/tools/writer_migration.py) retires an orphan SQLite shared-memory file only
+under an exclusive file lease and without a database, rollback journal or WAL.
 
 The capture store seals normalized, redacted records under the archive root. A cut names their order, source
 offsets, stream generation, policy and the uncompressed SHA-256. The private-transfer consumer assembles the
@@ -369,7 +395,11 @@ The public publisher still requires authorization of a frozen promotion range. [
 
 Stop hooks record a request and wake a detached capture worker. The producer still seals its own exact cut
 before submitting. Per-stream SQLite batches pack immutable redacted bytes, cache entries and observations.
-Each new descriptor points at its observation chain. Readers reconstruct and verify the original v1 identity
+A mutable stream's full previous byte prefix is hashed again on every capture. The parser
+checkpoint and verified segment chain allow append-only normalization under matching policy,
+decisions and marker identity. Parser dependencies that reach back into earlier records trigger
+a full parse. Timing separates reading, source hashing, prefix verification, normalization and
+redaction. Each new descriptor points at its observation chain. Readers reconstruct and verify the original v1 identity
 and can still read loose segments. [Capture index](llm-dlc/tools/capture_index.py)
 
 The metrics worker compares the last published input with the current admitted tree. It renders changed
@@ -385,13 +415,29 @@ An operator can inspect a command, its individual deliveries or the trace at one
 
 The keeper retains the staged result until the writer line holds the same receipt bytes. A restart
 can finish the release after admission. Before starting a runner the watcher checks the jobs still
-listed as runnable against the spool to catch results that arrived during the view. The pipeline caches result IDs by immutable head and resolves
+listed as runnable against the spool to catch results that arrived during the view. The pipeline reads claims before the spool so a claim released during the listing can yield its finished result. It caches result IDs by immutable head and resolves
 write-once job paths together. Paths changed more than once use their own Git history, including merge
 resolutions. A result held by another head awaits
 collection. The review worker retains the registration, plan, original receipts and renderer version. It verifies
 every generated file and installs the complete review through one scoped writer transaction. Its logical submission
 recovers an acknowledgement lost after that transaction. Independent consumers render the candidate register,
 test costs, script inventory and metrics from committed inputs. [Review publication](llm-dlc/tools/writer_reviews.py) · [Generated files](llm-dlc/tools/writer_projections.py)
+
+A private producer can request a collected result with `submit --use-result JOB`.
+[Result inputs](jobs/result_inputs.py) pins the admitted revision and collector digest, then reconstructs
+and verifies the output tree inside the downstream export. A separate receipt distinguishes applied,
+retained, empty and reconstructed outputs. [Staged reviews](llm-dlc/tools/writer_staging.py) bind
+`project-publish --stage` to the prepared case and the canonical collector. An application that reuses a
+staged Lean model must share the producer and descend from that preparation. Both job export and
+publication requalify the original kernel receipt. Maintenance publishes the landed review independently.
+
+The revision-bound `check --trace-inputs --json` checks inputs independently of summary and metrics
+projections. Its cached verdicts are scoped to that check. A private check verifies the producer's
+pinned segments and scans their bytes. A missing projection
+for that preparation is pending. The inventory test allows the private line's own script changes.
+The collector can wait for a recent batch to settle, with a 45-second quiet period and a 120-second
+age limit. Failed results, readiness resolutions and interrupted collections bypass the delay.
+New metrics deliveries use the same quiet period and deadline. [Job inputs](jobs/README.md#collected-inputs-in-a-private-workspace)
 
 The queue owns the approved brief, prerequisites and operator hold. The run controller owns the selected
 parent, per-leg reservation and launcher receipt. A worker with a lost spawn acknowledgement waits for evidence
@@ -401,8 +447,14 @@ to watcher-only and changes mode by a person's explicit command. [Run admission]
 For a queue brief with review enabled, the domain agent and fixer commit privately in one workspace.
 The writer records its owning brief, domain run and generation on each prepared candidate. Only the
 watcher's `domain-land` step admits that work, including when a later submission contains it as an ancestor.
-The review ticket binds the domain's completion receipt, admitted starting revision and exact unlanded
+Before a detached domain launch, the queue saves the owning run. Submission and resume check
+the incoming changes and their jj evolution, including squashes. A workspace selected for
+`land-candidate` must still have the same head at admission and resume. The review ticket binds the domain's completion receipt, admitted starting revision and exact unlanded
 head. Independent maintenance commits can advance the integration line while the reviewer works.
+A bare `next --finished` selects one stopped phase under the handover lock. Its receipt identifies
+the member generation and selected controller leg, including across a restart into landed queue code.
+Post-landing checkpoint, cleanup and outstanding journal updates resume independently. Dead
+controllers require matching launch intent and PID records, process exit and a free loop lock.
 Private continuations keep their admitted base and pin their workspace head, including setup phases with
 unlanded progress. The ledger replaces an unreserved launch with changed inputs and cancels the old command
 in one transaction. A reservation taken during preparation prevents the replacement. Completion releases only

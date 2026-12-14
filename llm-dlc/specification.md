@@ -585,10 +585,19 @@ The machine-local authority has a checked bootstrap SHA and a repository identit
 `refs/itl/writer/v1/`, outside the refspecs for a checkpoint or promotion. The canonical ref is `line`.
 `sync.py writer init --base SHA` installs the integration workspace's selected parent at a paused barrier.
 After reviewing the import, `sync.py writer activate --version 1` enables admission. A private producer freezes
-its candidate with jj and submits it with `sync.py writer submit --submission KEY --expected OLD --rev CANDIDATE`.
-All revisions here are full Git commit IDs. An optional `--attempt ID` identifies immutable inputs explicitly.
+its candidate with jj. An operator can submit an exact candidate with `sync.py writer submit --submission KEY --expected OLD --rev CANDIDATE`.
+Both revisions supplied to `submit` are full Git commit IDs. An optional `--attempt ID` identifies immutable inputs explicitly.
 `--only PATH ...` declares the permitted paths. A stale response identifies both tips. Revalidate the change
 against the observed tip and submit a new attempt under the same logical key.
+
+From integration, `sync.py writer land-candidate WORKSPACE|REV [--message TEXT] [--dry-run]`
+selects the committed producer revision. A workspace needs one committed head, which can itself
+be a merge. A preview creates no candidate. The writer prepares a private merge against the
+canonical line, joining cut-only bindings even when text merged cleanly. Contradictory metadata,
+competing edits under one finding heading or any remaining source conflict stop the request.
+At most three attempts use the same producer. Each replacement names its predecessor. A stale
+attempt can discard its own merge. A failed candidate leaves the producer available.
+The admission fence checks the workspace again. Review and proof owners require the queue.
 
 `sync.py writer receipt KEY` reads the durable acceptance. `writer resume ATTEMPT` evaluates a recorded attempt
 again after a custody failure. Admission checks newly exposed Git objects and decisions using checkpoint policy,
@@ -623,7 +632,13 @@ stream. Client hooks on an initialized line record a request and start a detache
 for the same session share a pending marker. A later hook or `writer capture SESSION --pending` reclaims an
 interrupted request. The commit still captures the producer synchronously, reporting elapsed time, progress
 and redaction counts on stderr. Incomplete JSON, UTF-8 tails and
-Codex items awaiting a response identity stay private. The full provider reader supplies normalized records.
+Codex items awaiting a response identity stay private. Each append rehashes the entire prior
+source, including its incomplete tail. Only an unchanged prefix from the same source generation,
+policy, marker namespace and decisions can reuse its parser state and verified segments. A delayed
+provider record that changes a previous response requires the full reader. Cut IDs retain their
+original custody even when distinct private inputs produce the same public digest. A private
+`sync.py check` scans verified prepared bytes before transfer and reports pending admission.
+A missing or damaged segment still fails. `check --rendered` requires the corresponding pages.
 A cut binds the exact scanner, generation, offsets, per-record digest and predecessor, and the uncompressed
 JSONL digest and length. The restricted index identifies which source records a decision affects. Each rendition
 keeps its own immutable identity. A later append or correction can reuse unchanged redacted segments.
@@ -634,7 +649,9 @@ archive verifies the requested occurrences off host. A public link still needs s
 
 An operator can run `python3 llm-dlc/tools/sync.py writer serve maintenance` in the integration checkout
 independently of dispatch. It services private transfer, notification, projection scheduling, finding numbers,
-test costs, script inventory, candidate pages and metrics. Use `--once` for one pass and inspect delivery states
+review intake, review publication, test costs, script inventory, candidate pages and metrics.
+The release operator runs the separate `site` consumer. Pending metrics requests wait for 45
+seconds of quiet, bounded by 120 seconds per request. Use `--once` for one pass and inspect delivery states
 with `writer status`. Existing individual workers use the same leases. Restart the worker after landing changes
 to the writer. Launch, polling and public delivery retain their own controls.
 Temporary writer workspaces and renderers use the worker's disk scratch. When `TMPDIR` is absent or points
@@ -662,9 +679,16 @@ withdrawal and release facts. Its public link is present once the selected repre
 
 ### Review and run receipts
 
+[Private result inputs](../jobs/README.md#collected-inputs-in-a-private-workspace) bind a job's
+export to an admitted revision and collector digest. `brief_queue.py project-publish URL --stage`
+checks a prepared comparison against those inputs and writes only to the owner's private review
+cache. Same-run Lean reuse requires the original producer, source commit, kernel and model
+receipts. A consumer rederives the proof from Git even if the cache is gone or has changed.
+
 The collector identifies the result by job ID, receipt digest and admitted ancestry. A relevant landing queues
 review intake. The corresponding case, registration and inputs must be present before preparation can proceed.
-The review command freezes those inputs on private storage. Its renderer checks the JSON, Markdown and sidecars
+A missing registration parks intake until a landing supplies it. Manual publication covers
+matching unclaimed intake with a verified review receipt. The review command freezes those inputs on private storage. Its renderer checks the JSON, Markdown and sidecars
 as one generation. The writer validates the selection again at publication. An interrupted or superseded
 delivery leaves the previous complete review readable. Retrying uses the retained original job receipts.
 
@@ -684,8 +708,14 @@ first outstanding event for that consumer. A later completion cannot conceal an 
 through the observed tip. A settled receipt retains its state, and the operation runs no consumer. Status and
 receipt lookup on an uninitialized host preserve the empty destination needed for a restore.
 
+`sync.py writer reconcile-backlog --dry-run` lists provably obsolete work, its successor and the
+live or uncertain items left alone. Omit `--dry-run` to revalidate under lock, mark covered deliveries
+done and cancel obsolete recorded commands with a `superseded-backlog` receipt. This dispatches no
+work. A live lease, ambiguous spawn or review still due retains its place in the contiguous cursor.
+
 On the initialized line, `single_run.py start` records a continuation command with its selected Git SHA,
-generation, retained instructions and dependency. `--queue-leg` returns its command ID. A change of
+generation, retained instructions and dependency. A synchronous launch leases and settles its event.
+Completion settles the wake and the watcher-only poll in one transaction. `--queue-leg` returns its command ID. A change of
 inputs can replace an unreserved command. Cancellation and replacement commit together and fail if
 the old command acquires a reservation first. Replaying an earlier completion leaves a later leg's slot intact.
 When a watcher uses `single_run.py wait` or `jobs` after a controller upgrade, a missed release can be
@@ -695,6 +725,13 @@ Its private head remains pinned through ordinary collection advances. A worker r
 the member, hold, budget, capacity and selected SHA before launch. An ambiguous spawn consumes its reservation
 and exposes `launch_unknown` until the same leg supplies its identity. A repeated named finish returns the
 existing receipt. A domain case still awaiting its review reports that condition.
+
+`brief_queue.py next --finished` selects the sole stopped active Brief Workflow phase. Supply the
+entry or run name when there is more than one. The finish is bound to the controller leg across
+queue-code handovers. A failed checkpoint or cleanup resumes after landing. A pending queue journal
+has its own retry. Review launch can reconcile a dead domain controller only with a matching
+intent, PID, recorded identity and free loop lock. Skips and waivers are checked again before
+landing. Ownership follows jj's rewrite predecessors, including squash inputs.
 
 `sync.py writer polling status --queue brief-queue` shows the authority to poll. Its initial mode is
 `watcher-only`. A person can choose `armed`, `watcher-only` or `stopped` for that queue. The armed worker
@@ -709,7 +746,28 @@ verifies the bundle and files in an empty authority and leaves it paused. `write
 accepted Git descriptors. `writer rebuild` restores the views without executing their effects. `writer activate
 --version 1` resumes compatible workers. The backup contains private material and belongs on private storage.
 
+### Retaining private writer refs
+
+From the integration checkout use `sync.py writer gc --dry-run` on a reconciled writer to inspect
+eligibility. Pause before applying. The default `--keep-days 7` starts aging historical pins at
+their first recorded observation. An explicit zero allows immediate cleanup. A preview records
+nothing. A cleanup that prunes first makes and verifies a backup in private storage. The plan
+identifies the inventory before and after, including the generation, and rechecks ownership before
+a conditional Git transaction. An interrupted acknowledgement can be recovered from the plan and
+resulting inventory. A retired stale attempt retains its frozen request and receipt in the ledger.
+
+Eligible pins are redundant prepared revisions on the line and abandoned preparations with stale
+evidence, plus complete alias groups of obsolete stale or superseded attempts. Active, blocked,
+unindexed and phase-owned attempts stay pinned. Workspaces, named refs, outstanding work, retained
+receipts, the journal, accepted and checked revisions remain protected. Unknown aliases stop cleanup.
+Git and jj own physical object expiry. The backup stays private. Restore a fresh post-cleanup backup
+into an empty writer to audit recovery.
+
 ### Migration and rollback
+
+If initialization finds only `events.sqlite-shm`, the writer requires an exclusive file lease
+and checks the inode and absence of a database, WAL and journal before moving it to a new
+`retired-*` directory. In-use files and ambiguous side files still require recovery.
 
 Use `sync.py writer shadow --rev SHA --base PREVIOUS` to compare pinned Git bindings, publication evidence,
 the legacy metrics reader and promotion membership. The shadow includes historical gaps, the operator's current

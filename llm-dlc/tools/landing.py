@@ -257,7 +257,7 @@ def commit_pending_decisions(run: Run) -> None:
         raise Problem("committing the watcher's decisions: " + (result.stderr or result.stdout)[-600:])
 
 
-def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_work: bool = False) -> dict:
+def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_work: bool = False, *, attempts=1) -> dict:
     """Bring WORKSPACE's line to the default workspace's (see the header), and the session logs it names. AT_WORK:
     its session is still working there, and what it has not committed stays there."""
     import writer_workspace
@@ -265,7 +265,7 @@ def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_wo
         name = getattr(run, "name", None) or run.dir.name
         with timing.attempt(run.dir, run=name, workspace=workspace) as attempt:
             with timing.stage("landing", "canonical admission and checkout"):
-                result = writer_workspace.land(run, workspace, message, authority)
+                result = writer_workspace.land(run, workspace, message, authority, attempts=attempts)
             timing.note_landed(result["landed"])
         result["timing"] = timing.brief(attempt.record or attempt.summary())
         return result

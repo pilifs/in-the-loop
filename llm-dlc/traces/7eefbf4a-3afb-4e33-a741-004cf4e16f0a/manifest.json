@@ -12,33 +12,34 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-14T07:53:00Z",
-  "duration_seconds": 112239,
+  "ended": "2026-12-14T18:50:20Z",
+  "duration_seconds": 151679,
   "stats": {
-    "turns": 16,
-    "api_calls": 457,
-    "tool_calls": 684,
-    "tool_errors": 31,
-    "compactions": 3,
+    "turns": 17,
+    "api_calls": 528,
+    "tool_calls": 840,
+    "tool_errors": 33,
+    "compactions": 4,
     "peak_context_tokens": 510136,
     "usage": {
-      "input_tokens": 3840136,
-      "output_tokens": 425030,
-      "cache_read_input_tokens": 125172156,
+      "input_tokens": 5363068,
+      "output_tokens": 499371,
+      "cache_read_input_tokens": 140790380,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 315,
-    "Read": 242,
-    "manage_task": 91,
-    "Edit": 35,
+    "Bash": 364,
+    "Read": 324,
+    "manage_task": 108,
+    "Edit": 43,
     "Write": 1
   },
   "files_touched": [
     "examples/tools/targets/jvm_inspect.py",
     "examples/tools/targets/native_selectors.py",
     "examples/tools/targets/test_proof_output.py",
+    "jobs/test_script_inventory.py",
     "lib/src/bmc/boundary.rs",
     "lib/src/bmc/loops.rs",
     "lib/src/bmc/mod.rs",
@@ -51,6 +52,7 @@
     "llm-dlc/loops/17-one-session-per-brief-phase.md",
     "llm-dlc/loops/18-jvmcontract-enhancements.md",
     "llm-dlc/loops/20-strict-native-pr-verifier-expansion.md",
+    "llm-dlc/loops/21-writer-hardening.md",
     "llm-dlc/loops/proof-follow-ups-3-results.md",
     "llm-dlc/merge-discovery.md",
     "llm-dlc/tools/batch_commands.py",
@@ -61,6 +63,11 @@
     "llm-dlc/tools/queue_state.py",
     "llm-dlc/tools/test_brief_batch.py",
     "llm-dlc/tools/test_stripe_application.py",
+    "llm-dlc/tools/test_writer_gates.py",
+    "llm-dlc/tools/test_writer_merges.py",
+    "llm-dlc/tools/test_writer_staging.py",
+    "llm-dlc/tools/writer_runs.py",
+    "llm-dlc/tools/writer_workspace.py",
     "verification/experiments/merged-pr-effort/calibration.py",
     "verification/experiments/merged-pr-effort/cohort.py",
     "verification/experiments/merged-pr-effort/evaluate.py",
@@ -114,24 +121,38 @@
     {
       "index": 3,
       "started": "2026-12-14T07:37:24Z",
-      "ended": "2026-12-14T07:53:00Z",
-      "turns": 1,
-      "api_calls": 68,
+      "ended": "2026-12-14T18:38:29Z",
+      "turns": 2,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 562874,
-        "output_tokens": 66875,
-        "cache_read_input_tokens": 15094606,
+        "input_tokens": 1476650,
+        "output_tokens": 93567,
+        "cache_read_input_tokens": 19181823,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 328880
+      "peak_context_tokens": 503151
+    },
+    {
+      "index": 4,
+      "started": "2026-12-14T18:38:29Z",
+      "ended": "2026-12-14T18:50:20Z",
+      "turns": 0,
+      "api_calls": 59,
+      "usage": {
+        "input_tokens": 609156,
+        "output_tokens": 47649,
+        "cache_read_input_tokens": 11531007,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 282771
     }
   ],
   "log": {
-    "sha256": "6800ba7dc5ae6c6f9f0383dafe5525a4f7f4c5e52736c841762e83b04457ed2b",
-    "bytes": 4971291,
-    "lines": 1231,
+    "sha256": "d4fc937178704c9090dc6d125bd3d42c48f3e0c07bbd70dbe8fcf2fa13c2e3be",
+    "bytes": 6322461,
+    "lines": 1470,
     "gzip_bytes": null,
-    "cutId": "bf6239d53de16d3ba22fe6e71323668ac1112b32fb37a0c0e6b2fe8081b7c917",
+    "cutId": "8c699135cec8df55ead762e73bc40960c39c59a4aff8dd1f4d127ab31c2c5a31",
     "generation": 1,
     "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
   },
@@ -224,6 +245,22 @@
       "summary": "Set up spring-01-core: request, template tasks and the pin job (verification pending)",
       "body": "One setup request for the ten Spring Framework pull requests of llm-dlc/loops/spring-01-core.md (C01-C10), each case on the landed-tests template with the runtime closure of spring-core (C01-C09) or spring-context (C10) kept. expand wrote nine cases' tasks (C01 and C03 at builds, their landings changed no test; the rest tests-run); C02 waits for the pin job, which fetches its two commits from github.com/spring-projects. Four judgment calls recorded. Pin job: 20261214-070000-spring-01-core-pin-pin-5625bdd8 (batch spring-01-core-pin).",
       "log_sha256": "6800ba7dc5ae6c6f9f0383dafe5525a4f7f4c5e52736c841762e83b04457ed2b"
+    },
+    {
+      "change_id": "vxrotyqusqsksrqprlsvxnurnzrrmqsk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fast-forward land-candidate descendants and recover pending finish journals",
+      "body": "Pre-landing fixes for Brief 21 (6785e8560b97..9ecc980efd28):\n\n- writer_workspace.land_candidate(): check not authority.ancestor(old, incoming) before building a merge commit (matching land()), so direct descendants of LINE fast-forward cleanly instead of creating a degenerate two-parent triangle merge [old, incoming] with an empty diff. Updated test_writer_merges.py to exercise both genuine stale-merge abandonment and fast-forward admission.\n- writer_runs._finish(): recover an uncommitted queue journal via brief_queue.commit_log() whenever the previous FinishRun answer recorded journalPending=True, so wholeBrief/project retries cannot mark FinishRun completed while leaving queue-journal/ dirty. Also scope drive_inline()'s fallback delivery lookup explicitly to consumer='launch'. Added wholeBrief journal-recovery coverage in test_writer_gates.py.\n- jobs/test_script_inventory.py and llm-dlc/tools/test_writer_staging.py: remove duplicate cost_tier imports, use unpatched HERE.parent for llm-dlc/tools import paths in pending_scripts()/tests, and resolve watcher_root(root) consistently.\n\nVerified with jobs/test_script_inventory.py (9/9), jobs/test_view.py (24/24), llm-dlc/tools unittest across test_writer_merges, test_writer_gates, test_writer_backlog, test_writer_staging, test_writer_runs, test_writer_unblock, test_writer_gc, test_writer_private, test_writer_review, and test_architecture (44/44), lib/tools/test_costs.py lint, llm-dlc/tools/retired.py check, llm-dlc/tools/finding_numbers.py check, and llm-dlc/tools/sync.py check.",
+      "log_sha256": "cf87f312b320928c06647e47313f5058294acae501002410d2910bb908847f13"
+    },
+    {
+      "change_id": "nkypuoumowruomnrplqmontvqzlvostn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review and fixer notes for Brief 21",
+      "body": "Append Review & Fixer Notes to llm-dlc/loops/21-writer-hardening.md summarizing pre-landing fixes in vxrotyqu (6a341453ba3b), verification across the affected writer/jobs test suites and lints, and non-blocking follow-up notes for watcher landing.\n\nVerified with llm-dlc/tools/retired.py check and llm-dlc/tools/finding_numbers.py check.",
+      "log_sha256": "d4fc937178704c9090dc6d125bd3d42c48f3e0c07bbd70dbe8fcf2fa13c2e3be"
     }
   ],
   "logs": {
@@ -317,6 +354,24 @@
       "lines": 1231,
       "gzip_bytes": null,
       "cutId": "bf6239d53de16d3ba22fe6e71323668ac1112b32fb37a0c0e6b2fe8081b7c917",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "cf87f312b320928c06647e47313f5058294acae501002410d2910bb908847f13": {
+      "url": null,
+      "bytes": 6302578,
+      "lines": 1460,
+      "gzip_bytes": null,
+      "cutId": "b4d31f82693c535f1391474d2503702f63238b88f1467846e345e3dd6f6732e1",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "d4fc937178704c9090dc6d125bd3d42c48f3e0c07bbd70dbe8fcf2fa13c2e3be": {
+      "url": null,
+      "bytes": 6322461,
+      "lines": 1470,
+      "gzip_bytes": null,
+      "cutId": "8c699135cec8df55ead762e73bc40960c39c59a4aff8dd1f4d127ab31c2c5a31",
       "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
       "generation": 1
     }

@@ -86,6 +86,24 @@ def manifest(path, replica=False):
            "resources": {"cpus": 1, "memory": "2G", "memoryLimit": "4G", "duration": "3m", "timeout": "10m"},
            "steps": [{"name": "Check the registered model and original deployments", "phase": "proof", "run": command}],
            "outputs": [str(out)]}
+    prior = reg.get("reuseModel") or {}
+    if prior.get("stage"):
+        job["resultInputs"] = [{"job": prior["job"], "canonicalCommit": prior["stage"]["canonicalCommit"],
+                                "receiptSha256": prior["collectorSha256"], "review": prior}]
+    # A private comparison can name an earlier arm that the watcher collected on another line.
+    from records import layout
+    missing = {}
+    for side in reg["sides"].values():
+        for record in side.get("receipts", {}).values():
+            if "job" in record and "receiptSha256" in record and not layout.find_result(ROOT, record["job"]):
+                if missing.setdefault(record["job"], record["receiptSha256"]) != record["receiptSha256"]:
+                    raise ValueError("registered arms disagree about a collector")
+    if missing:
+        import result_inputs
+        for pin in result_inputs.pins(ROOT, missing):
+            if pin["receiptSha256"] != missing[pin["job"]]:
+                raise ValueError(f"{pin['job']} canonical collector differs from the registered arm")
+            job.setdefault("resultInputs", []).append(pin)
     return {"schema": "itl-job-batch/v1", "batch": selection["name"] + ("-replica" if replica else ""),
             "title": plan["summary"], "created": reg.get("registeredAt") or kernel.load(path.with_name("comparison.json"))["submittedAt"], "template": {}, "rows": [{"row": label, "override": job}]}
 
