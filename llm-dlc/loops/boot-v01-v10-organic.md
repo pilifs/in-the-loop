@@ -6,7 +6,7 @@
 
 **Ordinary setup needs only this file.** Read [Setup and evidence](#setup-and-evidence), then select a case in the [PR table](#objective). Use the [comparison index](#comparison-index) for routing decisions and the [stopping point](#stopping-point) for the handoff checklist.
 
-**Companion package** · [spring-boot-organic.zip](https://chatgpt.com/library?file_id=libfile_fde3_f-ab105625567081919a9f35bbbb5bef51_1a220e41ac0481919d2d88e5f0713c02&account_id=personal)
+**Companion package** · [spring-boot-organic.zip](spring-boot-organic.zip)
 
 For whole-brief import or machine-readable records, use the ZIP above or a local copy beside this file. If already extracted, start in `spring-boot-organic/`. The records folder is `records/boot-v01-v10-organic/`.
 
