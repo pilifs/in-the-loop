@@ -12,52 +12,54 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-14T02:44:07.904Z",
-  "ended": "2026-12-14T03:09:16.339Z",
-  "duration_seconds": 1508,
+  "ended": "2026-12-14T03:33:03.305Z",
+  "duration_seconds": 2935,
   "stats": {
     "turns": 1,
-    "api_calls": 90,
-    "tool_calls": 91,
+    "api_calls": 122,
+    "tool_calls": 123,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 457167,
+    "peak_context_tokens": 536545,
     "usage": {
-      "input_tokens": 180,
-      "output_tokens": 136276,
-      "cache_read_input_tokens": 24134123,
-      "cache_creation_input_tokens": 446926
+      "input_tokens": 244,
+      "output_tokens": 174536,
+      "cache_read_input_tokens": 39932524,
+      "cache_creation_input_tokens": 526304
     }
   },
   "tools": {
-    "Bash": 85,
+    "Bash": 115,
     "Read": 5,
-    "Write": 1
+    "Write": 3
   },
   "files_touched": [
+    "llm-dlc/loops/proof-backlog-sweep-3-results.md",
+    "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/evidence-notes.md",
     "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/public/caller/PublicCaller.java"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-14T02:44:07.904Z",
-      "ended": "2026-12-14T03:09:16.339Z",
+      "ended": "2026-12-14T03:33:03.305Z",
       "turns": 1,
-      "api_calls": 90,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 180,
-        "output_tokens": 136276,
-        "cache_read_input_tokens": 24134123,
-        "cache_creation_input_tokens": 446926
+        "input_tokens": 244,
+        "output_tokens": 174536,
+        "cache_read_input_tokens": 39932524,
+        "cache_creation_input_tokens": 526304
       },
-      "peak_context_tokens": 457167
+      "peak_context_tokens": 536545
     }
   ],
   "log": {
-    "sha256": "a67d351381c380d4b6cf6877e94effee6e31025488ea743f71424d74e62aaae9",
-    "bytes": 1023290,
-    "lines": 406,
+    "sha256": "8612363f5709bcdf32fe6065f22a6d031676cbb87e6b121646de73094d2d5646",
+    "bytes": 1259406,
+    "lines": 566,
     "gzip_bytes": null,
-    "cutId": "d3a8d270cbfce13391d404c9b431f62ba1d47804fe21a6b88861f37ed9d0301c",
+    "cutId": "b4c831dffc2f5eab1b895d4c4461dd3d7e709aefa786d0d51d40299b1c7fdd6b",
     "generation": 1,
     "stream": "ced371e8-e12e-4581-93bb-165f0973bdc6"
   },
@@ -70,6 +72,14 @@
       "summary": "Register gRPC #13083's channel termination history (verification pending)",
       "body": "Brief 13c takes up the one row brief 13 left held: gRPC Java #13083 (a74c3982e3d5 to b73115867acd), now that VF-105 is decided. A new assessment, channel-termination-1, is opened beside the first one with brief_queue.py prove --reassess, on the setup of proof-campaign-replays and its receipt 82e04fb3505e, with no new preparation. The first assessment read the upstream fixture's registry and listener and left the production channel's termination open.\n\nThe public caller builds grpc-core's own ManagedChannelImpl through ManagedChannelImplBuilder for a direct address (direct executor, default retry, default pick-first) on a caller-supplied transport that stays connecting and honours shutdown, since grpc-core ships no transport. Three histories are registered with exact predictions on both revisions before any of them ran: a cancel that completes while ClientCall.start is blocked on the monitor of the channel's stream registry inside RetriableStream.start (the intent), the same hold released before the cancel (control), and no hold (control). Each records, apart from one another, the listener's callbacks and their thread, what start and cancel did, the registry's size, and termination as the channel reports it (isTerminated, awaitTermination with a 2 s deadline) and as the transport and its factory saw it (shut down, closed), then the same after shutdownNow().\n\nPredicted: on the parent, start throws NullPointerException after the listener was told CANCELLED, the stream stays registered and the channel is shut down but not terminated at the deadline, until shutdownNow(); on the landed revision start returns, the registry is empty and shutdown() terminates the channel at once; both controls terminate at once on both revisions. The claims pin the class bytes of the caller, RetriableStream, ManagedChannelImpl, its registry and ClientCallImpl on each side: only RetriableStream differs between the two builds.\n\nVerified inline: the caller compiles to the same bytes against both sides' archives on Temurin 21.0.13+9; the hold and the reading of the blocked thread were tried on a stand-in with no gRPC class; the caller's channel and transport alone were run once on the landed archives with a call created and never started (it reached CONNECTING with one transport and terminated at shutdown), so no start and no cancel ran before registration; project_plan.py check passes and the handoff admits all three claims. Verification pending: job 20261214-025623-pr-grpc-java-13083-f-review-36330a8f (batch pr-grpc-java-13083-f8a974a530d7-proof), which rebuilds both pins offline on the receipt's bundle and runs the six observations.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "a67d351381c380d4b6cf6877e94effee6e31025488ea743f71424d74e62aaae9"
+    },
+    {
+      "change_id": "pvxyyqkqupykrwxoxpyzmyxrlrpstmrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report gRPC #13083's channel termination history, observed as predicted",
+      "body": "Job 20261214-025623-pr-grpc-java-13083-f-review-36330a8f passed (164 s, 327.5 CPU seconds, peak 2.5 GiB, no failed attempt) and its records are on the canonical line in 3bd1f7b59b10. All six observations are the strings registered in d38a45880881 before any history ran. After a cancel that completes while ClientCall.start is blocked on the registry's monitor inside RetriableStream.start, the parent's start throws NullPointerException, one stream stays registered and the channel is shut down but not terminated when the 2 s deadline expires, with its transport never told to shut down and its factory not closed, until shutdownNow(); the landed start returns, nothing stays registered and shutdown() terminates the channel at once. Both listeners are told CANCELLED before start ends, so the listener does not tell the revisions apart, and on the parent the stream is still registered after shutdownNow() has terminated the channel, so the registry and termination are different facts. Both controls (the same hold released before the cancel, and no hold) terminate at once on both revisions.\n\nAdds the case's evidence notes (the readings, the loaded class bytes on each side, what ran before registration, what stays open, the replay commands), the results page llm-dlc/loops/proof-backlog-sweep-3-results.md and its machine-readable row, which cite 13b's page, roster and ledger for the other 13 assignments. The first assessment is kept as it was. VF-132 gains the publication step for this review and VF-061 the note that the rerun of stop 22 ended without a stop.\n\nThe review is not published: on the writer's line it is prepared from the canonical line, and project-publish from this workspace answers 'awaiting canonical case' until the watcher admits the registration. The publisher's own preparation, run privately on the registration and the collected receipt and writing nothing, gives state reported, primary outcome covered, six finite original-JVM conclusions and no unexpected difference. The records were read from the commit that holds them; the canonical line was not merged into this one.\n\nChecked: case_material.py check and retired.py check name nothing; the status, plan check and view commands of the replay section were run. test_costs.py run --changed passes 50 of 52 targets: jobs/test_script_inventory.py fails on ten scripts of brief 12c's landing that the inventory does not list yet (none is this run's), and test_review_phase.py fails inside a run's loop as VF-132 item 5 records.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "8612363f5709bcdf32fe6065f22a6d031676cbb87e6b121646de73094d2d5646"
     }
   ],
   "logs": {
@@ -79,6 +89,15 @@
       "lines": 406,
       "gzip_bytes": null,
       "cutId": "d3a8d270cbfce13391d404c9b431f62ba1d47804fe21a6b88861f37ed9d0301c",
+      "stream": "ced371e8-e12e-4581-93bb-165f0973bdc6",
+      "generation": 1
+    },
+    "8612363f5709bcdf32fe6065f22a6d031676cbb87e6b121646de73094d2d5646": {
+      "url": null,
+      "bytes": 1259406,
+      "lines": 566,
+      "gzip_bytes": null,
+      "cutId": "b4c831dffc2f5eab1b895d4c4461dd3d7e709aefa786d0d51d40299b1c7fdd6b",
       "stream": "ced371e8-e12e-4581-93bb-165f0973bdc6",
       "generation": 1
     }

@@ -1,0 +1,264 @@
+{
+ "campaign": "proof-backlog-sweep-3",
+ "predecessor": "proof-backlog-sweep-2",
+ "asOf": "2026-12-14",
+ "brief": "llm-dlc/loops/13c-proof-backlog-sweep-3.md",
+ "baseline": {
+  "start13c": "b58f7058b1ed",
+  "registration": "d38a45880881cd2a5e67f5c237736e187de12f74",
+  "resultRecordedIn": "3bd1f7b59b10",
+  "queue": {
+   "mode": "single-parent",
+   "client": "claude",
+   "model": "claude-fable-5-2",
+   "effort": "xhigh",
+   "session": "new"
+  },
+  "setup": "llm-dlc/loops/13-proof-backlog-sweep.md#setup-record",
+  "cited": [
+   "llm-dlc/loops/proof-backlog-sweep-2-results.md",
+   "llm-dlc/loops/proof-backlog-sweep-2-roster.json",
+   "verification/experiments/proof-backlog-sweep/jobs.json"
+  ]
+ },
+ "totals": {
+  "assignments": 1,
+  "prs": 1,
+  "examples": 0,
+  "setup": {
+   "reuseWithoutNewPreparation": 1,
+   "preparationSubmissions": 0
+  },
+  "claims": {
+   "finiteJvm": {
+    "questions": 3,
+    "controlsIncluded": 2,
+    "matchedSides": 6,
+    "measuredSides": 6,
+    "refuted": 0,
+    "strictProofs": 0
+   }
+  },
+  "jobs": {
+   "submitted": 1,
+   "started": 1,
+   "passed": 1,
+   "failed": 0,
+   "elapsedSeconds": 164.0,
+   "stepCpuSeconds": 327.5,
+   "peakMemoryBytes": 2699251712,
+   "queueWaitSeconds": 895.3
+  },
+  "campaignWith13And13b": {
+   "assignments": 14,
+   "jobsSubmittedAndStarted": 37,
+   "passed": 33,
+   "failed": 4
+  }
+ },
+ "roster": [
+  {
+   "id": "13083",
+   "type": "PR",
+   "project": "gRPC Java",
+   "url": "https://github.com/grpc/grpc-java/pull/13083",
+   "entry": "pr-grpc-java-13083-f8a974a530d7",
+   "comparison": "first parent of single-commit landing",
+   "revisions": {
+    "parent": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810",
+    "fix": "b73115867acdc501984e037440702a01498cffaa"
+   },
+   "assessment": "channel-termination-1",
+   "plan": {
+    "path": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/plan.json",
+    "sha256": "8f590d1d5eafe4bb3d96bd10a8911509ad636a39dd40491911e1a2e4841fe9e8"
+   },
+   "prior": {
+    "report": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/review.md",
+    "assessment": "original",
+    "entry": "pr-grpc-java-13083-ccff77ea2e45",
+    "owner": "guided-java-pr-calibration-10",
+    "claims": {
+     "registry": {
+      "parent": "open",
+      "fix": "open"
+     },
+     "normal": {
+      "parent": "open",
+      "fix": "open"
+     },
+     "shutdown": {
+      "parent": "open",
+      "fix": "open"
+     }
+    },
+    "scope": "60 landed recorder tests passed; three transplanted histories stopped on the parent at a NullPointerException; the fixture's own membership and one listener close. Production channel termination and unrestricted scheduling were left open. Kept as it was.",
+    "heldBy13b": "held: VF-061 stop 22"
+   },
+   "setup": {
+    "decision": "reuse",
+    "taskSubmissions": 0,
+    "handoff": {
+     "path": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/handoff.json",
+     "sha256": "d63f63f9810022c68aad232d3838f96e1ed1057b49e5cfbb0d69cec5f9cf93fa"
+    },
+    "lock": {
+     "path": "verification/setups/proof-campaign-replays/input-lock.json",
+     "sha256": "5bf39a25c5b1e78fb3d4fa656f930817efb25d3f7cdd795f52362fae53e4f696"
+    },
+    "tasks": [
+     {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f",
+      "job": "20261204-033039-grpc-java-13083-landed-tests-on-the-prep",
+      "receipt": {
+       "path": "verification/readiness/receipts/82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f.json",
+       "sha256": "483dbac6f86eca88d15c68cf843287771f060da6e4f6ac82ac0e94e1ef289d03"
+      }
+     }
+    ],
+    "upstreamTests": {
+     "executed": 117
+    },
+    "provenance": "VF-105 decided by the user on 2026-12-13: the r8 8.1.44 pins are accepted as trust on first use (jobs/profiles/grpc/grpc-java.json)."
+   },
+   "required": {
+    "parent": {
+     "role": "grpc-core's ManagedChannelImpl through newCall, start, cancel, shutdown, awaitTermination and shutdownNow",
+     "level": "finite original JVM",
+     "runtimeEntries": 14
+    },
+    "fix": {
+     "role": "grpc-core's ManagedChannelImpl through newCall, start, cancel, shutdown, awaitTermination and shutdownNow",
+     "level": "finite original JVM",
+     "runtimeEntries": 14
+    }
+   },
+   "caller": {
+    "path": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/public/caller/PublicCaller.java",
+    "sha256": "7a710070a40c3c016fadc95298365a69eb31c78fbe5b2415646221836b58cbab",
+    "classSha256": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d"
+   },
+   "loadedClasses": {
+    "fix": {
+     "PublicCaller": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+     "io.grpc.internal.RetriableStream": "1966144c04e6d34cf88b1e2612a8894e52573ac6476132561a8b2b903ef89882",
+     "io.grpc.internal.ManagedChannelImpl": "fcd12b4ea823a055704c8a0a78fccc5aded6e77053cc5f4928463de0db3d2717",
+     "io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry": "5f4ddf8b11673d55177db236d016d04c9fd9faf983007f560cb954da203428cd",
+     "io.grpc.internal.ClientCallImpl": "0bc3bc0407dfeb77474c5beb8cee5a289fae4986eecd2d0a07ea636f9494df6d"
+    },
+    "parent": {
+     "PublicCaller": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+     "io.grpc.internal.RetriableStream": "60d42c6a4c4cc40cf4d04e1a50d4364b6590176bb1edad6c82bd42fc40956283",
+     "io.grpc.internal.ManagedChannelImpl": "fcd12b4ea823a055704c8a0a78fccc5aded6e77053cc5f4928463de0db3d2717",
+     "io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry": "5f4ddf8b11673d55177db236d016d04c9fd9faf983007f560cb954da203428cd",
+     "io.grpc.internal.ClientCallImpl": "0bc3bc0407dfeb77474c5beb8cee5a289fae4986eecd2d0a07ea636f9494df6d"
+    }
+   },
+   "jobs": [
+    "20261214-025623-pr-grpc-java-13083-f-review-36330a8f"
+   ],
+   "job": {
+    "id": "20261214-025623-pr-grpc-java-13083-f-review-36330a8f",
+    "status": "passed",
+    "sourceCommit": "d38a45880881cd2a5e67f5c237736e187de12f74",
+    "receiptSha256": "5db4745d92e41693306c117c899958e16fad918b6ff9bc45d911acb660635ab3",
+    "recordedIn": "3bd1f7b59b10",
+    "result": "verification/results/2026/12/14/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/result.json"
+   },
+   "runtime": {
+    "jdk": "21.0.13",
+    "releaseSha256": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
+    "observations": {
+     "path": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+     "sha256": "99582b107bcb37dedb53002eb4c681f475c516f43a1e885d10c44b43880beee0"
+    },
+    "execution": {
+     "path": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/execution.json",
+     "sha256": "5fe7741912f03eb75c448c298ab7dec98d4a55b1bbb0f4ae18d0df6f34056775"
+    },
+    "freshBuilds": {
+     "path": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/fresh-builds.json",
+     "sha256": "4a5cc728dae3ef560ead0b480d046ca2b51b2d2c2667e0507b81cfe33b7664d0",
+     "boundBy": "entries",
+     "archives": 6
+    },
+    "workKey": "16e0147dff2101bceb1d994596bb58a25cc89f67dc4c0a415022494b5efc77fa"
+   },
+   "claims": [
+    {
+     "id": "termination-after-early-cancel",
+     "role": "Intent",
+     "control": "termination-after-ordinary-cancel",
+     "parent": {
+      "prediction": "matched",
+      "observed": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; hold released; start threw java.lang.NullPointerException at io.grpc.internal.RetriableStream.start; registered=1; shutdown returned: isShutdown=true isTerminated=false state=SHUTDOWN; awaitTermination(2s)=false transports=1 streams=0 transportShutDown=false factoryClosed=false registered=1; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=1"
+     },
+     "fix": {
+      "prediction": "matched",
+      "observed": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; hold released; start returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+     }
+    },
+    {
+     "id": "termination-after-ordinary-cancel",
+     "role": "Control",
+     "control": "termination-after-ordinary-cancel",
+     "parent": {
+      "prediction": "matched",
+      "observed": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; hold released; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+     },
+     "fix": {
+      "prediction": "matched",
+      "observed": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; hold released; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+     }
+    },
+    {
+     "id": "termination-without-hold",
+     "role": "Control",
+     "control": "termination-without-hold",
+     "parent": {
+      "prediction": "matched",
+      "observed": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+     },
+     "fix": {
+      "prediction": "matched",
+      "observed": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+     }
+    }
+   ],
+   "firstObservation": "After a cancel that completes while start is blocked on the registry's monitor inside RetriableStream.start, the parent's start throws NullPointerException, one stream stays registered, and the channel is shut down but not terminated when the 2 s deadline expires; shutdownNow() terminates it. The landed start returns, nothing stays registered and shutdown() terminates the channel at once. Both listeners are told CANCELLED before start ends. Both controls terminate at once on both revisions.",
+   "disposition": "covered",
+   "grade": "finite original JVM, three histories on each revision, fresh evidence",
+   "review": {
+    "path": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/review.md",
+    "state": "prepared, not published: waits for the landing (VF-132)",
+    "privatePreparation": {
+     "state": "reported",
+     "primaryOutcome": "covered",
+     "sideConclusions": {
+      "finite original JVM": 6
+     },
+     "unexpectedDifferences": 0
+    }
+   },
+   "evidence": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/evidence-notes.md",
+   "open": [
+    "other interleavings of start and cancel, and a cancel before RetriableStream.start has stored its listener",
+    "a ready transport, a stream in flight, retry and hedging policies, an executor other than the direct one",
+    "the parent's non-termination beyond the 2 s deadline is read from the source"
+   ],
+   "nextOwner": "The watcher, to publish the review after the landing (VF-132). No further owner for the registered history.",
+   "resumeWhen": "A question about another schedule or a ready transport: a new assessment, and for grpc-inprocess a setup request.",
+   "statusCommand": "python3 llm-dlc/tools/brief_queue.py status https://github.com/grpc/grpc-java/pull/13083 --revision b73115867acdc501984e037440702a01498cffaa --assessment channel-termination-1",
+   "publishCommand": "python3 llm-dlc/tools/brief_queue.py project-publish https://github.com/grpc/grpc-java/pull/13083 --revision b73115867acdc501984e037440702a01498cffaa --assessment channel-termination-1",
+   "replayCommand": "python3 llm-dlc/tools/brief_queue.py project-job https://github.com/grpc/grpc-java/pull/13083 --revision b73115867acdc501984e037440702a01498cffaa --assessment channel-termination-1 && python3 jobs/pipeline.py submit --manifest verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/job.manifest.json"
+  }
+ ],
+ "stoppingPoint": {
+  "observed": true,
+  "published": false,
+  "why": "A review on the writer's line is prepared from the canonical line, and the registration is in a prepared commit the watcher has not admitted. The run lands nothing.",
+  "filterStop": false
+ }
+}
