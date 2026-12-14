@@ -1,0 +1,99 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "7c7304220c381960fb1f4ca2e93298aeb4e3d2bf461625e9b99b656c33f6c2cf",
+  "runtimeSha256": "e472d0bd15e8105e1ad77a777e0a78247b42ce7108bf22fdd8015259a69b6bd1",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "7f4214c20d0efdcee6a0246e52671ce4f43e68ad6270aca676009c033e62dbfa"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "485f996e09fdc87250b2271a015d46678e3b5d39e69e924f3ebe292f510abd5e",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "C02.1",
+          "outcome": {
+            "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C02.2",
+          "outcome": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C02.3",
+          "outcome": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C02.4",
+          "outcome": {
+            "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C02.5",
+          "outcome": {
+            "return": "return=true keys=[] present=false size=0 KEY=null KEEP=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C02.1",
+          "outcome": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C02.2",
+          "outcome": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C02.3",
+          "outcome": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C02.4",
+          "outcome": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C02.5",
+          "outcome": {
+            "return": "throws=java.util.ConcurrentModificationException cause=none keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

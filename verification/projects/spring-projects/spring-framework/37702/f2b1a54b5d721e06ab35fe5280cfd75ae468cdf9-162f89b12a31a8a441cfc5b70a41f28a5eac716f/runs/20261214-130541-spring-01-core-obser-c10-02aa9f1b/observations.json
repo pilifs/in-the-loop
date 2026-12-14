@@ -1,0 +1,86 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "506cfed495e0023cc399cc329267f39ab2306db789f995f8cbe27d96ec1870d1",
+  "runtimeSha256": "f92310dd5cea4720da1e186601ec7dd8f88929ea87892a319ac957223456d8cb",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "2bda9f127dbd68a76c64886fe01b2e00073fb895ee9090762781cd2fa786fede"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Events.class": "b022e0a904354808cabf5dc0c10d043f34a7cb78b00463bce3e356091ea27f6e",
+        "PublicCaller$Probe.class": "4afb0b818b08a895257f0dde1e5e0aa4323ee5d57d50c95906515343ac8d007f",
+        "PublicCaller$ProbeMBean.class": "602549809b3cfa7c72dc94909833b29bc73684fdc13cff536570a0d5fd0e2d3a",
+        "PublicCaller.class": "810f006276ca30ab849d13d8447dd862ce9a8944ec35aae008f45174466bec3c",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "C10.1",
+          "outcome": {
+            "return": "A=foreign B=owned / A=absent B=absent registered=[] events=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C10.2",
+          "outcome": {
+            "return": "A=foreign B=owned / A=absent B=absent registered=[] events=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C10.3",
+          "outcome": {
+            "return": "A=candidate B=owned / A=absent B=absent registered=[] events=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C10.4",
+          "outcome": {
+            "return": "A=foreign B=owned / A=absent B=absent registered=[+A, +B] events=[+A, +B, -A, -B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C10.1",
+          "outcome": {
+            "return": "A=foreign B=owned / A=foreign B=absent registered=[] events=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C10.2",
+          "outcome": {
+            "return": "A=foreign B=owned / A=foreign B=absent registered=[] events=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C10.3",
+          "outcome": {
+            "return": "A=candidate B=owned / A=absent B=absent registered=[] events=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C10.4",
+          "outcome": {
+            "return": "A=foreign B=owned / A=foreign B=absent registered=[+B] events=[+B, -B]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
