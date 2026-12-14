@@ -12,25 +12,25 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-14T21:00:10.017Z",
-  "ended": "2026-12-14T22:42:39.931Z",
-  "duration_seconds": 6150,
+  "ended": "2026-12-14T22:57:39.388Z",
+  "duration_seconds": 7049,
   "stats": {
-    "turns": 5,
-    "api_calls": 175,
-    "tool_calls": 176,
-    "tool_errors": 2,
-    "compactions": 1,
-    "peak_context_tokens": 246487,
+    "turns": 9,
+    "api_calls": 217,
+    "tool_calls": 219,
+    "tool_errors": 3,
+    "compactions": 2,
+    "peak_context_tokens": 248021,
     "usage": {
-      "input_tokens": 354,
-      "output_tokens": 101150,
-      "cache_read_input_tokens": 26764061,
-      "cache_creation_input_tokens": 408074
+      "input_tokens": 440,
+      "output_tokens": 121450,
+      "cache_read_input_tokens": 31600561,
+      "cache_creation_input_tokens": 535251
     }
   },
   "tools": {
-    "Bash": 169,
-    "Read": 3,
+    "Bash": 211,
+    "Read": 4,
     "Write": 2,
     "Agent": 1,
     "TaskStop": 1
@@ -57,24 +57,38 @@
     {
       "index": 1,
       "started": "2026-12-14T21:20:48.110Z",
-      "ended": "2026-12-14T22:42:39.931Z",
+      "ended": "2026-12-14T22:43:43.299Z",
       "turns": 4,
-      "api_calls": 108,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 218,
-        "output_tokens": 64570,
-        "cache_read_input_tokens": 17952805,
-        "cache_creation_input_tokens": 234677
+        "input_tokens": 222,
+        "output_tokens": 66037,
+        "cache_read_input_tokens": 18446833,
+        "cache_creation_input_tokens": 236211
       },
-      "peak_context_tokens": 246487
+      "peak_context_tokens": 248021
+    },
+    {
+      "index": 2,
+      "started": "2026-12-14T22:44:42.013Z",
+      "ended": "2026-12-14T22:57:39.388Z",
+      "turns": 4,
+      "api_calls": 40,
+      "usage": {
+        "input_tokens": 82,
+        "output_tokens": 18833,
+        "cache_read_input_tokens": 4342472,
+        "cache_creation_input_tokens": 125643
+      },
+      "peak_context_tokens": 139494
     }
   ],
   "log": {
-    "sha256": "7265bf0509223f66b9ff3131ffe5eb3f0039529d63a62c0b8051b4ae35a3f724",
-    "bytes": 1123130,
-    "lines": 745,
+    "sha256": "1ca18d0462a9c74ef02dac2baf25f57a2918533504a77d00e70ef4248c1272a9",
+    "bytes": 1418733,
+    "lines": 958,
     "gzip_bytes": null,
-    "cutId": "50a53ebe489f61667b9cb53038fb9783954f39c9cfa6a296fff8b37ee11eac4e",
+    "cutId": "5c9434f77d09034cfdf1e2bb2d4f1917efa2f9e338b422658f611e03feef1dfc",
     "generation": 1,
     "stream": "a86fee81-faad-435c-86bf-64f05058f441"
   },
@@ -197,6 +211,14 @@
       "summary": "Record spring-04-batch's second pass: 7 cases ready at tests-run, J01's rebuild pending, J09/J10 withheld",
       "body": "setup.py record rewrote the setup record and the page's Setup record section from the new receipts. J02, J03, J06, J07 and J08 are now ready at tests-run on JDK 25 (receipts 37d89595f00d, f76e462322b3, 313ed8806ebf, 954b1325a613, 832b640bc6c5), beside J04 and J05 on 21. J01 waits on its Spring Framework rebuild (operation f2cc2e3d2e25), after which setup.py tasks writes its landed-tests. J09 and J10 stay withheld: their builds cannot be configured, and their four released-input match jobs stopped in under a second, before comparing any candidate, because the runner gives the step an empty HOME and setup.py released opens the mirror through ~ (git exit 128). Judgments J14 and J15 record the accepted snapshot drift of the ready cases and the stop for J09/J10. The page's hand-written part now says what was decided after the first pass and what came back.",
       "log_sha256": "7265bf0509223f66b9ff3131ffe5eb3f0039529d63a62c0b8051b4ae35a3f724"
+    },
+    {
+      "change_id": "mmyuyquqqwpmtxosyolxqwunnwpmzlts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rebuild J01's Spring Framework again with the door told that repo.spring.io's closed repositories hold nothing it needs (verification pending)",
+      "body": "The first rebuild of Spring Framework 830f8467 for spring-04-batch's J01 (readiness f2cc2e3d2e25) was withheld at the 50-round backstop. Its fetch runs stopped at the first plugin-marker jar Gradle probes: repo.spring.io/plugins-release and /release answer HTTP 401, the door could only say 503, and Gradle gives up on a repository after one. The rest then came in one parent POM per offline round. J01's operation now says, through door.content, that those two repositories hold io.spring.gradle alone and that their 401 means not here (judgment J17, which withdraws J16, a repositories edit the template does not take). No source is added and nothing is taken from anywhere new.\n\nJob: 20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6 (readiness 26cd9f4dc863), superseding -b52aa4ad. J01's landed-tests task is written when it is ready. Verified: setup.py check and expand passed; the manifest's other nine rows kept their jobs.",
+      "log_sha256": "1ca18d0462a9c74ef02dac2baf25f57a2918533504a77d00e70ef4248c1272a9"
     }
   ],
   "logs": {
@@ -305,6 +327,15 @@
       "lines": 745,
       "gzip_bytes": null,
       "cutId": "50a53ebe489f61667b9cb53038fb9783954f39c9cfa6a296fff8b37ee11eac4e",
+      "stream": "a86fee81-faad-435c-86bf-64f05058f441",
+      "generation": 1
+    },
+    "1ca18d0462a9c74ef02dac2baf25f57a2918533504a77d00e70ef4248c1272a9": {
+      "url": null,
+      "bytes": 1418733,
+      "lines": 958,
+      "gzip_bytes": null,
+      "cutId": "5c9434f77d09034cfdf1e2bb2d4f1917efa2f9e338b422658f611e03feef1dfc",
       "stream": "a86fee81-faad-435c-86bf-64f05058f441",
       "generation": 1
     }
