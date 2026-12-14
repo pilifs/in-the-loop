@@ -1,0 +1,89 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "ced371e8-e12e-4581-93bb-165f0973bdc6",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review and implement `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/4b41679d94ed59dd0211f2e168fb76cd40b6d43e0190dd2e85a7acb601eb7c20`. Be aspirational with how you approach the work to maximize qua",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.341"
+  },
+  "models": [
+    "claude-fable-5-2"
+  ],
+  "started": "2026-12-14T02:44:07.904Z",
+  "ended": "2026-12-14T03:09:16.339Z",
+  "duration_seconds": 1508,
+  "stats": {
+    "turns": 1,
+    "api_calls": 90,
+    "tool_calls": 91,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 457167,
+    "usage": {
+      "input_tokens": 180,
+      "output_tokens": 136276,
+      "cache_read_input_tokens": 24134123,
+      "cache_creation_input_tokens": 446926
+    }
+  },
+  "tools": {
+    "Bash": 85,
+    "Read": 5,
+    "Write": 1
+  },
+  "files_touched": [
+    "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/public/caller/PublicCaller.java"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-14T02:44:07.904Z",
+      "ended": "2026-12-14T03:09:16.339Z",
+      "turns": 1,
+      "api_calls": 90,
+      "usage": {
+        "input_tokens": 180,
+        "output_tokens": 136276,
+        "cache_read_input_tokens": 24134123,
+        "cache_creation_input_tokens": 446926
+      },
+      "peak_context_tokens": 457167
+    }
+  ],
+  "log": {
+    "sha256": "a67d351381c380d4b6cf6877e94effee6e31025488ea743f71424d74e62aaae9",
+    "bytes": 1023290,
+    "lines": 406,
+    "gzip_bytes": null,
+    "cutId": "d3a8d270cbfce13391d404c9b431f62ba1d47804fe21a6b88861f37ed9d0301c",
+    "generation": 1,
+    "stream": "ced371e8-e12e-4581-93bb-165f0973bdc6"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "ozqxvqnrqrsormpuptklmzxsklytytpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register gRPC #13083's channel termination history (verification pending)",
+      "body": "Brief 13c takes up the one row brief 13 left held: gRPC Java #13083 (a74c3982e3d5 to b73115867acd), now that VF-105 is decided. A new assessment, channel-termination-1, is opened beside the first one with brief_queue.py prove --reassess, on the setup of proof-campaign-replays and its receipt 82e04fb3505e, with no new preparation. The first assessment read the upstream fixture's registry and listener and left the production channel's termination open.\n\nThe public caller builds grpc-core's own ManagedChannelImpl through ManagedChannelImplBuilder for a direct address (direct executor, default retry, default pick-first) on a caller-supplied transport that stays connecting and honours shutdown, since grpc-core ships no transport. Three histories are registered with exact predictions on both revisions before any of them ran: a cancel that completes while ClientCall.start is blocked on the monitor of the channel's stream registry inside RetriableStream.start (the intent), the same hold released before the cancel (control), and no hold (control). Each records, apart from one another, the listener's callbacks and their thread, what start and cancel did, the registry's size, and termination as the channel reports it (isTerminated, awaitTermination with a 2 s deadline) and as the transport and its factory saw it (shut down, closed), then the same after shutdownNow().\n\nPredicted: on the parent, start throws NullPointerException after the listener was told CANCELLED, the stream stays registered and the channel is shut down but not terminated at the deadline, until shutdownNow(); on the landed revision start returns, the registry is empty and shutdown() terminates the channel at once; both controls terminate at once on both revisions. The claims pin the class bytes of the caller, RetriableStream, ManagedChannelImpl, its registry and ClientCallImpl on each side: only RetriableStream differs between the two builds.\n\nVerified inline: the caller compiles to the same bytes against both sides' archives on Temurin 21.0.13+9; the hold and the reading of the blocked thread were tried on a stand-in with no gRPC class; the caller's channel and transport alone were run once on the landed archives with a call created and never started (it reached CONNECTING with one transport and terminated at shutdown), so no start and no cancel ran before registration; project_plan.py check passes and the handoff admits all three claims. Verification pending: job 20261214-025623-pr-grpc-java-13083-f-review-36330a8f (batch pr-grpc-java-13083-f8a974a530d7-proof), which rebuilds both pins offline on the receipt's bundle and runs the six observations.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "a67d351381c380d4b6cf6877e94effee6e31025488ea743f71424d74e62aaae9"
+    }
+  ],
+  "logs": {
+    "a67d351381c380d4b6cf6877e94effee6e31025488ea743f71424d74e62aaae9": {
+      "url": null,
+      "bytes": 1023290,
+      "lines": 406,
+      "gzip_bytes": null,
+      "cutId": "d3a8d270cbfce13391d404c9b431f62ba1d47804fe21a6b88861f37ed9d0301c",
+      "stream": "ced371e8-e12e-4581-93bb-165f0973bdc6",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
