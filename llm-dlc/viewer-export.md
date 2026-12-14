@@ -172,6 +172,11 @@ receipt needs explicit recovery and a fresh audit before reclaiming anything.
 | Metrics renderer | Session ID, log digest and redaction policy | Revisit affected IDs on confirmed projections and full audits. Keep the previous coherent pair while pending. Withhold new numbers. Withdrawals override previous URLs. |
 | Editorial owner | Page and slot, required text and references from the versioned policy | Recheck copy and referenced changes at checkpoints. Keep the prior generation on failure. Optional slot removal needs its key in the copy file's retired array. |
 
+The job reader accepts a v2 collector receipt that arrives before its standalone job file
+only when the pinned index names that receipt and source, and the embedded spec matches the
+job identity, path and digest. The private inventory lists these under embeddedSpecs. A later
+disagreement with a standalone file quarantines the job. An index alone supplies no status.
+
 Earlier history can be backfilled only from pinned evidence. The initial copy is demonstration
 text for the private rehearsal. The mirrored policy in `llm-dlc/site/policy.json` comes from
 the viewer compiler. The producer and consumer must agree before publication.

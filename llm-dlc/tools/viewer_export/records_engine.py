@@ -614,6 +614,8 @@ class RecordsEngine:
                     home_dir=self.home_dir,
                 )
                 notes.extend(j_notes)
+                if j_notes:
+                    coverage["job"] = "partial"
                 for jk, jd in j_rows:
                     upserts[("job", jk)] = (jd, pin_commit_at)
 

@@ -86,6 +86,22 @@ class JobHistory(unittest.TestCase):
         self.assertNotIn("other", jobs)
         self.assertIn("unsupported", {r["disposition"] for r in audit.inputs.values()})
 
+        # The indexed collector receipt arrived before the producer workspace.
+        tree = fixture(spec={"schema":"itl-job/v2"}, receipt={"schema":"itl-job-result/v2","sourceCommit":"b"*40})
+        tree.pop("verification/jobs/one.json")
+        self.assertFalse(read(tree)[0])  # the index must confirm the exact source and result path
+        ix = json.loads(tree["verification/results/index.json"])
+        ix["results"][0]["sourceCommit"] = "b"*40
+        tree.add("verification/results/index.json", ix)
+        jobs, report, audit = read(tree)
+        self.assertEqual(report["embeddedSpecs"], ["one"])
+        self.assertEqual(jobs["one"]["status"], "passed")
+        path = "verification/results/one/result.json"
+        doc = json.loads(tree[path])
+        doc["job"]["spec"]["title"] = "changed"
+        tree.add(path, doc)
+        self.assertFalse(read(tree)[0])
+
     def test_delivery_and_conclusion_are_independent_of_execution(self):
         receipt = dict(status="failed", execution={"status": "passed"},
                        fulfillment={"state": "unfulfilled"}, conclusion={"state": "open"})

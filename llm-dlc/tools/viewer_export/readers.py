@@ -1836,128 +1836,20 @@ def read_jobs(
     """
     Layout-aware reader for verification jobs and results at git.sha, applying jobs/lifecycle.py facets.
     Supports both flat and date-sharded layouts, detecting byte conflicts between duplicates.
-    When only_job_ids is given, reads ONLY the targeted jobs and results (never rescans the whole tree).
+    A scoped read checks the layout and result indexes but reads only selected specs and receipts.
     """
-    notes: list[str] = []
-    job_paths_all = git.list_paths("verification/jobs")
-    result_paths_all = git.list_paths("verification/results")
+    from viewer_snapshot import job_history
+    from viewer_snapshot.snapshot_inventory import Audit
+    audit = Audit()
+    job_history.collect(git, audit, only=only_job_ids, include_dev_only=include_dev_only, home_dir=home_dir)
+    rows = [(k, row["data"]) for (_, k), row in sorted(audit.rows.items())]
+    coverage = audit.coverage["job"] if only_job_ids is None else "partial"
+    return rows, coverage, audit.gaps.get("job", [])
 
-    # Map job_id -> (sharded_path?, flat_path?)
-    sharded_jobs: dict[str, str] = {}
-    flat_jobs: dict[str, str] = {}
-    for p in job_paths_all:
-        jid = _extract_job_id_from_job_path(p)
-        if not jid:
-            continue
-        if only_job_ids is not None and jid not in only_job_ids:
-            continue
-        if len(p.split("/")) == 3:
-            flat_jobs[jid] = p
-        else:
-            sharded_jobs[jid] = p
 
-    sharded_results: dict[str, str] = {}
-    flat_results: dict[str, str] = {}
-    day_indexes: list[str] = []
-    for p in result_paths_all:
-        if re.search(r"/\d{4}/\d{2}/\d{2}/index\.json$", p):
-            day_indexes.append(p)
-            continue
-        parsed = _extract_job_id_from_result_path(p)
-        if parsed and parsed[1] == "result.json":
-            jid = parsed[0]
-            if only_job_ids is not None and jid not in only_job_ids:
-                continue
-            if len(p.split("/")) == 4:
-                flat_results[jid] = p
-            else:
-                sharded_results[jid] = p
-
-    selected_ids = sorted(set(sharded_jobs) | set(flat_jobs))
-    paths_to_read: list[str] = []
-    for jid in selected_ids:
-        if jid in sharded_jobs:
-            paths_to_read.append(sharded_jobs[jid])
-        if jid in flat_jobs:
-            paths_to_read.append(flat_jobs[jid])
-        if jid in sharded_results:
-            paths_to_read.append(sharded_results[jid])
-        if jid in flat_results:
-            paths_to_read.append(flat_results[jid])
-
-    # Only read day indexes for jobs lacking a direct result.json file.
-    missing_direct_result = {
-        jid for jid in selected_ids if jid not in sharded_results and jid not in flat_results
-    }
-    if missing_direct_result:
-        if only_job_ids is not None:
-            needed_days = {
-                f"verification/results/{jid[0:4]}/{jid[4:6]}/{jid[6:8]}/index.json"
-                for jid in missing_direct_result
-                if len(jid) >= 8 and jid[:8].isdigit()
-            }
-            paths_to_read.extend(p for p in day_indexes if p in needed_days)
-        else:
-            paths_to_read.extend(day_indexes)
-
-    blobs = git.read_many(paths_to_read)
-
-    # Index fallback results from per-day index.json.
-    index_results: dict[str, dict[str, Any]] = {}
-    for p in day_indexes:
-        raw = blobs.get(p)
-        if not raw:
-            continue
-        try:
-            idx = json.loads(raw.decode("utf-8"))
-            for r in idx.get("results") or []:
-                if isinstance(r, dict) and r.get("id"):
-                    index_results[str(r["id"])] = r
-        except ValueError:
-            continue
-
-    jobs_out: list[tuple[str, dict[str, Any]]] = []
-    for jid in selected_ids:
-        # Resolve job bytes (flat wins if identical; conflict if both exist and differ).
-        sb = blobs.get(sharded_jobs[jid]) if jid in sharded_jobs else None
-        fb = blobs.get(flat_jobs[jid]) if jid in flat_jobs else None
-        if sb is not None and fb is not None and sb != fb:
-            raise wire.CollisionError(
-                f"conflicting sharded and flat job files for {jid}: "
-                f"{sharded_jobs[jid]} vs {flat_jobs[jid]}"
-            )
-        jraw = fb if fb is not None else sb
-        if jraw is None:
-            continue
-        try:
-            j = json.loads(jraw.decode("utf-8"))
-        except ValueError:
-            notes.append(f"unreadable job json skipped: {jid}")
-            continue
-        if not isinstance(j, dict) or not j.get("id"):
-            continue
-        if str(j["id"]) != jid:
-            notes.append(f"job file {jid} declares id {j['id']!r}; skipped")
-            continue
-
-        rsb = blobs.get(sharded_results[jid]) if jid in sharded_results else None
-        rfb = blobs.get(flat_results[jid]) if jid in flat_results else None
-        if rsb is not None and rfb is not None and rsb != rfb:
-            raise wire.CollisionError(
-                f"conflicting sharded and flat result.json for {jid}"
-            )
-        rraw = rfb if rfb is not None else rsb
-        result_obj: dict[str, Any] | None = None
-        if rraw is not None:
-            try:
-                parsed_r = json.loads(rraw.decode("utf-8"))
-                if isinstance(parsed_r, dict):
-                    result_obj = parsed_r
-            except ValueError:
-                notes.append(f"unreadable result.json for {jid}")
-        if result_obj is None:
-            result_obj = index_results.get(jid)
-
+def project_verified_jobs(verified, include_dev_only, home_dir):
+    jobs_out = []
+    for jid, (j, result_obj) in verified.items():
         exec_status, ful_status, conclusion, derived = _job_facets(j, result_obj)
         submitted = j.get("submitted") if isinstance(j.get("submitted"), dict) else {}
         labels = j.get("labels") if isinstance(j.get("labels"), dict) else {}
@@ -1994,8 +1886,7 @@ def read_jobs(
         redacted_j, _ = wire.redact_payload(job_item, home=home_dir)
         jobs_out.append((jid, redacted_j))
 
-    coverage = "complete" if (only_job_ids is None and bool(job_paths_all)) else ("partial" if jobs_out else "unavailable")
-    return jobs_out, coverage, notes
+    return jobs_out
 
 
 def _fold_landing_rows(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:

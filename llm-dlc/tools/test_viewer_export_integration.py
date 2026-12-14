@@ -319,6 +319,7 @@ def _setup_fixture_repo(root: Path) -> tuple[commit_writer.Authority, str, Path,
         repo / f"verification/jobs/2026/12/09/{jid}.json",
         {
             "id": jid,
+            "schema": "itl-job/v2",
             "title": "Verify widget #42",
             "purpose": "proof",
             "capabilities": ["native"],
@@ -326,9 +327,15 @@ def _setup_fixture_repo(root: Path) -> tuple[commit_writer.Authority, str, Path,
             "steps": [{"name": "verify", "command": "true"}],
         },
     )
+    job_path = f"verification/jobs/2026/12/09/{jid}.json"
+    spec = json.loads((repo / job_path).read_bytes())
+    _write_json(repo / "verification/results/2026/12/09/index.json",
+                {"schema":"verification-results-index/v1","results":[{"id":jid,"status":"passed"}]})
     _write_json(
         repo / f"verification/results/2026/12/09/{jid}/result.json",
         {
+            "schema": "itl-job-result/v2",
+            "job":{"path":job_path, "spec":spec, "sha256":wire.sha256_hex(json.dumps(spec,sort_keys=True).encode())},
             "id": jid,
             "status": "passed",
             "startedAt": "2026-12-09T10:01:00Z",

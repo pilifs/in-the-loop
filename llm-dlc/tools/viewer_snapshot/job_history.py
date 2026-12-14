@@ -16,15 +16,6 @@ JOB = ("verification-job/v1", "itl-job/v2")
 RESULT = ("verification-result/v1", "itl-job-result/v2")
 
 
-class _Verified(dict):
-    """Only the spec and selected receipt can reach read_jobs, never index fallback."""
-    def list_paths(self, prefix):
-        return [p for p in self if p.startswith(prefix + "/")]
-
-    def read_many(self, paths):
-        return {p: self[p] for p in paths}
-
-
 def _decode(raw):
     try:
         doc = json.loads(raw)
@@ -102,7 +93,20 @@ def _resolve(audit, key, specs, results, indexes, blobs, summary):
     job = _decode(blobs[specs[0]]) if specs else {}
     result = _decode(blobs[results[0]]) if results else {}
     reason = None
-    if not specs:
+    embedded = False
+    if not specs and results:
+        # Collection can precede a proof workspace landing. The public receipt itself
+        # contains a frozen spec. Never consult the workspace or a private source ref.
+        binding = result.get("job")
+        candidate = binding.get("spec") if isinstance(binding, dict) else None
+        if (isinstance(candidate, dict) and indexes
+                and all("sourceCommit" in row and "result" in row for _, row, _ in indexes)
+                and result.get("schema") == "itl-job-result/v2"
+                and candidate.get("schema") == "itl-job/v2"
+                and re.fullmatch("[a-f0-9]{40}", str(result.get("sourceCommit")))
+                and _identity(candidate, result)):
+            job, embedded = candidate, True
+    if not specs and not embedded:
         reason = "missing specification"
         if results:
             summary["orphanReceipts"].append(key)
@@ -133,6 +137,10 @@ def _resolve(audit, key, specs, results, indexes, blobs, summary):
         summary["conflicts"][key] = reason
         audit.partial("job", f"{key} {reason}")
         return None
+    if embedded:
+        summary["embeddedSpecs"].append(key)
+        sources.append(audit.input("job", results[0] + "#/job/spec", json.dumps(job, sort_keys=True).encode(),
+                                   format="embedded itl-job/v2", key=key))
     if results and not indexes:
         summary["unindexed"].append(key)
         audit.partial("job", f"no index entry for {key}")
@@ -182,7 +190,7 @@ def _investigate(git, audit, summary, needs, resolvers):
                    unknownReasons=dict(Counter(reasons.values())))
 
 
-def collect(git, audit):
+def collect(git, audit, *, only=None, include_dev_only=False, home_dir=None):
     specs, results, attempts = defaultdict(list), defaultdict(list), defaultdict(dict)
     index_paths = []
     paths = set(git.list_paths(layout.JOBS, layout.RESULTS, "verification/assembly/attempts"))
@@ -198,9 +206,11 @@ def collect(git, audit):
             results[parsed[0]].append(path)
     indexes = _indexes(git, audit, index_paths)
     ids = sorted(set(specs) | set(results) | set(attempts) | set(indexes))
-    if specs:
+    if only is not None:
+        ids = sorted(set(ids) & only)
+    if ids:
         audit.complete("job")
-    summary = dict(flatMatches={}, unknown={}, orphanReceipts=[], conflicts={}, attempts=[],
+    summary = dict(embeddedSpecs=[], flatMatches={}, unknown={}, orphanReceipts=[], conflicts={}, attempts=[],
                    unindexed=[], specifications=len(specs), receipts=len(results), derived=0)
     needs, resolvers = {}, defaultdict(list)
     # Bound memory even when historical receipts contain thousands of output descriptions.
@@ -208,7 +218,7 @@ def collect(git, audit):
         group = ids[start:start + 128]
         blobs = git.read_many([p for key in group for p in specs[key] + results[key]]
                               + [p for key in group for files in attempts[key].values() for p in files.values()])
-        verified = _Verified()
+        verified = {}
         refs = {}
         for key in group:
             specs[key].sort(key=len)
@@ -219,14 +229,12 @@ def collect(git, audit):
             if not pair:
                 continue
             refs[key] = sources
-            path = specs[key][0]
-            verified[path] = blobs[path]
+            verified[key] = (job, result or None)
             if not result:
                 needs[key] = [n["readiness"] for n in job.get("needs", [])
                               if isinstance(n, dict) and isinstance(n.get("readiness"), str)]
                 continue
             path = results[key][0]
-            verified[path] = blobs[path]
             for readiness in (job.get("labels") or {}).get("readiness", []):
                 if not isinstance(readiness, str) or not re.fullmatch("[0-9a-f]{64}", readiness):
                     continue
@@ -243,9 +251,7 @@ def collect(git, audit):
                         if candidate in paths:
                             location = candidate
                 resolvers[readiness].append((key, result["status"], location, (output or {}).get("sha256")))
-        rows, _, notes = readers.read_jobs(verified)
-        for note in notes:
-            audit.partial("job", note)
+        rows = readers.project_verified_jobs(verified, include_dev_only, home_dir)
         for key, row in rows:
             summary["derived"] += int(row["derived"])
             audit.row("job", key, row, refs[key])
