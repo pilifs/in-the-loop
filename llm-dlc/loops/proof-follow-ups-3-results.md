@@ -215,8 +215,8 @@ The arm jobs need the prepared inputs of brief 12's setup (readiness `dc3926ea3d
 | Work | Jobs | CPU time | Elapsed, summed | Peak memory |
 |---|---|---|---|---|
 | Arms: transition, baseline, controls and prologue on four releases | 14 | 131 s | 477 s | 271 MiB (the baseline on Codec 1.14) |
-| Kernel and both bindings, Commons Codec | 1 | 13.5 s | 17.4 s | 3.1 GiB |
-| Kernel and both bindings, lz4-java | 1 | 10.3 s | 13.8 s | 3.3 GiB |
+| Kernel and both bindings, Commons Codec | 1 | 13.5 s | 17.4 s | 3.0 GiB |
+| Kernel and both bindings, lz4-java | 1 | 10.3 s | 13.8 s | 3.2 GiB |
 | Readiness resolution for the baseline checker and the kernel | 1 | the watcher's | | |
 
 Every arm stayed far inside 1 CPU, 4 GiB and 600 s: the longest took 63.7 s elapsed. The runner's own preparation of each job, an export of the source tree, took longer than the jobs. Before registration the work used capped probes only: Lean compiles of a few seconds each, two kernel checks of the whole recipe (10 s and 14 s) and one baseline run of 31 s. What the session itself cost is in the run's record.
@@ -228,7 +228,7 @@ Every arm stayed far inside 1 CPU, 4 GiB and 600 s: the longest took 63.7 s elap
 - **Nothing to file upstream.** Codec's 16-byte boundary is what 1.14 changed, and no defect was found in lz4-java 1.7.1 or 1.8.0 on the registered family. Filing is the user's call in any case.
 - **The transition checker is trusted and unproved.** What would justify more: a need to rely on it without the JVM's count beside it. A second executor, or one that emits a checkable trace, would take it out of the trusted base.
 - **One update of more than 33 bytes is outside the relation.** A proof of the release's stripe loop for any number of stripes would lift that, and with it arbitrary inputs in arbitrary chunks. It is worth a brief only if a caller needs it.
-- **The kernel jobs peak at 3.1 and 3.3 GiB of their 4 GiB limit**, against the 2 GiB that `jobs/lean.py` writes as their estimate. A larger bridge module would not fit.
+- **The kernel jobs peak at 3.0 and 3.2 GiB of their 4 GiB limit**, against the 2 GiB that `jobs/lean.py` writes as their estimate. A larger bridge module would not fit.
 - **Elapsed times are not comparable across rows.** The worker pins itself to the lowest CPU it is given, so arms that ran together shared one CPU. The CPU times are each job's own. A later comparison should take its CPU from the runner.
 - **Development runs came before the registration.** The checker and its controls were written against these four releases, so their results were seen before `stripe.json` was committed; the registration says which. The predictions are the landed JVM censuses, and the baseline arm had none. The registered jobs are the first runs under the envelope.
 - **The arm batch's job ids begin with 09:00**, a time written before its submission at about 00:50 UTC. Each job's receipt has the time it ran.

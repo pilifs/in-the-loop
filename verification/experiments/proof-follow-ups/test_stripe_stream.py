@@ -25,8 +25,6 @@ from cost_tier import cost
 from stream_machine import M32, M64, Bits, Deployment, Machine, Refuse, Sym, Thrown, Words, bits_op, s32
 from stripe_relation import Shapes
 from targets import runtime_jdk
-sys.path.append(str(Path(__file__).resolve().parents[3] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 PRIMES = (0x9e3779b1, 0x85ebca77, 0xc2b2ae3d, 0x27d4eb2f, 0x165667b1)
 

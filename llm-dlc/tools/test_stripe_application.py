@@ -92,10 +92,6 @@ class StripeStream(unittest.TestCase):
             results["1"] -= 1
             results["-3"] = results.get("-3", 0) + 1
 
-        def other_class(records, side):
-            row = next(r for r in records["transition"]["cover"]["classes"].values() if r["origin"].endswith(".jar"))
-            row["origin"] = "another.jar"
-
         changes = {
             "another revision": (lambda r, s: s.update(revision="0" * 40), "differs from its registered binding"),
             "another read": (lambda r, s: s.update(read="value"), "differs from its registered binding"),
@@ -130,6 +126,10 @@ class StripeStream(unittest.TestCase):
                     mismatch="receiver: the JVM holds another class"), "differs from the derived premise"),
                 "another loader not told apart": (lambda r, s: r["prologue"]["otherLoader"].update(mismatch=None),
                                                   "differs from the derived premise"),
+                "a stale release record not told apart": (lambda r, s: r["prologue"]["staleRecord"].update(mismatch=None),
+                                                          "differs from the derived premise"),
+                "a prologue observation that stayed open": (lambda r, s: r["prologue"]["observation"].update(status="open"),
+                                                            "differs from the derived premise"),
             },
             "codec": {
                 "another JVM witness": (lambda r, s: s["witness"].update(sha256="0" * 64), "witness.json"),

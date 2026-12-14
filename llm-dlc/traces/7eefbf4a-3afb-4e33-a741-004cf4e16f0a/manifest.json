@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `llm-dlc/loops/17-one-session-per-brief-phase.md`. You are reviewing the unlanded commits `7f4dfc380940..d5e434f31b09` produced by `17-one-session-per-",
   "client": {
@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-13T11:11:35Z",
-  "duration_seconds": 37754,
+  "ended": "2026-12-14T02:37:07Z",
+  "duration_seconds": 93286,
   "stats": {
-    "turns": 10,
-    "api_calls": 292,
-    "tool_calls": 419,
-    "tool_errors": 20,
+    "turns": 11,
+    "api_calls": 338,
+    "tool_calls": 503,
+    "tool_errors": 24,
     "compactions": 2,
     "peak_context_tokens": 510136,
     "usage": {
-      "input_tokens": 2176394,
-      "output_tokens": 273149,
-      "cache_read_input_tokens": 77741325,
+      "input_tokens": 2544720,
+      "output_tokens": 314268,
+      "cache_read_input_tokens": 88778061,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 194,
-    "Read": 141,
-    "manage_task": 59,
-    "Edit": 24,
+    "Bash": 231,
+    "Read": 177,
+    "manage_task": 67,
+    "Edit": 27,
     "Write": 1
   },
   "files_touched": [
@@ -44,6 +44,7 @@
     "llm-dlc/loops/09-merged-pr-effort-and-live-evaluation.md",
     "llm-dlc/loops/17-one-session-per-brief-phase.md",
     "llm-dlc/loops/18-jvmcontract-enhancements.md",
+    "llm-dlc/loops/proof-follow-ups-3-results.md",
     "llm-dlc/merge-discovery.md",
     "llm-dlc/tools/batch_commands.py",
     "llm-dlc/tools/batch_queue.py",
@@ -52,10 +53,12 @@
     "llm-dlc/tools/queue_history.py",
     "llm-dlc/tools/queue_state.py",
     "llm-dlc/tools/test_brief_batch.py",
+    "llm-dlc/tools/test_stripe_application.py",
     "verification/experiments/merged-pr-effort/calibration.py",
     "verification/experiments/merged-pr-effort/cohort.py",
     "verification/experiments/merged-pr-effort/evaluate.py",
-    "verification/experiments/merged-pr-effort/test_merged_pr_effort.py"
+    "verification/experiments/merged-pr-effort/test_merged_pr_effort.py",
+    "verification/experiments/proof-follow-ups/test_stripe_stream.py"
   ],
   "context_windows": [
     {
@@ -89,24 +92,26 @@
     {
       "index": 2,
       "started": "2026-12-13T11:09:01Z",
-      "ended": "2026-12-13T11:11:35Z",
-      "turns": 1,
-      "api_calls": 18,
+      "ended": "2026-12-14T02:37:07Z",
+      "turns": 2,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 69711,
-        "output_tokens": 10011,
-        "cache_read_input_tokens": 445997,
+        "input_tokens": 438037,
+        "output_tokens": 51130,
+        "cache_read_input_tokens": 11482733,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 47643
+      "peak_context_tokens": 330010
     }
   ],
   "log": {
-    "sha256": "b61d36ec36e2816073626232bb158e484a06998659d856d3169272d72208c0f2",
-    "bytes": 2960014,
-    "lines": 763,
-    "gzip_bytes": 786926,
-    "path": "llm-dlc/traces/7eefbf4a-3afb-4e33-a741-004cf4e16f0a/logs/b61d36ec36e2816073626232bb158e484a06998659d856d3169272d72208c0f2.jsonl.gz"
+    "sha256": "3dc8f597ce4f4987d7f915ec0e0af29656db4bb3356a662b8d5b0513a279bfd1",
+    "bytes": 3662191,
+    "lines": 900,
+    "gzip_bytes": null,
+    "cutId": "4ba4092822c991bfccba0b0f369ede0ecad465925dc930a4e6dd22eaaead6fa6",
+    "generation": 1,
+    "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
   },
   "subagents": [],
   "commits": [
@@ -141,6 +146,14 @@
       "summary": "Record pre-landing review and fixer notes for brief 18",
       "body": "Add Review & Fixer Notes to llm-dlc/loops/18-jvmcontract-enhancements.md summarizing the boundary null-receiver soundness fix and Python adapter fixes in tpzvrxnp (fb3c750dd017), verification results, and non-blocking follow-ups.",
       "log_sha256": "f7f5fa6bc5f412d36b77977f2f2249d976b4e51af4291b7e885db24bc5eabc12"
+    },
+    {
+      "change_id": "xvmtwpuuuznpowpmwtzpupwznmwmyrqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix kernel peak GiB figures and clean up stripe tests",
+      "body": "Correct kernel job peak memory figures in llm-dlc/loops/proof-follow-ups-3-results.md from 3.1/3.3 GiB (MiB divided by 1000) to 3.0/3.2 GiB matching the collector receipts (3,268,452,352 B = 3.04 GiB and 3,413,291,008 B = 3.18 GiB). Remove duplicate cost_tier import and out-of-repo parents[3] sys.path append from verification/experiments/proof-follow-ups/test_stripe_stream.py. Remove unused other_class helper and add lz4 staleRecord/observation refusal subtests in llm-dlc/tools/test_stripe_application.py. Verified with test_stripe_stream.py (20/20), test_stripe_application.py (7/7), test_project_lean.py (20/20), test_costs.py lint, test_costs.py run --changed (2/2, 27/27), test_architecture.py (6/6), retired.py check, and finding_numbers.py check.",
+      "log_sha256": "3dc8f597ce4f4987d7f915ec0e0af29656db4bb3356a662b8d5b0513a279bfd1"
     }
   ],
   "logs": {
@@ -173,6 +186,15 @@
       "lines": 724,
       "gzip_bytes": 769156,
       "url": null
+    },
+    "3dc8f597ce4f4987d7f915ec0e0af29656db4bb3356a662b8d5b0513a279bfd1": {
+      "url": null,
+      "bytes": 3662191,
+      "lines": 900,
+      "gzip_bytes": null,
+      "cutId": "4ba4092822c991bfccba0b0f369ede0ecad465925dc930a4e6dd22eaaead6fa6",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
     }
   },
   "redaction_policy": 11,
