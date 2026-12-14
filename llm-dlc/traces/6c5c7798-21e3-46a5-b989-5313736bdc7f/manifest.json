@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-14T08:11:04.236Z",
-  "duration_seconds": 2472218,
+  "ended": "2026-12-14T09:23:56.068Z",
+  "duration_seconds": 2476589,
   "stats": {
-    "turns": 4077,
-    "api_calls": 18291,
-    "tool_calls": 15911,
-    "tool_errors": 158,
+    "turns": 4081,
+    "api_calls": 18324,
+    "tool_calls": 15944,
+    "tool_errors": 161,
     "compactions": 43,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 45264,
-      "output_tokens": 7498405,
-      "cache_read_input_tokens": 5793977217,
-      "cache_creation_input_tokens": 26488660
+      "input_tokens": 45338,
+      "output_tokens": 7511449,
+      "cache_read_input_tokens": 5807800802,
+      "cache_creation_input_tokens": 26515384
     }
   },
   "tools": {
-    "Bash": 15279,
+    "Bash": 15312,
     "SendMessage": 305,
     "Edit": 97,
     "ToolSearch": 52,
@@ -717,24 +717,24 @@
     {
       "index": 43,
       "started": "2026-12-13T21:15:53.704Z",
-      "ended": "2026-12-14T08:11:04.236Z",
-      "turns": 57,
-      "api_calls": 299,
+      "ended": "2026-12-14T09:23:56.068Z",
+      "turns": 61,
+      "api_calls": 332,
       "usage": {
-        "input_tokens": 714,
-        "output_tokens": 135109,
-        "cache_read_input_tokens": 83971872,
-        "cache_creation_input_tokens": 844964
+        "input_tokens": 788,
+        "output_tokens": 148153,
+        "cache_read_input_tokens": 97795457,
+        "cache_creation_input_tokens": 871688
       },
-      "peak_context_tokens": 405740
+      "peak_context_tokens": 432464
     }
   ],
   "log": {
-    "sha256": "fb146e301fefc292b5977c5d82fc82abc1066fd42019960ebd79fe8cee46f916",
-    "bytes": 68913506,
-    "lines": 90059,
+    "sha256": "504933c7d7c3fa74b6aac605f2b2be6ea05e64b41d9b859d3a9429b2d5a07a21",
+    "bytes": 69041051,
+    "lines": 90221,
     "gzip_bytes": null,
-    "cutId": "358d0bf9ea4b7349d1d9d8d3dfcf8f0d5f3f673603cb0df33dc6db2b70120a6b",
+    "cutId": "14229dcb4b637db1a14e8214317d664f84cf40e4c5945bf0357c159bc3384b76",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -51681,6 +51681,14 @@
       "summary": "Queue the resolution of 10 readiness request(s) (verification pending)",
       "body": "Jobs: 20261214-081407-resolve-29e42d37360e-c02-build-the-jars, 20261214-081407-resolve-385e7dcdb2aa-c05-build-the-jars, 20261214-081407-resolve-5db446cd98e4-c06-build-the-jars, 20261214-081407-resolve-7812cce3a7da-c10-build-the-jars, 20261214-081407-resolve-acec6919d928-c09-build-the-jars, 20261214-081407-resolve-c1d8917cbf18-c08-build-the-jars, 20261214-081407-resolve-c75d851e4dcc-c04-build-the-jars, 20261214-081407-resolve-e1fa600df140-c07-build-the-jars, 20261214-081407-resolve-edceeb04a715-c03-build-the-jars, 20261214-081407-resolve-fef6a16acf89-c01-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: 29e42d37360e for 20261214-070000-spring-01-core-c02-landed-tests-1550ab4a; 385e7dcdb2aa for 20261214-070000-spring-01-core-c05-landed-tests-2c72a34c; 5db446cd98e4 for 20261214-070000-spring-01-core-c06-landed-tests-54d6100a; 7812cce3a7da for 20261214-070000-spring-01-core-c10-landed-tests-988a7c80; acec6919d928 for 20261214-070000-spring-01-core-c09-landed-tests-cc78dbbf; c1d8917cbf18 for 20261214-070000-spring-01-core-c08-landed-tests-f3358a44; c75d851e4dcc for 20261214-070000-spring-01-core-c04-landed-tests-d9508396; e1fa600df140 for 20261214-070000-spring-01-core-c07-landed-tests-e403bdbd; edceeb04a715 for 20261214-070000-spring-01-core-c03-landed-tests-bbd4fb26; fef6a16acf89 for 20261214-070000-spring-01-core-c01-landed-tests-7be37fe0. Admitted by the watcher of the spring-01-core-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "fb146e301fefc292b5977c5d82fc82abc1066fd42019960ebd79fe8cee46f916"
+    },
+    {
+      "change_id": "pknvnzsrwzmzsyunwwlonopspxpnlozt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record in VF-131 that finished runs keep their shared-budget reservations",
+      "body": "Six Brief Workflow runs that had ended and landed still held their 8 GiB session reservations in the runner's shared budget, so spring-01-core's setup builds waited an hour for memory the host had. The watcher released them and started a runner; VF-131 item 11 records the leak and what the release path needs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "504933c7d7c3fa74b6aac605f2b2be6ea05e64b41d9b859d3a9429b2d5a07a21"
     }
   ],
   "logs": {
@@ -72078,6 +72086,15 @@
       "lines": 90059,
       "gzip_bytes": null,
       "cutId": "358d0bf9ea4b7349d1d9d8d3dfcf8f0d5f3f673603cb0df33dc6db2b70120a6b",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "504933c7d7c3fa74b6aac605f2b2be6ea05e64b41d9b859d3a9429b2d5a07a21": {
+      "url": null,
+      "bytes": 69041051,
+      "lines": 90221,
+      "gzip_bytes": null,
+      "cutId": "14229dcb4b637db1a14e8214317d664f84cf40e4c5945bf0357c159bc3384b76",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

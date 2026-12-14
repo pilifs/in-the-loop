@@ -113,6 +113,11 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
     - **Second failure.** On the retry, the queue's commit of its log was accepted (`4e5ed4f8`, *Record the brief queue's handover*). But `brief_queue.commit` raised "the queue change has no matching canonical acceptance receipt" anyway. Maintenance's *Render metrics* (`8a62450f`) had been admitted seven seconds before it, which may be why the receipt and the descriptor it compares did not match.
     - A third `next` carried on and landed 19.
     - **Needed (main:2).** Refresh the integration checkout after every accepted commit made from it. Make `brief_queue.commit`'s receipt check tolerate a projection admitted between its commit and its read.
+  - **11. Finished runs keep their 8 GiB session reservations in the runner's shared budget** (seen 2026-12-14 09:15 UTC).
+    - **What the watcher found.** `verification/.state/assembly-budget.json` held controller reservations for six runs that had ended and landed: `proof-follow-ups-2`, `proof-follow-ups-3`, `proof-backlog-sweep-2`, `proof-backlog-sweep-3`, `setup-hardening` and `20-strict-native-pr-verifier-expansion`. Each held 2 CPUs and 8 GiB.
+    - **The effect.** Together with the running setup's own reservation, they took 56 of the policy's 64 GiB. So spring-01-core's ten 6 GiB resolution jobs sat queued for an hour: "waiting for shared memory capacity", while the host had 88 GB available. A runner started meanwhile ended having finished nothing.
+    - **What the watcher did.** It released the six with `assembly_capacity.release` and started a runner. The builds then began.
+    - **Needed (main:2).** A Brief Workflow run's reservation must be released when its phase lands or ends. Today only the Proof Workflow paths (`batch_queue`, `proof_line`, `give_back`) release theirs.
 
 ### VF-130: a failed job that wrote none of its declared outputs is counted as a job-outputs original with custody `missing_input`
 
