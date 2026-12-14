@@ -267,27 +267,32 @@ def _issues(pin, audit, sources, reviews, raw):
 
 def _site_copy(git, audit):
     raw = git.read_many([COPY]).get(COPY)
-    rows, coverage, notes = readers.read_site_copy(git)
-    if coverage == "complete" and any(
-        not isinstance(c, dict) or not isinstance(c.get("draft", False), bool)
-        for c in _object(raw)["copy"]
-    ):
-        raise ValueError("invalid editorial decision or slot in copy.json")
+    rows, coverage, notes = readers.read_site_copy(
+        git, lookup=lambda kind, key: audit.rows.get((kind, key), {}).get("data"))
     src = audit.input("site-copy", COPY, raw,
                       "missing" if raw is None else "invalid" if notes else "imported")
     if coverage == "complete":
         audit.complete("site-copy")
-    placeholders, drafts = {}, []
     for key, data in rows:
-        if data.get("draft"):
-            drafts.append(key)
-        if data["format"] != "json":
-            count = len(re.findall(r"\[[^\]\n]{2,}\](?!\()", data["text"]))
-            if count:
-                placeholders[key] = count
         audit.row("site-copy", key, data, [src])
-    if placeholders or drafts:
-        audit.partial("site-copy", "draft or placeholder text needs editorial review")
+    placeholders, drafts = {}, []
+    from viewer_export.coverage_policy import strings
+    candidates = (_object(raw) or {}).get("copy")
+    for c in candidates if isinstance(candidates, list) else ():
+        if not isinstance(c, dict):
+            continue
+        key = f"{c.get('page')}.{c.get('slot')}"
+        if c.get("draft"):
+            drafts.append(key)
+        text = c.get("text")
+        if c.get("format") == "json" and isinstance(text, str):
+            try:
+                text = json.loads(text)
+            except ValueError:
+                continue
+        count = sum(len(re.findall(r"\[[^\]\n]{2,}\](?!\()", part)) for part in strings(text))
+        if count:
+            placeholders[key] = count
     audit.detail("siteCopy", {"slots": len(rows), "drafts": drafts, "placeholders": placeholders,
                               "notes": notes})
 

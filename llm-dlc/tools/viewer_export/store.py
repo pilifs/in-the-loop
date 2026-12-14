@@ -382,6 +382,11 @@ class _BaseLaneStore:
                 """,
                 (destination, batch_id, through_seq, status, accepted_at, digest, raw_text, ts),
             )
+            if self.lane == "records":
+                pending = self.get_meta_json("pending_coverage", None)
+                if (pending and pending.get("batchId") == batch_id
+                        and set(self.destinations()) <= self.receipts_for_batch(batch_id).keys()):
+                    self._set_meta(db, "pending_coverage", None)
             return True
 
     def receipts_for_batch(self, batch_id: str) -> dict[str, dict[str, Any]]:
@@ -981,6 +986,9 @@ class RecordsStore(_BaseLaneStore):
                 placeholders = ",".join("?" for _ in clear_dirty_ids)
                 db.execute(f"DELETE FROM dirty WHERE id IN ({placeholders})", tuple(clear_dirty_ids))
 
+            if self.coverage() != validated_coverage:
+                self._set_meta_json(db, "pending_coverage", dict(coverage=validated_coverage, since=ts,
+                                                               watermark=self.next_seq()-1))
             self._set_meta_json(db, "coverage_json", validated_coverage)
             if update_source_pin:
                 self._set_meta(db, "source_pin_sha", validated_source["sha"])
@@ -1004,6 +1012,9 @@ class RecordsStore(_BaseLaneStore):
                 forbid_dev_only=not allow_dev_only,
             )
 
+            if pending := self.get_meta_json("pending_coverage", None):
+                if not pending.get("batchId"):
+                    self._set_meta_json(db, "pending_coverage", dict(pending, batchId=prepared.batch_id))
             # Map each (type, key) to its allocated sequence number.
             ordered_items = sorted(batch_items, key=lambda it: wire.utf8_row_sort_key(it.type, it.key))
             seq_by_key = {(it.type, it.key): start_seq + i for i, it in enumerate(ordered_items)}

@@ -13,34 +13,34 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-14T12:56:09.994Z",
-  "duration_seconds": 565871,
+  "ended": "2026-12-14T13:59:16.851Z",
+  "duration_seconds": 569658,
   "stats": {
-    "turns": 53,
-    "api_calls": 1883,
-    "tool_calls": 4054,
-    "tool_errors": 74,
+    "turns": 54,
+    "api_calls": 2016,
+    "tool_calls": 4270,
+    "tool_errors": 77,
     "compactions": 6,
     "peak_context_tokens": 550056,
     "usage": {
-      "input_tokens": 5248597,
-      "output_tokens": 760815,
-      "cache_read_input_tokens": 554405376,
+      "input_tokens": 5379739,
+      "output_tokens": 799128,
+      "cache_read_input_tokens": 604802944,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2183,
-    "exec": 1786,
+    "Bash": 2280,
+    "exec": 1889,
     "apply_patch": 54,
     "wait": 19,
+    "send_message": 13,
+    "spawn_agent": 6,
     "send_message_to_user_async": 5,
     "request_user_input_async": 3,
-    "spawn_agent": 3,
     "followup_task": 1
   },
   "files_touched": [
-    "llm-dlc/tools/test_viewer_export_protocol.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/brief_queue.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/single_run.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/test_review_phase.py",
@@ -49,6 +49,7 @@
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/writer_commit.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/writer_projections.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/writer_runs.py",
+    "~/code/in-the-loop-viewer-contract-pin/llm-dlc/tools/test_viewer_export_protocol.py",
     "~/code/in-the-loop-viewer-export/llm-dlc/tools/test_viewer_export_integration.py",
     "~/code/in-the-loop-viewer-export/llm-dlc/tools/viewer_export/cli.py",
     "~/code/in-the-loop-writer-reinstall/ARCHITECTURE.md",
@@ -187,24 +188,24 @@
     {
       "index": 6,
       "started": "2026-12-14T05:40:12.315Z",
-      "ended": "2026-12-14T12:56:09.994Z",
-      "turns": 4,
-      "api_calls": 227,
+      "ended": "2026-12-14T13:59:16.851Z",
+      "turns": 5,
+      "api_calls": 360,
       "usage": {
-        "input_tokens": 242197,
-        "output_tokens": 63343,
-        "cache_read_input_tokens": 44263424,
+        "input_tokens": 373339,
+        "output_tokens": 101656,
+        "cache_read_input_tokens": 94660992,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 288414
+      "peak_context_tokens": 433943
     }
   ],
   "log": {
-    "sha256": "daa23a0b2f55e68c4b4e0687cd3d1593582f703f71d5d81b644d0ba39b474dc6",
-    "bytes": 24990079,
-    "lines": 15260,
+    "sha256": "f553055bf340c8b9a0aafd3fac0e4f1a7806182ea3cfdb2bfca602c6b14c6a4b",
+    "bytes": 26422208,
+    "lines": 16254,
     "gzip_bytes": null,
-    "cutId": "40392bd1ba0c1d4c7dea32a61cb8e53d2cfd02f19461262e4ca460e83b2c5f5c",
+    "cutId": "f88317fd902ad4cfcc977ce404073e695a08841a81f24bf49ab50f5da4b98ea8",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2161,6 +2162,14 @@
       "summary": "Pin the viewer v2 schema bundle and interoperability vector",
       "body": "Record the consumer's digest inventory and 222-byte commit-day vector beside the producer schemas. Check every schema and the sorted bundle hash offline, and compare the emitted segment with the exact vector bytes. The 17 schema files and exporter behavior are unchanged.\n\nAll 14 affected protocol tests and the cost inventory lint passed. A disposable copy rejected a same-length schema edit, a rehashed schema with a stale bundle digest, and a vector missing its final newline.",
       "log_sha256": "daa23a0b2f55e68c4b4e0687cd3d1593582f703f71d5d81b644d0ba39b474dc6"
+    },
+    {
+      "change_id": "otmuzslumuukwmzlmwpqzxysvmusqurk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile viewer coverage and seed the demonstration copy",
+      "body": "Decode the three evidence-bound review-start exceptions without changing dispatch or historical records. Audit the pinned queue on refresh. Validate metrics against session, source digest and policy, preserve pending coverage through receipts and require a scoped dev decision for omissions. Check the demonstration copy against shared viewer slot rules and reference evidence.\n\nAll 397 tests in 22 affected suites passed, along with the inventory lint. Both the 2,217 and 2,247 event histories replayed cleanly. The three mismatched private projections now agree with the last durable transitions, preserving five older exceptions and 37 separate completions. Confirmed the historical 1,121 flat results and detected both stale metrics at 0b7a80be.",
+      "log_sha256": "f553055bf340c8b9a0aafd3fac0e4f1a7806182ea3cfdb2bfca602c6b14c6a4b"
     }
   ],
   "logs": {
@@ -3025,6 +3034,15 @@
       "lines": 15260,
       "gzip_bytes": null,
       "cutId": "40392bd1ba0c1d4c7dea32a61cb8e53d2cfd02f19461262e4ca460e83b2c5f5c",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "f553055bf340c8b9a0aafd3fac0e4f1a7806182ea3cfdb2bfca602c6b14c6a4b": {
+      "url": null,
+      "bytes": 26422208,
+      "lines": 16254,
+      "gzip_bytes": null,
+      "cutId": "f88317fd902ad4cfcc977ce404073e695a08841a81f24bf49ab50f5da4b98ea8",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }

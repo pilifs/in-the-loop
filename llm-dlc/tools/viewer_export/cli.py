@@ -128,6 +128,10 @@ def build_status(
                 "pendingBytes": rs.pending_bytes(),
                 "readyDiskBytes": ob.ready_disk_bytes("records"),
                 "coverage": rs.coverage(),
+                "pendingCoverage": rs.get_meta_json("pending_coverage", None),
+                "lastAudit": rs.get_meta("last_audit"),
+                "exceptions": {state: sum(x["status"] == state for x in rs.get_meta_json(
+                    "coverage_exceptions", {}).values()) for state in ("new", "still open", "resolved", "regressed")},
                 "recordCounts": rs.record_counts(),
                 "receipts": rs.receipt_summary(dests),
             }
@@ -250,9 +254,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p_init = sub.add_parser("init", parents=[common], help="Verify and adopt C's two-file private seed")
     p_init.add_argument("--seed", type=Path, required=True, help="Directory holding seed.json and rows.ndjson")
     p_init.add_argument(
-        "--accept-incomplete",
-        action="store_true",
-        help="Explicitly accept an incomplete seed out of shadow mode",
+        "--coverage-decision", type=Path,
+        help="Private seed-bound authorization for a bounded dev rehearsal",
     )
 
     p_once = sub.add_parser("once", parents=[common], help="Run one bounded export cycle")
@@ -269,7 +272,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_serve.add_argument("--records-interval", type=float, default=5.0, help="Seconds between records ticks")
     p_serve.add_argument("--live-interval", type=float, default=2.0, help="Seconds between live flushes")
     p_serve.add_argument("--reconcile-interval", type=float, default=60.0, help="Seconds between receipt/GC sweeps")
-    p_serve.add_argument("--retention-seconds", type=int, default=0, help="Retention seconds after all destinations ack")
+    p_serve.add_argument("--retention-seconds", type=int, default=86400, help="Retention seconds after all destinations ack")
     p_serve.add_argument("--live-spool", type=Path, default=None, help="Optional NDJSON live spool file")
     p_serve.add_argument("--live-socket", type=Path, default=None, help="Optional Unix SOCK_DGRAM socket path")
     p_serve.add_argument("--allow-live-text", action="store_true", help="Enroll redacted live reply/task text mode")
@@ -289,7 +292,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Ingest destination receipts, run GC, and optionally re-anchor or full-scan",
     )
     p_rec.add_argument("--lane", choices=("records", "live", "both"), default="both")
-    p_rec.add_argument("--retention-seconds", type=int, default=0)
+    p_rec.add_argument("--retention-seconds", type=int, default=86400)
     p_rec.add_argument("--live-ready-max-bytes", type=int, default=None)
     p_rec.add_argument("--live-ready-max-age", type=int, default=None)
     p_rec.add_argument(
@@ -321,6 +324,11 @@ def _print_result(data: dict[str, Any], *, as_json: bool) -> None:
 def _cmd_init(args: argparse.Namespace) -> int:
     seed = wire.load_seed_dir(args.seed, allow_dev_only=args.include_dev_only)
     epoch = wire.validate_epoch(args.epoch) if args.epoch else seed.epoch
+    decision = None
+    if args.coverage_decision:
+        from .coverage_policy import authorize
+        decision = json.loads(args.coverage_decision.read_bytes())
+        authorize(seed, decision, args.env, args.destination, args.root)
     if epoch != seed.epoch:
         raise wire.OutboxConflictError(f"--epoch {epoch} disagrees with seed.json epoch {seed.epoch}")
     ob = _outbox.Outbox(args.outbox, epoch, repo_root=args.root)
@@ -350,7 +358,7 @@ def _cmd_init(args: argparse.Namespace) -> int:
         res = engine.init_from_seed(
             args.seed,
             destinations=args.destination,
-            accept_incomplete=args.accept_incomplete,
+            decision=decision,
             dry_run=False,
         )
     _print_result(res, as_json=args.json)

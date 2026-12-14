@@ -39,7 +39,7 @@ python3 llm-dlc/tools/viewer_export.py init \
   --outbox ~/.local/share/in-the-loop/viewer-outbox \
   --state-root ~/.local/state/in-the-loop/viewer-export \
   --env dev \
-  --destination dev-r2 \
+  --destination dev \
   --json
 
 # 2. Run one bounded incremental cycle (records, live, or both)
@@ -59,7 +59,7 @@ python3 llm-dlc/tools/viewer_export.py serve \
   --state-root ~/.local/state/in-the-loop/viewer-export \
   --env dev \
   --epoch <32-hex-epoch> \
-  --destination dev-r2 \
+  --destination dev \
   --records-interval 5 \
   --live-interval 2 \
   --live-socket ~/.local/state/in-the-loop/viewer-export/dev/live.sock
@@ -71,7 +71,7 @@ python3 llm-dlc/tools/viewer_export.py status \
   --state-root ~/.local/state/in-the-loop/viewer-export \
   --env dev \
   --epoch <32-hex-epoch> \
-  --destination dev-r2 \
+  --destination dev \
   --json
 
 # 5. Ingest B's destination receipts and run retention-aware garbage collection
@@ -81,7 +81,7 @@ python3 llm-dlc/tools/viewer_export.py reconcile \
   --state-root ~/.local/state/in-the-loop/viewer-export \
   --env dev \
   --epoch <32-hex-epoch> \
-  --destination dev-r2 \
+  --destination dev \
   --retention-seconds 3600 \
   --json
 
@@ -98,7 +98,7 @@ python3 llm-dlc/tools/viewer_export.py check \
 ### Publication and recovery
 
 - An incomplete seed stays private. Verify the missing coverage before repeating the same init with
-  `--accept-incomplete`. An offline seed (`resume=null`) still needs a verified anchor.
+  `--coverage-decision FILE`. An offline seed (`resume=null`) still needs a verified anchor.
   Neither startup nor recovery moves blocked snapshots into `ready`.
 - The exporter only sends selected queue configuration labels. Prompt overrides, arbitrary settings and
   operator comments stay private. An unreadable queue or one without an explicit inventory leaves the
@@ -155,3 +155,32 @@ records consumption in the live transaction, then rotates a fully consumed mirro
 or unreachable relay can lose live events. It cannot hold up the producer waiting for disk I/O.
 The mirror filters complete enrolled text with factory rules before clipping and before either
 transport. Keep enrollment off until the viewer's pause and purge exercise passes.
+
+## Coverage and rehearsal
+
+The inaugural release requires complete coverage. Serve only the records lane until the
+separate live acceptance and purge checks pass. Leave text disabled. Use a distinct state
+root, outbox and epoch per destination. Check the stored destinations before starting.
+Pass `--destination dev --retention-seconds 86400` to both serve and reconcile during a
+rehearsal. Freeze a private copy of the chain before collection. A destination behind a
+receipt needs explicit recovery and a fresh audit before reclaiming anything.
+
+| Feature and owner | Key and evidence from the first v2 cut | Retry and recovery |
+|---|---|---|
+| Queue operator | Entry name, validated watcher sample and its compatible journal | On changed queue or journal, replay ordered transitions and separate assembly records. Hide disputed history and hold public promotion on disagreement. |
+| Brief author | Case name and matching path in the public tree | Keep a pending case without text until its document arrives at a checkpoint. Check renames and unexpected omissions. |
+| Metrics renderer | Session ID, log digest and redaction policy | Revisit affected IDs on confirmed projections and full audits. Keep the previous coherent pair while pending. Withhold new numbers. Withdrawals override previous URLs. |
+| Editorial owner | Page and slot, required text and references from the versioned policy | Recheck copy and referenced changes at checkpoints. Keep the prior generation on failure. Optional slot removal needs its key in the copy file's retired array. |
+
+Earlier history can be backfilled only from pinned evidence. The initial copy is demonstration
+text for the private rehearsal. The mirrored policy in `llm-dlc/site/policy.json` comes from
+the viewer compiler. The producer and consumer must agree before publication.
+
+The private store reports new, still open, resolved and regressed exceptions. A coverage-only
+change waits for the next real records batch and all destination receipts. No empty or dummy
+batch is emitted. Immediate standalone status delivery and public partial activation remain
+disabled. The viewer expires stale observations. For a dev-only incomplete rehearsal a
+`--coverage-decision FILE` must specify policy `viewer-dev/1`, seedId, owner, UTC expires,
+limitations mapping every omitted scope to its exact coverage and behavior mapping each to
+`hide`. Only brief, session and usage-day may be omitted. The confirmed checkpoint, writer
+and epoch must agree. No decision turns incomplete coverage into complete coverage.

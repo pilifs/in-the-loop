@@ -111,7 +111,8 @@ class Evidence(unittest.TestCase):
         self.assertEqual(report["stale"], [stale])
         self.assertEqual(report["orphanDecisions"], [orphan])
         self.assertEqual(audit.rows["issue", pending]["data"]["publicStatus"], "candidate")
-        self.assertTrue(audit.rows["site-copy", "home.main"]["data"]["draft"])
+        self.assertNotIn(("site-copy", "home.main"), audit.rows)
+        self.assertEqual(audit.details["siteCopy"]["drafts"], ["home.main"])
         self.assertEqual(audit.details["siteCopy"]["placeholders"], {"home.main": 2})
 
     def test_prefix_collision_stops_ambiguous_identity(self):

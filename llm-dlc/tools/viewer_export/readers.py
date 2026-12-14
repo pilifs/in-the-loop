@@ -24,7 +24,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Iterator, Sequence
 
-from . import ledger_reader
+from . import ledger_reader, coverage_policy
 from . import wire
 
 TOOLS_DIR = Path(__file__).resolve().parent.parent
@@ -979,6 +979,8 @@ def read_sessions_bundle(
     latest_gzip = 0
     all_gzip = 0
     snapshots = 0
+    pending = {}
+    eligible = 0
     empty_sessions = 0
     public_base = "https://terminalvalue.net/raw-traces/"
 
@@ -986,11 +988,17 @@ def read_sessions_bundle(
         m_raw = blobs.get(f"llm-dlc/traces/{sid}/manifest.json")
         met_raw = blobs.get(f"llm-dlc/traces/{sid}/metrics.json")
         manifest = manifests[sid] if m_raw else None
-        metrics = json.loads(met_raw.decode("utf-8")) if met_raw else None
+        try:
+            metrics = json.loads(met_raw) if met_raw else None
+        except ValueError:
+            metrics = None
         if not isinstance(manifest, dict) and not isinstance(metrics, dict):
             continue
         manifest = manifest if isinstance(manifest, dict) else {}
-        metrics = metrics if isinstance(metrics, dict) else {}
+        eligible += 1
+        reason = coverage_policy.metrics_gap(sid, manifest, metrics)
+        if reason:
+            metrics = {}
 
         totals = metrics.get("totals") if isinstance(metrics.get("totals"), dict) else {}
         by_model = [m for m in (metrics.get("by_model") or []) if isinstance(m, dict)]
@@ -1031,6 +1039,12 @@ def read_sessions_bundle(
             ledger_views=ledger_views,
             ledger_transfers=ledger_transfers,
         )
+
+        if reason:
+            pending[sid] = dict(reason=reason, state=archive_state, url=public_url,
+                                digest=wire.sha256_hex(met_raw or b""),
+                                log=(log or {}).get("sha256"))
+            continue
 
         tokens_out: dict[str, Any] = {
             "input": int(totals.get("input_tokens") or 0),
@@ -1194,7 +1208,7 @@ def read_sessions_bundle(
         usage_out.append((bk, item))
 
     archive_item: dict[str, Any] = {
-        "sessions": len(sessions_out),
+        "sessions": eligible,
         "latestGzipBytes": latest_gzip,
         "publicBase": public_base,
     }
@@ -1209,7 +1223,8 @@ def read_sessions_bundle(
         "destinations": destinations,
         "usageDays": usage_out,
         "archive": ("archive", archive_item),
-        "coverage": "complete" if only_session_ids is None else "partial",
+        "pending": pending,
+        "coverage": "complete" if only_session_ids is None and not pending else "partial",
     }
 
 
@@ -2155,47 +2170,25 @@ def read_landings(
 # ---- Domain 6: Site copy ----------------------------------------------------
 
 
-def read_site_copy(
-    git: GitPinned,
-    *,
-    home_dir: str | None = None,
-) -> tuple[list[tuple[str, dict[str, Any]]], str, list[str]]:
-    """
-    Read pinned llm-dlc/site/copy.json when present. Keeps unavailable/draft copy explicit.
-    """
-    raw = git.read_text("llm-dlc/site/copy.json")
+def read_site_copy(git, *, home_dir=None, lookup=None):
+    """Only a fully validated replacement can displace previously verified text."""
+    raw = git.read_text(coverage_policy.COPY)
     if raw is None:
-        return [], "unavailable", ["llm-dlc/site/copy.json absent at pinned commit"]
+        return [], "unavailable", ["site copy absent at pinned revision"]
+    if lookup is None:
+        cache = {}
+        def lookup(kind, key):
+            if kind not in cache:
+                read = read_changes if kind == "change" else read_issues
+                cache[kind] = dict(read(git)[0])
+            return cache[kind].get(key)
     try:
-        doc = json.loads(raw)
-    except ValueError as exc:
-        return [], "unavailable", [f"llm-dlc/site/copy.json unreadable: {exc}"]
-    slots = doc.get("copy") if isinstance(doc, dict) else None
-    if not isinstance(slots, list):
-        return [], "unavailable", ["llm-dlc/site/copy.json missing 'copy' list"]
-
-    out: list[tuple[str, dict[str, Any]]] = []
-    seen: set[str] = set()
-    for entry in slots:
-        if not isinstance(entry, dict):
-            continue
-        item: dict[str, Any] = {
-            "page": str(entry.get("page") or ""),
-            "slot": str(entry.get("slot") or ""),
-            "format": str(entry.get("format") or "text"),
-            "text": str(entry.get("text") or ""),
-            "origin": "llm-dlc/site/copy.json",
-        }
-        if "draft" in entry:
-            item["draft"] = bool(entry["draft"])
-        key = wire.derive_record_key("site-copy", item)
-        if key in seen:
-            raise wire.CollisionError(f"duplicate site-copy key {key!r} in llm-dlc/site/copy.json")
-        seen.add(key)
-        redacted, _ = wire.redact_payload(item, home=home_dir)
-        out.append((key, redacted))
-    out.sort(key=lambda pair: pair[0])
-    return out, "complete", []
+        rows, notes = coverage_policy.editorial(json.loads(raw), lookup)
+    except (ValueError, wire.ValidationError):
+        return [], "unavailable", ["invalid or ambiguous site copy"]
+    if notes:
+        return [], "unavailable", notes
+    return [(key, wire.redact_payload(data, home=home_dir)[0]) for key, data in rows], "complete", []
 
 
 # ---- Documented public reader interface for Agent C -------------------------
@@ -2299,11 +2292,11 @@ def read_pinned_bundle(
             if "session" in want:
                 for k, d in sb["sessions"]:
                     collected.append(("session", k, d))
-                coverage["session"] = "complete"
+                coverage["session"] = sb["coverage"]
             if "usage-day" in want:
                 for k, d in sb["usageDays"]:
                     collected.append(("usage-day", k, d))
-                coverage["usage-day"] = "complete"
+                coverage["usage-day"] = sb["coverage"]
             if "trace-archive" in want:
                 k, d = sb["archive"]
                 collected.append(("trace-archive", k, d))

@@ -172,6 +172,21 @@ def _make_landing_line(run: str, attempt: str, *, opened: str, closed: str, outc
     return json.dumps(row, separators=(",", ":"))
 
 
+def _copy_fixture(intro):
+    from viewer_export.coverage_policy import POLICY
+    slots = []
+    for key, fmt in POLICY["required"].items():
+        page, slot = key.split(".", 1)
+        value = intro if key == "home.intro" else "Example"
+        if key == "home.featured":
+            value = json.dumps({**dict.fromkeys(POLICY["featuredFields"], "Example"),
+                                "changeId": "pr:github.com/acme/widget#42"})
+        if key == "prompts.list":
+            value = json.dumps([{"title":"Example", "text":"Example"}])
+        slots.append(dict(page=page, slot=slot, text=value, format=fmt))
+    return {"copy": slots}
+
+
 def _setup_fixture_repo(root: Path) -> tuple[commit_writer.Authority, str, Path, Path]:
     """Create a real temporary Git repository with writer authority and complete v2 inputs."""
     repo = root / "repo"
@@ -249,7 +264,7 @@ def _setup_fixture_repo(root: Path) -> tuple[commit_writer.Authority, str, Path,
             repo / f"llm-dlc/traces/{sid}/manifest.json",
             {
                 "schema": "llm-trace-manifest/v1",
-                "session_id": sid,
+                "session_id": sid, "redaction_policy": 11,
                 "status": "ended",
                 "title": f"Session {sid}",
                 "client": {"tool": "claude", "version": "1.0"},
@@ -271,7 +286,8 @@ def _setup_fixture_repo(root: Path) -> tuple[commit_writer.Authority, str, Path,
         _write_json(
             repo / f"llm-dlc/traces/{sid}/metrics.json",
             {
-                "schema": "llm-trace-metrics/v2",
+                "schema": "llm-trace-metrics/v2", "session_id": sid,
+                "source": {"log_sha256": log_sha, "redaction_policy": 11},
                 "totals": {
                     "api_calls": calls,
                     "tool_calls": calls * 2,
@@ -334,13 +350,7 @@ def _setup_fixture_repo(root: Path) -> tuple[commit_writer.Authority, str, Path,
         {"pull-requests": {"for": "PR proofs", "settings": {"model": "claude-opus-4-6"}}},
     )
     _write_json(
-        repo / "llm-dlc/site/copy.json",
-        {
-            "copy": [
-                {"page": "home", "slot": "intro", "format": "text", "text": "Factory intro"},
-                {"page": "home", "slot": "draft-note", "format": "text", "text": "WIP", "draft": True},
-            ]
-        },
+        repo / "llm-dlc/site/copy.json", _copy_fixture("Factory intro"),
     )
 
     base_sha = _commit(repo, "Initial factory tree\n\nLLM-Trace: sess-a", date="2026-12-09T12:00:00Z")
@@ -537,7 +547,8 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                 _write_json(
                     repo / "llm-dlc/traces/sess-b/metrics.json",
                     {
-                        "schema": "llm-trace-metrics/v2",
+                        "schema": "llm-trace-metrics/v2", "session_id": "sess-b",
+                        "source": {"log_sha256": "2"*64, "redaction_policy": 11},
                         "totals": {
                             "api_calls": 6,
                             "tool_calls": 12,
@@ -811,7 +822,7 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                 eng.run_once(now="2026-12-10T10:05:00.000Z")
                 # Seeded site-copy rows MUST be preserved when llm-dlc/site/copy.json is missing!
                 self.assertIsNotNone(rs.get_record("site-copy", "home.intro"))
-                self.assertIsNotNone(rs.get_record("site-copy", "home.draft-note"))
+                self.assertIsNotNone(rs.get_record("site-copy", "about.body"))
                 self.assertTrue(ob.verify_lane("records", lane_store=rs)["ok"])
 
             # Verify a fresh pre-admission paused authority has zero deliveries/commands after read_authority_snapshot.
@@ -847,13 +858,7 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
             repo_id = authority.baseline()["repository"]
             for i in range(4):
                 _write_json(
-                    repo / "llm-dlc/site/copy.json",
-                    {
-                        "copy": [
-                            {"page": "home", "slot": "intro", "format": "text", "text": f"Factory intro v{i + 1}"},
-                            {"page": "home", "slot": "draft-note", "format": "text", "text": "WIP", "draft": True},
-                        ]
-                    },
+                    repo / "llm-dlc/site/copy.json", _copy_fixture(f"Factory intro v{i + 1}"),
                 )
                 nxt = _commit(repo, f"Update site copy v{i + 1}", date=f"2026-12-10T12:0{i}:00Z")
                 _admit_commit(authority, cur, nxt, f"sub-dup-{i}")

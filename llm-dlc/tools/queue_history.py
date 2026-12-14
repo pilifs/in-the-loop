@@ -7,6 +7,7 @@ from collections import Counter
 import hashlib
 import subprocess
 import json
+import re
 from pathlib import Path
 
 import queue_state as state
@@ -22,8 +23,84 @@ INFORMATION = frozenset(("add-source", "defaults", "notes", "set", "failed", "br
                          "whole-brief", "batch-preparation", "archive-dead-letter"))
 
 
+# Observations carry evidence, never permission to transition.
+OBSERVATIONS = {
+    "family-assigned": ("name",),
+    "setup-reused": ("name", "record"),
+    "setup-record": ("name", "run"),
+    "fork-record-deferred": ("family", "why"),
+    "fork-record-problem": ("family", "why"),
+    "handover-refused": ("why",),
+    "release-batch": ("batch",),
+    "proving-session-closed": ("name",),
+    "review-notes-mirrored": ("name", "run", "source"),
+    "review-warning": ("name", "why"),
+    "review-skipped": ("name", "domainRun", "why"),
+    "review-pending": ("name", "domainRun", "why"),
+    "review-waived": ("name", "domainRun", "why"),
+    "case-job-checkpoint": ("name", "run", "forEntry", "session", "commit", "at"),
+    "setup-continued": ("name", "run", "owed", "why"),
+    "delegate-withdrawn": ("name", "reason"),
+    "manual-watcher-handover": ("run", "generation", "occurrence", "id"),
+}
+EVIDENCE = json.loads(Path(__file__).with_name("viewer-queue-regressions.json").read_bytes())
+PAIRS = {p["transition"]["id"]: p for p in EVIDENCE["reviewPairs"]}
+
+
+def observation(row):
+    action = row["action"]
+    def digest(v):
+        return isinstance(v, str) and bool(re.fullmatch("[0-9a-f]{64}", v))
+    if any(not isinstance(row.get(k), str) or not row[k].strip() for k in ("time", *OBSERVATIONS[action])):
+        return False
+    if action == "manual-watcher-handover":
+        return digest(row["generation"]) and digest(row["occurrence"]) and row["id"] == row["occurrence"]
+    if not isinstance(row.get("by"), str) or not row["by"].strip():
+        return False
+    if action == "family-assigned":
+        return isinstance(row.get("family"), dict) and bool(row["family"].get("key"))
+    if action == "review-warning":
+        run = row.get("domainRun") or row.get("run")
+        return isinstance(run, str) and bool(run.strip())
+    if action == "review-waived":
+        head = row.get("head")
+        return isinstance(head, list) and len(head) == 1 and bool(re.fullmatch("[0-9a-f]{40}", str(head[0])))
+    if action == "delegate-withdrawn":
+        return digest(row.get("planSha256")) and str(row.get("round", "")).isdigit()
+    if action in ("setup-continued", "case-job-checkpoint"):
+        n = row.get("leg" if action == "setup-continued" else "legs")
+        return type(n) is int and n > 0
+    return True
+
+
+def legacy_review(row, op, notes):
+    """The three pre-76575108 dispatches consumed review-start without launching a reviewer."""
+    pair = PAIRS.get(row["id"])
+    if not pair or op.get("args") != {"step": "review-start"}:
+        return None
+    name = row["name"]
+    item = op["input"]
+    evidence = notes.get((name, item["runs"].get("domain")), [])
+    if len(evidence) != 1:
+        raise ValueError("missing or ambiguous review observation")
+    note, = evidence
+    for doc, ref in ((row, pair["transition"]), (note, pair["note"])):
+        if (doc["name"] != name or name != ref["subject"] or doc["action"] != ref["action"]
+                or hashlib.sha256(state.row_bytes(doc)).hexdigest() != ref["sha256"]):
+            raise ValueError("review evidence mismatch")
+    if (op["event"] != "step-finished" or op["actor"] != "queue" or item["name"] != name
+            or item.get("generation") != row["before"].get("generation")
+            or note.get("generation") != item.get("generation") or "review" in item["runs"]
+            or item["runs"]["domain"] != note["domainRun"] or "review-start" in item["done"]
+            or dict(item, done=[*item["done"], "review-start"]) != op["result"]):
+        raise ValueError("invalid historical review operation")
+    return dict(name=name, transaction=row["id"], outcome=pair["outcome"],
+                note=pair["note"]["sha256"], transition=pair["transition"]["sha256"])
+
+
 def replay(rows, snapshot=None, *, root=None):
     durable, ids = {}, set()
+    notes, legacy = {}, []
     entries, expected, placements = {}, {}, set()
     additions, witnessed, exceptions = {}, {}, []
     revision = None
@@ -34,6 +111,14 @@ def replay(rows, snapshot=None, *, root=None):
     compared, differences, informational, implied = Counter(), [], Counter(), Counter()
     for line, row in enumerate(rows, 1):
         action, name = row["action"], row.get("name")
+        if action in OBSERVATIONS:
+            if not observation(row):
+                differences.append({"line": line, "event": action, "why": "invalid observation"})
+            else:
+                informational[action] += 1
+                if action in ("review-skipped", "review-warning") and row.get("domainRun"):
+                    notes.setdefault((name, row["domainRun"]), []).append(row)
+            continue
         if action == "failed" and name:
             witnessed[name] = str(row.get("problem", ""))
         if action in INFORMATION:
@@ -63,7 +148,11 @@ def replay(rows, snapshot=None, *, root=None):
                 before, after = row["before"], row["after"]
                 if name in durable and before != durable[name]:
                     raise ValueError("durable state does not follow the previous transaction")
+                exception = None
                 for operation in row["operations"]:
+                    if decoded := legacy_review(row, operation, notes):
+                        exception = decoded
+                        continue
                     item = copy.deepcopy(operation["input"])
                     if operation["event"] == "await-round" and "rounds" not in item and "rounds" in operation["result"]:
                         # Recorded before the input carried the awaited round's plan (2026-12-07): the plan the
@@ -121,6 +210,8 @@ def replay(rows, snapshot=None, *, root=None):
                 elif not row["operations"] or row["operations"][-1]["result"].get("hold") != after:
                     raise ValueError("saved hold differs from the authorized operation")
                 durable[name] = after
+                if exception:
+                    legacy.append(exception)
                 compared[action] += 1
             except (KeyError, ValueError, TypeError, state.Problem) as exc:
                 differences.append({"line": line, "event": action, "why": str(exc)})
@@ -207,8 +298,9 @@ def replay(rows, snapshot=None, *, root=None):
             snapshot["hold"] = state.run_common.portable_value(snapshot["hold"], root)
         state.validate(snapshot)
         by_name = {e["name"]: e for e in state.everywhere(snapshot)}
+        projected = state.audit_view(snapshot)
         for name, projection in durable.items():
-            if state.audit_view(snapshot).get(name) != projection:
+            if projected.get(name) != projection:
                 differences.append({"name": name, "why": "snapshot differs from its last durable transition"})
         for missing in sorted(expected.keys() - by_name.keys() - durable.keys()):
             if additions.get(missing) in CALIBRATION_ADDS and expected[missing] == "queued" and not entries[missing]["runs"]:
@@ -263,7 +355,7 @@ def replay(rows, snapshot=None, *, root=None):
                 gaps.append({**row, "evidence": witness})
             else:
                 differences.append({**row, "why": "queue snapshot disagrees with its command journal"})
-    return {"compared": dict(compared), "informational": dict(informational), "implied": dict(implied),
+    return {"legacyReviews": legacy, "compared": dict(compared), "informational": dict(informational), "implied": dict(implied),
             "historicalExceptions": exceptions, "separateProjectRecords": gaps, "differences": differences}
 
 

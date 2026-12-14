@@ -1,0 +1,232 @@
+{
+  "copy": [
+    {
+      "page": "site",
+      "slot": "tagline",
+      "format": "text",
+      "text": "A pragmatic Java formal verification pipeline"
+    },
+    {
+      "page": "site",
+      "slot": "footer",
+      "format": "text",
+      "text": "Test edition of the in-the-loop factory viewer"
+    },
+    {
+      "page": "home",
+      "slot": "intro",
+      "format": "text",
+      "text": "AI agents build a verifier, then check how Java changes affect callers."
+    },
+    {
+      "page": "home",
+      "slot": "featured",
+      "format": "json",
+      "text": "{\"changeId\":\"pr:github.com/fasterxml/jackson-core#1825\",\"headline\":\"Two releases.\\nOne callback.\",\"question\":\"Can two releases return the same recycler twice?\",\"lead\":\"With one pool installed, each of 12,264 completed orders produced exactly one callback on the repaired recycler.\",\"summary\":\"In the prepared-release assessment on the repaired recycler with one installed recording pool, all 12,264 completed instruction orders produced exactly one typed callback. With no pool, both calls returned silently.\",\"scopeTitle\":\"Scope of this result\",\"scopeBody\":\"Prepared-release assessment on the repaired implementation: two prepared releases, 12,264 complete instruction orders and 50,425 prefixes. Longer histories involving later borrowers remain open across the full change.\",\"diagramKind\":\"two-releases\",\"diagramCaption\":\"One possible order (illustrative, not an execution trace). Either caller can clear the reference first; only one gets the pool.\",\"steps\":[{\"phase\":\"Input\",\"title\":\"Pull request\",\"detail\":\"Jackson Core #1825\",\"body\":\"The change affects which pool receives a recycler when callers overlap. The factory compares behaviour on the parent and changed revisions.\"},{\"phase\":\"Specify\",\"title\":\"Claim\",\"detail\":\"One callback per installation\",\"body\":\"With a single pool installed, can two concurrent releases send the same recycler back twice? State the caller setup before running the check.\"},{\"phase\":\"Verify\",\"title\":\"Order exploration\",\"detail\":\"12,264 complete orders\",\"body\":\"The prepared-release assessment explored 12,264 complete instruction orders and 50,425 prefixes on the repaired recycler.\"},{\"phase\":\"Evidence\",\"title\":\"Result\",\"detail\":\"Exactly one callback\",\"body\":\"Every completed order with a recording pool delivered one typed callback. Longer histories involving both exits or a later borrower still have open obligations.\"}]}"
+    },
+    {
+      "page": "verdicts",
+      "slot": "established",
+      "format": "text",
+      "text": "Holds for every input within the stated bounds"
+    },
+    {
+      "page": "verdicts",
+      "slot": "refuted",
+      "format": "text",
+      "text": "A concrete input, shrunk and rerun on a real JVM"
+    },
+    {
+      "page": "verdicts",
+      "slot": "open",
+      "format": "text",
+      "text": "The available evidence leaves the claim undecided."
+    },
+    {
+      "page": "verdicts",
+      "slot": "observed",
+      "format": "text",
+      "text": "What the original JVM did on recorded inputs"
+    },
+    {
+      "page": "verdicts",
+      "slot": "established.short",
+      "format": "text",
+      "text": "holds for every input in bounds"
+    },
+    {
+      "page": "verdicts",
+      "slot": "observed.short",
+      "format": "text",
+      "text": "what the JVM did on recorded inputs"
+    },
+    {
+      "page": "verdicts",
+      "slot": "refuted.short",
+      "format": "text",
+      "text": "a real input that breaks it"
+    },
+    {
+      "page": "verdicts",
+      "slot": "open.short",
+      "format": "text",
+      "text": "undecided, never a pass"
+    },
+    {
+      "page": "proofs",
+      "slot": "intro",
+      "format": "text",
+      "text": "Explore the changes the factory has assessed and the evidence for each claim."
+    },
+    {
+      "page": "proofs",
+      "slot": "synthetic-note",
+      "format": "text",
+      "text": "Synthetic changes are proved on mock projects inside the factory."
+    },
+    {
+      "page": "proofs",
+      "slot": "footnote",
+      "format": "text",
+      "text": "Each change links to its claims, methods and recorded evidence."
+    },
+    {
+      "page": "projects",
+      "slot": "intro",
+      "format": "text",
+      "text": "Explore open-source Java projects and the changes assessed in each one."
+    },
+    {
+      "page": "projects",
+      "slot": "pick-note",
+      "format": "text",
+      "text": "Select a project to see its changes."
+    },
+    {
+      "page": "projects",
+      "slot": "footnote",
+      "format": "text",
+      "text": "A claim states what should hold for callers. Check the assessment for the exact limits of the result."
+    },
+    {
+      "page": "issues",
+      "slot": "intro",
+      "format": "text",
+      "text": "These reviews flag possible issues for investigation. Only current register entries count as confirmed findings."
+    },
+    {
+      "page": "factory",
+      "slot": "intro",
+      "format": "text",
+      "text": "An agent takes a brief, submits work to the job runner and uses the results to decide what to try next. The watcher coordinates handoffs and records the outcome."
+    },
+    {
+      "page": "factory",
+      "slot": "analyze",
+      "format": "text",
+      "text": "Follow the links to the public records behind these figures. The prompts below suggest questions to explore."
+    },
+    {
+      "page": "factory",
+      "slot": "settings-intro",
+      "format": "text",
+      "text": "Every brief carries its own settings: which agents run each step, how their sessions are shared, and when they hand over. These are this case’s, then the rules the whole factory runs under."
+    },
+    {
+      "page": "trends",
+      "slot": "intro",
+      "format": "text",
+      "text": "Explore how the work changes over time. Some daily totals are estimates because a session can use multiple models or effort levels."
+    },
+    {
+      "page": "queue",
+      "slot": "intro",
+      "format": "text",
+      "text": "Explore the briefs, handoffs and observed progress for each family."
+    },
+    {
+      "page": "live",
+      "slot": "idle",
+      "format": "text",
+      "text": "No current activity is available to display."
+    },
+    {
+      "page": "about",
+      "slot": "title",
+      "format": "text",
+      "text": "What the factory is, and why it exists"
+    },
+    {
+      "page": "about",
+      "slot": "summary",
+      "format": "text",
+      "text": "A demonstration of how Java changes move from a question to a reviewable result."
+    },
+    {
+      "page": "about",
+      "slot": "byline",
+      "format": "text",
+      "text": "Factory viewer demonstration"
+    },
+    {
+      "page": "about",
+      "slot": "date",
+      "format": "text",
+      "text": "14 December 2026"
+    },
+    {
+      "page": "about",
+      "slot": "body",
+      "format": "markdown",
+      "text": "## How the factory works\n\nThe team selects a Java change and states a claim about what callers can observe. Agents prepare the two revisions, run checks and record what the evidence supports.\n\n## How to read the results\n\nEach result applies to the inputs and bounds in its review. Follow the linked evidence to see what remains open."
+    },
+    {
+      "page": "prompts",
+      "slot": "list",
+      "format": "json",
+      "text": "[{\"title\":\"Where the tokens went\",\"text\":\"Clone github.com/pilifs/in-the-loop. From llm-dlc/traces/metrics.json, chart tokens in and out per day by model, and tell me which briefs drove the three busiest days.\"},{\"title\":\"Cost of a verified change\",\"text\":\"Clone github.com/pilifs/in-the-loop. Join the LLM-Trace lines in git log with verification/projects/*/review.json and estimate the tokens spent per verified merged pull request, by project.\"},{\"title\":\"How the agents work\",\"text\":\"Open the trace logs in github.com/pilifs/in-the-loop. Pick one landed brief and walk me through how its generate, setup and domain agents handed work to each other.\"},{\"title\":\"Which model does what\",\"text\":\"In github.com/pilifs/in-the-loop, use llm-dlc/traces/metrics.json to compare what each model was used for, and its tokens per call.\"},{\"title\":\"One refuted claim, explained\",\"text\":\"In github.com/pilifs/in-the-loop, pick one refuted claim from verification/projects/*/review.json. Explain the claim, the input that broke it, and whether it is a real problem for callers.\"},{\"title\":\"One issue end to end\",\"text\":\"In github.com/pilifs/in-the-loop, take RC-06f827b619 from verification/review-candidates.md and walk me through how it was found, from the merged pull request to the observed difference.\"},{\"title\":\"Synthetic vs open source\",\"text\":\"In github.com/pilifs/in-the-loop, compare examples/ (synthetic changes) with verification/projects/ (merged pull requests). Which kinds of defects does each catch?\"},{\"title\":\"The busiest day\",\"text\":\"Clone github.com/pilifs/in-the-loop. Using the LLM-Trace lines in git log, find the busiest day of commits and summarize what the factory worked on.\"},{\"title\":\"How the queue decides\",\"text\":\"In github.com/pilifs/in-the-loop, explain how brief families and llm-dlc/tools/brief_queue.py decide what runs next.\"},{\"title\":\"Rerun a proof\",\"text\":\"Clone github.com/pilifs/in-the-loop and rerun one example in examples/ with its recorded command. Do you get the same verdict?\"}]"
+    },
+    {
+      "page": "factory",
+      "slot": "rules.families",
+      "format": "text",
+      "text": "Briefs in the same family share a turn in the queue. The watcher can park a family while it waits."
+    },
+    {
+      "page": "factory",
+      "slot": "rules.dispatcher",
+      "format": "text",
+      "text": "The dispatcher coordinates starts and landings. A brief can keep its own session across cycles."
+    },
+    {
+      "page": "cards",
+      "slot": "kicker",
+      "format": "text",
+      "text": "Java proof factory"
+    },
+    {
+      "page": "cards",
+      "slot": "home-title",
+      "format": "text",
+      "text": "The Java proof factory"
+    },
+    {
+      "page": "cards",
+      "slot": "home-sub",
+      "format": "text",
+      "text": "AI agents build a verifier, then check how Java changes affect callers."
+    },
+    {
+      "page": "cards",
+      "slot": "proofs-sub",
+      "format": "text",
+      "text": "{prs} pull requests across {projects} open-source Java projects, plus synthetic changes checked inside the factory."
+    },
+    {
+      "page": "cards",
+      "slot": "factory-sub",
+      "format": "text",
+      "text": "Explore the work of {models} models and the evidence recorded for their sessions."
+    }
+  ]
+}

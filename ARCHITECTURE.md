@@ -422,6 +422,13 @@ remain explicit. The importer can compare and upgrade a frozen earlier represent
 build. It owns no delivery, sequence, publication or switch of the active generation. Only the two files in
 the verified seed directory go to the continuous exporter.
 
+The [viewer coverage checks](llm-dlc/tools/viewer_export/coverage_policy.py) bind metrics to a
+session, log and redaction policy. The snapshot and incremental reader share editorial requirements
+and pinned queue replay. The three historical review launches without runs have a digest-bound
+decoder in the read-only replay. A failed launch remains failed. The exporter keeps unresolved
+exceptions and unacknowledged coverage in private state. A scoped, expiring decision can authorize
+an isolated dev rehearsal. Public activation still requires complete evidence.
+
 The [continuous viewer exporter](llm-dlc/viewer-export.md) follows the commit writer through short,
 read-only ledger snapshots. It adds no delivery to admission. Its records worker verifies the authority
 and confirmed develop checkpoint, then reads pinned Git objects and selected watcher labels.

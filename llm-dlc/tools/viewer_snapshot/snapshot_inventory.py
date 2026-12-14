@@ -13,6 +13,7 @@ def readers_digest():
     tools = Path(__file__).resolve().parent.parent
     paths = [*tools.glob("viewer_snapshot/*.py"), *tools.glob("viewer_export/schemas/v2/*.json"),
              *(tools / name for name in (
+                 "viewer_export/coverage_policy.py", "../site/policy.json", "viewer-queue-regressions.json",
                  "viewer_export/readers.py", "viewer_export/wire.py", "viewer_export/ledger_reader.py",
                  "queue_state.py", "queue_history.py", "review_candidates.py", "landing_timing.py",
                  "trace_publication.py", "promotion.py", "../../jobs/lifecycle.py", "../../verification/layout.py"))]

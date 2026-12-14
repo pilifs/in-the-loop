@@ -139,9 +139,7 @@ def collect(git, audit, capture, sessions):
             bindings.update(sid + "/" + d for d in logs)
             locators += sum(bool(v.get("url")) for v in logs.values() if isinstance(v, dict))
             latest[sid] = (doc.get("log") or {}).get("sha256")
-        else:
-            for day in doc.get("by_day") or []:
-                totals.update({k: int(day.get(v) or 0) for k, v in FIELDS.items()})
+        # Daily totals use the same validated inputs as the emitted buckets.
         blobs[dest] = raw
 
     commits(git, audit, bindings)
@@ -150,19 +148,24 @@ def collect(git, audit, capture, sessions):
     bundle = readers.read_sessions_bundle(TraceTree(git.repo_root, blobs), only_session_ids=set(sources),
                                           queue_sessions=sessions)
     usage_refs = defaultdict(set)
-    archive_refs = []
+    archive_refs = [ref for refs in sources.values() for ref in refs]
+    for sid, pending in bundle["pending"].items():
+        name = "manifest" if sid not in latest else "metrics"
+        path = f"llm-dlc/traces/{sid}/{name}.json"
+        missing[sid] = name if path not in blobs else pending["reason"]
+        audit.input("session", path, blobs.get(path), "missing" if path not in blobs else "withheld",
+                    reason=pending["reason"], key=sid)
+        for kind in ("session", "usage-day"):
+            audit.partial(kind, f"{sid}: {pending['reason']}")
     queue_ref = None
     if sessions:
         queue_ref = audit.input("session", "queue attribution", wire.canonical_bytes(sessions),
                                 origin="watcher", format="queue sessions")
     for sid, data in bundle["sessions"]:
         refs = sources[sid]
-        archive_refs.extend(refs)
-        if sid not in latest or len(refs) < 2:
-            missing[sid] = "manifest" if sid not in latest else "metrics"
-            audit.input("session", f"llm-dlc/traces/{sid}/{missing[sid]}.json", None, "missing", key=sid)
-            audit.partial("session", "missing manifest or metrics")
-            audit.partial("usage-day", "missing manifest or metrics")
+        metrics = json.loads(blobs[f"llm-dlc/traces/{sid}/metrics.json"])
+        for day in metrics["by_day"]:
+            totals.update({k: int(day.get(v) or 0) for k, v in FIELDS.items()})
         key = sid + "/" + str(latest.get(sid))
         if key in pub:
             data["archiveState"], data["publicUrl"], _ = pub[key]

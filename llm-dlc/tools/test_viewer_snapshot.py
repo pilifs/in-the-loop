@@ -99,11 +99,12 @@ class Handoff(Sandbox):
         originals.mkdir(exist_ok=True)
         digest = "a" * 64
         url = sync.log_url("one", digest)
-        manifest = dict(schema="llm-trace-manifest/v1", log=dict(sha256=digest),
+        manifest = dict(schema="llm-trace-manifest/v1", redaction_policy=11, log=dict(sha256=digest),
                         logs={digest: dict(url=url)}, session_id="one")
         sha = self.commit("Tiny source", {
             "llm-dlc/traces/one/manifest.json": json.dumps(manifest),
-            "llm-dlc/traces/one/metrics.json": '{"schema":"llm-trace-metrics/v2"}',
+            "llm-dlc/traces/one/metrics.json": json.dumps(dict(schema="llm-trace-metrics/v2",
+                session_id="one", source=dict(log_sha256=digest, redaction_policy=11), totals={}, by_day=[])),
             "llm-dlc/loops/brief-kinds.json": '{"kinds":{}}',
             "examples/index.json": '{"examples":[]}',
         })
@@ -188,7 +189,8 @@ class Handoff(Sandbox):
             engine = RecordsEngine(repo_root=self.root, records_store=store, outbox=ob,
                                    watcher_root=self.root, traces_state_root=state, originals_home=originals)
             # Deliberately tiny test-only seed, no external receiver.
-            start = engine.init_from_seed(run / "seed", accept_incomplete=True)
+            store.adopt_seed(wire.load_seed_dir(run / "seed"), accept_incomplete=True)
+            start = engine.init_from_seed(run / "seed")
             self.assertEqual(engine.run_once().status, "noop")
             self.assertEqual(observations(), original)
             with history.open("ab") as f:

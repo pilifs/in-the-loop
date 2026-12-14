@@ -8,7 +8,7 @@ from typing import Any, Callable, Sequence
 
 from . import ledger_reader
 from . import outbox as _outbox
-from . import readers
+from . import readers, coverage_policy
 from . import store as _store
 from . import wire
 
@@ -110,13 +110,15 @@ class RecordsEngine:
         seed_dir: Path,
         *,
         destinations: Sequence[str] = (),
-        accept_incomplete: bool = False,
+        decision: dict | None = None,
         dry_run: bool = False,
         now: str | None = None,
         before_rename_hook: Callable[[Path], None] | None = None,
         after_rename_hook: Callable[[Path], None] | None = None,
     ) -> dict[str, Any]:
         seed = wire.load_seed_dir(seed_dir, allow_dev_only=self.allow_dev_only)
+        if decision is not None:
+            coverage_policy.authorize(seed, decision, self.store.environment, destinations, self.repo_root)
         if dry_run:
             return {
                 "status": "dry-run",
@@ -129,13 +131,12 @@ class RecordsEngine:
                 "resume": seed.resume,
             }
         self.outbox.claim(self.store.owner)
-        stored, newly_adopted = self.store.adopt_seed(
-            seed,
-            destinations=destinations,
-            accept_incomplete=accept_incomplete,
-            allow_dev_only=self.allow_dev_only,
-            now=now,
-        )
+        with self.store.transaction() as db:
+            stored, newly_adopted = self.store.adopt_seed(
+                seed, destinations=destinations, accept_incomplete=decision is not None,
+                allow_dev_only=self.allow_dev_only, now=now)
+            if decision is not None:
+                self.store._set_meta_json(db, "coverage_decision", decision)
         materialized = False
         if stored.state != "reclaimed" and self.recovery_allowed():
             materialized = self.outbox.materialize_batch(
@@ -173,11 +174,14 @@ class RecordsEngine:
 
         recovered: list[str] = []
         paused = self.store.paused_reason()
+        decision = self.store.get_meta_json("coverage_decision", None)
+        if decision and wire.parse_iso_datetime(ts) >= wire.parse_iso_datetime(decision["expires"]):
+            raise wire.ExportError("coverage authorization expired, take a fresh cut")
         if self.store.shadow_mode() or (paused and not reanchor):
             return RecordsCycleResult(
                 status="paused", source_pin_sha=self.store.source_pin()["sha"],
                 paused_reason=paused or "incomplete seed in shadow mode",
-                notes=["Resolve coverage or explicitly accept the seed before publication."],
+                notes=["Resolve coverage and verify a fresh seed before publication."],
             )
         if reanchor:
             force_reconcile = True
@@ -318,10 +322,11 @@ class RecordsEngine:
         fences = (self._fences() if force_reconcile or self.store.get_meta("fence_stamp") != fence_stamp
                   else prior_fences)
         fence_sessions = self.store.sessions_for_destinations(fences ^ prior_fences)
-        prime = self.store.get_meta("usage_index_primed") != "2"
+        prime = self.store.get_meta("usage_index_primed") != "3"
+        journal_changed = auth.journal_oid != self.store.get_meta("queue_journal")
         work = {"sessionRowsRead": 0, "fullSessionScans": 0, "briefScans": 0, "landingFilesRead": 0,
                 "changedFences": len(fences ^ prior_fences)}
-        if (not (prime or force_reconcile or checkpoint_advanced or queue_changed or landing_changed
+        if (not (prime or journal_changed or force_reconcile or checkpoint_advanced or queue_changed or landing_changed
                  or facts_changed or fences != prior_fences or resolved_dirty_ids)
                 and all(r["kind"] == "landed" for r in dirty_rows)):
             return RecordsCycleResult(status="dry-run" if dry_run else "noop", scanned_events=len(events),
@@ -336,6 +341,12 @@ class RecordsEngine:
         explicit_deletions: dict[tuple[str, str], str] = {}
         complete_types: set[str] = set()
         allow_seed_prune_types: set[str] = set()
+
+        gaps, inspected = {}, {}
+        def gap(scope, key, reason, trigger, expected, identity):
+            gaps[scope + "/" + key] = dict(scope=scope, key=key, reason=reason, input=identity,
+                retry=trigger, expected=expected, owner="factory", disposition="withhold")
+        old_gaps = self.store.get_meta_json("coverage_exceptions", {})
 
         # Track whether any non-checkpoint runtime/trace/view trigger exists.
         view_dirty = [r for r in dirty_rows if r["kind"] == "view"]
@@ -352,7 +363,7 @@ class RecordsEngine:
             )
 
         # 5a. Runtime queue/family/case (read with explicit presence check!).
-        refresh_queue = queue_changed or force_reconcile or "brief" in changed_cats or any(
+        refresh_queue = queue_changed or journal_changed or force_reconcile or "brief" in changed_cats or any(
             p.startswith("llm-dlc/loops/") for p in diff_paths)
         q_bundle = readers.read_queue_bundle(
             git if refresh_queue else None,
@@ -386,6 +397,33 @@ class RecordsEngine:
             coverage["family"] = "unavailable"
             coverage["case"] = "unavailable"
 
+        if refresh_queue:
+            # Use the same pinned journal, assembly witnesses and round checks as the seed.
+            from viewer_snapshot.snapshot_inventory import Audit
+            from viewer_snapshot.watcher_history import _queue
+            inspected.update(queue=None, family=None)
+            audit = Audit()
+            if q_bundle["available"]:
+                _queue(git, readers.GitPinned(self.repo_root, auth.line_sha), audit, self.watcher_root)
+                if queue_stamp != self._stamp(queue_path):
+                    raise wire.ExportError("queue moved during replay, retry this cycle")
+                report = audit.details["queue"]
+                for kind, field in (("queue", "differences"), ("family", "roundDifferences")):
+                    coverage[kind] = audit.coverage[kind]
+                    if coverage[kind] != "complete":
+                        complete_types.discard(kind)
+                        allow_seed_prune_types.discard(kind)
+                        for diff in report[field] or [{"why": "invalid inventory"}]:
+                            gap(kind, wire.logical_hash(diff), diff.get("why", "mismatch"),
+                                "queue or journal", "matching replay", auth.journal_oid)
+                if coverage["queue"] != "complete":
+                    coverage["case"] = "partial"
+                    complete_types.discard("case")
+                    allow_seed_prune_types.discard("case")
+            else:
+                gap("queue", "queue", "missing watcher inventory", "queue", "valid snapshot", queue_stamp)
+                coverage["brief"] = "partial" if self.store.list_records("brief") else "unavailable"
+
         # 5b. Briefs (when queue/cases or brief paths changed or force_reconcile).
         if refresh_queue and (q_bundle["available"] or checkpoint_advanced or force_reconcile):
             work["briefScans"] += 1
@@ -397,8 +435,15 @@ class RecordsEngine:
                 home_dir=self.home_dir,
             )
             notes.extend(br_notes)
+            inspected["brief"] = None
+            by_key = {k: d["path"] for k, d in br_rows}
+            for name, item in q_bundle.get("cases", []):
+                if item.get("brief") and by_key.get(name) != item["brief"]:
+                    gap("brief", name, "brief pending publication", "checkpoint", item["brief"], target_pin_sha)
+            if not q_bundle["available"]:
+                br_cov = "partial" if br_rows else "unavailable"
+            coverage["brief"] = br_cov
             if br_rows or br_cov == "complete":
-                coverage["brief"] = br_cov
                 for bk, bd in br_rows:
                     upserts[("brief", bk)] = (bd, pin_commit_at)
                 if br_cov == "complete":
@@ -496,42 +541,41 @@ class RecordsEngine:
             )
             work["sessionRowsRead"] = len(sb["sessions"])
             work["fullSessionScans"] = int(full_sess_scan)
-            if full_sess_scan:
-                for sk, sd in sb["sessions"]:
-                    upserts[("session", sk)] = (sd, pin_commit_at if checkpoint_advanced else ts)
+            checked = None if full_sess_scan else changed_session_ids
+            inspected["session"] = inspected["usage-day"] = checked
+            pending = set(sb["pending"])
+            if not full_sess_scan:
+                pending.update(g["key"] for g in old_gaps.values() if g["scope"] == "session"
+                               and g["status"] != "resolved" and g["key"] not in changed_session_ids)
+            for sid, issue in sb["pending"].items():
+                for kind in ("session", "usage-day"):
+                    gap(kind, sid, issue["reason"], "metrics checkpoint", issue["log"], issue["digest"])
+                old = self.store.get_record("session", sid)
+                if old and old.data.get("publicUrl") and old.data["publicUrl"] != issue["url"]:
+                    # Keep the dated coherent figures. Never carry an old location forward.
+                    state = "withheld" if issue["state"] == "withheld" else "pending"
+                    upserts["session", sid] = (dict(old.data, publicUrl=None, archiveState=state), old.observed_at)
+            for sk, sd in sb["sessions"]:
+                upserts["session", sk] = (sd, pin_commit_at if checkpoint_advanced else ts)
+            coverage["session"] = coverage["usage-day"] = "partial" if pending else "complete"
+            if full_sess_scan and not pending:
                 for uk, ud in sb["usageDays"]:
-                    upserts[("usage-day", uk)] = (ud, pin_commit_at if checkpoint_advanced else ts)
-                ak, ad = sb["archive"]
-                upserts[("trace-archive", ak)] = (ad, pin_commit_at if checkpoint_advanced else ts)
-                coverage["session"] = "complete"
-                coverage["usage-day"] = "complete"
-                coverage["trace-archive"] = "complete"
-                complete_types.update(("session", "usage-day", "trace-archive"))
+                    upserts["usage-day", uk] = (ud, pin_commit_at if checkpoint_advanced else ts)
+                complete_types.update(("session", "usage-day"))
                 reset_index = True
-            else:
-                found_sids = {sk for sk, _sd in sb["sessions"]}
-                for sid in sorted(changed_session_ids - found_sids):
-                    rec = self.store.get_record("session", sid)
-                    if rec is not None and rec.origin != "seed" and coverage.get("session") == "complete":
-                        explicit_deletions[("session", sid)] = pin_commit_at
-                        usage[sid] = []
-                        destinations[sid] = []
-                for sk, sd in sb["sessions"]:
-                    item_at = pin_commit_at if checkpoint_advanced else ts
-                    upserts[("session", sk)] = (sd, item_at)
-
-                # Recompute trace-archive from existing indexed sessions merged with updated sessions.
-                if sb["sessions"] or destinations:
-                    archive_data = self._recompute_trace_archive(
-                        updated_sessions=dict(sb["sessions"]),
-                        deleted_sessions={k for t, k in explicit_deletions if t == "session"},
-                        default_base=sb["archive"][1]["publicBase"],
-                    )
-                    upserts[("trace-archive", "archive")] = (
-                        archive_data,
-                        pin_commit_at if checkpoint_advanced else ts,
-                    )
-
+            if full_sess_scan or sb["pending"] or any(
+                    g["scope"] == "session" and g["key"] in changed_session_ids and g["status"] != "resolved"
+                    for g in old_gaps.values()):
+                # A pending session contributes to archive size but has no numeric session row.
+                # Rebuild size from the pinned manifests on that uncommon boundary.
+                archive = sb if full_sess_scan else readers.read_sessions_bundle(git)
+                upserts["trace-archive", "archive"] = (archive["archive"][1], pin_commit_at)
+                coverage["trace-archive"] = "complete"
+            elif sb["sessions"]:
+                archive_data = self._recompute_trace_archive(
+                    updated_sessions=dict(sb["sessions"]), deleted_sessions=set(),
+                    default_base=sb["archive"][1]["publicBase"])
+                upserts["trace-archive", "archive"] = (archive_data, pin_commit_at)
             usage.update(sb["contributions"])
             destinations.update(sb["destinations"])
 
@@ -597,17 +641,31 @@ class RecordsEngine:
                 new_cursors = {}
 
         # 5i. Site copy (pinned llm-dlc/site/copy.json when present; never silently delete seed).
-        if force_reconcile or ("site-copy" in changed_cats):
-            sc_rows, sc_cov, sc_notes = readers.read_site_copy(git, home_dir=self.home_dir)
-            notes.extend(sc_notes)
+        if force_reconcile or prime or changed_cats & {"site-copy", "change", "issue"}:
+            def lookup(kind, key):
+                if (kind, key) in upserts:
+                    return upserts[kind, key][0]
+                if kind not in complete_types and (kind, key) not in explicit_deletions:
+                    rec = self.store.get_record(kind, key)
+                    return rec.data if rec else None
+            sc_rows, sc_cov, sc_notes = readers.read_site_copy(git, home_dir=self.home_dir, lookup=lookup)
+            inspected["site-copy"] = None
+            supplied = dict(sc_rows)
             if sc_cov == "complete":
-                coverage["site-copy"] = "complete"
+                retired = (git.read_json(coverage_policy.COPY) or {}).get("retired", [])
+                removed = {r.key for r in self.store.list_records("site-copy")} - supplied.keys()
+                if not isinstance(retired, list) or not removed.issubset(retired):
+                    sc_cov = "partial"
+                    sc_notes.append("missing explicit retirement")
+            coverage["site-copy"] = sc_cov
+            if sc_cov == "complete":
                 for sk, sd in sc_rows:
-                    upserts[("site-copy", sk)] = (sd, pin_commit_at)
+                    upserts["site-copy", sk] = (sd, pin_commit_at)
                 complete_types.add("site-copy")
                 allow_seed_prune_types.add("site-copy")
-            elif force_reconcile and not self.store.list_records("site-copy"):
-                coverage["site-copy"] = "unavailable"
+            for note in sc_notes:
+                gap("site-copy", note.split(":")[0], note, "copy checkpoint", "approved slot", target_pin_sha)
+            notes.extend(sc_notes)
 
         # Mark resolved runtime/trace/view dirty entries.
         resolved_dirty_ids.extend(r["id"] for r in trace_dirty if r["id"] > 0)
@@ -647,13 +705,20 @@ class RecordsEngine:
         }
         # All source reads are complete. Only private SQLite work happens in this transaction.
         with self.store.transaction() as db:
+            self.store._set_meta_json(db, "coverage_exceptions", coverage_policy.observe(
+                old_gaps, inspected, gaps, ts, target_pin_sha))
+            if force_reconcile:
+                self.store._set_meta(db, "last_audit", ts)
+            if refresh_queue:
+                self.store._set_meta(db, "queue_journal", auth.journal_oid)
             if reanchor:
                 self.store.reanchor(repository=auth.repository, baseline=auth.baseline_oid,
                                     journal=auth.journal_oid, ledger_seq=auth.latest_seq,
                                     ledger_event_id=auth.latest_event_id, clear_pause=True)
             if reset_index:
                 db.execute("DELETE FROM session_usage")
-                self.store._set_meta(db, "usage_index_primed", "2")
+            if full_sess_scan:
+                self.store._set_meta(db, "usage_index_primed", "3")
             affected = set()
             for sid, contributions in usage.items():
                 affected.update(self.store.replace_session_usage(sid, contributions))
