@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "a586ae75e34857ff253a11120bc93ab8b90d79963cd1017575227630ae93d742",
+  "runtimeSha256": "799bf54eb855e40a1dc222dc4cae0d0a9aa86efac8c9fdb5938b7293ba49b2ed",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "c57b2bad5d5cb09ba110f9f56e944b003cc8b5158b044c18275ffd9926490f21"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "252196566ec1d3249e9802bbf881210e920910646c301196088182f0312a9732",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "C06.1",
+          "outcome": {
+            "return": "getter=PT0.042S omitted=true active=false B=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3] text=DefaultRetryPolicy[backOff=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C06.2",
+          "outcome": {
+            "return": "getter=PT0S omitted=true active=false B=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3] text=DefaultRetryPolicy[backOff=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C06.3",
+          "outcome": {
+            "return": "getter=PT0S omitted=true active=false B=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3] text=DefaultRetryPolicy[backOff=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C06.4",
+          "outcome": {
+            "return": "getter=PT0.042S omitted=true active=false retry=true B=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3] text=DefaultRetryPolicy[includes=[java.io.IOException], backOff=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C06.1",
+          "outcome": {
+            "return": "getter=PT0.042S omitted=false active=true B=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3] text=DefaultRetryPolicy[timeout=PT0.042S, backOff=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C06.2",
+          "outcome": {
+            "return": "getter=PT0S omitted=true active=false B=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3] text=DefaultRetryPolicy[backOff=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C06.3",
+          "outcome": {
+            "return": "getter=PT0S omitted=true active=false B=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3] text=DefaultRetryPolicy[backOff=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3]]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C06.4",
+          "outcome": {
+            "return": "getter=PT0.042S omitted=false active=true retry=true B=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3] text=DefaultRetryPolicy[includes=[java.io.IOException], timeout=PT0.042S, backOff=ExponentialBackOff[initialInterval=1000, jitter=0, multiplier=1.0, maxInterval=9223372036854775807, maxElapsedTime=9223372036854775807, maxAttempts=3]]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

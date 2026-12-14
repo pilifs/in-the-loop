@@ -1,0 +1,252 @@
+case=C10 step=fix revision=162f89b12a31a8a441cfc5b70a41f28a5eac716f tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: spring-context; landed test classes at this pin: org.springframework.jmx.export.MBeanExporterTests
+build: /tmp/project-proof-gggetowt/build/.build-C10-fix-nzdlyh79/gradle-dist-9.9.2-bin/gradle-9.9.2/bin/gradle -I /srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c10-02aa9f1b/20261214-130541-spring-01-core-obser-c10-02aa9f1b.001.9d8f72/readiness/7812cce3a7da57fe/itl-readiness.init.gradle -I /tmp/project-proof-gggetowt/build/.build-C10-fix-nzdlyh79/preload.init.gradle -I /tmp/project-proof-gggetowt/build/.build-C10-fix-nzdlyh79/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/tmp/project-proof-gggetowt/build/.build-C10-fix-nzdlyh79/mavenlocal-empty --continue :spring-context:test --tests org.springframework.jmx.export.MBeanExporterTests :spring-context:jar :spring-context:itlRuntimeClasspath
+
+Welcome to Gradle 9.9.2!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources NO-SOURCE
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:test
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-context:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-beans:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-aop:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-expression:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-beans:processResources
+> Task :spring-context:processResources
+> Task :spring-context:processTestFixturesResources NO-SOURCE
+> Task :spring-beans:processTestFixturesResources
+> Task :spring-aop:processResources
+> Task :spring-aop:processTestFixturesResources NO-SOURCE
+> Task :spring-core-test:processResources NO-SOURCE
+> Task :spring-expression:processResources NO-SOURCE
+> Task :spring-core:javapoetRepackJar
+> Task :spring-context:processTestResources
+> Task :spring-core:objenesisRepackJar
+> Task :spring-instrument:compileJava
+> Task :spring-instrument:processResources NO-SOURCE
+> Task :spring-instrument:classes
+> Task :spring-instrument:jar
+> Task :spring-core:processResources
+> Task :spring-core:processJava21Resources NO-SOURCE
+> Task :spring-core:processJava24Resources NO-SOURCE
+> Task :spring-core:processTestFixturesResources NO-SOURCE
+> Task :spring-core:compileKotlin
+> Task :spring-core:compileJava
+> Task :spring-core:classes
+> Task :spring-core:compileJava21Kotlin NO-SOURCE
+> Task :spring-expression:compileKotlin NO-SOURCE
+> Task :spring-core:compileJava21Java
+> Task :spring-core:compileJava24Kotlin NO-SOURCE
+> Task :spring-core:compileJava24Java
+> Task :spring-core:java21Classes
+> Task :spring-core:java24Classes
+> Task :spring-core:jar
+> Task :spring-core:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-expression:compileJava
+> Task :spring-expression:classes
+> Task :spring-expression:jar
+> Task :spring-beans:compileKotlin
+> Task :spring-core:compileTestFixturesJava
+> Task :spring-core:testFixturesClasses
+> Task :spring-core:testFixturesJar
+> Task :spring-core-test:compileJava
+> Task :spring-core-test:classes
+> Task :spring-core-test:jar
+> Task :spring-beans:compileJava
+> Task :spring-beans:classes
+> Task :spring-aop:compileKotlin NO-SOURCE
+> Task :spring-beans:jar
+> Task :spring-beans:compileTestFixturesKotlin
+> Task :spring-beans:compileTestFixturesJava
+> Task :spring-beans:testFixturesClasses
+> Task :spring-beans:testFixturesJar
+> Task :spring-aop:compileJava
+> Task :spring-aop:classes
+> Task :spring-aop:jar
+> Task :spring-aop:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-aop:compileTestFixturesJava
+> Task :spring-aop:testFixturesClasses
+> Task :spring-aop:testFixturesJar
+> Task :spring-context:itlRuntimeClasspath
+> Task :spring-context:compileKotlin
+> Task :spring-context:compileJava
+> Task :spring-context:classes
+> Task :spring-context:jar
+> Task :spring-context:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-context:compileTestFixturesJava
+> Task :spring-context:testFixturesClasses
+> Task :spring-context:testFixturesJar
+> Task :spring-context:compileTestKotlin
+> Task :spring-context:compileTestJava
+> Task :spring-context:testClasses
+> Task :spring-context:test
+
+[Incubating] Problems report is available at: file:///tmp/project-proof-gggetowt/build/.build-C10-fix-nzdlyh79/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 27s
+50 actionable tasks: 50 executed
+build-exit=0
+{"buildExit": 0, "case": "C10", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [], "runtime": {"spring-context": {"entries": 34, "siblings": ["spring-aop-7.1.1-SNAPSHOT.jar", "spring-beans-7.1.1-SNAPSHOT.jar", "spring-core-7.1.1-SNAPSHOT.jar", "spring-expression-7.1.1-SNAPSHOT.jar", "spring-instrument-7.1.1-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.jmx.export.MBeanExporterTests"], "reports": 2, "revision": "162f89b12a31a8a441cfc5b70a41f28a5eac716f", "skipped": 0, "step": "fix", "tests": 43}
+binding control on spring-context-7.1.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/jmx/support/MBeanRegistrationSupport.class changed it is not bound
+6 jar(s) kept; changed classes found: 1
+case=C10 step=parent revision=f2b1a54b5d721e06ab35fe5280cfd75ae468cdf9 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: spring-context; landed test classes at this pin: org.springframework.jmx.export.MBeanExporterTests
+build: /tmp/project-proof-gggetowt/build/.build-C10-parent-0xdis2sy/gradle-dist-9.9.2-bin/gradle-9.9.2/bin/gradle -I /srv/in-the-loop/proof-data/work/20261214-130541-spring-01-core-obser-c10-02aa9f1b/20261214-130541-spring-01-core-obser-c10-02aa9f1b.001.9d8f72/readiness/7812cce3a7da57fe/itl-readiness.init.gradle -I /tmp/project-proof-gggetowt/build/.build-C10-parent-0xdis2sy/preload.init.gradle -I /tmp/project-proof-gggetowt/build/.build-C10-parent-0xdis2sy/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/tmp/project-proof-gggetowt/build/.build-C10-parent-0xdis2sy/mavenlocal-empty --continue :spring-context:test --tests org.springframework.jmx.export.MBeanExporterTests :spring-context:jar :spring-context:itlRuntimeClasspath
+
+Welcome to Gradle 9.9.2!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources NO-SOURCE
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:test
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-beans:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-aop:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-context:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-expression:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-beans:processResources
+> Task :spring-context:processResources
+> Task :spring-context:processTestFixturesResources NO-SOURCE
+> Task :spring-beans:processTestFixturesResources
+> Task :spring-aop:processResources
+> Task :spring-aop:processTestFixturesResources NO-SOURCE
+> Task :spring-core-test:processResources NO-SOURCE
+> Task :spring-expression:processResources NO-SOURCE
+> Task :spring-core:javapoetRepackJar
+> Task :spring-core:objenesisRepackJar
+> Task :spring-context:processTestResources
+> Task :spring-instrument:compileJava
+> Task :spring-instrument:processResources NO-SOURCE
+> Task :spring-instrument:classes
+> Task :spring-instrument:jar
+> Task :spring-core:processResources
+> Task :spring-core:processJava21Resources NO-SOURCE
+> Task :spring-core:processJava24Resources NO-SOURCE
+> Task :spring-core:processTestFixturesResources NO-SOURCE
+> Task :spring-core:compileKotlin
+> Task :spring-core:compileJava
+> Task :spring-core:classes
+> Task :spring-expression:compileKotlin NO-SOURCE
+> Task :spring-core:compileJava21Kotlin NO-SOURCE
+> Task :spring-core:compileJava21Java
+> Task :spring-core:compileJava24Kotlin NO-SOURCE
+> Task :spring-core:compileJava24Java
+> Task :spring-core:java21Classes
+> Task :spring-core:java24Classes
+> Task :spring-core:jar
+> Task :spring-core:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-expression:compileJava
+> Task :spring-expression:classes
+> Task :spring-expression:jar
+> Task :spring-core:compileTestFixturesJava
+> Task :spring-core:testFixturesClasses
+> Task :spring-core:testFixturesJar
+> Task :spring-beans:compileKotlin
+> Task :spring-core-test:compileJava
+> Task :spring-core-test:classes
+> Task :spring-core-test:jar
+> Task :spring-beans:compileJava
+> Task :spring-beans:classes
+> Task :spring-aop:compileKotlin NO-SOURCE
+> Task :spring-beans:jar
+> Task :spring-beans:compileTestFixturesKotlin
+> Task :spring-beans:compileTestFixturesJava
+> Task :spring-beans:testFixturesClasses
+> Task :spring-beans:testFixturesJar
+> Task :spring-aop:compileJava
+> Task :spring-aop:classes
+> Task :spring-aop:jar
+> Task :spring-aop:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-aop:compileTestFixturesJava
+> Task :spring-aop:testFixturesClasses
+> Task :spring-aop:testFixturesJar
+> Task :spring-context:itlRuntimeClasspath
+> Task :spring-context:compileKotlin
+> Task :spring-context:compileJava
+> Task :spring-context:classes
+> Task :spring-context:jar
+> Task :spring-context:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-context:compileTestFixturesJava
+> Task :spring-context:testFixturesClasses
+> Task :spring-context:testFixturesJar
+> Task :spring-context:compileTestKotlin
+> Task :spring-context:compileTestJava
+> Task :spring-context:testClasses
+> Task :spring-context:test
+
+[Incubating] Problems report is available at: file:///tmp/project-proof-gggetowt/build/.build-C10-parent-0xdis2sy/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 38s
+50 actionable tasks: 50 executed
+build-exit=0
+{"buildExit": 0, "case": "C10", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "parentSide": {"mode": "tests", "ran": 42}, "profile": [], "runtime": {"spring-context": {"entries": 34, "siblings": ["spring-aop-7.1.1-SNAPSHOT.jar", "spring-beans-7.1.1-SNAPSHOT.jar", "spring-core-7.1.1-SNAPSHOT.jar", "spring-expression-7.1.1-SNAPSHOT.jar", "spring-instrument-7.1.1-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.jmx.export.MBeanExporterTests"], "reports": 2, "revision": "f2b1a54b5d721e06ab35fe5280cfd75ae468cdf9", "skipped": 0, "step": "parent", "tests": 42}
+binding control on spring-context-7.1.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/jmx/support/MBeanRegistrationSupport.class changed it is not bound
+6 jar(s) kept; changed classes found: 1
+pins parent C10.1 {'return': 'A=foreign B=owned / A=absent B=absent registered=[] events=[]'}
+pins parent C10.2 {'return': 'A=foreign B=owned / A=absent B=absent registered=[] events=[]'}
+pins parent C10.3 {'return': 'A=candidate B=owned / A=absent B=absent registered=[] events=[]'}
+pins parent C10.4 {'return': 'A=foreign B=owned / A=absent B=absent registered=[+A, +B] events=[+A, +B, -A, -B]'}
+pins fix C10.1 {'return': 'A=foreign B=owned / A=foreign B=absent registered=[] events=[]'}
+pins fix C10.2 {'return': 'A=foreign B=owned / A=foreign B=absent registered=[] events=[]'}
+pins fix C10.3 {'return': 'A=candidate B=owned / A=absent B=absent registered=[] events=[]'}
+pins fix C10.4 {'return': 'A=foreign B=owned / A=foreign B=absent registered=[+B] events=[+B, -B]'}

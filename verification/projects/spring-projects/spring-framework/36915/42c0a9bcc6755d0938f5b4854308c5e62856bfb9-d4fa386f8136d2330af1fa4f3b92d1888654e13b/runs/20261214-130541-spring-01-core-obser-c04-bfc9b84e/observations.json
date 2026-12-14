@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "f00b4acf39672b794528ca6df6fb9ed3d2986f3eb38d82a99f00d61fc2129bdb",
+  "runtimeSha256": "3e60efbe9e100d7d36795f3c7125c7546d03b50e3cc42b78bc62bb15771099ab",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "1b58e94c9b3e6cc901c4a97bf9e3a6f6ae54ad412e7a259fcb69e9d565a6a543"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "e773b2bcc11fbe89c4ab3c99ad868ea2b9ac869fae9e79aa5214fe206c194a4e",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "C04.1",
+          "outcome": {
+            "return": "ok event=1 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C04.2",
+          "outcome": {
+            "return": "ok event=1 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C04.3",
+          "outcome": {
+            "return": "ok event=1 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C04.4",
+          "outcome": {
+            "return": "ok event=2 name={urn:a}item retry=ok event=2 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C04.1",
+          "outcome": {
+            "return": "javax.xml.stream.XMLStreamException cause=none event=1 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C04.2",
+          "outcome": {
+            "return": "ok event=1 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C04.3",
+          "outcome": {
+            "return": "ok event=1 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C04.4",
+          "outcome": {
+            "return": "javax.xml.stream.XMLStreamException cause=none event=2 name={urn:a}item retry=ok event=2 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

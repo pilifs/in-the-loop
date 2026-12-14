@@ -1,0 +1,602 @@
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-framework/37865/968d10cb65b8b851b7acfb28886f912749c0a069-6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0/runs/20261214-130541-spring-01-core-obser-c02-05face36/execution.json
+@@ -0,0 +1,390 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/spring-projects/spring-framework/pull/37865",
++  "revisions": {
++    "parent": "968d10cb65b8b851b7acfb28886f912749c0a069",
++    "fix": "6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0"
++  },
++  "job": "20261214-130541-spring-01-core-obser-c02-05face36",
++  "planSha256": "2fcdec2c0e3d4b05dacc00c9c30779337db9888e0f70ceac11ae2e59412ded9a",
++  "handoffSha256": "7461ec58d4aad397159ac1d1f4cd4c5627b4ca7ac406026e9708da4d50283ea1",
++  "rows": [
++    {
++      "claim": "C02.1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
++      }
++    },
++    {
++      "claim": "C02.2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
++      }
++    },
++    {
++      "claim": "C02.3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
++      }
++    },
++    {
++      "claim": "C02.4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
++      }
++    },
++    {
++      "claim": "C02.5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "return=true keys=[] present=false size=0 KEY=null KEEP=null"
++      }
++    },
++    {
++      "claim": "C02.1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
++      }
++    },
++    {
++      "claim": "C02.2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
++      }
++    },
++    {
++      "claim": "C02.3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
++      }
++    },
++    {
++      "claim": "C02.4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
++      }
++    },
++    {
++      "claim": "C02.5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "throws=java.util.ConcurrentModificationException cause=none keys=[Keep] present=false size=1 KEY=null KEEP=y"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "C02.1",
++      "C02.2",
++      "C02.3",
++      "C02.4",
++      "C02.5"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "vendor": "Eclipse Adoptium",
++          "task": "landed-tests"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "29e42d37360e4ca8a45cde833f6bcf29ab59844ebbea2fec861b5dd55135b3ab",
++        "jobReceiptSha256": "3de85cc5298718234aef2444af528836e6e5a579aaf575566c1753874f758bde",
++        "revisions": {
++          "parent": "968d10cb65b8b851b7acfb28886f912749c0a069",
++          "fix": "6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0"
++        }
++      },
++      "observation": {
++        "requested": {
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "vendor": "Eclipse Adoptium",
++          "task": "landed-tests"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "29e42d37360e4ca8a45cde833f6bcf29ab59844ebbea2fec861b5dd55135b3ab",
++        "jobReceiptSha256": "3de85cc5298718234aef2444af528836e6e5a579aaf575566c1753874f758bde",
++        "revisions": {
++          "parent": "968d10cb65b8b851b7acfb28886f912749c0a069",
++          "fix": "6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpathFrom": {
++    "pins": {
++      "receipt": "29e42d37360e4ca8a45cde833f6bcf29ab59844ebbea2fec861b5dd55135b3ab",
++      "module": "spring-core",
++      "exceptions": []
++    }
++  },
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "47463b96543344d91a5b87888195566cf1c14bfb260c89b94820b47b761606b4",
++    "fields": {
++      "plan": "0436feaaa69e14dcde9a3548c562dcf3c97e292d3c3b66ed6268810f32b0bb12",
++      "handoff": "2d7df257a04ea28cada2158682ddbe996583a8a925802b03a23278726f55c53b",
++      "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
++      "orderedClasspaths": "50fb827e40cb75ee35e3e8f8abf8bf188beb221a3582c293bd999cf317c74f22",
++      "caller": "efad8213e9936aa1237b8e052e8833e36710e22503ee8e361d28f8ba6d32c08e",
++      "inputs": "c1a65c583fbde2c70a4887f974c025da8a3958e809c381b12af6b579485b1f6a",
++      "runtime": "bf3e1f903bdaa3b82fbed3879c0eb1b390f5e2b5ad3309d1c8cdb3d87d494104",
++      "classOrigins": "23243477715d2eb12f600c339687faa7ca1c4933c462da9e37e53607668a489d",
++      "measurement": "dcf965bf8afb47b92e9e06d57c58a1681417643df6d2a23bc2e20db3758576e3"
++    },
++    "records": {
++      "observations.json": "c1d93b26fef579aca64cd35b3f1b502ca967557f204ca101cb80b75c6ea5d769",
++      "runtime.json": "e472d0bd15e8105e1ad77a777e0a78247b42ce7108bf22fdd8015259a69b6bd1"
++    }
++  },
++  "classpath": {
++    "pins": {
++      "fix": [
++        {
++          "file": "fix/spring-core-7.1.2-SNAPSHOT.jar",
++          "sha256": "a99079952c8cdd67df833a08b77c2f6711c07f0c598163078fc50497c286da61"
++        },
++        {
++          "file": "fix/spring-javapoet-repack-0.23.0.jar",
++          "sha256": "8479cc29d97bd33ea2a0a5015ff1980679d3c6acc56fe8d1f8c4244d24a9e81c"
++        },
++        {
++          "file": "fix/spring-objenesis-repack-3.5.jar",
++          "sha256": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3"
++        },
++        {
++          "file": "dependencies/spring-javapoet-repack-0.23.0.jar",
++          "sha256": "8479cc29d97bd33ea2a0a5015ff1980679d3c6acc56fe8d1f8c4244d24a9e81c"
++        },
++        {
++          "file": "dependencies/spring-objenesis-repack-3.5.jar",
++          "sha256": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3"
++        },
++        {
++          "file": "dependencies/commons-logging-1.3.5.jar",
++          "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++        },
++        {
++          "file": "dependencies/context-propagation-1.2.1.jar",
++          "sha256": "5b69e2100640879ccf4b20673ced86de560b8e217b55542f85a53d3563b72aaa"
++        },
++        {
++          "file": "dependencies/kotlinx-coroutines-reactive-1.11.0.jar",
++          "sha256": "fe9a650030c413d96f049e88ef92d86a17bbc3a129b9208cfbeaa0e90e60dca7"
++        },
++        {
++          "file": "dependencies/kotlinx-coroutines-core-jvm-1.11.0.jar",
++          "sha256": "d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa"
++        },
++        {
++          "file": "dependencies/kotlinx-coroutines-reactor-1.11.0.jar",
++          "sha256": "d630597ddab7971ecd9770472bb23cb4903175231a65cbd0d504d32d85ae6c47"
++        },
++        {
++          "file": "dependencies/reactor-core-3.9.1-SNAPSHOT.jar",
++          "sha256": "2d89182e52df708c7a7b784ef46aee5fcd98317c7db789a54e8748c871c14f28"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/netty-buffer-4.2.22.Final.jar",
++          "sha256": "b87a94d774976f7e72bc4b4487343b5cdef992ff92364407e5559466414e2777"
++        },
++        {
++          "file": "dependencies/rxjava-3.1.12.jar",
++          "sha256": "1808a433ef55dcc2965523e512ab914a5d0d727228a2683ed7559d7cccf44e37"
++        },
++        {
++          "file": "dependencies/mutiny-1.10.0.jar",
++          "sha256": "22a6c7f06b359113c3f514802a8fdf75f0c5540b1507d4407ff8e47bc5b82efa"
++        },
++        {
++          "file": "dependencies/jopt-simple-5.0.4.jar",
++          "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28"
++        },
++        {
++          "file": "dependencies/aspectjweaver-1.9.27.jar",
++          "sha256": "d8f63b252500ba50ec201a2e9fd1de74603e46c9537896b9b0b4cf14b22dbfa5"
++        },
++        {
++          "file": "dependencies/jetty-io-12.1.16.jar",
++          "sha256": "ade89a3ef354f37e04db012b22aaf611ee9abc8b7fa419c69e9913fd9d42e3c9"
++        },
++        {
++          "file": "dependencies/kotlin-reflect-2.4.21.jar",
++          "sha256": "7c9e8bda3cafa85b65692065acd22578b2843292b4e4baa8361bdc9175746e88"
++        },
++        {
++          "file": "dependencies/kotlin-stdlib-2.4.21.jar",
++          "sha256": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3"
++        },
++        {
++          "file": "dependencies/reactive-streams-1.0.4.jar",
++          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++        },
++        {
++          "file": "dependencies/annotations-23.0.0.jar",
++          "sha256": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05"
++        },
++        {
++          "file": "dependencies/smallrye-common-annotation-1.13.0.jar",
++          "sha256": "9c0adaa327b82fb60b7c8debf5d4878085ffcbcb130992a4f06433320f868f33"
++        },
++        {
++          "file": "dependencies/netty-common-4.2.22.Final.jar",
++          "sha256": "89899df1c280adbc22199d1c3434275a76de449ca168dd4bb6c7d4c81305bf93"
++        },
++        {
++          "file": "dependencies/jetty-util-12.1.16.jar",
++          "sha256": "6c9e18106ab47835af6c5ae51c10b8a2029b75abfe8e1d992508d8639b140fe7"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/spring-core-7.1.2-SNAPSHOT.jar",
++          "sha256": "4a7cd224ed4705bc489ef5e2f2c91db2047967cf7b57099a386714c7a5e8c97a"
++        },
++        {
++          "file": "parent/spring-javapoet-repack-0.23.0.jar",
++          "sha256": "8479cc29d97bd33ea2a0a5015ff1980679d3c6acc56fe8d1f8c4244d24a9e81c"
++        },
++        {
++          "file": "parent/spring-objenesis-repack-3.5.jar",
++          "sha256": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3"
++        },
++        {
++          "file": "dependencies/spring-javapoet-repack-0.23.0.jar",
++          "sha256": "8479cc29d97bd33ea2a0a5015ff1980679d3c6acc56fe8d1f8c4244d24a9e81c"
++        },
++        {
++          "file": "dependencies/spring-objenesis-repack-3.5.jar",
++          "sha256": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3"
++        },
++        {
++          "file": "dependencies/commons-logging-1.3.5.jar",
++          "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++        },
++        {
++          "file": "dependencies/context-propagation-1.2.1.jar",
++          "sha256": "5b69e2100640879ccf4b20673ced86de560b8e217b55542f85a53d3563b72aaa"
++        },
++        {
++          "file": "dependencies/kotlinx-coroutines-reactive-1.11.0.jar",
++          "sha256": "fe9a650030c413d96f049e88ef92d86a17bbc3a129b9208cfbeaa0e90e60dca7"
++        },
++        {
++          "file": "dependencies/kotlinx-coroutines-core-jvm-1.11.0.jar",
++          "sha256": "d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa"
++        },
++        {
++          "file": "dependencies/kotlinx-coroutines-reactor-1.11.0.jar",
++          "sha256": "d630597ddab7971ecd9770472bb23cb4903175231a65cbd0d504d32d85ae6c47"
++        },
++        {
++          "file": "dependencies/reactor-core-3.9.1-SNAPSHOT.jar",
++          "sha256": "2d89182e52df708c7a7b784ef46aee5fcd98317c7db789a54e8748c871c14f28"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/netty-buffer-4.2.22.Final.jar",
++          "sha256": "b87a94d774976f7e72bc4b4487343b5cdef992ff92364407e5559466414e2777"
++        },
++        {
++          "file": "dependencies/rxjava-3.1.12.jar",
++          "sha256": "1808a433ef55dcc2965523e512ab914a5d0d727228a2683ed7559d7cccf44e37"
++        },
++        {
++          "file": "dependencies/mutiny-1.10.0.jar",
++          "sha256": "22a6c7f06b359113c3f514802a8fdf75f0c5540b1507d4407ff8e47bc5b82efa"
++        },
++        {
++          "file": "dependencies/jopt-simple-5.0.4.jar",
++          "sha256": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28"
++        },
++        {
++          "file": "dependencies/aspectjweaver-1.9.27.jar",
++          "sha256": "d8f63b252500ba50ec201a2e9fd1de74603e46c9537896b9b0b4cf14b22dbfa5"
++        },
++        {
++          "file": "dependencies/jetty-io-12.1.16.jar",
++          "sha256": "ade89a3ef354f37e04db012b22aaf611ee9abc8b7fa419c69e9913fd9d42e3c9"
++        },
++        {
++          "file": "dependencies/kotlin-reflect-2.4.21.jar",
++          "sha256": "7c9e8bda3cafa85b65692065acd22578b2843292b4e4baa8361bdc9175746e88"
++        },
++        {
++          "file": "dependencies/kotlin-stdlib-2.4.21.jar",
++          "sha256": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3"
++        },
++        {
++          "file": "dependencies/reactive-streams-1.0.4.jar",
++          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++        },
++        {
++          "file": "dependencies/annotations-23.0.0.jar",
++          "sha256": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05"
++        },
++        {
++          "file": "dependencies/smallrye-common-annotation-1.13.0.jar",
++          "sha256": "9c0adaa327b82fb60b7c8debf5d4878085ffcbcb130992a4f06433320f868f33"
++        },
++        {
++          "file": "dependencies/netty-common-4.2.22.Final.jar",
++          "sha256": "89899df1c280adbc22199d1c3434275a76de449ca168dd4bb6c7d4c81305bf93"
++        },
++        {
++          "file": "dependencies/jetty-util-12.1.16.jar",
++          "sha256": "6c9e18106ab47835af6c5ae51c10b8a2029b75abfe8e1d992508d8639b140fe7"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "25.0.5"
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-framework/37865/968d10cb65b8b851b7acfb28886f912749c0a069-6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0/runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json
+@@ -0,0 +1,99 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "7c7304220c381960fb1f4ca2e93298aeb4e3d2bf461625e9b99b656c33f6c2cf",
++  "runtimeSha256": "e472d0bd15e8105e1ad77a777e0a78247b42ce7108bf22fdd8015259a69b6bd1",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "7f4214c20d0efdcee6a0246e52671ce4f43e68ad6270aca676009c033e62dbfa"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "485f996e09fdc87250b2271a015d46678e3b5d39e69e924f3ebe292f510abd5e",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "C02.1",
++          "outcome": {
++            "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "C02.2",
++          "outcome": {
++            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "C02.3",
++          "outcome": {
++            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "C02.4",
++          "outcome": {
++            "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "C02.5",
++          "outcome": {
++            "return": "return=true keys=[] present=false size=0 KEY=null KEEP=null"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "C02.1",
++          "outcome": {
++            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "C02.2",
++          "outcome": {
++            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "C02.3",
++          "outcome": {
++            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "C02.4",
++          "outcome": {
++            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "C02.5",
++          "outcome": {
++            "return": "throws=java.util.ConcurrentModificationException cause=none keys=[Keep] present=false size=1 KEY=null KEEP=y"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-framework/37865/968d10cb65b8b851b7acfb28886f912749c0a069-6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0/runs/20261214-130541-spring-01-core-obser-c02-05face36/runtime.json
+@@ -0,0 +1,104 @@
++{
++  "cache": "prepared",
++  "jdk": "25.0.5.0+8-tem",
++  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "sha256": {
++    "fix/spring-core-7.1.2-SNAPSHOT.jar": "a99079952c8cdd67df833a08b77c2f6711c07f0c598163078fc50497c286da61",
++    "fix/spring-javapoet-repack-0.23.0.jar": "8479cc29d97bd33ea2a0a5015ff1980679d3c6acc56fe8d1f8c4244d24a9e81c",
++    "fix/spring-objenesis-repack-3.5.jar": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3",
++    "dependencies/spring-javapoet-repack-0.23.0.jar": "8479cc29d97bd33ea2a0a5015ff1980679d3c6acc56fe8d1f8c4244d24a9e81c",
++    "dependencies/spring-objenesis-repack-3.5.jar": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3",
++    "dependencies/commons-logging-1.3.5.jar": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
++    "dependencies/context-propagation-1.2.1.jar": "5b69e2100640879ccf4b20673ced86de560b8e217b55542f85a53d3563b72aaa",
++    "dependencies/kotlinx-coroutines-reactive-1.11.0.jar": "fe9a650030c413d96f049e88ef92d86a17bbc3a129b9208cfbeaa0e90e60dca7",
++    "dependencies/kotlinx-coroutines-core-jvm-1.11.0.jar": "d1d75aa01dffbb4d1c520e67e4c4e7f5f6174718e7cb4632412503f2f0e604fa",
++    "dependencies/kotlinx-coroutines-reactor-1.11.0.jar": "d630597ddab7971ecd9770472bb23cb4903175231a65cbd0d504d32d85ae6c47",
++    "dependencies/reactor-core-3.9.1-SNAPSHOT.jar": "2d89182e52df708c7a7b784ef46aee5fcd98317c7db789a54e8748c871c14f28",
++    "dependencies/jspecify-1.0.1.jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++    "dependencies/netty-buffer-4.2.22.Final.jar": "b87a94d774976f7e72bc4b4487343b5cdef992ff92364407e5559466414e2777",
++    "dependencies/rxjava-3.1.12.jar": "1808a433ef55dcc2965523e512ab914a5d0d727228a2683ed7559d7cccf44e37",
++    "dependencies/mutiny-1.10.0.jar": "22a6c7f06b359113c3f514802a8fdf75f0c5540b1507d4407ff8e47bc5b82efa",
++    "dependencies/jopt-simple-5.0.4.jar": "df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28",
++    "dependencies/aspectjweaver-1.9.27.jar": "d8f63b252500ba50ec201a2e9fd1de74603e46c9537896b9b0b4cf14b22dbfa5",
++    "dependencies/jetty-io-12.1.16.jar": "ade89a3ef354f37e04db012b22aaf611ee9abc8b7fa419c69e9913fd9d42e3c9",
++    "dependencies/kotlin-reflect-2.4.21.jar": "7c9e8bda3cafa85b65692065acd22578b2843292b4e4baa8361bdc9175746e88",
++    "dependencies/kotlin-stdlib-2.4.21.jar": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3",
++    "dependencies/reactive-streams-1.0.4.jar": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
++    "dependencies/annotations-23.0.0.jar": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05",
++    "dependencies/smallrye-common-annotation-1.13.0.jar": "9c0adaa327b82fb60b7c8debf5d4878085ffcbcb130992a4f06433320f868f33",
++    "dependencies/netty-common-4.2.22.Final.jar": "89899df1c280adbc22199d1c3434275a76de449ca168dd4bb6c7d4c81305bf93",
++    "dependencies/jetty-util-12.1.16.jar": "6c9e18106ab47835af6c5ae51c10b8a2029b75abfe8e1d992508d8639b140fe7",
++    "dependencies/slf4j-api-2.0.20.jar": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
++    "parent/spring-core-7.1.2-SNAPSHOT.jar": "4a7cd224ed4705bc489ef5e2f2c91db2047967cf7b57099a386714c7a5e8c97a",
++    "parent/spring-javapoet-repack-0.23.0.jar": "8479cc29d97bd33ea2a0a5015ff1980679d3c6acc56fe8d1f8c4244d24a9e81c",
++    "parent/spring-objenesis-repack-3.5.jar": "066f61072767a9f18192c16fc7a6981508daafc04c1c52ee16ba9d9e49b2c4b3"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "fix": [
++          "fix/spring-core-7.1.2-SNAPSHOT.jar",
++          "fix/spring-javapoet-repack-0.23.0.jar",
++          "fix/spring-objenesis-repack-3.5.jar",
++          "dependencies/spring-javapoet-repack-0.23.0.jar",
++          "dependencies/spring-objenesis-repack-3.5.jar",
++          "dependencies/commons-logging-1.3.5.jar",
++          "dependencies/context-propagation-1.2.1.jar",
++          "dependencies/kotlinx-coroutines-reactive-1.11.0.jar",
++          "dependencies/kotlinx-coroutines-core-jvm-1.11.0.jar",
++          "dependencies/kotlinx-coroutines-reactor-1.11.0.jar",
++          "dependencies/reactor-core-3.9.1-SNAPSHOT.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/netty-buffer-4.2.22.Final.jar",
++          "dependencies/rxjava-3.1.12.jar",
++          "dependencies/mutiny-1.10.0.jar",
++          "dependencies/jopt-simple-5.0.4.jar",
++          "dependencies/aspectjweaver-1.9.27.jar",
++          "dependencies/jetty-io-12.1.16.jar",
++          "dependencies/kotlin-reflect-2.4.21.jar",
++          "dependencies/kotlin-stdlib-2.4.21.jar",
++          "dependencies/reactive-streams-1.0.4.jar",
++          "dependencies/annotations-23.0.0.jar",
++          "dependencies/smallrye-common-annotation-1.13.0.jar",
++          "dependencies/netty-common-4.2.22.Final.jar",
++          "dependencies/jetty-util-12.1.16.jar",
++          "dependencies/slf4j-api-2.0.20.jar"
++        ],
++        "parent": [
++          "parent/spring-core-7.1.2-SNAPSHOT.jar",
++          "parent/spring-javapoet-repack-0.23.0.jar",
++          "parent/spring-objenesis-repack-3.5.jar",
++          "dependencies/spring-javapoet-repack-0.23.0.jar",
++          "dependencies/spring-objenesis-repack-3.5.jar",
++          "dependencies/commons-logging-1.3.5.jar",
++          "dependencies/context-propagation-1.2.1.jar",
++          "dependencies/kotlinx-coroutines-reactive-1.11.0.jar",
++          "dependencies/kotlinx-coroutines-core-jvm-1.11.0.jar",
++          "dependencies/kotlinx-coroutines-reactor-1.11.0.jar",
++          "dependencies/reactor-core-3.9.1-SNAPSHOT.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/netty-buffer-4.2.22.Final.jar",
++          "dependencies/rxjava-3.1.12.jar",
++          "dependencies/mutiny-1.10.0.jar",
++          "dependencies/jopt-simple-5.0.4.jar",
++          "dependencies/aspectjweaver-1.9.27.jar",
++          "dependencies/jetty-io-12.1.16.jar",
++          "dependencies/kotlin-reflect-2.4.21.jar",
++          "dependencies/kotlin-stdlib-2.4.21.jar",
++          "dependencies/reactive-streams-1.0.4.jar",
++          "dependencies/annotations-23.0.0.jar",
++          "dependencies/smallrye-common-annotation-1.13.0.jar",
++          "dependencies/netty-common-4.2.22.Final.jar",
++          "dependencies/jetty-util-12.1.16.jar",
++          "dependencies/slf4j-api-2.0.20.jar"
++        ]
++      },
++      "providers": {
++        "org.springframework.util.LinkedCaseInsensitiveMap": 0,
++        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet": 0,
++        "org.springframework.util.LinkedCaseInsensitiveMap$EntrySet": 0
++      },
++      "compileAgainst": "fix"
++    }
++  }
++}
