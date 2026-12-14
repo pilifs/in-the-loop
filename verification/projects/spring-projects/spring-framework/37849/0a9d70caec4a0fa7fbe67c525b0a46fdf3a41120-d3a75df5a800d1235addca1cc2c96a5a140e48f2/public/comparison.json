@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37849",
+  "revisions": {
+    "parent": "0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120",
+    "fix": "d3a75df5a800d1235addca1cc2c96a5a140e48f2"
+  },
+  "entry": "org.springframework.http.server.observation.DefaultServerRequestObservationConvention",
+  "questions": [
+    {
+      "id": "W03.1",
+      "role": "Intent",
+      "basis": "503 belongs to the server error series. The request method and numeric status are independent inputs.",
+      "deployment": "pins",
+      "control": "W03.3",
+      "expected": {
+        "parent": {
+          "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+        },
+        "fix": {
+          "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "Set status 503.",
+      "prediction": "Both return `[GET, SERVER_ERROR, 503]`.",
+      "refutation": "A shifted series index, duplicate tag or altered status."
+    },
+    {
+      "id": "W03.2",
+      "role": "Variation",
+      "basis": "The regression distinguishes an unregistered non-success code from an enumerated 5xx status.",
+      "deployment": "pins",
+      "control": "W03.3",
+      "expected": {
+        "parent": {
+          "return": "[exception=none, method=GET, outcome=UNKNOWN, status=599, uri=/orders/{id}]"
+        },
+        "fix": {
+          "return": "[exception=none, method=GET, outcome=UNKNOWN, status=599, uri=/orders/{id}]"
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Change only 503 to 599.",
+      "prediction": "Both return `[GET, UNKNOWN, 599]`.",
+      "refutation": "A numeric-series shortcut emits `SERVER_ERROR`."
+    },
+    {
+      "id": "W03.3",
+      "role": "Control",
+      "basis": "Success already had its own label before the optimization.",
+      "deployment": "pins",
+      "control": "W03.3",
+      "expected": {
+        "parent": {
+          "return": "[exception=none, method=GET, outcome=SUCCESS, status=200, uri=/orders/{id}]"
+        },
+        "fix": {
+          "return": "[exception=none, method=GET, outcome=SUCCESS, status=200, uri=/orders/{id}]"
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Set status 200 with the same GET.",
+      "prediction": "Both return `[GET, SUCCESS, 200]`.",
+      "refutation": "The label becomes `SUCCESSFUL` or a non-success value."
+    },
+    {
+      "id": "W03.4",
+      "role": "Challenge",
+      "basis": "Unknown methods use a fixed label. Reusing immutable values must allow a new observation without mutating prior readings.",
+      "deployment": "pins",
+      "control": "W03.3",
+      "expected": {
+        "parent": {
+          "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}] / [exception=none, method=UNKNOWN, outcome=REDIRECTION, status=302, uri=/orders/{id}] / retained=[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+        },
+        "fix": {
+          "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}] / [exception=none, method=UNKNOWN, outcome=REDIRECTION, status=302, uri=/orders/{id}] / retained=[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "Retain the first 503 tag collection. On the same context replace the method with `SPRING` and set status 302. Read again and revisit the retained collection.",
+      "prediction": "Both return `[UNKNOWN, REDIRECTION, 302]` for the new call and the original 503 tuple for the first.",
+      "refutation": "A previous tag persists in the new call, the raw method appears or the stored values change."
+    }
+  ]
+}
