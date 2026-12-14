@@ -1,0 +1,85 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "2150958a47035273a98652d8a213d8eea03a4b5b0e4ca1868cb217139eaa70db",
+  "runtimeSha256": "9d185aeddd57b7de5c925e038048cb258f492faa0de877f9817a00bfcf14c214",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "05c69a8ba4343eed4497f5a7865d36f160f0215c43678391599e80dcbacd44ab",
+    "caller/ServletFixture.java": "c32f1666df77d52077e8bb4cf9a851692180e50cd7c7012d11d166063e687a56"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "4d29d2b2a880930880d3e0e42720f9c5f4279314cb901d29ac5bb4171c690786",
+        "ServletFixture.class": "d54d803db05bca4477604afcc02eacc223eadefba29821b1cc223b9524637479",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "W02.1",
+          "outcome": {
+            "return": "all=[] headers=[] scalar=null first=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W02.2",
+          "outcome": {
+            "return": "all=[\"\"] headers=[\"\"] scalar=\"\" first=\"\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W02.3",
+          "outcome": {
+            "return": "all=[\"A\", \"B\"] headers=[\"A\", \"B\"] scalar=\"A\" first=\"A\" / reversed all=[\"B\", \"A\"] headers=[\"B\", \"A\"] scalar=\"B\" first=\"B\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W02.4",
+          "outcome": {
+            "return": "all=[] headers=[] scalar=null first=null / all=[\"B\", \"A\", \"B\"] headers=[\"B\", \"A\", \"B\"] scalar=\"B\" first=\"B\" / retained=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W02.1",
+          "outcome": {
+            "return": "all=[] headers=[] scalar=null first=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W02.2",
+          "outcome": {
+            "return": "all=[\"\"] headers=[\"\"] scalar=\"\" first=\"\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W02.3",
+          "outcome": {
+            "return": "all=[\"A\", \"B\"] headers=[\"A\", \"B\"] scalar=\"A\" first=\"A\" / reversed all=[\"B\", \"A\"] headers=[\"B\", \"A\"] scalar=\"B\" first=\"B\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W02.4",
+          "outcome": {
+            "return": "all=[] headers=[] scalar=null first=null / all=[\"B\", \"A\", \"B\"] headers=[\"B\", \"A\", \"B\"] scalar=\"B\" first=\"B\" / retained=[]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

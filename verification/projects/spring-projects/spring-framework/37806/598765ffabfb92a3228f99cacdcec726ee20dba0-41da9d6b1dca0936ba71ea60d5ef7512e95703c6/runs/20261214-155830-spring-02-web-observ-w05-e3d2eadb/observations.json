@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "209de13244bd64a274ca4adf593d4665e81f7892d01ba3175917d507a76e5cec",
+  "runtimeSha256": "e8ec542dea87dd8b5e5e3c9a0c4320b7d00accc134aa0a792b4eab591000aa91",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "fdcf0f9550c486c06d03356801823937e0e481aaebc3444b5987bcb0fd91679c"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "f0991b8a4908a39f18e0ff27670985558aa39a6fa52755cb228ae9608194c26d",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "W05.1",
+          "outcome": {
+            "return": "initialNull=true dispatch=null resume=skipped status=400 fallback=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W05.2",
+          "outcome": {
+            "return": "initialNull=true dispatch=null resume=skipped status=400 fallback=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W05.3",
+          "outcome": {
+            "return": "initialNull=true dispatch=/ resume=null status=200 fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W05.4",
+          "outcome": {
+            "return": "initialNull=true dispatch=/ resume=jakarta.servlet.ServletException same=false cause=java.lang.IllegalArgumentException causeSame=true status=200 fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W05.1",
+          "outcome": {
+            "return": "initialNull=true dispatch=/ resume=view=error reason=bad status=400 fallback=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W05.2",
+          "outcome": {
+            "return": "initialNull=true dispatch=/ resume=view=error reason=late status=400 fallback=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W05.3",
+          "outcome": {
+            "return": "initialNull=true dispatch=/ resume=null status=200 fallback=0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W05.4",
+          "outcome": {
+            "return": "initialNull=true dispatch=/ resume=java.lang.IllegalArgumentException same=true cause=null causeSame=false status=200 fallback=0"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
