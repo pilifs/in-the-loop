@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-210208-spring-04-batch-pin-pin-4d5ee397",
+  "title": "Pin the inputs of the setup spring-04-batch",
+  "description": "The pin job of the setup request verification/setups/spring-04-batch/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "spring-04-batch"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "spring-04-batch-pin",
+    "row": "pin",
+    "work": "4d5ee39735f383ad96d36013d444eb89540da211d98d5f454d88f361c672fc87"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/spring-04-batch.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-14T21:02:08+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/spring-04-batch/request.json --run --out verification/setups/spring-04-batch/pins.json --inputs 14bf00bdde63844bdb2e115bdb9bbadaa82c88e0b6fc1b7f281bbdf5f2bbf420"
+    }
+  ],
+  "outputs": [
+    "verification/setups/spring-04-batch/pins.json",
+    "verification/setups/spring-04-batch/pin-snapshots/14bf00bdde63844bdb2e115bdb9bbadaa82c88e0b6fc1b7f281bbdf5f2bbf420"
+  ],
+  "supersedes": "20261214-210208-spring-04-batch-pin-pin-b93ff271"
+}

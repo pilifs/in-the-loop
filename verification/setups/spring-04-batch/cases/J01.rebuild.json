@@ -1,0 +1,49 @@
+{
+  "schema": "itl-rebuild/v1",
+  "case": "J01",
+  "lock": "verification/setups/spring-04-batch/input-lock.json",
+  "jdk": "jdk-17.0.21-9",
+  "jdks": [
+    {
+      "id": "jdk-17.0.21-9",
+      "feature": 17,
+      "version": "17.0.21+9",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "feature": 21,
+      "version": "21.0.13+9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "feature": 25,
+      "version": "25.0.5+8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  ],
+  "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+  "viewEnv": "SPRING04_VIEW",
+  "inputs": [
+    {
+      "source": "spring-framework",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-projects/spring-framework.git",
+      "version": "7.0.0-SNAPSHOT",
+      "branch": "main",
+      "provides": [
+        "org.springframework:spring-core",
+        "org.springframework:spring-beans",
+        "org.springframework:spring-context",
+        "org.springframework:spring-aop",
+        "org.springframework:spring-tx",
+        "org.springframework:spring-jdbc"
+      ],
+      "flags": [
+        "-x",
+        "javadoc"
+      ],
+      "tool": "gradle"
+    }
+  ]
+}

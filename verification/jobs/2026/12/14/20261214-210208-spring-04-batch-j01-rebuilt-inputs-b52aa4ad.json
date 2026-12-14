@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-210208-spring-04-batch-j01-rebuilt-inputs-b52aa4ad",
+  "title": "J01: rebuilt-inputs on the prepared inputs",
+  "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "spring-04-batch"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "J01",
+  "batch": {
+    "id": "spring-04-batch",
+    "row": "J01-rebuilt-inputs",
+    "work": "b52aa4ada22a83284ca9e73afa49bd9ec39d9cae2a2694940ab4105ffc743287"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/spring-04-batch.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-14T21:02:08+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "verify-rebuilt",
+      "run": "python3 jobs/rebuild.py --verify verification/setups/spring-04-batch/out/J01/rebuilt-inputs",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/spring-04-batch/out/J01/rebuilt-inputs/rebuilt.json"
+  ]
+}

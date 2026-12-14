@@ -1,0 +1,133 @@
+[
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels J01-J10",
+    "why": "The brief is a Brief Workflow entry of kind pull-requests, the same bytes as llm-dlc/loops/spring-04-batch.md, not a Proof Workflow brief: it has no .routing.json sibling, and no file in the repository holds its decision digests (its runtime subjects are generic ids that other briefs share). Its line about registering missing comparisons applies to an imported whole brief. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares the pins and tasks by case label, as spring-01-core, spring-02-web and spring-03-boot did.",
+    "at": "2026-12-14T21:06:22+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "Every case uses the task template with the runtime closure of the module its brief caller uses: spring-batch-core (J01, J02, J08) and spring-batch-infrastructure (J03-J07, J09, J10)",
+    "why": "The brief asks for the original module on each side with an independently compiled caller, the ordered classpath and artifact digests. Each case's technical notes name the module. The closure keeps the module's jar, its sibling jars at the same pin (spring-batch-infrastructure beside core for J08's step), and the resolved runtime scope by coordinates and digest. In the Maven builds that scope holds the module's optional dependencies (Gson, Jackson 2 and 3, Jakarta Persistence), which J06 and J07 need. Read a caller's class path with python3 jobs/classpath.py write RECEIPT --module MODULE, never by hand.",
+    "at": "2026-12-14T21:06:23+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J02 keeps the jar and closure of spring-batch-core alone (jarModules), not of spring-batch-samples, which its landing also changed",
+    "why": "PR #5367 changed ExitStatus.java and its test in spring-batch-core, and LocalChunkingJobConfiguration.java in spring-batch-samples. The brief says the claims cover the core value object only and leaves the sample as unexamined application behavior, so building the samples module would add databases' and brokers' dependencies that no claim reads.",
+    "case": "J02",
+    "at": "2026-12-14T21:06:23+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J06's landing changed no test class, so the case names JsonItemReaderTests, GsonJsonItemReaderFunctionalTests and JacksonJsonItemReaderFunctionalTests of spring-batch-infrastructure, at tests-run",
+    "why": "PR #5282 changed GsonJsonObjectReader.java and JacksonJsonObjectReader.java and added no test, so the template would ask only for builds. The brief names JsonItemReaderTests among its sources and says the existing wrapper tests cover neighbouring resource checks. The two functional classes exercise both changed providers on real JSON input. Running the three on each side shows the module's tests run on the prepared inputs. They are neighbouring evidence, not a regression of the change: none of them opens a resource whose stream fails.",
+    "case": "J06",
+    "at": "2026-12-14T21:06:23+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J09 and J10 build with the older root Gradle build on JDK 8 (template jdk 8), with Gradle 6.0.1 and 4.10.3 from each pin's wrapper; their door also asks repo.spring.io/plugins-release and repo.spring.io/release, the repositories their build.gradle names, after the batch's ordinary list",
+    "why": "At both pins of both cases build.gradle sets sourceCompatibility 1.8 and names no toolchain, and the template's default for a Gradle build (JDK 25) cannot run Gradle 4.10.3 or 6.0.1. Temurin 8u512 is on this machine. The buildscript takes propdeps-plugin 0.0.7 and spring-io-plugin 0.0.5.RELEASE from https://repo.spring.io/plugins-release, which is under the allowed https://repo.spring.io/. If that repository no longer serves them anonymously, the resolution will say so (absent), and the case goes down the ladder to released inputs under the user's decision of 2026-11-26. No credentials are looked for.",
+    "at": "2026-12-14T21:06:23+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J09 also resolves the propdeps configuration optional of spring-batch-infrastructure (inspectConfigurations), beside its runtime closure",
+    "why": "The brief's J09 caller uses JacksonJsonObjectReader with Jackson Databind 2.10.1, which the 4.x Gradle build declares as optional (propdeps). propdeps adds optional dependencies to the source set's compile class path and not to runtimeClasspath, so the runtime closure alone would leave Jackson out of the caller's class path. The optional configuration is the build's own declaration, by coordinates and digest.",
+    "case": "J09",
+    "at": "2026-12-14T21:06:23+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "Signatures are checked against the keys the S01-S50 Spring Boot setup retained (Mahmoud Ben Hassine's key and GitHub's web-flow key among them); no key was looked up",
+    "why": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys is the folder a setup retained that holds the Spring Batch lead's key (fmbenhassine.gpg, which verified S24's Spring Batch revision) and web-flow.gpg.",
+    "at": "2026-12-14T21:06:23+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J01's Maven 3.8.6 distribution (its pins' wrapper) is pinned by the SHA-512 that Apache publishes at https://archive.apache.org/dist/maven/maven-3/3.8.6/binaries/apache-maven-3.8.6-bin.zip.sha512, written into the request",
+    "why": "The second pin job found no checksum beside the wrapper's distribution URL on Maven Central (.sha256 HTTP 404, no .sha512), so nothing pinned it. The skill's remedy for a blocked tool is a digest from the publisher's own page: the Apache Maven project's archive states this SHA-512 for the same file name. The resolution fetches the zip from Central and holds it to that digest, so a wrong value would show as a digest mismatch, not pass silently.",
+    "case": "J01",
+    "at": "2026-12-14T21:10:52+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J01, J02, J03, J06, J07 and J08 build and run on JDK 25 (25.0.5+8-LTS, template option jdk: 25) in place of the template's Maven default of 21; J04 and J05 stay on 21",
+    "why": "Each of these six pins' root pom.xml configures Error Prone's NullAway with JSpecifyMode, and the first resolutions (8ffb1296d5e1, 2dd95bd913bf, 98eaedeed176, 1e02fc9061c0, 9e392ec71d52) stopped compiling spring-batch-infrastructure on JDK 21 with NullAway's own message: JSpecify mode requires JDK 22+ or -XDaddTypeAnnotationsToSymbol=true. JDK 25 is the LTS above that bound that this machine holds; the POMs keep java.version 17 as the release, so the classes target 17 either way. J04's and J05's POMs have no JSpecifyMode and passed on 21. Not a flag added to the build: the project's own compiler configuration is unchanged.",
+    "rely": "may",
+    "at": "2026-12-14T22:03:36+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J01 is built against Spring Framework 7.0.0-SNAPSHOT rebuilt from spring-projects/spring-framework (branch main, the last commit at or before the fix's commit time that states 7.0.0-SNAPSHOT, chosen by the pin job's rule), Gradle publishToMavenLocal with -x javadoc, JDK 25 with toolchains 17/21/25, 4 CPUs and 8 GiB",
+    "why": "The first resolution (d10248aa143e) was withheld at the consumer stage: spring-batch-core at both pins does not compile against the only 7.0.0-SNAPSHOT build its repository still serves (spring-core-7.0.0-20251113.091409-1122, 16 days after the 2025-10-28 fix), which lacks RetryPolicy.Builder.maxAttempts(long). The skill's route for an input the pin takes from its project's unreleased line is to rebuild it before any other fallback. The Spring Framework classes are a reconstruction, not what Spring published that day; javadoc is skipped because a javadoc jar is no input of the case. A domain agent may not rely on the Framework jars being the published snapshot; the Spring Batch classes are a build of the pinned revision.",
+    "case": "J01",
+    "rely": "may-not",
+    "at": "2026-12-14T22:03:36+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J09 and J10 are set up from released inputs: spring-batch-infrastructure candidates 4.3.0-M1, 4.3.0-M2, 4.2.2.RELEASE, 4.3.0 (J09 fix side), 4.2.0/4.2.1/4.2.2.RELEASE (J09 parent side, case J09-parent-release), 4.3.0-M1, 4.2.1.RELEASE, 4.2.2.RELEASE, 4.3.0 (J10 fix side) and 4.2.0/4.2.1.RELEASE (J10 parent side, case J10-parent-release), from Maven Central and repo.spring.io/milestone, each matched by git blob id against the changed main file",
+    "why": "Both Gradle builds (4.3.0.BUILD-SNAPSHOT, 2019-12 and 2020-03) apply io.spring.gradle:spring-io-plugin:0.0.5.RELEASE, and the resolutions f496324f03d6 and 490f15a0c683 were withheld at fetch (repository-unavailable): repo.spring.io/plugins-release and /release answer HTTP 401, and Central, the plugin portal and Spring's milestone and snapshot repositories 404. The build cannot be configured from an allowed source, so the user's standing decision of 2026-11-26 applies: released inputs, without asking, changing the build or looking for credentials. The exact-sources rung does not apply (no POM states the dependencies). A matched release supports claims about JsonItemReader / FlatFileItemReaderBuilder as released, not a build of the revision, its tests or its dependency closure; Jackson 2.10.1 and Spring 5.2.x for a caller are not pinned by this step.",
+    "case": "J09",
+    "rely": "may-not",
+    "at": "2026-12-14T22:03:36+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J10 is set up from released inputs as J09 is (the call before this one): fix side 4.3.0-M1, 4.2.1.RELEASE, 4.2.2.RELEASE, 4.3.0; parent side 4.2.0.RELEASE, 4.2.1.RELEASE (case J10-parent-release)",
+    "why": "Same withheld fetch: J10's Gradle 4.10.3 build needs spring-io-plugin 0.0.5.RELEASE, served only by repo.spring.io/plugins-release, which answers HTTP 401 (resolution 490f15a0c683); the user's decision of 2026-11-26 applies.",
+    "case": "J10",
+    "rely": "may-not",
+    "at": "2026-12-14T22:03:45+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J04's ready receipt (0ee8f651fa22) is accepted at tests-run although its Spring Framework 7.0.0-SNAPSHOT jars are the build served at setup time (20251113.091409-1122), five months after the pins (2025-06-13); it is not rebuilt",
+    "why": "Both sides compiled and the landed test class ran and passed on that classpath, the J04 claims concern FlatFileItemReaderBuilder in spring-batch-infrastructure and touch Spring only through ByteArrayResource and DefaultFieldSet, and the receipt records every jar by digest. A domain agent may rely on the receipt as a build of the pinned Spring Batch sources; the Spring jars are a later snapshot than the pins saw, which the results should state as a condition.",
+    "case": "J04",
+    "rely": "may",
+    "at": "2026-12-14T22:03:45+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "The ready receipts of J02, J03, J06, J07 and J08 are accepted at tests-run with their Spring snapshots as served at setup time, not rebuilt: J02/J03 got framework 7.0.7-SNAPSHOT 20260416 (before their 2026-05-26 pins), J06 7.0.8-SNAPSHOT 20260608 (10 days after its 2026-05-29 pins), J07/J08 7.1.0-SNAPSHOT 20261113 and micrometer 1.18.0-SNAPSHOT 20261116 (6 to 9 weeks after their 2026-09 pins)",
+    "why": "Each side compiled on JDK 25 and its landed test classes ran and passed offline on that classpath, and every jar is in the receipt by digest. Only J01's snapshot broke the build, so only J01 is rebuilt. A domain agent may rely on these receipts as builds of the pinned Spring Batch sources; where a claim's outcome could depend on Spring Framework or Micrometer behaviour, the results should name the snapshot build actually used, which may differ from what the pin saw.",
+    "rely": "may",
+    "at": "2026-12-14T22:41:16+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J09 and J10 stay withheld: setup stops for them, with released-input candidates named in the request but not matched",
+    "why": "Their builds cannot be configured (spring-io-plugin only on repo.spring.io/plugins-release, HTTP 401). The released-input match jobs (20261214-210208-spring-04-batch-pin-released-j09-cf469892, -j10-4b9b72a6, -j09-parent-6d2289c2, -j10-parent-9c907795) stopped in under a second before comparing any candidate: the runner gives a storage-lease step an empty HOME (/run/itl-home, jobs/sandbox.py empty_effective_home), and setup.py released opens the request's mirror through ~ (git -C /run/itl-home/.cache/in-the-loop/git-mirrors/spring-batch.git diff: exit 128). No request field names a mirror such a step can see, and changing jobs/ is not setup's. Once the matcher reads the mirror again, rerunning the pin (setup.py pin, submit) matches the same candidates with nothing else to change.",
+    "case": "J09",
+    "rely": "may-not",
+    "at": "2026-12-14T22:41:17+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J01's operations ask only the file mirror, Maven Central, the Gradle plugin portal and repo.spring.io milestone and snapshot: the request's repo.spring.io/plugins-release and /release are left out of J01's operation (case.operation.repositories)",
+    "why": "The Spring Framework rebuild (readiness f2cc2e3d2e25) was withheld at round-limit after 51 rounds. Its fetch runs (consumer-fetch.log, consumer-fetch-2.log) stopped at the first plugin-marker jar Gradle probes (io.spring.develocity.conventions.gradle.plugin-0.0.22.jar, which no repository holds): plugins-release and release answer HTTP 401, so the door could not say absent and answered 503, and Gradle disables a repository after a 503. Resolution then went on in offline rounds one parent POM at a time and ran out at the backstop while still in the root project's plugin classpath (round 51: log4j-core 2.25.2 -> oss-parent 68). Those two repositories were added (J5) for J09/J10's spring-io-plugin alone; J01's own pins and Spring Framework 7.0 take nothing from them. Without them an absent file is a 404, which Gradle passes over, so one fetch run can bring the graph.",
+    "case": "J01",
+    "rely": "may",
+    "at": "2026-12-14T22:56:22+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J01's door is told what repo.spring.io/plugins-release and /release hold (door.content): the group io.spring.gradle alone, and their HTTP 401 read as not here. Every other path is asked of the S mirror, Maven Central, the Gradle plugin portal and repo.spring.io milestone/snapshot only. (J16 tried to leave the two repositories out of J01's operation; the template keeps the request's resolveFrom for every case, so that change did nothing and is withdrawn.)",
+    "why": "The Spring Framework rebuild (readiness f2cc2e3d2e25) was withheld at round-limit after 51 rounds. Both fetch runs (consumer-fetch.log, consumer-fetch-2.log) stopped at the first plugin-marker jar Gradle probes (io.spring.develocity.conventions.gradle.plugin-0.0.22.jar, which no repository holds): plugins-release and release answer HTTP 401 for everything, so the door could not say absent and answered 503, and Gradle disables a repository after a 503. Resolution then went on in offline rounds one parent POM at a time and ran out at the backstop while still in the root project's plugin classpath (round 51: log4j-core 2.25.2 -> oss-parent 68). The two repositories were added (J5) for J09/J10's io.spring.gradle:spring-io-plugin alone; J01's pins and Spring Framework 7.0 take nothing from them. jobs/README.md ('What a repository holds') gives door.content with absent statuses for this shape, as Gradle #39630 needed. The 401 is read as not here only for these two repositories and only in J01's operations; no file is taken from anywhere new.",
+    "case": "J01",
+    "rely": "may",
+    "supersedes": 16,
+    "at": "2026-12-14T22:57:21+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J01 builds and runs on JDK 17 (Temurin 17.0.21, template option jdk: 17), its pins' own CI JDK, in place of JDK 25: J9 no longer covers J01. The Spring Framework rebuild's Gradle then runs on JDK 17 too, and Framework compiles through its own toolchain (language 25, release 17) from the JDK 25 the rebuild still lists; the rest of J10 stands.",
+    "why": "J01's landed-tests (readiness b4d514c2ec19) was withheld with zero tests: on both sides spring-batch-core stopped at MethodInvokerMethodInterceptor.java:71 with NullAway's 'incompatible types: @Nullable Object [] cannot be converted to Object []', passing invocation.getArguments() (declared @Nullable Object[] in spring-aop since January 2025) to MethodInvoker.invokeMethod(Object...). The rebuild itself worked: the earlier RetryPolicy error is gone. J01's pins (b848638e, d6ce9f60) declare NullAway 0.12.10 and Error Prone 2.42.0, and their continuous-integration.yml builds on Java 17. NullAway 0.12.10 has no JDK check (its jar holds no 'requires either JDK 22+' message), and on JDK 17 javac does not read type-use annotations from class files, so the project's own build does not see that nullness. On JDK 25 it does, and fails. J02's pins and later moved to NullAway 0.12.12 and Java 25 in CI, which is why J9 put them on 25; I had put J01 on 25 by analogy, before its own build could compile. The POM's release stays 17 and no build flag changes.",
+    "case": "J01",
+    "rely": "may",
+    "at": "2026-12-14T23:23:28+00:00"
+  }
+]
