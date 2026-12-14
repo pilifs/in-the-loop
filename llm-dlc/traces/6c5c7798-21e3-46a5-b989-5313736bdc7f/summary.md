@@ -43202,6 +43202,12 @@ change `wqxnpytlqyup` · [log `58231ce38244`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261214-210208-spring-04-batch-j03-landed-tests-7e6cc74f: passed: 3 passed step(s) in 5m12s, peak 1.5 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
 
+### Record verification results for 1 job(s)
+
+change `zmmrrlnyywwo` · [log `58231ce38244`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/58231ce38244bee5a70333a6a11a5a71dfb7eb33015a94782d5d190519582515.jsonl.gz)
+
+Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261214-221228-resolve-f2cc2e3d2e25-j01-rebuild-its-unr: failed: 1 failed step(s) in 18m42s, peak 3.1 GiB (estimated 1h00m, 8.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/58231ce38244bee5a70333a6a11a5a71dfb7eb33015a94782d5d190519582515.jsonl.gz) has every step in between: reasoning, tool calls and their results.
