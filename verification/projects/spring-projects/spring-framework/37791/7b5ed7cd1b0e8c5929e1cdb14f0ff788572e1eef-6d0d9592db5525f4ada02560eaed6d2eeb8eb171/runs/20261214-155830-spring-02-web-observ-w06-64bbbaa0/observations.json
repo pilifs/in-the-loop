@@ -1,0 +1,85 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "4ff18ec45c8b6b030f0757720acc1728566e412a8ef0a5440ab9eafda36018b5",
+  "runtimeSha256": "d59fd8bbefecfbcfd49a0a28252ffc1fe12fec6797bb6826771a3ffd20adfff7",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "7accb234f7ae89d15950876d0035bab0195ea023f5048e7e3c70ce8571388904"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Action.class": "cfbe88d10612dd3a1ffebe126e70717701cd8e2a8e8e5bc0f684ffc7b42dbbe3",
+        "PublicCaller$Controller.class": "a077395387258c5567b71751b1d3ce891b1dc6ffb489a9744dfa5391a1578544",
+        "PublicCaller.class": "db96bcc0868f5b4998a9d1ae63ac48278603775987d9406e3b6cc6b1d8026f15",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "W06.1",
+          "outcome": {
+            "return": "calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=first"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W06.2",
+          "outcome": {
+            "return": "calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=first"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W06.3",
+          "outcome": {
+            "return": "calls=1 current=true result=200 OK after=sentinel"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W06.4",
+          "outcome": {
+            "return": "calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=first / calls=1 current=true result=200 OK distinct=true after=first"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W06.1",
+          "outcome": {
+            "return": "calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=sentinel"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W06.2",
+          "outcome": {
+            "return": "calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W06.3",
+          "outcome": {
+            "return": "calls=1 current=true result=200 OK after=sentinel"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W06.4",
+          "outcome": {
+            "return": "calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=sentinel / calls=1 current=true result=200 OK distinct=true after=sentinel"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

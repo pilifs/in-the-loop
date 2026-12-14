@@ -1,0 +1,84 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "4f3c69f2fe82b4caca6144e824ce862a70b7f6d696365e6fa3ee4ada2a08d831",
+  "runtimeSha256": "3114a06cb2b574e6bcb7c62449694610d3f3195a160edb2832bacfd0226f9810",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "80a9b9e99db62515fda464be4b1fbc1468486554af0be396f77713020f5c7512"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Probe.class": "8ef75ee1b2e4a4d626e170fdfa49394313a6e28ce4641a357cb7fe218917a851",
+        "PublicCaller.class": "0af3310288d6eccaad8077f6360a409f4f4faa0b06f298f36b76163c34d05868",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "W08.1",
+          "outcome": {
+            "return": "java.lang.IllegalArgumentException cause=null callbacks=0 timeout=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W08.2",
+          "outcome": {
+            "return": "returned callbacks=1 timeout=Optional[PT0.001S]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W08.3",
+          "outcome": {
+            "return": "returned callbacks=1 timeout=Optional.empty"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W08.4",
+          "outcome": {
+            "return": "returned callbacks=1 timeout=Optional[PT3S] / java.lang.IllegalArgumentException cause=null callbacks=0 timeout=null / retained=Optional[PT3S]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W08.1",
+          "outcome": {
+            "return": "returned callbacks=1 timeout=Optional.empty"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W08.2",
+          "outcome": {
+            "return": "returned callbacks=1 timeout=Optional[PT0.001S]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W08.3",
+          "outcome": {
+            "return": "returned callbacks=1 timeout=Optional.empty"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W08.4",
+          "outcome": {
+            "return": "returned callbacks=1 timeout=Optional[PT3S] / returned callbacks=1 timeout=Optional.empty / retained=Optional[PT3S]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

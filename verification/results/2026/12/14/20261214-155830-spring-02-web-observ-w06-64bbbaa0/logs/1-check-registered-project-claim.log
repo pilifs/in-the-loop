@@ -1,0 +1,345 @@
+case=W06 step=fix revision=6d0d9592db5525f4ada02560eaed6d2eeb8eb171 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: spring-test; landed test classes at this pin: org.springframework.test.web.servlet.MockMvcRequestAttributesTests
+build: /tmp/project-proof-pg8rtbpf/build/.build-W06-fix-6930sha3/gradle-dist-9.9.3-bin/gradle-9.9.3/bin/gradle -I /srv/in-the-loop/proof-data/work/20261214-155830-spring-02-web-observ-w06-64bbbaa0/20261214-155830-spring-02-web-observ-w06-64bbbaa0.001.1ac9c5/readiness/95059475674e12d6/itl-readiness.init.gradle -I /tmp/project-proof-pg8rtbpf/build/.build-W06-fix-6930sha3/preload.init.gradle -I /tmp/project-proof-pg8rtbpf/build/.build-W06-fix-6930sha3/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/tmp/project-proof-pg8rtbpf/build/.build-W06-fix-6930sha3/mavenlocal-empty --continue :spring-test:test --tests org.springframework.test.web.servlet.MockMvcRequestAttributesTests :spring-test:jar :spring-test:itlRuntimeClasspath
+
+Welcome to Gradle 9.9.3!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources NO-SOURCE
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:test
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-beans:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-context:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-aop:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-jdbc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-expression:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-tx:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-web:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-test:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-webflux:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-webmvc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-messaging:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-test:processResources
+> Task :spring-test:processTestFixturesResources NO-SOURCE
+> Task :spring-aop:processResources
+> Task :spring-beans:processResources
+> Task :spring-beans:processTestFixturesResources
+> Task :spring-context:processResources
+> Task :spring-context:processTestFixturesResources NO-SOURCE
+> Task :spring-context-support:processResources
+> Task :spring-core-test:processResources NO-SOURCE
+> Task :spring-expression:processResources NO-SOURCE
+> Task :spring-jdbc:processResources
+> Task :spring-orm:processResources
+> Task :spring-tx:processResources
+> Task :spring-web:processResources
+> Task :spring-core:javapoetRepackJar
+> Task :spring-core:objenesisRepackJar
+> Task :spring-test:processTestResources
+> Task :spring-tx:processTestFixturesResources NO-SOURCE
+> Task :spring-web:processTestFixturesResources
+> Task :spring-webflux:processResources
+> Task :spring-webmvc:processResources
+> Task :spring-websocket:processResources
+
+> Task :spring-oxm:xjc
+org/springframework/oxm/jaxb/test/FlightType.java
+org/springframework/oxm/jaxb/test/Flights.java
+org/springframework/oxm/jaxb/test/ObjectFactory.java
+org/springframework/oxm/jaxb/test/package-info.java
+
+> Task :spring-oxm:processResources
+> Task :spring-instrument:compileJava
+> Task :spring-core:processResources
+> Task :spring-core:processJava21Resources NO-SOURCE
+> Task :spring-core:processJava24Resources NO-SOURCE
+> Task :spring-core:processTestFixturesResources NO-SOURCE
+> Task :spring-core:compileKotlin
+> Task :spring-core:compileJava
+> Task :spring-core:classes
+> Task :spring-core:compileJava21Kotlin NO-SOURCE
+> Task :spring-expression:compileKotlin NO-SOURCE
+> Task :spring-core:compileJava21Java
+> Task :spring-core:compileJava24Kotlin NO-SOURCE
+> Task :spring-core:compileJava24Java
+> Task :spring-core:java21Classes
+> Task :spring-core:java24Classes
+> Task :spring-core:jar
+> Task :spring-core:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-expression:compileJava
+> Task :spring-expression:classes
+> Task :spring-expression:jar
+> Task :spring-core:compileTestFixturesJava
+> Task :spring-core:testFixturesClasses
+> Task :spring-core:testFixturesJar
+> Task :spring-beans:compileKotlin
+> Task :spring-core-test:compileJava
+> Task :spring-core-test:classes
+> Task :spring-core-test:jar
+> Task :spring-beans:compileJava
+> Task :spring-beans:classes
+> Task :spring-aop:compileKotlin NO-SOURCE
+> Task :spring-beans:jar
+> Task :spring-beans:compileTestFixturesKotlin
+> Task :spring-oxm:compileJava
+> Task :spring-oxm:classes
+> Task :spring-oxm:jar
+> Task :spring-beans:compileTestFixturesJava
+> Task :spring-beans:testFixturesClasses
+> Task :spring-beans:testFixturesJar
+> Task :spring-aop:compileJava
+> Task :spring-aop:classes
+> Task :spring-aop:jar
+> Task :spring-context:compileKotlin
+> Task :spring-context:compileJava
+> Task :spring-context:classes
+> Task :spring-context:jar
+> Task :spring-context:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-context:compileTestFixturesJava
+> Task :spring-context:testFixturesClasses
+> Task :spring-context:testFixturesJar
+> Task :spring-tx:compileKotlin
+> Task :spring-tx:compileJava
+> Task :spring-tx:classes
+> Task :spring-tx:jar
+> Task :spring-tx:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-tx:compileTestFixturesJava
+> Task :spring-tx:testFixturesClasses
+> Task :spring-tx:testFixturesJar
+> Task :spring-messaging:compileKotlin
+> Task :spring-jdbc:compileKotlin
+> Task :spring-web:compileKotlin
+> Task :spring-messaging:compileJava
+> Task :spring-jdbc:compileJava
+> Task :spring-jdbc:classes
+> Task :spring-jdbc:jar
+> Task :spring-context-support:compileJava
+> Task :spring-context-support:classes
+> Task :spring-context-support:jar
+> Task :spring-web:compileJava
+> Task :spring-web:classes
+> Task :spring-web:jar
+> Task :spring-web:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-web:compileTestFixturesJava
+> Task :spring-web:testFixturesClasses
+> Task :spring-web:testFixturesJar
+> Task :spring-webmvc:compileKotlin
+> Task :spring-orm:compileJava
+> Task :spring-orm:classes
+> Task :spring-orm:jar
+> Task :spring-webflux:compileKotlin
+> Task :spring-webflux:compileJava
+> Task :spring-webflux:classes
+> Task :spring-webflux:jar
+> Task :spring-webmvc:compileJava
+> Task :spring-webmvc:classes
+> Task :spring-webmvc:jar
+> Task :spring-websocket:compileJava
+> Task :spring-websocket:classes
+> Task :spring-websocket:jar
+> Task :spring-test:itlRuntimeClasspath
+> Task :spring-test:compileKotlin
+> Task :spring-test:compileJava
+> Task :spring-test:classes
+> Task :spring-test:jar
+> Task :spring-test:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-test:compileTestFixturesJava NO-SOURCE
+> Task :spring-test:testFixturesClasses UP-TO-DATE
+> Task :spring-test:testFixturesJar
+> Task :spring-test:compileTestKotlin
+> Task :spring-test:compileTestJava
+> Task :spring-test:testClasses
+> Task :spring-test:test
+
+[Incubating] Problems report is available at: file:///tmp/project-proof-pg8rtbpf/build/.build-W06-fix-6930sha3/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 41s
+92 actionable tasks: 92 executed
+build-exit=0
+{"buildExit": 0, "case": "W06", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.18.17.jar", "sha256": "4d72f491b272f461d9476018aada019fa366ddb07a6feece9340bb5b5ab64bdd"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [], "runtime": {"spring-test": {"entries": 116, "siblings": ["spring-aop-7.1.1-SNAPSHOT.jar", "spring-beans-7.1.1-SNAPSHOT.jar", "spring-context-7.1.1-SNAPSHOT.jar", "spring-core-7.1.1-SNAPSHOT.jar", "spring-expression-7.1.1-SNAPSHOT.jar", "spring-jdbc-7.1.1-SNAPSHOT.jar", "spring-orm-7.1.1-SNAPSHOT.jar", "spring-tx-7.1.1-SNAPSHOT.jar", "spring-web-7.1.1-SNAPSHOT.jar", "spring-webflux-7.1.1-SNAPSHOT.jar", "spring-webmvc-7.1.1-SNAPSHOT.jar", "spring-websocket-7.1.1-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.test.web.servlet.MockMvcRequestAttributesTests"], "reports": 2, "revision": "6d0d9592db5525f4ada02560eaed6d2eeb8eb171", "skipped": 0, "step": "fix", "tests": 9}
+binding control on spring-test-7.1.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/test/web/servlet/MockMvc$1.class changed it is not bound
+13 jar(s) kept; changed classes found: 2
+case=W06 step=parent revision=7b5ed7cd1b0e8c5929e1cdb14f0ff788572e1eef tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: spring-test; landed test classes at this pin: ; not at this pin: org.springframework.test.web.servlet.MockMvcRequestAttributesTests
+build: /tmp/project-proof-pg8rtbpf/build/.build-W06-parent-e8gxevak/gradle-dist-9.9.3-bin/gradle-9.9.3/bin/gradle -I /srv/in-the-loop/proof-data/work/20261214-155830-spring-02-web-observ-w06-64bbbaa0/20261214-155830-spring-02-web-observ-w06-64bbbaa0.001.1ac9c5/readiness/95059475674e12d6/itl-readiness.init.gradle -I /tmp/project-proof-pg8rtbpf/build/.build-W06-parent-e8gxevak/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/tmp/project-proof-pg8rtbpf/build/.build-W06-parent-e8gxevak/mavenlocal-empty --continue :spring-test:jar :spring-test:itlRuntimeClasspath
+
+Welcome to Gradle 9.9.3!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources NO-SOURCE
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:test
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-beans:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-aop:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-context:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-expression:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-jdbc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-tx:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-web:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-test:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-webflux:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-webmvc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-messaging:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-test:processResources
+> Task :spring-aop:processResources
+> Task :spring-beans:processResources
+> Task :spring-context:processResources
+> Task :spring-expression:processResources NO-SOURCE
+> Task :spring-jdbc:processResources
+> Task :spring-orm:processResources
+> Task :spring-tx:processResources
+> Task :spring-web:processResources
+> Task :spring-webflux:processResources
+> Task :spring-webmvc:processResources
+> Task :spring-websocket:processResources
+> Task :spring-core:javapoetRepackJar
+> Task :spring-core:objenesisRepackJar
+
+> Task :spring-oxm:xjc
+org/springframework/oxm/jaxb/test/FlightType.java
+org/springframework/oxm/jaxb/test/Flights.java
+org/springframework/oxm/jaxb/test/ObjectFactory.java
+org/springframework/oxm/jaxb/test/package-info.java
+
+> Task :spring-instrument:compileJava
+> Task :spring-core:processResources
+> Task :spring-core:processJava21Resources NO-SOURCE
+> Task :spring-core:processJava24Resources NO-SOURCE
+> Task :spring-core:compileKotlin
+> Task :spring-core:compileJava
+> Task :spring-core:classes
+> Task :spring-core:compileJava21Kotlin NO-SOURCE
+> Task :spring-expression:compileKotlin NO-SOURCE
+> Task :spring-core:compileJava21Java
+> Task :spring-core:compileJava24Kotlin NO-SOURCE
+> Task :spring-core:compileJava24Java
+> Task :spring-core:java21Classes
+> Task :spring-core:java24Classes
+> Task :spring-core:jar
+> Task :spring-expression:compileJava
+> Task :spring-expression:classes
+> Task :spring-expression:jar
+> Task :spring-beans:compileKotlin
+> Task :spring-beans:compileJava
+> Task :spring-beans:classes
+> Task :spring-aop:compileKotlin NO-SOURCE
+> Task :spring-beans:jar
+> Task :spring-aop:compileJava
+> Task :spring-aop:classes
+> Task :spring-aop:jar
+> Task :spring-oxm:compileJava
+> Task :spring-context:compileKotlin
+> Task :spring-context:compileJava
+> Task :spring-context:classes
+> Task :spring-context:jar
+> Task :spring-tx:compileKotlin
+> Task :spring-messaging:compileKotlin
+> Task :spring-tx:compileJava
+> Task :spring-tx:classes
+> Task :spring-tx:jar
+> Task :spring-web:compileKotlin
+> Task :spring-jdbc:compileKotlin
+> Task :spring-messaging:compileJava
+> Task :spring-jdbc:compileJava
+> Task :spring-jdbc:classes
+> Task :spring-jdbc:jar
+> Task :spring-context-support:compileJava
+> Task :spring-web:compileJava
+> Task :spring-web:classes
+> Task :spring-web:jar
+> Task :spring-webmvc:compileKotlin
+> Task :spring-orm:compileJava
+> Task :spring-orm:classes
+> Task :spring-orm:jar
+> Task :spring-webflux:compileKotlin
+> Task :spring-webflux:compileJava
+> Task :spring-webflux:classes
+> Task :spring-webflux:jar
+> Task :spring-webmvc:compileJava
+> Task :spring-webmvc:classes
+> Task :spring-webmvc:jar
+> Task :spring-websocket:compileJava
+> Task :spring-websocket:classes
+> Task :spring-websocket:jar
+> Task :spring-test:itlRuntimeClasspath
+> Task :spring-test:compileKotlin
+> Task :spring-test:compileJava
+> Task :spring-test:classes
+> Task :spring-test:jar
+
+[Incubating] Problems report is available at: file:///tmp/project-proof-pg8rtbpf/build/.build-W06-parent-e8gxevak/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 14s
+68 actionable tasks: 68 executed
+build-exit=0
+{"buildExit": 0, "case": "W06", "decisions": {"agentPreload": {"agents": [], "asked": false, "jvms": 0}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "notAtThisPin": ["org.springframework.test.web.servlet.MockMvcRequestAttributesTests"], "parentSide": {"mode": "build-only", "said": "the parent holds none of the landed test classes", "why": "absent"}, "profile": [], "runtime": {"spring-test": {"entries": 116, "siblings": ["spring-aop-7.1.1-SNAPSHOT.jar", "spring-beans-7.1.1-SNAPSHOT.jar", "spring-context-7.1.1-SNAPSHOT.jar", "spring-core-7.1.1-SNAPSHOT.jar", "spring-expression-7.1.1-SNAPSHOT.jar", "spring-jdbc-7.1.1-SNAPSHOT.jar", "spring-orm-7.1.1-SNAPSHOT.jar", "spring-tx-7.1.1-SNAPSHOT.jar", "spring-web-7.1.1-SNAPSHOT.jar", "spring-webflux-7.1.1-SNAPSHOT.jar", "spring-webmvc-7.1.1-SNAPSHOT.jar", "spring-websocket-7.1.1-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": [], "reports": 1, "revision": "7b5ed7cd1b0e8c5929e1cdb14f0ff788572e1eef", "skipped": 0, "step": "parent", "tests": 4}
+binding control on spring-test-7.1.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/test/web/servlet/MockMvc$1.class changed it is not bound
+13 jar(s) kept; changed classes found: 2
+pins parent W06.1 {'return': 'calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=first'}
+pins parent W06.2 {'return': 'calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=first'}
+pins parent W06.3 {'return': 'calls=1 current=true result=200 OK after=sentinel'}
+pins parent W06.4 {'return': 'calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=first / calls=1 current=true result=200 OK distinct=true after=first'}
+pins fix W06.1 {'return': 'calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=sentinel'}
+pins fix W06.2 {'return': 'calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=absent'}
+pins fix W06.3 {'return': 'calls=1 current=true result=200 OK after=sentinel'}
+pins fix W06.4 {'return': 'calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=sentinel / calls=1 current=true result=200 OK distinct=true after=sentinel'}
