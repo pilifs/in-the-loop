@@ -1,0 +1,79 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52206",
+  "revisions": {
+    "parent": "07fc2a630ee9da4fa518f15d62b03d87a37588bc",
+    "fix": "54aa8e789e001ea43307d9ceb09eeb6f2031f2c4"
+  },
+  "trees": {
+    "parent": "87ecc307906901c452aedf34742e268539971d5b",
+    "fix": "69e523cb5380a8f1d5db37c2899af85d01aa0c96"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/main/java/org/springframework/boot/context/properties/source/ConfigurationPropertyName.java",
+          "blob": "e106f395f20e28a1a02bf898efe3e99c1e507a5f",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/main/java/org/springframework/boot/context/properties/source/ConfigurationPropertyName.java",
+          "blob": "7dc8cf2f93f5e16833578b37bbeeb84f56e5b70b",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/context/properties/source/ConfigurationPropertyNameTests.java",
+          "blob": "5367826b3858f34c5fa8d2104f4ebc9682e582a9",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/context/properties/source/ConfigurationPropertyNameTests.java",
+          "blob": "b102541b991d6189a0ebcaf01b7434d7adc1ef8c",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

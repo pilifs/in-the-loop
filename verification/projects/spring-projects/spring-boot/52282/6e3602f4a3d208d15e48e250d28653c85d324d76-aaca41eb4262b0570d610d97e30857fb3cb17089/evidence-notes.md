@@ -1,0 +1,7 @@
+# The default table behind the MIME lookups
+
+The [parent](https://github.com/spring-projects/spring-boot/blob/6e3602f4a3d208d15e48e250d28653c85d324d76/module/spring-boot-web-server/src/main/resources/org/springframework/boot/web/server/mime-mappings.properties) and [landing](https://github.com/spring-projects/spring-boot/blob/aaca41eb4262b0570d610d97e30857fb3cb17089/module/spring-boot-web-server/src/main/resources/org/springframework/boot/web/server/mime-mappings.properties) contain the same 29,269-byte resource. Its Git blob is `951aec0f86c1e787858aa2a70058faab4d31e888`. Both web-server JARs in the [setup inventories](handoff.json) contain `org/springframework/boot/web/server/mime-mappings.properties` with the same SHA-256 as that blob’s contents, `40224d462404c0108585268763812fd2443cfc3022c4f5afee752cf0c30d8034`.
+
+The table has 1,021 distinct keys including `html=text/html`. A single HTML lookup can be satisfied by the implementation’s small common table. Checking the full collection against the packaged properties distinguishes that shortcut from a complete copy.
+
+The [setup job](../../../../../results/2026/12/14/20261214-185432-spring-03-boot-b08-landed-tests-d3944aa9/result.json) ran 21 parent tests and 24 landed tests. Three landed tests failed when transplanted to the parent. They concern copying defaults, symmetric equality and making the defaults unmodifiable. A view held through its lazy owner’s first write needs its own observation.

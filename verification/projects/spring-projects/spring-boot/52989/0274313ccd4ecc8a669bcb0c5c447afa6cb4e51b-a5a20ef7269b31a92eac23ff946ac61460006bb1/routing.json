@@ -1,0 +1,79 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52989",
+  "revisions": {
+    "parent": "0274313ccd4ecc8a669bcb0c5c447afa6cb4e51b",
+    "fix": "a5a20ef7269b31a92eac23ff946ac61460006bb1"
+  },
+  "trees": {
+    "parent": "ddb7fc3bebc45a1c318d48fcb52e69aa3ed1d66a",
+    "fix": "2d8aeff211be78ec088b095f0542cc45867c37aa"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/main/java/org/springframework/boot/env/OriginTrackedPropertiesLoader.java",
+          "blob": "6d97623efcef7236afdda4c3de0dfd0d9e7f7256",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/main/java/org/springframework/boot/env/OriginTrackedPropertiesLoader.java",
+          "blob": "25b410ddfddfe28803adabbb002581fc24fee260",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-54c12695335f",
+      "subject": "unresolved",
+      "consumer": "unknown",
+      "relation": "intent",
+      "method": "unknown",
+      "decision": "open",
+      "minimumInput": "complete pinned source or packaging evidence",
+      "rationale": [
+        "Inspect the complete binary or oversized blob and its packaging."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/test/resources/org/springframework/boot/env/test-properties.properties",
+          "blob": "96046334270bf183880747932c297fbf11cb9c94",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/test/resources/org/springframework/boot/env/test-properties.properties",
+          "blob": "02cbe6b0ce92299261e3c8b2ebbf817babc9ec2c",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to unresolved mean for unknown?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": "Inspect the complete binary or oversized blob and its packaging.",
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
