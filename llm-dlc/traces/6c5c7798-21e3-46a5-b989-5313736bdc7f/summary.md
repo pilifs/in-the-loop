@@ -43014,6 +43014,12 @@ change `osktzzulnwlp` · [log `e05623a10ef0`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261214-210208-spring-04-batch-pin-pin-886b5612: passed: 1 passed step(s) in 7.0s, peak 122.8 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
 
+### Record verification results for 1 job(s)
+
+change `mqrpourlzuox` · [log `e05623a10ef0`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e05623a10ef0ae48357b191ac6d1d0e2de6add34b9d1899ac7a5c4e2454c7f4c.jsonl.gz)
+
+Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261214-210208-spring-04-batch-pin-pin-b93ff271: failed: 1 failed step(s) in 3.0s, peak 577.0 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e05623a10ef0ae48357b191ac6d1d0e2de6add34b9d1899ac7a5c4e2454c7f4c.jsonl.gz) has every step in between: reasoning, tool calls and their results.
