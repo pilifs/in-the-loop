@@ -129,6 +129,11 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
       - Temporary renders and stale merges clean up their own jj heads. `writer prune-heads` now selects only unpinned empty, undescribed single-parent heads outside working copies and named refs. A stale attempt can still contain authored edits.
       - `collect --keep-staged` persists through retries. `--release-staged` checks the exact admitted receipt, and the keeper can finish a release after a crash. The view caches immutable result sets and falls back to per-path source history for jobs changed more than once.
       - The writer replaces a pending launch atomically and leaves a newer reservation alone on a repeated completion. Lost spawn acknowledgements retain capacity until reconciled. Maintenance releases interrupted leases by token, blocks after 20 consecutive non-transient failures and allows `retry --include-leased` only with workers idle.
+    - **Spring follow-up, 14 December.** Spring-02’s controller started before `192389765a45`. Replaying
+      its matched terminal receipt returned 8 GiB and two CPUs. The watcher can now recover that missed
+      release on `wait` or `jobs`, while a later leg keeps its reservation. An isolated launch replay
+      resumed the private setup by name after collection. Spring-01’s domain landing succeeded but a
+      separate handover lost the race to a projection. The queue now reports the two outcomes separately.
     - **Remaining open items (7, 9b, plus mid-run isolation & hygiene):** commissioned in [`llm-dlc/loops/21-writer-hardening.md`](../llm-dlc/loops/21-writer-hardening.md).
 
 ### VF-130: a failed job that wrote none of its declared outputs is counted as a job-outputs original with custody `missing_input`

@@ -34,6 +34,39 @@ Across the first 21 hours of active gen-2 writer operation (`6c545ae5` → `3cf1
 4. **Mid-run private workspace isolation friction (VF-132 #1–#4):** `brief_queue.py project-publish` fails pre-landing (`awaiting canonical case ... at TIP`); `review-intake`/`review` never run automatically even after landing; `route.lean.reuseModel` cannot bind a model validated earlier in the same run (forcing Brief 12c to re-run the Lean kernel on lz4-java); multi-stage runs (`12c`) must manually `jj rebase -r @ -d @- -d TIP` to read collected results into stage-2 jobs while `single_run.py:cmd_jobs` still advises illegal `single_run.py land`; and `jobs/test_script_inventory.py` / `sync.py check` fail pre-landing on post-landing projections.
 5. **Hygiene & scaling debt:** **336 `attempts/`/`submissions/`/`candidates/`** and **166 `prepared/`** Git refs (85 non-accepted) accumulate permanently and bloat every `writer_recovery.backup()`; `writer init` fails on an orphan `events.sqlite-shm` without db/wal; `trace_publisher.rendered_again()` omits `measured_manifest()`; three minor `/tmp` fallbacks remain; and `CaptureStore._capture()` re-reads and re-normalizes full transcripts from byte 0 on every commit (~10–20 s), widening CAS race windows.
 
+## Watcher review on 14 December
+
+The watcher admitted the previous fixes at `192389765a45`. The clean run on that exact tree passed
+132 selected suites with 2,446 tests, zero skips and no retries. Maintenance restarted at 14:16 UTC.
+Use the following cases as controls for this brief.
+
+- **Continuation and capacity.** Spring-02 started on `03f299f46eb8`, before the updated controller
+  was available. Its first leg completed with its private setup work intact. Replaying that exact completion
+  returned two CPUs and 8 GiB without changing the launch or completion record. Preserve ordinary
+  `jobs` followed by `start NAME` after the line advances. A stopped setup needs no forced parent,
+  invented leg ID or early landing. Recheck an old controller finishing across an upgrade and a late
+  completion arriving after its successor reserves the same slot. Delivery leases and controller capacity
+  are separate resources.
+- **Workstream 1.** Replay stale attempt `0ae52679` against the later line. The replacement on
+  `534f2fb125d8` had a single producer-manifest conflict. Its parents held 359 and 360 bindings, with
+  361 distinct digests. The writer kept every one and added its new cut. Cover a previously prepared
+  two-parent merge as input. A plain resume must keep the original frozen inputs. Link any regenerated
+  attempt to its predecessor and keep the same admission and ownership checks.
+- **Workstream 3.** Spring-01 landed at `03f299f46eb8`. Queue handover attempt `a70478ce`
+  lost a separate race to `0e4d1162ff`. Verify the phase receipt and pending journal independently.
+  Recover the outstanding queue update without repeating a successful landing. Also replay admission
+  followed by a failed checkout refresh.
+- **Workstream 4.** Five outputs from the repeated Spring-01 pin and C09 tests conflicted with existing
+  files. All five were recovered byte-for-byte from Git using `jobs/setup.py`'s result reader, including
+  four stored via the recorded diff. Preserve the refusal to overwrite differing files. Verify that
+  a downstream job uses the matching receipt and can distinguish a retained copy from an applied output.
+  Recheck that a runner exiting between a view and launch leaves completed jobs for collection.
+  The default Gradle template now includes modules changed only under `src/main/java24` in its JAR list.
+- **Trace checks.** `sync.py check --trace-inputs --json` on `d06aa685539e` found zero problems
+  and warnings across 1,273 sessions. This check excludes rendered pages. Reproduce the separate
+  pre-landing publication errors with a delayed projection and verify that they clear on convergence.
+  A missing cut or failed digest must still block admission.
+
 ## Boundaries for every slice
 
 Exercise admission, retries, backlog reconciliation, retention and restore on isolated writers with local stand-ins.
@@ -143,6 +176,7 @@ affected suites are green.
 
 | Date (UTC) | Revision | Change |
 |---|---|---|
+| 2026-12-14 | 3 | Added the Spring rollout and handover cases, with separate checks for controller capacity and delivery leases. |
 | 2026-12-14 | 2 | Added recovery, concurrent ownership and capture controls. Separated private verification from landing. |
 | 2026-12-14 | 1 | Commissioned brief 21 in workspace `writer-unblock` alongside the Phase 0 + Phase 1 unblock fixes, covering Phases 2 and 3 of the local-commit-writer remediation plan (`VF-131`, `VF-132`, and live ledger audit at `0c767e550720`). |
 

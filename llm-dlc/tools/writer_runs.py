@@ -705,6 +705,26 @@ def ended(authority, run, identity, code):
     return receipt
 
 
+def reconcile_finished_capacity(authority, run):
+    """Repair a missed budget release when an older controller stopped during
+    a rollout. Require that same leg's completion, even on a repeated wait.
+    """
+    intent = run.read().get("launchIntent")
+    if not intent or run.running() or _loop_lock_held(run):
+        return
+    with authority.ledger() as ledger, ledger.transaction():
+        if ledger.selected("run/" + run.name)["command"] != intent:
+            return
+        cmd = ledger.command(intent)
+        if (not cmd or cmd["state"] != "completed" or cmd["kind"] != "ContinueRun"
+                or cmd["aggregate"] != "run/" + run.name or cmd["payload"].get("run") != run.name):
+            return
+        receipt = cmd["answer"] or {}
+        if (receipt.get("kind") == "AgentLegEnded" and receipt.get("cause") == intent
+                and receipt.get("run") == run.name and not _live_controller_pid(run, cmd)):
+            release_host_budget(run.root, run.name)
+
+
 def _loop_lock_held(run):
     lock_path = run.dir / "lock"
     if not lock_path.exists():

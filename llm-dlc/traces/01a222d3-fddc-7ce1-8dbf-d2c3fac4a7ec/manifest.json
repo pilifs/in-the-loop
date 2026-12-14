@@ -13,37 +13,35 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-14T14:16:08.063Z",
-  "duration_seconds": 1377018,
+  "ended": "2026-12-14T15:03:32.481Z",
+  "duration_seconds": 1379862,
   "stats": {
-    "turns": 91,
-    "api_calls": 4251,
-    "tool_calls": 8557,
-    "tool_errors": 206,
+    "turns": 92,
+    "api_calls": 4358,
+    "tool_calls": 8776,
+    "tool_errors": 210,
     "compactions": 10,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 10288431,
-      "output_tokens": 1768333,
-      "cache_read_input_tokens": 1265095424,
+      "input_tokens": 10374792,
+      "output_tokens": 1803477,
+      "cache_read_input_tokens": 1301668224,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4366,
-    "exec": 3953,
+    "Bash": 4479,
+    "exec": 4058,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
+    "send_message_to_user_async": 6,
     "request_user_input_async": 5,
-    "send_message_to_user_async": 5,
     "followup_task": 4,
     "send_message": 1,
     "spawn_agent": 1
   },
   "files_touched": [
-    "llm-dlc/tools/redaction_rules.py",
-    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -74,6 +72,8 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
+    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-lifecycle-brief.md",
@@ -224,24 +224,24 @@
     {
       "index": 10,
       "started": "2026-12-14T13:35:47.220Z",
-      "ended": "2026-12-14T14:16:08.063Z",
-      "turns": 1,
-      "api_calls": 224,
+      "ended": "2026-12-14T15:03:32.481Z",
+      "turns": 2,
+      "api_calls": 331,
       "usage": {
-        "input_tokens": 227652,
-        "output_tokens": 63751,
-        "cache_read_input_tokens": 43209600,
+        "input_tokens": 314013,
+        "output_tokens": 98895,
+        "cache_read_input_tokens": 79782400,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 278905
+      "peak_context_tokens": 390303
     }
   ],
   "log": {
-    "sha256": "d10da4527fa60b30cc29e782d58310964c53de8314f4f5810f5a598188425820",
-    "bytes": 47151835,
-    "lines": 32093,
+    "sha256": "ea5c22a3283c277f1f841fae4df7e033166ce8c0cb7d6b72c7505f5c9b9864bf",
+    "bytes": 48292378,
+    "lines": 32945,
     "gzip_bytes": null,
-    "cutId": "20f798d5b5d0d1b73f242dc0eb2287aafb48f7b3c733253475ce5edf21da12dd",
+    "cutId": "260a2eb5a81be36dcb7b079d753da0ac78cf51e0b4506bc34f458fd2ef3f65db",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7246,6 +7246,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261214-143000-spring-02-web-pin-pin-663c97fd: passed: 1 passed step(s) in 2.6s, peak 192.3 MiB (estimated 5m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the spring-02-web-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "d10da4527fa60b30cc29e782d58310964c53de8314f4f5810f5a598188425820"
+    },
+    {
+      "change_id": "zlnxzxlkryxmukkrsuvmxvnyolpsuzpq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover stopped setup capacity and clarify writer handoffs",
+      "body": "A setup can end on an older controller with a durable receipt and a missing release. Wait and jobs now recheck the exact selected leg and controller before returning capacity. Direct stopped setups to resume by name, guard both runner starters against newly staged results, and distinguish a stale handover from a failed landing.\n\nInclude modules with versioned Java sources when expanding default Gradle builds. The Spring C09 path replay now selects spring-core. Update the watcher instructions and Brief 21 with the verified Spring cases and the remaining coverage for private results, projections and stale merges.\n\nThe 134 affected Python suites passed without retries, with 2,476 tests and zero skips. Cost lint, retirement checks and the ordinary and input trace checks passed. Verified all five conflicting Spring outputs against their digests in Git and confirmed the tested patch was identical after bringing in the newer line.",
+      "log_sha256": "ea5c22a3283c277f1f841fae4df7e033166ce8c0cb7d6b72c7505f5c9b9864bf"
     }
   ],
   "logs": {
@@ -9475,6 +9483,15 @@
       "lines": 32093,
       "gzip_bytes": null,
       "cutId": "20f798d5b5d0d1b73f242dc0eb2287aafb48f7b3c733253475ce5edf21da12dd",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "ea5c22a3283c277f1f841fae4df7e033166ce8c0cb7d6b72c7505f5c9b9864bf": {
+      "url": null,
+      "bytes": 48292378,
+      "lines": 32945,
+      "gzip_bytes": null,
+      "cutId": "260a2eb5a81be36dcb7b079d753da0ac78cf51e0b4506bc34f458fd2ef3f65db",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }

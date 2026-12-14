@@ -195,6 +195,32 @@ def _write_watch_runner(root: Path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=1) + "\n")
 
 
+def runnable_jobs(status: dict) -> list[str]:
+    """A runner can finish between the queue snapshot and the check for a live
+    runner. Recheck just the proposed jobs in the spool that supplied this view.
+    Cancelled attempts can run again. A waiting consumer needs its resolver.
+    """
+    unanswered = {job for request in status.get("readiness") or [] if request.get("unanswered")
+                  for job in request.get("wantedBy") or []}
+    spool = (status.get("snapshot") or {}).get("stateDir")
+    waiting = []
+    for job in status.get("jobs") or []:
+        if (job.get("state") not in ("queued", "deferred") or job.get("result")
+                or job.get("supersededBy") or job["id"] in unanswered):
+            continue
+        ident = job["id"]
+        if spool and Path(ident).name == ident and ident not in (".", ".."):
+            try:
+                receipt = json.loads((Path(spool) / "results" / ident / "result.json").read_bytes())
+            except (OSError, ValueError):
+                receipt = None
+            if (isinstance(receipt, dict) and receipt.get("id") == ident and receipt.get("status")
+                    and receipt["status"] != "cancelled"):
+                continue
+        waiting.append(ident)
+    return waiting
+
+
 def ensure_runner(root: Path, status: dict) -> dict | None:
     """Run-independent runner starter for `brief_queue.py watch`: starts `jobs/pipeline.py run` (logging to
     `verification/.state/runner.log`) or nudges an active runner whenever queued/deferred jobs not waiting on
@@ -202,11 +228,7 @@ def ensure_runner(root: Path, status: dict) -> dict | None:
     `single_run.py wait`. Never runs inside a worker sandbox."""
     if not status or status.get("drain"):
         return None
-    unanswered = {job for request in status.get("readiness") or [] if request.get("unanswered")
-                  for job in request.get("wantedBy") or []}
-    waiting = [job["id"] for job in status.get("jobs") or []
-               if job.get("state") in CAN_START and not job.get("result")
-               and not job.get("supersededBy") and job.get("id") not in unanswered]
+    waiting = runnable_jobs(status)
     saved = _read_watch_runner(root)
     if not waiting:
         if saved.get("nudged"):
@@ -287,9 +309,7 @@ def start_runner(run: Run, status: dict) -> dict | None:
     announced to it (nudge), once. None is started while admission is stopped (`pipeline.py drain`): a runner
     started then would admit nothing and end, at every look, and `admit` nudges the one at work itself."""
     root = run.root
-    waiting = [job["id"] for job in status["jobs"] if job["state"] in ("queued", "deferred")
-               and not job.get("result") and not job.get("supersededBy")]
-    # A waiting consumer has a prerequisite. Its resolver (or another queued job) starts the runner.
+    waiting = runnable_jobs(status)
     data = run.read()
     if status.get("drain"):
         return None

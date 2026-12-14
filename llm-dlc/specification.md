@@ -687,7 +687,11 @@ receipt lookup on an uninitialized host preserve the empty destination needed fo
 On the initialized line, `single_run.py start` records a continuation command with its selected Git SHA,
 generation, retained instructions and dependency. `--queue-leg` returns its command ID. A change of
 inputs can replace an unreserved command. Cancellation and replacement commit together and fail if
-the old command acquires a reservation first. Replaying an earlier completion leaves a later leg's slot intact. A worker rechecks
+the old command acquires a reservation first. Replaying an earlier completion leaves a later leg's slot intact.
+When a watcher uses `single_run.py wait` or `jobs` after a controller upgrade, a missed release can be
+retried only for the selected completed launch with matching run and cause, no live controller and a free
+loop lock. Resume an unfinished setup with `single_run.py start NAME` from the integration checkout.
+Its private head remains pinned through ordinary collection advances. A worker rechecks
 the member, hold, budget, capacity and selected SHA before launch. An ambiguous spawn consumes its reservation
 and exposes `launch_unknown` until the same leg supplies its identity. A repeated named finish returns the
 existing receipt. A domain case still awaiting its review reports that condition.

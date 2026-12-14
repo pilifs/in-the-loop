@@ -176,10 +176,23 @@ class WriterUnblock(unittest.TestCase):
         receipt = writer_runs.ended(host.authority, run, cmd["id"], 0)
         self.assertNotIn("brief-a-setup", assembly_capacity.read(state)["controllers"])
 
+        # Spring-02 began on older controller code. Its completion was durable,
+        # but its capacity stayed reserved when the watcher began waiting on jobs.
+        run.update(launchIntent=cmd["id"], setup={"record": "setup.md"}, workspace="private-setup")
+        self.assertIsNone(proof_line.HostBudget(root).reserve(run.name, "setup", dict(proof_line.DEFAULTS)))
+        with (mock.patch.object(single_run.queue_keeping, "queue", return_value={"jobs": []}),
+              contextlib.redirect_stdout(io.StringIO()) as out):
+            self.assertEqual(single_run.cmd_jobs(run, 0), 0)
+        self.assertIn("single_run.py start brief-a-setup", json.loads(out.getvalue())["note"])
+        self.assertNotIn(run.name, assembly_capacity.read(state)["controllers"])
+        with host.authority.ledger() as ledger:
+            self.assertEqual(ledger.command(cmd["id"])["answer"], receipt)
+
         # Stopping an unstarted launching reservation also releases the slot.
         args2 = SimpleNamespace(**{**vars(args), "leg_id": "leg-2"})
         cmd2 = writer_runs.register(host.authority, sync.services(), run, args2)
         self.assertTrue(writer_runs.reserve(host.authority, run, cmd2))
+        single_run.reconcile_capacity(run)  # the old watch record cannot release the new reservation
         self.assertEqual(writer_runs.ended(host.authority, run, cmd["id"], 0), receipt)
         self.assertIn("brief-a-setup", assembly_capacity.read(state)["controllers"])
         self.assertEqual(writer_runs.stop(host.authority, run), "cancelled")
@@ -320,12 +333,15 @@ class WriterUnblock(unittest.TestCase):
         (root / "a.txt").write_text("from-watcher\n")
         real_submit = submit
         calls = []
+        outcomes = []
 
         def stale_first(services, authority, submission, expected, candidate, **kwargs):
             calls.append((expected, candidate))
             if len(calls) == 1:
                 self.assertEqual(real_submit(services, authority, "maint-race", host.base, maint_tip)["state"], "accepted")
-            return real_submit(services, authority, submission, expected, candidate, **kwargs)
+            result = real_submit(services, authority, submission, expected, candidate, **kwargs)
+            outcomes.append(result)
+            return result
 
         with (
             mock.patch("capture_store.active_sources", return_value={}),
@@ -337,6 +353,14 @@ class WriterUnblock(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(calls[0][0], host.base)
         self.assertEqual(calls[1][0], maint_tip)
+        # Losing the later queue update says nothing about the completed phase.
+        with self.assertRaisesRegex(brief_queue.Problem, "queue update is still pending.*" + maint_tip[:12]):
+            brief_queue.check_queue_receipt(host.authority, outcomes[0], 1, "unrelated capture progress")
+        brief_queue.check_queue_receipt(host.authority, outcomes[1], 0, "")
+        with self.assertRaisesRegex(brief_queue.Problem, "no matching canonical"):
+            brief_queue.check_queue_receipt(host.authority, dict(outcomes[1], descriptor="wrong"), 0, "")
+        with self.assertRaisesRegex(brief_queue.Problem, "was admitted"):
+            brief_queue.check_queue_receipt(host.authority, outcomes[1], 1, "checkout failure")
         # First stale candidate was abandoned and integration checkout sits on the accepted commit.
         self.assertNotIn(calls[0][1], _visible_heads(root))
         self.assertEqual(run_common.working_parents(root), [host.authority.ref(LINE)])
