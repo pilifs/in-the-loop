@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-070000-spring-01-core-c03-landed-tests-bbd4fb26",
+  "title": "C03: landed-tests on the prepared inputs",
+  "description": "A task of the setup spring-01-core (request verification/setups/spring-01-core/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/edceeb04a715b937fca2354804e44b1773762cdfe8420babd931a365ed6857f3.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "spring-01-core"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "C03",
+  "batch": {
+    "id": "spring-01-core",
+    "row": "C03-landed-tests",
+    "work": "bbd4fb26880f3c9bc957412121cb073d9d1a83d4d32ad7cf8791e1ea5a5ddfde"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/spring-01-core.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-14T07:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "edceeb04a715b937fca2354804e44b1773762cdfe8420babd931a365ed6857f3"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C03.json fix verification/setups/spring-01-core/out/C03/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C03.json parent verification/setups/spring-01-core/out/C03/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C03.json transplant verification/setups/spring-01-core/out/C03/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/spring-01-core/out/C03/landed-tests/tests-fix.json",
+    "verification/setups/spring-01-core/out/C03/landed-tests/artifacts-fix.json",
+    "verification/setups/spring-01-core/out/C03/landed-tests/tests-parent.json",
+    "verification/setups/spring-01-core/out/C03/landed-tests/artifacts-parent.json",
+    "verification/setups/spring-01-core/out/C03/landed-tests/tests-transplant.json"
+  ]
+}

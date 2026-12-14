@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-14T07:51:23Z",
-  "duration_seconds": 112142,
+  "ended": "2026-12-14T07:53:00Z",
+  "duration_seconds": 112239,
   "stats": {
-    "turns": 15,
-    "api_calls": 447,
-    "tool_calls": 670,
+    "turns": 16,
+    "api_calls": 457,
+    "tool_calls": 684,
     "tool_errors": 31,
     "compactions": 3,
     "peak_context_tokens": 510136,
     "usage": {
-      "input_tokens": 3799511,
-      "output_tokens": 418590,
-      "cache_read_input_tokens": 122102210,
+      "input_tokens": 3840136,
+      "output_tokens": 425030,
+      "cache_read_input_tokens": 125172156,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 308,
-    "Read": 240,
-    "manage_task": 86,
+    "Bash": 315,
+    "Read": 242,
+    "manage_task": 91,
     "Edit": 35,
     "Write": 1
   },
@@ -114,24 +114,24 @@
     {
       "index": 3,
       "started": "2026-12-14T07:37:24Z",
-      "ended": "2026-12-14T07:51:23Z",
-      "turns": 0,
-      "api_calls": 58,
+      "ended": "2026-12-14T07:53:00Z",
+      "turns": 1,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 522249,
-        "output_tokens": 60435,
-        "cache_read_input_tokens": 12024660,
+        "input_tokens": 562874,
+        "output_tokens": 66875,
+        "cache_read_input_tokens": 15094606,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 299133
+      "peak_context_tokens": 328880
     }
   ],
   "log": {
-    "sha256": "37917b712510b19b898476f61ab1bcd2a62c491818e8442ab32fbd2c6b8504a4",
-    "bytes": 4908268,
-    "lines": 1201,
+    "sha256": "6800ba7dc5ae6c6f9f0383dafe5525a4f7f4c5e52736c841762e83b04457ed2b",
+    "bytes": 4971291,
+    "lines": 1231,
     "gzip_bytes": null,
-    "cutId": "53e5d1732938b6c5e075b943adea187427e88f72d8bc1aeff7e31b62a5c89d23",
+    "cutId": "bf6239d53de16d3ba22fe6e71323668ac1112b32fb37a0c0e6b2fe8081b7c917",
     "generation": 1,
     "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
   },
@@ -216,6 +216,14 @@
       "summary": "Record pre-landing review and fixer notes for Brief 20",
       "body": "Append Review & Fixer Notes to llm-dlc/loops/20-strict-native-pr-verifier-expansion.md covering the Frame::extended_heads regression fix (mqlyxksx / 49129aaf7cda), cross-JDK and receipt verification of 1c01a7caa6e2..9bd2f3f8f4b6, and follow-up notes for jackson-1698, ClassPath::atomic_array_image caching, warm observer latency, and VF-092. Verified with retired.py check (0 problems).",
       "log_sha256": "37917b712510b19b898476f61ab1bcd2a62c491818e8442ab32fbd2c6b8504a4"
+    },
+    {
+      "change_id": "qouvxsmxwrryrvqlxkktrowmylvkrkzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set up spring-01-core: request, template tasks and the pin job (verification pending)",
+      "body": "One setup request for the ten Spring Framework pull requests of llm-dlc/loops/spring-01-core.md (C01-C10), each case on the landed-tests template with the runtime closure of spring-core (C01-C09) or spring-context (C10) kept. expand wrote nine cases' tasks (C01 and C03 at builds, their landings changed no test; the rest tests-run); C02 waits for the pin job, which fetches its two commits from github.com/spring-projects. Four judgment calls recorded. Pin job: 20261214-070000-spring-01-core-pin-pin-5625bdd8 (batch spring-01-core-pin).",
+      "log_sha256": "6800ba7dc5ae6c6f9f0383dafe5525a4f7f4c5e52736c841762e83b04457ed2b"
     }
   ],
   "logs": {
@@ -300,6 +308,15 @@
       "lines": 1201,
       "gzip_bytes": null,
       "cutId": "53e5d1732938b6c5e075b943adea187427e88f72d8bc1aeff7e31b62a5c89d23",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "6800ba7dc5ae6c6f9f0383dafe5525a4f7f4c5e52736c841762e83b04457ed2b": {
+      "url": null,
+      "bytes": 4971291,
+      "lines": 1231,
+      "gzip_bytes": null,
+      "cutId": "bf6239d53de16d3ba22fe6e71323668ac1112b32fb37a0c0e6b2fe8081b7c917",
       "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
       "generation": 1
     }
