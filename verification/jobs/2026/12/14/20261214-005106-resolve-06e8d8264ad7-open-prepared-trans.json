@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-005106-resolve-06e8d8264ad7-open-prepared-trans",
+  "title": "Resolve readiness 06e8d8264ad7: Open prepared transition inputs for proof-follow-ups",
+  "description": "Makes the operation in verification/readiness/06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261214-090000-proof-follow-ups-3-s-monolith-codec-1-13-7697e75e, 20261214-090000-proof-follow-ups-3-s-monolith-codec-1-14-0f8ace26, 20261214-090000-proof-follow-ups-3-s-monolith-lz4-1-7-1-af98ad67, 20261214-090000-proof-follow-ups-3-s-monolith-lz4-1-8-0-46f71fe5.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261214-090000-proof-follow-ups-3-s-monolith-codec-1-13-7697e75e",
+      "20261214-090000-proof-follow-ups-3-s-monolith-codec-1-14-0f8ace26",
+      "20261214-090000-proof-follow-ups-3-s-monolith-lz4-1-7-1-af98ad67",
+      "20261214-090000-proof-follow-ups-3-s-monolith-lz4-1-8-0-46f71fe5"
+    ],
+    "paths": [
+      "verification/readiness/06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "proof-follow-ups-transition",
+  "submitted": {
+    "at": "2026-12-14T00:51:06+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-follow-ups-3 run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "4456ac8085327b6add9ad762624669cf013809e4"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4.json --receipt verification/readiness/receipts/06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
