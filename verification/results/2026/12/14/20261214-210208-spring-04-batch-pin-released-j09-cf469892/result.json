@@ -1,0 +1,370 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-210208-spring-04-batch-pin-released-j09-cf469892",
+  "title": "Match released inputs for J09 of the setup spring-04-batch",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 0.4s, peak 64.8 MiB (estimated 30m00s, 2.0 GiB); not fulfilled: required output verification/setups/spring-04-batch/released-J09.json is not there (missing)",
+  "attention": [
+    "declared output verification/setups/spring-04-batch/released-J09.json was not produced",
+    "step 1 (match) exited 1, expected 0",
+    "required output verification/setups/spring-04-batch/released-J09.json is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-210208-spring-04-batch-pin-released-j09-cf469892.json",
+    "sha256": "e59c48335c7f30cbcd82cf95d7672d281ccfd4cfb33a957c513ebd448824d3de",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-210208-spring-04-batch-pin-released-j09-cf469892",
+      "title": "Match released inputs for J09 of the setup spring-04-batch",
+      "description": "A released-input job of the setup request verification/setups/spring-04-batch/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "spring-04-batch"
+        ]
+      },
+      "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+      "case": "J09",
+      "batch": {
+        "id": "spring-04-batch-pin",
+        "row": "released-J09",
+        "work": "cf469892fc6c9c977cdba51471d1de2639c235e15fe07f733e94845a42067a1d"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/spring-04-batch.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-14T21:02:08+00:00"
+      },
+      "needs": [
+        {
+          "job": "20261214-210208-spring-04-batch-pin-pin-58372473"
+        }
+      ],
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "match",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py released verification/setups/spring-04-batch/request.json --case J09 --run --out verification/setups/spring-04-batch/released-J09.json --inputs 537aec857c535db13ac949502fef8d4b5f3133e8f8c4914984efb255f374444d"
+        }
+      ],
+      "outputs": [
+        "verification/setups/spring-04-batch/released-J09.json"
+      ],
+      "supersedes": "20261214-210208-spring-04-batch-pin-released-j09-8294d25f"
+    }
+  },
+  "sourceCommit": "b0aa82e0357d2c2b6ef9746f0679b19010fbbb9d",
+  "runnerRoles": {
+    "source": "b0aa82e0357d2c2b6ef9746f0679b19010fbbb9d",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "176a09160042f6dab1cdd9a6509640a96c89ac6e",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "176a09160042f6dab1cdd9a6509640a96c89ac6e",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    }
+  },
+  "startedAt": "2026-12-14T22:07:52+00:00",
+  "finishedAt": "2026-12-14T22:08:09+00:00",
+  "wallSeconds": 17.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2496472,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+      "commit": "176a09160042f6dab1cdd9a6509640a96c89ac6e",
+      "formatLevel": 8
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 67952640,
+    "wallSeconds": 0.4,
+    "cpuSeconds": 0.3,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "match",
+      "run": "python3 jobs/setup.py released verification/setups/spring-04-batch/request.json --case J09 --run --out verification/setups/spring-04-batch/released-J09.json --inputs 537aec857c535db13ac949502fef8d4b5f3133e8f8c4914984efb255f374444d",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 0.405,
+      "cpuSeconds": 0.276,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 67952640,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-match.log",
+        "lines": 19,
+        "bytes": 2026,
+        "sha256": "eb380e6e368200823c1b2543713fe879b7f0bd77b46f5d44cc00d27cc4bd5684",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-pin-released-j09-cf469892/20261214-210208-spring-04-batch-pin-released-j09-cf469892.001.5a01f7/work/jobs/setup.py\", line 4405, in <module>",
+        "    sys.exit(main())",
+        "             ~~~~^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-pin-released-j09-cf469892/20261214-210208-spring-04-batch-pin-released-j09-cf469892.001.5a01f7/work/jobs/setup.py\", line 4398, in main",
+        "    return args.func(args)",
+        "           ~~~~~~~~~^^^^^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-pin-released-j09-cf469892/20261214-210208-spring-04-batch-pin-released-j09-cf469892.001.5a01f7/work/jobs/setup.py\", line 3725, in cmd_released",
+        "    document = released(request, args.case, Path(scratch))",
+        "  File \"/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-pin-released-j09-cf469892/20261214-210208-spring-04-batch-pin-released-j09-cf469892.001.5a01f7/work/jobs/setup.py\", line 1410, in released",
+        "    diff = git(mirror, \"diff\", \"--name-only\", against, commit).stdout.decode().splitlines()",
+        "           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-pin-released-j09-cf469892/20261214-210208-spring-04-batch-pin-released-j09-cf469892.001.5a01f7/work/jobs/setup.py\", line 630, in git",
+        "    return subprocess.run([\"git\", \"-C\", str(mirror), *args], capture_output=True, check=check)",
+        "           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/subprocess.py\", line 578, in run",
+        "    raise CalledProcessError(retcode, process.args,",
+        "                             output=stdout, stderr=stderr)",
+        "subprocess.CalledProcessError: Command '['git', '-C', '/run/itl-home/.cache/in-the-loop/git-mirrors/spring-batch.git', 'diff', '--name-only', '0ecc0521908a9892e4e18e09cee20dfd20580871', 'b9fa9c37867829762e61e499c1d16a20b1c9e9c9']' returned non-zero exit status 128."
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-14T22:10:12+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "c74a011f4fe6cf8d1a1f312b3d99d662debc9512ce571f5607f31a4c68dbab7c",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 3616411648
+    }
+  },
+  "attempt": {
+    "id": "20261214-210208-spring-04-batch-pin-released-j09-cf469892.001.5a01f7",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-210208-spring-04-batch-pin-released-j09-cf469892/001-5a01f7",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 17.0,
+  "declared": [
+    {
+      "path": "verification/setups/spring-04-batch/released-J09.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261214-210208-spring-04-batch-pin-released-j09-cf469892.001.5a01f7"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "match",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/setups/spring-04-batch/released-J09.json",
+        "state": "missing",
+        "why": "required output verification/setups/spring-04-batch/released-J09.json is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3944.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 17.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 0.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-14T22:06:43+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-14T22:07:14+00:00",
+      "admittedAt": "2026-12-14T22:07:52+00:00",
+      "startedAt": "2026-12-14T22:07:52+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 38.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 69.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "20261214-210208-spring-04-batch-pin-pin-58372473 has not finished",
+          "at": "2026-12-14T22:07:16+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T220809Z-84612847f271e7d2",
+      "outputs": "20261214T220809Z-91687777225de928",
+      "workdir": "20261214T220849Z-266310459b39e7ca"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-210208-spring-04-batch-pin-released-j09-cf469892.001.5a01f7",
+    "generation": "e1a0430de57914c3f2aa80c85874661c",
+    "access": "ordinary",
+    "review": {
+      "members": 54,
+      "bytes": 1507197,
+      "allocation": "1b35c3634539009b9ffe6745f244894c",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 271745163264,
+    "peakBytes": 3616395264,
+    "endBytes": 3616395264,
+    "retainedBytes": 3616395264,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3616374784,
+        "bytes": 3616374784,
+        "inodes": 137077
+      }
+    }
+  }
+}
