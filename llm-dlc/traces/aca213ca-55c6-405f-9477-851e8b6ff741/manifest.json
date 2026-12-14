@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "aca213ca-55c6-405f-9477-851e8b6ff741",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `llm-dlc/loops/spring-03-boot.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`, whose command ",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.346"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-14T18:53:04.395Z",
+  "ended": "2026-12-14T18:55:02.158Z",
+  "duration_seconds": 118,
+  "stats": {
+    "turns": 1,
+    "api_calls": 22,
+    "tool_calls": 24,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 122603,
+    "usage": {
+      "input_tokens": 44,
+      "output_tokens": 10927,
+      "cache_read_input_tokens": 2086229,
+      "cache_creation_input_tokens": 110791
+    }
+  },
+  "tools": {
+    "Bash": 23,
+    "Read": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-14T18:53:04.395Z",
+      "ended": "2026-12-14T18:55:02.158Z",
+      "turns": 1,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 44,
+        "output_tokens": 10927,
+        "cache_read_input_tokens": 2086229,
+        "cache_creation_input_tokens": 110791
+      },
+      "peak_context_tokens": 122603
+    }
+  ],
+  "log": {
+    "sha256": "6ffcf2112ca70d8860ca8122f1a51ae64cc2a2c5341018e322f1ee5d017142a9",
+    "bytes": 255282,
+    "lines": 110,
+    "gzip_bytes": null,
+    "cutId": "4f3643fb485c0c2780131f15f3b98a01f82b947739e171b4ff292deb55502c09",
+    "generation": 1,
+    "stream": "aca213ca-55c6-405f-9477-851e8b6ff741"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qnkquyvwtmpzrmozsskkksxvrtmxxwpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the spring-03-boot setup and pin its ten cases (verification pending)",
+      "body": "One setup request for the ten merged Spring Boot pull requests of llm-dlc/loops/spring-03-boot.md (B01-B10), every case from the task template landed-tests with the runtime closure kept of the module its brief caller uses: core/spring-boot (B01-B07, B10), module/spring-boot-web-server (B08), module/spring-boot-actuator (B09). Resolution goes through a Gradle door: the S batch's mirror on this machine first, then Maven Central, the Gradle plugin portal and repo.spring.io (the profile's). The bare mirror ~/.cache/in-the-loop/git-mirrors/spring-boot.git holds 3 of the 18 distinct commits, so the pin job fetches the rest from github.com (pinNetwork fetch); expand runs once they are in the mirror. Signatures are checked against the keys the S01-S50 setup retained. Pin job batch spring-03-boot-pin.",
+      "log_sha256": "6ffcf2112ca70d8860ca8122f1a51ae64cc2a2c5341018e322f1ee5d017142a9"
+    }
+  ],
+  "logs": {
+    "6ffcf2112ca70d8860ca8122f1a51ae64cc2a2c5341018e322f1ee5d017142a9": {
+      "url": null,
+      "bytes": 255282,
+      "lines": 110,
+      "gzip_bytes": null,
+      "cutId": "4f3643fb485c0c2780131f15f3b98a01f82b947739e171b4ff292deb55502c09",
+      "stream": "aca213ca-55c6-405f-9477-851e8b6ff741",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
