@@ -12,30 +12,32 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T01:34:33Z",
-  "ended": "2026-12-14T01:05:50Z",
-  "duration_seconds": 84677,
+  "ended": "2026-12-14T05:58:48Z",
+  "duration_seconds": 102255,
   "stats": {
-    "turns": 8,
-    "api_calls": 246,
-    "tool_calls": 503,
-    "tool_errors": 24,
+    "turns": 9,
+    "api_calls": 285,
+    "tool_calls": 637,
+    "tool_errors": 42,
     "compactions": 3,
     "peak_context_tokens": 509710,
     "usage": {
-      "input_tokens": 2286994,
-      "output_tokens": 343395,
-      "cache_read_input_tokens": 52737154,
+      "input_tokens": 2965217,
+      "output_tokens": 419485,
+      "cache_read_input_tokens": 66314364,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 252,
-    "Bash": 175,
+    "Read": 295,
+    "Bash": 255,
     "Edit": 38,
-    "update_steps": 29,
-    "manage_task": 9
+    "update_steps": 35,
+    "manage_task": 13,
+    "Write": 1
   },
   "files_touched": [
+    "llm-dlc/loops/20-strict-native-pr-verifier-expansion.md",
     "~/code/in-the-loop-agy-headless-unconstrained/lib/tests/costs.json",
     "~/code/in-the-loop-agy-headless-unconstrained/llm-dlc/tools/agent_client.py",
     "~/code/in-the-loop-agy-headless-unconstrained/llm-dlc/tools/agy_client.py",
@@ -111,24 +113,24 @@
     {
       "index": 3,
       "started": "2026-12-14T01:01:46Z",
-      "ended": "2026-12-14T01:05:50Z",
-      "turns": 1,
-      "api_calls": 13,
+      "ended": "2026-12-14T05:58:48Z",
+      "turns": 2,
+      "api_calls": 52,
       "usage": {
-        "input_tokens": 193085,
-        "output_tokens": 19729,
-        "cache_read_input_tokens": 977977,
+        "input_tokens": 871308,
+        "output_tokens": 95819,
+        "cache_read_input_tokens": 14555187,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 193064
+      "peak_context_tokens": 506527
     }
   ],
   "log": {
-    "sha256": "4b47dc5de7ae8c76ca6ef101c4d34f879149f60cd43f0dd1a9ad107708a41491",
-    "bytes": 3969075,
-    "lines": 787,
+    "sha256": "4b3d9ef7f96a174032f78eeb4045624db97febb064eeca08941333fa79831d7d",
+    "bytes": 4820661,
+    "lines": 964,
     "gzip_bytes": null,
-    "cutId": "1fb927449ca4c9e7e096c18b2950722a28743b23c4a5acfb1af41b7668025eb6",
+    "cutId": "cf0167eba49edd4b2ac034d70e1193219dfe2b3012a95f1340e90bd33d0c5b8a",
     "generation": 1,
     "stream": "0f6aa998-4cc0-4b8b-9543-bb4ffd04b185"
   },
@@ -221,6 +223,14 @@
       "summary": "Record verification results for 6 job(s)",
       "body": "Outputs applied for 6 of the 6 job(s). 20261214-090000-proof-follow-ups-3-s-monolith-codec-1-13-7697e75e: passed: 1 passed step(s) in 58.0s, peak 262.2 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261214-090000-proof-follow-ups-3-s-monolith-codec-1-14-0f8ace26: passed: 1 passed step(s) in 1m03s, peak 299.4 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261214-090000-proof-follow-ups-3-s-monolith-lz4-1-7-1-af98ad67: passed: 1 passed step(s) in 5.8s, peak 76.3 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261214-090000-proof-follow-ups-3-s-monolith-lz4-1-8-0-46f71fe5: passed: 1 passed step(s) in 5.7s, peak 76.2 MiB (estimated 10m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261214-090000-proof-follow-ups-3-s-transition-lz4-1-7-1-50444d45: passed: 1 passed step(s) in 8.9s, peak 76.6 MiB (estimated 30.0s, 1.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5: passed: 1 passed step(s) in 9.1s, peak 77.3 MiB (estimated 30.0s, 1.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the proof-follow-ups-3 run, which keeps the queue while the run is under way.",
       "log_sha256": "4b47dc5de7ae8c76ca6ef101c4d34f879149f60cd43f0dd1a9ad107708a41491"
+    },
+    {
+      "change_id": "uxnrwslqyllymqntlmrmlpqwlmnxolqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add brief 20 for strict native PR verifier expansion",
+      "body": "Audited HEAD (830eaac683e1) and Brief 18's landed commits and PR gates before authoring llm-dlc/loops/20-strict-native-pr-verifier-expansion.md. The brief explicitly credits Brief 18 Slice 3's unmeasured collection/JDK 8 additions (944d0774854d) and scopes the remaining work: concrete-only <clinit> execution budgets (codec-455, jackson-1698), StandardCharsets.UTF_16 for Example 109 (VF-015), remaining JDK collection/live-view gaps (collections-731, json-1078, json-1083, json-1083-fragment), live VF-092 validation on commons-cli#443, cold-launch/assembly-job caching fixes in lib/src/observed/helper.rs, and Brief 18's review follow-ups (JDK 8 decode.rs surrogate parity, fresh Z3 array-induction receipts, and jobs/archives.py schema pre-check). Verified with retired.py check (0 problems), brief_queue.py brief preview-migrate (clean durable-brief/v1 parse), and test_costs.py run --changed (0 affected tests).",
+      "log_sha256": "4b3d9ef7f96a174032f78eeb4045624db97febb064eeca08941333fa79831d7d"
     }
   ],
   "logs": {
@@ -296,6 +306,15 @@
       "lines": 787,
       "gzip_bytes": null,
       "cutId": "1fb927449ca4c9e7e096c18b2950722a28743b23c4a5acfb1af41b7668025eb6",
+      "stream": "0f6aa998-4cc0-4b8b-9543-bb4ffd04b185",
+      "generation": 1
+    },
+    "4b3d9ef7f96a174032f78eeb4045624db97febb064eeca08941333fa79831d7d": {
+      "url": null,
+      "bytes": 4820661,
+      "lines": 964,
+      "gzip_bytes": null,
+      "cutId": "cf0167eba49edd4b2ac034d70e1193219dfe2b3012a95f1340e90bd33d0c5b8a",
       "stream": "0f6aa998-4cc0-4b8b-9543-bb4ffd04b185",
       "generation": 1
     }
