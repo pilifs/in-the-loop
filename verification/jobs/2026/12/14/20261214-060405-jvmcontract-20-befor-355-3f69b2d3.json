@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-060405-jvmcontract-20-befor-355-3f69b2d3",
+  "title": "Brief 20 before on 355",
+  "description": "Repeat the Brief 18 pair of fresh checks in isolated work directories sharing one initially empty helper cache. Record phases, resource use and outcome for each check on the same pinned inputs.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "jvmcontract-20",
+  "batch": {
+    "id": "jvmcontract-20-before",
+    "row": "355",
+    "work": "3f69b2d32ab25e3a4bb14365b9fed8d8eb4d8b327435d5d2f24d66f6606574f5"
+  },
+  "submitted": {
+    "at": "2026-12-14T06:04:05+00:00"
+  },
+  "source": {
+    "revision": "1c01a7caa6e279c059ae9a288f8b36b80b2d042e"
+  },
+  "needs": [
+    {
+      "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "30m",
+    "disk": "5G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "time original subject",
+      "phase": "proof",
+      "run": "mkdir -p verification/experiments/jvmcontract-20/before && python3 verification/experiments/jvmcontract-18/measure.py 355 verification/experiments/jvmcontract-20/before/355.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-20/before/355.json"
+  ]
+}
