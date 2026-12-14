@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-14T12:31:26.591Z",
-  "duration_seconds": 1370737,
+  "ended": "2026-12-14T12:32:21.488Z",
+  "duration_seconds": 1370791,
   "stats": {
     "turns": 89,
-    "api_calls": 4007,
-    "tool_calls": 8038,
-    "tool_errors": 201,
+    "api_calls": 4013,
+    "tool_calls": 8050,
+    "tool_errors": 202,
     "compactions": 9,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 10005125,
-      "output_tokens": 1694872,
-      "cache_read_input_tokens": 1211646720,
+      "input_tokens": 10007656,
+      "output_tokens": 1695965,
+      "cache_read_input_tokens": 1214599680,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4088,
-    "exec": 3713,
+    "Bash": 4095,
+    "exec": 3718,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -42,6 +42,8 @@
     "spawn_agent": 1
   },
   "files_touched": [
+    "llm-dlc/tools/redaction_rules.py",
+    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -72,8 +74,6 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
-    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
-    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-lifecycle-brief.md",
@@ -210,24 +210,24 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-14T12:31:26.591Z",
+      "ended": "2026-12-14T12:32:21.488Z",
       "turns": 11,
-      "api_calls": 560,
+      "api_calls": 566,
       "usage": {
-        "input_tokens": 1783453,
-        "output_tokens": 135222,
-        "cache_read_input_tokens": 146790400,
+        "input_tokens": 1785984,
+        "output_tokens": 136315,
+        "cache_read_input_tokens": 149743360,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 491011
+      "peak_context_tokens": 493864
     }
   ],
   "log": {
-    "sha256": "ff6bfd8be86cb00017a9db4f340f57cddc2eec534f38036d7cfaf7248061d775",
-    "bytes": 44165834,
-    "lines": 30169,
+    "sha256": "e418f8e6b24cd3be2d16bca028356577bc2ccde17f57eecd5d5b10645885e7a9",
+    "bytes": 44193611,
+    "lines": 30219,
     "gzip_bytes": null,
-    "cutId": "b71b9f297235b1e689046bbb584f315a4b1f1172d9a4a9fb85f218df88ce01b7",
+    "cutId": "815c4c171491beb575cce3cb84551e0851a578d7bfe85ad668b15e28800868b7",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7184,6 +7184,14 @@
       "summary": "Merge dead-letter archival with the current writer line",
       "body": "Bring in the tested archive command, disposition history and queue views. The repository resolver reconciled the only conflict, preserving all 356 distinct log digests from the two producer manifests. All 125 changed suites passed on the feature revision.",
       "log_sha256": "ff6bfd8be86cb00017a9db4f340f57cddc2eec534f38036d7cfaf7248061d775"
+    },
+    {
+      "change_id": "rumrzsxqknptznwspmskpynoyrztlnuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261214-122536-resolve-2189b48d6426-c09-build-the-jars: passed: 1 passed step(s) in 7m21s, peak 6.8 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-01-core-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "e418f8e6b24cd3be2d16bca028356577bc2ccde17f57eecd5d5b10645885e7a9"
     }
   ],
   "logs": {
@@ -9359,6 +9367,15 @@
       "lines": 30169,
       "gzip_bytes": null,
       "cutId": "b71b9f297235b1e689046bbb584f315a4b1f1172d9a4a9fb85f218df88ce01b7",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "e418f8e6b24cd3be2d16bca028356577bc2ccde17f57eecd5d5b10645885e7a9": {
+      "url": null,
+      "bytes": 44193611,
+      "lines": 30219,
+      "gzip_bytes": null,
+      "cutId": "815c4c171491beb575cce3cb84551e0851a578d7bfe85ad668b15e28800868b7",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }
