@@ -29,11 +29,12 @@ Written by `jobs/setup.py record` from `verification/setups/spring-01-core/reque
 - C06: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e.json` (1 fetch run and 1 offline run(s), 54 test(s) executed). Lock entries: `revision:spring-framework@b7edfc513e2eac6ddbccf3d4dca3a30ad4f43356`, `revision:spring-framework@f19cc58ee11496c2344bec06332c42c345b1dd26`, `tool:gradle-9.8.1`, `tool:jdk-17.0.21-9`, `tool:jdk-21.0.13-9-LTS`, `tool:jdk-25.0.5-8-LTS`. Job `20261214-070000-spring-01-core-c06-landed-tests-54d6100a`: passed.
 - C07: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/e1fa600df1408ab49f7f5d97fdf923b49d800d790345bcb3d8cc20034819f829.json` (1 fetch run and 1 offline run(s), 20 test(s) executed). Lock entries: `revision:spring-framework@2c4183c327bf700b704cbb5d64c569df9ebfd1a5`, `revision:spring-framework@bba8142174471a8b3370bfca8cb6ddaa7514a789`, `tool:gradle-9.8.0`, `tool:jdk-17.0.21-9`, `tool:jdk-21.0.13-9-LTS`, `tool:jdk-25.0.5-8-LTS`. Job `20261214-070000-spring-01-core-c07-landed-tests-e403bdbd`: passed.
 - C08: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/c1d8917cbf18e189a3df5773701d08dc809b55dc52330c859c3c635547ffef19.json` (1 fetch run and 1 offline run(s), 179 test(s) executed). Lock entries: `revision:spring-framework@46c87e4577beabcaa28500948268a8b2c06df334`, `revision:spring-framework@9b14f1c0337cca18e5678dff6dc624cad1a26e90`, `tool:gradle-9.8.0`, `tool:jdk-17.0.21-9`, `tool:jdk-21.0.13-9-LTS`, `tool:jdk-25.0.5-8-LTS`. Job `20261214-070000-spring-01-core-c08-landed-tests-f3358a44`: passed.
+- C09: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/2189b48d6426ba79ad9588e7c4f6299a618edb886438cd392c27125fbf5ce99f.json` (1 fetch run and 1 offline run(s), 114 test(s) executed). Lock entries: `revision:spring-framework@34ed7a5e2262a0999b41215aa8f805c32780245b`, `revision:spring-framework@6316c06a9772a88001e73f04b595eb10ee42f4cb`, `tool:gradle-9.7.1`, `tool:jdk-17.0.21-9`, `tool:jdk-21.0.13-9-LTS`, `tool:jdk-25.0.5-8-LTS`. Job `20261214-070000-spring-01-core-c09-landed-tests-b67605de`: queued.
 - C10: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/7812cce3a7da57fe11e053c2d3035831503e5b33f127a8fd235a7835d8ff3405.json` (1 fetch run and 1 offline run(s), 85 test(s) executed). Lock entries: `revision:spring-framework@162f89b12a31a8a441cfc5b70a41f28a5eac716f`, `revision:spring-framework@f2b1a54b5d721e06ab35fe5280cfd75ae468cdf9`, `tool:gradle-9.9.2`, `tool:jdk-17.0.21-9`, `tool:jdk-21.0.13-9-LTS`, `tool:jdk-25.0.5-8-LTS`. Job `20261214-070000-spring-01-core-c10-landed-tests-988a7c80`: passed.
 
 ### What was withheld, and why
 
-- C09: landed-tests at `tests-run`: not resolved yet
+Nothing.
 
 ### The judgment calls, and by whom
 
@@ -115,6 +116,7 @@ Written by `jobs/setup.py record` from `verification/setups/spring-01-core/reque
 - C08 landed-tests: at the parent, the runtime closure was kept: spring-core: 23 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write c1d8917cbf18 --module MODULE`), not by hand.
 - C08 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.
 - C08 landed-tests: the job's build of the parent is bound to the build its resolution proved: 3 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).
+- C09 landed-tests: ready at `tests-run` by receipt `2189b48d6426`: the task ran through with no network on the base and the bundle the receipt names, and 114 test(s) executed.
 - C10 landed-tests: ready at `tests-run` by receipt `7812cce3a7da`: the task ran through with no network on the base and the bundle the receipt names, and 85 test(s) executed.
 - C10 landed-tests: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.
 - C10 landed-tests: at the fix, the runtime closure was kept: spring-context: 34 entries, with the sibling jar(s) spring-aop-7.1.1-SNAPSHOT.jar, spring-beans-7.1.1-SNAPSHOT.jar, spring-core-7.1.1-SNAPSHOT.jar, spring-expression-7.1.1-SNAPSHOT.jar, spring-instrument-7.1.1-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 7812cce3a7da --module MODULE`), not by hand.
@@ -134,7 +136,6 @@ Written by `jobs/setup.py record` from `verification/setups/spring-01-core/reque
 
 - C01 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the landing changed no test class. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.
 - C03 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the landing changed no test class. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.
-- C09 landed-tests: no readiness yet (not resolved yet).
 - revision `ecd5e5ee2e1fd50c57abe1acd762b7db945309bf` of spring-framework is pinned by its id alone: signed, key not held: not checked (key `SHA256:PzPcZfc83Q9gHMDNz8xUseZrxdUqA5vkIbr3l5yLetQ`).
 - revision `9d3ca1146f5640abbc9cce31140d13313ca73f09` of spring-framework is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).
 - revision `968d10cb65b8b851b7acfb28886f912749c0a069` of spring-framework is pinned by its id alone: signed, key not held: not checked (key `SHA256:PzPcZfc83Q9gHMDNz8xUseZrxdUqA5vkIbr3l5yLetQ`).

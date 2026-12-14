@@ -1631,6 +1631,67 @@
       }
     },
     {
+      "case": "C09",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "2189b48d6426ba79ad9588e7c4f6299a618edb886438cd392c27125fbf5ce99f",
+      "operation": "verification/readiness/2189b48d6426ba79ad9588e7c4f6299a618edb886438cd392c27125fbf5ce99f.json",
+      "job": {
+        "id": "20261214-070000-spring-01-core-c09-landed-tests-b67605de",
+        "state": "queued",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/2189b48d6426ba79ad9588e7c4f6299a618edb886438cd392c27125fbf5ce99f.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 811,
+        "bytes": 431767914,
+        "seconds": 3.393,
+        "reused": 811,
+        "reusedBytes": 431767914,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1165,
+          "outside": 345
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.15/io.spring.nullability.gradle.plugin-0.0.15.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.15/io.spring.nullability.gradle.plugin-0.0.15.jar",
+            "code": 303
+          }
+        ],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 114,
+      "lock": [
+        "revision:spring-framework@34ed7a5e2262a0999b41215aa8f805c32780245b",
+        "revision:spring-framework@6316c06a9772a88001e73f04b595eb10ee42f4cb",
+        "tool:gradle-9.7.1",
+        "tool:jdk-17.0.21-9",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "12d5225b1835bf50c126fe7477d2cd376a4cae6677a181bce2366336a38d0749",
+      "template": {
+        "profile": [],
+        "fromJob": false
+      }
+    },
+    {
       "case": "C10",
       "task": "landed-tests",
       "level": "tests-run",
@@ -1850,23 +1911,7 @@
       }
     }
   ],
-  "withheld": [
-    {
-      "case": "C09",
-      "task": "landed-tests",
-      "level": "tests-run",
-      "key": "2189b48d6426ba79ad9588e7c4f6299a618edb886438cd392c27125fbf5ce99f",
-      "operation": "verification/readiness/2189b48d6426ba79ad9588e7c4f6299a618edb886438cd392c27125fbf5ce99f.json",
-      "job": {
-        "id": "20261214-070000-spring-01-core-c09-landed-tests-b67605de",
-        "state": "uncommitted",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "not resolved yet"
-    }
-  ],
+  "withheld": [],
   "judgments": [
     {
       "by": "setup agent of spring-01-core (Claude Opus 5.5)",
@@ -1982,6 +2027,7 @@
       "C08 landed-tests: at the parent, the runtime closure was kept: spring-core: 23 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write c1d8917cbf18 --module MODULE`), not by hand.",
       "C08 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
       "C08 landed-tests: the job's build of the parent is bound to the build its resolution proved: 3 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "C09 landed-tests: ready at `tests-run` by receipt `2189b48d6426`: the task ran through with no network on the base and the bundle the receipt names, and 114 test(s) executed.",
       "C10 landed-tests: ready at `tests-run` by receipt `7812cce3a7da`: the task ran through with no network on the base and the bundle the receipt names, and 85 test(s) executed.",
       "C10 landed-tests: at the fix, the build was offered each JDK as the release it is, checked by the step before anything was built on it: 17.0.21+9, 21.0.13+9-LTS, 25.0.5+8-LTS. None was offered as another version.",
       "C10 landed-tests: at the fix, the runtime closure was kept: spring-context: 34 entries, with the sibling jar(s) spring-aop-7.1.1-SNAPSHOT.jar, spring-beans-7.1.1-SNAPSHOT.jar, spring-core-7.1.1-SNAPSHOT.jar, spring-expression-7.1.1-SNAPSHOT.jar, spring-instrument-7.1.1-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 7812cce3a7da --module MODULE`), not by hand.",
@@ -2000,7 +2046,6 @@
     "mayNot": [
       "C01 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the landing changed no test class. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
       "C03 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the landing changed no test class. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
-      "C09 landed-tests: no readiness yet (not resolved yet).",
       "revision `ecd5e5ee2e1fd50c57abe1acd762b7db945309bf` of spring-framework is pinned by its id alone: signed, key not held: not checked (key `SHA256:PzPcZfc83Q9gHMDNz8xUseZrxdUqA5vkIbr3l5yLetQ`).",
       "revision `9d3ca1146f5640abbc9cce31140d13313ca73f09` of spring-framework is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
       "revision `968d10cb65b8b851b7acfb28886f912749c0a069` of spring-framework is pinned by its id alone: signed, key not held: not checked (key `SHA256:PzPcZfc83Q9gHMDNz8xUseZrxdUqA5vkIbr3l5yLetQ`).",
