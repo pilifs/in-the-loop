@@ -21,6 +21,11 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-132: two qualified release reviews wait for a landing to be published, and a run on the writer line cannot publish or reuse one itself
 
 - **Status**: open. For the watcher after landing brief 12c's line, then for main:2 or the user on the items under *Found*.
+- **Update 2026-12-14 02:46 UTC, item 1 done** (the watcher):
+  - **Landed.** 12c was landed with its pre-landing review (agy, `029b5685`), at `b5e1aa44`.
+  - **Published.** Both reviews were published from the integration checkout (`896cc6bb` Codec, `c26a5908` lz4-java).
+  - **Checked.** `jobs/lean.py show` reads, for each: model `xxh32-stripe-stream/v1`, 61/61 checked, both sides qualified, and no unmet premise in the registered domain.
+  - **Open.** Items 2 to 5 remain for main:2 or the user.
 - **Raised**: 2026-12-14 on vm-1 by the run `proof-follow-ups-3` ([brief](../llm-dlc/loops/12c-proof-follow-ups-3.md), [results](../llm-dlc/loops/proof-follow-ups-3-results.md)). Kernel jobs `20261214-013000-stripe-boundary-code-first-9fea6a9f` and `20261214-014000-stripe-boundary-lz4-first-27454a7b`.
 - **Found**:
   1. **Both kernel jobs passed and both sides of both comparisons are qualified in the collected application receipts, and neither review is published.** `brief_queue.py project-publish` from the run's workspace answers "awaiting canonical case ... at TIP": on the writer line a review is prepared from the canonical line, and the run's commits, which hold the two cases, are prepared and not admitted. That is as the brief asks (the run lands nothing), so the publication is a step after landing.
