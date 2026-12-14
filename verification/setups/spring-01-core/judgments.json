@@ -28,5 +28,13 @@
     "case": "C09",
     "rely": "may",
     "at": "2026-12-14T07:59:10+00:00"
+  },
+  {
+    "by": "setup agent of spring-01-core (Claude Opus 5.5)",
+    "what": "C09 names spring-core as its jar module (jarModules), so the task keeps spring-core's multi-release jar and its runtime closure at both pins",
+    "why": "The landing changed spring-core/src/main/java24/.../ClassFileMethodMetadata.java and no file under src/main/java, so the template found no main module: the first C09 task (receipt acec6919d928) ran its 114 landed tests but kept 0 jars and no runtime closure ('main modules: ;', '0 jar(s) kept'). The brief's C09 needs the actual multi-release spring-core JAR on JDK 25, whose java24 delegate selects the class-file reader. Naming the module asks the build for spring-core's jar and its runtime classpath; the lock needs no new input.",
+    "case": "C09",
+    "rely": "may",
+    "at": "2026-12-14T12:21:40+00:00"
   }
 ]
