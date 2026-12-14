@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "fa123dd3-e521-4314-ba89-b7a23ca5197e",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `llm-dlc/loops/spring-02-web.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`, whose command i",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.346"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-14T14:10:34.926Z",
+  "ended": "2026-12-14T14:14:25.900Z",
+  "duration_seconds": 231,
+  "stats": {
+    "turns": 1,
+    "api_calls": 36,
+    "tool_calls": 37,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 142788,
+    "usage": {
+      "input_tokens": 72,
+      "output_tokens": 21526,
+      "cache_read_input_tokens": 3923073,
+      "cache_creation_input_tokens": 130976
+    }
+  },
+  "tools": {
+    "Bash": 35,
+    "Read": 2
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-14T14:10:34.926Z",
+      "ended": "2026-12-14T14:14:25.900Z",
+      "turns": 1,
+      "api_calls": 36,
+      "usage": {
+        "input_tokens": 72,
+        "output_tokens": 21526,
+        "cache_read_input_tokens": 3923073,
+        "cache_creation_input_tokens": 130976
+      },
+      "peak_context_tokens": 142788
+    }
+  ],
+  "log": {
+    "sha256": "5882d60d9b3e594c4f27a75d3616efdbdbe157e996ac00c24fb39a9085607143",
+    "bytes": 306687,
+    "lines": 150,
+    "gzip_bytes": null,
+    "cutId": "cc607ae9f1f8e7b57ab90d05a1b74fcc122e769d14c621edf762ceec5251309c",
+    "generation": 1,
+    "stream": "fa123dd3-e521-4314-ba89-b7a23ca5197e"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "rrmpprtwumuvprvpmplksuwvnwtxovvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the spring-02-web setup and pin its ten cases (verification pending)",
+      "body": "One setup request for the ten merged Spring Framework web pull requests of llm-dlc/loops/spring-02-web.md (W01-W10), every case from the task template landed-tests, with the runtime closure kept of the module each brief caller uses: spring-web (W01, W08, W10), spring-web and spring-test (W02-W04, W07), spring-webmvc and spring-test (W05, W09), spring-test (W06, with spring-webmvc). W07 also keeps a detached closure of the JAXB provider the landed tests use (com.sun.xml.bind jaxb-impl and jaxb-core 3.0.2). expand read the profile and each pin's wrapper: JDK 25 with toolchains 17, 21, 25 from sdkman, Gradle 9.7.1 to 9.9.3. All 19 distinct commits are in the bare mirror. Pin job 20261214-143000-spring-02-web-pin-pin-663c97fd, batch spring-02-web-pin.",
+      "log_sha256": "5882d60d9b3e594c4f27a75d3616efdbdbe157e996ac00c24fb39a9085607143"
+    }
+  ],
+  "logs": {
+    "5882d60d9b3e594c4f27a75d3616efdbdbe157e996ac00c24fb39a9085607143": {
+      "url": null,
+      "bytes": 306687,
+      "lines": 150,
+      "gzip_bytes": null,
+      "cutId": "cc607ae9f1f8e7b57ab90d05a1b74fcc122e769d14c621edf762ceec5251309c",
+      "stream": "fa123dd3-e521-4314-ba89-b7a23ca5197e",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
