@@ -43244,6 +43244,18 @@ change `lxvunqpvznnw` · [log `9f2e22f04948`](https://terminalvalue.net/raw-trac
 
 Jobs: 20261214-232449-resolve-c897ec9ed8a3-j01-rebuild-its-unr. Each makes ready, once, what the jobs that wait for it asked for: c897ec9ed8a3 for 20261214-210208-spring-04-batch-j01-rebuilt-inputs-2786db5c. Admitted by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
 
+### Record verification results for 2 job(s)
+
+change `nlkkvqppmmqx` · [log `9f2e22f04948`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9f2e22f0494836da3b676235ff33251b67fdae725370d4eea1dcffcd21390dcd.jsonl.gz)
+
+Outputs applied for 1 of the 2 job(s); 1 with outputs not applied because they changed since the job's commit. 20261214-210208-spring-04-batch-j01-rebuilt-inputs-2786db5c: passed: 1 passed step(s) in 0.4s, peak 44.6 MiB (estimated 1h00m, 8.0 GiB); 1 output file(s) changed 1 output(s) not applied: changed since the job's commit. 20261214-232449-resolve-c897ec9ed8a3-j01-rebuild-its-unr: passed: 1 passed step(s) in 5m54s, peak 10.9 GiB (estimated 1h00m, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
+
+### Queue the resolution of 1 readiness request(s) (verification pending)
+
+change `yotpnrvrvlzv` · [log `9f2e22f04948`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9f2e22f0494836da3b676235ff33251b67fdae725370d4eea1dcffcd21390dcd.jsonl.gz)
+
+Jobs: 20261214-233422-resolve-344771adb2ff-j01-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: 344771adb2ff for 20261214-210208-spring-04-batch-j01-landed-tests-d74ffcf3. Admitted by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/9f2e22f0494836da3b676235ff33251b67fdae725370d4eea1dcffcd21390dcd.jsonl.gz) has every step in between: reasoning, tool calls and their results.
