@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-141953-resolve-8638b10b059e-w02-build-the-jars",
+  "title": "Resolve readiness 8638b10b059e: W02: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/8638b10b059eb982b00a55e3251563f15f56512789f44a1c2b54511555559cd8.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261214-143000-spring-02-web-w02-landed-tests-9b2a7b73.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "8638b10b059eb982b00a55e3251563f15f56512789f44a1c2b54511555559cd8"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261214-143000-spring-02-web-w02-landed-tests-9b2a7b73"
+    ],
+    "paths": [
+      "verification/readiness/8638b10b059eb982b00a55e3251563f15f56512789f44a1c2b54511555559cd8.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "W02",
+  "submitted": {
+    "at": "2026-12-14T14:19:53+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the spring-02-web-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "02b791debce13bd7e1f5d6f977f252ed5d1df7e4"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/8638b10b059eb982b00a55e3251563f15f56512789f44a1c2b54511555559cd8.json --receipt verification/readiness/receipts/8638b10b059eb982b00a55e3251563f15f56512789f44a1c2b54511555559cd8.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/8638b10b059eb982b00a55e3251563f15f56512789f44a1c2b54511555559cd8.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
