@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-14T06:18:07.846Z",
-  "duration_seconds": 541989,
+  "ended": "2026-12-14T06:27:54.601Z",
+  "duration_seconds": 542576,
   "stats": {
-    "turns": 50,
-    "api_calls": 1845,
-    "tool_calls": 3992,
+    "turns": 51,
+    "api_calls": 1853,
+    "tool_calls": 4006,
     "tool_errors": 73,
     "compactions": 6,
     "peak_context_tokens": 550056,
     "usage": {
-      "input_tokens": 5217865,
-      "output_tokens": 748609,
-      "cache_read_input_tokens": 544070656,
+      "input_tokens": 5229976,
+      "output_tokens": 750951,
+      "cache_read_input_tokens": 546143488,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2158,
-    "exec": 1751,
+    "Bash": 2164,
+    "exec": 1759,
     "apply_patch": 53,
     "wait": 19,
     "send_message_to_user_async": 4,
@@ -40,8 +40,6 @@
     "followup_task": 1
   },
   "files_touched": [
-    "llm-dlc/loops/in-the-loop-run-operations-recovery-brief.md",
-    "llm-dlc/loops/in-the-loop-trace-byte-cache-brief.md",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/brief_queue.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/single_run.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/test_review_phase.py",
@@ -96,6 +94,8 @@
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_reviews.py",
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_shadow.py",
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_workspace.py",
+    "~/code/in-the-loop/llm-dlc/loops/in-the-loop-run-operations-recovery-brief.md",
+    "~/code/in-the-loop/llm-dlc/loops/in-the-loop-trace-byte-cache-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-two-drives-revised-brief.md"
   ],
   "context_windows": [
@@ -186,24 +186,24 @@
     {
       "index": 6,
       "started": "2026-12-14T05:40:12.315Z",
-      "ended": "2026-12-14T06:18:07.846Z",
-      "turns": 1,
-      "api_calls": 189,
+      "ended": "2026-12-14T06:27:54.601Z",
+      "turns": 2,
+      "api_calls": 197,
       "usage": {
-        "input_tokens": 211465,
-        "output_tokens": 51137,
-        "cache_read_input_tokens": 33928704,
+        "input_tokens": 223576,
+        "output_tokens": 53479,
+        "cache_read_input_tokens": 36001536,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 252201
+      "peak_context_tokens": 265462
     }
   ],
   "log": {
-    "sha256": "01a508ea77ca128a81e3afa060ebd37a81b37be24967eb665bb961876923989d",
-    "bytes": 24686860,
-    "lines": 14962,
+    "sha256": "9dd7ad493eee447109f9592fa4775462e2ebd5adb9c21c1b8cfb27620c780b57",
+    "bytes": 24806731,
+    "lines": 15027,
     "gzip_bytes": null,
-    "cutId": "b4d109f570ec5a4fc2a3ca3fe4a502e58b956da498f8301de3466e76ac11df79",
+    "cutId": "78e413cdafc7400c608d8871837ad1b0b857f00478d78c22b7606cda48c43c2d",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2098,12 +2098,28 @@
       "log_sha256": "ce6f6a018a1aa14592fab41ea896410ae200e9d8cc0015ab66079b57d93bad2f"
     },
     {
+      "change_id": "xsskyqknzoqvrzpuksryszswsrklrryv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build and reconcile private viewer seeds at a confirmed checkpoint",
+      "body": "Add a historical inventory, read-only watcher capture, deterministic v2 build, evidence-backed upgrades and handoff verification. Preserve ambiguous and unavailable inputs explicitly, bind job results to receipts, fold landing continuations and check the saved writer anchor and withdrawal fences before handoff. The importer writes only to a private run directory.\n\nThe December 9 comparison recovered all 1,121 flat results and left 133 jobs without receipts unknown. Direct and upgraded offline seeds were byte-identical. The fresh 7,098 rows matched the continuous exporter and its dry-run loader. Keep this seed in shadow while queue history, newer briefs, missing metrics and editorial copy remain unresolved. The regression suite exercised a standalone writer with zero outputs on the unchanged scan and one after a completion.\n\nVerified the inventory lint and all 20 files selected by test_costs.py run --changed, including 17 new regressions. No viewer cutover or writer delivery was performed by the importer.",
+      "log_sha256": "d74d0622a40a4805e838050898ac05587346703f9ed176d8cd84d0bdee12baf9"
+    },
+    {
       "change_id": "vmspmvuqptzwonqslkwrpuyouolvpuwt",
       "commit_id": null,
       "immutable": false,
       "summary": "Record verification results for 3 job(s)",
       "body": "3 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261214-060325-jvmcontract-20-basel-json-1083-fragment-0bfaf33b, 20261214-060405-jvmcontract-20-befor-355-3f69b2d3, 20261214-060405-jvmcontract-20-befor-guava-c6e47851. Collected by the watcher of the 20-strict-native-pr-verifier-expansion run, which keeps the queue while the run is under way.",
       "log_sha256": "01a508ea77ca128a81e3afa060ebd37a81b37be24967eb665bb961876923989d"
+    },
+    {
+      "change_id": "pttosqskzmsmmxmzzmvmonokxuzvrmxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the private viewer snapshot import with the current writer line",
+      "body": "The only conflict was the producer session manifest. Use the writer's cumulative manifest union before recording this merge to preserve the 129 distinct parent bindings, including the log unique to each parent. Keep the snapshot implementation and the integration line's newer work intact.\n\nThe 17 snapshot regressions passed on the combined tree. The changed-test selector from the snapshot commit found no additional suites for the intervening data and trace updates. The writer admission belongs to the watcher.",
+      "log_sha256": "9dd7ad493eee447109f9592fa4775462e2ebd5adb9c21c1b8cfb27620c780b57"
     }
   ],
   "logs": {
@@ -2130,6 +2146,15 @@
       "lines": 4642,
       "gzip_bytes": 2125116,
       "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/014ca0bc36a5c9ce053434ec36b7dc6d7184fed251ebb6b62b7721d0f38be509.jsonl.gz"
+    },
+    "01a508ea77ca128a81e3afa060ebd37a81b37be24967eb665bb961876923989d": {
+      "bytes": 24686860,
+      "lines": 14962,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b4d109f570ec5a4fc2a3ca3fe4a502e58b956da498f8301de3466e76ac11df79",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
     },
     "020c91e9149cfcd5db4c6b3fcc99b6e60e32c97b6284b1dc1de2953621936e0b": {
       "bytes": 11277441,
@@ -2773,6 +2798,15 @@
       "gzip_bytes": 681146,
       "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/ce025150d3fa927a6a6ef998fccb86e9e7a089509657e37c79c4fe81f6e44a41.jsonl.gz"
     },
+    "ce6f6a018a1aa14592fab41ea896410ae200e9d8cc0015ab66079b57d93bad2f": {
+      "bytes": 22544353,
+      "lines": 13443,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "80c3a754bd8080a95cc6112a6ee98d066bd66a9aecc8f7f6440228325098412b",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
     "d2e7b3af784dd71a91e1e8f9618c7d137548f7fd468a153f485c37cc234690c8": {
       "bytes": 19535855,
       "lines": 11491,
@@ -2787,6 +2821,15 @@
       "lines": 4758,
       "gzip_bytes": 2139304,
       "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/d3c2ae10c2cbca4536b684ea7b1fee82f51d0b35cd9acaae759573676023c265.jsonl.gz"
+    },
+    "d74d0622a40a4805e838050898ac05587346703f9ed176d8cd84d0bdee12baf9": {
+      "bytes": 24660445,
+      "lines": 14913,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9e6e550c681c461637b6a06fdd228b6cdc05e296840f8299af8f561f494a6c07",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
     },
     "d758f972e11ed421f7c1e4019d3beb5407554ebf4f7b021a6173475ed33e5819": {
       "bytes": 14844951,
@@ -2899,21 +2942,12 @@
       "gzip_bytes": 695911,
       "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/fc522e7e9ff5a6591a744339247a7acd0fa5b3255219d9db45149eb1cb6826d2.jsonl.gz"
     },
-    "ce6f6a018a1aa14592fab41ea896410ae200e9d8cc0015ab66079b57d93bad2f": {
+    "9dd7ad493eee447109f9592fa4775462e2ebd5adb9c21c1b8cfb27620c780b57": {
       "url": null,
-      "bytes": 22544353,
-      "lines": 13443,
+      "bytes": 24806731,
+      "lines": 15027,
       "gzip_bytes": null,
-      "cutId": "80c3a754bd8080a95cc6112a6ee98d066bd66a9aecc8f7f6440228325098412b",
-      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
-      "generation": 1
-    },
-    "01a508ea77ca128a81e3afa060ebd37a81b37be24967eb665bb961876923989d": {
-      "url": null,
-      "bytes": 24686860,
-      "lines": 14962,
-      "gzip_bytes": null,
-      "cutId": "b4d109f570ec5a4fc2a3ca3fe4a502e58b956da498f8301de3466e76ac11df79",
+      "cutId": "78e413cdafc7400c608d8871837ad1b0b857f00478d78c22b7606cda48c43c2d",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }

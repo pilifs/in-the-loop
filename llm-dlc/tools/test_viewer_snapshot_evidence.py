@@ -1,0 +1,125 @@
+"""Small pinned documents exercise the production projection and candidate join together."""
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from viewer_snapshot import snapshot_evidence as evidence
+from viewer_snapshot.snapshot_inventory import Audit
+from viewer_export import wire
+import review_findings
+
+
+class Pin:
+    def __init__(self, docs):
+        self.blobs = {p: wire.canonical_bytes(d) if not isinstance(d, str) else d.encode()
+                      for p, d in docs.items()}
+
+    def read_many(self, paths):
+        return {p: self.blobs[p] for p in paths if p in self.blobs}
+
+    def list_paths(self, prefix):
+        return sorted(p for p in self.blobs if p.startswith(prefix + "/"))
+
+    def read_text(self, path):
+        return self.blobs[path].decode() if path in self.blobs else None
+
+    def first_added(self, _):
+        return {p: "2026-12-02T01:02:03.000Z" if "/again/" in p else "2026-12-01T01:02:03.000Z"
+                for p in self.blobs}
+
+
+def collect(docs):
+    audit = Audit()
+    evidence.collect(Pin(docs), audit)
+    return audit
+
+
+PR = "verification/projects/acme/demo/7/"
+EX = "examples/001-demo"
+KEY = "pr:github.com/acme/demo#7"
+
+
+def review(**fields):
+    return dict(url="https://github.com/Acme/Demo/pull/7", state="reported",
+                schema="project-pr-review/v1", revisions={"parent": "a" * 40, "fix": "b" * 40},
+                claims=[{"id": "one", "statement": "Bounded", "sides": {}}], **fields)
+
+
+class Evidence(unittest.TestCase):
+    def test_same_upstream_keeps_assessments_and_counts_claim_once(self):
+        docs = {
+            PR + "first/review.json": review(assessment="initial"),
+            PR + "again/review.json": review(assessment="follow-up"),
+            evidence.INDEX: {"examples": [
+                {"id": "001", "path": EX, "origin": "real-world",
+                 "source": "https://github.com/acme/demo/pull/7", "verdictLabel": "3/3 predictions matched"},
+                {"id": "002", "path": "examples/002", "origin": "real-world",
+                 "verdictLabel": "1/4 predictions matched"}]},
+            EX + "/example.json": {"id": "001", "publicComparison": "comparison.json"},
+            EX + "/comparison.json": {"schema": "public-comparison/v1", "questions": [{"id": "q"}]},
+            "examples/002/example.json": {"id": "002"},
+        }
+        audit = collect(docs)
+        report = audit.details["evidence"]
+        self.assertEqual([row["id"] for row in report["assessments"][KEY]], ["initial", "follow-up"])
+        self.assertEqual(report["rawReviewClaims"], 2)
+        self.assertEqual(report["distinctReviewClaims"], 1)
+        self.assertEqual(report["legacyViewerClaims"], 5)
+        self.assertEqual(report["comparisonQuestions"][EX + "/comparison.json"]["ids"], ["q"])
+        self.assertEqual(audit.rows["change", "example:002"]["data"]["reviews"], [])
+        self.assertEqual(audit.coverage["site-copy"], "unavailable")
+
+    def test_bad_receipt_unindexed_evidence_and_unknown_review_are_audited(self):
+        docs = {
+            PR + "review.json": {**review(), "schema": "project-pr-review/v999"},
+            evidence.INDEX: {"examples": [{"id": "001", "path": EX,
+                "target": {"receipts": {"t": {"path": "receipt.json", "attempt": "a", "status": None}}}}]},
+            EX + "/example.json": {"id": "001", "target": "missing.json"},
+            EX + "/receipt.json": {"claim": {"id": "unbound"}},
+            "examples/002/result.json": {"verdict": "verified"},
+        }
+        audit = collect(docs)
+        report = audit.details["evidence"]
+        self.assertEqual(audit.coverage["change"], "partial")
+        self.assertEqual(report["orphanEvidence"], ["examples/002/result.json"])
+        self.assertEqual(report["unsupported"], [PR + "review.json"])
+        self.assertEqual(report["receiptClaimIds"], {})
+        self.assertEqual(len(report["sidecarProblems"]), 2)
+        self.assertNotIn(("change", KEY), audit.rows)
+
+    def test_real_register_citation_stale_decision_orphan_and_draft(self):
+        doc = review(questions=["Is this expected?", "What is the limit?", "When?"])
+        cited, stale, pending = [r["id"] for r in review_findings.findings(doc)]
+        orphan = "RC-1234567890"
+        docs = {
+            PR + "review.json": doc, evidence.INDEX: {"examples": []},
+            evidence.candidates.DECISIONS: {"schema": "review-candidates/v1", "decisions": {
+                stale: {"classification": "regression", "observedSha256": "0" * 64},
+                orphan: {"classification": "artefact"}}},
+            evidence.candidates.REGISTER_PAGE: f"### VF-065 old\n#### Entries\n**1. Item** {cited}\n"
+                                              f"### VF-066 unrelated\n**2. Item** {pending}\n",
+            evidence.COPY: {"copy": [{"page": "home", "slot": "main", "text": "[edit] [doc](url) [check]",
+                                     "draft": True}]},
+        }
+        audit = collect(docs)
+        report = audit.details["findings"]
+        self.assertEqual(report["confirmed"], [cited])
+        self.assertEqual(report["citationsWithoutClassification"], [cited])
+        self.assertEqual(report["stale"], [stale])
+        self.assertEqual(report["orphanDecisions"], [orphan])
+        self.assertEqual(audit.rows["issue", pending]["data"]["publicStatus"], "candidate")
+        self.assertTrue(audit.rows["site-copy", "home.main"]["data"]["draft"])
+        self.assertEqual(audit.details["siteCopy"]["placeholders"], {"home.main": 2})
+
+    def test_prefix_collision_stops_ambiguous_identity(self):
+        docs = {PR + suffix + "/review.json": {**review(), "url": "https://github.com/acme/demo/commit/"
+                                               + "a" * 12 + suffix * 28} for suffix in ("b", "c")}
+        with self.assertRaisesRegex(wire.CollisionError, "different revisions"):
+            collect(docs)
+
+
+if __name__ == "__main__":
+    unittest.main()
