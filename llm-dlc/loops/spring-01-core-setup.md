@@ -38,6 +38,16 @@ One request for the ten cases ([`request.json`](../../verification/setups/spring
 - **Where to resolve from**, in order: the S batch's full mirror on this machine, Maven Central, the Gradle plugin
   portal, and repo.spring.io's milestone and snapshot repositories (the profile's), behind a Gradle door.
 
+## What happened
+
+- **Pin.** The first pin job (`20261214-070000-spring-01-core-pin-pin-5625bdd8`) passed with 28 entries and no
+  problems, and brought C02's two commits into the mirror. `expand` then wrote C02's task and added the Gradle 9.9.3
+  distribution its wrapper names, so the request was pinned again (`…-pin-e8d35351`, passed): the input lock holds
+  29 entries (20 revisions, three JDKs, five Gradle distributions) with no problems.
+- **Tasks.** Ten readiness operations and the batch `spring-01-core` of ten jobs, committed with `(verification
+  pending)`; one resolution job each was admitted at 08:14Z (`20261214-081407-resolve-…`). The setup record below is
+  written once they settle.
+
 ## What was decided
 
 The judgment calls are in the record below with their reasons: no routing index or comparison registration (the
