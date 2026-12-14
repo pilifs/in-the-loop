@@ -1,0 +1,519 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-081407-resolve-5db446cd98e4-c06-build-the-jars",
+  "title": "Resolve readiness 5db446cd98e4: C06: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 8m48s, peak 6.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-081407-resolve-5db446cd98e4-c06-build-the-jars.json",
+    "sha256": "3092feb30709afaa24a9f37b27ba1e3d3991efd0a7422faa45cb4ce6bd73fe5a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-081407-resolve-5db446cd98e4-c06-build-the-jars",
+      "title": "Resolve readiness 5db446cd98e4: C06: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261214-070000-spring-01-core-c06-landed-tests-54d6100a.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261214-070000-spring-01-core-c06-landed-tests-54d6100a"
+        ],
+        "paths": [
+          "verification/readiness/5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "C06",
+      "submitted": {
+        "at": "2026-12-14T08:14:07+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the spring-01-core-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "01ec9ceaa0fa86699b64f44080aab16e16a165f1"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e.json --receipt verification/readiness/receipts/5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "01ec9ceaa0fa86699b64f44080aab16e16a165f1",
+  "runnerRoles": {
+    "source": "01ec9ceaa0fa86699b64f44080aab16e16a165f1",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "0653193ded67e1db583d46561f0a2e6de9814217",
+        "digest": "e9d713264093add4acd5114d07ab474102e58dfd968df485396232576b1b2928",
+        "formatLevel": 7
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "0653193ded67e1db583d46561f0a2e6de9814217",
+        "digest": "e9d713264093add4acd5114d07ab474102e58dfd968df485396232576b1b2928",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-14T09:31:37+00:00",
+  "finishedAt": "2026-12-14T09:40:43+00:00",
+  "wallSeconds": 546.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2116213,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "e9d713264093add4acd5114d07ab474102e58dfd968df485396232576b1b2928",
+      "commit": "0653193ded67e1db583d46561f0a2e6de9814217",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6405971968,
+    "wallSeconds": 528.7,
+    "cpuSeconds": 1297.6,
+    "memoryOfEstimate": 0.99,
+    "durationOfEstimate": 0.15
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e.json --receipt verification/readiness/receipts/5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 528.742,
+      "cpuSeconds": 1297.627,
+      "cpuThrottledSeconds": 134.984,
+      "peakMemoryBytes": 6405971968,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 3,
+        "bytes": 352,
+        "sha256": "3d0e4279eae6f9027a6473546f534f0712046274faf36bc846bda26e2424e963",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "/home/filip/code/in-the-loop/jobs/archives.py:137: UserWarning: Overlapped entries: 'META-INF/gradle-plugins/com.gradle.develocity.properties' (possible zip bomb)",
+        "  with archive.open(info) as contents:",
+        "readiness 5db446cd98e4: ready after 1 fetch run(s) and 1 round(s), 816 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e.json",
+      "change": "added",
+      "bytes": 1469349,
+      "sha256": "7045293879e26941cf4da489c921fb4312495eff6aef01c1cc47c4dac7ee3394",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T09:41:45+00:00",
+    "applied": [
+      "verification/readiness/receipts/5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "d947e7f013b0c8613c7b83c231d0b66386a44aa3eaaebb8e0ddaa7c0b363ca64",
+    "disk": {
+      "resultBytes": 40960,
+      "retainedBytes": 5411377152
+    }
+  },
+  "attempt": {
+    "id": "20261214-081407-resolve-5db446cd98e4-c06-build-the-jars.001.94e0bd",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-081407-resolve-5db446cd98e4-c06-build-the-jars/001-94e0bd",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 17.1,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-081407-resolve-5db446cd98e4-c06-build-the-jars.001.94e0bd"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 4650.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 546.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 528.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1297.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 528.7
+    },
+    "queue": {
+      "writtenAt": "2026-12-14T08:14:07+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-14T08:16:45+00:00",
+      "admittedAt": "2026-12-14T09:31:37+00:00",
+      "startedAt": "2026-12-14T09:31:37+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 4492.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 4650.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-14T08:16:47+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 816,
+          "bytes": 446046672,
+          "seconds": 21.14,
+          "reused": 794,
+          "reusedBytes": 443709849,
+          "outside": {
+            "files": 22,
+            "bytes": 2336823
+          },
+          "doorAsked": {
+            "questions": 1269,
+            "outside": 444
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.15/io.spring.nullability.gradle.plugin-0.0.15.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.15/io.spring.nullability.gradle.plugin-0.0.15.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-bom/2026.0.0-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-bom/2026.0.0-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-bom/1.18.0-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-bom/1.18.0-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-bom/2026.0.0-SNAPSHOT/reactor-bom-2026.0.0-20261110.074917-32.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-bom/2026.0.0-SNAPSHOT/reactor-bom-2026.0.0-20261110.074917-32.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-bom/1.18.0-SNAPSHOT/micrometer-bom-1.18.0-20261116.155816-316.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-bom/1.18.0-SNAPSHOT/micrometer-bom-1.18.0-20261116.155816-316.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-bom/2026.0.0-SNAPSHOT/reactor-bom-2026.0.0-20261110.074917-32.module",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-bom/2026.0.0-SNAPSHOT/reactor-bom-2026.0.0-20261110.074917-32.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-core/3.9.0-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-core/3.9.0-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-core/3.9.0-SNAPSHOT/reactor-core-3.9.0-20261110.081737-24.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-core/3.9.0-SNAPSHOT/reactor-core-3.9.0-20261110.081737-24.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-core/3.9.0-SNAPSHOT/reactor-core-3.9.0-20261110.081737-24.module",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-core/3.9.0-SNAPSHOT/reactor-core-3.9.0-20261110.081737-24.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-core/3.9.0-SNAPSHOT/reactor-core-3.9.0-20261110.081737-24.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-core/3.9.0-SNAPSHOT/reactor-core-3.9.0-20261110.081737-24.jar",
+              "code": 303
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/io/projectreactor/reactor-core/3.9.0-SNAPSHOT/reactor-core-3.9.0-20261110.081737-24.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/2f/2f5ed273240244b0cfe405a854d522585f45bfe8?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-test/3.9.0-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-test/3.9.0-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-test/3.9.0-SNAPSHOT/reactor-test-3.9.0-20261110.081737-23.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-test/3.9.0-SNAPSHOT/reactor-test-3.9.0-20261110.081737-23.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-test/3.9.0-SNAPSHOT/reactor-test-3.9.0-20261110.081737-23.module",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-test/3.9.0-SNAPSHOT/reactor-test-3.9.0-20261110.081737-23.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-test/3.9.0-SNAPSHOT/reactor-test-3.9.0-20261110.081737-23.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-test/3.9.0-SNAPSHOT/reactor-test-3.9.0-20261110.081737-23.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation-test/1.18.0-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation-test/1.18.0-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation-test/1.18.0-SNAPSHOT/micrometer-observation-test-1.18.0-20261116.155816-315.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation-test/1.18.0-SNAPSHOT/micrometer-observation-test-1.18.0-20261116.155816-315.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation/1.18.0-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation/1.18.0-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation/1.18.0-SNAPSHOT/micrometer-observation-1.18.0-20261116.155816-315.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation/1.18.0-SNAPSHOT/micrometer-observation-1.18.0-20261116.155816-315.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-commons/1.18.0-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-commons/1.18.0-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-commons/1.18.0-SNAPSHOT/micrometer-commons-1.18.0-20261116.155816-314.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-commons/1.18.0-SNAPSHOT/micrometer-commons-1.18.0-20261116.155816-314.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation-test/1.18.0-SNAPSHOT/micrometer-observation-test-1.18.0-20261116.155816-315.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation-test/1.18.0-SNAPSHOT/micrometer-observation-test-1.18.0-20261116.155816-315.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation/1.18.0-SNAPSHOT/micrometer-observation-1.18.0-20261116.155816-315.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation/1.18.0-SNAPSHOT/micrometer-observation-1.18.0-20261116.155816-315.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-commons/1.18.0-SNAPSHOT/micrometer-commons-1.18.0-20261116.155816-314.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-commons/1.18.0-SNAPSHOT/micrometer-commons-1.18.0-20261116.155816-314.jar",
+              "code": 303
+            }
+          ],
+          "downloadWaitSeconds": 0
+        },
+        "reused": false,
+        "bundleDigest": "a1fc88748e167aaa258f911ed640afbe5d1c14d151a6d1ee987e8f9aba0ab9a8",
+        "downloadWaitSeconds": 0,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T094043Z-8190102f256b146c",
+      "outputs": "20261214T094043Z-8832148a17b20527",
+      "diff": "20261214T094043Z-914707ef3055acdd"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-081407-resolve-5db446cd98e4-c06-build-the-jars.001.94e0bd",
+    "generation": "1026e1d1029a2b573e86807b8caee7fc",
+    "access": "ordinary",
+    "review": {
+      "members": 31,
+      "bytes": 1512791,
+      "allocation": "2716cacff708c9e7cfc352e624afad83",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 293651972096,
+    "peakBytes": 6286200832,
+    "endBytes": 5411352576,
+    "retainedBytes": 5411352576,
+    "samples": 24,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 6286184448,
+        "bytes": 5411332096,
+        "inodes": 165151
+      }
+    }
+  }
+}

@@ -1,0 +1,103 @@
+transplanted spring-core/src/test/java/org/springframework/aot/generate/ValueCodeGeneratorTests.java
+case=C05 step=transplant revision=2b5229ff8fa5c7b2b117e85f2c72f6f2f1e62f78 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9, jdk-21.0.13-9-LTS=21.0.13+9-LTS, jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: spring-core; landed test classes at this pin: org.springframework.aot.generate.ValueCodeGeneratorTests
+build: /srv/in-the-loop/proof-data/work/20261214-070000-spring-01-core-c05-landed-tests-2c72a34c/20261214-070000-spring-01-core-c05-landed-tests-2c72a34c.001.897d52/work/verification/setups/spring-01-core/out/C05/landed-tests/.build-C05-transplant-v3lafrqt/gradle-dist-9.7.1-bin/gradle-9.7.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261214-070000-spring-01-core-c05-landed-tests-2c72a34c/20261214-070000-spring-01-core-c05-landed-tests-2c72a34c.001.897d52/readiness/385e7dcdb2aaeb29/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261214-070000-spring-01-core-c05-landed-tests-2c72a34c/20261214-070000-spring-01-core-c05-landed-tests-2c72a34c.001.897d52/work/verification/setups/spring-01-core/out/C05/landed-tests/.build-C05-transplant-v3lafrqt/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem,/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem,/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261214-070000-spring-01-core-c05-landed-tests-2c72a34c/20261214-070000-spring-01-core-c05-landed-tests-2c72a34c.001.897d52/work/verification/setups/spring-01-core/out/C05/landed-tests/.build-C05-transplant-v3lafrqt/mavenlocal-empty --continue :spring-core:test --tests org.springframework.aot.generate.ValueCodeGeneratorTests
+
+Welcome to Gradle 9.7.1!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - Resilient Sync helps you fix broken builds
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources NO-SOURCE
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:pluginUnderTestMetadata
+> Task :buildSrc:test
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :spring-core:javapoetRepackJar
+> Task :spring-core:objenesisRepackJar
+> Task :spring-core:processResources
+> Task :spring-core:processJava21Resources NO-SOURCE
+> Task :spring-core:processJava24Resources NO-SOURCE
+> Task :spring-core:processTestFixturesResources NO-SOURCE
+> Task :spring-core:processTestResources
+> Task :spring-core:compileKotlin
+> Task :spring-core:compileJava
+> Task :spring-core:classes
+> Task :spring-core:compileJava21Kotlin NO-SOURCE
+> Task :spring-core:compileJava21Java
+> Task :spring-core:compileJava24Kotlin NO-SOURCE
+> Task :spring-core:compileJava24Java
+> Task :spring-core:java21Classes
+> Task :spring-core:java24Classes
+> Task :spring-core:jar
+> Task :spring-core:compileTestFixturesKotlin NO-SOURCE
+> Task :spring-core:compileTestFixturesJava
+> Task :spring-core:testFixturesClasses
+> Task :spring-core:testFixturesJar
+> Task :spring-core:compileTestKotlin
+> Task :spring-core:compileTestJava
+> Task :spring-core:testClasses
+
+> Task :spring-core:test
+OpenJDK 64-Bit Server VM warning: Option AllowRedefinitionToAddDeleteMethods was deprecated in version 13.0 and will likely be removed in a future release.
+
+ValueCodeGeneratorTests > PrimitiveTests > generateWhenDoubleNaN() FAILED
+    org.opentest4j.AssertionFailedError at ValueCodeGeneratorTests.java:177
+
+ValueCodeGeneratorTests > PrimitiveTests > generateWhenFloatNegativeInfinity() FAILED
+    org.opentest4j.AssertionFailedError at ValueCodeGeneratorTests.java:172
+
+ValueCodeGeneratorTests > PrimitiveTests > generateWhenDoubleNegativeInfinity() FAILED
+    org.opentest4j.AssertionFailedError at ValueCodeGeneratorTests.java:187
+
+ValueCodeGeneratorTests > PrimitiveTests > generateWhenFloatPositiveInfinity() FAILED
+    org.opentest4j.AssertionFailedError at ValueCodeGeneratorTests.java:167
+
+ValueCodeGeneratorTests > PrimitiveTests > generateWhenFloatNaN() FAILED
+    org.opentest4j.AssertionFailedError at ValueCodeGeneratorTests.java:162
+
+ValueCodeGeneratorTests > PrimitiveTests > generateWhenDoublePositiveInfinity() FAILED
+    org.opentest4j.AssertionFailedError at ValueCodeGeneratorTests.java:182
+
+47 tests completed, 6 failed
+
+> Task :spring-core:test FAILED
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261214-070000-spring-01-core-c05-landed-tests-2c72a34c/20261214-070000-spring-01-core-c05-landed-tests-2c72a34c.001.897d52/work/verification/setups/spring-01-core/out/C05/landed-tests/.build-C05-transplant-v3lafrqt/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':spring-core:test'.
+> There were failing tests. See the report at: file:///srv/in-the-loop/proof-data/work/20261214-070000-spring-01-core-c05-landed-tests-2c72a34c/20261214-070000-spring-01-core-c05-landed-tests-2c72a34c.001.897d52/work/verification/setups/spring-01-core/out/C05/landed-tests/.build-C05-transplant-v3lafrqt/tree/spring-core/build/reports/tests/test/index.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 2m 1s
+24 actionable tasks: 24 executed
+build-exit=1
+{"buildExit": 1, "case": "C05", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}, "jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}, "jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": []}, "errors": 0, "failing": ["org.springframework.aot.generate.ValueCodeGeneratorTests$PrimitiveTests.generateWhenDoubleNaN()", "org.springframework.aot.generate.ValueCodeGeneratorTests$PrimitiveTests.generateWhenDoubleNegativeInfinity()", "org.springframework.aot.generate.ValueCodeGeneratorTests$PrimitiveTests.generateWhenDoublePositiveInfinity()", "org.springframework.aot.generate.ValueCodeGeneratorTests$PrimitiveTests.generateWhenFloatNaN()", "org.springframework.aot.generate.ValueCodeGeneratorTests$PrimitiveTests.generateWhenFloatNegativeInfinity()", "org.springframework.aot.generate.ValueCodeGeneratorTests$PrimitiveTests.generateWhenFloatPositiveInfinity()"], "failures": 6, "landedClasses": ["org.springframework.aot.generate.ValueCodeGeneratorTests"], "reports": 14, "revision": "2b5229ff8fa5c7b2b117e85f2c72f6f2f1e62f78", "skipped": 0, "step": "transplant", "tests": 51, "verdict": "fails"}
