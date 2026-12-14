@@ -34809,6 +34809,12 @@ change `olnnynknyotm` · [log `0890624aedee`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261214-141953-resolve-e4d5bf7abbc8-w10-build-the-jars: passed: 1 passed step(s) in 10m58s, peak 7.5 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-02-web-setup run, which keeps the queue while the run is under way.
 
+### Record verification results for 1 job(s)
+
+change `yvnsnsqxkxuo` · [log `0890624aedee`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/0890624aedee75b1b69e05ba7e8b9f7ebde1e14b015bdb01ca0ff91e675ce094.jsonl.gz)
+
+Outputs applied for 1 of the 1 job(s). 20261214-143000-spring-02-web-w05-landed-tests-58455b71: passed: 3 passed step(s) in 7m06s, peak 5.9 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the spring-02-web-setup run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/0890624aedee75b1b69e05ba7e8b9f7ebde1e14b015bdb01ca0ff91e675ce094.jsonl.gz) has every step in between: reasoning, tool calls and their results.
