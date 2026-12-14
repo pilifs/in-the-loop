@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-14T07:50:23Z",
-  "duration_seconds": 112082,
+  "ended": "2026-12-14T07:51:23Z",
+  "duration_seconds": 112142,
   "stats": {
     "turns": 15,
-    "api_calls": 442,
-    "tool_calls": 665,
+    "api_calls": 447,
+    "tool_calls": 670,
     "tool_errors": 31,
     "compactions": 3,
     "peak_context_tokens": 510136,
     "usage": {
-      "input_tokens": 3785745,
-      "output_tokens": 414531,
-      "cache_read_input_tokens": 120633832,
+      "input_tokens": 3799511,
+      "output_tokens": 418590,
+      "cache_read_input_tokens": 122102210,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 306,
-    "Read": 238,
+    "Bash": 308,
+    "Read": 240,
     "manage_task": 86,
-    "Edit": 34,
+    "Edit": 35,
     "Write": 1
   },
   "files_touched": [
@@ -50,6 +50,7 @@
     "llm-dlc/loops/13c-proof-backlog-sweep-3.md",
     "llm-dlc/loops/17-one-session-per-brief-phase.md",
     "llm-dlc/loops/18-jvmcontract-enhancements.md",
+    "llm-dlc/loops/20-strict-native-pr-verifier-expansion.md",
     "llm-dlc/loops/proof-follow-ups-3-results.md",
     "llm-dlc/merge-discovery.md",
     "llm-dlc/tools/batch_commands.py",
@@ -113,24 +114,24 @@
     {
       "index": 3,
       "started": "2026-12-14T07:37:24Z",
-      "ended": "2026-12-14T07:50:23Z",
+      "ended": "2026-12-14T07:51:23Z",
       "turns": 0,
-      "api_calls": 53,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 508483,
-        "output_tokens": 56376,
-        "cache_read_input_tokens": 10556282,
+        "input_tokens": 522249,
+        "output_tokens": 60435,
+        "cache_read_input_tokens": 12024660,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 291833
+      "peak_context_tokens": 299133
     }
   ],
   "log": {
-    "sha256": "ff66b0e1af9d233d70e03b0e1fbe82f3558292bbefc4a4143e250747ef6bf92b",
-    "bytes": 4889276,
-    "lines": 1191,
+    "sha256": "37917b712510b19b898476f61ab1bcd2a62c491818e8442ab32fbd2c6b8504a4",
+    "bytes": 4908268,
+    "lines": 1201,
     "gzip_bytes": null,
-    "cutId": "b6335993da13cac022aafbebd4ea710f109a38452b06c9a096e6de995fceab20",
+    "cutId": "53e5d1732938b6c5e075b943adea187427e88f72d8bc1aeff7e31b62a5c89d23",
     "generation": 1,
     "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
   },
@@ -207,6 +208,14 @@
       "summary": "Track extended concrete initializer loops separately from summarized ones",
       "body": "In symbolic_initializer_step, checking back_edges > unwind falsely aborted invariant synthesis with Stop::Budget when a concrete initializer loop was reached on a loose path (after an earlier summarized loop) and handed to summarize()/covered() instead of using the concrete initializer budget. Track only loop heads that actually took a back edge under the concrete initializer allowance in Frame::extended_heads (cleared on outer back edges and unioned in absorb), and add the afterLoose regression in lib/tests/loops.rs and lib/tests/fixtures/loops/loops/Table.java. Verified with cargo test --manifest-path lib/Cargo.toml --lib --test loops --test loop_countermodels --test legacy_text --test observed_countermodels (377 passed), test_costs.py lint, and retired.py check.",
       "log_sha256": "ff66b0e1af9d233d70e03b0e1fbe82f3558292bbefc4a4143e250747ef6bf92b"
+    },
+    {
+      "change_id": "xwonnuvpnmnxttolutrotzpzrkrksrxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review and fixer notes for Brief 20",
+      "body": "Append Review & Fixer Notes to llm-dlc/loops/20-strict-native-pr-verifier-expansion.md covering the Frame::extended_heads regression fix (mqlyxksx / 49129aaf7cda), cross-JDK and receipt verification of 1c01a7caa6e2..9bd2f3f8f4b6, and follow-up notes for jackson-1698, ClassPath::atomic_array_image caching, warm observer latency, and VF-092. Verified with retired.py check (0 problems).",
+      "log_sha256": "37917b712510b19b898476f61ab1bcd2a62c491818e8442ab32fbd2c6b8504a4"
     }
   ],
   "logs": {
@@ -282,6 +291,15 @@
       "lines": 1191,
       "gzip_bytes": null,
       "cutId": "b6335993da13cac022aafbebd4ea710f109a38452b06c9a096e6de995fceab20",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "37917b712510b19b898476f61ab1bcd2a62c491818e8442ab32fbd2c6b8504a4": {
+      "url": null,
+      "bytes": 4908268,
+      "lines": 1201,
+      "gzip_bytes": null,
+      "cutId": "53e5d1732938b6c5e075b943adea187427e88f72d8bc1aeff7e31b62a5c89d23",
       "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
       "generation": 1
     }
