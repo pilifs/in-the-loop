@@ -1,0 +1,86 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "897813df106f28d291c7d00154e41535109c83bc25a93e78f740d288b413082a",
+  "runtimeSha256": "16da94553596eb022394af4b5b80f20047a2404c13a74f099723d1ebbe89eb8b",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "205dbb23070e1152ad41978042c4cf4068f95db3a67992ef632b575870b2c799"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$A.class": "3b433609f9f59bed9152e2f053001865940179212cc446be146058ba3ed3c6be",
+        "PublicCaller$B.class": "037855c74a9a4c155289a4f61c319ebd4795be5ad9e01ffe18d718323fe7c479",
+        "PublicCaller$Tag.class": "89a9652ccf2143fd6b47255f796f6092b6f735b1093cda87d68535dece11ceaa",
+        "PublicCaller.class": "da5a8ec64e14874408d7b25a664e13647f2942101262da5435e01e4f2bbca00b",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "C07.1",
+          "outcome": {
+            "return": "flag=false values=[a, b] done=null sameIdentity=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C07.2",
+          "outcome": {
+            "return": "flag=false values=[b, a] done=null sameIdentity=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C07.3",
+          "outcome": {
+            "return": "flag=false values=[a, b] done=[true] sameIdentity=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C07.4",
+          "outcome": {
+            "return": "flag=true values=[a, b] done=null sameIdentity=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C07.1",
+          "outcome": {
+            "return": "flag=true values=[a, b] done=null sameIdentity=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C07.2",
+          "outcome": {
+            "return": "flag=true values=[b, a] done=null sameIdentity=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C07.3",
+          "outcome": {
+            "return": "flag=false values=[a, b] done=[true] sameIdentity=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C07.4",
+          "outcome": {
+            "return": "flag=false values=[a, b] done=null sameIdentity=true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

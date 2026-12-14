@@ -1,0 +1,608 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37395",
+  "kind": "landed",
+  "summary": "Spring Framework #37395 · Primitive annotation arrays retain element order in diagnostics",
+  "revisions": {
+    "parent": "9b93e5f635dd6576cf049f8e1f8f623968c88047",
+    "fix": "afaa8fddc869ff2b1f991720f114babc1fe49152"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/9b93e5f635dd6576cf049f8e1f8f623968c88047...afaa8fddc869ff2b1f991720f114babc1fe49152",
+  "submittedHead": "84f366c89807cadaa8698e8ed33f7e6395d5fd1f",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "C03.1",
+      "role": "Intent",
+      "basis": "Read indices 0 and 1 directly and retain key order.",
+      "deployment": "pins",
+      "control": "C03.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "identityText=true elementText=false I(v)=[I@"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "identityText=false elementText=true I(v)=[I@"
+          ]
+        }
+      },
+      "domain": "Render the two entries as inserted.",
+      "statement": "`{codes=I(v), tag=ok} → {codes=[2, 7], tag=ok}` after substituting the runtime identity string on the left.",
+      "falsifier": "The merge loses an index, changes separators or includes an array identity.",
+      "observerChallenge": {
+        "alternative": "The merge loses an index, changes separators or includes an array identity.",
+        "observation": "Render the two entries as inserted. `{codes=I(v), tag=ok} → {codes=[2, 7], tag=ok}` after substituting the runtime identity string on the left.",
+        "independentControl": "C03.3 — An object array already has bracketed element rendering."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C03.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "identityText=true elementText=false I(v)=[I@33909752 first={codes=[I@33909752, tag=ok}"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C03.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "identityText=false elementText=true I(v)=[I@33909752 first={codes=[2, 7], tag=ok}"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "C03.2",
+      "role": "Variation",
+      "basis": "An annotation array is ordered. Reversal must survive formatting.",
+      "deployment": "pins",
+      "control": "C03.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "identityText=true elementText=false I(v)=[I@"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "identityText=false elementText=true I(v)=[I@"
+          ]
+        }
+      },
+      "domain": "Reverse only the array elements to `[7, 2]`.",
+      "statement": "`{codes=I(v), tag=ok} → {codes=[7, 2], tag=ok}`.",
+      "falsifier": "The merge sorts values or still shows `[2, 7]`.",
+      "observerChallenge": {
+        "alternative": "The merge sorts values or still shows `[2, 7]`.",
+        "observation": "Reverse only the array elements to `[7, 2]`. `{codes=I(v), tag=ok} → {codes=[7, 2], tag=ok}`.",
+        "independentControl": "C03.3 — An object array already has bracketed element rendering."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C03.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "identityText=true elementText=false I(v)=[I@33909752 first={codes=[I@33909752, tag=ok}"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C03.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "identityText=false elementText=true I(v)=[I@33909752 first={codes=[7, 2], tag=ok}"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "C03.3",
+      "role": "Control",
+      "basis": "An object array already has bracketed element rendering.",
+      "deployment": "pins",
+      "control": "C03.3",
+      "expected": {
+        "parent": {
+          "return": "first={codes=[2, 7], tag=ok}"
+        },
+        "fix": {
+          "return": "first={codes=[2, 7], tag=ok}"
+        }
+      },
+      "domain": "Substitute `Integer[]{2, 7}`.",
+      "statement": "Both give `{codes=[2, 7], tag=ok}`.",
+      "falsifier": "Boxed values change representation or `tag` moves.",
+      "observerChallenge": {
+        "alternative": "Boxed values change representation or `tag` moves.",
+        "observation": "Substitute `Integer[]{2, 7}`. Both give `{codes=[2, 7], tag=ok}`.",
+        "independentControl": "An object array already has bracketed element rendering."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C03.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first={codes=[2, 7], tag=ok}"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C03.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first={codes=[2, 7], tag=ok}"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "C03.4",
+      "role": "Challenge",
+      "basis": "An alias to the stored array sees the update. Identity remains constant.",
+      "deployment": "pins",
+      "control": "C03.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "identityText=true elementText=false sameObject=true firstElement=2 sameText=true updated=false I(v)=[I@"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "identityText=false elementText=true sameObject=true firstElement=2 sameText=false updated=true I(v)=[I@"
+          ]
+        }
+      },
+      "domain": "After the first rendering, change `v[1]` to `9`, read `a.get(\"codes\")` and render again.",
+      "statement": "Both retain the same array object. The parent repeats its first text and the merge gives `{codes=[2, 9], tag=ok}`.",
+      "falsifier": "Stale merged text, a replaced object or a mutated first element.",
+      "observerChallenge": {
+        "alternative": "The diagnostic sorts the array, copies it on insertion or caches the first rendering.",
+        "observation": "Compare the complete text with the same array’s identity and its actual indices, then check object identity and the second rendering after mutation.",
+        "independentControl": "C03.3 — An object array already has bracketed element rendering."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C03.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "identityText=true elementText=false sameObject=true firstElement=2 sameText=true updated=false I(v)=[I@33909752 first={codes=[I@33909752, tag=ok} second={codes=[I@33909752, tag=ok}"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C03.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "identityText=false elementText=true sameObject=true firstElement=2 sameText=false updated=true I(v)=[I@33909752 first={codes=[2, 7], tag=ok} second={codes=[2, 9], tag=ok}"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261214-130541-spring-01-core-obser-c03-3ccb39ea",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "67c2e5b79fe94dda7ef57b9117e9cb3ab8cfb2a4",
+      "finishedAt": "2026-12-14T13:16:49+00:00",
+      "receiptSha256": "56f9a5a5aed6077a0589a9bc2e951d4f3558042020fe8279d22832ac3f0f5773",
+      "specification": "../../../../../jobs/2026/12/14/20261214-130541-spring-01-core-obser-c03-3ccb39ea.json",
+      "wallSeconds": 236.6,
+      "evidence": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-01-core/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/edceeb04a715b937fca2354804e44b1773762cdfe8420babd931a365ed6857f3.json",
+        "job": "20261214-070000-spring-01-core-c03-landed-tests-bbd4fb26",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "C03.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 973.281794,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Fresh primitive and boxed arrays. No earlier caller or verdict reused.",
+  "planSha256": "99a2ba0d623b05badf4c29e0adc13291bef7996ebf50a6ed1a999a9dec4b0022",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-framework/pull/37395",
+    "revisions": {
+      "parent": "9b93e5f635dd6576cf049f8e1f8f623968c88047",
+      "fix": "afaa8fddc869ff2b1f991720f114babc1fe49152"
+    },
+    "trees": {
+      "parent": "5303cf47ab746df1b51c8984aec828a64f0837d3",
+      "fix": "bd478619d45202a3707871dad0c80476cbf8cda0"
+    },
+    "changedFiles": 1,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-core/src/main/java/org/springframework/core/annotation/AnnotationAttributes.java",
+            "blob": "82941489e6d684d24787b3010b55417f6d5e39e9",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-core/src/main/java/org/springframework/core/annotation/AnnotationAttributes.java",
+            "blob": "73275f36d0be52f7d456d5ad68531e514d7f5f76",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "C03.1",
+      "domain": "Render the two entries as inserted.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "`{codes=I(v), tag=ok} → {codes=[2, 7], tag=ok}` after substituting the runtime identity string on the left.",
+      "basis": "Read indices 0 and 1 directly and retain key order.",
+      "falsifier": "The merge loses an index, changes separators or includes an array identity.",
+      "control": "C03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "identityText=true elementText=false I(v)=[I@"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "identityText=false elementText=true I(v)=[I@"
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "observed": {
+            "return": "identityText=true elementText=false I(v)=[I@33909752 first={codes=[I@33909752, tag=ok}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "observed": {
+            "return": "identityText=false elementText=true I(v)=[I@33909752 first={codes=[2, 7], tag=ok}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "C03.2",
+      "domain": "Reverse only the array elements to `[7, 2]`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "`{codes=I(v), tag=ok} → {codes=[7, 2], tag=ok}`.",
+      "basis": "An annotation array is ordered. Reversal must survive formatting.",
+      "falsifier": "The merge sorts values or still shows `[2, 7]`.",
+      "control": "C03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "identityText=true elementText=false I(v)=[I@"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "identityText=false elementText=true I(v)=[I@"
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "observed": {
+            "return": "identityText=true elementText=false I(v)=[I@33909752 first={codes=[I@33909752, tag=ok}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "observed": {
+            "return": "identityText=false elementText=true I(v)=[I@33909752 first={codes=[7, 2], tag=ok}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "C03.3",
+      "domain": "Substitute `Integer[]{2, 7}`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both give `{codes=[2, 7], tag=ok}`.",
+      "basis": "An object array already has bracketed element rendering.",
+      "falsifier": "Boxed values change representation or `tag` moves.",
+      "control": "C03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "first={codes=[2, 7], tag=ok}"
+        },
+        "fix": {
+          "return": "first={codes=[2, 7], tag=ok}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "observed": {
+            "return": "first={codes=[2, 7], tag=ok}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "observed": {
+            "return": "first={codes=[2, 7], tag=ok}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "C03.4",
+      "domain": "After the first rendering, change `v[1]` to `9`, read `a.get(\"codes\")` and render again.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both retain the same array object. The parent repeats its first text and the merge gives `{codes=[2, 9], tag=ok}`.",
+      "basis": "An alias to the stored array sees the update. Identity remains constant.",
+      "falsifier": "Stale merged text, a replaced object or a mutated first element.",
+      "control": "C03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "identityText=true elementText=false sameObject=true firstElement=2 sameText=true updated=false I(v)=[I@"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "identityText=false elementText=true sameObject=true firstElement=2 sameText=false updated=true I(v)=[I@"
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "observed": {
+            "return": "identityText=true elementText=false sameObject=true firstElement=2 sameText=true updated=false I(v)=[I@33909752 first={codes=[I@33909752, tag=ok} second={codes=[I@33909752, tag=ok}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c03-3ccb39ea/observations.json",
+          "observed": {
+            "return": "identityText=false elementText=true sameObject=true firstElement=2 sameText=false updated=true I(v)=[I@33909752 first={codes=[2, 7], tag=ok} second={codes=[2, 9], tag=ok}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "C03.1",
+      "C03.2",
+      "C03.3",
+      "C03.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "landed-tests"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "edceeb04a715b937fca2354804e44b1773762cdfe8420babd931a365ed6857f3",
+        "jobReceiptSha256": "952d051e195b7a053ebb3369d292c844e6251a8a21a15e80f5b071dd59f8c477",
+        "revisions": {
+          "parent": "9b93e5f635dd6576cf049f8e1f8f623968c88047",
+          "fix": "afaa8fddc869ff2b1f991720f114babc1fe49152"
+        }
+      },
+      "observation": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "landed-tests"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "edceeb04a715b937fca2354804e44b1773762cdfe8420babd931a365ed6857f3",
+        "jobReceiptSha256": "952d051e195b7a053ebb3369d292c844e6251a8a21a15e80f5b071dd59f8c477",
+        "revisions": {
+          "parent": "9b93e5f635dd6576cf049f8e1f8f623968c88047",
+          "fix": "afaa8fddc869ff2b1f991720f114babc1fe49152"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}

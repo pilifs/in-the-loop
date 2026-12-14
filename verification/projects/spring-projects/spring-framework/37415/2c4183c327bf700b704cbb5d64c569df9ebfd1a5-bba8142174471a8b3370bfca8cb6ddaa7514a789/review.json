@@ -1,0 +1,647 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37415",
+  "kind": "landed",
+  "summary": "Spring Framework #37415 · The default collector advertises identity finishing",
+  "revisions": {
+    "parent": "2c4183c327bf700b704cbb5d64c569df9ebfd1a5",
+    "fix": "bba8142174471a8b3370bfca8cb6ddaa7514a789"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/2c4183c327bf700b704cbb5d64c569df9ebfd1a5...bba8142174471a8b3370bfca8cb6ddaa7514a789",
+  "submittedHead": "ebef6daf63419c1d4ee881ffe5ac18807fd4bafa",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "C07.1",
+      "role": "Intent",
+      "basis": "The default accumulated map is already the final result. A sequential ordered collector preserves encounter order.",
+      "deployment": "pins",
+      "control": "C07.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "flag=false values=[a, b] done=null sameIdentity="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "flag=true values=[a, b] done=null sameIdentity="
+          ]
+        }
+      },
+      "domain": "Use the no-argument collector on `[a, b]`.",
+      "statement": "Expect flag `false → true` and list `[a, b]` on both.",
+      "falsifier": "The merge omits the flag or either side changes the values.",
+      "observerChallenge": {
+        "alternative": "The merge omits the flag or either side changes the values.",
+        "observation": "Use the no-argument collector on `[a, b]`. Expect flag `false → true` and list `[a, b]` on both.",
+        "independentControl": "C07.3 — A nontrivial finisher must run exactly once for the completed result."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C07.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "flag=false values=[a, b] done=null sameIdentity=true"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C07.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "flag=true values=[a, b] done=null sameIdentity=true"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "C07.2",
+      "role": "Variation",
+      "basis": "The finishing rule is independent of encounter order.",
+      "deployment": "pins",
+      "control": "C07.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "flag=false values=[b, a] done=null sameIdentity="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "flag=true values=[b, a] done=null sameIdentity="
+          ]
+        }
+      },
+      "domain": "Reverse only stream order.",
+      "statement": "Flag `false → true` with `[b, a]` on both.",
+      "falsifier": "Flag depends on input order or the second list remains `[a, b]`.",
+      "observerChallenge": {
+        "alternative": "Flag depends on input order or the second list remains `[a, b]`.",
+        "observation": "Reverse only stream order. Flag `false → true` with `[b, a]` on both.",
+        "independentControl": "C07.3 — A nontrivial finisher must run exactly once for the completed result."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C07.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "flag=false values=[b, a] done=null sameIdentity=true"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C07.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "flag=true values=[b, a] done=null sameIdentity=true"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "C07.3",
+      "role": "Control",
+      "basis": "A nontrivial finisher must run exactly once for the completed result.",
+      "deployment": "pins",
+      "control": "C07.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "flag=false values=[a, b] done=[true] sameIdentity="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "flag=false values=[a, b] done=[true] sameIdentity="
+          ]
+        }
+      },
+      "domain": "Use an explicit finisher that adds `done → true` to the map and returns it.",
+      "statement": "Both omit the flag, preserve `[a, b]` and return `done` list `[true]`.",
+      "falsifier": "The flag is set, the marker is absent or duplicated, or order changes.",
+      "observerChallenge": {
+        "alternative": "The flag is set, the marker is absent or duplicated, or order changes.",
+        "observation": "Use an explicit finisher that adds `done → true` to the map and returns it. Both omit the flag, preserve `[a, b]` and return `done` list `[true]`.",
+        "independentControl": "A nontrivial finisher must run exactly once for the completed result."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C07.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "flag=false values=[a, b] done=[true] sameIdentity=true"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C07.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "flag=false values=[a, b] done=[true] sameIdentity=true"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "C07.4",
+      "role": "Challenge",
+      "basis": "The JDK defines identity by result, with no guarantee of a shared function instance. The merged explicit overload treats all supplied finishers alike.",
+      "deployment": "pins",
+      "control": "C07.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "flag=",
+            " values=[a, b] done=null sameIdentity="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "flag=false values=[a, b] done=null sameIdentity="
+          ]
+        }
+      },
+      "domain": "Use the overload with an explicit `Function.identity()` and `[a, b]`.",
+      "statement": "Parent flag depends on its reference comparison with the JDK identity function. Either flag is permitted there. Merge must omit it. Both return `[a, b]`.",
+      "falsifier": "The merge advertises identity or either result loses a value.",
+      "observerChallenge": {
+        "alternative": "A correct list hides a missing flag, or the explicit overload skips the supplied finisher.",
+        "observation": "Inspect the flag before collecting, the encounter order, the done marker count and the runtime identity comparison.",
+        "independentControl": "C07.3 — A nontrivial finisher must run exactly once for the completed result."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C07.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "flag=true values=[a, b] done=null sameIdentity=true"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C07.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "flag=false values=[a, b] done=null sameIdentity=true"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261214-130541-spring-01-core-obser-c07-189c426d",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "67c2e5b79fe94dda7ef57b9117e9cb3ab8cfb2a4",
+      "finishedAt": "2026-12-14T13:28:07+00:00",
+      "receiptSha256": "c7605741ed5849085a843b52415b8aa359f89ea9b59209b0bde7911893f4fdc0",
+      "specification": "../../../../../jobs/2026/12/14/20261214-130541-spring-01-core-obser-c07-189c426d.json",
+      "wallSeconds": 328.2,
+      "evidence": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-01-core/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/e1fa600df1408ab49f7f5d97fdf923b49d800d790345bcb3d8cc20034819f829.json",
+        "job": "20261214-070000-spring-01-core-c07-landed-tests-e403bdbd",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "C07.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 1650.972683,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Runtime marker classes and ordered readback adapt Spring #37319 to the collector overloads.",
+  "planSha256": "9683b8510098ee743c76aaa30eeb9f4595a59e6f12714decb12491abd755e3bc",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-framework/pull/37415",
+    "revisions": {
+      "parent": "2c4183c327bf700b704cbb5d64c569df9ebfd1a5",
+      "fix": "bba8142174471a8b3370bfca8cb6ddaa7514a789"
+    },
+    "trees": {
+      "parent": "24340bb2afb5d8104f16ae044367c05944b5b3d3",
+      "fix": "5b5798e9b8b078f0fa8750ac0eadeee914fd5304"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotationCollectors.java",
+            "blob": "3200a0bed8bc0392c07e57af09e7031d385f673f",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotationCollectors.java",
+            "blob": "b5fc8d85ca6c2e3cd943af872390a2ca20f705f4",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-core/src/test/java/org/springframework/core/annotation/MergedAnnotationCollectorsTests.java",
+            "blob": "6fae2feddbff62a604c1b8cb2892f504379d6f3e",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-core/src/test/java/org/springframework/core/annotation/MergedAnnotationCollectorsTests.java",
+            "blob": "5babd9de5aa2319d1562104f47b6acf646cb3b9f",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "C07.1",
+      "domain": "Use the no-argument collector on `[a, b]`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Expect flag `false → true` and list `[a, b]` on both.",
+      "basis": "The default accumulated map is already the final result. A sequential ordered collector preserves encounter order.",
+      "falsifier": "The merge omits the flag or either side changes the values.",
+      "control": "C07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "flag=false values=[a, b] done=null sameIdentity="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "flag=true values=[a, b] done=null sameIdentity="
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "observed": {
+            "return": "flag=false values=[a, b] done=null sameIdentity=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "observed": {
+            "return": "flag=true values=[a, b] done=null sameIdentity=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "C07.2",
+      "domain": "Reverse only stream order.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Flag `false → true` with `[b, a]` on both.",
+      "basis": "The finishing rule is independent of encounter order.",
+      "falsifier": "Flag depends on input order or the second list remains `[a, b]`.",
+      "control": "C07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "flag=false values=[b, a] done=null sameIdentity="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "flag=true values=[b, a] done=null sameIdentity="
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "observed": {
+            "return": "flag=false values=[b, a] done=null sameIdentity=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "observed": {
+            "return": "flag=true values=[b, a] done=null sameIdentity=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "C07.3",
+      "domain": "Use an explicit finisher that adds `done → true` to the map and returns it.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both omit the flag, preserve `[a, b]` and return `done` list `[true]`.",
+      "basis": "A nontrivial finisher must run exactly once for the completed result.",
+      "falsifier": "The flag is set, the marker is absent or duplicated, or order changes.",
+      "control": "C07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "flag=false values=[a, b] done=[true] sameIdentity="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "flag=false values=[a, b] done=[true] sameIdentity="
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "observed": {
+            "return": "flag=false values=[a, b] done=[true] sameIdentity=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "observed": {
+            "return": "flag=false values=[a, b] done=[true] sameIdentity=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "C07.4",
+      "domain": "Use the overload with an explicit `Function.identity()` and `[a, b]`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent flag depends on its reference comparison with the JDK identity function. Either flag is permitted there. Merge must omit it. Both return `[a, b]`.",
+      "basis": "The JDK defines identity by result, with no guarantee of a shared function instance. The merged explicit overload treats all supplied finishers alike.",
+      "falsifier": "The merge advertises identity or either result loses a value.",
+      "control": "C07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "flag=",
+            " values=[a, b] done=null sameIdentity="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "flag=false values=[a, b] done=null sameIdentity="
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "observed": {
+            "return": "flag=true values=[a, b] done=null sameIdentity=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c07-189c426d/observations.json",
+          "observed": {
+            "return": "flag=false values=[a, b] done=null sameIdentity=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "C07.1",
+      "C07.2",
+      "C07.3",
+      "C07.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "landed-tests"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "e1fa600df1408ab49f7f5d97fdf923b49d800d790345bcb3d8cc20034819f829",
+        "jobReceiptSha256": "33ee92d3408765367ef1cad11f4cfbfb8905c6602f9c52ac29dd8a36613382c6",
+        "revisions": {
+          "parent": "2c4183c327bf700b704cbb5d64c569df9ebfd1a5",
+          "fix": "bba8142174471a8b3370bfca8cb6ddaa7514a789"
+        }
+      },
+      "observation": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "landed-tests"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "e1fa600df1408ab49f7f5d97fdf923b49d800d790345bcb3d8cc20034819f829",
+        "jobReceiptSha256": "33ee92d3408765367ef1cad11f4cfbfb8905c6602f9c52ac29dd8a36613382c6",
+        "revisions": {
+          "parent": "2c4183c327bf700b704cbb5d64c569df9ebfd1a5",
+          "fix": "bba8142174471a8b3370bfca8cb6ddaa7514a789"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}

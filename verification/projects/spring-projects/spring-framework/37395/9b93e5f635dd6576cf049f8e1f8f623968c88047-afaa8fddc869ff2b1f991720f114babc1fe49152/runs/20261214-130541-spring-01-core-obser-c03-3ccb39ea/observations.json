@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "add95ff24f796d537845857bd3ddc32467669b2b6f34c8f5becb8b27c6126830",
+  "runtimeSha256": "062057a0eb22b71ae7f145c02449315badde1d97d662f7c1d2f6969acaf66c14",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "81882f8a1c43eb4c2267833f980a308a3f2a1b5ba7284f143b697dbd738418b5"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "c0c8b5b86a932b44b2173aec9fa8119cd61e3348ee9e6be4050c7426fb247187",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "C03.1",
+          "outcome": {
+            "return": "identityText=true elementText=false I(v)=[I@33909752 first={codes=[I@33909752, tag=ok}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C03.2",
+          "outcome": {
+            "return": "identityText=true elementText=false I(v)=[I@33909752 first={codes=[I@33909752, tag=ok}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C03.3",
+          "outcome": {
+            "return": "first={codes=[2, 7], tag=ok}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C03.4",
+          "outcome": {
+            "return": "identityText=true elementText=false sameObject=true firstElement=2 sameText=true updated=false I(v)=[I@33909752 first={codes=[I@33909752, tag=ok} second={codes=[I@33909752, tag=ok}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C03.1",
+          "outcome": {
+            "return": "identityText=false elementText=true I(v)=[I@33909752 first={codes=[2, 7], tag=ok}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C03.2",
+          "outcome": {
+            "return": "identityText=false elementText=true I(v)=[I@33909752 first={codes=[7, 2], tag=ok}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C03.3",
+          "outcome": {
+            "return": "first={codes=[2, 7], tag=ok}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C03.4",
+          "outcome": {
+            "return": "identityText=false elementText=true sameObject=true firstElement=2 sameText=false updated=true I(v)=[I@33909752 first={codes=[2, 7], tag=ok} second={codes=[2, 9], tag=ok}"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

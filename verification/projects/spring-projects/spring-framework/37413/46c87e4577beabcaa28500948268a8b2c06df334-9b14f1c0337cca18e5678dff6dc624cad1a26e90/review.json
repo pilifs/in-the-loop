@@ -1,0 +1,643 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37413",
+  "kind": "landed",
+  "summary": "Spring Framework #37413 · A blank alias name still counts as a second supplied name",
+  "revisions": {
+    "parent": "46c87e4577beabcaa28500948268a8b2c06df334",
+    "fix": "9b14f1c0337cca18e5678dff6dc624cad1a26e90"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/46c87e4577beabcaa28500948268a8b2c06df334...9b14f1c0337cca18e5678dff6dc624cad1a26e90",
+  "submittedHead": "c0c508194b11a9dc37d0b65d5123184c6494f312",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "C08.1",
+      "role": "Intent",
+      "basis": "Both alias names are nonempty. The target’s existence cannot excuse duplicate selectors.",
+      "deployment": "pins",
+      "control": "C08.3",
+      "expected": {
+        "parent": {
+          "return": "foo=v"
+        },
+        "fix": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "but only one is permitted"
+          ]
+        }
+      },
+      "domain": "`V` is one space and `A` is `foo`.",
+      "statement": "Merged value `v` → `AnnotationConfigurationException` containing `but only one is permitted`.",
+      "falsifier": "The merge returns a value or reports target lookup instead.",
+      "observerChallenge": {
+        "alternative": "The merge returns a value or reports target lookup instead.",
+        "observation": "`V` is one space and `A` is `foo`. Merged value `v` → `AnnotationConfigurationException` containing `but only one is permitted`.",
+        "independentControl": "C08.3 — Supplying two identical names still selects both attributes."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C08.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "foo=v"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C08.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=In @AliasFor declared on attribute 'bar' in annotation [PublicCaller.BlankValue], attribute 'attribute' and its alias 'value' are present with values of 'foo' and ' ', but only one is permitted."
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "C08.2",
+      "role": "Variation",
+      "basis": "Empty is the annotation’s omission default. One valid selector remains.",
+      "deployment": "pins",
+      "control": "C08.3",
+      "expected": {
+        "parent": {
+          "return": "foo=v"
+        },
+        "fix": {
+          "return": "foo=v"
+        }
+      },
+      "domain": "Change only `V` to the empty string.",
+      "statement": "Both return `foo() = v`.",
+      "falsifier": "Either rejects the declaration or leaves `foo` empty.",
+      "observerChallenge": {
+        "alternative": "Either rejects the declaration or leaves `foo` empty.",
+        "observation": "Change only `V` to the empty string. Both return `foo() = v`.",
+        "independentControl": "C08.3 — Supplying two identical names still selects both attributes."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C08.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "foo=v"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C08.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "foo=v"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "C08.3",
+      "role": "Control",
+      "basis": "Supplying two identical names still selects both attributes.",
+      "deployment": "pins",
+      "control": "C08.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "but only one is permitted"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "but only one is permitted"
+          ]
+        }
+      },
+      "domain": "Set both `V` and `A` to `foo`.",
+      "statement": "Both throw `AnnotationConfigurationException` containing `but only one is permitted`.",
+      "falsifier": "Either accepts equal names or changes failure category.",
+      "observerChallenge": {
+        "alternative": "Either accepts equal names or changes failure category.",
+        "observation": "Set both `V` and `A` to `foo`. Both throw `AnnotationConfigurationException` containing `but only one is permitted`.",
+        "independentControl": "Supplying two identical names still selects both attributes."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C08.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=In @AliasFor declared on attribute 'bar' in annotation [PublicCaller.RepeatedName], attribute 'attribute' and its alias 'value' are present with values of 'foo' and 'foo', but only one is permitted."
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C08.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=In @AliasFor declared on attribute 'bar' in annotation [PublicCaller.RepeatedName], attribute 'attribute' and its alias 'value' are present with values of 'foo' and 'foo', but only one is permitted."
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "C08.4",
+      "role": "Challenge",
+      "basis": "Selector exclusivity should be decided before resolving either name, regardless of which slot holds whitespace.",
+      "deployment": "pins",
+      "control": "C08.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "nonexistent"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "but only one is permitted"
+          ]
+        }
+      },
+      "domain": "Swap the intent’s selectors so `V` is `foo` and `A` is one space.",
+      "statement": "Both throw `AnnotationConfigurationException`. Parent diagnostic contains `nonexistent`, merged diagnostic contains `but only one is permitted`.",
+      "falsifier": "The merge still looks up a blank target or accepts the declaration.",
+      "observerChallenge": {
+        "alternative": "Whitespace is treated as omission or is resolved as a target before the duplicate name check.",
+        "observation": "Use a different host per declaration and read the synthesized value or the exception type, cause and diagnostic.",
+        "independentControl": "C08.3 — Supplying two identical names still selects both attributes."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C08.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=Attribute 'bar' in annotation [PublicCaller.BlankAttribute] is declared as an @AliasFor nonexistent attribute ' ' in annotation [PublicCaller.Base]."
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C08.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=In @AliasFor declared on attribute 'bar' in annotation [PublicCaller.BlankAttribute], attribute 'attribute' and its alias 'value' are present with values of ' ' and 'foo', but only one is permitted."
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261214-130541-spring-01-core-obser-c08-bef747ae",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "67c2e5b79fe94dda7ef57b9117e9cb3ab8cfb2a4",
+      "finishedAt": "2026-12-14T13:29:10+00:00",
+      "receiptSha256": "55783b2b24616b46ffbb66c72523851600ac205c0e8734eb5b0c949fd898570e",
+      "specification": "../../../../../jobs/2026/12/14/20261214-130541-spring-01-core-obser-c08-bef747ae.json",
+      "wallSeconds": 324.7,
+      "evidence": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-01-core/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/c1d8917cbf18e189a3df5773701d08dc809b55dc52330c859c3c635547ffef19.json",
+        "job": "20261214-070000-spring-01-core-c08-landed-tests-f3358a44",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "C08.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 1713.878467,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Separate runtime host classes adapt Spring #37319 to composed aliases and diagnostic precedence.",
+  "planSha256": "b591a713cc3a2fc85b97f283848807c6dc988a0ec9e7e0fcc321f53314899661",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-framework/pull/37413",
+    "revisions": {
+      "parent": "46c87e4577beabcaa28500948268a8b2c06df334",
+      "fix": "9b14f1c0337cca18e5678dff6dc624cad1a26e90"
+    },
+    "trees": {
+      "parent": "e73f023ed9fd139071e5fad5651cab1c812f2cd6",
+      "fix": "fbb236c5d933fe067537cd8f5a121b647d6cd97e"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-core/src/main/java/org/springframework/core/annotation/AnnotationTypeMapping.java",
+            "blob": "b423301fbf4bee059ec126cc2dc7e3de121cca50",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-core/src/main/java/org/springframework/core/annotation/AnnotationTypeMapping.java",
+            "blob": "5401c685bfe26f91faa66aa73ec12284607c9f75",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-core/src/test/java/org/springframework/core/annotation/AnnotatedElementUtilsTests.java",
+            "blob": "1610009e255a72aec8385db51d93df55cb15cc09",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-core/src/test/java/org/springframework/core/annotation/AnnotatedElementUtilsTests.java",
+            "blob": "f489c469f91872854984c57587840bf9ebaf565a",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "C08.1",
+      "domain": "`V` is one space and `A` is `foo`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Merged value `v` → `AnnotationConfigurationException` containing `but only one is permitted`.",
+      "basis": "Both alias names are nonempty. The target’s existence cannot excuse duplicate selectors.",
+      "falsifier": "The merge returns a value or reports target lookup instead.",
+      "control": "C08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "foo=v"
+        },
+        "fix": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "but only one is permitted"
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "observed": {
+            "return": "foo=v"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "observed": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=In @AliasFor declared on attribute 'bar' in annotation [PublicCaller.BlankValue], attribute 'attribute' and its alias 'value' are present with values of 'foo' and ' ', but only one is permitted."
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "C08.2",
+      "domain": "Change only `V` to the empty string.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both return `foo() = v`.",
+      "basis": "Empty is the annotation’s omission default. One valid selector remains.",
+      "falsifier": "Either rejects the declaration or leaves `foo` empty.",
+      "control": "C08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "foo=v"
+        },
+        "fix": {
+          "return": "foo=v"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "observed": {
+            "return": "foo=v"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "observed": {
+            "return": "foo=v"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "C08.3",
+      "domain": "Set both `V` and `A` to `foo`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both throw `AnnotationConfigurationException` containing `but only one is permitted`.",
+      "basis": "Supplying two identical names still selects both attributes.",
+      "falsifier": "Either accepts equal names or changes failure category.",
+      "control": "C08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "but only one is permitted"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "but only one is permitted"
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "observed": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=In @AliasFor declared on attribute 'bar' in annotation [PublicCaller.RepeatedName], attribute 'attribute' and its alias 'value' are present with values of 'foo' and 'foo', but only one is permitted."
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "observed": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=In @AliasFor declared on attribute 'bar' in annotation [PublicCaller.RepeatedName], attribute 'attribute' and its alias 'value' are present with values of 'foo' and 'foo', but only one is permitted."
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "C08.4",
+      "domain": "Swap the intent’s selectors so `V` is `foo` and `A` is one space.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both throw `AnnotationConfigurationException`. Parent diagnostic contains `nonexistent`, merged diagnostic contains `but only one is permitted`.",
+      "basis": "Selector exclusivity should be decided before resolving either name, regardless of which slot holds whitespace.",
+      "falsifier": "The merge still looks up a blank target or accepts the declaration.",
+      "control": "C08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "nonexistent"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "but only one is permitted"
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "observed": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=Attribute 'bar' in annotation [PublicCaller.BlankAttribute] is declared as an @AliasFor nonexistent attribute ' ' in annotation [PublicCaller.Base]."
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c08-bef747ae/observations.json",
+          "observed": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=In @AliasFor declared on attribute 'bar' in annotation [PublicCaller.BlankAttribute], attribute 'attribute' and its alias 'value' are present with values of ' ' and 'foo', but only one is permitted."
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "C08.1",
+      "C08.2",
+      "C08.3",
+      "C08.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "landed-tests"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "c1d8917cbf18e189a3df5773701d08dc809b55dc52330c859c3c635547ffef19",
+        "jobReceiptSha256": "54ac089fee67fad0ceb7c0f48cb62b4ec776e4ae85449dd1e861e1af8ade4424",
+        "revisions": {
+          "parent": "46c87e4577beabcaa28500948268a8b2c06df334",
+          "fix": "9b14f1c0337cca18e5678dff6dc624cad1a26e90"
+        }
+      },
+      "observation": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "landed-tests"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "c1d8917cbf18e189a3df5773701d08dc809b55dc52330c859c3c635547ffef19",
+        "jobReceiptSha256": "54ac089fee67fad0ceb7c0f48cb62b4ec776e4ae85449dd1e861e1af8ade4424",
+        "revisions": {
+          "parent": "46c87e4577beabcaa28500948268a8b2c06df334",
+          "fix": "9b14f1c0337cca18e5678dff6dc624cad1a26e90"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}

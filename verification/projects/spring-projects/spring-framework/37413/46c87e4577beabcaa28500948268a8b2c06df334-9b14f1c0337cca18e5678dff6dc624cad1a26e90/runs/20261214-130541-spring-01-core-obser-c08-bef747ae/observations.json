@@ -1,0 +1,92 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "5373b7539dd9bfd22f00cdd486dc8f49d8f089e0df7bc32dec05a364dd5d6a89",
+  "runtimeSha256": "1102732d6296b79af85be379cdc3bc27ff2be88482b2446b22e0028f58b0b6b0",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "83c3a938133b827c7450dde6926c8104a1569878c5ca126df43f336d306c0e6e"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Base.class": "0d65cfcd62490667269d47c5637c6a20a44b7367b69eb57199d7e4fd8d873ee4",
+        "PublicCaller$BlankAttribute.class": "cfd75fe1d47c7836fca9c06c178c6b07cbeac807d8b001439c4e3754a65e3d63",
+        "PublicCaller$BlankValue.class": "832d78c34ce15a039f10470da631973d246cd36cc92c119dbb24daf8fbc05003",
+        "PublicCaller$Both.class": "a403d96fa61177f92a90094d786df48c6fad3fc53ee11e2adf2971b96f64de61",
+        "PublicCaller$Empty.class": "8d85a9cbecf2f810f01e42f48b716bab8508b0be4c0318cb3e7a03b48e5761e6",
+        "PublicCaller$EmptyValue.class": "2a924899ae34de0b255565cdf742bb08c28374233cf97af04b4b925738b61050",
+        "PublicCaller$First.class": "449bdf31329370e4b1f7302b61416efe2179f473e1f98924b16451a255ab640e",
+        "PublicCaller$RepeatedName.class": "cd30db5962ddf0865f4e9487a1b9f3f97b48c6fd10ae3096a52ff47ecccd2f37",
+        "PublicCaller$Swapped.class": "80d968b9ea6a8a478e7ae443ce1ea15146a4e961565273e43115c6f4f27f8742",
+        "PublicCaller.class": "71beb5e785a70875e1e7b85551c8e109231d33599ae87cb11b14a43f33ffc601",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "C08.1",
+          "outcome": {
+            "return": "foo=v"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C08.2",
+          "outcome": {
+            "return": "foo=v"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C08.3",
+          "outcome": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=In @AliasFor declared on attribute 'bar' in annotation [PublicCaller.RepeatedName], attribute 'attribute' and its alias 'value' are present with values of 'foo' and 'foo', but only one is permitted."
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C08.4",
+          "outcome": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=Attribute 'bar' in annotation [PublicCaller.BlankAttribute] is declared as an @AliasFor nonexistent attribute ' ' in annotation [PublicCaller.Base]."
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C08.1",
+          "outcome": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=In @AliasFor declared on attribute 'bar' in annotation [PublicCaller.BlankValue], attribute 'attribute' and its alias 'value' are present with values of 'foo' and ' ', but only one is permitted."
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C08.2",
+          "outcome": {
+            "return": "foo=v"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C08.3",
+          "outcome": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=In @AliasFor declared on attribute 'bar' in annotation [PublicCaller.RepeatedName], attribute 'attribute' and its alias 'value' are present with values of 'foo' and 'foo', but only one is permitted."
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C08.4",
+          "outcome": {
+            "return": "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=In @AliasFor declared on attribute 'bar' in annotation [PublicCaller.BlankAttribute], attribute 'attribute' and its alias 'value' are present with values of ' ' and 'foo', but only one is permitted."
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

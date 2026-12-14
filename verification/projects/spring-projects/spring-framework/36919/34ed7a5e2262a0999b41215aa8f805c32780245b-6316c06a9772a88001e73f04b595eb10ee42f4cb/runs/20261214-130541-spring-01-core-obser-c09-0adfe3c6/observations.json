@@ -1,0 +1,88 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "fd083b99e90af27fb97eaec32f16152d27767ddb938859a6d040f86a64b1c96c",
+  "runtimeSha256": "bff5e89b08cd52881be6fb50c0d1260ad1df22ac985770234e1340f565a6e798",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "28e4b53985fb2200f668089f8601abfca32fe4fcb96d81171b81564f36bd918a",
+    "fixtures/1/Probe.java": "87c245157bab3fab6f7dc7ffc2f986dceeb74ddc8b85449666c174bc24e3971f",
+    "fixtures/2/Probe.java": "1685bd660ad09f322ded9fc0eaeae409401dedfa518e4d0a2e75fa1189351b47",
+    "fixtures/3/Probe.java": "3a011e7ce09acf1e772bd2251ac8e42de03a093ebde285685d91ae5bc69ee49d",
+    "fixtures/4/Probe.java": "51d919f5564f996baca129b218ca802f64895a5adf4e3e54da1909be12986197",
+    "fixtures/Tag.java": "ea3d668d399ac22992e6e3b1e9220fbfff3ac373abb26ca57919e288674b816e"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "2708874e14ae7a7aa8328a91a082c39b1220f9886ecab75c9c921be7c1faf80c",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "C09.1",
+          "outcome": {
+            "return": "count=1 text=public java.lang.String demo.Probe.sample(.String[],.int) return=java.lang.String reflection=(java.lang.String[],int) agrees=false factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=aa9fa7c40d611659ab43da5e8ab41a0de23e4e6ac4b1550dbc91c5b60946ab71 tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C09.2",
+          "outcome": {
+            "return": "count=1 text=public java.lang.String demo.Probe.sample(.int,.String[]) return=java.lang.String reflection=(int,java.lang.String[]) agrees=false factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=aa2e06512ccb2aac0212e05308cff052ae5c4b91f89722177d7836b64b296a56 tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C09.3",
+          "outcome": {
+            "return": "count=1 text=public java.lang.String demo.Probe.sample(java.lang.String) return=java.lang.String reflection=(java.lang.String) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=490c5f779118261c5078a9ce30dfb38f763aaaccbf2d460fc03c51b2e5437ef8 tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C09.4",
+          "outcome": {
+            "return": "count=1 text=public java.lang.String demo.Probe.sample(.String[][],.int) return=java.lang.String reflection=(java.lang.String[][],int) agrees=false factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=d79def598fef9488ff2396201d6e79e9b8738c2cf1631a36de158c337ca5bf1e tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C09.1",
+          "outcome": {
+            "return": "count=1 text=public java.lang.String demo.Probe.sample(java.lang.String[],int) return=java.lang.String reflection=(java.lang.String[],int) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=aa9fa7c40d611659ab43da5e8ab41a0de23e4e6ac4b1550dbc91c5b60946ab71 tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C09.2",
+          "outcome": {
+            "return": "count=1 text=public java.lang.String demo.Probe.sample(int,java.lang.String[]) return=java.lang.String reflection=(int,java.lang.String[]) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=aa2e06512ccb2aac0212e05308cff052ae5c4b91f89722177d7836b64b296a56 tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C09.3",
+          "outcome": {
+            "return": "count=1 text=public java.lang.String demo.Probe.sample(java.lang.String) return=java.lang.String reflection=(java.lang.String) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=490c5f779118261c5078a9ce30dfb38f763aaaccbf2d460fc03c51b2e5437ef8 tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C09.4",
+          "outcome": {
+            "return": "count=1 text=public java.lang.String demo.Probe.sample(java.lang.String[][],int) return=java.lang.String reflection=(java.lang.String[][],int) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=d79def598fef9488ff2396201d6e79e9b8738c2cf1631a36de158c337ca5bf1e tagSha256=21b6216d3e018f0459349db368882c7fceb25d49f3ee4bba79cd65234e0548d6"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
