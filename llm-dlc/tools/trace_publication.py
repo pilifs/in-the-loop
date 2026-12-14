@@ -6,6 +6,10 @@ import re
 import subprocess
 
 
+MANIFEST = re.compile(r"^(?:llm-dlc/traces|changes/traces|traces)/([A-Za-z0-9_-]+)/manifest\.json$")
+CUT_FACTS = ("cutId", "stream", "generation")
+
+
 def publication_facts(rows):
     """Latest decision per qualified digest, with permanent withdrawal precedence."""
     out = {}
@@ -52,9 +56,13 @@ def reconcile(base, left, right, expected_url):
         for sha in sorted(old):
             before, after = old[sha], new[sha]
             if before == after:
+                if before.get("cutId"):
+                    if sha in kept and any(kept[sha].get(k, before.get(k)) != before.get(k) for k in CUT_FACTS):
+                        return None
+                    kept[sha] = {**before, **kept.get(sha, {})}
                 continue
             url = expected_url(sid, sha)
-            if (not re.fullmatch("[a-f0-9]{64}", sha) or set(before) - {"bytes", "lines", "gzip_bytes", "url"}
+            if (not re.fullmatch("[a-f0-9]{64}", sha) or set(before) - set(LOG_FACTS)
                     or before.get("url") or after != {**before, "url":url}
                     or (sha in kept and kept[sha] not in (before, after))):
                 valid = False
@@ -65,7 +73,7 @@ def reconcile(base, left, right, expected_url):
     return None
 
 
-LOG_FACTS = ("bytes", "lines", "gzip_bytes", "url")  # what two manifests may not say differently of one log
+LOG_FACTS = ("bytes", "lines", "gzip_bytes", "url", *CUT_FACTS)  # what two manifests may not say differently of one log
 OF_THE_LINE = ("commits", "logs", "status", "redaction_policy")  # what is not derived from the current log alone
 
 
@@ -137,13 +145,18 @@ def union(left, right, *, retain_bindings=False):
         keep = {later["log"]["sha256"]} | {s["log"]["sha256"] for s in subagents} | named
         sides = [later.get("logs") or {}, earlier.get("logs") or {}]
         keep |= {sha for logs in sides for sha, info in logs.items()
-                 if isinstance(info, dict) and (retain_bindings or info.get("withdrawn") or info.get("withheldOccurrence") or info.get("url"))}
+                 if isinstance(info, dict) and (retain_bindings or info.get("cutId") or info.get("withdrawn") or info.get("withheldOccurrence") or info.get("url"))}
         logs = {}
         for sha in sorted(keep):
             told = [logs_[sha] for logs_ in sides if isinstance(logs_.get(sha), dict)]
+            for field in CUT_FACTS:
+                if len({info[field] for info in told if info.get(field) is not None}) > 1:
+                    return None
             withdrawn = next((info for info in told if info.get("withdrawn")), None)
             if withdrawn is not None:
                 logs[sha] = dict(withdrawn)  # it stands, whatever the other side still says of an address
+                for info in told:
+                    logs[sha].update({k: info[k] for k in CUT_FACTS if info.get(k) is not None})
                 continue
             entry = {"bytes": None, "lines": None, "gzip_bytes": None, "url": None}
             for info in reversed(told):  # the later side's last: its other fields stand
@@ -175,7 +188,7 @@ def merged_manifests(root, jj, conflicts, expected_url):
     paths = [set(git("diff", "--name-only", ancestor, rev, "--", "llm-dlc/traces").stdout.decode().splitlines())
              for rev in parents]
     for path in sorted(paths[0] & paths[1]):
-        if not re.fullmatch(r"llm-dlc/traces/[0-9a-f-]{36}/manifest\.json", path):
+        if not MANIFEST.fullmatch(path):
             continue
         try:
             sides = [json.loads(git("show", rev + ":" + path).stdout) for rev in parents]
@@ -185,7 +198,7 @@ def merged_manifests(root, jj, conflicts, expected_url):
                 base = None  # both lines met the session after they parted
             merged = reconcile(base, *sides, expected_url) if base is not None else None
             if merged is None:
-                merged = union(*sides)
+                merged = union(*sides, retain_bindings=True)
                 if merged is None:
                     continue
                 if path not in conflicts:

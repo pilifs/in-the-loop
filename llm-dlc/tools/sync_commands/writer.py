@@ -32,8 +32,6 @@ def check_owners(authority, expected, candidate, phase=None):
     """A fresh submission key or a descendant commit must retain its private ancestors' owners."""
     from commit_writer import PREFIX
 
-    if not authority.ancestor(expected, candidate):
-        return
     revisions = authority.call("rev-list", candidate, "--not", expected).decode().splitlines()
     if not revisions:
         return
@@ -68,6 +66,7 @@ def submit(
     producer_root=None,
     producer=None,
     fence=None,
+    predecessor=None,
 ):
     candidate = full_sha(candidate)
     check = Evidence(authority, services, producer_root=producer_root)
@@ -85,8 +84,13 @@ def submit(
         producer=producer or attributed(services, candidate),
         policy=check.policy(candidate),
         phase=phase,
+        predecessor=predecessor,
     )
-    return authority.admit(request["attempt"], check.evaluate, fence=fence)
+    def authorize(frozen):
+        check_owners(authority, expected, candidate, phase)
+        return fence(frozen) if fence else None
+
+    return authority.admit(request["attempt"], check.evaluate, fence=authorize)
 
 
 def _log_serve(stream, scope, message):
@@ -145,6 +149,10 @@ def run(services: Services, argv: list[str]) -> int:
     replace_brief.add_argument("--entry", required=True)
     replace_brief.add_argument("--source", required=True)
     replace_brief.add_argument("--expected-digest", required=True)
+    land = commands.add_parser("land-candidate", help="merge and admit an unscoped producer from integration")
+    land.add_argument("target", metavar="WORKSPACE|REV")
+    land.add_argument("--message", "-m", action="append")
+    land.add_argument("--dry-run", action="store_true")
     send = commands.add_parser("submit", help="pin and evaluate a committed candidate")
     send.add_argument("--submission", required=True)
     send.add_argument("--attempt")
@@ -241,7 +249,7 @@ def run(services: Services, argv: list[str]) -> int:
             result = writer_migration.install(
                 services, writer, full_sha(args.base), args.repository, args.binding_index
             )
-        elif args.action in ("submit", "resume"):
+        elif args.action in ("submit", "resume", "land-candidate"):
             import landing
             import queue_state
             from writer_workspace import private_phase, refresh
@@ -249,7 +257,11 @@ def run(services: Services, argv: list[str]) -> int:
             integration = queue_state.watcher_root(writer.root).resolve() == writer.root.resolve()
             if not integration and private_phase(writer.root):
                 raise WriterError("a private phase submits through its watcher's scoped landing")
-            if args.action == "submit":
+            if args.action == "land-candidate":
+                from writer_workspace import land_candidate
+
+                result = land_candidate(services, writer, args.target, args.message, dry_run=args.dry_run)
+            elif args.action == "submit":
                 result = submit(
                     services, writer, args.submission, args.expected, args.rev, paths=args.only, attempt=args.attempt
                 )
@@ -259,7 +271,7 @@ def run(services: Services, argv: list[str]) -> int:
                     raise WriterError("resume this scoped phase through the owning watcher's landing")
                 check_owners(writer, request["before"], request["candidate"])
                 result = writer.admit(args.attempt, Evidence(writer, services).evaluate)
-            if integration and result.get("state") in ("accepted", "satisfied"):
+            if integration and not getattr(args, "dry_run", False) and result.get("state") in ("accepted", "satisfied"):
                 with landing.sync_lock(writer.root):
                     try:
                         checkout = refresh(writer)

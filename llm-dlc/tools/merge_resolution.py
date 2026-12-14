@@ -308,7 +308,7 @@ def merged_sections(base: str, left: str, right: str) -> str | None:
     return "".join(out)
 
 
-MANIFEST = re.compile(r"llm-dlc/traces/[0-9a-f-]{36}/manifest\.json")
+MANIFEST = trace_publication.MANIFEST
 
 
 def merged_manifest(base: str, left: str, right: str) -> str | None:
@@ -317,7 +317,7 @@ def merged_manifest(base: str, left: str, right: str) -> str | None:
     (it reads the sides from the working copy's two parents): one a rebase made, between a merge's own commit and
     the line it was moved onto. None when the sides disagree."""
     try:
-        merged = trace_publication.union(json.loads(left), json.loads(right))
+        merged = trace_publication.union(json.loads(left), json.loads(right), retain_bindings=True)
     except ValueError:
         return None
     return None if merged is None else json.dumps(merged, indent=2, ensure_ascii=False) + "\n"

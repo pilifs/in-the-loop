@@ -53,6 +53,10 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-131: the local commit writer's first live use: every commit's metrics delivery fails, and admission, deliveries and a session's first capture need attention
 
+- **Brief 21, private verification of item 7.** [Producer merge tests](../llm-dlc/tools/test_writer_merges.py)
+  join 359 and 360 bindings into 361, exercise capture custody and regenerate a conflicting index.
+  A racing projection forces a second attempt against the original two-parent producer. Admission
+  and the first operational check remain with the watcher.
 - **Status**: open. Items 1 to 5 are fixed and piloted live: the fixes landed and the maintenance consumer is running (see *Update 17:40*). Left: one closing condition not yet seen live, and item 7, a defect found while landing brief 19.
 - **Raised**: 2026-12-13 by the brief queue's watcher (vm-1).
   - **Install.** The user asked to enable the writer on their return. `sync.py writer init --base 6c545ae54169` was refused at first by an orphan `events.sqlite-shm` (from 02:33 the same day, with no database or WAL beside it and no process holding it). The same attempt had already retired an earlier ledger, with no events, attempts or commands, into `.git/itl-writer-v1/retired-eqhx5uwm/`. The watcher moved the orphan beside it, and the second `init` installed paused (import `0597b230`). `writer activate --version 1` then made it active (generation 2) at 15:20 UTC.

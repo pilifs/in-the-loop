@@ -244,7 +244,7 @@ class Authority:
         return path_scope([s.decode() for s in raw.split(b"\0") if s])
 
     def request(
-        self, submission, expected, candidate, *, paths=None, attempt=None, producer=None, policy=None, phase=None
+        self, submission, expected, candidate, *, paths=None, attempt=None, producer=None, policy=None, phase=None, predecessor=None
     ):
         base = self.baseline()
         expected, candidate = full_sha(expected), full_sha(candidate)
@@ -264,6 +264,11 @@ class Authority:
             "policy": policy,
             "phase": phase,
         }
+        if predecessor:
+            prior = self.saved_attempt(predecessor)
+            if prior["submission"] != submission or prior["phase"] != phase:
+                raise WriterError("replacement attempt has a different owner or submission")
+            request["predecessor"] = predecessor
         request["attempt"] = identifier(attempt or key(request))
         name = PREFIX + "attempts/" + key(request["attempt"])
         by_submission = PREFIX + "submissions/" + key(submission) + "/" + key(request["attempt"])
@@ -368,6 +373,7 @@ class Authority:
                 "submission": submission,
                 "attempt": attempt,
                 "previous": previous,
+                **({"predecessor": request["predecessor"]} if "predecessor" in request else {}),
                 "before": old,
                 "after": old if satisfied else new,
                 "candidate": new,

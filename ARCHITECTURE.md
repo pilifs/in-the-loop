@@ -355,6 +355,14 @@ on the receipt. `sync.py writer prune-heads [--dry-run]` only targets unpinned, 
 single-parent heads outside the canonical ancestry, workspaces and named refs.
 [Commit preparation](llm-dlc/tools/writer_commit.py) · [Watcher landing](llm-dlc/tools/writer_workspace.py)
 
+From integration, `sync.py writer land-candidate WORKSPACE|REV [--message TEXT] [--dry-run]`
+selects one committed producer head. A preview reports that selection without creating an attempt.
+[Merge preparation](llm-dlc/tools/writer_workspace.py) joins the parents' trace inventories, merges
+findings by heading and the frozen queue journal by append order, and rerenders conflicted derived
+files in scratch. A source conflict or contradictory cut identity stops admission. A moving line
+allows three attempts against the same producer head, each replacement naming its predecessor.
+`writer resume` always reuses the original inputs. Reviewed and proof work requires scoped landing.
+
 A producer reports `prepared` and pending integrity checks until admission. The canonical receipt records
 the checked range and binding count, or that the candidate was already reachable. The watcher can run
 `sync.py writer serve maintenance` independently to drain local projections, notifications and private

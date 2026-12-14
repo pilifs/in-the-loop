@@ -12,9 +12,9 @@ import artifacts
 import checkpoint
 from commit_writer import BASE, WriterError, key
 from repo_context import LEGACY_TRACES
+from trace_publication import MANIFEST, CUT_FACTS
 
 
-MANIFEST = re.compile(r"^(?:llm-dlc/traces|changes/traces|traces)/([A-Za-z0-9_-]+)/manifest\.json$")
 SHA = re.compile(r"[0-9a-f]{64}")
 
 
@@ -82,6 +82,13 @@ class Evidence:
             logs = current.get("logs", {})
             for name in before.keys() - logs.keys():
                 raise WriterError(f"missing prior binding {session} {name} at {new}. The manifest producer owns repair")
+            for digest in logs.keys() & before.keys():
+                for field in CUT_FACTS:
+                    prior = before[digest].get(field)
+                    if prior is not None and logs[digest].get(field) != prior:
+                        raise WriterError(f"changed prior {field} binding {session} {digest} at {new}")
+                if logs[digest].get("cutId") and not before[digest].get("cutId"):
+                    wanted.setdefault((session, digest), new)
             for digest in logs.keys() - before.keys():
                 wanted.setdefault((session, digest), new)
             named = [current.get("log") or {}, *((row.get("log") or {}) for row in current.get("subagents", []))]
@@ -138,7 +145,8 @@ class Evidence:
                 raise WriterError(
                     f"local capture custody unavailable for {session} {digest} ({type(exc).__name__})"
                 ) from exc
-            if not restored or row.get("bytes") != len(restored[1]):
+            if (not restored or row.get("bytes") != len(restored[1])
+                    or any(k in row and row[k] != restored[0].get(k) for k in ("stream", "generation"))):
                 raise WriterError(f"missing verified segment custody for {session} {digest}")
             return {
                 "session": session,
