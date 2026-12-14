@@ -1,0 +1,219 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "424d054f-b21e-4abc-8417-2fb6e89a8e29",
+  "status": "open",
+  "title": null,
+  "first_prompt": "I'd like you to implement the first phase of a data pipeline from this project to its viewer, described in `01-in-the-loop-factory-export.md`, in a new workspace here. You may find more relevant valua",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-14T00:25:59Z",
+  "ended": "2026-12-14T01:19:35Z",
+  "duration_seconds": 3216,
+  "stats": {
+    "turns": 1,
+    "api_calls": 102,
+    "tool_calls": 192,
+    "tool_errors": 8,
+    "compactions": 1,
+    "peak_context_tokens": 511713,
+    "usage": {
+      "input_tokens": 684457,
+      "output_tokens": 224089,
+      "cache_read_input_tokens": 21168215,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Read": 74,
+    "Bash": 52,
+    "Write": 32,
+    "Edit": 17,
+    "manage_task": 8,
+    "update_steps": 7,
+    "Agent": 2
+  },
+  "files_touched": [
+    "ARCHITECTURE.md",
+    "llm-dlc/tools/feature-loop.sh",
+    "llm-dlc/tools/loop-common.sh",
+    "llm-dlc/tools/test_viewer_export_integration.py",
+    "llm-dlc/tools/test_viewer_export_protocol.py",
+    "llm-dlc/tools/viewer_export.py",
+    "llm-dlc/tools/viewer_export/__init__.py",
+    "llm-dlc/tools/viewer_export/__main__.py",
+    "llm-dlc/tools/viewer_export/cli.py",
+    "llm-dlc/tools/viewer_export/ledger_reader.py",
+    "llm-dlc/tools/viewer_export/live.py",
+    "llm-dlc/tools/viewer_export/outbox.py",
+    "llm-dlc/tools/viewer_export/readers.py",
+    "llm-dlc/tools/viewer_export/records_engine.py",
+    "llm-dlc/tools/viewer_export/schemas/v2/brief.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/case.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/change.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/commit-day.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/envelope.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/family.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/index.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/issue.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/job.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/landing.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/live-state.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/log-event.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/queue.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/session.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/site-copy.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/trace-archive.schema.json",
+    "llm-dlc/tools/viewer_export/schemas/v2/usage-day.schema.json",
+    "llm-dlc/tools/viewer_export/store.py",
+    "llm-dlc/tools/viewer_export/wire.py",
+    "llm-dlc/tools/writer_ledger.py",
+    "llm-dlc/viewer-export.md",
+    "~/.gemini/antigravity-cli/brain/424d054f-b21e-4abc-8417-2fb6e89a8e29/scratch/bench_and_verify.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-14T00:25:59Z",
+      "ended": "2026-12-14T00:57:58Z",
+      "turns": 1,
+      "api_calls": 65,
+      "usage": {
+        "input_tokens": 548278,
+        "output_tokens": 211044,
+        "cache_read_input_tokens": 18954900,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 511713
+    },
+    {
+      "index": 1,
+      "started": "2026-12-14T00:57:58Z",
+      "ended": "2026-12-14T01:19:35Z",
+      "turns": 0,
+      "api_calls": 37,
+      "usage": {
+        "input_tokens": 136179,
+        "output_tokens": 13045,
+        "cache_read_input_tokens": 2213315,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 94567
+    }
+  ],
+  "log": {
+    "sha256": "e8bc774fb17a2bfacac904a1c6bf49a2bbca9eff95deca069d4fa6a8c06b7ea0",
+    "bytes": 1681705,
+    "lines": 311,
+    "gzip_bytes": null,
+    "cutId": "655804262f1ce356b73375022ce8cdc4493a5a341e00ff8b378956a8d39aa952",
+    "generation": 1,
+    "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29"
+  },
+  "subagents": [
+    {
+      "agent": "55755b15-4ad6-4996-9bd8-3493f8f410e3",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 9,
+        "tool_calls": 28,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 116506,
+        "usage": {
+          "input_tokens": 120613,
+          "output_tokens": 27800,
+          "cache_read_input_tokens": 550536,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "6db1e097d87d8b539b083a6d3079c1bffafcf66f2be83b5093fcee3ddcc285f6",
+        "bytes": 356539,
+        "lines": 39,
+        "gzip_bytes": null,
+        "cutId": "400bbdbbdb20a1e8f8cc9a8d71f8c5fd0295d2a6850b9dcf973cd91a3fcec69b",
+        "generation": 1,
+        "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29/55755b15-4ad6-4996-9bd8-3493f8f410e3"
+      }
+    },
+    {
+      "agent": "d6ba9920-c16d-4149-b268-3cf15149f91e",
+      "models": [
+        "gemini-4-neon"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 18,
+        "tool_calls": 76,
+        "tool_errors": 1,
+        "compactions": 0,
+        "peak_context_tokens": 382879,
+        "usage": {
+          "input_tokens": 382910,
+          "output_tokens": 27629,
+          "cache_read_input_tokens": 3761526,
+          "cache_creation_input_tokens": 0
+        }
+      },
+      "log": {
+        "sha256": "0f66c13e86784e46670d5540444ad00e02bc76376c7097f9360263c80e2a8318",
+        "bytes": 1227463,
+        "lines": 96,
+        "gzip_bytes": null,
+        "cutId": "31d365fe5bd5759d795367b5b32edc3b508eb57af06f18be363b38e28269f7fb",
+        "generation": 1,
+        "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29/d6ba9920-c16d-4149-b268-3cf15149f91e"
+      }
+    }
+  ],
+  "commits": [
+    {
+      "change_id": "wxrzkynoxwtyxxvkpstvsltvyprlnqls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Implement continuous factory export for in-the-loop@2 viewer pipeline",
+      "body": "Add the independently restartable, read-only continuous factory export service under llm-dlc/tools/viewer_export/ (with CLI wrapper llm-dlc/tools/viewer_export.py and operating instructions llm-dlc/viewer-export.md) implementing Agent A of the ITL viewer handoff 1 contract (stream=in-the-loop, schema=in-the-loop@2, envelope v=1).\n\nIncludes:\n- Pinned in-the-loop@2 JSON Schemas (17 files under llm-dlc/tools/viewer_export/schemas/v2/) derived from viewer v1 with required v2 fields, log-event.arg=null narrowing, strict additionalProperties: false on non-map objects, x-dev-only stripping, canonical JSON + LF framing, SHA-256 segment/manifest validation, delimiter/collision checks, and local secret/home-path redaction.\n- Transactional per-lane SQLite state stores (records.sqlite + records.lock, live.sqlite + live.lock) outside the repo and writer backup tree, atomic seed adoption (itl-viewer-seed/1), sibling-staged fsync+rename outbox (itl-viewer-batch/1), multi-destination receipt reconciliation (itl-viewer-receipt/1), and retention-aware GC.\n- Narrow read-only Ledger methods in llm-dlc/tools/writer_ledger.py (readonly mode, scan_events, event_at, last_event, views_snapshot) and short read-only authority/ledger scanner (ledger_reader.py) with baseline/journal/cursor continuity checks and zero mandatory admission consumers.\n- Shared pinned current-format reader interface for Agent C (SourceInputs, read_pinned_rows, read_pinned_bundle) and incremental data dependency engine covering all 13 record types, checkpoint-gated Git evidence, reassessment preservation, stale review candidates, public trace resolution + withdrawal fences, usage-day attribution invalidation, missing-queue presence checks, layout-aware job lifecycle facets, and continuation-folded/rotation-aware landings.\n- Independent live publisher joining ContinueRun and AgentLegStarted/AgentLegEnded by cause under opaque 32-hex streamIds, bounded spool with display-position preservation across drops, and optional nonblocking normalized loop event mirror in llm-dlc/tools/loop-common.sh (with ITL_VIEWER_LIVE_* stripped from agent subshells in llm-dlc/tools/feature-loop.sh; free-form text disabled by default).\n- Updated ARCHITECTURE.md and registered 14 new tests (8 unit in test_viewer_export_protocol.py, 6 tool in test_viewer_export_integration.py) in lib/tests/costs.json.\n\nVerified with:\n- lib/tools/tests_leave_nothing.py --files llm-dlc/tools/test_viewer_export --strict: clean-pass (14/14, 0 leftover writes).\n- lib/tools/test_costs.py lint: passed.\n- lib/tools/test_costs.py run --changed: 139/139 affected Python test files (2,617 tests) passed; re-ran all 11 directly affected suites (73 tests) after fixing cwd isolation in test_viewer_export_integration.py.\n- llm-dlc/tools/retired.py check: 0 problems.\n- Cross-validated all 16 pinned v2 schemas and 55 generated envelopes across 20 outbox batches against viewer @cfworker/json-schema, plus off/on/offline commit admission and queue-lock p95 latency benchmark.",
+      "log_sha256": "e8bc774fb17a2bfacac904a1c6bf49a2bbca9eff95deca069d4fa6a8c06b7ea0"
+    }
+  ],
+  "logs": {
+    "e8bc774fb17a2bfacac904a1c6bf49a2bbca9eff95deca069d4fa6a8c06b7ea0": {
+      "url": null,
+      "bytes": 1681705,
+      "lines": 311,
+      "gzip_bytes": null,
+      "cutId": "655804262f1ce356b73375022ce8cdc4493a5a341e00ff8b378956a8d39aa952",
+      "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29",
+      "generation": 1
+    },
+    "6db1e097d87d8b539b083a6d3079c1bffafcf66f2be83b5093fcee3ddcc285f6": {
+      "url": null,
+      "bytes": 356539,
+      "lines": 39,
+      "gzip_bytes": null,
+      "cutId": "400bbdbbdb20a1e8f8cc9a8d71f8c5fd0295d2a6850b9dcf973cd91a3fcec69b",
+      "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29/55755b15-4ad6-4996-9bd8-3493f8f410e3",
+      "generation": 1
+    },
+    "0f66c13e86784e46670d5540444ad00e02bc76376c7097f9360263c80e2a8318": {
+      "url": null,
+      "bytes": 1227463,
+      "lines": 96,
+      "gzip_bytes": null,
+      "cutId": "31d365fe5bd5759d795367b5b32edc3b508eb57af06f18be363b38e28269f7fb",
+      "stream": "424d054f-b21e-4abc-8417-2fb6e89a8e29/d6ba9920-c16d-4149-b268-3cf15149f91e",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-viewer-export"
+}
