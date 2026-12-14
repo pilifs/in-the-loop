@@ -12,43 +12,48 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T19:20:01.524Z",
-  "ended": "2026-12-14T06:29:24.892Z",
-  "duration_seconds": 40163,
+  "ended": "2026-12-14T06:50:19.884Z",
+  "duration_seconds": 41418,
   "stats": {
     "turns": 5,
-    "api_calls": 862,
-    "tool_calls": 1690,
-    "tool_errors": 41,
+    "api_calls": 958,
+    "tool_calls": 1884,
+    "tool_errors": 44,
     "compactions": 3,
     "peak_context_tokens": 549834,
     "usage": {
-      "input_tokens": 1309161,
-      "output_tokens": 317108,
-      "cache_read_input_tokens": 206677120,
+      "input_tokens": 1381981,
+      "output_tokens": 359845,
+      "cache_read_input_tokens": 244840960,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 854,
-    "Bash": 820,
-    "apply_patch": 15,
+    "exec": 950,
+    "Bash": 915,
+    "apply_patch": 18,
     "request_user_input_async": 1
   },
   "files_touched": [
+    "examples/tools/targets/test_array_induction_native.py",
+    "lib/models/build_observer.py",
     "lib/src/bmc/array_list.rs",
     "lib/src/bmc/bytes.rs",
     "lib/src/bmc/decode.rs",
     "lib/src/bmc/gaps.rs",
     "lib/src/bmc/loops.rs",
     "lib/src/bmc/mod.rs",
+    "lib/src/bmc/reference_handles.rs",
     "lib/src/bmc/strings.rs",
     "lib/src/bmc/throwables.rs",
     "lib/src/classpath.rs",
     "lib/src/interp/natives.rs",
+    "lib/src/observed/helper.rs",
     "lib/tests/fixtures/legacy-text/TextProbe.java",
     "lib/tests/fixtures/loops/loops/Table.java",
     "lib/tests/legacy_text.rs",
     "lib/tests/loops.rs",
+    "llm-dlc/tools/test_review_phase.py",
     "verification/experiments/proof-backlog-sweep/confirm.py",
     "verification/experiments/proof-backlog-sweep/hex/step5.py",
     "verification/findings.md",
@@ -101,24 +106,24 @@
     {
       "index": 3,
       "started": "2026-12-13T21:47:42.028Z",
-      "ended": "2026-12-14T06:29:24.892Z",
+      "ended": "2026-12-14T06:50:19.884Z",
       "turns": 2,
-      "api_calls": 150,
+      "api_calls": 246,
       "usage": {
-        "input_tokens": 376465,
-        "output_tokens": 58782,
-        "cache_read_input_tokens": 31373824,
+        "input_tokens": 449285,
+        "output_tokens": 101519,
+        "cache_read_input_tokens": 69537664,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 346727
+      "peak_context_tokens": 450895
     }
   ],
   "log": {
-    "sha256": "f4a4b7300514a4a791d317894227172f410fc389206e1dc118d38874ffb2fcf7",
-    "bytes": 12433993,
-    "lines": 6667,
+    "sha256": "7016af1abf2440d35b963c9fe4c9e199f86a0e040984b5257ab6aa7ed3fddd8c",
+    "bytes": 13283587,
+    "lines": 7436,
     "gzip_bytes": null,
-    "cutId": "cc3b93ecb95dea3e0f236b513bdee3c4f4a4c764028764b10cbcd7170a36d099",
+    "cutId": "c978cca906898d350473e41c5b848c1bf04cd1c3239ca82f666d74dfc4436d90",
     "generation": 1,
     "stream": "01a270d9-06b8-7942-b0df-e9be2af39019"
   },
@@ -259,6 +264,14 @@
       "summary": "Qualify literal JDK 8 text operations (verification pending)",
       "body": "The unchanged checker already qualified both Collections 731 deployments. JSON callers advanced to String.replace and the URL form codec. Bind literal ASCII operations to the exact Temurin 8u512 classes, require initialized storage for inherited view methods and retain receiver identity on a miss. The scoped CLI 443 replay checks a visible output stream. All 2,048 surrogate groups matched native results on Temurin 8u512, 17, 21 and 25. The Java 8 live controls covered collection exceptions, literal replacement, form encoding, malformed input and a false assertion. Cost lint, retirement checks, cargo library and text tests and the affected run fbaf7a9db7774fc7a5c0588f021d82e5 passed with 1,061 checks and 19 skips.\n\nVerification jobs include 20261214-062409-jvmcontract-20-dispa-collections-731-f935676e, 20261214-062409-jvmcontract-20-dispa-json-1078-c7241678, 20261214-062409-jvmcontract-20-dispa-json-1083-31ba0de0, 20261214-062409-jvmcontract-20-dispa-json-1083-fragment-15bb66ad, 20261214-062409-jvmcontract-20-dispa-codec-434-704c1687, 20261214-062409-jvmcontract-20-dispa-jackson-1772-7dfd89f2, 20261214-062027-brief-20-cli-443-on-original-jars-and-ob-8b2772f8bc20.",
       "log_sha256": "f4a4b7300514a4a791d317894227172f410fc389206e1dc118d38874ffb2fcf7"
+    },
+    {
+      "change_id": "zplvvktxxzuoptzskksvpzmuxsrzsmtz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate the temporary operator in the review flow test",
+      "body": "The temporary queue must simulate an operator changing a product default while a domain run is active. Scope the operator identity to that one fixture action so a surrounding feature loop cannot supply its own role. The initial run exposed the leak twice. All 18 review tests passed in affected run 0d9039fe9c06422b86086ebb4b8d6f32. Production queue policy and actual defaults are unchanged.",
+      "log_sha256": "7016af1abf2440d35b963c9fe4c9e199f86a0e040984b5257ab6aa7ed3fddd8c"
     }
   ],
   "logs": {
@@ -412,6 +425,15 @@
       "lines": 6667,
       "gzip_bytes": null,
       "cutId": "cc3b93ecb95dea3e0f236b513bdee3c4f4a4c764028764b10cbcd7170a36d099",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "7016af1abf2440d35b963c9fe4c9e199f86a0e040984b5257ab6aa7ed3fddd8c": {
+      "url": null,
+      "bytes": 13283587,
+      "lines": 7436,
+      "gzip_bytes": null,
+      "cutId": "c978cca906898d350473e41c5b848c1bf04cd1c3239ca82f666d74dfc4436d90",
       "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
       "generation": 1
     }
