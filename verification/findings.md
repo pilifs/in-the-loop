@@ -37,7 +37,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - main:2 or the user, for items 2 to 4: who drains review intake on the writer line, whether a run may be handed a published review mid-run, and who merges collected results into a run's line.
   - Item 5: the test should set the loop guard it needs, as the other tests of stand-in runs do, or be left out inside a loop.
 - **Tracked in**: this entry and the run's results page.
-- **Closes when**: `jobs/lean.py show` prints a covered review for both cases from the landed line, and items 2 to 5 have an owner or a fix.
+- **Closes when**: `jobs/lean.py show` prints a covered review for both Brief 12c cases and `brief_queue.py report` prints a covered review for gRPC #13083 `channel-termination-1` from the landed line, and items 2 to 5 have an owner or a fix.
 
 ### VF-131: the local commit writer's first live use: every commit's metrics delivery fails, and admission, deliveries and a session's first capture need attention
 

@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-14T02:44:07.904Z",
-  "ended": "2026-12-14T03:33:03.305Z",
-  "duration_seconds": 2935,
+  "ended": "2026-12-14T03:40:06.568Z",
+  "duration_seconds": 3359,
   "stats": {
-    "turns": 1,
-    "api_calls": 122,
-    "tool_calls": 123,
+    "turns": 4,
+    "api_calls": 128,
+    "tool_calls": 130,
     "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 536545,
+    "compactions": 1,
+    "peak_context_tokens": 541830,
     "usage": {
-      "input_tokens": 244,
-      "output_tokens": 174536,
-      "cache_read_input_tokens": 39932524,
-      "cache_creation_input_tokens": 526304
+      "input_tokens": 256,
+      "output_tokens": 184919,
+      "cache_read_input_tokens": 41680654,
+      "cache_creation_input_tokens": 584813
     }
   },
   "tools": {
-    "Bash": 115,
+    "Bash": 122,
     "Read": 5,
     "Write": 3
   },
@@ -42,24 +42,38 @@
     {
       "index": 0,
       "started": "2026-12-14T02:44:07.904Z",
-      "ended": "2026-12-14T03:33:03.305Z",
+      "ended": "2026-12-14T03:36:12.774Z",
       "turns": 1,
-      "api_calls": 122,
+      "api_calls": 125,
       "usage": {
-        "input_tokens": 244,
-        "output_tokens": 174536,
-        "cache_read_input_tokens": 39932524,
-        "cache_creation_input_tokens": 526304
+        "input_tokens": 250,
+        "output_tokens": 179606,
+        "cache_read_input_tokens": 41546093,
+        "cache_creation_input_tokens": 531589
       },
-      "peak_context_tokens": 536545
+      "peak_context_tokens": 541830
+    },
+    {
+      "index": 1,
+      "started": "2026-12-14T03:37:37.825Z",
+      "ended": "2026-12-14T03:40:06.568Z",
+      "turns": 3,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 5313,
+        "cache_read_input_tokens": 134561,
+        "cache_creation_input_tokens": 53224
+      },
+      "peak_context_tokens": 66864
     }
   ],
   "log": {
-    "sha256": "8612363f5709bcdf32fe6065f22a6d031676cbb87e6b121646de73094d2d5646",
-    "bytes": 1259406,
-    "lines": 566,
+    "sha256": "79934a78d5cdd93b536ad02392f31325ea5dc9d6b95ef63eb64af7c03ebdc5ab",
+    "bytes": 1319693,
+    "lines": 635,
     "gzip_bytes": null,
-    "cutId": "b4c831dffc2f5eab1b895d4c4461dd3d7e709aefa786d0d51d40299b1c7fdd6b",
+    "cutId": "6927896698d01d3a8968c1ce2914a58d7ce666d6ced91927911243938999797c",
     "generation": 1,
     "stream": "ced371e8-e12e-4581-93bb-165f0973bdc6"
   },
@@ -80,6 +94,14 @@
       "summary": "Report gRPC #13083's channel termination history, observed as predicted",
       "body": "Job 20261214-025623-pr-grpc-java-13083-f-review-36330a8f passed (164 s, 327.5 CPU seconds, peak 2.5 GiB, no failed attempt) and its records are on the canonical line in 3bd1f7b59b10. All six observations are the strings registered in d38a45880881 before any history ran. After a cancel that completes while ClientCall.start is blocked on the registry's monitor inside RetriableStream.start, the parent's start throws NullPointerException, one stream stays registered and the channel is shut down but not terminated when the 2 s deadline expires, with its transport never told to shut down and its factory not closed, until shutdownNow(); the landed start returns, nothing stays registered and shutdown() terminates the channel at once. Both listeners are told CANCELLED before start ends, so the listener does not tell the revisions apart, and on the parent the stream is still registered after shutdownNow() has terminated the channel, so the registry and termination are different facts. Both controls (the same hold released before the cancel, and no hold) terminate at once on both revisions.\n\nAdds the case's evidence notes (the readings, the loaded class bytes on each side, what ran before registration, what stays open, the replay commands), the results page llm-dlc/loops/proof-backlog-sweep-3-results.md and its machine-readable row, which cite 13b's page, roster and ledger for the other 13 assignments. The first assessment is kept as it was. VF-132 gains the publication step for this review and VF-061 the note that the rerun of stop 22 ended without a stop.\n\nThe review is not published: on the writer's line it is prepared from the canonical line, and project-publish from this workspace answers 'awaiting canonical case' until the watcher admits the registration. The publisher's own preparation, run privately on the registration and the collected receipt and writing nothing, gives state reported, primary outcome covered, six finite original-JVM conclusions and no unexpected difference. The records were read from the commit that holds them; the canonical line was not merged into this one.\n\nChecked: case_material.py check and retired.py check name nothing; the status, plan check and view commands of the replay section were run. test_costs.py run --changed passes 50 of 52 targets: jobs/test_script_inventory.py fails on ten scripts of brief 12c's landing that the inventory does not list yet (none is this run's), and test_review_phase.py fails inside a run's loop as VF-132 item 5 records.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "8612363f5709bcdf32fe6065f22a6d031676cbb87e6b121646de73094d2d5646"
+    },
+    {
+      "change_id": "rkxooolqpwnnoqpyuukrylszkzowxxxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Include gRPC #13083 channel-termination-1 in VF-132 closing condition",
+      "body": "pvxyyqkq added gRPC Java #13083 assessment channel-termination-1 as a third waiting review under VF-132 Needs; update VF-132 Closes when to require brief_queue.py report to print a covered review for channel-termination-1 alongside Brief 12c's two cases. Verified with retired.py check, finding_numbers.py check, test_finding_numbers.py (9/9), test_architecture.py (6/6), and test_costs.py lint.",
+      "log_sha256": "79934a78d5cdd93b536ad02392f31325ea5dc9d6b95ef63eb64af7c03ebdc5ab"
     }
   ],
   "logs": {
@@ -98,6 +120,15 @@
       "lines": 566,
       "gzip_bytes": null,
       "cutId": "b4c831dffc2f5eab1b895d4c4461dd3d7e709aefa786d0d51d40299b1c7fdd6b",
+      "stream": "ced371e8-e12e-4581-93bb-165f0973bdc6",
+      "generation": 1
+    },
+    "79934a78d5cdd93b536ad02392f31325ea5dc9d6b95ef63eb64af7c03ebdc5ab": {
+      "url": null,
+      "bytes": 1319693,
+      "lines": 635,
+      "gzip_bytes": null,
+      "cutId": "6927896698d01d3a8968c1ce2914a58d7ce666d6ced91927911243938999797c",
       "stream": "ced371e8-e12e-4581-93bb-165f0973bdc6",
       "generation": 1
     }
