@@ -13,35 +13,37 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-14T14:12:39.752Z",
-  "duration_seconds": 1376810,
+  "ended": "2026-12-14T14:16:08.063Z",
+  "duration_seconds": 1377018,
   "stats": {
     "turns": 91,
-    "api_calls": 4235,
-    "tool_calls": 8528,
+    "api_calls": 4251,
+    "tool_calls": 8557,
     "tool_errors": 206,
     "compactions": 10,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 10282891,
-      "output_tokens": 1764580,
-      "cache_read_input_tokens": 1260698496,
+      "input_tokens": 10288431,
+      "output_tokens": 1768333,
+      "cache_read_input_tokens": 1265095424,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4353,
-    "exec": 3938,
+    "Bash": 4366,
+    "exec": 3953,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
     "request_user_input_async": 5,
+    "send_message_to_user_async": 5,
     "followup_task": 4,
-    "send_message_to_user_async": 4,
     "send_message": 1,
     "spawn_agent": 1
   },
   "files_touched": [
+    "llm-dlc/tools/redaction_rules.py",
+    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -72,8 +74,6 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
-    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
-    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-lifecycle-brief.md",
@@ -224,24 +224,24 @@
     {
       "index": 10,
       "started": "2026-12-14T13:35:47.220Z",
-      "ended": "2026-12-14T14:12:39.752Z",
+      "ended": "2026-12-14T14:16:08.063Z",
       "turns": 1,
-      "api_calls": 208,
+      "api_calls": 224,
       "usage": {
-        "input_tokens": 222112,
-        "output_tokens": 59998,
-        "cache_read_input_tokens": 38812672,
+        "input_tokens": 227652,
+        "output_tokens": 63751,
+        "cache_read_input_tokens": 43209600,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 271023
+      "peak_context_tokens": 278905
     }
   ],
   "log": {
-    "sha256": "8908da68fc413f1fa5d3b5fe4e9f59490c69dd20c96831f68a58870cb03638db",
-    "bytes": 47081610,
-    "lines": 31977,
+    "sha256": "d10da4527fa60b30cc29e782d58310964c53de8314f4f5810f5a598188425820",
+    "bytes": 47151835,
+    "lines": 32093,
     "gzip_bytes": null,
-    "cutId": "70de1160409c0bc26219f06c874a12e2cf0b01027201623608423c0312ffe922",
+    "cutId": "20f798d5b5d0d1b73f242dc0eb2287aafb48f7b3c733253475ce5edf21da12dd",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7238,6 +7238,14 @@
       "summary": "Refresh the reviewed writer merge on the current integration line",
       "body": "Preserve the Spring and viewer work through 534f2fb125d8 and the reviewed writer changes. The only conflict was the producer session manifest. The writer combines both parents with cut retention enabled. The merged test inventory passes lint, the manifest union was checked against both parent sets, and the incoming changed-test selection is running.",
       "log_sha256": "8908da68fc413f1fa5d3b5fe4e9f59490c69dd20c96831f68a58870cb03638db"
+    },
+    {
+      "change_id": "xqwoqrxxvsllvmmpspoqnvwyuyvosoxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 1 job(s)",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261214-143000-spring-02-web-pin-pin-663c97fd: passed: 1 passed step(s) in 2.6s, peak 192.3 MiB (estimated 5m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the spring-02-web-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "d10da4527fa60b30cc29e782d58310964c53de8314f4f5810f5a598188425820"
     }
   ],
   "logs": {
@@ -9458,6 +9466,15 @@
       "lines": 31977,
       "gzip_bytes": null,
       "cutId": "70de1160409c0bc26219f06c874a12e2cf0b01027201623608423c0312ffe922",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "d10da4527fa60b30cc29e782d58310964c53de8314f4f5810f5a598188425820": {
+      "url": null,
+      "bytes": 47151835,
+      "lines": 32093,
+      "gzip_bytes": null,
+      "cutId": "20f798d5b5d0d1b73f242dc0eb2287aafb48f7b3c733253475ce5edf21da12dd",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }
