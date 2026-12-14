@@ -1,0 +1,85 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "d649982d0ebeed750297f62ca6c6861abf8bcca881ce353f56d0769edffbaca9",
+  "runtimeSha256": "25625e83d95cc5778098e5adf9c2dc28cd0f30020f9854af045c01aafc43c7ee",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "d8108f5fdac86ece515ce6d06cb0eea1e20e4ff3552962b178945206fb9c0ea2",
+    "caller/ServletFixture.java": "c32f1666df77d52077e8bb4cf9a851692180e50cd7c7012d11d166063e687a56"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "581f39ed886ee7d95f2138415739339cdafd2da1731486984227dc3037d53f81",
+        "ServletFixture.class": "d54d803db05bca4477604afcc02eacc223eadefba29821b1cc223b9524637479",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "W03.1",
+          "outcome": {
+            "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W03.2",
+          "outcome": {
+            "return": "[exception=none, method=GET, outcome=UNKNOWN, status=599, uri=/orders/{id}]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W03.3",
+          "outcome": {
+            "return": "[exception=none, method=GET, outcome=SUCCESS, status=200, uri=/orders/{id}]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W03.4",
+          "outcome": {
+            "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}] / [exception=none, method=UNKNOWN, outcome=REDIRECTION, status=302, uri=/orders/{id}] / retained=[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W03.1",
+          "outcome": {
+            "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W03.2",
+          "outcome": {
+            "return": "[exception=none, method=GET, outcome=UNKNOWN, status=599, uri=/orders/{id}]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W03.3",
+          "outcome": {
+            "return": "[exception=none, method=GET, outcome=SUCCESS, status=200, uri=/orders/{id}]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W03.4",
+          "outcome": {
+            "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}] / [exception=none, method=UNKNOWN, outcome=REDIRECTION, status=302, uri=/orders/{id}] / retained=[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
