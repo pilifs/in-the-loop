@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-090000-proof-follow-ups-3-s-monolith-lz4-1-8-0-46f71fe5",
+  "title": "Check the same caller on lz4-java 1.8.0 with the baseline checker in one run",
+  "description": "Run the pinned baseline checker (jvmcontract, native engine, strict gaps, unwind 160, array length 128) on the same compiled caller streams.Partitions#history(int), guard, assertion and release archive as the transition arm, in one run. It is the matched arm of the comparison: 1 CPU, 4 GiB for the process tree, 600 s. The checker starts from classes in their initial state. Record its verdict or the first place it stops, its search numbers and its cost.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance",
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "proof-follow-ups-3",
+  "batch": {
+    "id": "proof-follow-ups-3-stripe",
+    "row": "monolith-lz4-1-8-0",
+    "work": "46f71fe51bedc64164095459e69e0a1a35ccb84d8edab5a1b58060d0d7df0a46"
+  },
+  "submitted": {
+    "at": "2026-12-14T09:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "4G",
+    "memoryLimit": "4G",
+    "duration": "10m",
+    "timeout": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run the monolith arm on lz4-java 1.8.0",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.8.0 monolith"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/monolith",
+    "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/monolith/attempt.json"
+  ]
+}

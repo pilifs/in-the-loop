@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-090000-proof-follow-ups-3-s-prologue-lz4-1-8-0-0d029022",
+  "title": "Observe the warm factory premise on lz4-java 1.8.0 on the original JVM",
+  "description": "Call XXHashFactory.safeInstance() once on the original JVM, print the singleton, the classes its fields hold, their archive and loader, then run all 262,144 histories after it. Compare each class with the premise the transition arm derived from the bytecode. The same program under its own URLClassLoader, a record that names the other release, and a record whose receiver is another class, must be told apart from the premise.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ]
+  },
+  "case": "proof-follow-ups-3",
+  "batch": {
+    "id": "proof-follow-ups-3-stripe",
+    "row": "prologue-lz4-1-8-0",
+    "work": "0d02902203ef8de4fccfe958c2dd9a59fde07c6142a66094618285a643c799af"
+  },
+  "submitted": {
+    "at": "2026-12-14T09:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "memoryLimit": "4G",
+    "duration": "30s",
+    "timeout": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run the prologue arm on lz4-java 1.8.0",
+      "phase": "test",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.8.0 prologue"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/prologue",
+    "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/prologue/attempt.json"
+  ]
+}

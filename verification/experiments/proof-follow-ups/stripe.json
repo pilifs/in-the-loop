@@ -1,0 +1,332 @@
+{
+  "schema": "stripe-relation-registration/v1",
+  "claim": {
+    "entry": "streams.Partitions#history(I)I",
+    "guard": "code >= 0 && code < 262144",
+    "assertion": "result == 1",
+    "selectors": 262144,
+    "payload": "offset 1, n=0..17, byte i=(128+73*i) mod 256, sentinels 55/aa",
+    "seeds": [
+      0,
+      -1
+    ]
+  },
+  "claims": {
+    "stripe-boundary-equivalence": "Each read returns the one-shot XXH32 of the bytes consumed since the last reset, whatever the partition: after the prefix, after the reset and after the partitioned payload, where two consecutive reads agree. The caller's arrays are unchanged, and history returns 1.",
+    "signed-length-read": "The read starts from the folded lanes only when the signed 32-bit total is greater than 16, where the model asks whether a stripe was folded. history returns 1 on the 196,608 selectors whose payload is not 16 bytes and -3 on the 65,536 whose payload is 16 bytes, first at selector 32768, where the one-shot value is 0xf4379fd5 and the read returns 0x7e130e81."
+  },
+  "relation": {
+    "model": "xxh32-stripe-stream/v1",
+    "recipe": "lib/benchmark/stripe-stream/xxh32-stripe-stream.lean-recipe.json",
+    "longestChunk": 33,
+    "offsets": [
+      0,
+      1
+    ],
+    "liveLengths": 16,
+    "statement": "Every constructor, update, read and reset of the receiver takes a state related to a model state to the state related to the model's next one, with unknown seed, lanes, total, tail bytes and input bytes, a buffer that is not replaced, an input that is not written and no read of a buffer cell past the live tail."
+  },
+  "envelope": {
+    "cpus": 1,
+    "memoryLimit": "4G",
+    "seconds": 600
+  },
+  "arms": {
+    "transition": "the receiver relation by term identity, then the caller's bytecode over 36 leaves with free cut bits, merged where the state is the same",
+    "monolith": "the pinned baseline checker on the same caller, guard, assertion and bounds, strict",
+    "controls": "one-instruction changes of the release through both checks and the original JVM",
+    "prologue": "the factory's first call on the original JVM, the classes it leaves, then every history"
+  },
+  "monolith": {
+    "checkerSha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+    "bounds": {
+      "unwind": 160,
+      "maxArrayLength": 128
+    },
+    "prediction": null
+  },
+  "bindings": {
+    "codec-1.13": {
+      "claim": "signed-length-read",
+      "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver",
+      "member": "org/apache/commons/codec/digest/XXHash32#<init>(I)V, update([BII)V, getValue()J, reset()V",
+      "family": "codec",
+      "example": "652-codec-streaming-xxh32",
+      "release": "1.13",
+      "file": "codec-1.13",
+      "revision": "beafa49f88be397f89b78d125d2c7c52b0114006",
+      "caller": "cb0fa3ae94caa3c0ef3066bc3e0a0df11a599a0aa1f089ecef48b6f9c8dbc2b4",
+      "premise": "a receiver the caller constructs on classes in their initial state",
+      "read": "lengthValue",
+      "prediction": {
+        "relation": "established",
+        "results": {
+          "1": 196608,
+          "-3": 65536
+        },
+        "firstRefutation": 32768
+      }
+    },
+    "codec-1.14": {
+      "claim": "stripe-boundary-equivalence",
+      "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver",
+      "member": "org/apache/commons/codec/digest/XXHash32#<init>(I)V, update([BII)V, getValue()J, reset()V",
+      "family": "codec",
+      "example": "652-codec-streaming-xxh32",
+      "release": "1.14",
+      "file": "codec-1.14",
+      "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+      "caller": "cb0fa3ae94caa3c0ef3066bc3e0a0df11a599a0aa1f089ecef48b6f9c8dbc2b4",
+      "premise": "a receiver the caller constructs on classes in their initial state",
+      "read": "laneValue",
+      "prediction": {
+        "relation": "established",
+        "results": {
+          "1": 262144
+        },
+        "firstRefutation": null
+      }
+    },
+    "lz4-1.7.1": {
+      "claim": "stripe-boundary-equivalence",
+      "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
+      "member": "net/jpountz/xxhash/StreamingXXHash32JavaSafe#update([BII)V, getValue()I, reset()V, from XXHashFactory#safeInstance().newStreamingHash32(I)",
+      "family": "lz4",
+      "example": "653-lz4-warm-streaming-xxh32",
+      "release": "1.7.1",
+      "file": "lz4-1.7.1",
+      "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+      "caller": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+      "premise": "warm: an earlier XXHashFactory.safeInstance() returned in this JVM",
+      "read": "totalValue",
+      "prediction": {
+        "relation": "established",
+        "results": {
+          "1": 262144
+        },
+        "firstRefutation": null,
+        "premisePaths": [
+          "returns"
+        ],
+        "coldUnderEnvironment": {
+          "1": 262144
+        }
+      }
+    },
+    "lz4-1.8.0": {
+      "claim": "stripe-boundary-equivalence",
+      "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
+      "member": "net/jpountz/xxhash/StreamingXXHash32JavaSafe#update([BII)V, getValue()I, reset()V, from XXHashFactory#safeInstance().newStreamingHash32(I)",
+      "family": "lz4",
+      "example": "653-lz4-warm-streaming-xxh32",
+      "release": "1.8.0",
+      "file": "lz4-1.8.0",
+      "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+      "caller": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+      "premise": "warm: an earlier XXHashFactory.safeInstance() returned in this JVM",
+      "read": "totalValue",
+      "prediction": {
+        "relation": "established",
+        "results": {
+          "1": 262144
+        },
+        "firstRefutation": null,
+        "premisePaths": [
+          "returns"
+        ],
+        "coldUnderEnvironment": {
+          "1": 262144
+        }
+      }
+    }
+  },
+  "controls": {
+    "codec-1.13": {
+      "stale-reset": {
+        "relation": "reset(live 1)",
+        "results": {
+          "-2": 262144
+        },
+        "replay": {
+          "0": -2
+        }
+      },
+      "missing-crossing-byte": {
+        "relation": "update(live 1, length 15, offset 0)",
+        "cover": "read of a dead cell",
+        "replay": {
+          "65536": 1,
+          "65537": -3
+        }
+      },
+      "signed-widening": {
+        "relation": "read(live 0, total at most 16)",
+        "results": {
+          "-1": 262144
+        },
+        "replay": {
+          "0": -1
+        }
+      },
+      "swapped-helper": {
+        "relation": "update(live 0, length 16, offset 0)",
+        "results": {
+          "-1": 262144
+        },
+        "replay": {
+          "0": -1
+        }
+      }
+    },
+    "codec-1.14": {
+      "stale-reset": {
+        "relation": "reset(live 1)",
+        "results": {
+          "-2": 262144
+        },
+        "replay": {
+          "0": -2
+        }
+      },
+      "missing-crossing-byte": {
+        "relation": "update(live 1, length 15, offset 0)",
+        "cover": "read of a dead cell",
+        "replay": {
+          "32768": 1,
+          "49152": -3
+        }
+      },
+      "signed-widening": {
+        "relation": "read(live 0, no stripe folded)",
+        "results": {
+          "-1": 262144
+        },
+        "replay": {
+          "0": -1
+        }
+      },
+      "swapped-helper": {
+        "relation": "update(live 0, length 16, offset 0)",
+        "results": {
+          "-1": 262144
+        },
+        "replay": {
+          "0": -1
+        }
+      }
+    },
+    "lz4-1.7.1": {
+      "stale-reset": {
+        "relation": "reset(live 1)",
+        "results": {
+          "-2": 262144
+        },
+        "replay": {
+          "0": -2
+        }
+      },
+      "missing-crossing-byte": {
+        "relation": "update(live 1, length 15, offset 0)",
+        "cover": "read of a dead cell",
+        "replay": {
+          "32768": 1,
+          "49152": -3
+        }
+      },
+      "throwing-self-check": {
+        "relation": "established",
+        "premise": "unavailable"
+      },
+      "swapped-helper": {
+        "relation": "update(live 0, length 16, offset 0)",
+        "results": {
+          "-1": 262144
+        },
+        "replay": {
+          "0": -1
+        }
+      }
+    },
+    "lz4-1.8.0": {
+      "stale-reset": {
+        "relation": "reset(live 1)",
+        "results": {
+          "-2": 262144
+        },
+        "replay": {
+          "0": -2
+        }
+      },
+      "missing-crossing-byte": {
+        "relation": "update(live 1, length 15, offset 0)",
+        "cover": "read of a dead cell",
+        "replay": {
+          "32768": 1,
+          "49152": -3
+        }
+      },
+      "throwing-self-check": {
+        "relation": "established",
+        "premise": "unavailable"
+      },
+      "swapped-helper": {
+        "relation": "update(live 0, length 16, offset 0)",
+        "results": {
+          "-1": 262144
+        },
+        "replay": {
+          "0": -1
+        }
+      }
+    }
+  },
+  "environment": [
+    "one thread runs the entry method, so a monitor is free and no other write reaches the factory's fields",
+    "the classes of the ordered class path are defined by one application loader, which Class.getClassLoader returns",
+    "ClassLoader.loadClass(name) returns the first class of that name on the ordered class path, or throws ClassNotFoundException",
+    "Class.getField(name).get(null) initialises the class and returns its public static field",
+    "java.util.Random returns unknown bytes and an unknown int",
+    "no agent, reflection or native code writes the library's private state"
+  ],
+  "landed": {
+    "registration": {
+      "path": "verification/experiments/proof-follow-ups/registration.json",
+      "sha256": "ae49a0278e33d27bc6a5bf379433387963ae07c84e737a40e88013bdc32823ab"
+    },
+    "codecCensus": {
+      "commit": "e6f6587239b1e84e0d237a592104dda271040d3a",
+      "path": "examples/652-codec-streaming-xxh32/receipts/replay/20261213T125948Z-50bf2757"
+    },
+    "codecWitness": {
+      "commit": "ac6936321a9a",
+      "path": "verification/experiments/proof-follow-ups/stripe/witness.json"
+    },
+    "lz4Census": {
+      "commit": "0cb3185e4055247dd46136d197529f514179d17a",
+      "path": "verification/experiments/formal-verification-opportunities/comparison.json"
+    }
+  },
+  "developmentRuns": "The transition checker and its controls were written against these releases, so their author saw each of their results before this file was committed. The predictions are what the landed JVM censuses gave. The baseline arm has no prediction; one probe of it, on Codec 1.14 with 240 s, returned verified in 31 s before registration, and its other three bindings were first run by the jobs. The cold start under the stated environment was tried once on each lz4 release before it was registered as a row.",
+  "files": {
+    "verification/experiments/proof-follow-ups/stream_machine.py": "c97a20ff8b434bb8394596738a4b12bc545cbdca982c5c580763efb64b6bb981",
+    "verification/experiments/proof-follow-ups/stripe_relation.py": "13b0129bfbf25ac6f3ae4bfaee4a0bf1c87c196b24e254ae6c064f090369c669",
+    "verification/experiments/proof-follow-ups/history_cover.py": "ea85b7844bb944a2010eb07568a8902f2fc36b4b1f8080a68c4971d74b154076",
+    "verification/experiments/proof-follow-ups/warm_premise.py": "127d5235be6daff613061cc9fbcd428b1fa3de12e53461b93b399d8c7d18ee92",
+    "verification/experiments/proof-follow-ups/stripe_controls.py": "634bda8c43f26009d19d04930622d890e8c4493b70002cdf59d4de1629bcd281",
+    "verification/experiments/proof-follow-ups/stripe_lean.py": "538a8c9a608a2094f609cd1b0e3536409ae714a226aef28fdd0ab53da25ff124",
+    "verification/experiments/proof-follow-ups/inputs.py": "f1296c81a82be422959598ce6f080ec61c2b6a42dcedd83454686f9cb1729d8f",
+    "verification/experiments/proof-follow-ups/registration.json": "ae49a0278e33d27bc6a5bf379433387963ae07c84e737a40e88013bdc32823ab",
+    "lib/benchmark/stripe-stream/xxh32-stripe-stream.lean-recipe.json": "237b98973a23de8b757dbb9ab3abfdad0340f99543ad90cbeafa90272ca71902",
+    "lib/benchmark/stripe-stream/StripeStream.lean": "eb43cd9fcd801f4759ce215e0dc5b67c7a79eb3a80d4aa375c5d9b7210996c5f",
+    "examples/652-codec-streaming-xxh32/adapter/streams/Partitions.java": "af7cab7c7e37e81c2f882aa5c932b99ce12b0815f713bcabf7d67a5accaaacf0",
+    "examples/652-codec-streaming-xxh32/adapter/streams/Scalar32.java": "978d5ec18484d6eef7cac7bc8b0be751b2b573160631e9b9db1ae0fe4e00d491",
+    "examples/652-codec-streaming-xxh32/replay/streams/ReleaseReplay.java": "e0a116afaca47f40dc2a8911ba3cbffb2577a78136d2566f2b78a8d316ab014e",
+    "examples/653-lz4-warm-streaming-xxh32/adapter/streams/Partitions.java": "39b3032da16d9fcf29a10828c44a4bfcf11d175b8b678b9b2e9f3dd88f666b26",
+    "examples/653-lz4-warm-streaming-xxh32/adapter/streams/Scalar32.java": "978d5ec18484d6eef7cac7bc8b0be751b2b573160631e9b9db1ae0fe4e00d491",
+    "examples/653-lz4-warm-streaming-xxh32/controls/IsolatedLoader.java": "3b8ee42349fccdc03cf4ce0d9d4fd4083fc4dd3ea185e969c332b1516f8bf85c",
+    "examples/653-lz4-warm-streaming-xxh32/controls/WarmPrologue.java": "5eb06cb077559361d38c328ad9970ea67d13ede90058241f07eb50318abf282e",
+    "examples/653-lz4-warm-streaming-xxh32/replay/streams/ReleaseReplay.java": "c3b23ed9c36f7891e10912b567c4be1bbaf61994428284a9f7fa9ced6fb17a09",
+    "examples/649-lz4-streaming-xxh32/driver/streams/HistoryCases.java": "c5d7651ea1ae1b948f228c4e5799cc2369f5020baf6bfb3da7a7d8abfdbb1b61",
+    "examples/649-lz4-streaming-xxh32/controls/FalseAfterReturn.java": "ee98e4da5bd2c89ebeb1791e409133a567c56bb6b3c92ad56844b99ad304bc10"
+  }
+}

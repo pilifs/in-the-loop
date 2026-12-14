@@ -33075,6 +33075,96 @@
         },
         "handoff": "python3 examples/tools/targets/workflow_handoff.py handoff 652 TASK"
       }
+    },
+    {
+      "id": "653",
+      "path": "examples/653-lz4-warm-streaming-xxh32",
+      "title": "Streaming XXH32 after the safe factory has returned",
+      "summary": "After the safe factory has returned once in the JVM, a 15-byte prefix, reset, empty update and every indicated partition leave the prefix, empty and both final digests equal to scalar XXH32, and both complete input frames unchanged.",
+      "origin": "real-world",
+      "system": "lz4-java",
+      "symbol": "net.jpountz.xxhash.StreamingXXHash32#getValue()I",
+      "approach": "B11",
+      "approaches": [
+        "B11"
+      ],
+      "tags": {
+        "domain": [
+          "numeric-code"
+        ],
+        "defect": [
+          "dropped-case"
+        ],
+        "technique": [
+          "external-target",
+          "own-checker"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "refactor",
+      "verdict": null,
+      "verdictLabel": "Registered warm premise, every partition through 17 bytes",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "The caller is example 649's, byte for byte, and compiles to the same class. Its first instruction after the guard looks the factory up again, so the proof starts there with the premise and not with a receiver handed to it.",
+        "A cold start is example 649's question and stays there: this entry assumes the factory's first call returned and says which loader and class path that was.",
+        "The replay task ran every history on both releases on the original JVM: 262,144 each, none failed (receipts/replay/20261214T002032Z-b8e32dc5).",
+        "The two history tasks register the claim for each release. The baseline engine has no way to state a heap that an earlier call left, so the claim is decided by the registered transition arm (verification/experiments/proof-follow-ups/stripe.json) and published through the release comparison, not by a native receipt in this folder.",
+        "The premise is derived, not only observed: the transition arm runs the factory's first call on its bytecode with unknown random bytes and seed, and both self-checks come out equal by term identity, so the one path returns. What it assumes about class lookup is written in the registration's environment."
+      ],
+      "source": "https://github.com/lz4/lz4-java/commit/78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+      "target": {
+        "family": "lz4-streaming-xxh32",
+        "role": "positive",
+        "case": "lz4-warm-streaming-xxh32",
+        "tasks": [
+          "replay",
+          "history-1-7-1",
+          "history-1-8-0"
+        ],
+        "readiness": "scaffolded",
+        "taskReadiness": {
+          "replay": "scaffolded",
+          "history-1-7-1": "scaffolded",
+          "history-1-8-0": "scaffolded"
+        },
+        "expected": {
+          "replay": null,
+          "history-1-7-1": "established",
+          "history-1-8-0": "established"
+        },
+        "claims": {
+          "history-1-7-1": null,
+          "history-1-8-0": null
+        },
+        "receipts": {
+          "replay": {
+            "path": "receipts/replay/20261214T002032Z-b8e32dc5/result.json",
+            "attempt": "20261214T002032Z-b8e32dc5",
+            "execution": "completed",
+            "status": null,
+            "expectation": "yes",
+            "attempts": 1
+          }
+        },
+        "staleReceipts": [],
+        "unreadable": [],
+        "gaps": [],
+        "gapIds": [],
+        "unevidencedGaps": [],
+        "predictedGaps": [],
+        "historical": {
+          "verdictLabel": "Registered warm premise, every partition through 17 bytes",
+          "source": "https://github.com/lz4/lz4-java/commit/78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+          "note": "the example's authored label, a historical report's or the case's own: context only; no receipt or claim status is derived from it"
+        },
+        "handoff": "python3 examples/tools/targets/workflow_handoff.py handoff 653 TASK"
+      }
     }
   ]
 }

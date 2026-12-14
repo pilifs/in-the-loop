@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5",
+  "title": "Check stripe-boundary equivalence on lz4-java 1.8.0 by receiver transitions",
+  "description": "Relate every constructor, update, read and reset of the released XXH32 stream receiver to the registered Lean model by term identity, with unknown seed, lanes, total, tail and input bytes. Then run the registered caller streams.Partitions#history(int) on its own bytecode over 36 leaves that tile all 262,144 selectors, with free cut bits. The premise is warm: an earlier XXHashFactory.safeInstance() returned in this JVM, which the arm derives from the factory's own bytecode under the registered environment. It also runs the caller from classes in their initial state under the same stated environment, where the caller's lookup is the factory's first call, and keeps that as a row of its own. Record the result of every selector, the first one that misses the assertion if any, the classes and methods read, and the cost. Envelope: 1 CPU, 4 GiB for the process tree, 600 s. The record is kept whatever it finds and is compared with the registered prediction.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ]
+  },
+  "case": "proof-follow-ups-3",
+  "batch": {
+    "id": "proof-follow-ups-3-stripe",
+    "row": "transition-lz4-1-8-0",
+    "work": "148cf4a5c8033faa0b2e29b50a19856e34e8bf3bb4a90885bd42bed146661319"
+  },
+  "submitted": {
+    "at": "2026-12-14T09:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "memoryLimit": "4G",
+    "duration": "30s",
+    "timeout": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run the transition arm on lz4-java 1.8.0",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.8.0 transition"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/transition",
+    "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/transition/attempt.json"
+  ]
+}
