@@ -1192,7 +1192,8 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                 entered.set()
                 if not delivered.wait(3):
                     raise AssertionError("live tick waited behind records")
-                return commands.records_engine.RecordsCycleResult(status="noop")
+                # A temporary gap while the writer indexes an admission is a normal wait.
+                return commands.records_engine.RecordsCycleResult(status="paused", paused_reason="writer catching up")
             def live_tick():
                 if not entered.wait(3):
                     raise AssertionError("records and live were serialized")

@@ -484,7 +484,9 @@ def _serve_lane(args, epoch, lane, stop, errors):
                     cycle = engine.run_once(force_reconcile=full)
                     if full:
                         audit = time.monotonic() + args.full_scan_interval
-                    if cycle.status == "paused":
+                    # A lagging writer index catches up on its own. Only an exporter's
+                    # durable pause needs intervention or failure backoff.
+                    if cycle.status == "paused" and store.publication_blocked():
                         raise wire.ExportError(cycle.paused_reason or "records paused")
                 else:
                     engine.run_once()
@@ -497,7 +499,7 @@ def _serve_lane(args, epoch, lane, stop, errors):
                 break
             delay = interval if not failures else max(interval, min(60, 2 ** failures))
             stop.wait(max(0.05, start + delay - time.monotonic()))
-        return ticks
+        return ticks, bool(failures)
 
 
 def _cmd_serve(args: argparse.Namespace) -> int:
@@ -511,7 +513,9 @@ def _cmd_serve(args: argparse.Namespace) -> int:
 
     def worker(lane):
         try:
-            counts[lane] = _serve_lane(args, epoch, lane, stop, errors)
+            counts[lane], unresolved = _serve_lane(args, epoch, lane, stop, errors)
+            if unresolved:
+                failed.set()
         except Exception as exc:
             failed.set()
             errors.append(f"{lane}: {type(exc).__name__}: {exc}")
@@ -532,7 +536,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
             signal.signal(sig, handler)
     result = {"status": "stopped", "ticks": max(counts.values(), default=0), "errors": list(errors)}
     _print_result(wire.redact_payload(result)[0], as_json=args.json)
-    return int(failed.is_set() or bool(errors))
+    return int(failed.is_set())
 
 
 def _cmd_status(args: argparse.Namespace) -> int:
