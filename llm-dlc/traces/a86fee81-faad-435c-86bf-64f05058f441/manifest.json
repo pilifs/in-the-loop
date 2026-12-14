@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-14T21:00:10.017Z",
-  "ended": "2026-12-14T23:15:53.024Z",
-  "duration_seconds": 8143,
+  "ended": "2026-12-14T23:24:02.856Z",
+  "duration_seconds": 8633,
   "stats": {
-    "turns": 18,
-    "api_calls": 264,
-    "tool_calls": 261,
+    "turns": 19,
+    "api_calls": 289,
+    "tool_calls": 285,
     "tool_errors": 3,
     "compactions": 3,
     "peak_context_tokens": 248021,
     "usage": {
-      "input_tokens": 550,
-      "output_tokens": 139453,
-      "cache_read_input_tokens": 36973633,
-      "cache_creation_input_tokens": 659868
+      "input_tokens": 602,
+      "output_tokens": 153342,
+      "cache_read_input_tokens": 40379580,
+      "cache_creation_input_tokens": 694383
     }
   },
   "tools": {
-    "Bash": 245,
+    "Bash": 269,
     "Read": 7,
     "TaskStop": 2,
     "ToolSearch": 2,
@@ -88,24 +88,24 @@
     {
       "index": 3,
       "started": "2026-12-14T23:03:18.773Z",
-      "ended": "2026-12-14T23:15:53.024Z",
-      "turns": 5,
-      "api_calls": 29,
+      "ended": "2026-12-14T23:24:02.856Z",
+      "turns": 6,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 11072,
-        "cache_read_input_tokens": 2696795,
-        "cache_creation_input_tokens": 102910
+        "input_tokens": 116,
+        "output_tokens": 24961,
+        "cache_read_input_tokens": 6102742,
+        "cache_creation_input_tokens": 137425
       },
-      "peak_context_tokens": 116761
+      "peak_context_tokens": 151276
     }
   ],
   "log": {
-    "sha256": "f4ea5ff67c7584735431bfc2a77b9ab3763012e98a5b7c6d531bd5f20dedffc3",
-    "bytes": 1706504,
-    "lines": 1189,
+    "sha256": "f903aecee1a77bd968463c3b1a1dca83ccbde12b59e1f0e5e8718f5420b4d287",
+    "bytes": 1826766,
+    "lines": 1285,
     "gzip_bytes": null,
-    "cutId": "73aabcdac91bb352e23120d75c195f55b7b94c53c8a355f2c122802da152d269",
+    "cutId": "e56830db76b013983435a1597ff9481e7ac7bbfb7b277ad134fb410cb3e59d9e",
     "generation": 1,
     "stream": "a86fee81-faad-435c-86bf-64f05058f441"
   },
@@ -260,6 +260,14 @@
       "summary": "Record J01's Spring Framework rebuild as ready in the spring-04-batch setup page",
       "body": "J01's second Spring Framework 7.0.0-SNAPSHOT rebuild (readiness 26cd9f4dc863) came back ready at level builds, and its job 20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6 passed: the rebuilt tree 88bcf96e59ee (116 files, Spring Framework at 830f846766e8) is what J01's other tasks read at their door. setup.py record --into rewrote the record and its section of llm-dlc/loops/spring-04-batch-setup.md; the page's own text now says the rebuild is a reconstruction and that J01's landed-tests (operation b4d514c2ec19, job 20261214-210208-spring-04-batch-j01-landed-tests-5ad346ed) is resolving in 20261214-231217-resolve-b4d514c2ec19-j01-build-the-jars.",
       "log_sha256": "f4ea5ff67c7584735431bfc2a77b9ab3763012e98a5b7c6d531bd5f20dedffc3"
+    },
+    {
+      "change_id": "rnomvlooxynynyvtwlwxntmpsxktqntu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build spring-04-batch's J01 on JDK 17, its pins' own CI JDK, after NullAway on JDK 25 stopped spring-batch-core (verification pending)",
+      "body": "J01's landed-tests (readiness b4d514c2ec19) was withheld with zero tests: on both sides spring-batch-core stopped at MethodInvokerMethodInterceptor.java:71, where NullAway reports that invocation.getArguments(), declared @Nullable Object[] in spring-aop, is passed as Object[]. The Spring Framework rebuild itself worked; the earlier RetryPolicy compile error is gone. J01's pins declare NullAway 0.12.10, which has no JDK check, and their CI builds on Java 17, where javac does not read type-use annotations from class files, so the project's own build never sees that nullness. On JDK 25 it does. J02's pins and later moved to NullAway 0.12.12 and Java 25, which is why they stay on 25. Judgment J18 records the call (rely: may).\n\nJ01's template now says jdk: 17. That also changes the JDK the Spring Framework rebuild's Gradle runs on; Framework compiles through its own toolchain (language 25, release 17) from the JDK 25 the rebuild still lists, so the new rebuild operation c897ec9ed8a3 differs from 26cd9f4dc863 only in that JDK. Job 20261214-210208-spring-04-batch-j01-rebuilt-inputs-2786db5c supersedes -ffb06ed6; J01's landed-tests is written again once it is ready. The nine other rows are unchanged.",
+      "log_sha256": "f903aecee1a77bd968463c3b1a1dca83ccbde12b59e1f0e5e8718f5420b4d287"
     }
   ],
   "logs": {
@@ -404,6 +412,15 @@
       "lines": 1189,
       "gzip_bytes": null,
       "cutId": "73aabcdac91bb352e23120d75c195f55b7b94c53c8a355f2c122802da152d269",
+      "stream": "a86fee81-faad-435c-86bf-64f05058f441",
+      "generation": 1
+    },
+    "f903aecee1a77bd968463c3b1a1dca83ccbde12b59e1f0e5e8718f5420b4d287": {
+      "url": null,
+      "bytes": 1826766,
+      "lines": 1285,
+      "gzip_bytes": null,
+      "cutId": "e56830db76b013983435a1597ff9481e7ac7bbfb7b277ad134fb410cb3e59d9e",
       "stream": "a86fee81-faad-435c-86bf-64f05058f441",
       "generation": 1
     }
