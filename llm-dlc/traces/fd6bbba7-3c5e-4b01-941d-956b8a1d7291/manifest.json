@@ -12,29 +12,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-11T14:25:20Z",
-  "ended": "2026-12-14T12:53:30Z",
-  "duration_seconds": 253690,
+  "ended": "2026-12-14T13:17:59Z",
+  "duration_seconds": 255159,
   "stats": {
-    "turns": 8,
-    "api_calls": 200,
-    "tool_calls": 339,
-    "tool_errors": 25,
+    "turns": 9,
+    "api_calls": 255,
+    "tool_calls": 462,
+    "tool_errors": 32,
     "compactions": 2,
     "peak_context_tokens": 508263,
     "usage": {
-      "input_tokens": 2488760,
-      "output_tokens": 273785,
-      "cache_read_input_tokens": 58306784,
+      "input_tokens": 2807529,
+      "output_tokens": 382910,
+      "cache_read_input_tokens": 77566263,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 171,
-    "Read": 100,
-    "update_steps": 32,
-    "Edit": 14,
+    "Bash": 206,
+    "Read": 155,
+    "Edit": 40,
+    "update_steps": 37,
     "Agent": 11,
-    "Write": 5,
+    "Write": 7,
     "AskUserQuestion": 3,
     "manage_task": 3
   },
@@ -53,7 +53,26 @@
     "~/code/in-the-loop-effort-policy/llm-dlc/tools/project_routing.py",
     "~/code/in-the-loop-effort-policy/llm-dlc/tools/test_effort_policy.py",
     "~/code/in-the-loop-effort-policy/llm-dlc/tools/test_merge_intake.py",
-    "~/code/in-the-loop-setup-hardening/llm-dlc/loops/19-setup-hardening.md"
+    "~/code/in-the-loop-setup-hardening/llm-dlc/loops/19-setup-hardening.md",
+    "~/code/in-the-loop-writer-unblock/ARCHITECTURE.md",
+    "~/code/in-the-loop-writer-unblock/jobs/pipeline.py",
+    "~/code/in-the-loop-writer-unblock/jobs/test_view.py",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/loops/21-writer-hardening.md",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/brief_queue.py",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/landing.py",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/queue_keeping.py",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/queue_state.py",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/single_run.py",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/sync_commands/writer.py",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/test_writer_unblock.py",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/writer_commit.py",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/writer_effects.py",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/writer_ledger.py",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/writer_outputs.py",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/writer_projections.py",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/writer_runs.py",
+    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/writer_workspace.py",
+    "~/code/in-the-loop-writer-unblock/verification/findings.md"
   ],
   "context_windows": [
     {
@@ -87,24 +106,24 @@
     {
       "index": 2,
       "started": "2026-12-14T12:39:14Z",
-      "ended": "2026-12-14T12:53:30Z",
-      "turns": 0,
-      "api_calls": 21,
+      "ended": "2026-12-14T13:17:59Z",
+      "turns": 1,
+      "api_calls": 76,
       "usage": {
-        "input_tokens": 174822,
-        "output_tokens": 33286,
-        "cache_read_input_tokens": 2155357,
+        "input_tokens": 493591,
+        "output_tokens": 142411,
+        "cache_read_input_tokens": 21414836,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 172363
+      "peak_context_tokens": 453752
     }
   ],
   "log": {
-    "sha256": "c58cd2110b1eb21f75bb7fac5b251b466ca385cc97e608c71f446c555a8012e4",
-    "bytes": 2972608,
-    "lines": 582,
+    "sha256": "b190a15dd7b61efed32db32fcd5da57c9dd0b6f67dea78e6563dca90bdd93b6e",
+    "bytes": 3824534,
+    "lines": 769,
     "gzip_bytes": null,
-    "cutId": "e77e9a4b5c59130397eb255384a5a18310bdadbbc2f08e1558b3f5834e16a02f",
+    "cutId": "ada81f4a2894a16aa275310a443dfb9d02875531ad21c1e6abf6b5e9b35dd038",
     "generation": 1,
     "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291"
   },
@@ -133,7 +152,7 @@
         "bytes": 1512952,
         "lines": 133,
         "gzip_bytes": null,
-        "cutId": "71b048dbc9266a76d4071edbcf36f6c57ca008a9b333542dfbaf380316a05c60",
+        "cutId": "0090f6ab74d79973eb135442461267efd00878a19ad54bc9540794f42ad486fa",
         "generation": 1,
         "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/14732a4e-8603-4e7e-b8c2-66cc24f4dea4"
       }
@@ -162,7 +181,7 @@
         "bytes": 996366,
         "lines": 126,
         "gzip_bytes": null,
-        "cutId": "774f4677f65f8f1466b6719d9d6a7f009ceb03dc001749c341618532d185442a",
+        "cutId": "98914a0b03aaf2042e320f8d9aab359e31ce475c007df521d2bdb24b5de2a3a0",
         "generation": 1,
         "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/c19aaaad-d381-47ac-bd64-16125ac3e511"
       }
@@ -191,7 +210,7 @@
         "bytes": 1621499,
         "lines": 144,
         "gzip_bytes": null,
-        "cutId": "d7913a00d19883361c52549d46ef6654b2273c613c8bae072c826a85d8f509b7",
+        "cutId": "e4e5385070f61bb70947ed699be209ecacb636abac67627c7909bd37f2fbe47b",
         "generation": 1,
         "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/14dcde29-33c8-4f72-9124-1603d3fcd4a6"
       }
@@ -220,7 +239,7 @@
         "bytes": 1815979,
         "lines": 135,
         "gzip_bytes": null,
-        "cutId": "e385826ef0ed64a5435b2129a06ab93de72e325b2fcc5e4164e160a1a923412d",
+        "cutId": "5b6d26cf41b986b99df324495e4b4d046be0a9d317fa93653c39f4e74863d078",
         "generation": 1,
         "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/dc837124-b692-41d0-adcc-a8801734d625"
       }
@@ -249,7 +268,7 @@
         "bytes": 864236,
         "lines": 93,
         "gzip_bytes": null,
-        "cutId": "b5f8f2b1cb375596350991fa907cccce06ad13646ac831272aa2627c6924a351",
+        "cutId": "671af85cff30eaf59a6d4ec0e660ad9eda3b077af1a22e677107dfabe1552a79",
         "generation": 1,
         "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/6a0c3ad8-ba81-47f1-b196-c70fcec89994"
       }
@@ -278,7 +297,7 @@
         "bytes": 1616410,
         "lines": 135,
         "gzip_bytes": null,
-        "cutId": "169b225c5d35e1bcac0f8c50b7a81ca2fb8dcc614bcd5813178f143ec8639b25",
+        "cutId": "8741856804201ead4a086bb41df01926899f2c12ad23ed84278b26155a4c529c",
         "generation": 1,
         "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/24703541-ac44-4b94-8bdc-fbfc4854e21a"
       }
@@ -307,7 +326,7 @@
         "bytes": 1632875,
         "lines": 129,
         "gzip_bytes": null,
-        "cutId": "3854ac7e8066471d720826533eefa7fa2c277ec3a214df8a9dbf49f9d81099ab",
+        "cutId": "867b1bb679aa5417fa3e34097fabe76301dbdfec0d77c0248f1a82f39ca01f51",
         "generation": 1,
         "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/1932102e-4f79-4e2c-93b5-7ab149d06bc8"
       }
@@ -336,7 +355,7 @@
         "bytes": 830800,
         "lines": 79,
         "gzip_bytes": null,
-        "cutId": "9c8e8819c8ae15e890a8f2d3ebfaba4618fc5e819c208e011afe63d74354f5b5",
+        "cutId": "b6b5677b60277ebcb718d4458affd1c6c513881d99fcd99129f6a12263ed90f5",
         "generation": 1,
         "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/629c8350-c069-46db-b80f-7e69b9adaef7"
       }
@@ -365,7 +384,7 @@
         "bytes": 872419,
         "lines": 114,
         "gzip_bytes": null,
-        "cutId": "27d1aa6d4b137a469b6dce71f3012bd24c51bf59550799c96d37d7153934a75c",
+        "cutId": "17f01795efe82befadbc0f55cac5de60a765c87adb61fa2710bdc3e8c9f75087",
         "generation": 1,
         "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/2e94e74a-d989-441b-9eb1-29742227253d"
       }
@@ -394,7 +413,7 @@
         "bytes": 1064459,
         "lines": 110,
         "gzip_bytes": null,
-        "cutId": "95f9e4164e5651d7a235176351aff97533e158e2c1034d6d167e9702060a9d71",
+        "cutId": "df8891dc52e28dbd78d09a5bd7190023db4d246777255a0bba2c6dececfa8351",
         "generation": 1,
         "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/2148c619-60cd-48c9-8834-c1a18472ff90"
       }
@@ -423,7 +442,7 @@
         "bytes": 1158500,
         "lines": 166,
         "gzip_bytes": null,
-        "cutId": "9b21754dd38c4ac8cf04afed571630a0312e971921b8866cc146eabf8c0e84fa",
+        "cutId": "cf257ad4edc87728fe5c1cce53c745ef13fc93836fc62cf505fe0cc563d7c587",
         "generation": 1,
         "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/2f491aa4-ac89-4aa2-ac25-10a57f5b9ab4"
       }
@@ -709,6 +728,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "c58cd2110b1eb21f75bb7fac5b251b466ca385cc97e608c71f446c555a8012e4"
+    },
+    {
+      "change_id": "pkysuqwvkukkwutkyrlsztulzwzwuqot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief boot-u46-u50-customization",
+      "body": "The brief ~/code/scripts/analysis/spring-boot-50/briefs/boot-u46-u50-customization.md is copied unchanged to llm-dlc/loops/boot-u46-u50-customization.md and put on the brief queue (llm-dlc/tools/brief_queue.py), at the end, with its own settings {\"generate\": \"none\"}.",
+      "log_sha256": "b190a15dd7b61efed32db32fcd5da57c9dd0b6f67dea78e6563dca90bdd93b6e"
     }
   ],
   "logs": {
@@ -888,7 +915,7 @@
       "bytes": 1512952,
       "lines": 133,
       "gzip_bytes": null,
-      "cutId": "71b048dbc9266a76d4071edbcf36f6c57ca008a9b333542dfbaf380316a05c60",
+      "cutId": "0090f6ab74d79973eb135442461267efd00878a19ad54bc9540794f42ad486fa",
       "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/14732a4e-8603-4e7e-b8c2-66cc24f4dea4",
       "generation": 1
     },
@@ -897,7 +924,7 @@
       "bytes": 996366,
       "lines": 126,
       "gzip_bytes": null,
-      "cutId": "774f4677f65f8f1466b6719d9d6a7f009ceb03dc001749c341618532d185442a",
+      "cutId": "98914a0b03aaf2042e320f8d9aab359e31ce475c007df521d2bdb24b5de2a3a0",
       "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/c19aaaad-d381-47ac-bd64-16125ac3e511",
       "generation": 1
     },
@@ -906,7 +933,7 @@
       "bytes": 1621499,
       "lines": 144,
       "gzip_bytes": null,
-      "cutId": "d7913a00d19883361c52549d46ef6654b2273c613c8bae072c826a85d8f509b7",
+      "cutId": "e4e5385070f61bb70947ed699be209ecacb636abac67627c7909bd37f2fbe47b",
       "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/14dcde29-33c8-4f72-9124-1603d3fcd4a6",
       "generation": 1
     },
@@ -915,7 +942,7 @@
       "bytes": 1815979,
       "lines": 135,
       "gzip_bytes": null,
-      "cutId": "e385826ef0ed64a5435b2129a06ab93de72e325b2fcc5e4164e160a1a923412d",
+      "cutId": "5b6d26cf41b986b99df324495e4b4d046be0a9d317fa93653c39f4e74863d078",
       "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/dc837124-b692-41d0-adcc-a8801734d625",
       "generation": 1
     },
@@ -924,7 +951,7 @@
       "bytes": 864236,
       "lines": 93,
       "gzip_bytes": null,
-      "cutId": "b5f8f2b1cb375596350991fa907cccce06ad13646ac831272aa2627c6924a351",
+      "cutId": "671af85cff30eaf59a6d4ec0e660ad9eda3b077af1a22e677107dfabe1552a79",
       "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/6a0c3ad8-ba81-47f1-b196-c70fcec89994",
       "generation": 1
     },
@@ -933,7 +960,7 @@
       "bytes": 1616410,
       "lines": 135,
       "gzip_bytes": null,
-      "cutId": "169b225c5d35e1bcac0f8c50b7a81ca2fb8dcc614bcd5813178f143ec8639b25",
+      "cutId": "8741856804201ead4a086bb41df01926899f2c12ad23ed84278b26155a4c529c",
       "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/24703541-ac44-4b94-8bdc-fbfc4854e21a",
       "generation": 1
     },
@@ -942,7 +969,7 @@
       "bytes": 1632875,
       "lines": 129,
       "gzip_bytes": null,
-      "cutId": "3854ac7e8066471d720826533eefa7fa2c277ec3a214df8a9dbf49f9d81099ab",
+      "cutId": "867b1bb679aa5417fa3e34097fabe76301dbdfec0d77c0248f1a82f39ca01f51",
       "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/1932102e-4f79-4e2c-93b5-7ab149d06bc8",
       "generation": 1
     },
@@ -951,7 +978,7 @@
       "bytes": 830800,
       "lines": 79,
       "gzip_bytes": null,
-      "cutId": "9c8e8819c8ae15e890a8f2d3ebfaba4618fc5e819c208e011afe63d74354f5b5",
+      "cutId": "b6b5677b60277ebcb718d4458affd1c6c513881d99fcd99129f6a12263ed90f5",
       "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/629c8350-c069-46db-b80f-7e69b9adaef7",
       "generation": 1
     },
@@ -969,7 +996,7 @@
       "bytes": 872419,
       "lines": 114,
       "gzip_bytes": null,
-      "cutId": "27d1aa6d4b137a469b6dce71f3012bd24c51bf59550799c96d37d7153934a75c",
+      "cutId": "17f01795efe82befadbc0f55cac5de60a765c87adb61fa2710bdc3e8c9f75087",
       "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/2e94e74a-d989-441b-9eb1-29742227253d",
       "generation": 1
     },
@@ -978,7 +1005,7 @@
       "bytes": 1064459,
       "lines": 110,
       "gzip_bytes": null,
-      "cutId": "95f9e4164e5651d7a235176351aff97533e158e2c1034d6d167e9702060a9d71",
+      "cutId": "df8891dc52e28dbd78d09a5bd7190023db4d246777255a0bba2c6dececfa8351",
       "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/2148c619-60cd-48c9-8834-c1a18472ff90",
       "generation": 1
     },
@@ -987,8 +1014,17 @@
       "bytes": 1158500,
       "lines": 166,
       "gzip_bytes": null,
-      "cutId": "9b21754dd38c4ac8cf04afed571630a0312e971921b8866cc146eabf8c0e84fa",
+      "cutId": "cf257ad4edc87728fe5c1cce53c745ef13fc93836fc62cf505fe0cc563d7c587",
       "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291/2f491aa4-ac89-4aa2-ac25-10a57f5b9ab4",
+      "generation": 1
+    },
+    "b190a15dd7b61efed32db32fcd5da57c9dd0b6f67dea78e6563dca90bdd93b6e": {
+      "url": null,
+      "bytes": 3824534,
+      "lines": 769,
+      "gzip_bytes": null,
+      "cutId": "ada81f4a2894a16aa275310a443dfb9d02875531ad21c1e6abf6b5e9b35dd038",
+      "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291",
       "generation": 1
     }
   },
