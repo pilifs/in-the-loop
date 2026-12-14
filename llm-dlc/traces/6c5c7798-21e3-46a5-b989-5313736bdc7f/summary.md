@@ -42446,6 +42446,12 @@ change `ymsllyymplxy` · [log `c023ea2a23df`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 4 of the 4 job(s). 20261214-070000-spring-01-core-c04-landed-tests-d9508396: passed: 3 passed step(s) in 6m12s, peak 4.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261214-070000-spring-01-core-c07-landed-tests-e403bdbd: passed: 3 passed step(s) in 6m12s, peak 4.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261214-081407-resolve-edceeb04a715-c03-build-the-jars: passed: 1 passed step(s) in 6m53s, peak 5.8 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261214-081407-resolve-fef6a16acf89-c01-build-the-jars: passed: 1 passed step(s) in 6m42s, peak 5.7 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-01-core-setup run, which keeps the queue while the run is under way.
 
+### Record verification results for 2 job(s)
+
+change `sxxrpszlvknx` · [log `c023ea2a23df`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c023ea2a23dfee86fd996faf2ed4a4f212253bbd6c66631b30bcfd575335db30.jsonl.gz)
+
+Outputs applied for 2 of the 2 job(s). 20261214-070000-spring-01-core-c01-landed-tests-7be37fe0: passed: 3 passed step(s) in 4m00s, peak 3.9 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261214-070000-spring-01-core-c03-landed-tests-bbd4fb26: passed: 3 passed step(s) in 4m01s, peak 3.6 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the spring-01-core-setup run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/c023ea2a23dfee86fd996faf2ed4a4f212253bbd6c66631b30bcfd575335db30.jsonl.gz) has every step in between: reasoning, tool calls and their results.
