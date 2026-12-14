@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-210208-spring-04-batch-j07-landed-tests-c9c86cde",
+  "title": "J07: landed-tests on the prepared inputs",
+  "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/954b1325a6132da9ff691fb78e9031d8457aa4a4bae8a65636e19de505511f1b.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "spring-04-batch"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "J07",
+  "batch": {
+    "id": "spring-04-batch",
+    "row": "J07-landed-tests",
+    "work": "c9c86cdeb6b481cb6e3d8701ada163741d62fa8d169da7069dbcb8c12da22b10"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/spring-04-batch.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-14T21:02:08+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "954b1325a6132da9ff691fb78e9031d8457aa4a4bae8a65636e19de505511f1b"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J07.json fix verification/setups/spring-04-batch/out/J07/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/spring-04-batch/out/J07/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J07.json parent verification/setups/spring-04-batch/out/J07/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J07.json transplant verification/setups/spring-04-batch/out/J07/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/spring-04-batch/out/J07/landed-tests/tests-fix.json",
+    "verification/setups/spring-04-batch/out/J07/landed-tests/artifacts-fix.json",
+    "verification/setups/spring-04-batch/out/J07/landed-tests/tests-parent.json",
+    "verification/setups/spring-04-batch/out/J07/landed-tests/artifacts-parent.json",
+    "verification/setups/spring-04-batch/out/J07/landed-tests/tests-transplant.json"
+  ],
+  "supersedes": "20261214-210208-spring-04-batch-j07-landed-tests-f44a6885"
+}

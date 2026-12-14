@@ -15,15 +15,15 @@
   },
   "rows": [
     {
-      "row": "J01-landed-tests",
+      "row": "J01-rebuilt-inputs",
       "override": {
-        "title": "J01: landed-tests on the prepared inputs",
+        "title": "J01: rebuilt-inputs on the prepared inputs",
         "case": "J01",
-        "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d10248aa143e8024eed53b9dc82fa429fd82101da79eb7beacc1d1eceb413310.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
-        "purpose": "test",
+        "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
         "needs": [
           {
-            "readiness": "d10248aa143e8024eed53b9dc82fa429fd82101da79eb7beacc1d1eceb413310"
+            "readiness": "f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2"
           }
         ],
         "environment": {
@@ -31,44 +31,21 @@
         },
         "steps": [
           {
-            "name": "fix",
-            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J01.json fix verification/setups/spring-04-batch/out/J01/landed-tests",
-            "phase": "test",
-            "promises": {
-              "tests": {
-                "min": 1,
-                "reports": [
-                  "verification/setups/spring-04-batch/out/J01/landed-tests/reports/fix/**/TEST-*.xml"
-                ]
-              }
-            }
-          },
-          {
-            "name": "parent",
-            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J01.json parent verification/setups/spring-04-batch/out/J01/landed-tests",
-            "phase": "test"
-          },
-          {
-            "name": "transplant",
-            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-04-batch/cases/J01.json transplant verification/setups/spring-04-batch/out/J01/landed-tests",
-            "phase": "test"
+            "name": "verify-rebuilt",
+            "run": "python3 jobs/rebuild.py --verify verification/setups/spring-04-batch/out/J01/rebuilt-inputs",
+            "phase": "build"
           }
         ],
         "outputs": [
-          "verification/setups/spring-04-batch/out/J01/landed-tests/tests-fix.json",
-          "verification/setups/spring-04-batch/out/J01/landed-tests/artifacts-fix.json",
-          "verification/setups/spring-04-batch/out/J01/landed-tests/tests-parent.json",
-          "verification/setups/spring-04-batch/out/J01/landed-tests/artifacts-parent.json",
-          "verification/setups/spring-04-batch/out/J01/landed-tests/tests-transplant.json"
+          "verification/setups/spring-04-batch/out/J01/rebuilt-inputs/rebuilt.json"
         ],
         "resources": {
-          "cpus": 2,
-          "memory": "4G",
-          "duration": "30m"
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "60m"
         },
         "requires": [],
-        "stopOnFailure": false,
-        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
       }
     },
     {
@@ -76,11 +53,11 @@
       "override": {
         "title": "J02: landed-tests on the prepared inputs",
         "case": "J02",
-        "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/8ffb1296d5e111ced1c99e25ac8ca83ee36b3ef83b9ade3b6c6e625535fbb6f4.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/37d89595f00d11568172c73362e6fdfa145c80d355fc7c80afeb0feb0a235db7.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
         "purpose": "test",
         "needs": [
           {
-            "readiness": "8ffb1296d5e111ced1c99e25ac8ca83ee36b3ef83b9ade3b6c6e625535fbb6f4"
+            "readiness": "37d89595f00d11568172c73362e6fdfa145c80d355fc7c80afeb0feb0a235db7"
           }
         ],
         "environment": {
@@ -133,11 +110,11 @@
       "override": {
         "title": "J03: landed-tests on the prepared inputs",
         "case": "J03",
-        "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/2dd95bd913bf6fbe6ff3ca5bb240868891458c2a4de80719ec00a0df416d109b.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f76e462322b34d8f4f1837e1e86a7cc1edc944a564f6f0866994e5fe4bdb7913.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
         "purpose": "test",
         "needs": [
           {
-            "readiness": "2dd95bd913bf6fbe6ff3ca5bb240868891458c2a4de80719ec00a0df416d109b"
+            "readiness": "f76e462322b34d8f4f1837e1e86a7cc1edc944a564f6f0866994e5fe4bdb7913"
           }
         ],
         "environment": {
@@ -304,11 +281,11 @@
       "override": {
         "title": "J06: landed-tests on the prepared inputs",
         "case": "J06",
-        "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/98eaedeed176f999ba18384bf8650b83660aa89434312512bc543a969f299507.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/313ed8806ebf460c3720a1cd5b7950a447d50117afef0037c6e810b50771e371.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
         "purpose": "test",
         "needs": [
           {
-            "readiness": "98eaedeed176f999ba18384bf8650b83660aa89434312512bc543a969f299507"
+            "readiness": "313ed8806ebf460c3720a1cd5b7950a447d50117afef0037c6e810b50771e371"
           }
         ],
         "environment": {
@@ -361,11 +338,11 @@
       "override": {
         "title": "J07: landed-tests on the prepared inputs",
         "case": "J07",
-        "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1e02fc9061c05c94cf720f3b7db7089e1fd5826d5a65d4c43be40bcbb6b5628b.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/954b1325a6132da9ff691fb78e9031d8457aa4a4bae8a65636e19de505511f1b.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
         "purpose": "test",
         "needs": [
           {
-            "readiness": "1e02fc9061c05c94cf720f3b7db7089e1fd5826d5a65d4c43be40bcbb6b5628b"
+            "readiness": "954b1325a6132da9ff691fb78e9031d8457aa4a4bae8a65636e19de505511f1b"
           }
         ],
         "environment": {
@@ -418,11 +395,11 @@
       "override": {
         "title": "J08: landed-tests on the prepared inputs",
         "case": "J08",
-        "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9e392ec71d525fe1b3f19a9a1db3431e2e04848afc1e856719f27a22546daf8f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/832b640bc6c596c5bdbf3a9244b4511c24702e1e6683084030c0ad59df51c6be.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
         "purpose": "test",
         "needs": [
           {
-            "readiness": "9e392ec71d525fe1b3f19a9a1db3431e2e04848afc1e856719f27a22546daf8f"
+            "readiness": "832b640bc6c596c5bdbf3a9244b4511c24702e1e6683084030c0ad59df51c6be"
           }
         ],
         "environment": {

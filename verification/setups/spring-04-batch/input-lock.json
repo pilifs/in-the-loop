@@ -1,37 +1,37 @@
 {
   "schema": "itl-input-lock/v1",
   "batch": "spring-04-batch",
-  "state": "blocked",
+  "state": "pinned",
   "request": {
     "path": "verification/setups/spring-04-batch/request.json",
-    "inputs": "186b41b19310f4b5a4a293c2bd6d89b4fdb2a615cb284c73090f28e24a1078eb"
+    "inputs": "537aec857c535db13ac949502fef8d4b5f3133e8f8c4914984efb255f374444d"
   },
-  "pinnedAt": "2026-12-14T22:04:55+00:00",
+  "pinnedAt": "2026-12-14T22:07:36+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261214-210208-spring-04-batch-pin-pin-ab234cff",
-      "status": "failed",
-      "sha256": "aead39ab99dc7b60aae253469e322e48f9c9d3fe4d82cc9530eecf7f524c5d64"
+      "job": "20261214-210208-spring-04-batch-pin-pin-58372473",
+      "status": "passed",
+      "sha256": "4cff358b44a0b88b6e5c30d82fe28091695f6e2c006d082507545993830009ce"
     },
     {
       "row": "released-J09",
-      "job": "20261214-210208-spring-04-batch-pin-released-j09-8294d25f",
-      "status": null
+      "job": "20261214-210208-spring-04-batch-pin-released-j09-cf469892",
+      "status": "failed"
     },
     {
       "row": "released-J09-parent-release",
-      "job": "20261214-210208-spring-04-batch-pin-released-j09-parent-b6d34ccf",
+      "job": "20261214-210208-spring-04-batch-pin-released-j09-parent-6d2289c2",
       "status": null
     },
     {
       "row": "released-J10",
-      "job": "20261214-210208-spring-04-batch-pin-released-j10-259cdca6",
+      "job": "20261214-210208-spring-04-batch-pin-released-j10-4b9b72a6",
       "status": null
     },
     {
       "row": "released-J10-parent-release",
-      "job": "20261214-210208-spring-04-batch-pin-released-j10-parent-2d8aa400",
+      "job": "20261214-210208-spring-04-batch-pin-released-j10-parent-9c907795",
       "status": null
     }
   ],
@@ -540,7 +540,7 @@
       "id": "source:spring-framework",
       "kind": "git-mirror",
       "name": "spring-framework",
-      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-projects/spring-framework.git",
       "url": "https://github.com/spring-projects/spring-framework.git",
       "how": "held"
     },
@@ -670,9 +670,60 @@
         "IMPLEMENTOR": "Eclipse Adoptium",
         "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS"
       }
+    },
+    {
+      "id": "revision:spring-framework@830f846766e83209d1c5b256cd9621665fa9d003",
+      "kind": "revision",
+      "source": "spring-framework",
+      "commit": "830f846766e83209d1c5b256cd9621665fa9d003",
+      "cases": [
+        {
+          "case": "J01",
+          "as": "rebuild:spring-framework"
+        }
+      ],
+      "inMirror": true,
+      "tree": "c5d664aa1d1c718477c4695d5faaff6cda9ac675",
+      "wrapper": {
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.1.0-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:rebuild-gradle-0e933a95c4f7bcdb"
+      },
+      "signature": {
+        "state": "missing"
+      },
+      "buildTool": "rebuild-gradle-0e933a95c4f7bcdb",
+      "chosen": [
+        {
+          "for": "J01",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "main",
+          "branchHead": "0f5917c1f22796e71dfaba6b81f2afd563e2c64c",
+          "version": "7.0.0-SNAPSHOT",
+          "at": "2025-10-28T18:07:20+00:00",
+          "atCommit": "d6ce9f60c3b89076224ed6ffc016b59bf1547b7e",
+          "commitTime": "2025-10-28T14:39:02+00:00",
+          "walked": 0
+        }
+      ]
+    },
+    {
+      "id": "tool:rebuild-gradle-0e933a95c4f7bcdb",
+      "kind": "gradle-distribution",
+      "version": "9.1.0",
+      "wrapperOf": {
+        "source": "spring-framework",
+        "revision": "830f846766e83209d1c5b256cd9621665fa9d003",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.1.0-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.1.0-bin.zip",
+      "sha256": "a17ddd85a26b6a7f5ddb71ff8b05fc5104c0202c6e64782429790c933686c806",
+      "pinnedBy": [
+        "the publisher's checksum at https://services.gradle.org/distributions/gradle-9.1.0-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.1.0-bin.zip"
     }
   ],
-  "problems": [
-    "case J01: no commit of spring-framework on main at or before 2025-10-28T18:07:20+00:00 (the commit time of the case's fix) states the version 7.0.0-SNAPSHOT in its root POM; the branch is at 0f5917c1f227 in the mirror"
-  ]
+  "problems": []
 }
