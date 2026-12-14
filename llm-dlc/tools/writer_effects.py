@@ -9,7 +9,7 @@ import time
 
 import artifacts
 from capture_store import CaptureStore
-from commit_writer import WriterError
+from commit_writer import LINE, WriterError
 
 CONSUMERS = (
     "private-transfer",
@@ -33,7 +33,7 @@ CONSUMERS = (
 )
 
 
-MAINTENANCE_DRAIN = ("private-transfer", "notify", "projections")
+MAINTENANCE_DRAIN = ("private-transfer", "notify", "projections", "review-intake", "review")
 MAINTENANCE_PROJECTIONS = ("finding-numbers", "test-costs", "script-inventory", "candidate-page", "metrics")
 MAINTENANCE_CONSUMERS = MAINTENANCE_DRAIN + MAINTENANCE_PROJECTIONS
 LEASE_SECONDS = 300
@@ -86,7 +86,12 @@ def maintenance(services, authority):
         if name in due:
             receipts.extend(consume(services, authority, name, 64))
     if "projections" in due:
-        due |= _due_consumers(authority, MAINTENANCE_PROJECTIONS)
+        due |= _due_consumers(authority, ("review-intake", *MAINTENANCE_PROJECTIONS))
+    if "review-intake" in due:
+        receipts.extend(consume(services, authority, "review-intake", 16))
+        due |= _due_consumers(authority, ("review",))
+    if "review" in due:
+        receipts.extend(consume(services, authority, "review", 4))
     for name in MAINTENANCE_PROJECTIONS:
         if name in due:
             receipts.extend(consume(services, authority, name, 1))
@@ -201,6 +206,8 @@ def _deliver(handler, lease, handler_version):
         if failures >= MAX_RETRIES:
             return "blocked", {**result, "maxRetries": MAX_RETRIES}
         return "retry", result
+    if lease["consumer"] == "review-intake" and result.get("state") == "waiting":
+        return "waiting", result
     return ("blocked" if result.get("state") == "launch_unknown" else "done"), result
 
 
@@ -224,11 +231,16 @@ def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None
             try:
                 with _renew_while_active(authority, lease, lease_seconds):
                     state, result = _deliver(handler, lease, handler_version)
-                if authority.mode() != generation:
-                    state, result = "retry", {"reason": "writer generation changed during delivery. Reconcile its receipt"}
-                accepted = ledger.settle(
-                    lease, state, result, delay=min(600, 2 ** min(lease["try"], 9)) if state == "retry" else 0
-                )
+                # The matching projection might already have run between observing a missing
+                # registration and parking its delivery. Fence that race with admission.
+                with authority.lock() if state == "waiting" else contextlib.nullcontext():
+                    if authority.mode() != generation:
+                        state, result = "retry", {"reason": "writer generation changed during delivery. Reconcile its receipt"}
+                    elif state == "waiting" and result["revision"] != authority.ref(LINE):
+                        state, result = "retry", {"reason": "stale case observation"}
+                    accepted = ledger.settle(
+                        lease, state, result, delay=min(600, 2 ** min(lease["try"], 9)) if state == "retry" else 0
+                    )
             except BaseException:
                 # The token check is a no-op if settlement or another worker already won.
                 with contextlib.suppress(Exception):

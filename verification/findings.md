@@ -20,6 +20,9 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-132: two qualified release reviews wait for a landing to be published, and a run on the writer line cannot publish or reuse one itself
 
+- **Brief 21, private verification of item 2.** Maintenance parks intake until registration lands.
+  [Review tests](../llm-dlc/tools/test_writer_review.py) check reawakening and publication.
+
 - **Status**: open. For the watcher after landing brief 12c's line, then for main:2 or the user on the items under *Found*.
 - **Update 2026-12-14 02:46 UTC, item 1 done** (the watcher):
   - **Landed.** 12c was landed with its pre-landing review (agy, `029b5685`), at `b5e1aa44`.
@@ -53,6 +56,10 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-131: the local commit writer's first live use: every commit's metrics delivery fails, and admission, deliveries and a session's first capture need attention
 
+- **Brief 21, private verification of items 8–11.** [Lifecycle and backlog tests](../llm-dlc/tools/test_writer_backlog.py)
+  cover 11 terminal deliveries and a 58-delivery, 19-command historical queue. [Review controls](../llm-dlc/tools/test_writer_gates.py)
+  exercise rewritten commits, controller identity, a failed checkpoint, a pending journal and finish replay.
+  The watcher still owns live reconciliation and the operational acceptance check.
 - **Brief 21, private verification of item 7.** [Producer merge tests](../llm-dlc/tools/test_writer_merges.py)
   join 359 and 360 bindings into 361, exercise capture custody and regenerate a conflicting index.
   A racing projection forces a second attempt against the original two-parent producer. Admission

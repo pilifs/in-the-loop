@@ -36,6 +36,7 @@ def configure(authority, choice, *, scope=SCOPE):
             "queue-mode/" + SCOPE,
             {"authority": choice, "scope": SCOPE},
             [],
+            immediate=True,
             expected=prior["generation"],
         )
         with ledger.transaction():
@@ -52,18 +53,21 @@ def configure(authority, choice, *, scope=SCOPE):
 def trigger(authority, run, member_generation, source, *, outcome="due", mode_generation=None):
     repo = authority.baseline()["repository"]
     with authority.ledger() as ledger:
-        selected = mode(ledger)
-        generation = selected["generation"] if mode_generation is None else mode_generation
-        logical = key([repo, SCOPE, generation, run, member_generation, source])
-        payload = {
-            "run": run,
-            "memberGeneration": member_generation,
-            "source": source,
-            "outcome": outcome,
-            "modeGeneration": generation,
-            "scope": SCOPE,
-        }
-        return ledger.issue(repo, logical, "OrdinaryPollDue", "queue-wake/" + SCOPE, payload, ["poll"], select=False)
+        generation = mode(ledger)["generation"] if mode_generation is None else mode_generation
+        return _trigger(ledger, repo, run, member_generation, source, outcome, generation)
+
+
+def _trigger(ledger, repo, run, member_generation, source, outcome, generation):
+    logical = key([repo, SCOPE, generation, run, member_generation, source])
+    payload = {
+        "run": run,
+        "memberGeneration": member_generation,
+        "source": source,
+        "outcome": outcome,
+        "modeGeneration": generation,
+        "scope": SCOPE,
+    }
+    return ledger.issue(repo, logical, "OrdinaryPollDue", "queue-wake/" + SCOPE, payload, ["poll"], select=False)
 
 
 def deliver(authority, event, *, poll=None, inspect=None):
@@ -74,7 +78,7 @@ def deliver(authority, event, *, poll=None, inspect=None):
     payload = event["payload"]
     with authority.ledger() as ledger:
         cmd = ledger.command(event["command"])
-        if cmd["state"] == "completed":
+        if cmd["state"] in ("completed", "cancelled"):
             return cmd["answer"]
         selected = mode(ledger)
         state = (inspect or (lambda: brief_queue.read(root)))()
@@ -105,7 +109,9 @@ def deliver(authority, event, *, poll=None, inspect=None):
         with authority.lock():
             current = mode(ledger)
             if current["generation"] != selected["generation"] or current["authority"] != "armed":
-                return {"state": "stopped-or-superseded", "mutations": 0}
+                answer = {"state": "stopped-or-superseded", "mutations": 0, "source": payload["source"]}
+                ledger.answer(cmd["id"], "completed", answer)
+                return answer
             with ledger.transaction():
                 ledger.fact(
                     repo,
@@ -152,13 +158,27 @@ def due(authority, interval=30, now=None):
     return None
 
 
-def from_end(authority, event):
-    cmd = trigger(
-        authority,
-        event["run"],
-        event["memberGeneration"],
-        event["id"],
-        outcome=event["outcome"],
-        mode_generation=event["pollGeneration"],
-    )
-    return {"wake": cmd["id"], "source": event["id"]}
+def from_end(authority, event, *, ledger=None):
+    """Record a wake once. Only an armed generation ever needs a separate dispatcher."""
+    if ledger is None:
+        with authority.ledger() as db, db.transaction():
+            return from_end(authority, event, ledger=db)
+    repo = event["repository"]
+    cmd = _trigger(ledger, repo, event["run"], event["memberGeneration"], event["id"],
+                   event["outcome"], event["pollGeneration"])
+    selected = mode(ledger)
+    current = selected["generation"] == event["pollGeneration"]
+    if cmd["state"] == "recorded" and (not current or selected["authority"] != "armed"):
+        state = "stopped-or-superseded"
+        if current and selected["authority"] == "watcher-only":
+            state = "watcher-attention" if event["outcome"] == "clean" else event["outcome"]
+        answer = {"state": state, "mutations": 0, "source": event["id"]}
+        # An old unserved wake may already have a leased poll. Its worker still owns it.
+        poll = key([repo, "OrdinaryPollDue", cmd["id"]])
+        if ledger.cover(poll, "poll", answer):
+            if state in ("watcher-attention", "sign-in", "permission-denied", "permission-no-verdict", "launch_unknown"):
+                ledger.fact(repo, "WatcherAttentionRequested", "watcher/" + SCOPE, cmd["id"], answer)
+            ledger.answer(cmd["id"], "completed", answer)
+    receipt = {"wake": cmd["id"], "source": event["id"]}
+    ledger.cover(event["id"], "wake-queue", receipt)
+    return receipt

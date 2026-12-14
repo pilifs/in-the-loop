@@ -131,6 +131,9 @@ class Merges(unittest.TestCase):
             blocked = f.cli("land-candidate", "producer", status=1)
         self.assertEqual(blocked["state"], "blocked")
         self.assertIn("head", blocked["reason"])
+        resumed = f.cli("resume", blocked["attempt"], status=1)
+        self.assertEqual(resumed["state"], "blocked")
+        self.assertIn("head", resumed["reason"])
         self.assertEqual(f.authority.ref(commit_writer.LINE), f.base)
 
     @cost("tool")

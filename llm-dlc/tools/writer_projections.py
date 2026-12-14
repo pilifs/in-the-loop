@@ -99,8 +99,8 @@ def schedule(authority, event):
                 ["review-intake"],
             )
             ledger.db.execute(
-                """UPDATE deliveries SET due=0 WHERE consumer='review-intake' AND state='retry'
-                AND event IN (SELECT id FROM events WHERE json_extract(payload,'$.aggregate')=?)""",
+                """UPDATE deliveries SET due=0,state='pending' WHERE consumer='review-intake'
+                AND state IN ('retry','waiting') AND event IN (SELECT id FROM events WHERE json_extract(payload,'$.aggregate')=?)""",
                 ("review/" + record["case"],),
             )
         for consumer in sorted(consumers):

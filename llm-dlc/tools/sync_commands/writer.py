@@ -35,6 +35,24 @@ def check_owners(authority, expected, candidate, phase=None):
     revisions = authority.call("rev-list", candidate, "--not", expected).decode().splitlines()
     if not revisions:
         return
+    if (authority.root / ".jj").exists():
+        from writer_workspace import jj
+
+        # evolog follows both inputs to a squash and the predecessors of a
+        # rebase. Do not include the original parents of these changes.
+        history = jj(authority.root, "evolog", "--no-graph", "-r", f"{expected}..{candidate}",
+                     "-T", 'commit.commit_id() ++ "\n"')
+        revisions = sorted(set(revisions) | set(history.split()))
+        if not phase:
+            from writer_workspace import review_owner
+
+            heads = jj(authority.root, "workspace", "list", "-T",
+                       'name ++ " " ++ target.parents().map(|p| p.commit_id()).join(" ") ++ "\n"')
+            for row in heads.splitlines():
+                workspace, *parents = row.split()
+                if set(parents).intersection(revisions) and (workspace.startswith("proof-line-")
+                                                            or review_owner(authority.root, workspace)):
+                    raise WriterError("producer head is reserved for its watcher's scoped landing")
     oids = []
     for start in range(0, len(revisions), 200):
         patterns = [PREFIX + "candidates/" + rev + "/" for rev in revisions[start : start + 200]]
@@ -67,6 +85,7 @@ def submit(
     producer=None,
     fence=None,
     predecessor=None,
+    selection=None,
 ):
     candidate = full_sha(candidate)
     check = Evidence(authority, services, producer_root=producer_root)
@@ -85,6 +104,7 @@ def submit(
         policy=check.policy(candidate),
         phase=phase,
         predecessor=predecessor,
+        selection=selection,
     )
     def authorize(frozen):
         check_owners(authority, expected, candidate, phase)
@@ -181,6 +201,8 @@ def run(services: Services, argv: list[str]) -> int:
     retry.add_argument("--include-leased", action="store_true", help="rescue a stranded lease when no delivery worker is active")
     prune = commands.add_parser("prune-heads", help="abandon only unpinned empty, undescribed jj heads off the canonical line")
     prune.add_argument("--dry-run", action="store_true", help="list prunable heads without abandoning them")
+    backlog = commands.add_parser("reconcile-backlog", help="retire operator work proven redundant by later receipts")
+    backlog.add_argument("--dry-run", action="store_true", help="list superseded and unproven work without settling it")
     commands.add_parser("rebuild", help="rebuild read-only views from recorded facts without running effects")
     backup = commands.add_parser("backup", help="preserve the paused refs, command ledger and accepted cut bytes")
     backup.add_argument("--to", required=True)
@@ -270,7 +292,13 @@ def run(services: Services, argv: list[str]) -> int:
                 if request.get("phase"):
                     raise WriterError("resume this scoped phase through the owning watcher's landing")
                 check_owners(writer, request["before"], request["candidate"])
-                result = writer.admit(args.attempt, Evidence(writer, services).evaluate)
+                def resume_fence(r):
+                    check_owners(writer, r["before"], r["candidate"])
+                    if selected := r.get("selection"):
+                        from writer_workspace import check_selection
+                        return check_selection(writer, selected)
+
+                result = writer.admit(args.attempt, Evidence(writer, services).evaluate, fence=resume_fence)
             if integration and not getattr(args, "dry_run", False) and result.get("state") in ("accepted", "satisfied"):
                 with landing.sync_lock(writer.root):
                     try:
@@ -365,6 +393,10 @@ def run(services: Services, argv: list[str]) -> int:
                 if args.action == "restore"
                 else writer_recovery.rollback(services, writer, args.backup)
             )
+        elif args.action == "reconcile-backlog":
+            import writer_backlog
+
+            result = writer_backlog.reconcile(writer, dry_run=args.dry_run)
         elif args.action == "prune-heads":
             result = _prune_heads(writer, dry_run=args.dry_run)
         elif args.action == "status" and not writer.ref(LINE):

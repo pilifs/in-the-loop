@@ -244,7 +244,7 @@ class Authority:
         return path_scope([s.decode() for s in raw.split(b"\0") if s])
 
     def request(
-        self, submission, expected, candidate, *, paths=None, attempt=None, producer=None, policy=None, phase=None, predecessor=None
+        self, submission, expected, candidate, *, paths=None, attempt=None, producer=None, policy=None, phase=None, predecessor=None, selection=None
     ):
         base = self.baseline()
         expected, candidate = full_sha(expected), full_sha(candidate)
@@ -264,6 +264,8 @@ class Authority:
             "policy": policy,
             "phase": phase,
         }
+        if selection:
+            request["selection"] = selection
         if predecessor:
             prior = self.saved_attempt(predecessor)
             if prior["submission"] != submission or prior["phase"] != phase:

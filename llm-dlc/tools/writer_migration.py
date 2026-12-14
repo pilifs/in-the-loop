@@ -148,6 +148,7 @@ def import_record(ledger, base, descriptor):
                 group,
                 decision,
                 [],
+                immediate=True,
                 expected=0,
             )
     writer_attention.record_job_actions(ledger, base["repository"], {}, record["watch"])
@@ -173,6 +174,13 @@ def import_record(ledger, base, descriptor):
     return identity
 
 
+def selection_only(identity, generation, state, answer):
+    """Accept old recorded choices or the precise new receipt for selection without an effect."""
+    return (state == "recorded" and answer is None) or (
+        state == "completed" and answer == {"state": "selected", "generation": generation, "command": identity}
+    )
+
+
 def archive_retired_ledger(path):
     """A pre-admission rollback leaves the cancelled commands and journal cursor on disk."""
     # A failed ref transaction can also leave a complete, undispatched baseline here.
@@ -193,10 +201,15 @@ def archive_retired_ledger(path):
             raise WriterError("existing writer ledger contains admitted commits")
         if db.execute("SELECT 1 FROM attempts LIMIT 1").fetchone():
             raise WriterError("existing writer ledger contains commit attempts")
-        if db.execute("""SELECT 1 FROM commands WHERE NOT (
-                (kind IN ('ApproveBriefGeneration', 'CancelRunGeneration') AND state='recorded') OR
-                (kind='ContinueRun' AND state='cancelled')) LIMIT 1""").fetchone():
-            raise WriterError("existing writer ledger contains unretired commands")
+        for identity, kind, generation, state, answer in db.execute(
+            "SELECT id,kind,generation,state,answer FROM commands"
+        ):
+            if kind == "ContinueRun" and state == "cancelled":
+                continue
+            if kind not in ("ApproveBriefGeneration", "CancelRunGeneration") or not selection_only(
+                identity, generation, state, json.loads(answer) if answer else None
+            ):
+                raise WriterError("existing writer ledger contains unretired commands")
         if db.execute("""SELECT 1 FROM deliveries WHERE consumer!='launch' OR state!='done'
                 OR json_extract(detail, '$.state') IS NOT 'superseded' LIMIT 1""").fetchone():
             raise WriterError("existing writer ledger contains unsettled effects")

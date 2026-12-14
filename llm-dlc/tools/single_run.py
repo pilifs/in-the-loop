@@ -527,7 +527,7 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
             if getattr(a,"queue_leg",False):
                 print(json.dumps({"run":run.name,"legCommand":cmd["id"],"state":cmd["state"]}))
                 return 0
-            reply = writer_runs.drive(sync.services(),authority,cmd)
+            reply = writer_runs.drive_inline(sync.services(),authority,cmd)
             print(json.dumps(reply))
             return 1 if reply.get("state")=="launch_unknown" else 0
         except (OSError, ValueError, sqlite3.Error) as exc:
@@ -1804,15 +1804,7 @@ def cmd_land(run: Run) -> int:
             f"The single-agent run {run.name} (session {data.get('session')}) worked in the workspace {workspace} while "
             f"this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they "
             f"were regenerated from the session files.")
-        out = None
-        for attempt_no in range(3):
-            try:
-                out = landing.land(run, workspace, land_message)
-                break
-            except run_common.Problem as e:
-                if attempt_no < 2 and '"state": "stale"' in str(e):
-                    continue
-                raise
+        out = landing.land(run, workspace, land_message, attempts=3)
     except run_common.Problem as e:
         raise Problem(str(e))
     run.update(landed=out.get("commit"))

@@ -57,9 +57,10 @@ def reconcile(base, left, right, expected_url):
             before, after = old[sha], new[sha]
             if before == after:
                 if before.get("cutId"):
-                    if sha in kept and any(kept[sha].get(k, before.get(k)) != before.get(k) for k in CUT_FACTS):
+                    if sha in kept and any(before.get(k) is not None and kept[sha].get(k) is not None
+                                            and kept[sha][k] != before[k] for k in LOG_FACTS):
                         return None
-                    kept[sha] = {**before, **kept.get(sha, {})}
+                    kept[sha] = {**before, **{k: v for k, v in kept.get(sha, {}).items() if v is not None}}
                 continue
             url = expected_url(sid, sha)
             if (not re.fullmatch("[a-f0-9]{64}", sha) or set(before) - set(LOG_FACTS)

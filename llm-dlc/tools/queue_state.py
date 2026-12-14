@@ -201,6 +201,25 @@ class Working:
             self.base = self.read(root)
         self.data = copy.deepcopy(self.base)
 
+    def reserve_domain(self, entry, run):
+        """Expose the owner before a detached controller can make its first commit."""
+        generation = entry.get("generation")
+        bind_run(entry, "domain", run)
+        transition(entry, "phase-start", "queue", "reserve domain workspace", phase="domain")
+        self.save()
+        for index, saved in enumerate(self.data["entries"]):
+            if saved["name"] != entry["name"]:
+                continue
+            if (saved.get("runs", {}).get("domain") != run or saved.get("state") != "domain"
+                    or saved.get("generation") != generation or self.data.get("hold")):
+                raise Problem("domain ownership changed before launch")
+            # Preserve the dispatcher's entry reference across the merged queue refresh.
+            entry.clear()
+            entry.update(saved)
+            self.data["entries"][index] = entry
+            return
+        raise Problem("domain entry disappeared before launch")
+
     def save(self, data: dict | None = None, *, admission: dict | None = None) -> dict:
         """Publish a proposed admission only against the queue used to select it. If another
         writer got here first, merge ordinary progress alone and let the watcher reselect."""
@@ -335,7 +354,7 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
         entry["done"].append(step)
     elif event == "retry-review":
         if ("review-start" not in entry["done"] or "domain-land" in entry["done"]
-                or entry["runs"].get("review") or (entry.get("reviewNote") or {}).get("status") not in ("warning", "waived")):
+                or entry["runs"].get("review") or (entry.get("reviewNote") or {}).get("status") not in ("warning", "waived", "skipped")):
             raise Problem("only an unlanded review without a launch can be retried")
         entry["done"].remove("review-start")
     elif event == "retry-land":

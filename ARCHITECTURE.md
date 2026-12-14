@@ -370,6 +370,16 @@ transfers. Workers renew leases during long deliveries and release interrupted l
 worker records a blocked delivery. Operators can retry one delivery and rescue a stranded lease once
 workers are idle. [Delivery worker](llm-dlc/tools/writer_effects.py)
 
+A synchronous controller launch leases only its own event. A completed leg settles the wake in
+the same ledger transaction. In watcher-only mode this also records the poll outcome. The armed
+poller retains dispatch authority. Maintenance consumes `review-intake` and `review`. Missing case
+registration parks intake until the matching projection arrives. Manual publication covers matching
+receipts. The release operator owns `writer work site` or `writer serve site` separately.
+[Backlog reconciliation](llm-dlc/tools/writer_backlog.py) powers
+`sync.py writer reconcile-backlog [--dry-run]` from integration. It rechecks the terminal or successor
+receipt, generation and tip under lock. It neither launches controllers nor delivers notifications.
+Leases, ambiguous launches and outstanding reviews remain visible.
+
 The capture store seals normalized, redacted records under the archive root. A cut names their order, source
 offsets, stream generation, policy and the uncompressed SHA-256. The private-transfer consumer assembles the
 legacy gzip, uses the existing archive uploader and reports remote verification for the bound occurrence.
@@ -409,8 +419,14 @@ to watcher-only and changes mode by a person's explicit command. [Run admission]
 For a queue brief with review enabled, the domain agent and fixer commit privately in one workspace.
 The writer records its owning brief, domain run and generation on each prepared candidate. Only the
 watcher's `domain-land` step admits that work, including when a later submission contains it as an ancestor.
-The review ticket binds the domain's completion receipt, admitted starting revision and exact unlanded
+Before a detached domain launch, the queue saves the owning run. Submission and resume check
+the incoming changes and their jj evolution, including squashes. A workspace selected for
+`land-candidate` must still have the same head at admission and resume. The review ticket binds the domain's completion receipt, admitted starting revision and exact unlanded
 head. Independent maintenance commits can advance the integration line while the reviewer works.
+A bare `next --finished` selects one stopped phase under the handover lock. Its receipt identifies
+the member generation and selected controller leg, including across a restart into landed queue code.
+Post-landing checkpoint, cleanup and outstanding journal updates resume independently. Dead
+controllers require matching launch intent and PID records, process exit and a free loop lock.
 Private continuations keep their admitted base and pin their workspace head, including setup phases with
 unlanded progress. The ledger replaces an unreserved launch with changed inputs and cancels the old command
 in one transaction. A reservation taken during preparation prevents the replacement. Completion releases only
