@@ -1596,6 +1596,12 @@ change `rvxozmkpqnso` · [log `bf733f6c00eb`](https://terminalvalue.net/raw-trac
 
 Jobs: 20261214-122536-resolve-2189b48d6426-c09-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: 2189b48d6426 for 20261214-070000-spring-01-core-c09-landed-tests-b67605de. Admitted by the watcher of the spring-01-core-setup run, which keeps the queue while the run is under way.
 
+### Queue the brief 14-transfer-10-round-3-handoff
+
+change `snqvlzvvnuts` · [log `bf733f6c00eb`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/bf733f6c00ebde106aedb16352941011fc8a5813d5f35e19b93ef55b466ba4f8.jsonl.gz)
+
+The brief ~/code/in-the-loop/llm-dlc/loops/14-transfer-10-round-3-handoff.md is copied unchanged to llm-dlc/loops/14-transfer-10-round-3-handoff.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after spring-05-data, with its own settings {"kind": "product", "client": "codex", "model": "gpt-6.3-astra", "effort": "max", "session": "previous", "proofMode": "as-briefed", "setup": "none", "generate": "none"}.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/bf733f6c00ebde106aedb16352941011fc8a5813d5f35e19b93ef55b466ba4f8.jsonl.gz) has every step in between: reasoning, tool calls and their results.
