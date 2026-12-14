@@ -1112,7 +1112,12 @@ class QuestionsAfterTheReview(Asking):
             started = int(child.stdout.readline())
             fork_record._end_group(child)
             self.assertIsNotNone(child.poll())
-            gone = lambda: not Path(f"/proc/{started}").exists() or Path(f"/proc/{started}/stat").read_text().rsplit(")", 1)[1].split()[0] == "Z"
+            def gone():
+                try:
+                    status = Path(f"/proc/{started}/stat").read_text()
+                except (FileNotFoundError, ProcessLookupError):
+                    return True  # The child was reaped before or during the read.
+                return status.rsplit(")", 1)[1].split()[0] == "Z"
             until = time.monotonic() + 10
             while not gone() and time.monotonic() < until:
                 time.sleep(0.02)
