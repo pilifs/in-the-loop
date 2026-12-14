@@ -798,6 +798,51 @@ class ARunnersCode(View):
             (Path(d) / "jobs/schema/job.schema.json").write_text(json.dumps({"properties": {"resources": {"properties": {"disk": {}}}}}))
             self.assertEqual(pipeline.job_format(d)["level"], 2)
 
+    @cost("tool")
+    def test_keep_staged_defers_release_until_release_staged_and_batched_sources_match(self):
+        import pipeline
+        from unittest import mock
+
+        repo = self.repo()
+        j1 = repo.submit2("First job", "build", "--output", "one.txt", "--run", "echo 1 > one.txt")
+        repo.commit("add job 1")
+        j2 = repo.submit2("Second job", "build", "--output", "two.txt", "--run", "echo 2 > two.txt")
+        repo.commit("add job 2")
+
+        # Batched source lookup matches individual git log -1 for every job.
+        rev = subprocess.check_output(["git", "-C", str(repo.dir), "rev-parse", "HEAD"], text=True).strip()
+        with mock.patch.object(pipeline, "ROOT", repo.dir):
+            jobs = pipeline.committed_jobs(rev)
+            self.assertEqual({j["id"] for j, _, _ in jobs}, {j1, j2})
+            for job, path, source in jobs:
+                direct = subprocess.check_output(["git", "-C", str(repo.dir), "log", "-1", "--format=%H", rev, "--", path], text=True).strip()
+                self.assertEqual(source, direct)
+
+        repo.pipeline("run", "--rev", "HEAD")
+        kept = json.loads(repo.pipeline("collect", "--json", "--keep-staged").stdout)
+        self.assertEqual(sorted(kept["stagedKept"]), sorted([j1, j2]))
+        staged_dir = repo.dir / "verification/.state/results"
+        self.assertTrue((staged_dir / j1 / "result.json").is_file())
+        self.assertTrue((staged_dir / j2 / "result.json").is_file())
+
+        repo.commit("admit collected results")
+        released = json.loads(repo.pipeline("collect", "--json", "--release-staged", j1, j2).stdout)
+        self.assertEqual(sorted(r["id"] for r in released["released"] if r["released"]), sorted([j1, j2]))
+        self.assertFalse((staged_dir / j1).exists())
+        self.assertFalse((staged_dir / j2).exists())
+
+        # recorded_on_heads persists its immutable per-head cache and reloads cleanly across cleared memory.
+        with mock.patch.object(pipeline, "ROOT", repo.dir):
+            pipeline._RECORDED.clear()
+            first_heads = pipeline.recorded_on_heads()
+            self.assertIn(j1, first_heads)
+            cache = pipeline._recorded_cache_path()
+            self.assertIsNotNone(cache)
+            self.assertTrue(cache.is_file())
+            pipeline._RECORDED.clear()
+            second_heads = pipeline.recorded_on_heads()
+            self.assertEqual(first_heads, second_heads)
+
 
 if __name__ == "__main__":
     unittest.main()

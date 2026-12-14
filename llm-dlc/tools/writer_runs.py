@@ -20,6 +20,18 @@ from writer_checks import Evidence
 import writer_polls
 
 
+def release_host_budget(root, run_name):
+    """Release any shared host-budget controller slot held by a writer-launched run."""
+    if not run_name:
+        return
+    import proof_line
+
+    with contextlib.suppress(Exception):
+        budget = proof_line.HostBudget(root)
+        if budget is not None:
+            budget.release(run_name)
+
+
 def parent_check(authority, services, revision, generation):
     base = authority.baseline()["after"]
     full_sha(revision)
@@ -276,7 +288,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     workspace = getattr(args, "workspace", None) or record.get("workspace")
     review = None
     reusable_qual = None
-    private_continue = (
+    always_private_continue = (
         queue.get("phase") != "review"
         and bool(record.get("session"))
         and not record.get("landed")
@@ -296,7 +308,28 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
             )
         )
     )
+    private_continue = always_private_continue
+    if (
+        not private_continue
+        and queue.get("phase") != "review"
+        and bool(record.get("session"))
+        and not record.get("landed")
+        and bool(record.get("startRevision"))
+        and bool(workspace)
+        and not getattr(args, "start_revision", None)
+    ):
+        folder = run_common.workspaces(run.root).get(workspace)
+        if folder and folder.is_dir():
+            parents = run_common.working_parents(folder)
+            tip = authority.ref(LINE)
+            if (
+                len(parents) == 1
+                and authority.ancestor(record["startRevision"], parents[0])
+                and not authority.ancestor(parents[0], tip)
+            ):
+                private_continue = True
     private_head = None
+    last_pending = None
     with authority.ledger() as ledger:
         if queue.get("phase") == "review" and queue.get("entry"):
             meta = (extra or {}).get("review") or record.get("review") or {}
@@ -378,19 +411,8 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
                 if getattr(args, "leg_id", None):
                     raise WriterError("an existing leg still owns this run's reservation")
                 return last
-            same_selection = (
-                last["payload"]["memberGeneration"] == member_generation
-                and last["payload"].get("review") == review
-                and last["payload"].get("privateHead") == private_head
-                and (not approved or last["payload"].get("brief") == approved)
-                and (not pin or pin["parent"] == last["payload"]["parent"])
-            )
-            if last["state"] in ("recorded", "preparing") and not getattr(args, "leg_id", None) and same_selection:
-                return last
-    if reusable_qual is not None and authority.ancestor(parent, authority.ref(LINE)):
-        proof = reusable_qual
-    else:
-        proof = parent_check(authority, services, parent, member_generation)
+            if last["state"] in ("recorded", "preparing") and not getattr(args, "leg_id", None):
+                last_pending = last
     values = {k: v for k, v in vars(args).items() if isinstance(v, (str, int, float, bool)) or v is None}
     inputs = {}
     for field in ("prompt_file", "continue_file"):
@@ -415,6 +437,23 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     envelope = input_file(
         authority, json.dumps({"args": values, "inputs": inputs, "extra": extra}, sort_keys=True).encode()
     )
+    if last_pending is not None:
+        same_selection = (
+            last_pending["payload"]["memberGeneration"] == member_generation
+            and last_pending["payload"].get("parent") == parent
+            and last_pending["payload"].get("review") == review
+            and last_pending["payload"].get("privateHead") == private_head
+            and last_pending["payload"].get("envelope") == envelope.name
+            and last_pending["payload"].get("continuation") == continuation
+            and (not approved or last_pending["payload"].get("brief") == approved)
+            and (not pin or pin["parent"] == last_pending["payload"]["parent"])
+        )
+        if same_selection:
+            return last_pending
+    if reusable_qual is not None and authority.ancestor(parent, authority.ref(LINE)):
+        proof = reusable_qual
+    else:
+        proof = parent_check(authority, services, parent, member_generation)
     leg = getattr(args, "leg_id", None) or str(len(record.get("legs") or []) + 1)
     dep = dependency or record.get("endedLegReceipt") or (review and review["receipt"])
     default_pin = None if getattr(args, "leg_id", None) else [parent, (approved or {}).get("digest")]
@@ -422,6 +461,8 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
         default_pin.extend([review, active["generation"]])
     if private_head and default_pin is not None:
         default_pin.extend([private_head, active["generation"]])
+    if last_pending is not None and default_pin is not None:
+        default_pin.extend([envelope.name, continuation, active["generation"]])
     logical = key([authority.baseline()["repository"], run.name, member_generation, leg, dep, control, default_pin])
     payload = {
         "run": run.name,
@@ -445,6 +486,15 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
             if current["payload"] != payload:
                 raise WriterError("leg identity already names different authorized input")
             return current
+        if last_pending is not None:
+            with ledger.transaction():
+                stale_cmd = ledger.command(last_pending["id"])
+                if stale_cmd and stale_cmd["state"] in ("recorded", "preparing"):
+                    ledger.answer(
+                        stale_cmd["id"],
+                        "cancelled",
+                        {"state": "cancelled", "run": run.name, "supersededBy": logical},
+                    )
         return ledger.issue(
             authority.baseline()["repository"],
             logical,
@@ -615,6 +665,7 @@ def ended(authority, run, identity, code):
     with authority.ledger() as ledger, ledger.transaction():
         cmd = ledger.command(identity)
         if cmd["state"] == "completed":
+            release_host_budget(run.root, run.name)
             return cmd["answer"]
         if cmd["state"] != "started" or cmd["payload"]["run"] != run.name:
             raise WriterError("unmatched controller completion")
@@ -645,6 +696,7 @@ def ended(authority, run, identity, code):
         )
         ledger.answer(identity, "completed", receipt)
     run.update(endedLegReceipt=receipt["id"])
+    release_host_budget(run.root, run.name)
     writer_polls.from_end(authority, receipt)
     return receipt
 
@@ -757,6 +809,8 @@ def stop(authority, run):
         if action and action[0] == "ended":
             ended(authority, run, action[1], action[2])
             return "completed"
+        if reconciled in ("cancelled", "completed"):
+            release_host_budget(run.root, run.name)
     return reconciled
 
 
@@ -950,4 +1004,5 @@ def _finish(authority, root, finished, acknowledge, advance):
         with ledger.transaction():
             fact = ledger.fact(repo, "RunFinishObserved", "finish/" + run, identity, fields)
             ledger.answer(command["id"], "completed", fact)
+        release_host_budget(root, run)
         return {**result, "receipt": fact}

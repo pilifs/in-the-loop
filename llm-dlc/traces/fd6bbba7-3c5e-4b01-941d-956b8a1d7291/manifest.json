@@ -12,34 +12,52 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-11T14:25:20Z",
-  "ended": "2026-12-14T13:35:31Z",
-  "duration_seconds": 256211,
+  "ended": "2026-12-14T13:39:36Z",
+  "duration_seconds": 256456,
   "stats": {
     "turns": 9,
-    "api_calls": 267,
-    "tool_calls": 480,
+    "api_calls": 274,
+    "tool_calls": 487,
     "tool_errors": 32,
     "compactions": 2,
     "peak_context_tokens": 508263,
     "usage": {
-      "input_tokens": 2852597,
-      "output_tokens": 389875,
-      "cache_read_input_tokens": 83154561,
+      "input_tokens": 2871650,
+      "output_tokens": 393515,
+      "cache_read_input_tokens": 86577663,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 211,
+    "Bash": 217,
     "Read": 162,
     "Edit": 44,
-    "update_steps": 37,
+    "update_steps": 38,
     "Agent": 11,
     "Write": 7,
     "manage_task": 5,
     "AskUserQuestion": 3
   },
   "files_touched": [
-    "llm-dlc/loops/18-jvmcontract-enhancements.md",
+    "ARCHITECTURE.md",
+    "jobs/pipeline.py",
+    "jobs/test_view.py",
+    "llm-dlc/loops/21-writer-hardening.md",
+    "llm-dlc/tools/brief_queue.py",
+    "llm-dlc/tools/landing.py",
+    "llm-dlc/tools/queue_keeping.py",
+    "llm-dlc/tools/queue_state.py",
+    "llm-dlc/tools/single_run.py",
+    "llm-dlc/tools/sync_commands/writer.py",
+    "llm-dlc/tools/test_writer_unblock.py",
+    "llm-dlc/tools/writer_commit.py",
+    "llm-dlc/tools/writer_effects.py",
+    "llm-dlc/tools/writer_ledger.py",
+    "llm-dlc/tools/writer_outputs.py",
+    "llm-dlc/tools/writer_projections.py",
+    "llm-dlc/tools/writer_runs.py",
+    "llm-dlc/tools/writer_workspace.py",
+    "verification/findings.md",
     "~/code/in-the-loop-effort-policy/ARCHITECTURE.md",
     "~/code/in-the-loop-effort-policy/llm-dlc/effort-policy.json",
     "~/code/in-the-loop-effort-policy/llm-dlc/loops/09-merged-pr-effort-and-live-evaluation.md",
@@ -54,25 +72,7 @@
     "~/code/in-the-loop-effort-policy/llm-dlc/tools/test_effort_policy.py",
     "~/code/in-the-loop-effort-policy/llm-dlc/tools/test_merge_intake.py",
     "~/code/in-the-loop-setup-hardening/llm-dlc/loops/19-setup-hardening.md",
-    "~/code/in-the-loop-writer-unblock/ARCHITECTURE.md",
-    "~/code/in-the-loop-writer-unblock/jobs/pipeline.py",
-    "~/code/in-the-loop-writer-unblock/jobs/test_view.py",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/loops/21-writer-hardening.md",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/brief_queue.py",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/landing.py",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/queue_keeping.py",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/queue_state.py",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/single_run.py",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/sync_commands/writer.py",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/test_writer_unblock.py",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/writer_commit.py",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/writer_effects.py",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/writer_ledger.py",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/writer_outputs.py",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/writer_projections.py",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/writer_runs.py",
-    "~/code/in-the-loop-writer-unblock/llm-dlc/tools/writer_workspace.py",
-    "~/code/in-the-loop-writer-unblock/verification/findings.md"
+    "~/code/in-the-loop/llm-dlc/loops/18-jvmcontract-enhancements.md"
   ],
   "context_windows": [
     {
@@ -106,24 +106,24 @@
     {
       "index": 2,
       "started": "2026-12-14T12:39:14Z",
-      "ended": "2026-12-14T13:35:31Z",
+      "ended": "2026-12-14T13:39:36Z",
       "turns": 1,
-      "api_calls": 88,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 538659,
-        "output_tokens": 149376,
-        "cache_read_input_tokens": 27003134,
+        "input_tokens": 557712,
+        "output_tokens": 153016,
+        "cache_read_input_tokens": 30426236,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 486471
+      "peak_context_tokens": 494665
     }
   ],
   "log": {
-    "sha256": "4a39f56c4dbbe39b1d58047899aeae953bc1843c8aea38e8140e766454562c20",
-    "bytes": 3896045,
-    "lines": 802,
+    "sha256": "842c796d88ca7909d2c569ec2546d7e3f5fccef6713219cd078f4f45c8ad9046",
+    "bytes": 3919090,
+    "lines": 820,
     "gzip_bytes": null,
-    "cutId": "8adb2487e31215decac22647b9182ebab047e9daccc6afceb539421a5babc641",
+    "cutId": "b0925664ec8584798416588624779419d19740ef7462f129e21e86f248f4cb4d",
     "generation": 1,
     "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291"
   },
@@ -752,6 +752,14 @@
       "summary": "Record verification results for 5 job(s)",
       "body": "Outputs applied for 3 of the 5 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261214-130541-spring-01-core-obser-c06-f90e9b2e: failed: 1 failed step(s) in 5m26s, peak 4.4 GiB (estimated 8m00s, 6.0 GiB); 1 output file(s) changed 20261214-130541-spring-01-core-obser-c07-189c426d: passed: 1 passed step(s) in 5m28s, peak 4.4 GiB (estimated 8m00s, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261214-130541-spring-01-core-obser-c08-bef747ae: passed: 1 passed step(s) in 5m24s, peak 4.6 GiB (estimated 8m00s, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261214-130541-spring-01-core-obser-c09-0adfe3c6: passed: 1 passed step(s) in 5m37s, peak 4.2 GiB (estimated 8m00s, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261214-130541-spring-01-core-obser-c10-17065559: failed: 1 failed step(s) in 5m49s, peak 5.2 GiB (estimated 8m00s, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-01-core run, which keeps the queue while the run is under way.",
       "log_sha256": "4a39f56c4dbbe39b1d58047899aeae953bc1843c8aea38e8140e766454562c20"
+    },
+    {
+      "change_id": "xqsmrqxsrsvmllzmqovtksmsstyrnxvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Unblock writer runs, stop scratch head leaks, speed up view, and draft brief 21",
+      "body": "Phase 0 fixes active blocking writer issues (VF-131 items 10 and 11, spring-01-core-setup deadlock): broaden writer_runs.register() private_continue to cover non-review phases (setup, generate, review=none domain, whole-brief) with unlanded private commits and supersede stale unreserved recorded commands when parent, envelope, or continuation changes; release HostBudget controller reservations in writer_runs (ended, stop, finish), single_run (_start rollback, cmd_land), and brief_queue (land_phase, set_aside, give_back, cli_remove); make writer_workspace.refresh() resolve byte- and mode-identical overlaps, auto-refresh on writer submit/resume, retry stale integration commits and single_run.land with stale candidate cleanup, and read canonical LINE in queue_state.Landed, brief_queue.checkpoint, and landing.merged_in/onto_line.\n\nPhase 1 stops the ~135/day dangling jj head leak, Concurrent checkout races, pipeline.py view stalls, staged-result race, and maintenance daemon lease stranding: writer_commit.preparation() serializes workspace add under landing.sync_lock, forgets and abandons scratch commits with --ignore-working-copy (abandon=True for metrics renders), writer_outputs.publish() fast-fails on stale tip and abandons unadmitted candidates, and sync.py writer prune-heads [--dry-run] cleans historical orphan scratch and stale-attempt heads; jobs/pipeline.py adds collect --keep-staged / --release-staged (wired into queue_keeping.collect()), caches immutable recorded_on_heads() per-head listings, batches committed_jobs() git log into one streaming pass (dropping warm pipeline.py view from 125.4s to 6.6s), and avoids redundant view calls in queue_keeping.tend(); writer_effects/writer_ledger/sync_commands/writer shorten leases to 300s, release active leases on KeyboardInterrupt/SIGTERM, cap repeated non-transient failures at blocked (20 tries), add retry --include-leased, and emit flushed timestamped serve logs.\n\nAdds numbered product brief llm-dlc/loops/21-writer-hardening.md scoping Phases 2 and 3 (cut-aware manifest merges and atomic land-candidate, operator delivery settlement and backlog reconciliation, remaining review/next --finished edge cases, VF-132 mid-run private workspace workflows, and ref GC / incremental capture hygiene), updates ARCHITECTURE.md and verification/findings.md (VF-131 and VF-132), and adds regression tests in llm-dlc/tools/test_writer_unblock.py and jobs/test_view.py. Verified with test_costs.py lint (agree), retired.py check (0 problems), and all 137 affected Python test suites (133/137 in test_costs.py run --changed plus all 4 fixed suites: 94/94 in test_capture_store, test_wave_operations, test_writer_unblock and 56/56 in verification/test_pipeline.py).",
+      "log_sha256": "842c796d88ca7909d2c569ec2546d7e3f5fccef6713219cd078f4f45c8ad9046"
     }
   ],
   "logs": {
@@ -1058,6 +1066,15 @@
       "lines": 802,
       "gzip_bytes": null,
       "cutId": "8adb2487e31215decac22647b9182ebab047e9daccc6afceb539421a5babc641",
+      "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291",
+      "generation": 1
+    },
+    "842c796d88ca7909d2c569ec2546d7e3f5fccef6713219cd078f4f45c8ad9046": {
+      "url": null,
+      "bytes": 3919090,
+      "lines": 820,
+      "gzip_bytes": null,
+      "cutId": "b0925664ec8584798416588624779419d19740ef7462f129e21e86f248f4cb4d",
       "stream": "fd6bbba7-3c5e-4b01-941d-956b8a1d7291",
       "generation": 1
     }

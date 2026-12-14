@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 import json
 import os
@@ -107,6 +107,39 @@ def jj(root, *args, snapshot=False):
     return result.stdout.strip()
 
 
+def abandon_candidate(root, revision):
+    """Best-effort cleanup of an unadmitted temporary/stale jj candidate commit."""
+    if not revision:
+        return
+    with suppress(WriterError):
+        jj(root, "abandon", revision, snapshot=False)
+
+
+def _matches_tip_file(authority, tip, rel):
+    """True when the working-copy file at `rel` is byte- and mode-identical to `tip` (or absent in both)."""
+    target = authority.root / rel
+    listed = authority.command("--literal-pathspecs", "ls-tree", "-z", tip, "--", rel)
+    if listed.returncode != 0:
+        return False
+    row = listed.stdout.split(b"\0")[0]
+    if not row:
+        return not target.exists() and not target.is_symlink()
+    meta, _ = row.split(b"\t", 1)
+    mode, kind, oid = meta.decode().split()
+    if kind != "blob" or mode not in ("100644", "100755"):
+        return False
+    if target.is_symlink() or not target.is_file():
+        return False
+    try:
+        st = target.lstat()
+        if bool(st.st_mode & 0o111) != (mode == "100755"):
+            return False
+        data = target.read_bytes()
+    except OSError:
+        return False
+    return authority.call("cat-file", "blob", oid) == data
+
+
 def refresh(authority):
     """Call under the integration-workspace lock. Admission itself needs no filesystem changes here."""
     root, tip = authority.root, authority.ref(LINE)
@@ -118,7 +151,13 @@ def refresh(authority):
     dirty = set(jj(root, "diff", "--name-only", snapshot=True).splitlines())
     overlapping = sorted(dirty.intersection(authority.changes(parents[0], tip)))
     if overlapping:
-        raise WriterError("integration workspace has overlapping uncommitted edits: " + ", ".join(overlapping[:8]))
+        identical = [path for path in overlapping if _matches_tip_file(authority, tip, path)]
+        conflicts = [path for path in overlapping if path not in identical]
+        if conflicts:
+            raise WriterError("integration workspace has overlapping uncommitted edits: " + ", ".join(conflicts[:8]))
+        for i in range(0, len(identical), 150):
+            names = ["root-file:" + json.dumps(p) for p in identical[i : i + 150]]
+            jj(root, "restore", "--from", parents[0], "--", *names, snapshot=True)
     jj(root, "rebase", "-r", "@", "-d", tip, snapshot=True)
     if run_common.working_parents(root) != [tip]:
         raise WriterError("integration workspace refresh has no matching parent receipt")
@@ -220,6 +259,10 @@ def land(run, workspace, message, authority):
                     raise WriterError("the watcher lands reviewed work through the queue's domain-land step")
                 if waived is not None and waived != [incoming]:
                     raise WriterError("review waiver no longer matches the incoming workspace")
+            import queue_state as _qs
+            if _qs.watcher_root(root).resolve() == root.resolve():
+                with landing.sync_lock(root), suppress(WriterError):
+                    refresh(authority)
             with landing.timing.stage("preparation", "watcher decisions"):
                 landing.commit_pending_decisions(run)
             old = authority.ref(LINE)
@@ -250,6 +293,8 @@ def land(run, workspace, message, authority):
                 phase=scope,
                 fence=fence,
             )
+            if result["state"] == "stale" and candidate != incoming:
+                abandon_candidate(root, candidate)
         if result["state"] not in ("accepted", "satisfied"):
             raise WriterError(json.dumps(result, sort_keys=True))
         # Publishing the canonical ref also covers an exit before the jj workspace reflects it.

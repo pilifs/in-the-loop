@@ -8,7 +8,7 @@ from pathlib import Path
 import uuid
 
 from commit_writer import LINE, WriterError, key
-from writer_workspace import jj, private_phase, scratch
+from writer_workspace import abandon_candidate, jj, private_phase, refresh, scratch
 
 
 def selected(paths, only):
@@ -35,30 +35,43 @@ def check_sizes(authority, only):
 
 
 @contextlib.contextmanager
-def preparation(root, parents, *, full=False, sparse=()):
+def preparation(root, parents, *, full=False, sparse=(), abandon=False):
+    import landing
+
     name = "prepare-" + uuid.uuid4().hex
     with scratch("itl-writer-") as tmp:
         folder = Path(tmp) / "workspace"
         args = [arg for parent in parents for arg in ("-r", parent)]
-        jj(
-            root,
-            "workspace",
-            "add",
-            "--name",
-            name,
-            "--colocate" if full or sparse else "--no-colocate",
-            "--sparse-patterns",
-            "full" if full else "empty",
-            *args,
-            str(folder),
-            snapshot=True,
-        )
+        with landing.sync_lock(root):
+            jj(
+                root,
+                "workspace",
+                "add",
+                "--name",
+                name,
+                "--colocate" if full or sparse else "--no-colocate",
+                "--sparse-patterns",
+                "full" if full else "empty",
+                *args,
+                str(folder),
+                snapshot=True,
+            )
+        failed = False
         try:
             if sparse:
                 jj(folder, "sparse", "set", *(arg for path in sparse for arg in ("--add", path)), snapshot=True)
             yield folder
+        except BaseException:
+            failed = True
+            raise
         finally:
-            jj(root, "workspace", "forget", name, snapshot=True)
+            scratch_cid = None
+            if abandon or failed:
+                with contextlib.suppress(WriterError):
+                    scratch_cid = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=False)
+            jj(root, "workspace", "forget", name, snapshot=False)
+            if (abandon or failed) and scratch_cid:
+                abandon_candidate(root, scratch_cid)
 
 
 def merge_inputs(authority, checker, parents, active):
@@ -182,7 +195,9 @@ def update_view(root, candidate, snapshot, other_parents):
 
 
 def commit(services, authority, only, message, explicit=None):
+    import landing
     import queue_state
+    import run_common
     from sync_commands.writer import submit
     from writer_checks import Evidence
 
@@ -194,59 +209,98 @@ def commit(services, authority, only, message, explicit=None):
             raise WriterError("review pending: commit privately without --submission or --expected. The watcher lands this brief")
         raise WriterError("a proof phase submits through its watcher's scoped landing")
     if explicit and (prior := authority.receipt(explicit["submission"])):
+        if integration:
+            with landing.sync_lock(root), contextlib.suppress(WriterError):
+                refresh(authority)
         print(json.dumps(prior, sort_keys=True))
         for path in only or ():
             if selected(prior["paths"], [path]):
                 print("in the commit: " + path)
         return 0
     check_sizes(authority, only)
-    snapshot, *parents = jj(
-        root,
-        "log",
-        "--no-graph",
-        "-r",
-        "@",
-        "-T",
-        'commit_id ++ " " ++ parents.map(|p| p.commit_id()).join(" ")',
-        snapshot=True,
-    ).split()
-    if not parents:
-        raise WriterError("working copy has no committed parent")
-    expected = explicit["expected"] if explicit else parents[0]
-    if integration and expected != authority.ref(LINE):
-        raise WriterError(f"stale integration parent {expected}. Current canonical tip is {authority.ref(LINE)}")
-    changed = jj(root, "diff", "--name-only", "-r", snapshot).splitlines()
-    own = selected(changed, only)
-    if only is not None and not own:
-        raise WriterError("no path named after --only has a change that a commit could take")
-    candidate, change, traced = prepare(services, authority, snapshot, parents[:1] if only else parents, own, message)
-    services.operations.note_commit_made(change, services.state.running_session())
-    submission = explicit["submission"] if explicit else "commit/" + key([snapshot, own, message])
-    # jj diff on a merge shows resolutions alone. Validate the entire incoming change from parent one.
-    paths = None if len(parents) > 1 and not only else sorted(set(own + traced))
-    if integration or explicit:
-        result = submit(services, authority, submission, expected, candidate, paths=paths)
-        if result["state"] not in ("accepted", "satisfied"):
-            print(json.dumps(result, sort_keys=True))
-            return 1
+    max_attempts = 3 if (integration and not explicit) else 1
+    result = None
+    snapshot = candidate = change = None
+    parents = []
+    own = []
+    for attempt_no in range(max_attempts):
+        if integration and not explicit and run_common.working_parents(root) != [authority.ref(LINE)]:
+            with landing.sync_lock(root):
+                refresh(authority)
+        snapshot, *parents = jj(
+            root,
+            "log",
+            "--no-graph",
+            "-r",
+            "@",
+            "-T",
+            'commit_id ++ " " ++ parents.map(|p| p.commit_id()).join(" ")',
+            snapshot=True,
+        ).split()
+        if not parents:
+            raise WriterError("working copy has no committed parent")
+        expected = explicit["expected"] if explicit else parents[0]
+        if integration and expected != authority.ref(LINE):
+            if explicit or attempt_no + 1 >= max_attempts:
+                raise WriterError(f"stale integration parent {expected}. Current canonical tip is {authority.ref(LINE)}")
+            with landing.sync_lock(root):
+                refresh(authority)
+            continue
+        changed = jj(root, "diff", "--name-only", "-r", snapshot).splitlines()
+        own = selected(changed, only)
+        if only is not None and not own:
+            raise WriterError("no path named after --only has a change that a commit could take")
+        candidate, change, traced = prepare(services, authority, snapshot, parents[:1] if only else parents, own, message)
+        services.operations.note_commit_made(change, services.state.running_session())
+        submission = explicit["submission"] if explicit else "commit/" + key([snapshot, own, message])
+        # jj diff on a merge shows resolutions alone. Validate the entire incoming change from parent one.
+        paths = None if len(parents) > 1 and not only else sorted(set(own + traced))
+        if integration or explicit:
+            result = submit(services, authority, submission, expected, candidate, paths=paths)
+            if result["state"] not in ("accepted", "satisfied"):
+                if result["state"] == "stale":
+                    abandon_candidate(root, candidate)
+                    authority.command("update-ref", "-d", "refs/itl/writer/v1/prepared/" + key([candidate, change]), candidate)
+                    if integration and not explicit and attempt_no + 1 < max_attempts:
+                        with landing.sync_lock(root):
+                            refresh(authority)
+                        continue
+                print(json.dumps(result, sort_keys=True))
+                return 1
+        else:
+            check = Evidence(authority, services)
+            attempt = authority.request(
+                submission,
+                parents[0],
+                candidate,
+                paths=paths,
+                producer=services.state.running_session(),
+                policy=check.policy(candidate),
+                phase=phase,
+            )
+            # A phase's private commit can be retained before its watcher admits the complete phase.
+            result = {"state": "prepared", "submission": submission, "attempt": attempt["attempt"],
+                      "candidate": candidate, "integrity": {"status": "pending-admission"}}
+        break
+    view_target = (
+        authority.ref(LINE)
+        if integration and result["state"] == "satisfied"
+        else candidate
+    )
+    if integration:
+        with landing.sync_lock(root):
+            try:
+                update_view(root, view_target, snapshot, parents[1:] if only else [])
+            except WriterError as exc:
+                try:
+                    refresh(authority)
+                except WriterError:
+                    result["workspaceView"] = {"state": "pending", "reason": str(exc)}
     else:
-        check = Evidence(authority, services)
-        attempt = authority.request(
-            submission,
-            parents[0],
-            candidate,
-            paths=paths,
-            producer=services.state.running_session(),
-            policy=check.policy(candidate),
-            phase=phase,
-        )
-        # A phase's private commit can be retained before its watcher admits the complete phase.
-        result = {"state": "prepared", "submission": submission, "attempt": attempt["attempt"],
-                  "candidate": candidate, "integrity": {"status": "pending-admission"}}
-    try:
-        update_view(root, candidate, snapshot, parents[1:] if only else [])
-    except WriterError as exc:
-        result["workspaceView"] = {"state": "pending", "reason": str(exc)}
+        try:
+            update_view(root, view_target, snapshot, parents[1:] if only else [])
+        except WriterError as exc:
+            result["workspaceView"] = {"state": "pending", "reason": str(exc)}
     if result["state"] == "prepared":
         print(f"prepared {change[:12]} in this workspace, awaiting canonical admission and integrity checks")
     else:

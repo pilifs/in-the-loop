@@ -107,7 +107,7 @@ def collect(run: Run) -> dict | None:
         interrupted = staging.is_dir() and next(staging.glob("*/*/result.json"), None) is not None
         if not status or not (in_state(status, "finished") or status.get("collectedNotCommitted") or interrupted):
             return project_deliveries(run)
-        r = pipeline(root, "collect", "--json")
+        r = pipeline(root, "collect", "--json", "--keep-staged")
         try:
             said = json.loads(r.stdout) if r.returncode == 0 else None
         except ValueError:
@@ -115,9 +115,12 @@ def collect(run: Run) -> dict | None:
         if said is None:
             raise Problem(f"pipeline.py collect failed: {(r.stderr or r.stdout).strip()[-600:]}")
         ids = [row["id"] for row in said["collected"]] + [row["id"] for row in said.get("uncommitted") or []]
+        staged_kept = list(said.get("stagedKept") or [])
         if not ids:
             if said.get("integrityFailures"):
                 return {"collected": [], "attention": said["integrityFailures"]}
+            if staged_kept:
+                pipeline(root, "collect", "--json", "--release-staged", *staged_kept)
             return None  # every result here was collected before and is committed: nothing new to commit
         # Keep paths in the pipeline's generated collection message useful in another checkout.
         title, body = (run_common.portable(said["commit"][part], root) for part in ("summary", "body"))
@@ -127,6 +130,8 @@ def collect(run: Run) -> dict | None:
                             "-m", title, "-m", f"{body} Collected by the watcher of the {run.name} run, which keeps the "
                                                f"queue while the run is under way."],
                            cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        if c.returncode == 0 and staged_kept:
+            pipeline(root, "collect", "--json", "--release-staged", *staged_kept)
     results, attention = [], list(said.get("integrityFailures") or [])
     for job in ids:
         try:
@@ -486,7 +491,7 @@ def tend(run: Run) -> dict | None:
                         **({"started": early} if early else {})}
     if completed := completed_work(run, got, early, first):
         return completed
-    status = queue(run.root)
+    status = first if (first is not None and not got and not early) else queue(run.root)
     if not status:
         return early
     try:

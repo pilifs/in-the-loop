@@ -34,6 +34,15 @@ CONSUMERS = (
 MAINTENANCE_DRAIN = ("private-transfer", "notify", "projections")
 MAINTENANCE_PROJECTIONS = ("finding-numbers", "test-costs", "script-inventory", "candidate-page", "metrics")
 MAINTENANCE_CONSUMERS = MAINTENANCE_DRAIN + MAINTENANCE_PROJECTIONS
+LEASE_SECONDS = 300
+MAX_RETRIES = 20
+TRANSIENT_RETRY_MARKERS = (
+    "waiting for ",
+    "awaiting ",
+    "stale",
+    "Concurrent checkout",
+    "writer generation changed",
+)
 
 
 def _due_consumers(authority, names):
@@ -115,7 +124,7 @@ def consume(s, authority, name, limit):
         name,
         handler,
         limit=limit,
-        lease_seconds=3600,
+        lease_seconds=LEASE_SECONDS,
         handler_version=writer_reviews.HANDLER if name == "review" else None,
     )
 
@@ -168,9 +177,18 @@ def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None
             except Exception as exc:
                 # This is the independent worker boundary. An unforeseen renderer or transport exception
                 # must retain its original input and release the lease for retry after a repair.
-                state, result = "retry", {"reason": str(exc)}
+                reason = str(exc)
+                transient = any(marker in reason for marker in TRANSIENT_RETRY_MARKERS)
+                if not transient and lease["try"] >= MAX_RETRIES:
+                    state, result = "blocked", {"reason": reason, "maxRetries": MAX_RETRIES}
+                else:
+                    state, result = "retry", {"reason": reason}
                 if handler_version:
                     result["handlerVersion"] = handler_version
+            except BaseException:
+                with contextlib.suppress(Exception):
+                    ledger.release_lease(lease)
+                raise
             else:
                 state = "blocked" if result.get("state") == "launch_unknown" else "done"
             if authority.mode() != generation:

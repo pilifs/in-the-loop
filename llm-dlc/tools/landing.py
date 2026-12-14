@@ -147,8 +147,23 @@ def check_logs(root: Path, rev: str = "@-") -> dict | None:
                       f"{(r.stderr or r.stdout).strip()[-600:]}") from None
 
 
+def _canonical_line_tip(root: Path) -> str | None:
+    try:
+        from commit_writer import LINE
+        import queue_state
+        from writer_workspace import configured
+
+        authority = configured(root)
+        if authority and queue_state.watcher_root(root) == root.resolve():
+            return authority.ref(LINE)
+    except Exception:
+        return None
+    return None
+
+
 def merged_in(root: Path, workspace: str) -> bool:
-    return is_ancestor(root, commit_id(root, f"{workspace}@-"), commit_id(root, "@-"))
+    tip = _canonical_line_tip(root) or commit_id(root, "@-")
+    return is_ancestor(root, commit_id(root, f"{workspace}@-"), tip)
 
 
 def onto_line(root: Path, workspace: str) -> str:
@@ -160,7 +175,10 @@ def onto_line(root: Path, workspace: str) -> str:
     folder = known[workspace]
     if folder is None or not folder.is_dir():
         raise Problem(f"jj knows the workspace {workspace} but not its folder")
-    heads = jj(root, "log", "--no-graph", "-r", "@-", "-T", 'commit_id ++ "\n"').stdout.split()
+    if canonical := _canonical_line_tip(root):
+        heads = [canonical]
+    else:
+        heads = jj(root, "log", "--no-graph", "-r", "@-", "-T", 'commit_id ++ "\n"').stdout.split()
     if len(heads) != 1:
         raise Problem("the default workspace is in the middle of a merge: commit it first")
     if commit_id(root, f"{workspace}@-") == heads[0]:

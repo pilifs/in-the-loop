@@ -246,11 +246,20 @@ class Ledger:
         )
         return changed.rowcount == 1
 
-    def retry(self, event, consumer):
+    def release_lease(self, lease):
+        changed = self.db.execute(
+            """UPDATE deliveries SET state='pending',token=NULL,expiry=NULL,due=0,tries=MAX(0,tries-1)
+            WHERE event=? AND consumer=? AND state='leased' AND token=?""",
+            (lease["event"]["id"], lease["consumer"], lease["token"]),
+        )
+        return changed.rowcount == 1
+
+    def retry(self, event, consumer, *, include_leased=False):
+        states = "('retry','blocked','leased')" if include_leased else "('retry','blocked')"
         return bool(
             self.db.execute(
-                """UPDATE deliveries SET state='pending',due=0
-            WHERE event=? AND consumer=? AND state IN ('retry','blocked')""",
+                f"""UPDATE deliveries SET state='pending',token=NULL,expiry=NULL,due=0
+            WHERE event=? AND consumer=? AND state IN {states}""",
                 (event, consumer),
             ).rowcount
         )

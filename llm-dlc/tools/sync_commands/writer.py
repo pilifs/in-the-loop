@@ -89,6 +89,67 @@ def submit(
     return authority.admit(request["attempt"], check.evaluate, fence=fence)
 
 
+def _log_serve(stream, scope, message):
+    from datetime import datetime, timezone
+
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    print(f"{stamp} [{scope}] {message}", file=stream, flush=True)
+
+
+def _prune_heads(writer, ledger, *, dry_run=False):
+    from writer_workspace import jj
+
+    tip = writer.ref(LINE)
+    if not tip:
+        raise WriterError("no canonical writer line is installed")
+    out = jj(
+        writer.root,
+        "log",
+        "--no-graph",
+        "-r",
+        f"visible_heads() ~ working_copies() ~ immutable() ~ ::{tip}",
+        "-T",
+        'commit_id ++ "\\t" ++ if(empty, "1", "0") ++ "\\t" ++ description.first_line() ++ "\\n"',
+        snapshot=False,
+    )
+    stale_candidates = set()
+    recorded_candidates = set()
+    for row in ledger.db.execute("SELECT id, state FROM attempts").fetchall():
+        try:
+            req = writer.saved_attempt(row["id"])
+        except WriterError:
+            continue
+        cand = req.get("candidate")
+        if not cand:
+            continue
+        if row["state"] == "stale":
+            stale_candidates.add(cand)
+        elif row["state"] in ("recorded", "blocked"):
+            recorded_candidates.add(cand)
+    prepared_refs = set(
+        writer.call("for-each-ref", "--format=%(objectname)", "refs/itl/writer/v1/prepared/").decode().splitlines()
+    )
+    stale_candidates -= recorded_candidates
+    targets = []
+    for line in out.splitlines():
+        if not line.strip():
+            continue
+        parts = line.split("\t", 2)
+        cid = parts[0].strip()
+        desc = parts[2].strip() if len(parts) > 2 else ""
+        if not cid:
+            continue
+        if cid in stale_candidates:
+            targets.append({"commit": cid, "kind": "stale-attempt", "description": desc})
+        elif not desc and cid not in recorded_candidates and cid not in prepared_refs:
+            targets.append({"commit": cid, "kind": "undescribed-scratch", "description": ""})
+    if not dry_run and targets:
+        cids = [row["commit"] for row in targets]
+        for i in range(0, len(cids), 100):
+            jj(writer.root, "abandon", *cids[i : i + 100], snapshot=False)
+    return {"dryRun": bool(dry_run), "count": len(targets), "pruned": targets}
+
+
 def run(services: Services, argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="sync.py writer", description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
@@ -142,6 +203,9 @@ def run(services: Services, argv: list[str]) -> int:
     retry = commands.add_parser("retry")
     retry.add_argument("event")
     retry.add_argument("consumer")
+    retry.add_argument("--include-leased", action="store_true", help="also release and retry a currently leased delivery")
+    prune = commands.add_parser("prune-heads", help="abandon orphaned scratch and stale-attempt jj heads off the canonical line")
+    prune.add_argument("--dry-run", action="store_true", help="list prunable heads without abandoning them")
     commands.add_parser("rebuild", help="rebuild read-only views from recorded facts without running effects")
     backup = commands.add_parser("backup", help="preserve the paused refs, command ledger and accepted cut bytes")
     backup.add_argument("--to", required=True)
@@ -211,8 +275,9 @@ def run(services: Services, argv: list[str]) -> int:
                 services, writer, full_sha(args.base), args.repository, args.binding_index
             )
         elif args.action in ("submit", "resume"):
+            import landing
             import queue_state
-            from writer_workspace import private_phase
+            from writer_workspace import private_phase, refresh
 
             integration = queue_state.watcher_root(writer.root).resolve() == writer.root.resolve()
             if not integration and private_phase(writer.root):
@@ -227,6 +292,13 @@ def run(services: Services, argv: list[str]) -> int:
                     raise WriterError("resume this scoped phase through the owning watcher's landing")
                 check_owners(writer, request["before"], request["candidate"])
                 result = writer.admit(args.attempt, Evidence(writer, services).evaluate)
+            if integration and result.get("state") in ("accepted", "satisfied"):
+                with landing.sync_lock(writer.root):
+                    try:
+                        checkout = refresh(writer)
+                    except WriterError as exc:
+                        checkout = {"state": "pending", "reason": str(exc)}
+                result = {**result, "workspaceView": checkout}
         elif args.action == "receipt":
             result = (
                 writer.receipt(args.submission) or writer.pending_receipt(args.submission)
@@ -253,18 +325,42 @@ def run(services: Services, argv: list[str]) -> int:
 
             if args.interval <= 0:
                 raise WriterError("consumer interval must be positive")
-            while True:
-                if args.consumer == "poll" and writer.mode()["mode"] == "active":
-                    writer_polls.due(writer, args.interval)
-                if args.consumer == "maintenance":
-                    rows = writer_effects.maintenance(services, writer)
-                else:
-                    rows = writer_effects.consume(services, writer, args.consumer, 1)
-                if args.once:
-                    result = {"receipts": rows}
-                    break
-                if not rows:
-                    time.sleep(args.interval)
+            if not args.once:
+                _log_serve(sys.stdout, args.consumer, f"started interval={args.interval:g}s")
+            try:
+                while True:
+                    if args.consumer == "poll" and writer.mode()["mode"] == "active":
+                        writer_polls.due(writer, args.interval)
+                    if args.consumer == "maintenance":
+                        rows = writer_effects.maintenance(services, writer)
+                    else:
+                        rows = writer_effects.consume(services, writer, args.consumer, 1)
+                    if args.once:
+                        result = {"receipts": rows}
+                        break
+                    for row in rows:
+                        detail = row.get("result") or {}
+                        extra = (
+                            f"reason={detail['reason'][:160]}"
+                            if isinstance(detail, dict) and detail.get("reason")
+                            else f"rev={str(detail['revision'])[:12]}"
+                            if isinstance(detail, dict) and detail.get("revision")
+                            else f"state={detail['state']}"
+                            if isinstance(detail, dict) and detail.get("state")
+                            else ""
+                        )
+                        _log_serve(
+                            sys.stdout,
+                            args.consumer,
+                            f"{row['consumer']} event={row['event'][:12]} state={row['state']} try={row['try']}"
+                            + (f" {extra}" if extra else ""),
+                        )
+                    if not rows:
+                        time.sleep(args.interval)
+            except (KeyboardInterrupt, SystemExit):
+                if not args.once:
+                    _log_serve(sys.stdout, args.consumer, "stopped")
+                raise
         elif args.action == "capture":
             from capture_store import capture_pending, capture_session
 
@@ -305,7 +401,9 @@ def run(services: Services, argv: list[str]) -> int:
                 elif args.action == "rebuild":
                     result = {"views": ledger.rebuild(), "externalActions": 0, "cursor": ledger.cursor()}
                 elif args.action == "retry":
-                    result = {"retried": ledger.retry(args.event, args.consumer)}
+                    result = {"retried": ledger.retry(args.event, args.consumer, include_leased=args.include_leased)}
+                elif args.action == "prune-heads":
+                    result = _prune_heads(writer, ledger, dry_run=args.dry_run)
                 else:
                     if args.consumer and args.consumer not in writer_effects.CONSUMERS:
                         raise WriterError("unknown delivery consumer " + args.consumer)

@@ -86,6 +86,16 @@ class Landed:
             self.why = "this checkout is no jj repository: nothing is landed in it"
             return
         try:
+            from commit_writer import LINE
+            from writer_workspace import configured
+
+            authority = configured(root)
+            if authority and watcher_root(root) == root.resolve() and (tip := authority.ref(LINE)):
+                self.commit = tip
+                return
+        except Exception:
+            pass
+        try:
             self.commit = run_common.working_parents(root)[0]
         except run_common.Problem as exc:
             self.why = str(exc)

@@ -2,11 +2,11 @@
 
 import json
 
-from commit_writer import WriterError, path_scope
+from commit_writer import LINE, WriterError, path_scope
 import git_objects
 from writer_checks import Evidence
 from writer_commit import preparation
-from writer_workspace import jj, refresh
+from writer_workspace import abandon_candidate, jj, refresh
 
 
 def materialize(authority, revision, paths, destination):
@@ -40,6 +40,12 @@ def publish(authority, services, submission, before, files, message, *, fence=No
     if result := authority.receipt(submission):
         return result
     paths = path_scope(list(files))
+    current = authority.ref(LINE)
+    if current != before:
+        raise WriterError(
+            "generated publication is pending: "
+            + json.dumps({"state": "stale", "expected": before, "observed": current, "submission": submission}, sort_keys=True)
+        )
     with preparation(authority.root, [before]) as folder:
         for i in range(0, len(paths), 150):
             jj(folder, "sparse", "set", *(arg for name in paths[i : i + 150] for arg in ("--add", name)), snapshot=True)
@@ -70,6 +76,8 @@ def publish(authority, services, submission, before, files, message, *, fence=No
 
         result = authority.admit(request["attempt"], evaluate, fence=fence)
     if result["state"] not in ("accepted", "satisfied"):
+        if candidate != before:
+            abandon_candidate(authority.root, candidate)
         raise WriterError("generated publication is pending: " + json.dumps(result, sort_keys=True))
     import landing
     import queue_state
