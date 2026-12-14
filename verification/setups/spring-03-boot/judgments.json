@@ -29,5 +29,12 @@
     "what": "Dependencies at a -SNAPSHOT version are resolved as repo.spring.io/snapshot serves them now, and recorded by digest. B02, B07 and B08 name Spring Framework 7.0.10-SNAPSHOT and B04 7.0.11-SNAPSHOT on both sides; the other six cases name the released 7.0.10 or 7.0.11",
     "why": "Every pin is a Spring Boot 4.0.x maintenance snapshot (4.0.9- to 4.0.11-SNAPSHOT) whose own modules are built from the pin. repo.spring.io/snapshot is the profile's repository and allowed. A Framework snapshot it serves today may be a later build than the one the pin was tested against, or may be gone now that 7.0.10 and 7.0.11 are released. Where it is served, both sides of a case share it by digest, and the domain agent should say that the Framework jar was the served snapshot where a claim could depend on it. Where it is not, the task is withheld and the setup's fallback ladder applies.",
     "at": "2026-12-14T18:59:20+00:00"
+  },
+  {
+    "by": "setup agent of spring-03-boot (Claude Opus 5.5)",
+    "what": "B03's named test class stays in the case and is not proposed for the Spring Boot build profile; no profile-proposal.json is written for this setup",
+    "why": "The record flags B03's tests option because a profile holds tests only as defaultTests, the selector expand gives every Spring Boot landing that changed no test class. OriginTrackedPropertiesLoaderTests is the regression of one landing (#52989, whose changed resource test-properties.properties feeds compareToJavaProperties), not a fact about building the repository, and as a default it would run the wrong class for the next such case. Its receipt 6a70dae28ada shows the class at both pins (45 tests each side) and the transplant failing compareToJavaProperties alone, so it serves this case. Every other setting that made the ten tasks ready is already the profile's (skip-buildsrc-tests), so there is nothing reusable to propose. The flag stays in the record by design.",
+    "case": "B03",
+    "at": "2026-12-14T20:06:20+00:00"
   }
 ]

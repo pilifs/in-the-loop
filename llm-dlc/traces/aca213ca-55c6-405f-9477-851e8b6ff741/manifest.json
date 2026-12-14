@@ -12,25 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-14T18:53:04.395Z",
-  "ended": "2026-12-14T19:01:01.281Z",
-  "duration_seconds": 477,
+  "ended": "2026-12-14T20:07:08.829Z",
+  "duration_seconds": 4444,
   "stats": {
-    "turns": 1,
-    "api_calls": 45,
-    "tool_calls": 47,
+    "turns": 5,
+    "api_calls": 76,
+    "tool_calls": 80,
     "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 148211,
+    "compactions": 1,
+    "peak_context_tokens": 153390,
     "usage": {
-      "input_tokens": 90,
-      "output_tokens": 24501,
-      "cache_read_input_tokens": 5171079,
-      "cache_creation_input_tokens": 136399
+      "input_tokens": 154,
+      "output_tokens": 40646,
+      "cache_read_input_tokens": 8298988,
+      "cache_creation_input_tokens": 263695
     }
   },
   "tools": {
-    "Bash": 45,
-    "Read": 1,
+    "Bash": 73,
+    "Read": 5,
+    "Edit": 1,
     "Write": 1
   },
   "files_touched": [
@@ -40,24 +41,38 @@
     {
       "index": 0,
       "started": "2026-12-14T18:53:04.395Z",
-      "ended": "2026-12-14T19:01:01.281Z",
+      "ended": "2026-12-14T19:11:20.985Z",
       "turns": 1,
-      "api_calls": 45,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 24501,
-        "cache_read_input_tokens": 5171079,
-        "cache_creation_input_tokens": 136399
+        "input_tokens": 96,
+        "output_tokens": 26415,
+        "cache_read_input_tokens": 5618172,
+        "cache_creation_input_tokens": 141578
       },
-      "peak_context_tokens": 148211
+      "peak_context_tokens": 153390
+    },
+    {
+      "index": 1,
+      "started": "2026-12-14T19:12:18.687Z",
+      "ended": "2026-12-14T20:07:08.829Z",
+      "turns": 4,
+      "api_calls": 28,
+      "usage": {
+        "input_tokens": 58,
+        "output_tokens": 14231,
+        "cache_read_input_tokens": 2680816,
+        "cache_creation_input_tokens": 122117
+      },
+      "peak_context_tokens": 133929
     }
   ],
   "log": {
-    "sha256": "6fe1c120afbfad87aa4108eeb8b39e5061fd8d8918f613062019453d406d5e33",
-    "bytes": 368203,
-    "lines": 195,
+    "sha256": "60d3c7928c64ab1f92f7ec5c5bd7c0649fd548adf0caa20511c9d89755257e12",
+    "bytes": 655686,
+    "lines": 374,
     "gzip_bytes": null,
-    "cutId": "dcba57c7bf296791a0a22b923fbd240a9301f24e25148d19bb87a77463b41da1",
+    "cutId": "f53589dd239c51ec308972b63ada96005774aae0f3cc565ad9277c8a6219f70e",
     "generation": 1,
     "stream": "aca213ca-55c6-405f-9477-851e8b6ff741"
   },
@@ -94,6 +109,14 @@
       "summary": "Record the spring-03-boot setup's judgment calls while its resolutions run",
       "body": "Five judgment calls of the spring-03-boot setup (judgments.json): no routing index or comparison registration (a Brief Workflow entry with no routing record); the runtime closure of core/spring-boot, module/spring-boot-web-server or module/spring-boot-actuator that each case keeps; tests-run for every case, with B03 naming OriginTrackedPropertiesLoaderTests because its landing changed only a test resource; the S01-S50 keys (all 18 revisions are unsigned); and how the Spring Framework 7.0.10/7.0.11 -SNAPSHOT dependencies of B02, B04, B07 and B08 are taken. The setup page llm-dlc/loops/spring-03-boot-setup.md says what was asked, and confirms from the mirror the brief's EW-1 loader blob 6d97623e at both named revisions. Its Setup record section follows when the ten resolutions settle.",
       "log_sha256": "6fe1c120afbfad87aa4108eeb8b39e5061fd8d8918f613062019453d406d5e33"
+    },
+    {
+      "change_id": "twlpnpkpztzoxnvutxznzollxprmykmz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the spring-03-boot setup: all ten cases ready at tests-run",
+      "body": "The ten task jobs of batch spring-03-boot (Spring Boot #52877, #52206, #52989, #52657, #52557, #52528, #52205, #52282, #52991, #52992) all passed. setup.py wait --phase tasks settled them with every row passed. setup.py record now writes the setup record into llm-dlc/loops/spring-03-boot-setup.md and verification/setups/spring-03-boot/setup-record.{md,json}: 10 asked, 10 ready at tests-run, 0 withheld, 6 judgment calls.\n\nEach receipt shows one fetch run and one offline run, with no warnings. In every case the fix's landed tests pass and the parent's own tests pass at the parent. The transplant (the fix's tests on the parent's code) fails only on the landing's regression tests; for B03 that is OriginTrackedPropertiesLoaderTests.compareToJavaProperties, the class its case names. The Framework snapshots were still served as timestamped builds: 7.0.10-20261016.104357-125 for B02, B07 and B08, and 7.0.11-20261112.162258-46 for B04, recorded by digest, so no fallback was needed.\n\nNew judgment J6: B03's named test class stays in the case and is not proposed for the build profile. A profile holds a test only as defaultTests for every Spring Boot landing, so the record's 'in no build profile' flag for it remains by design. No profile-proposal.json is written. setup.py check is clean.",
+      "log_sha256": "60d3c7928c64ab1f92f7ec5c5bd7c0649fd548adf0caa20511c9d89755257e12"
     }
   ],
   "logs": {
@@ -130,6 +153,15 @@
       "lines": 195,
       "gzip_bytes": null,
       "cutId": "dcba57c7bf296791a0a22b923fbd240a9301f24e25148d19bb87a77463b41da1",
+      "stream": "aca213ca-55c6-405f-9477-851e8b6ff741",
+      "generation": 1
+    },
+    "60d3c7928c64ab1f92f7ec5c5bd7c0649fd548adf0caa20511c9d89755257e12": {
+      "url": null,
+      "bytes": 655686,
+      "lines": 374,
+      "gzip_bytes": null,
+      "cutId": "f53589dd239c51ec308972b63ada96005774aae0f3cc565ad9277c8a6219f70e",
       "stream": "aca213ca-55c6-405f-9477-851e8b6ff741",
       "generation": 1
     }
