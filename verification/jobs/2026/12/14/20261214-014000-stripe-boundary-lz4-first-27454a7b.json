@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-014000-stripe-boundary-lz4-first-27454a7b",
+  "title": "XXH32 stream reads on lz4-java 1.7.1 and 1.8.0 against the stripe model, under the warm premise",
+  "description": "Each read returns the one-shot XXH32 of the bytes consumed since the last reset, whatever the partition: after the prefix, after the reset and after the partitioned payload, where two consecutive reads agree. The caller's arrays are unchanged, and history returns 1. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stripe-boundary-lz4-warm"
+    ]
+  },
+  "case": "stripe-boundary-lz4-warm",
+  "batch": {
+    "id": "stripe-boundary-lz4-warm",
+    "row": "first",
+    "work": "27454a7b073928016b516e5586b2f65fc7bc0ad01d8ba00e9f2705732d4fdbe6"
+  },
+  "submitted": {
+    "at": "2026-12-14T01:40:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stripe-boundary-lz4-warm/plan.json 7bba5cbb8d28ff00e337b4b03cf7cba5f832f83a8872daee71b128e97956ecb8 first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stripe-boundary-lz4-warm/runs"
+  ]
+}

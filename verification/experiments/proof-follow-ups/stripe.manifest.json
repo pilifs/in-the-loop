@@ -1,0 +1,643 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "proof-follow-ups-3-stripe",
+ "created": "2026-12-14T09:00:00+00:00",
+ "title": "XXH32 stripe-boundary equivalence on Commons Codec and lz4-java: transition, baseline, controls and warm premise",
+ "template": {},
+ "rows": [
+  {
+   "row": "transition-codec-1-13",
+   "override": {
+    "title": "Check stripe-boundary equivalence on Commons Codec 1.13 by receiver transitions",
+    "description": "Relate every constructor, update, read and reset of the released XXH32 stream receiver to the registered Lean model by term identity, with unknown seed, lanes, total, tail and input bytes. Then run the registered caller streams.Partitions#history(int) on its own bytecode over 36 leaves that tile all 262,144 selectors, with free cut bits. The receiver is the one the caller constructs. Record the result of every selector, the first one that misses the assertion if any, the classes and methods read, and the cost. Envelope: 1 CPU, 4 GiB for the process tree, 600 s. The record is kept whatever it finds and is compared with the registered prediction.",
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "proof-follow-ups-3",
+    "labels": {
+     "capability": [
+      "source:provenance"
+     ]
+    },
+    "environment": {
+     "network": "none"
+    },
+    "needs": [
+     {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "resources": {
+     "cpus": 1,
+     "memory": "1G",
+     "memoryLimit": "4G",
+     "duration": "30s",
+     "timeout": "12m"
+    },
+    "steps": [
+     {
+      "name": "Run the transition arm on Commons Codec 1.13",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py codec-1.13 transition"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-follow-ups/attempts/codec-1.13/transition",
+     "verification/experiments/proof-follow-ups/attempts/codec-1.13/transition/attempt.json"
+    ]
+   }
+  },
+  {
+   "row": "transition-codec-1-14",
+   "override": {
+    "title": "Check stripe-boundary equivalence on Commons Codec 1.14 by receiver transitions",
+    "description": "Relate every constructor, update, read and reset of the released XXH32 stream receiver to the registered Lean model by term identity, with unknown seed, lanes, total, tail and input bytes. Then run the registered caller streams.Partitions#history(int) on its own bytecode over 36 leaves that tile all 262,144 selectors, with free cut bits. The receiver is the one the caller constructs. Record the result of every selector, the first one that misses the assertion if any, the classes and methods read, and the cost. Envelope: 1 CPU, 4 GiB for the process tree, 600 s. The record is kept whatever it finds and is compared with the registered prediction.",
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "proof-follow-ups-3",
+    "labels": {
+     "capability": [
+      "source:provenance"
+     ]
+    },
+    "environment": {
+     "network": "none"
+    },
+    "needs": [
+     {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "resources": {
+     "cpus": 1,
+     "memory": "1G",
+     "memoryLimit": "4G",
+     "duration": "30s",
+     "timeout": "12m"
+    },
+    "steps": [
+     {
+      "name": "Run the transition arm on Commons Codec 1.14",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py codec-1.14 transition"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-follow-ups/attempts/codec-1.14/transition",
+     "verification/experiments/proof-follow-ups/attempts/codec-1.14/transition/attempt.json"
+    ]
+   }
+  },
+  {
+   "row": "transition-lz4-1-7-1",
+   "override": {
+    "title": "Check stripe-boundary equivalence on lz4-java 1.7.1 by receiver transitions",
+    "description": "Relate every constructor, update, read and reset of the released XXH32 stream receiver to the registered Lean model by term identity, with unknown seed, lanes, total, tail and input bytes. Then run the registered caller streams.Partitions#history(int) on its own bytecode over 36 leaves that tile all 262,144 selectors, with free cut bits. The premise is warm: an earlier XXHashFactory.safeInstance() returned in this JVM, which the arm derives from the factory's own bytecode under the registered environment. It also runs the caller from classes in their initial state under the same stated environment, where the caller's lookup is the factory's first call, and keeps that as a row of its own. Record the result of every selector, the first one that misses the assertion if any, the classes and methods read, and the cost. Envelope: 1 CPU, 4 GiB for the process tree, 600 s. The record is kept whatever it finds and is compared with the registered prediction.",
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "proof-follow-ups-3",
+    "labels": {
+     "capability": [
+      "source:provenance"
+     ]
+    },
+    "environment": {
+     "network": "none"
+    },
+    "needs": [
+     {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "resources": {
+     "cpus": 1,
+     "memory": "1G",
+     "memoryLimit": "4G",
+     "duration": "30s",
+     "timeout": "12m"
+    },
+    "steps": [
+     {
+      "name": "Run the transition arm on lz4-java 1.7.1",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.7.1 transition"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.7.1/transition",
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.7.1/transition/attempt.json"
+    ]
+   }
+  },
+  {
+   "row": "transition-lz4-1-8-0",
+   "override": {
+    "title": "Check stripe-boundary equivalence on lz4-java 1.8.0 by receiver transitions",
+    "description": "Relate every constructor, update, read and reset of the released XXH32 stream receiver to the registered Lean model by term identity, with unknown seed, lanes, total, tail and input bytes. Then run the registered caller streams.Partitions#history(int) on its own bytecode over 36 leaves that tile all 262,144 selectors, with free cut bits. The premise is warm: an earlier XXHashFactory.safeInstance() returned in this JVM, which the arm derives from the factory's own bytecode under the registered environment. It also runs the caller from classes in their initial state under the same stated environment, where the caller's lookup is the factory's first call, and keeps that as a row of its own. Record the result of every selector, the first one that misses the assertion if any, the classes and methods read, and the cost. Envelope: 1 CPU, 4 GiB for the process tree, 600 s. The record is kept whatever it finds and is compared with the registered prediction.",
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "proof-follow-ups-3",
+    "labels": {
+     "capability": [
+      "source:provenance"
+     ]
+    },
+    "environment": {
+     "network": "none"
+    },
+    "needs": [
+     {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "resources": {
+     "cpus": 1,
+     "memory": "1G",
+     "memoryLimit": "4G",
+     "duration": "30s",
+     "timeout": "12m"
+    },
+    "steps": [
+     {
+      "name": "Run the transition arm on lz4-java 1.8.0",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.8.0 transition"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/transition",
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/transition/attempt.json"
+    ]
+   }
+  },
+  {
+   "row": "monolith-codec-1-13",
+   "override": {
+    "title": "Check the same caller on Commons Codec 1.13 with the baseline checker in one run",
+    "description": "Run the pinned baseline checker (jvmcontract, native engine, strict gaps, unwind 160, array length 128) on the same compiled caller streams.Partitions#history(int), guard, assertion and release archive as the transition arm, in one run. It is the matched arm of the comparison: 1 CPU, 4 GiB for the process tree, 600 s. The checker starts from classes in their initial state. Record its verdict or the first place it stops, its search numbers and its cost.",
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "proof-follow-ups-3",
+    "labels": {
+     "capability": [
+      "source:provenance",
+      "jvmcontract:prove"
+     ]
+    },
+    "environment": {
+     "network": "none"
+    },
+    "needs": [
+     {
+      "readiness": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "resources": {
+     "cpus": 1,
+     "memory": "4G",
+     "memoryLimit": "4G",
+     "duration": "10m",
+     "timeout": "12m"
+    },
+    "steps": [
+     {
+      "name": "Run the monolith arm on Commons Codec 1.13",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py codec-1.13 monolith"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-follow-ups/attempts/codec-1.13/monolith",
+     "verification/experiments/proof-follow-ups/attempts/codec-1.13/monolith/attempt.json"
+    ]
+   }
+  },
+  {
+   "row": "monolith-codec-1-14",
+   "override": {
+    "title": "Check the same caller on Commons Codec 1.14 with the baseline checker in one run",
+    "description": "Run the pinned baseline checker (jvmcontract, native engine, strict gaps, unwind 160, array length 128) on the same compiled caller streams.Partitions#history(int), guard, assertion and release archive as the transition arm, in one run. It is the matched arm of the comparison: 1 CPU, 4 GiB for the process tree, 600 s. The checker starts from classes in their initial state. Record its verdict or the first place it stops, its search numbers and its cost.",
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "proof-follow-ups-3",
+    "labels": {
+     "capability": [
+      "source:provenance",
+      "jvmcontract:prove"
+     ]
+    },
+    "environment": {
+     "network": "none"
+    },
+    "needs": [
+     {
+      "readiness": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "resources": {
+     "cpus": 1,
+     "memory": "4G",
+     "memoryLimit": "4G",
+     "duration": "10m",
+     "timeout": "12m"
+    },
+    "steps": [
+     {
+      "name": "Run the monolith arm on Commons Codec 1.14",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py codec-1.14 monolith"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-follow-ups/attempts/codec-1.14/monolith",
+     "verification/experiments/proof-follow-ups/attempts/codec-1.14/monolith/attempt.json"
+    ]
+   }
+  },
+  {
+   "row": "monolith-lz4-1-7-1",
+   "override": {
+    "title": "Check the same caller on lz4-java 1.7.1 with the baseline checker in one run",
+    "description": "Run the pinned baseline checker (jvmcontract, native engine, strict gaps, unwind 160, array length 128) on the same compiled caller streams.Partitions#history(int), guard, assertion and release archive as the transition arm, in one run. It is the matched arm of the comparison: 1 CPU, 4 GiB for the process tree, 600 s. The checker starts from classes in their initial state. Record its verdict or the first place it stops, its search numbers and its cost.",
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "proof-follow-ups-3",
+    "labels": {
+     "capability": [
+      "source:provenance",
+      "jvmcontract:prove"
+     ]
+    },
+    "environment": {
+     "network": "none"
+    },
+    "needs": [
+     {
+      "readiness": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "resources": {
+     "cpus": 1,
+     "memory": "4G",
+     "memoryLimit": "4G",
+     "duration": "10m",
+     "timeout": "12m"
+    },
+    "steps": [
+     {
+      "name": "Run the monolith arm on lz4-java 1.7.1",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.7.1 monolith"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.7.1/monolith",
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.7.1/monolith/attempt.json"
+    ]
+   }
+  },
+  {
+   "row": "monolith-lz4-1-8-0",
+   "override": {
+    "title": "Check the same caller on lz4-java 1.8.0 with the baseline checker in one run",
+    "description": "Run the pinned baseline checker (jvmcontract, native engine, strict gaps, unwind 160, array length 128) on the same compiled caller streams.Partitions#history(int), guard, assertion and release archive as the transition arm, in one run. It is the matched arm of the comparison: 1 CPU, 4 GiB for the process tree, 600 s. The checker starts from classes in their initial state. Record its verdict or the first place it stops, its search numbers and its cost.",
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "proof-follow-ups-3",
+    "labels": {
+     "capability": [
+      "source:provenance",
+      "jvmcontract:prove"
+     ]
+    },
+    "environment": {
+     "network": "none"
+    },
+    "needs": [
+     {
+      "readiness": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "resources": {
+     "cpus": 1,
+     "memory": "4G",
+     "memoryLimit": "4G",
+     "duration": "10m",
+     "timeout": "12m"
+    },
+    "steps": [
+     {
+      "name": "Run the monolith arm on lz4-java 1.8.0",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.8.0 monolith"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/monolith",
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/monolith/attempt.json"
+    ]
+   }
+  },
+  {
+   "row": "controls-codec-1-13",
+   "override": {
+    "title": "Check that changed copies of Commons Codec 1.13 are noticed by the stripe-boundary checks",
+    "description": "Change one instruction of the released receiver at a time (a reset that keeps the live length, a first stripe that takes one byte fewer, a little-endian read that shifts its second byte by nine, and the family's signed widening or throwing factory self-check), and run each copy through the receiver relation, the selector cover and the original JVM on every history. Each change must stop the relation at the transition it breaks, the cover and the JVM must count the same failed histories, and a receipt of the released classes must not cover the changed class. A caller and scalar compiled from other source must be refused by digest. The released archive goes through the same driver first.",
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "proof-follow-ups-3",
+    "labels": {
+     "capability": [
+      "source:provenance"
+     ]
+    },
+    "environment": {
+     "network": "none"
+    },
+    "needs": [
+     {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "resources": {
+     "cpus": 1,
+     "memory": "1G",
+     "memoryLimit": "4G",
+     "duration": "1m",
+     "timeout": "12m"
+    },
+    "steps": [
+     {
+      "name": "Run the controls arm on Commons Codec 1.13",
+      "phase": "test",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py codec-1.13 controls"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-follow-ups/attempts/codec-1.13/controls",
+     "verification/experiments/proof-follow-ups/attempts/codec-1.13/controls/attempt.json"
+    ]
+   }
+  },
+  {
+   "row": "controls-codec-1-14",
+   "override": {
+    "title": "Check that changed copies of Commons Codec 1.14 are noticed by the stripe-boundary checks",
+    "description": "Change one instruction of the released receiver at a time (a reset that keeps the live length, a first stripe that takes one byte fewer, a little-endian read that shifts its second byte by nine, and the family's signed widening or throwing factory self-check), and run each copy through the receiver relation, the selector cover and the original JVM on every history. Each change must stop the relation at the transition it breaks, the cover and the JVM must count the same failed histories, and a receipt of the released classes must not cover the changed class. A caller and scalar compiled from other source must be refused by digest. The released archive goes through the same driver first.",
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "proof-follow-ups-3",
+    "labels": {
+     "capability": [
+      "source:provenance"
+     ]
+    },
+    "environment": {
+     "network": "none"
+    },
+    "needs": [
+     {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "resources": {
+     "cpus": 1,
+     "memory": "1G",
+     "memoryLimit": "4G",
+     "duration": "1m",
+     "timeout": "12m"
+    },
+    "steps": [
+     {
+      "name": "Run the controls arm on Commons Codec 1.14",
+      "phase": "test",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py codec-1.14 controls"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-follow-ups/attempts/codec-1.14/controls",
+     "verification/experiments/proof-follow-ups/attempts/codec-1.14/controls/attempt.json"
+    ]
+   }
+  },
+  {
+   "row": "controls-lz4-1-7-1",
+   "override": {
+    "title": "Check that changed copies of lz4-java 1.7.1 are noticed by the stripe-boundary checks",
+    "description": "Change one instruction of the released receiver at a time (a reset that keeps the live length, a first stripe that takes one byte fewer, a little-endian read that shifts its second byte by nine, and the family's signed widening or throwing factory self-check), and run each copy through the receiver relation, the selector cover and the original JVM on every history. Each change must stop the relation at the transition it breaks, the cover and the JVM must count the same failed histories, and a receipt of the released classes must not cover the changed class. A caller and scalar compiled from other source must be refused by digest. The released archive goes through the same driver first.",
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "proof-follow-ups-3",
+    "labels": {
+     "capability": [
+      "source:provenance"
+     ]
+    },
+    "environment": {
+     "network": "none"
+    },
+    "needs": [
+     {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "resources": {
+     "cpus": 1,
+     "memory": "1G",
+     "memoryLimit": "4G",
+     "duration": "1m",
+     "timeout": "12m"
+    },
+    "steps": [
+     {
+      "name": "Run the controls arm on lz4-java 1.7.1",
+      "phase": "test",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.7.1 controls"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.7.1/controls",
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.7.1/controls/attempt.json"
+    ]
+   }
+  },
+  {
+   "row": "controls-lz4-1-8-0",
+   "override": {
+    "title": "Check that changed copies of lz4-java 1.8.0 are noticed by the stripe-boundary checks",
+    "description": "Change one instruction of the released receiver at a time (a reset that keeps the live length, a first stripe that takes one byte fewer, a little-endian read that shifts its second byte by nine, and the family's signed widening or throwing factory self-check), and run each copy through the receiver relation, the selector cover and the original JVM on every history. Each change must stop the relation at the transition it breaks, the cover and the JVM must count the same failed histories, and a receipt of the released classes must not cover the changed class. A caller and scalar compiled from other source must be refused by digest. The released archive goes through the same driver first.",
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "proof-follow-ups-3",
+    "labels": {
+     "capability": [
+      "source:provenance"
+     ]
+    },
+    "environment": {
+     "network": "none"
+    },
+    "needs": [
+     {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "resources": {
+     "cpus": 1,
+     "memory": "1G",
+     "memoryLimit": "4G",
+     "duration": "1m",
+     "timeout": "12m"
+    },
+    "steps": [
+     {
+      "name": "Run the controls arm on lz4-java 1.8.0",
+      "phase": "test",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.8.0 controls"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls",
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/attempt.json"
+    ]
+   }
+  },
+  {
+   "row": "prologue-lz4-1-7-1",
+   "override": {
+    "title": "Observe the warm factory premise on lz4-java 1.7.1 on the original JVM",
+    "description": "Call XXHashFactory.safeInstance() once on the original JVM, print the singleton, the classes its fields hold, their archive and loader, then run all 262,144 histories after it. Compare each class with the premise the transition arm derived from the bytecode. The same program under its own URLClassLoader, a record that names the other release, and a record whose receiver is another class, must be told apart from the premise.",
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "proof-follow-ups-3",
+    "labels": {
+     "capability": [
+      "source:provenance"
+     ]
+    },
+    "environment": {
+     "network": "none"
+    },
+    "needs": [
+     {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "resources": {
+     "cpus": 1,
+     "memory": "1G",
+     "memoryLimit": "4G",
+     "duration": "30s",
+     "timeout": "12m"
+    },
+    "steps": [
+     {
+      "name": "Run the prologue arm on lz4-java 1.7.1",
+      "phase": "test",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.7.1 prologue"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.7.1/prologue",
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.7.1/prologue/attempt.json"
+    ]
+   }
+  },
+  {
+   "row": "prologue-lz4-1-8-0",
+   "override": {
+    "title": "Observe the warm factory premise on lz4-java 1.8.0 on the original JVM",
+    "description": "Call XXHashFactory.safeInstance() once on the original JVM, print the singleton, the classes its fields hold, their archive and loader, then run all 262,144 histories after it. Compare each class with the premise the transition arm derived from the bytecode. The same program under its own URLClassLoader, a record that names the other release, and a record whose receiver is another class, must be told apart from the premise.",
+    "purpose": "verify",
+    "workload": "generic",
+    "case": "proof-follow-ups-3",
+    "labels": {
+     "capability": [
+      "source:provenance"
+     ]
+    },
+    "environment": {
+     "network": "none"
+    },
+    "needs": [
+     {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac"
+    ],
+    "resources": {
+     "cpus": 1,
+     "memory": "1G",
+     "memoryLimit": "4G",
+     "duration": "30s",
+     "timeout": "12m"
+    },
+    "steps": [
+     {
+      "name": "Run the prologue arm on lz4-java 1.8.0",
+      "phase": "test",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.8.0 prologue"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/prologue",
+     "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/prologue/attempt.json"
+    ]
+   }
+  }
+ ]
+}

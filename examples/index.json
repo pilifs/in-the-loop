@@ -32712,7 +32712,8 @@
       "existingTestsPassed": null,
       "notes": [
         "The selected archive is checked independently on both releases. The comparison and controls are fixed in the stream-partitions assessment.",
-        "On both shipped lz4-java JARs the safe streaming factory passed every registered seed/length/mask history and the independent controls. The compiled selector mapping was checked separately. The cold strict proof stops at ClassLoader.loadClass in XXHashFactory.classInstance."
+        "On both shipped lz4-java JARs the safe streaming factory passed every registered seed/length/mask history and the independent controls. The compiled selector mapping was checked separately. The cold strict proof stops at ClassLoader.loadClass in XXHashFactory.classInstance.",
+        "The cold start stays this entry's question (VF-118). Run proof-follow-ups-3 (2026-12-14) ran the pinned baseline checker on it again within 1 CPU, 4 GiB and 600 s and it stopped at ClassLoader.loadClass in XXHashFactory.classInstance on both releases. Under six stated statements about the loader and reflection, the transition checker of that run follows the factory's first call on its bytecode, finds both randomized self-checks equal with the random bytes unknown, and all 262,144 selectors of this entry's caller return 1 from classes in their initial state. That is evidence under assumptions the strict checker declines, not a strict result. The warm successor is example 653 (llm-dlc/loops/proof-follow-ups-3-results.md)."
       ],
       "source": "https://github.com/lz4/lz4-java/commit/78eae489e8163e4df56735a79dd8ef9c4f4ec056",
       "target": {
@@ -33025,7 +33026,9 @@
       "existingTestsPassed": null,
       "notes": [
         "The sign of a Java int is irrelevant to the long returned by Checksum. Every digest comparison uses its unsigned 32-bit value.",
-        "The paired measurement uses the same compiled caller on both signed releases. See verification/experiments/proof-follow-ups/registration.json."
+        "The paired measurement uses the same compiled caller on both signed releases. See verification/experiments/proof-follow-ups/registration.json.",
+        "Run proof-follow-ups-3 (2026-12-14) related the released receiver to a Lean model of the stream on both releases (verification/experiments/proof-follow-ups/stripe.json, lib/benchmark/stripe-stream). On 1.14 every constructor, update, read and reset shape matches the model with the read that tests the folded flag, and all 262,144 selectors of this entry's caller return 1. On 1.13 the relation holds with the read that tests a signed 32-bit total greater than 16: exactly the 65,536 selectors with a 16-byte payload return -3, first at 32768, where the one-shot value is 0xf4379fd5 and the read returns 0x7e130e81. The kernel checked all 61 registered propositions on foundational axioms and both sides are qualified (release comparison stripe-boundary-codec, job 20261214-013000-stripe-boundary-code-first-9fea6a9f). The pinned baseline checker agrees on both releases in one bounded run. Its review is published after the run lands; the results page is llm-dlc/loops/proof-follow-ups-3-results.md.",
+        "The relation is from any related receiver state, for one update of at most 33 bytes at offset 0 or 1. A longer single update, other offsets and the one-byte update(int) are outside it."
       ],
       "source": "https://github.com/apache/commons-codec/commit/33491ff84299cc1a48031fba066e6e69f21e1861",
       "target": {
@@ -33074,6 +33077,97 @@
           "note": "the example's authored label, a historical report's or the case's own: context only; no receipt or claim status is derived from it"
         },
         "handoff": "python3 examples/tools/targets/workflow_handoff.py handoff 652 TASK"
+      }
+    },
+    {
+      "id": "653",
+      "path": "examples/653-lz4-warm-streaming-xxh32",
+      "title": "Streaming XXH32 after the safe factory has returned",
+      "summary": "After the safe factory has returned once in the JVM, a 15-byte prefix, reset, empty update and every indicated partition leave the prefix, empty and both final digests equal to scalar XXH32, and both complete input frames unchanged.",
+      "origin": "real-world",
+      "system": "lz4-java",
+      "symbol": "net.jpountz.xxhash.StreamingXXHash32#getValue()I",
+      "approach": "B11",
+      "approaches": [
+        "B11"
+      ],
+      "tags": {
+        "domain": [
+          "numeric-code"
+        ],
+        "defect": [
+          "dropped-case"
+        ],
+        "technique": [
+          "external-target",
+          "own-checker"
+        ]
+      },
+      "categories": [
+        "functional"
+      ],
+      "severity": "medium",
+      "changeKind": "refactor",
+      "verdict": null,
+      "verdictLabel": "Registered warm premise, every partition through 17 bytes",
+      "vacuous": false,
+      "snapshot": null,
+      "existingTestsPassed": null,
+      "notes": [
+        "The caller is example 649's, byte for byte, and compiles to the same class. Its first instruction after the guard looks the factory up again, so the proof starts there with the premise and not with a receiver handed to it.",
+        "A cold start is example 649's question and stays there: this entry assumes the factory's first call returned and says which loader and class path that was.",
+        "The replay task ran every history on both releases on the original JVM: 262,144 each, none failed (receipts/replay/20261214T002032Z-b8e32dc5).",
+        "The two history tasks register the claim for each release. The baseline engine has no way to state a heap that an earlier call left, so the claim is decided by the registered transition arm (verification/experiments/proof-follow-ups/stripe.json) and published through the release comparison, not by a native receipt in this folder.",
+        "The premise is derived, not only observed: the transition arm runs the factory's first call on its bytecode with unknown random bytes and seed, and both self-checks come out equal by term identity, so the one path returns. What it assumes about class lookup is written in the registration's environment.",
+        "Result (run proof-follow-ups-3, 2026-12-14): established on both releases. From the derived premise all 262,144 selectors return 1 on lz4-java 1.7.1 and 1.8.0, the receiver relation holds with the read that tests a long total of at least 16, every changed copy was noticed (a reset that keeps the tail, a stripe-completing copy one byte short, a little-endian read shifted by nine, and a factory self-check that throws, which makes the premise unavailable), and the original JVM after a first call holds the classes the derivation names. The kernel checked all 61 propositions and both sides are qualified (release comparison stripe-boundary-lz4-warm, job 20261214-014000-stripe-boundary-lz4-first-27454a7b). Its review is published after the run lands; the results page is llm-dlc/loops/proof-follow-ups-3-results.md."
+      ],
+      "source": "https://github.com/lz4/lz4-java/commit/78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+      "target": {
+        "family": "lz4-streaming-xxh32",
+        "role": "positive",
+        "case": "lz4-warm-streaming-xxh32",
+        "tasks": [
+          "replay",
+          "history-1-7-1",
+          "history-1-8-0"
+        ],
+        "readiness": "scaffolded",
+        "taskReadiness": {
+          "replay": "scaffolded",
+          "history-1-7-1": "scaffolded",
+          "history-1-8-0": "scaffolded"
+        },
+        "expected": {
+          "replay": null,
+          "history-1-7-1": "established",
+          "history-1-8-0": "established"
+        },
+        "claims": {
+          "history-1-7-1": null,
+          "history-1-8-0": null
+        },
+        "receipts": {
+          "replay": {
+            "path": "receipts/replay/20261214T002032Z-b8e32dc5/result.json",
+            "attempt": "20261214T002032Z-b8e32dc5",
+            "execution": "completed",
+            "status": null,
+            "expectation": "yes",
+            "attempts": 1
+          }
+        },
+        "staleReceipts": [],
+        "unreadable": [],
+        "gaps": [],
+        "gapIds": [],
+        "unevidencedGaps": [],
+        "predictedGaps": [],
+        "historical": {
+          "verdictLabel": "Registered warm premise, every partition through 17 bytes",
+          "source": "https://github.com/lz4/lz4-java/commit/78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+          "note": "the example's authored label, a historical report's or the case's own: context only; no receipt or claim status is derived from it"
+        },
+        "handoff": "python3 examples/tools/targets/workflow_handoff.py handoff 653 TASK"
       }
     }
   ]

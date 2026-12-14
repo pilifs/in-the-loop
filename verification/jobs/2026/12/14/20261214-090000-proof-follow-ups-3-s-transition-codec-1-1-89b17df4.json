@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-090000-proof-follow-ups-3-s-transition-codec-1-1-89b17df4",
+  "title": "Check stripe-boundary equivalence on Commons Codec 1.13 by receiver transitions",
+  "description": "Relate every constructor, update, read and reset of the released XXH32 stream receiver to the registered Lean model by term identity, with unknown seed, lanes, total, tail and input bytes. Then run the registered caller streams.Partitions#history(int) on its own bytecode over 36 leaves that tile all 262,144 selectors, with free cut bits. The receiver is the one the caller constructs. Record the result of every selector, the first one that misses the assertion if any, the classes and methods read, and the cost. Envelope: 1 CPU, 4 GiB for the process tree, 600 s. The record is kept whatever it finds and is compared with the registered prediction.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ]
+  },
+  "case": "proof-follow-ups-3",
+  "batch": {
+    "id": "proof-follow-ups-3-stripe",
+    "row": "transition-codec-1-13",
+    "work": "89b17df44395f22ddc0ce33419b4bd4ef57976cec12efffe09831677800321e4"
+  },
+  "submitted": {
+    "at": "2026-12-14T09:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "memoryLimit": "4G",
+    "duration": "30s",
+    "timeout": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run the transition arm on Commons Codec 1.13",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py codec-1.13 transition"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-follow-ups/attempts/codec-1.13/transition",
+    "verification/experiments/proof-follow-ups/attempts/codec-1.13/transition/attempt.json"
+  ]
+}

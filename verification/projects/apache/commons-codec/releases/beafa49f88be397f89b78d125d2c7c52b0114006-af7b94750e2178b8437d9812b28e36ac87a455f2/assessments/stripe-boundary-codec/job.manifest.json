@@ -1,0 +1,52 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "stripe-boundary-codec",
+  "title": "XXH32 stream reads on Commons Codec 1.13 and 1.14 against the stripe model",
+  "created": "2026-12-14T01:30:00Z",
+  "template": {},
+  "rows": [
+    {
+      "row": "first",
+      "override": {
+        "title": "XXH32 stream reads on Commons Codec 1.13 and 1.14 against the stripe model",
+        "description": "The read starts from the folded lanes only when the signed 32-bit total is greater than 16, where the model asks whether a stripe was folded. history returns 1 on the 196,608 selectors whose payload is not 16 bytes and -3 on the 65,536 whose payload is 16 bytes, first at selector 32768, where the one-shot value is 0xf4379fd5 and the read returns 0x7e130e81. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+        "purpose": "verify",
+        "workload": "generic",
+        "case": "stripe-boundary-codec",
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4"
+          }
+        ],
+        "labels": {
+          "capability": [
+            "source:provenance"
+          ],
+          "proof-case": [
+            "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec"
+          ]
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "2G",
+          "memoryLimit": "4G",
+          "duration": "3m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check the registered model and original deployments",
+            "phase": "proof",
+            "run": "python3 jobs/lean.py worker verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/plan.json b9ee9ab1585cc8a42df6bdef22e5a2b7b56660263f499588ceb653561983f924 first"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs"
+        ]
+      }
+    }
+  ]
+}

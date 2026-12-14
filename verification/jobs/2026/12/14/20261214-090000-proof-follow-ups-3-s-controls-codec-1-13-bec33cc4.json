@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-090000-proof-follow-ups-3-s-controls-codec-1-13-bec33cc4",
+  "title": "Check that changed copies of Commons Codec 1.13 are noticed by the stripe-boundary checks",
+  "description": "Change one instruction of the released receiver at a time (a reset that keeps the live length, a first stripe that takes one byte fewer, a little-endian read that shifts its second byte by nine, and the family's signed widening or throwing factory self-check), and run each copy through the receiver relation, the selector cover and the original JVM on every history. Each change must stop the relation at the transition it breaks, the cover and the JVM must count the same failed histories, and a receipt of the released classes must not cover the changed class. A caller and scalar compiled from other source must be refused by digest. The released archive goes through the same driver first.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ]
+  },
+  "case": "proof-follow-ups-3",
+  "batch": {
+    "id": "proof-follow-ups-3-stripe",
+    "row": "controls-codec-1-13",
+    "work": "bec33cc4edcaf2daa6bd944bd0364be08add9ede4fb0571c5ae2825927bc4da2"
+  },
+  "submitted": {
+    "at": "2026-12-14T09:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "memoryLimit": "4G",
+    "duration": "1m",
+    "timeout": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run the controls arm on Commons Codec 1.13",
+      "phase": "test",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py codec-1.13 controls"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-follow-ups/attempts/codec-1.13/controls",
+    "verification/experiments/proof-follow-ups/attempts/codec-1.13/controls/attempt.json"
+  ]
+}

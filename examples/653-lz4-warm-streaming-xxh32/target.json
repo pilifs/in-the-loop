@@ -1,0 +1,104 @@
+{
+ "schema": "example-target/v1",
+ "identity": {
+  "case": "lz4-warm-streaming-xxh32",
+  "family": "lz4-streaming-xxh32",
+  "role": "positive",
+  "sourceConfidence": "checked-upstream"
+ },
+ "history": {
+  "repository": "https://github.com/lz4/lz4-java",
+  "revisions": {
+   "v1-7-1": {
+    "commit": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+    "release": "1.7.1"
+   },
+   "v1-8-0": {
+    "commit": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+    "release": "1.8.0"
+   }
+  },
+  "pairs": [
+   {
+    "name": "releases",
+    "kind": "release",
+    "before": "v1-7-1",
+    "after": "v1-8-0"
+   }
+  ]
+ },
+ "preparation": {
+  "route": "published-artifact",
+  "jdks": [
+   "21"
+  ],
+  "artifacts": [
+   {
+    "revision": "v1-7-1",
+    "coordinates": "org.lz4:lz4-java:1.7.1",
+    "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac"
+   },
+   {
+    "revision": "v1-8-0",
+    "coordinates": "org.lz4:lz4-java:1.8.0",
+    "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef"
+   }
+  ],
+  "adapters": [
+   "adapter/streams/Partitions.java"
+  ],
+  "controlVmFlags": [
+   "-XX:-UsePerfData"
+  ]
+ },
+ "tasks": [
+  {
+   "id": "replay",
+   "kind": "replay",
+   "relation": "calibration",
+   "pair": "releases",
+   "target": "net.jpountz.xxhash.StreamingXXHash32#getValue()I"
+  },
+  {
+   "id": "history-1-7-1",
+   "kind": "prove",
+   "relation": "calibration",
+   "target": "net.jpountz.xxhash.StreamingXXHash32#getValue()I",
+   "claim": "claims/history.json",
+   "engine": "native",
+   "gaps": "strict",
+   "revision": "v1-7-1",
+   "requires": [
+    "replay"
+   ],
+   "expected": "established"
+  },
+  {
+   "id": "history-1-8-0",
+   "kind": "prove",
+   "relation": "calibration",
+   "target": "net.jpountz.xxhash.StreamingXXHash32#getValue()I",
+   "claim": "claims/history.json",
+   "engine": "native",
+   "gaps": "strict",
+   "revision": "v1-8-0",
+   "requires": [
+    "replay"
+   ],
+   "expected": "established"
+  }
+ ],
+ "controls": [
+  {
+   "id": "driver",
+   "kind": "driver",
+   "path": "replay/streams/ReleaseReplay.java"
+  },
+  {
+   "id": "finite-oracle",
+   "kind": "oracle",
+   "path": "controls/replay.py"
+  }
+ ],
+ "$schema": "../schema/target.schema.json"
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-7-1-d091e44f",
+  "title": "Check that changed copies of lz4-java 1.7.1 are noticed by the stripe-boundary checks",
+  "description": "Change one instruction of the released receiver at a time (a reset that keeps the live length, a first stripe that takes one byte fewer, a little-endian read that shifts its second byte by nine, and the family's signed widening or throwing factory self-check), and run each copy through the receiver relation, the selector cover and the original JVM on every history. Each change must stop the relation at the transition it breaks, the cover and the JVM must count the same failed histories, and a receipt of the released classes must not cover the changed class. A caller and scalar compiled from other source must be refused by digest. The released archive goes through the same driver first.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ]
+  },
+  "case": "proof-follow-ups-3",
+  "batch": {
+    "id": "proof-follow-ups-3-stripe",
+    "row": "controls-lz4-1-7-1",
+    "work": "d091e44f721951651b74ccdc1e1fb1c7ec869b4cc0db38a84d162d9b4b381d3a"
+  },
+  "submitted": {
+    "at": "2026-12-14T09:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "memoryLimit": "4G",
+    "duration": "1m",
+    "timeout": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run the controls arm on lz4-java 1.7.1",
+      "phase": "test",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.7.1 controls"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-follow-ups/attempts/lz4-1.7.1/controls",
+    "verification/experiments/proof-follow-ups/attempts/lz4-1.7.1/controls/attempt.json"
+  ]
+}
