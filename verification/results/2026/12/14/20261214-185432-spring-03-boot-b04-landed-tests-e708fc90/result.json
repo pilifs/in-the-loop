@@ -1,0 +1,784 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-185432-spring-03-boot-b04-landed-tests-e708fc90",
+  "title": "B04: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 5m27s, peak 5.5 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.json",
+    "sha256": "703dd90614355dec3f3525e6d64bb61b0666915ea1b94ab340fe45d567ad7482",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-185432-spring-03-boot-b04-landed-tests-e708fc90",
+      "title": "B04: landed-tests on the prepared inputs",
+      "description": "A task of the setup spring-03-boot (request verification/setups/spring-03-boot/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "spring-03-boot"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "B04",
+      "batch": {
+        "id": "spring-03-boot",
+        "row": "B04-landed-tests",
+        "work": "e708fc9097f14251372c436e3a4bd332c953c6c2969af49b4758ece905a4602b"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/spring-03-boot.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-14T18:54:32+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-03-boot/cases/B04.json fix verification/setups/spring-03-boot/out/B04/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/spring-03-boot/out/B04/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-03-boot/cases/B04.json parent verification/setups/spring-03-boot/out/B04/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-03-boot/cases/B04.json transplant verification/setups/spring-03-boot/out/B04/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/spring-03-boot/out/B04/landed-tests/tests-fix.json",
+        "verification/setups/spring-03-boot/out/B04/landed-tests/artifacts-fix.json",
+        "verification/setups/spring-03-boot/out/B04/landed-tests/tests-parent.json",
+        "verification/setups/spring-03-boot/out/B04/landed-tests/artifacts-parent.json",
+        "verification/setups/spring-03-boot/out/B04/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "900133a3b3416493f5ada2dff71b5b47b1d49095",
+  "runnerRoles": {
+    "source": "900133a3b3416493f5ada2dff71b5b47b1d49095",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "ea1824979210325209385afea793ca268159205e",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      },
+      "inputs": [
+        {
+          "key": "d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3",
+          "bundleDigest": "97bed66bd098a356a65c09fe1c676555ca8ada8b3c06b4c04fd57299be7431be",
+          "resolvedBy": {
+            "job": "20261214-185907-resolve-d02286eeae61-b04-build-the-jars",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "ea1824979210325209385afea793ca268159205e",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    }
+  },
+  "startedAt": "2026-12-14T19:57:17+00:00",
+  "finishedAt": "2026-12-14T20:03:03+00:00",
+  "wallSeconds": 346.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 571578,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+      "commit": "ea1824979210325209385afea793ca268159205e",
+      "formatLevel": 8
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 5928701952,
+    "wallSeconds": 327.9,
+    "cpuSeconds": 860.4,
+    "memoryOfEstimate": 0.92,
+    "durationOfEstimate": 0.09
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-03-boot/cases/B04.json fix verification/setups/spring-03-boot/out/B04/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 110.212,
+      "cpuSeconds": 287.842,
+      "cpuThrottledSeconds": 39.6,
+      "peakMemoryBytes": 5928701952,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 96,
+        "bytes": 8073,
+        "sha256": "32adcfab6e040b15d8744fab060a345d1a74ac216128a1916ddc2e0a23e6ab00",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :test-support:spring-boot-test-support:processResources NO-SOURCE",
+        "> Task :test-support:spring-boot-test-support:classes",
+        "> Task :test-support:spring-boot-test-support:extractLegalResources",
+        "> Task :test-support:spring-boot-test-support:jar",
+        "> Task :core:spring-boot:processResources",
+        "> Task :core:spring-boot:extractLegalResources",
+        "> Task :core:spring-boot:processTestFixturesResources NO-SOURCE",
+        "> Task :core:spring-boot:processTestResources",
+        "> Task :core:spring-boot:itlRuntimeClasspath",
+        "> Task :core:spring-boot:compileKotlin",
+        "",
+        "> Task :core:spring-boot:compileJava",
+        "Note: GraalVmProcessor: writing GraalVM metadata for 10 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.",
+        "Note: PluginProcessor: writing plugin descriptor for 12 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.",
+        "",
+        "> Task :core:spring-boot:classes",
+        "> Task :core:spring-boot:jar",
+        "> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :core:spring-boot:compileTestFixturesJava",
+        "> Task :core:spring-boot:testFixturesClasses",
+        "> Task :core:spring-boot:testFixturesJar",
+        "> Task :core:spring-boot:compileTestKotlin",
+        "> Task :core:spring-boot:compileTestJava",
+        "> Task :core:spring-boot:testClasses",
+        "> Task :core:spring-boot:test",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b/work/verification/setups/spring-03-boot/out/B04/landed-tests/.build-B04-fix-sx8g45n2/tree",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 46s",
+        "35 actionable tasks: 35 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"B04\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.8.jar\", \"sha256\": \"5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the ",
+        "binding control on spring-boot-4.0.10-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/boot/env/OriginTrackedPropertiesLoader$CharacterReader.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 3"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.springframework.boot.env.OriginTrackedPropertiesLoaderTests"
+          ],
+          "executed": 45,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-03-boot/cases/B04.json parent verification/setups/spring-03-boot/out/B04/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 110.848,
+      "cpuSeconds": 291.04,
+      "cpuThrottledSeconds": 38.856,
+      "peakMemoryBytes": 5562707968,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 96,
+        "bytes": 8141,
+        "sha256": "db3d9ff310c08b6e0ba9d07d707fbe313701c6665df1d3e2cc19bfd8ccfde90c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :core:spring-boot:extractLegalResources",
+        "> Task :core:spring-boot:processTestFixturesResources NO-SOURCE",
+        "> Task :core:spring-boot:processTestResources",
+        "> Task :test-support:spring-boot-test-support:compileJava",
+        "> Task :test-support:spring-boot-test-support:processResources NO-SOURCE",
+        "> Task :test-support:spring-boot-test-support:classes",
+        "> Task :test-support:spring-boot-test-support:extractLegalResources",
+        "> Task :core:spring-boot:itlRuntimeClasspath",
+        "> Task :test-support:spring-boot-test-support:jar",
+        "> Task :core:spring-boot:compileKotlin",
+        "",
+        "> Task :core:spring-boot:compileJava",
+        "Note: GraalVmProcessor: writing GraalVM metadata for 10 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.",
+        "Note: PluginProcessor: writing plugin descriptor for 12 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.",
+        "",
+        "> Task :core:spring-boot:classes",
+        "> Task :core:spring-boot:jar",
+        "> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :core:spring-boot:compileTestFixturesJava",
+        "> Task :core:spring-boot:testFixturesClasses",
+        "> Task :core:spring-boot:testFixturesJar",
+        "> Task :core:spring-boot:compileTestKotlin",
+        "> Task :core:spring-boot:compileTestJava",
+        "> Task :core:spring-boot:testClasses",
+        "> Task :core:spring-boot:test",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b/work/verification/setups/spring-03-boot/out/B04/landed-tests/.build-B04-parent-rm_7olx2/t",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 47s",
+        "35 actionable tasks: 35 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"B04\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.8.jar\", \"sha256\": \"5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the ",
+        "binding control on spring-boot-4.0.10-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/boot/env/OriginTrackedPropertiesLoader$CharacterReader.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 3"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-03-boot/cases/B04.json transplant verification/setups/spring-03-boot/out/B04/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 106.877,
+      "cpuSeconds": 281.503,
+      "cpuThrottledSeconds": 36.657,
+      "peakMemoryBytes": 5628747776,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 117,
+        "bytes": 9199,
+        "sha256": "5ee64552128e88d90dedc9aa53ce86d133a0cc47d461f018a5df8d0bcc626e3e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :core:spring-boot:compileTestKotlin",
+        "> Task :core:spring-boot:compileTestJava",
+        "> Task :core:spring-boot:testClasses",
+        "",
+        "> Task :core:spring-boot:test",
+        "",
+        "OriginTrackedPropertiesLoaderTests > loadWhenMultiDocumentWithTrailingWhitespaceTracksLocationOfFollowingProperties() FAILED",
+        "    org.opentest4j.AssertionFailedError at OriginTrackedPropertiesLoaderTests.java:247",
+        "",
+        "OriginTrackedPropertiesLoaderTests > loadWhenMultiDocumentWithTrailingWhitespaceAndIndentedNextLineLoadsFollowingProperties() FAILED",
+        "    java.lang.AssertionError at OriginTrackedPropertiesLoaderTests.java:238",
+        "",
+        "45 tests completed, 2 failed",
+        "",
+        "> Task :core:spring-boot:test FAILED",
+        "",
+        "Found test failures in 1 test task:",
+        "",
+        ":core:spring-boot:test",
+        "    org.springframework.boot.env.OriginTrackedPropertiesLoaderTests > loadWhenMultiDocumentWithTrailingWhitespaceAndIndentedNextLineLoadsFollowingProperties()",
+        "    org.springframework.boot.env.OriginTrackedPropertiesLoaderTests > loadWhenMultiDocumentWithTrailingWhitespaceTracksLocationOfFollowingProperties()",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b/work/verification/setups/spring-03-boot/out/B04/landed-tests/.build-B04-transplant-sqb3za",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':core:spring-boot:test'.",
+        "> There were failing tests. See the report at: file:///srv/in-the-loop/proof-data/work/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b/work/verification/setups/spring-03-boot/out/B04/landed-tests/.build-B04-transplant-sqb3z",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 1m 43s",
+        "34 actionable tasks: 34 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"B04\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.8.jar\", \"sha256\": \"5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/spring-03-boot/out/B04/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 911,
+      "sha256": "5a5b3ddade42c9878d44aefa73e4731ae9725bad16c3878e6f4c9f4ade684367",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-03-boot/out/B04/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 143680,
+      "sha256": "de154a2037c69b0d02b1778000797158fa2cd9bfc8d5a322077f48247fa94cea",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-03-boot/out/B04/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 958,
+      "sha256": "0c6ddec1de80b0a1560923e6f58702f64fd3b0e33dfc3b7b3d949d8f8603e150",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-03-boot/out/B04/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 143683,
+      "sha256": "831482d2829c4b6b6df6ac560ae44dbddbd1bbfa79ab73698e81faadc9e01c64",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-03-boot/out/B04/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1174,
+      "sha256": "c123ecf08192b627da68748df87e8291116d7fb5326a332a183b3809ff49ac61",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T20:03:28+00:00",
+    "applied": [
+      "verification/setups/spring-03-boot/out/B04/landed-tests/tests-fix.json",
+      "verification/setups/spring-03-boot/out/B04/landed-tests/artifacts-fix.json",
+      "verification/setups/spring-03-boot/out/B04/landed-tests/tests-parent.json",
+      "verification/setups/spring-03-boot/out/B04/landed-tests/artifacts-parent.json",
+      "verification/setups/spring-03-boot/out/B04/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "9530403f6ec3428ad137a98c07f7017b2f58dc823a5ee026356e2a4c190a95b0",
+    "disk": {
+      "resultBytes": 364544,
+      "retainedBytes": 3614253056
+    }
+  },
+  "attempt": {
+    "id": "20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90/001-b7908b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3",
+      "view": "/srv/in-the-loop/proof-data/work/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b/readiness/d02286eeae612b38",
+      "env": "SPRING03_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b/readiness/d02286eeae612b38/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b/readiness/d02286eeae612b38/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90/20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b/readiness/d02286eeae612b38/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "97bed66bd098a356a65c09fe1c676555ca8ada8b3c06b4c04fd57299be7431be",
+      "receiptAt": "2026-12-14T19:56:29+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261214-185907-resolve-d02286eeae61-b04-build-the-jars",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 16.8,
+  "declared": [
+    {
+      "path": "verification/setups/spring-03-boot/out/B04/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b"
+    },
+    {
+      "path": "verification/setups/spring-03-boot/out/B04/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b"
+    },
+    {
+      "path": "verification/setups/spring-03-boot/out/B04/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b"
+    },
+    {
+      "path": "verification/setups/spring-03-boot/out/B04/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b"
+    },
+    {
+      "path": "verification/setups/spring-03-boot/out/B04/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3765.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 346.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 327.9,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 860.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 327.9
+    },
+    "queue": {
+      "writtenAt": "2026-12-14T18:58:34+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-14T18:59:38+00:00",
+      "admittedAt": "2026-12-14T19:57:17+00:00",
+      "startedAt": "2026-12-14T19:57:17+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 3459.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 3523.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261214-185907-resolve-d02286eeae61-b04-build-the-jars for readiness d02286eeae61 has not finished",
+          "at": "2026-12-14T18:59:41+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T200303Z-0922393e90556a02",
+      "outputs": "20261214T200303Z-142626010711b8e0",
+      "diff": "20261214T200303Z-18368916621b9390"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.001.b7908b",
+    "generation": "87f17f2531b928309769c50d8608602b",
+    "access": "ordinary",
+    "review": {
+      "members": 38,
+      "bytes": 356329,
+      "allocation": "eef00afb4c192fdf37a45feb98adaa4a",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 273362063360,
+    "peakBytes": 4915326976,
+    "endBytes": 3614220288,
+    "retainedBytes": 3614220288,
+    "samples": 21,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4915306496,
+        "bytes": 3614199808,
+        "inodes": 143136
+      }
+    }
+  }
+}
