@@ -18,6 +18,27 @@
 
 The commits this session made, oldest first, with the message the agent wrote for each.
 
+### Implement continuous factory export for in-the-loop@2 viewer pipeline
+
+change `wxrzkynoxwty` · [log `e8bc774fb17a`](https://terminalvalue.net/raw-traces/424d054f-b21e-4abc-8417-2fb6e89a8e29/e8bc774fb17a2bfacac904a1c6bf49a2bbca9eff95deca069d4fa6a8c06b7ea0.jsonl.gz)
+
+Add the independently restartable, read-only continuous factory export service under llm-dlc/tools/viewer_export/ (with CLI wrapper llm-dlc/tools/viewer_export.py and operating instructions llm-dlc/viewer-export.md) implementing Agent A of the ITL viewer handoff 1 contract (stream=in-the-loop, schema=in-the-loop@2, envelope v=1).
+
+Includes:
+- Pinned in-the-loop@2 JSON Schemas (17 files under llm-dlc/tools/viewer_export/schemas/v2/) derived from viewer v1 with required v2 fields, log-event.arg=null narrowing, strict additionalProperties: false on non-map objects, x-dev-only stripping, canonical JSON + LF framing, SHA-256 segment/manifest validation, delimiter/collision checks, and local secret/home-path redaction.
+- Transactional per-lane SQLite state stores (records.sqlite + records.lock, live.sqlite + live.lock) outside the repo and writer backup tree, atomic seed adoption (itl-viewer-seed/1), sibling-staged fsync+rename outbox (itl-viewer-batch/1), multi-destination receipt reconciliation (itl-viewer-receipt/1), and retention-aware GC.
+- Narrow read-only Ledger methods in llm-dlc/tools/writer_ledger.py (readonly mode, scan_events, event_at, last_event, views_snapshot) and short read-only authority/ledger scanner (ledger_reader.py) with baseline/journal/cursor continuity checks and zero mandatory admission consumers.
+- Shared pinned current-format reader interface for Agent C (SourceInputs, read_pinned_rows, read_pinned_bundle) and incremental data dependency engine covering all 13 record types, checkpoint-gated Git evidence, reassessment preservation, stale review candidates, public trace resolution + withdrawal fences, usage-day attribution invalidation, missing-queue presence checks, layout-aware job lifecycle facets, and continuation-folded/rotation-aware landings.
+- Independent live publisher joining ContinueRun and AgentLegStarted/AgentLegEnded by cause under opaque 32-hex streamIds, bounded spool with display-position preservation across drops, and optional nonblocking normalized loop event mirror in llm-dlc/tools/loop-common.sh (with ITL_VIEWER_LIVE_* stripped from agent subshells in llm-dlc/tools/feature-loop.sh; free-form text disabled by default).
+- Updated ARCHITECTURE.md and registered 14 new tests (8 unit in test_viewer_export_protocol.py, 6 tool in test_viewer_export_integration.py) in lib/tests/costs.json.
+
+Verified with:
+- lib/tools/tests_leave_nothing.py --files llm-dlc/tools/test_viewer_export --strict: clean-pass (14/14, 0 leftover writes).
+- lib/tools/test_costs.py lint: passed.
+- lib/tools/test_costs.py run --changed: 139/139 affected Python test files (2,617 tests) passed; re-ran all 11 directly affected suites (73 tests) after fixing cwd isolation in test_viewer_export_integration.py.
+- llm-dlc/tools/retired.py check: 0 problems.
+- Cross-validated all 16 pinned v2 schemas and 55 generated envelopes across 20 outbox batches against viewer @cfworker/json-schema, plus off/on/offline commit admission and queue-lock p95 latency benchmark.
+
 ### Record verification results for 9 job(s)
 
 change `rspoxxqryrvk` · [log `0bfd5e6313cf`](https://terminalvalue.net/raw-traces/424d054f-b21e-4abc-8417-2fb6e89a8e29/0bfd5e6313cfd6bc9fac3b550483460e6177bd7814e38f85f2cbb452f335c259.jsonl.gz)
