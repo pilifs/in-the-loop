@@ -1244,7 +1244,18 @@ impl ClassPath {
                     m.owner == provider && m.name == "<init>" && m.descriptor == "()V"))
         };
         let implementation = image(&provider)?;
-        if !allocates(&std, &init, write) {
+        // Temurin 8u512 uses Charset.forName rather than a direct allocation.
+        // Bind the lookup, provider tables, implementation and getter together.
+        // Its provider constructor reads a static aliases array.
+        let legacy = self.legacy_boot.is_some() && field == "UTF_16";
+        if legacy {
+            if !self.matches_jdk_classes(&[
+                "java/nio/charset/StandardCharsets", "java/nio/charset/Charset",
+                "sun/nio/cs/StandardCharsets", "sun/nio/cs/StandardCharsets$Classes",
+                "sun/nio/cs/StandardCharsets$Aliases", "sun/nio/cs/StandardCharsets$Cache",
+                "sun/nio/cs/FastCharsetProvider", "sun/nio/cs/UTF_16", "sun/nio/cs/Unicode",
+            ], &["0e589a35ca17265e662437230b6021864ece19ec2f1b00a1849d6e240e1eb8ed"]) { return None; }
+        } else if !allocates(&std, &init, write) {
             let GetStatic(i) = init.get(write.checked_sub(1)?)?.1 else { return None };
             let m = std.pool.member(i).ok()?;
             if m.owner != provider || m.name != "INSTANCE" || m.descriptor != format!("L{provider};") { return None; }
@@ -1253,11 +1264,16 @@ impl ClassPath {
             if !allocates(&implementation, &init, idx) { return None; }
         }
         let body = code(&implementation, "<init>", "()V")?;
-        let [(_,Load(Kind::Ref,0)),(_,Ldc(name)),(_,InvokeStatic(aliases)),(_,InvokeSpecial(call)),(_,Return(None))] = body.as_slice() else { return None };
-        let aliases = implementation.pool.member(*aliases).ok()?;
+        let [(_,Load(Kind::Ref,0)),(_,Ldc(name)),(_,aliases),(_,InvokeSpecial(call)),(_,Return(None))] = body.as_slice() else { return None };
+        match aliases {
+            GetStatic(i) if legacy && implementation.pool.member(*i).is_ok_and(|m| m.owner == "sun/nio/cs/StandardCharsets"
+                && m.name == "aliases_UTF_16" && m.descriptor == "[Ljava/lang/String;") => {}
+            InvokeStatic(i) if !legacy && implementation.pool.member(*i).is_ok_and(|m| m.descriptor == "()[Ljava/lang/String;") => {}
+            _ => return None,
+        }
         let call = implementation.pool.member(*call).ok()?;
         let desc = "(Ljava/lang/String;[Ljava/lang/String;)V";
-        if aliases.descriptor != "()[Ljava/lang/String;" || call.name != "<init>" || call.descriptor != desc
+        if call.name != "<init>" || call.descriptor != desc
             || implementation.super_class.as_deref() != Some(&call.owner) { return None; }
         if call.owner != charset {
             let parent = image(&call.owner)?;
@@ -2781,6 +2797,16 @@ mod model_tests {
 #[cfg(test)]
 mod jdk_tests {
     use super::*;
+
+    #[test]
+    fn utf16_name_is_bound_to_the_selected_provider() {
+        let cp = ClassPath::new().with_default_jdk();
+        if cp.has_jdk() {
+            assert_eq!(cp.charset_name_literal("UTF_16"), Some("UTF-16".encode_utf16().collect()));
+            assert!(cp.charset_name_literal("UTF_16_missing").is_none());
+        }
+        assert!(ClassPath::new().charset_name_literal("UTF_16").is_none());
+    }
 
     #[test]
     fn jdk_classes_exist_through_the_image() {

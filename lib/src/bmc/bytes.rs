@@ -8,9 +8,9 @@
 //! definition written out in Java, on every input of a bound, which is itself sampled against the JDK's method on
 //! a JVM (`tests/fixtures/claims/claims/B.java` and `Samples.java`, run by `tests/claims.rs`).
 //!
-//! - `StandardCharsets.UTF_8` and `StandardCharsets.US_ASCII` (static fields of the JDK): each one object for the
-//!   run, as it is one on a JVM. The other four are not read here.
-//! - `String.getBytes(Charset)` with that object, on a String whose content the engine holds: the String's UTF-8
+//! - Each of the six `StandardCharsets` fields has one identity. Name lookup also checks the provider
+//!   in the selected bootstrap classes. Identity alone grants no codec operations.
+//! - `String.getBytes(Charset)` with UTF_8, on a String whose content the engine holds: the String's UTF-8
 //!   encoding, as `String.encodeUTF8` writes it. A unit below `0x80` is one byte, one below `0x800` two, a high
 //!   surrogate followed by a low one four for the pair, a surrogate that is in no such pair the one byte `?`
 //!   (the encoder replaces, it does not throw), and any other unit three. The array is new, as long as the
@@ -101,6 +101,7 @@ pub fn charset_constant(owner: &str, name: &str) -> Option<&'static str> {
         (STANDARD_CHARSETS, "ISO_8859_1") => Some("ISO_8859_1"),
         (STANDARD_CHARSETS, "UTF_16BE") => Some("UTF_16BE"),
         (STANDARD_CHARSETS, "UTF_16LE") => Some("UTF_16LE"),
+        (STANDARD_CHARSETS, "UTF_16") => Some("UTF_16"),
         _ => None,
     }
 }
@@ -224,6 +225,9 @@ impl Engine<'_> {
         };
         let ascii = descriptor != "(Ljava/lang/String;)[B" && path.literals.get(&Literal::Charset("US_ASCII")) == Some(&charset);
         if !utf8 && !ascii {
+            if path.literals.get(&Literal::Charset("UTF_16")) == Some(&charset) {
+                return Some(unsupported("String.getBytes with StandardCharsets.UTF_16 requires a UTF-16 encoder"));
+            }
             if path.literals.get(&Literal::Charset("ISO_8859_1")) == Some(&charset) {
                 return Some(unsupported("String.getBytes reads static field java.nio.charset.StandardCharsets.ISO_8859_1, supported only for decoding"));
             }

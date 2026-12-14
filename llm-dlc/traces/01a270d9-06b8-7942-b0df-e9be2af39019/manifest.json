@@ -12,29 +12,38 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T19:20:01.524Z",
-  "ended": "2026-12-14T06:04:18.113Z",
-  "duration_seconds": 38657,
+  "ended": "2026-12-14T06:19:46.367Z",
+  "duration_seconds": 39585,
   "stats": {
     "turns": 5,
-    "api_calls": 740,
-    "tool_calls": 1433,
-    "tool_errors": 36,
+    "api_calls": 819,
+    "tool_calls": 1599,
+    "tool_errors": 40,
     "compactions": 3,
     "peak_context_tokens": 549834,
     "usage": {
-      "input_tokens": 1109874,
-      "output_tokens": 266249,
-      "cache_read_input_tokens": 176849024,
+      "input_tokens": 1250467,
+      "output_tokens": 297051,
+      "cache_read_input_tokens": 193238528,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 732,
-    "Bash": 693,
-    "apply_patch": 7,
+    "exec": 811,
+    "Bash": 775,
+    "apply_patch": 12,
     "request_user_input_async": 1
   },
   "files_touched": [
+    "lib/src/bmc/bytes.rs",
+    "lib/src/bmc/decode.rs",
+    "lib/src/bmc/gaps.rs",
+    "lib/src/bmc/loops.rs",
+    "lib/src/bmc/mod.rs",
+    "lib/src/bmc/throwables.rs",
+    "lib/src/classpath.rs",
+    "lib/tests/fixtures/loops/loops/Table.java",
+    "lib/tests/loops.rs",
     "verification/experiments/proof-backlog-sweep/confirm.py",
     "verification/experiments/proof-backlog-sweep/hex/step5.py",
     "verification/findings.md",
@@ -87,24 +96,24 @@
     {
       "index": 3,
       "started": "2026-12-13T21:47:42.028Z",
-      "ended": "2026-12-14T06:04:18.113Z",
+      "ended": "2026-12-14T06:19:46.367Z",
       "turns": 2,
-      "api_calls": 28,
+      "api_calls": 107,
       "usage": {
-        "input_tokens": 177178,
-        "output_tokens": 7923,
-        "cache_read_input_tokens": 1545728,
+        "input_tokens": 317771,
+        "output_tokens": 38725,
+        "cache_read_input_tokens": 17935232,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 110879
+      "peak_context_tokens": 273088
     }
   ],
   "log": {
-    "sha256": "90674ab8b60667c9041c64bfe5e4a438c5703367a03d5a9de433baca3ee18aa5",
-    "bytes": 10510675,
-    "lines": 5712,
+    "sha256": "bbf37b6fee638ebab6344a9bbd1d271c12e0b9e9721bf6e29d34f3cb72243fce",
+    "bytes": 11821834,
+    "lines": 6332,
     "gzip_bytes": null,
-    "cutId": "4e02eddad770dcec711153ae7f8e1c51f30cc2189697058a6c6cc5ceb13eb04f",
+    "cutId": "a3aea184abcc2688eea0454c56801dafe002bdbf0860c65bcfc07005886b0038",
     "generation": 1,
     "stream": "01a270d9-06b8-7942-b0df-e9be2af39019"
   },
@@ -229,6 +238,14 @@
       "summary": "Measure Brief 20 on the unchanged verifier (verification pending)",
       "body": "Pin the six open strict caller gates and three cold and warm observation pairs to the starting revision 1c01a7caa6e2. Its lib/src tree matches develop@origin 0ed8a0aeba44. Keep results under jvmcontract-20 and preserve the Brief 18 artifacts and original bounds. Submission validated both manifests. Cost lint and retirement checks passed and no executable test was selected for the job definitions.\n\nVerification jobs include 20261214-060325-jvmcontract-20-basel-collections-731-ad05478a, 20261214-060325-jvmcontract-20-basel-codec-455-7c9ff3a6, 20261214-060325-jvmcontract-20-basel-jackson-1698-62c97ec7, 20261214-060325-jvmcontract-20-basel-json-1078-638771e1, 20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005, 20261214-060325-jvmcontract-20-basel-json-1083-fragment-0bfaf33b, 20261214-060405-jvmcontract-20-befor-355-3f69b2d3, 20261214-060405-jvmcontract-20-befor-360-4a85e41d, 20261214-060405-jvmcontract-20-befor-guava-c6e47851.",
       "log_sha256": "90674ab8b60667c9041c64bfe5e4a438c5703367a03d5a9de433baca3ee18aa5"
+    },
+    {
+      "change_id": "vnokwrnltouskmpmkmpsxpqlnxtvlnmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound concrete initializer loops separately (verification pending)",
+      "body": "Preserve the symbolic bound through calls, splits and late symbolic tests. Allow 1,024 concrete back edges during initialization, retain exhaustion evidence, and check error propagation. Bind UTF_16 identity and name without modeling its codec. Qualify only straight-line boxed integer exception formatting whose details stay opaque. The Example 109 control changes a decimal digit and requires an independent JVM readback. Cost lint, retirement checks, cargo library and loop tests and the affected run a0b8198cafac44708ef617b78db6942d passed with 997 checks and 19 skips. The provider check passed on Temurin 8u512, 17, 21 and 25.\n\nVerification jobs include 20261214-061624-jvmcontract-20-table-codec-455-6b4f8630, 20261214-061624-jvmcontract-20-table-jackson-1698-241f73e2, 20261214-061626-brief-20-example-109-strict-ascii-equiva-e89a6998405c.",
+      "log_sha256": "bbf37b6fee638ebab6344a9bbd1d271c12e0b9e9721bf6e29d34f3cb72243fce"
     }
   ],
   "logs": {
@@ -364,6 +381,15 @@
       "lines": 5712,
       "gzip_bytes": null,
       "cutId": "4e02eddad770dcec711153ae7f8e1c51f30cc2189697058a6c6cc5ceb13eb04f",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "bbf37b6fee638ebab6344a9bbd1d271c12e0b9e9721bf6e29d34f3cb72243fce": {
+      "url": null,
+      "bytes": 11821834,
+      "lines": 6332,
+      "gzip_bytes": null,
+      "cutId": "a3aea184abcc2688eea0454c56801dafe002bdbf0860c65bcfc07005886b0038",
       "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
       "generation": 1
     }

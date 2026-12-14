@@ -960,6 +960,10 @@ struct Frame {
     /// a new frame enters every loop afresh, and a back edge enters afresh each loop whose head is in its body
     /// (see [`Engine::jump`]).
     back_edges: BTreeMap<u32, u32>,
+    /// Dynamic extent of an actual class initialization, including callees.
+    in_initializer: bool,
+    /// Enclosing loops which consumed a symbolic operand or tested a symbolic guard.
+    symbolic_heads: std::collections::BTreeSet<u32>,
     /// The loops, by head, that the frame is in past the bound, in the state an invariant gives ([`loops`]): a
     /// back edge to one ends the path, and they are forgotten as the counts are.
     summarized: std::collections::BTreeSet<u32>,
@@ -967,7 +971,7 @@ struct Frame {
 
 impl Frame {
     fn new(class: Rc<ClassFile>, method: String, code: Rc<Decoded>, locals: Vec<Option<Val>>) -> Frame {
-        Frame { class, method, code, at: 0, locals, stack: Vec::new(), lambda_return: LambdaReturn::Pass, thread_local_key: None, initializes: None, entered: Vec::new(), back_edges: BTreeMap::new(), summarized: Default::default() }
+        Frame { class, method, code, at: 0, locals, stack: Vec::new(), lambda_return: LambdaReturn::Pass, thread_local_key: None, initializes: None, entered: Vec::new(), back_edges: BTreeMap::new(), in_initializer: false, symbolic_heads: Default::default(), summarized: Default::default() }
     }
 
     fn pc(&self) -> u32 {
@@ -2268,6 +2272,11 @@ impl<'a> Engine<'a> {
     /// versions test) is decided without the solver; otherwise a side one of the path's models takes is feasible,
     /// and the solver is asked once, about a side no model takes.
     fn sides(&mut self, path: &mut Path, c: Lit) -> Result<Sides, Stop> {
+        // Even a guard implied by the path is symbolic. Do this before the
+        // feasibility shortcuts and before either twin can take a back edge.
+        if c != TRUE && c != FALSE {
+            self.symbolic_initializer_step(path)?;
+        }
         if c == TRUE || path.cond.contains(&c) {
             return Ok(Sides::Then);
         }
@@ -2890,6 +2899,7 @@ impl<'a> Engine<'a> {
         // the loop as beyond the bound when no path is. A path needing more than the bound is still stopped, at
         // most as many iterations later as the counts differed: nothing is cut short, only reported later.
         for (f, g) in into.frames.iter_mut().zip(&other.frames) {
+            f.symbolic_heads.extend(&g.symbolic_heads);
             f.back_edges.retain(|head, taken| {
                 *taken = (*taken).min(g.back_edges.get(head).copied().unwrap_or(0));
                 *taken > 0
@@ -3713,14 +3723,15 @@ impl<'a> Engine<'a> {
     ///
     /// It stays a bound: on a path that goes on forever in a frame, take the lowest head whose back edges it takes
     /// without end. Its count starts again only on a back edge to a lower head, which the path takes finitely
-    /// often, so the count grows past `--unwind` and the path ends unwound (calls are at most 64 deep). An inner
-    /// loop is thus run at most `--unwind` times per iteration of the loops around it, as JBMC's `--unwind` counts.
+    /// often, so the count grows past the bound (calls are at most 64 deep). Only a concrete initializer
+    /// can use the separate, finite allowance in [`loops::INITIALIZER_EDGES`].
     fn jump(&mut self, path: &mut Path, target: u32) -> Step {
         let frame = path.frames.last_mut().expect("a frame");
         let to = *frame.code.index.get(&target).ok_or_else(|| Stop::Unsupported(format!("jump to no instruction at pc {target}")))?;
         if to <= frame.at {
             let from = frame.pc();
             frame.back_edges.retain(|&head, _| head <= target || head > from);
+            frame.symbolic_heads.retain(|&head| head <= target || head > from);
             frame.summarized.retain(|&head| head <= target || head > from);
             // Back at the head of a loop an invariant covers: the head's state stands for this one.
             if frame.summarized.contains(&target) {
@@ -3729,6 +3740,15 @@ impl<'a> Engine<'a> {
             let count = frame.back_edges.entry(target).or_insert(0);
             *count += 1;
             if *count > self.unwind {
+                if frame.in_initializer && !frame.symbolic_heads.contains(&target)
+                    && !path.loose && path.probing.is_none() && self.indexed.is_none()
+                {
+                    if *count > loops::INITIALIZER_EDGES {
+                        return self.initializer_limit(path, target, from);
+                    }
+                    frame.at = to;
+                    return Ok(None);
+                }
                 // Past the bound: an invariant of the further iterations, or the loop is left unwound ([`loops`]).
                 return self.summarize(path, target, from);
             }
@@ -3900,6 +3920,15 @@ impl<'a> Engine<'a> {
     /// Executes the instruction at the top frame's `at`.
     fn step(&mut self, path: &mut Path) -> Step {
         let frame = path.frames.last().expect("a frame");
+        if frame.in_initializer && frame.stack.iter().any(|v| match v {
+            Val::I(bits) | Val::J(bits) => self.b.constant_value(bits).is_none(),
+            Val::R(Some(o)) => path.objects[*o].unknown || path.objects[*o].assumed,
+            Val::C(_) | Val::Unobserved(_) => true,
+            Val::R(None) | Val::Handle(_) => false,
+        }) {
+            self.symbolic_initializer_step(path)?;
+        }
+        let frame = path.frames.last().expect("a frame");
         let class = frame.class.clone();
         if let LambdaReturn::AdaptResult(from, to) = frame.lambda_return.clone() {
             if from.is_reference() {
@@ -3929,6 +3958,9 @@ impl<'a> Engine<'a> {
         }
         if matches!(insn, Insn::Load(Kind::Int, _)) {
             if let Some(step) = self.fill_loop(path) { return step; }
+        }
+        if let Insn::ANewArray(element) = insn {
+            if let Some(step) = self.integer_diagnostic(path, element) { return step; }
         }
         match insn {
             Insn::Nop => {}
@@ -5158,7 +5190,9 @@ impl<'a> Engine<'a> {
         self.initializes_in_frame(path, class)?;
         if runs || replay_encoding {
             self.call(path, class, "<clinit>", "()V", Vec::new())?;
-            path.frames.last_mut().expect("a frame").initializes = Some(class.to_string());
+            let init = path.frames.last_mut().expect("a frame");
+            init.initializes = Some(class.to_string());
+            init.in_initializer = true;
             return Ok(Initialising::Running);
         }
         if self.contracts.get(&gap).is_some_and(|k| k.how == Closing::Initialised) {
@@ -6376,7 +6410,9 @@ impl<'a> Engine<'a> {
         if let Some(model) = crate::models::on_request(&cf.name).filter(|_| self.cp.runs_model(&cf.name) && !self.cp.is_application(&cf.name)) {
             self.assume_model(model);
         }
-        path.frames.push(Frame::new(cf.clone(), name.to_string(), code, locals));
+        let mut frame = Frame::new(cf.clone(), name.to_string(), code, locals);
+        frame.in_initializer = path.frames.last().is_some_and(|caller| caller.in_initializer);
+        path.frames.push(frame);
         Ok(None)
     }
 

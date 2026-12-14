@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-061626-brief-20-example-109-strict-ascii-equiva-e89a6998405c",
+  "title": "Brief 20 Example 109 strict ASCII equivalence and mutation",
+  "description": "Recompile the original registered pair with the same JDK and check all class digests and the exact archived harness. Run native and auto at the original bounds with strict gaps and refute a decimal conversion mutation, replaying its typed witness on three isolated JVMs.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:equivalence"
+    ]
+  },
+  "links": {
+    "examples": [
+      "109"
+    ]
+  },
+  "case": "jvmcontract-20",
+  "submitted": {
+    "at": "2026-12-14T06:16:26+00:00",
+    "session": "01a270d9-06b8-7942-b0df-e9be2af39019",
+    "run": "single-20-strict-native-pr-verifier-expansion"
+  },
+  "needs": [
+    {
+      "readiness": "447acd8c3fcc056a8e2a0d06cea29a7fa968ad6635b584a4b9e22e3d9014510c"
+    }
+  ],
+  "requires": [
+    "git",
+    "java",
+    "javac",
+    "jbmc",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "3m",
+    "timeout": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Verify both engines and the control",
+      "run": "python3 verification/experiments/jvmcontract-20/hex.py",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-20/hex"
+  ]
+}
