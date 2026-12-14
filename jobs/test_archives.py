@@ -6,10 +6,12 @@ In process, on archives made here. `python3 jobs/test_archives.py`
 import contextlib
 import io
 import json
+import os
 import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 from pathlib import Path
 
@@ -32,6 +34,23 @@ class TwoBuildsOfOneRevision(unittest.TestCase):
             for entry in sorted(entries, reverse=reverse):
                 out.writestr(zipfile.ZipInfo(entry, (year, 1, 2, 3, 4, 6)), entries[entry])
         return path
+
+    def test_archive_probe_skips_launchers_and_follows_replaced_binaries(self):
+        jar = self.jar("input.jar")
+        driver = self.dir / "driver"
+        driver.write_bytes(b"#!/bin/sh\nexit 1\n")
+        driver.chmod(0o755)
+        with mock.patch.dict(os.environ, {"JVMCONTRACT": str(driver)}), mock.patch("archives.subprocess.run") as run:
+            self.assertEqual(archives.members(jar), archives._python_members(jar))
+            run.assert_not_called()
+            driver.write_bytes(b"compiled jvmcontract-archive-id/v1")
+            run.return_value.returncode = 0
+            run.return_value.stdout = b'{"schema":"old"}'
+            self.assertEqual(archives.members(jar), archives._python_members(jar))
+            run.assert_called_once()
+            driver.write_bytes(b"")
+            self.assertIsNone(archives._native(jar, False))
+            run.assert_called_once()
 
     def test_the_same_entries_at_other_times_and_in_another_order_are_bound_at_the_level_of_entries(self):
         """VF-097 item 14: two builds of Kafka #24440 differed in 9 archives a side by their bytes, and in no member."""

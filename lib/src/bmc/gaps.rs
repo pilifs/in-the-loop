@@ -1374,7 +1374,7 @@ impl<'a> Walker<'a> {
         if matches!((owner, name), ("java/lang/Integer" | "java/lang/Long", "MAX_VALUE" | "MIN_VALUE")) {
             return true;
         }
-        // The JDK's objects the engine has one of for a run: the UTF-8 and US-ASCII charsets, `Locale`'s constants,
+        // The JDK's objects the engine has one of for a run: the six standard charsets, `Locale`'s constants,
         // the logging levels but `OFF`, and `Boolean.TRUE` and `Boolean.FALSE`.
         if super::bytes::charset_constant(owner, name).is_some() || super::locale::constant(owner, name) || super::runtime::level_constant(owner, name).is_some() || super::runtime::truth_constant(owner, name).is_some() {
             return true;

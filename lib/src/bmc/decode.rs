@@ -94,6 +94,9 @@ impl Engine<'_> {
         let (Some(source), Some(charset)) = (source, charset) else {
             return Some(self.throw_class_only(path, "java/lang/NullPointerException"));
         };
+        if path.literals.get(&Literal::Charset("UTF_16")) == Some(&charset) {
+            return Some(unsupported("String with StandardCharsets.UTF_16 requires a UTF-16 decoder"));
+        }
         let encoding = ["UTF_8", "US_ASCII", "ISO_8859_1"].into_iter()
             .find(|key| path.literals.get(&Literal::Charset(key)) == Some(&charset))?;
         if path.objects[source].unknown || path.objects[source].assumed {

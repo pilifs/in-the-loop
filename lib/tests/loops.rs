@@ -71,7 +71,7 @@ fn a_loop_beyond_the_bound_is_covered_by_an_invariant_and_named_in_the_verdict()
     o.throws = vec![THROWS.into()];
     let o = run(&o);
     assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
-    assert!(o.output.contains("loops unwound 3 times with unwinding assertions; 4 loops beyond the bound covered by invariants the checker found and proved (loops.Rounds.<clinit> at pc 10, loops.Rounds.mixed at pc 52, loops.Rounds.mixed at pc 64, loops.Rounds.word at pc 9)"), "{}", o.output);
+    assert!(o.output.contains("loops unwound 3 times with unwinding assertions; 3 loops beyond the bound covered by invariants the checker found and proved (loops.Rounds.mixed at pc 52, loops.Rounds.mixed at pc 64, loops.Rounds.word at pc 9)"), "{}", o.output);
     // Each loop has a local that grows: nothing is taken for granted about their ending.
     let stated = o.stated.as_ref().expect("a statement");
     assert!(!stated.assumptions.iter().any(|a| a.text.contains("ends")), "{:?}", stated.assumptions);
@@ -106,8 +106,7 @@ fn a_defect_past_a_summarized_loop_is_refuted_on_the_least_input_and_replayed() 
     assert!(o.output.contains("replayed in the interpreter"), "{}", o.output);
 }
 
-/// An invariant says less of a loop than its iterations do. A claim that needs more (the count is twice `n`; a cell
-/// of a table a loop filled) is no verdict, with the loops named and the way out; a larger bound decides it.
+/// An invariant loses the exact count for the symbolic loop. The initializer still fills all 128 cells.
 #[test]
 fn what_only_the_invariant_admits_is_no_verdict_and_names_the_loop() {
     jvmcontract::tool_tier!();
@@ -115,13 +114,13 @@ fn what_only_the_invariant_admits_is_no_verdict_and_names_the_loop() {
     let o = run(&options(classes, "counted", "n <= 0 ? result == 0 : result == 2 * n", "counted-exact"));
     assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
     assert!(o.output.contains("does not reproduce"), "{}", o.output);
-    assert!(o.output.contains("goes past a loop the tool's own checker covers by an invariant (loops.Rounds.<clinit> at pc 10, loops.Rounds.counted at pc 10)"), "{}", o.output);
+    assert!(o.output.contains("goes past a loop the tool's own checker covers by an invariant (loops.Rounds.counted at pc 10)"), "{}", o.output);
     assert!(o.output.contains("A larger --unwind follows more iterations exactly"), "{}", o.output);
 
-    // The table's 128 cells are any values past its loop's invariant, and its own values within the bound.
+    // The 128 concrete initializer steps leave the same table under both bounds.
     let o = run(&options(classes, "table", "result", "table"));
-    assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
-    assert!(o.output.contains("loops.Rounds.<clinit> at pc 10"), "{}", o.output);
+    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+    assert!(!o.output.contains("beyond the bound"), "{}", o.output);
     let mut within = options(classes, "table", "result", "table-within");
     within.unwind = 130;
     let o = run(&within);
@@ -158,7 +157,7 @@ fn table(classes: &Path, method: &str, assume: &str, assert: &str, unwind: u32) 
     run(&o)
 }
 
-/// A static initializer fills a table in 65 iterations (Commons Codec #455's `QuotedPrintableCodec`, at the project
+/// An ordinary helper fills a table in 65 iterations (Commons Codec #455's `QuotedPrintableCodec`, at the project
 /// worker's `--unwind 32`). Past the bound the table's cells are any value, so a call the checker has no model of is
 /// reached that no run reaches. The first stop is the loop, not the call: the reason begins with the exhausted
 /// unwinding, with its class, method and line, how often it goes round, and the bound that covers it; the gap
@@ -170,15 +169,15 @@ fn an_exhausted_unwinding_is_the_first_stop_with_its_trip_count_and_a_covering_b
     let o = table(classes, "written", "b >= 62 && b <= 126", "true", 32);
     assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
     let problem = o.problem.clone().expect("a reason");
-    assert!(problem.starts_with("the unwinding of 1 loop was exhausted at --unwind 32, and that is the first stop: loops.Table.<clinit> (line 13, pc 11), which goes round 65 times: --unwind 65 covers it. "), "{problem}");
+    assert!(problem.starts_with("the unwinding of 1 loop was exhausted at --unwind 32, and that is the first stop: loops.Table.fill (line 13, pc 3), which goes round 65 times: --unwind 65 covers it. "), "{problem}");
     let gap_at = problem.find("jdk-static-method:java.lang.Integer.numberOfTrailingZeros(I)I").expect("the gap is still named");
-    assert!(problem.find("loops.Table.<clinit>").unwrap() < gap_at, "{problem}");
+    assert!(problem.find("loops.Table.fill").unwrap() < gap_at, "{problem}");
     assert!(problem.ends_with("Run it again with --unwind 65 before closing anything else: with every iteration unwound, what follows may not be reached"), "{problem}");
     let search = o.search.as_ref().expect("a run");
     assert_eq!(jvmcontract::jbmc::Ending::of_native(Verdict::Unverifiable, Some(&problem)), jvmcontract::jbmc::Ending::UnwindingFailure, "the run ended at the unwinding, not at a gap");
     let exhausted = &search.native.as_ref().expect("the own checker's numbers").exhausted_unwinding;
     assert_eq!(exhausted.len(), 1, "{exhausted:?}");
-    assert_eq!((exhausted[0].class.as_str(), exhausted[0].method.as_str(), exhausted[0].line, exhausted[0].unwind, exhausted[0].trips, exhausted[0].covering_unwind), ("loops.Table", "<clinit>", Some(13), 32, Some(65), Some(65)), "{exhausted:?}");
+    assert_eq!((exhausted[0].class.as_str(), exhausted[0].method.as_str(), exhausted[0].line, exhausted[0].unwind, exhausted[0].trips, exhausted[0].covering_unwind), ("loops.Table", "fill", Some(13), 32, Some(65), Some(65)), "{exhausted:?}");
 
     // The offered bound covers the loop, and one less does not.
     let o = table(classes, "written", "b >= 62 && b <= 126", "true", 65);
@@ -199,7 +198,7 @@ fn a_witness_past_an_exhausted_unwinding_names_the_loop_and_the_covering_bound()
     let o = table(classes, "plain", "b >= 62 && b <= 126", "result == b", 32);
     assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
     assert!(o.output.contains("does not reproduce"), "{}", o.output);
-    assert!(o.output.contains("The first stop is that the unwinding of 1 loop was exhausted at --unwind 32: loops.Table.<clinit> (line 13, pc 11), which goes round 65 times: --unwind 65 covers it. Run it again with --unwind 65, which follows every iteration exactly"), "{}", o.output);
+    assert!(o.output.contains("The first stop is that the unwinding of 1 loop was exhausted at --unwind 32: loops.Table.fill (line 13, pc 3), which goes round 65 times: --unwind 65 covers it. Run it again with --unwind 65, which follows every iteration exactly"), "{}", o.output);
     let o = table(classes, "plain", "b >= 62 && b <= 126", "result == b", 65);
     assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
 }
@@ -214,8 +213,56 @@ fn an_exhausted_unwinding_with_no_constant_trip_count_offers_no_bound_and_says_s
     assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
     let problem = o.problem.clone().expect("a reason");
     assert!(problem.starts_with("the unwinding of 2 loops was exhausted at --unwind 32, and that is the first stop: "), "{problem}");
-    assert!(problem.contains("loops.Table.<clinit> (line 13, pc 11), which goes round 65 times: --unwind 65 covers it"), "{problem}");
-    assert!(problem.contains("loops.Table.marked (line 40, pc 8), for which no bound is offered: how often it goes round is no constant the checker reads off its code"), "{problem}");
+    assert!(problem.contains("loops.Table.fill (line 13, pc 3), which goes round 65 times: --unwind 65 covers it"), "{problem}");
+    assert!(problem.contains("loops.Table.marked (line 43, pc 11), for which no bound is offered: how often it goes round is no constant the checker reads off its code"), "{problem}");
     assert!(problem.ends_with("A larger --unwind follows more iterations exactly, and what follows may not be reached then"), "{problem}");
     assert!(!problem.contains("Run it again with --unwind"), "{problem}");
+}
+
+/// One helper has different budgets when called by an initializer and by ordinary code.
+/// The JVM independently reads the value refuting the false assertion.
+#[test]
+fn only_concrete_initializers_have_the_extra_loop_budget() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let jvm = Command::new("java").arg("-cp").arg(classes).arg("loops.Table").output().unwrap();
+    assert!(jvm.status.success());
+    assert_eq!(jvm.stdout, b"128\n");
+    for (method, post) in [("known", "result == 128"), ("failed", "result"), ("name", "result")] {
+        let o = table(classes, method, "n == 0", post, 3);
+        assert_eq!(o.verdict, Verdict::Verified, "{method}: {}", o.output);
+    }
+    let after_loose = table(classes, "afterLoose", "n >= 0 && n <= 10", "true", 3);
+    assert_eq!(after_loose.verdict, Verdict::Verified, "afterLoose: {}", after_loose.output);
+    let bad = table(classes, "known", "n == 0", "result == 127", 3);
+    assert_eq!(bad.verdict, Verdict::Violation, "{}", bad.output);
+    for method in ["variable", "late", "ordinary", "longLoop"] {
+        let o = table(classes, method, "n >= 50 && n <= 100", "result == 128", 3);
+        let exhausted = &o.search.as_ref().unwrap().native.as_ref().unwrap().exhausted_unwinding;
+        assert!(!exhausted.is_empty(), "{method}: {}", o.output);
+        if method == "late" || method == "longLoop" {
+            assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
+        }
+        if method == "longLoop" {
+            assert_eq!(exhausted[0].covering_unwind, Some(1025));
+            assert!(o.output.contains("concrete initializer limit"), "{}", o.output);
+        }
+    }
+    for method in ["encode", "decode"] {
+        let o = table(classes, method, "n == 0", "true", 3);
+        assert_eq!(o.verdict, Verdict::Unverifiable, "{}", o.output);
+        assert!(o.output.contains("UTF_16"), "{}", o.output);
+    }
+}
+
+#[test]
+fn total_integer_diagnostics_only_establish_the_exception_class() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let out = table(classes, "reported", "true", "result", 3);
+    assert_eq!(out.verdict, Verdict::Verified, "{}", out.output);
+    for (method, post) in [("invalid", "result"), ("content", "result != null")] {
+        let out = table(classes, method, "true", post, 3);
+        assert_eq!(out.verdict, Verdict::Unverifiable, "{method}: {}", out.output);
+    }
 }

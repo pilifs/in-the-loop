@@ -35,21 +35,22 @@ pub(super) fn empty_storage(cp: &ClassPath, member: &crate::classfile::MemberRef
 
 impl Engine<'_> {
     pub(super) fn image_list_call(&mut self, path: &mut Path, o: usize, special: bool, member: &crate::classfile::MemberRef, args: &[Val]) -> Option<Step> {
-        if !special && path.objects[o].class == "java/util/Arrays$ArrayList" && !path.objects[o].assumed
-            && (member.name.as_str(), member.descriptor.as_str()) == ("isEmpty", "()Z")
-            && self.cp.checked_image_class("java/util/Arrays$ArrayList").is_some() {
-            let (cf, method) = self.cp.find_method("java/util/Arrays$ArrayList","isEmpty","()Z")?;
-            if cf.name == "java/util/AbstractCollection" {
-                return Some(self.enter_method(path,&member.owner,cf,method,vec![Val::R(Some(o))]));
-            }
-        }
-        // The Java 8 fixed-size view inherits the iterator instead of defining its own.
-        if !special && path.objects[o].class == "java/util/Arrays$ArrayList" && !path.objects[o].assumed
-            && (member.name.as_str(), member.descriptor.as_str()) == ("iterator", "()Ljava/util/Iterator;")
-            && self.cp.checked_image_class("java/util/Arrays$ArrayList").is_some() {
-            let (cf, method) = self.cp.find_method("java/util/Arrays$ArrayList", &member.name, &member.descriptor)?;
-            if cf.name == "java/util/AbstractList" && cf.method("<clinit>", "()V").is_none() && method.code.is_some() {
-                return Some(self.enter_method(path, &member.owner, cf, method, vec![Val::R(Some(o))]));
+        // A Java 8 fixed-size view inherits its iterator. Only the initialized
+        // view has the final backing-array field used by get() and size().
+        let view = &path.objects[o];
+        if !special && view.class == "java/util/Arrays$ArrayList" && !view.assumed && !view.unknown
+            && args.is_empty() && matches!(view.fields.get("a"), Some(Val::R(Some(a))) if path.objects[*a].as_array().is_some())
+            && self.cp.checked_image_class(&view.class).is_some() {
+            let inherited = match (member.name.as_str(), member.descriptor.as_str()) {
+                ("isEmpty", "()Z") => Some("java/util/AbstractCollection"),
+                ("iterator", "()Ljava/util/Iterator;") => Some("java/util/AbstractList"),
+                _ => None,
+            };
+            if let Some(owner) = inherited {
+                let (cf, method) = self.cp.find_method(&view.class, &member.name, &member.descriptor)?;
+                if cf.name == owner && cf.method("<clinit>", "()V").is_none() && method.code.is_some() {
+                    return Some(self.enter_method(path, &member.owner, cf, method, vec![Val::R(Some(o))]));
+                }
             }
         }
         if self.cp.runs_model(LIST) { return None; }

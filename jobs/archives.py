@@ -48,9 +48,11 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+import functools
 import gzip
 import hashlib
 import json
+import mmap
 import os
 import secrets
 import subprocess
@@ -74,6 +76,20 @@ def is_archive(path: Path | str) -> bool:
     return str(path).lower().endswith(SUFFIXES)
 
 
+_ARCHIVE_SCHEMA = "jvmcontract-archive-id/v1"
+
+
+@functools.lru_cache(maxsize=12)
+def _supports_archive_id(binary: Path, identity: tuple[int, ...]) -> bool:
+    # As with jvm_inspect, probing a launcher by executing it can itself
+    # record a proof attempt. Its file identity invalidates the cached probe.
+    try:
+        with binary.open("rb") as stream, mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as data:
+            return data.find(_ARCHIVE_SCHEMA.encode()) >= 0
+    except (OSError, ValueError):
+        return False
+
+
 def _native(path: Path, listed: bool):
     """Read the same canonical record from the installed checker, if available.
 
@@ -81,15 +97,19 @@ def _native(path: Path, listed: bool):
     Python also handles CP437 names and compression outside the JAR subset.
     """
     binary = Path(os.environ.get("JVMCONTRACT") or Path(__file__).resolve().parents[1] / "lib/target/release/jvmcontract")
-    if not binary.is_file():
+    if not binary.is_file() or not os.access(binary, os.X_OK):
         return None
     try:
+        binary = binary.resolve()
+        stat = binary.stat()
+        if not _supports_archive_id(binary, (stat.st_dev, stat.st_ino, stat.st_ctime_ns, stat.st_size)):
+            return None
         proc = subprocess.run([binary, "archive-id", "--json", *(["--members"] if listed else []), "--", path],
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False)
         if proc.returncode:
             return None
         record = json.loads(proc.stdout)
-        if not isinstance(record, dict) or record.pop("schema", None) != "jvmcontract-archive-id/v1":
+        if not isinstance(record, dict) or record.pop("schema", None) != _ARCHIVE_SCHEMA:
             return None
         if (record.get("bytes") != Path(path).stat().st_size or not isinstance(record.get("entries"), dict)
                 or not isinstance(record.get("sha256"), str) or len(record["sha256"]) != 64):

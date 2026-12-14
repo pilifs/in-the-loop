@@ -124,7 +124,12 @@ An archive is recorded at two levels, its bytes and its entries (`jobs/archives.
 
 ### 3. Run the controls and the checker
 
-[ClassPath](lib/src/classpath.rs) resolves boot definitions from the selected modular image or JDK 8 archive. The [class binding report](lib/src/class_bindings.rs) identifies the legacy archive and release by digest. [Proof identity](lib/src/proof_cache.rs) binds both. The [recorder cache](lib/src/observed/helper.rs) shares compiled helper code across processes, while each startup measurement retains its own evidence. The [native checker](lib/README.md#the-tools-own-checker) handles bounded array operations, symbolic byte slices and the solver work budget.
+[ClassPath](lib/src/classpath.rs) resolves boot definitions from the selected modular image or JDK 8 archive. The [class binding report](lib/src/class_bindings.rs) identifies the legacy archive and release by digest. [Proof identity](lib/src/proof_cache.rs) binds both. The [recorder cache](lib/src/observed/helper.rs) checks each class against the embedded [Java 17 bundle](lib/models/observer.zip).
+[Observation](lib/src/observed.rs) starts a fresh JVM per independent capture, checks even concurrent comparisons
+in the requested order and writes timing diagnostics separately from the startup evidence. The
+[loop checker](lib/src/bmc/loops.rs) limits the extra execution of concrete initialization to 1,024 back edges
+per entry and records exhaustion before a late symbolic branch. [Class binding](lib/src/classpath.rs)
+selects the bootstrap classes for charset names, JDK 8 literal text operations and fresh atomic reference arrays. The [native checker](lib/README.md#the-tools-own-checker) handles bounded array operations, symbolic byte slices and the solver work budget.
 
 For a numbered target, `build.py --plan N --task T` explains the task without executing it. A committed job for `build.py N --task T` reaches `route.run`. It opens a new execution record, prepares the named revisions, runs the independent controls, and checks that an adapter corresponds to the original behavior when one is used. A property or equivalence task then invokes the verifier. A replay task uses the observations directly. Constructed examples and public-comparison cases have their own paths through the same build entry. [Build dispatcher](examples/tools/build.py) · [Target execution](examples/tools/targets/route.py) · [Preparation and controls](examples/tools/targets/runtime.py)
 

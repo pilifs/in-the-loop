@@ -424,6 +424,7 @@ pub struct ClassPath {
     pub(crate) initializer_runs: RefCell<HashMap<String, bool>>,
     plain_buffer_formatter: std::cell::OnceCell<bool>,
     string_unit_replacement: std::cell::OnceCell<bool>,
+    legacy_text: std::cell::OnceCell<bool>,
     reflection_copies: std::cell::OnceCell<bool>,
     thread_local_keys: std::cell::OnceCell<bool>,
     class_table_image: std::cell::OnceCell<bool>,
@@ -466,7 +467,7 @@ impl ClassPath {
     /// An empty class path with no JDK. Add entries with [`add`](Self::add) and a JDK with
     /// [`with_default_jdk`](Self::with_default_jdk).
     pub fn new() -> ClassPath {
-        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, hierarchy: Default::default(), methods: Default::default(), fields: Default::default(), models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
+        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, hierarchy: Default::default(), methods: Default::default(), fields: Default::default(), models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), legacy_text: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
     }
 
     pub(crate) fn with_previous(mut self, previous: Option<std::sync::Arc<crate::relocate::Previous>>) -> Self {
@@ -543,6 +544,7 @@ impl ClassPath {
         self.fields.get_mut().clear();
         self.classes.replace(None);
         self.byte_array_view_image.take();
+        self.reference_array_handle_image.take();
         self.wildcard_type_image.take();
         self.method_return_image.take();
         self.initializer_runs.borrow_mut().clear();
@@ -619,6 +621,7 @@ impl ClassPath {
     fn reset_runtime_caches(&mut self) {
         self.plain_buffer_formatter.take();
         self.string_unit_replacement.take();
+        self.legacy_text.take();
         self.reflection_copies.take();
         self.thread_local_keys.take();
         self.class_table_image.take();
@@ -1244,7 +1247,18 @@ impl ClassPath {
                     m.owner == provider && m.name == "<init>" && m.descriptor == "()V"))
         };
         let implementation = image(&provider)?;
-        if !allocates(&std, &init, write) {
+        // Temurin 8u512 uses Charset.forName rather than a direct allocation.
+        // Bind the lookup, provider tables, implementation and getter together.
+        // Its provider constructor reads a static aliases array.
+        let legacy = self.legacy_boot.is_some() && field == "UTF_16";
+        if legacy {
+            if !self.matches_jdk_classes(&[
+                "java/nio/charset/StandardCharsets", "java/nio/charset/Charset",
+                "sun/nio/cs/StandardCharsets", "sun/nio/cs/StandardCharsets$Classes",
+                "sun/nio/cs/StandardCharsets$Aliases", "sun/nio/cs/StandardCharsets$Cache",
+                "sun/nio/cs/FastCharsetProvider", "sun/nio/cs/UTF_16", "sun/nio/cs/Unicode",
+            ], &["0e589a35ca17265e662437230b6021864ece19ec2f1b00a1849d6e240e1eb8ed"]) { return None; }
+        } else if !allocates(&std, &init, write) {
             let GetStatic(i) = init.get(write.checked_sub(1)?)?.1 else { return None };
             let m = std.pool.member(i).ok()?;
             if m.owner != provider || m.name != "INSTANCE" || m.descriptor != format!("L{provider};") { return None; }
@@ -1253,11 +1267,16 @@ impl ClassPath {
             if !allocates(&implementation, &init, idx) { return None; }
         }
         let body = code(&implementation, "<init>", "()V")?;
-        let [(_,Load(Kind::Ref,0)),(_,Ldc(name)),(_,InvokeStatic(aliases)),(_,InvokeSpecial(call)),(_,Return(None))] = body.as_slice() else { return None };
-        let aliases = implementation.pool.member(*aliases).ok()?;
+        let [(_,Load(Kind::Ref,0)),(_,Ldc(name)),(_,aliases),(_,InvokeSpecial(call)),(_,Return(None))] = body.as_slice() else { return None };
+        match aliases {
+            GetStatic(i) if legacy && implementation.pool.member(*i).is_ok_and(|m| m.owner == "sun/nio/cs/StandardCharsets"
+                && m.name == "aliases_UTF_16" && m.descriptor == "[Ljava/lang/String;") => {}
+            InvokeStatic(i) if !legacy && implementation.pool.member(*i).is_ok_and(|m| m.descriptor == "()[Ljava/lang/String;") => {}
+            _ => return None,
+        }
         let call = implementation.pool.member(*call).ok()?;
         let desc = "(Ljava/lang/String;[Ljava/lang/String;)V";
-        if aliases.descriptor != "()[Ljava/lang/String;" || call.name != "<init>" || call.descriptor != desc
+        if call.name != "<init>" || call.descriptor != desc
             || implementation.super_class.as_deref() != Some(&call.owner) { return None; }
         if call.owner != charset {
             let parent = image(&call.owner)?;
@@ -1540,6 +1559,14 @@ impl ClassPath {
             && self.matches_jdk_classes(&names, &["f261f57ac928404643052ad39233e1f4ecdf49fd02a6a24a816a17163073fc39"]))
     }
 
+    /// Temurin 21.0.13 initializes AA once, from the Object[] class
+    /// literal and MethodHandles.arrayElementVarHandle. Bind both parts.
+    pub(crate) fn atomic_array_image(&self) -> bool {
+        let owner = "java/util/concurrent/atomic/AtomicReferenceArray";
+        !self.is_application(owner) && self.reference_array_handle_image()
+            && self.matches_jdk_classes(&[owner], &["e4811da59c0256ea7e17aa0a6449e149dee0930a5bd11049fcf63e5977fd1c6d"])
+    }
+
     /// OpenJDK's wildcard objects expose clones of their reified upper and lower bounds.
     pub(crate) fn wildcard_type_image(&self) -> bool {
         let names = ["java/lang/Enum", "java/lang/reflect/WildcardType", "sun/reflect/generics/reflectiveObjects/WildcardTypeImpl",
@@ -1688,6 +1715,15 @@ impl ClassPath {
               "jdk/internal/misc/ScopedMemoryAccess", "jdk/internal/misc/Unsafe", "java/lang/ref/Reference"],
             &["d522b4c7f2635ce9ab76083fee6c98a92c47d9943ad6bd3c10b92d1ecc3ea897", // Temurin 21.0.13
               "73b5d438d5329a71d1e3c835d847bdc88e6c8a44d0d424ce18dcc598471a9940"])) // Temurin 25.0.5
+    }
+
+    /// Temurin 8u512 uses a literal Pattern and quotes the replacement. It
+    /// returns the receiver on a miss even when a changed result could be empty.
+    pub(crate) fn legacy_text(&self) -> bool {
+        self.legacy_boot.is_some() && *self.legacy_text.get_or_init(|| self.matches_jdk_classes(
+            &["java/lang/String", "java/util/regex/Pattern", "java/util/regex/Matcher", "java/lang/StringBuffer",
+              "java/net/URLEncoder", "java/net/URLDecoder", "sun/nio/cs/UTF_8"],
+            &["8a858de091ebc0de2fbcb5c31ee3c3d5a94b689561173116cf65cdec800b9b4f"]))
     }
 
     /// Both compact-string paths return the receiver on a miss, the canonical empty
@@ -2781,6 +2817,16 @@ mod model_tests {
 #[cfg(test)]
 mod jdk_tests {
     use super::*;
+
+    #[test]
+    fn utf16_name_is_bound_to_the_selected_provider() {
+        let cp = ClassPath::new().with_default_jdk();
+        if cp.has_jdk() {
+            assert_eq!(cp.charset_name_literal("UTF_16"), Some("UTF-16".encode_utf16().collect()));
+            assert!(cp.charset_name_literal("UTF_16_missing").is_none());
+        }
+        assert!(ClassPath::new().charset_name_literal("UTF_16").is_none());
+    }
 
     #[test]
     fn jdk_classes_exist_through_the_image() {

@@ -1,0 +1,59 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "jvmcontract-20-after",
+  "title": "Brief 20 matched observer timings and cache repair",
+  "created": "2026-12-14T06:41:07+00:00",
+  "template": {
+    "title": "Measure the observer cold and warm on {row}",
+    "description": "Repeat the exact Brief 18 benchmark in two private work directories sharing a new cache. Damage one cached class and require repair and a hit with the assembly processor flag set. All four native proofs must be complete and non-vacuous.",
+    "purpose": "verify",
+    "workload": "verification",
+    "case": "jvmcontract-20",
+    "labels": {
+      "capability": [
+        "jvmcontract:prove"
+      ]
+    },
+    "environment": {
+      "network": "none"
+    },
+    "needs": [
+      {
+        "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+      }
+    ],
+    "requires": [
+      "java",
+      "javac",
+      "jvmcontract"
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "5G",
+      "duration": "2m",
+      "timeout": "30m",
+      "disk": "5G"
+    },
+    "steps": [
+      {
+        "name": "Compare private observer JVMs and check assembly cache paths",
+        "phase": "proof",
+        "run": "python3 verification/experiments/jvmcontract-20/observer_bench.py {row}"
+      }
+    ],
+    "outputs": [
+      "verification/experiments/jvmcontract-20/after/{row}.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "355"
+    },
+    {
+      "row": "360"
+    },
+    {
+      "row": "guava"
+    }
+  ]
+}

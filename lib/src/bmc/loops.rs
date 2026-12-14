@@ -64,6 +64,10 @@ pub(super) const LOOSE_CELLS: usize = 64;
 /// The most iterations a loop's counter is followed for, to say how often the loop goes round ([`Engine::trips`]).
 const MOST_TRIPS: u64 = 1 << 24;
 
+/// Hard ceiling on extra concrete execution, per loop entry. A caller that
+/// explicitly requests more ordinary unwinding keeps its original bound.
+pub(super) const INITIALIZER_EDGES: u32 = 1024;
+
 /// A loop whose unwinding ran out at the bound: a path took its back edge once more than `--unwind` allows. From
 /// there the path goes on from an invariant, where one is found, and what the loop writes is then any value the
 /// invariant allows, so whatever stops the proof later on such a path (a gap, a witness no run reproduces) may be
@@ -783,6 +787,38 @@ impl Engine<'_> {
         Ok(self.covered(path, head, from)?.map(|why| End::Unwound(format!("{what}; no invariant was found that covers its further iterations: {why}{offered}"))))
     }
 
+    /// A nonterminating concrete initializer cannot be justified by assuming
+    /// termination. Record the usual trip evidence and stop at the cap.
+    pub(super) fn initializer_limit(&mut self, path: &Path, head: u32, from: u32) -> Step {
+        let offered = self.exhaust(path, head, from);
+        let f = path.frames.last().expect("a frame");
+        Ok(Some(End::Unwound(format!("{}.{} at pc {head}, concrete initializer limit {INITIALIZER_EDGES}{offered}",
+            f.class.name.replace('/', "."), f.method))))
+    }
+
+    /// Mark *all* active loops, including callers waiting on the current
+    /// helper. If a late iteration first becomes symbolic after using the
+    /// concrete initializer allowance past the ordinary budget, stop before
+    /// using that operand. Loops already handed to ordinary invariant synthesis
+    /// (such as a concrete initializer reached on a loose path) are not marked
+    /// extended and keep their normal invariant path.
+    pub(super) fn symbolic_initializer_step(&mut self, path: &mut Path) -> Result<(), Stop> {
+        for frame in path.frames.iter_mut().rev().take_while(|f| f.in_initializer) {
+            let pc = frame.pc();
+            for &(head, last) in &frame.code.loops {
+                if head <= pc && pc <= last && frame.symbolic_heads.insert(head)
+                    && frame.extended_heads.contains(&head)
+                {
+                    self.record_exhaustion(frame, head, true, None);
+                    return Err(Stop::Budget(format!(
+                        "a loop was not fully unwound with --unwind {} ({}.{} at pc {head}, initializer became symbolic)",
+                        self.unwind, frame.class.name.replace('/', "."), frame.method)));
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Records that the unwinding of the loop headed at `head` ran out on this path ([`Exhausted`]), and gives
     /// what a verdict that ends there adds to its reason: `; the loop goes round 65 times: --unwind 65 covers it`,
     /// or nothing where the count is no constant. A loop met again keeps its count where the path says the same,
@@ -790,9 +826,13 @@ impl Engine<'_> {
     /// run to find one, the state is not one a run is in: the loop is recorded, and a count is not read there.
     fn exhaust(&mut self, path: &Path, head: u32, from: u32) -> String {
         let frame = path.frames.last().expect("a frame");
-        let key = (frame.class.name.clone(), frame.method.clone(), head);
         let exact = !path.loose && path.probing.is_none() && self.indexed.is_none();
         let counted = if exact { self.trips(path, head, from) } else { None };
+        self.record_exhaustion(frame, head, exact, counted)
+    }
+
+    fn record_exhaustion(&mut self, frame: &Frame, head: u32, exact: bool, counted: Option<(u64, u64)>) -> String {
+        let key = (frame.class.name.clone(), frame.method.clone(), head);
         let line = frame.code.index.get(&head).and_then(|&at| frame.code.lines[at]);
         let found = Exhausted { class: frame.class.name.replace('/', "."), method: frame.method.clone(), pc: head, line, unwind: self.unwind, trips: counted.map(|(trips, _)| trips), covering_unwind: counted.and_then(|(_, edges)| u32::try_from(edges).ok()) };
         let said = match (found.trips, found.covering_unwind) {

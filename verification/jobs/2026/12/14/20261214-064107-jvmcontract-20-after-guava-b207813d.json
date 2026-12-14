@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-064107-jvmcontract-20-after-guava-b207813d",
+  "title": "Measure the observer cold and warm on guava",
+  "description": "Repeat the exact Brief 18 benchmark in two private work directories sharing a new cache. Damage one cached class and require repair and a hit with the assembly processor flag set. All four native proofs must be complete and non-vacuous.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "jvmcontract-20",
+  "batch": {
+    "id": "jvmcontract-20-after",
+    "row": "guava",
+    "work": "b207813db493799ac1a09afb762d1284ee3caf4b9f09b28a21c7348b47a04746"
+  },
+  "submitted": {
+    "at": "2026-12-14T06:41:07+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "2m",
+    "timeout": "30m",
+    "disk": "5G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare private observer JVMs and check assembly cache paths",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-20/observer_bench.py guava"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-20/after/guava.json"
+  ]
+}

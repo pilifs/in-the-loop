@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-060325-jvmcontract-20-basel-jackson-1698-62c97ec7",
+  "title": "Brief 20 baseline on jackson-1698 and its controls",
+  "description": "Bind the frozen caller and artifacts and replay original JVM observations. Record a strict full claim, a positive calibration and a deliberately false assertion per side. Require exact replay of any concrete counterexample and preserve every first blocker.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "jvmcontract-20",
+  "batch": {
+    "id": "jvmcontract-20-baseline",
+    "row": "jackson-1698",
+    "work": "62c97ec7a027535e5f74f4104f67ecdac8c1c69569ae80e17dfdf7875d1ff06d"
+  },
+  "submitted": {
+    "at": "2026-12-14T06:03:25+00:00"
+  },
+  "source": {
+    "revision": "1c01a7caa6e279c059ae9a288f8b36b80b2d042e"
+  },
+  "needs": [
+    {
+      "readiness": "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "20m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "original caller and controls",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/pr_gates.py jackson-1698 && mkdir -p verification/experiments/jvmcontract-20/baseline && cp verification/experiments/jvmcontract-18/gates/jackson-1698.json verification/experiments/jvmcontract-20/baseline/jackson-1698.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-20/baseline/jackson-1698.json"
+  ]
+}

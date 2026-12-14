@@ -515,3 +515,35 @@ fn an_initializer_that_writes_beside_its_own_class_is_refused_or_carried() {
     assert!(said[1].contains("initialized bc.Boxes and left it other than it is initialized alone (its field BOX was an object of bc.Box (bc.Box{value=Integer 5}) after it and is an object of bc.Box (bc.Box{value=Integer 0}) alone)"), "{}", said[1]);
     assert!(said[2].contains("its initialization changed the JDK's settings (the default locale, from en-US to tr;"), "{}", said[2]);
 }
+
+/// Sharing only the recorder preserves the process-specific property on
+/// every measurement. A second invocation can repair another writer's damage.
+#[test]
+fn assembly_jvm_flags_share_bytecode_but_never_an_observation() {
+    jvmcontract::tool_tier!();
+    let Some(c) = classes() else { return };
+    let tmp = tempfile::tempdir().unwrap();
+    let cache = tmp.path().join("cache");
+    for (i, (value, expected)) in [("x", "embedded"), ("two", "cache"), ("four", "embedded"), ("again", "cache")].into_iter().enumerate() {
+        if i == 2 {
+            let key = std::fs::read_dir(cache.join("in-the-loop/observed")).unwrap().next().unwrap().unwrap().path();
+            std::fs::write(key.join("ObservedInitializer.class"), b"damaged").unwrap();
+        }
+        let dir = tmp.path().join(i.to_string());
+        let output = Command::new(env!("CARGO_BIN_EXE_jvmcontract"))
+            .env("JAVA_TOOL_OPTIONS", format!("-XX:ActiveProcessorCount=2 -Doc.value={value}"))
+            .env("XDG_CACHE_HOME", &cache)
+            .args(["prove", "oc.M#configured", "--assert", &format!("result == {}", value.len()),
+                   "--observed-initializer", "oc.Configured", "--engine", "native", "--gaps", "strict",
+                   "--json", "--classes"])
+            .arg(&c.app).arg("--classpath").arg(&c.jar).arg("--work").arg(&dir)
+            .output().unwrap();
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));
+        let evidence: serde_json::Value = serde_json::from_slice(&std::fs::read(dir.join("observed-helper.json")).unwrap()).unwrap();
+        assert_eq!(evidence["origin"], expected);
+        let rows: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(rows[0]["verdict"], "verified");
+        assert!(rows[0]["stated"]["assumptions"].as_array().unwrap().iter().any(|a|
+            a["text"].as_str().is_some_and(|s| s.contains(&format!("oc.value = \"{value}\"")))));
+    }
+}

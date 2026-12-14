@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-064107-jvmcontract-20-z3-337-caller-any-lengt-bba713df",
+  "title": "Compare fresh Z3 answers for 337-caller-any-length",
+  "description": "Regenerate each SMT obligation and run the pinned Z3 with the original deadline. Match the ordered answers and exact formula to a complete saved record. Preserve the unmatched frame obligation in the caller-extra control.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:induce"
+    ]
+  },
+  "case": "jvmcontract-20",
+  "batch": {
+    "id": "jvmcontract-20-z3",
+    "row": "337-caller-any-length",
+    "work": "bba713df2fbd635f1183ef02e586fc5062aaa27801eaca1a0697b12265b0951b"
+  },
+  "submitted": {
+    "at": "2026-12-14T06:41:07+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "2m",
+    "timeout": "18m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check original solver answers and formula bytes",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/controls.py 337-caller-any-length && mkdir -p verification/experiments/jvmcontract-20/z3 && cp verification/experiments/jvmcontract-18/controls/337-caller-any-length.json verification/experiments/jvmcontract-20/z3/337-caller-any-length.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-20/z3/337-caller-any-length.json"
+  ]
+}

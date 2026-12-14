@@ -867,7 +867,10 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         subprocess.run(["jj", "--quiet", "commit", "-m", "Commit domain edit"], cwd=ws, check=True, capture_output=True)
 
         # 2. Indirect kind default `review=none` mid-run keeps review-start required instead of wedging domain-land.
-        self.data("defaults", "--kind", "product", "review=none")
+        # This is the operator changing defaults in the temporary queue. A
+        # feature loop running the tests must not supply the fixture's role.
+        with mock.patch.object(brief_queue.run_common, "enclosing_loop", return_value=None):
+            self.data("defaults", "--kind", "product", "review=none")
         out2 = self.data("next", "--finished")
         self.assertEqual(out2.get("reviewPending"), "edge-review")
         self.assertIn("disabled after domain-start", out2.get("reason", ""))

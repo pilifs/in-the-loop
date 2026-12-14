@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-061624-jvmcontract-20-table-jackson-1698-241f73e2",
+  "title": "Brief 20 tables on jackson-1698 and its controls",
+  "description": "Bind the frozen caller and artifacts and replay original JVM observations. Record a strict full claim, a positive calibration and a deliberately false assertion per side. Require exact replay of any concrete counterexample and preserve every first blocker.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "jvmcontract-20",
+  "batch": {
+    "id": "jvmcontract-20-tables",
+    "row": "jackson-1698",
+    "work": "241f73e28ab22757ef80a7e71658a0f464117349412466b2c7c1e23bed9bca38"
+  },
+  "submitted": {
+    "at": "2026-12-14T06:16:24+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "20m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "original caller and controls",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/pr_gates.py jackson-1698 && mkdir -p verification/experiments/jvmcontract-20/tables && cp verification/experiments/jvmcontract-18/gates/jackson-1698.json verification/experiments/jvmcontract-20/tables/jackson-1698.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-20/tables/jackson-1698.json"
+  ]
+}

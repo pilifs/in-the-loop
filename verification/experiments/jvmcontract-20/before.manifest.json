@@ -1,0 +1,71 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "jvmcontract-20-before",
+  "title": "Brief 20 before on cold and warm observer invocations",
+  "created": "2026-12-14T06:04:05+00:00",
+  "template": {
+    "title": "Brief 20 before on {row}",
+    "description": "Repeat the Brief 18 pair of fresh checks in isolated work directories sharing one initially empty helper cache. Record phases, resource use and outcome for each check on the same pinned inputs.",
+    "purpose": "verify",
+    "workload": "verification",
+    "case": "jvmcontract-20",
+    "labels": {
+      "capability": [
+        "jvmcontract:prove"
+      ]
+    },
+    "environment": {
+      "network": "none"
+    },
+    "needs": [
+      {
+        "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+      }
+    ],
+    "requires": [
+      "java",
+      "javac",
+      "jvmcontract"
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "5G",
+      "duration": "{duration}",
+      "timeout": "30m",
+      "disk": "5G"
+    },
+    "steps": [
+      {
+        "name": "time original subject",
+        "phase": "proof",
+        "run": "mkdir -p verification/experiments/jvmcontract-20/before && python3 verification/experiments/jvmcontract-18/measure.py {row} verification/experiments/jvmcontract-20/before/{row}.json"
+      }
+    ],
+    "outputs": [
+      "verification/experiments/jvmcontract-20/before/{row}.json"
+    ],
+    "source": {
+      "revision": "1c01a7caa6e279c059ae9a288f8b36b80b2d042e"
+    }
+  },
+  "rows": [
+    {
+      "row": "355",
+      "vars": {
+        "duration": "5m"
+      }
+    },
+    {
+      "row": "360",
+      "vars": {
+        "duration": "5m"
+      }
+    },
+    {
+      "row": "guava",
+      "vars": {
+        "duration": "5m"
+      }
+    }
+  ]
+}

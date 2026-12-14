@@ -5,10 +5,12 @@ use super::*;
 use crate::classfile::MemberRef;
 
 const OBJECT_ARRAY: &str = "[Ljava/lang/Object;";
+pub(super) const ATOMIC: &str = "java/util/concurrent/atomic/AtomicReferenceArray";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Access {
     Read,
+    Write,
     Exchange,
     Compare,
 }
@@ -31,6 +33,32 @@ impl Access {
 }
 
 impl Engine<'_> {
+    /// A fresh, exact receiver executes the selected constructor and accessors.
+    /// Its private final field is the real array, initially full of nulls.
+    pub(super) fn atomic_array_call(&mut self, path: &mut Path, o: usize, member: &MemberRef,
+                                    args: &[Val], special: bool) -> Option<Step> {
+        let object = &path.objects[o];
+        if member.owner != ATOMIC || member.interface || object.class != ATOMIC || !object.bytecode_new
+            || object.unknown || object.assumed || object.given || self.gap_mode != GapMode::Strict
+            || !self.contracts.is_empty() || !self.cp.atomic_array_image() { return None; }
+        match (special, member.name.as_str(), member.descriptor.as_str()) {
+            (true, "<init>", "(I)V") if !object.fields.contains_key("array")
+                && matches!(args, [Val::I(n)] if self.b.constant_value(n).is_some()) => {}
+            (false, "length", "()I") | (false, "get", "(I)Ljava/lang/Object;")
+            | (false, "set", "(ILjava/lang/Object;)V")
+            | (false, "getAndSet", "(ILjava/lang/Object;)Ljava/lang/Object;") => {
+                let Val::R(Some(array)) = object.fields.get("array")? else { return None };
+                let storage = &path.objects[*array];
+                if storage.class != OBJECT_ARRAY || storage.assumed || storage.as_array().is_none() { return None; }
+            }
+            _ => return None,
+        }
+        let (class, method) = self.cp.bootstrap_method(ATOMIC, &member.name, &member.descriptor)?;
+        let mut full = vec![Val::R(Some(o))];
+        full.extend_from_slice(args);
+        Some(self.enter_method(path, ATOMIC, class, method, full))
+    }
+
     pub(super) fn reference_array_handle(&mut self, path: &mut Path, args: &[Val]) -> Step {
         match args {
             [Val::R(Some(mirror))] if self.class_named(path, *mirror).as_deref() == Some(OBJECT_ARRAY) => {
@@ -46,7 +74,14 @@ impl Engine<'_> {
     pub(super) fn reference_array_access(&mut self, path: &mut Path, member: &MemberRef,
                                          desc: &MethodDescriptor, start: usize, special: bool) -> Step {
         let frame = path.frames.last().expect("a frame");
-        let Some(mode) = Access::at(member, desc).filter(|_| !special
+        // Only the selected setter on its private array admits this mode.
+        // Keep all operands intact through a bounds check or an index split.
+        let access = if frame.class.name == ATOMIC && frame.method == "set" && !member.interface
+            && member.owner == byte_views::HANDLE && member.name == "setVolatile"
+            && member.descriptor == "([Ljava/lang/Object;ILjava/lang/Object;)V" && self.cp.atomic_array_image() {
+            Some(Access::Write)
+        } else { Access::at(member, desc) };
+        let Some(mode) = access.filter(|_| !special
             && matches!(frame.code.insns[frame.at], Insn::InvokeVirtual(_))) else {
             return unsupported(format!("unsupported reference-array VarHandle access {}{} at {}.{} bytecode {}",
                                        member.name, member.descriptor, frame.class.name, frame.method, frame.pc()));
@@ -99,7 +134,7 @@ impl Engine<'_> {
         }
         let value = match mode {
             Access::Read => previous,
-            Access::Exchange => {
+            Access::Write | Access::Exchange => {
                 self.keeps(path, Some(array), "exchanges an existing reference-array cell")?;
                 let new = operands[0].clone();
                 path.objects[array].array.as_mut().expect("an exact Object[]").refs[cell] = new;
@@ -119,6 +154,10 @@ impl Engine<'_> {
             }
         };
         path.frames.last_mut().expect("a frame").stack.truncate(start);
+        if mode == Access::Write {
+            self.advance(path);
+            return Ok(None);
+        }
         if mode != Access::Compare && desc.ret != Type::Object("java/lang/Object".into()) {
             // An inexact invocation casts the returned reference *after* an exchange has written the cell.
             let target = class_of(&desc.ret);
