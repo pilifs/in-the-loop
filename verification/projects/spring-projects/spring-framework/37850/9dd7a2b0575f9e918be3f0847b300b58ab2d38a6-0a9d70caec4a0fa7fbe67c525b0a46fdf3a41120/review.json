@@ -1,0 +1,635 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37850",
+  "kind": "landed",
+  "summary": "Spring Framework #37850 · Read absent and repeated trace headers without losing a value",
+  "revisions": {
+    "parent": "9dd7a2b0575f9e918be3f0847b300b58ab2d38a6",
+    "fix": "0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/9dd7a2b0575f9e918be3f0847b300b58ab2d38a6...0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "W02.1",
+      "role": "Intent",
+      "basis": "The request has no supplied values. Looking ahead in an empty enumeration cannot create one.",
+      "deployment": "pins",
+      "control": "W02.3",
+      "expected": {
+        "parent": {
+          "return": "all=[] headers=[] scalar=null first=null"
+        },
+        "fix": {
+          "return": "all=[] headers=[] scalar=null first=null"
+        }
+      },
+      "domain": "Add no `X-Trace` header.",
+      "statement": "Both yield `[]` and a null scalar.",
+      "falsifier": "A placeholder value, exception or non-null scalar.",
+      "observerChallenge": {
+        "alternative": "A placeholder value, exception or non-null scalar.",
+        "observation": "Add no `X-Trace` header. Both yield `[]` and a null scalar.",
+        "independentControl": "W02.3 — The getter projects this fixture’s enumeration and first-value access."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W02.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "all=[] headers=[] scalar=null first=null"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W02.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "all=[] headers=[] scalar=null first=null"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W02.2",
+      "role": "Variation",
+      "basis": "A supplied empty value occupies one position and differs from absence.",
+      "deployment": "pins",
+      "control": "W02.3",
+      "expected": {
+        "parent": {
+          "return": "all=[\"\"] headers=[\"\"] scalar=\"\" first=\"\""
+        },
+        "fix": {
+          "return": "all=[\"\"] headers=[\"\"] scalar=\"\" first=\"\""
+        }
+      },
+      "domain": "Change only the header value sequence from absent to a single empty string.",
+      "statement": "Both yield `[\"\"]` and scalar `\"\"`.",
+      "falsifier": "The result collapses to zero values or returns null.",
+      "observerChallenge": {
+        "alternative": "The result collapses to zero values or returns null.",
+        "observation": "Change only the header value sequence from absent to a single empty string. Both yield `[\"\"]` and scalar `\"\"`.",
+        "independentControl": "W02.3 — The getter projects this fixture’s enumeration and first-value access."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W02.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "all=[\"\"] headers=[\"\"] scalar=\"\" first=\"\""
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W02.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "all=[\"\"] headers=[\"\"] scalar=\"\" first=\"\""
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W02.3",
+      "role": "Control",
+      "basis": "The getter projects this fixture’s enumeration and first-value access.",
+      "deployment": "pins",
+      "control": "W02.3",
+      "expected": {
+        "parent": {
+          "return": "all=[\"A\", \"B\"] headers=[\"A\", \"B\"] scalar=\"A\" first=\"A\" / reversed all=[\"B\", \"A\"] headers=[\"B\", \"A\"] scalar=\"B\" first=\"B\""
+        },
+        "fix": {
+          "return": "all=[\"A\", \"B\"] headers=[\"A\", \"B\"] scalar=\"A\" first=\"A\" / reversed all=[\"B\", \"A\"] headers=[\"B\", \"A\"] scalar=\"B\" first=\"B\""
+        }
+      },
+      "domain": "Add `A` then `B` as two values of the same header. Repeat on a fresh request with B then A and read [B,A] and scalar B.",
+      "statement": "Both yield `[A,B]` and scalar `A`.",
+      "falsifier": "A consumed first item, swapped order or joined string.",
+      "observerChallenge": {
+        "alternative": "A consumed first item, swapped order or joined string.",
+        "observation": "Add `A` then `B` as two values of the same header. Repeat on a fresh request with B then A and read [B,A] and scalar B. Both yield `[A,B]` and scalar `A`.",
+        "independentControl": "The getter projects this fixture’s enumeration and first-value access."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W02.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "all=[\"A\", \"B\"] headers=[\"A\", \"B\"] scalar=\"A\" first=\"A\" / reversed all=[\"B\", \"A\"] headers=[\"B\", \"A\"] scalar=\"B\" first=\"B\""
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W02.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "all=[\"A\", \"B\"] headers=[\"A\", \"B\"] scalar=\"A\" first=\"A\" / reversed all=[\"B\", \"A\"] headers=[\"B\", \"A\"] scalar=\"B\" first=\"B\""
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W02.4",
+      "role": "Challenge",
+      "basis": "The earlier collection is a snapshot. A new call reads the current carrier, including repetitions.",
+      "deployment": "pins",
+      "control": "W02.3",
+      "expected": {
+        "parent": {
+          "return": "all=[] headers=[] scalar=null first=null / all=[\"B\", \"A\", \"B\"] headers=[\"B\", \"A\", \"B\"] scalar=\"B\" first=\"B\" / retained=[]"
+        },
+        "fix": {
+          "return": "all=[] headers=[] scalar=null first=null / all=[\"B\", \"A\", \"B\"] headers=[\"B\", \"A\", \"B\"] scalar=\"B\" first=\"B\" / retained=[]"
+        }
+      },
+      "domain": "Read the absent header, append `B`, `A`, `B` to the same request, then repeat the lookup on the same context. Reiterate the earlier result.",
+      "statement": "Both retain `[]` for the first result, then yield `[B,A,B]` and scalar `B` for the new lookup.",
+      "falsifier": "An empty result is cached across calls, an old result changes, or a duplicate disappears.",
+      "observerChallenge": {
+        "alternative": "A cached empty iterable would hide new values. A live view would change when iterated again.",
+        "observation": "Compare the full getter with a fresh enumeration and the scalar with getHeader, reverse the control and inspect both readings after mutation.",
+        "independentControl": "W02.3 — The getter projects this fixture’s enumeration and first-value access."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W02.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "all=[] headers=[] scalar=null first=null / all=[\"B\", \"A\", \"B\"] headers=[\"B\", \"A\", \"B\"] scalar=\"B\" first=\"B\" / retained=[]"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W02.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "all=[] headers=[] scalar=null first=null / all=[\"B\", \"A\", \"B\"] headers=[\"B\", \"A\", \"B\"] scalar=\"B\" first=\"B\" / retained=[]"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261214-155830-spring-02-web-observ-w02-6a5b6b08",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "2f5e77a15775d482d04c2ce8b154d27fd3af75a2",
+      "finishedAt": "2026-12-14T17:18:18+00:00",
+      "receiptSha256": "853dfd006dcadaeef214bd1ee7bcc090b8db6d668fe209f5c37df001fd73011d",
+      "specification": "../../../../../jobs/2026/12/14/20261214-155830-spring-02-web-observ-w02-6a5b6b08.json",
+      "wallSeconds": 335.6,
+      "evidence": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-02-web/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/8638b10b059eb982b00a55e3251563f15f56512789f44a1c2b54511555559cd8.json",
+        "job": "20261214-143000-spring-02-web-w02-landed-tests-9b2a7b73",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/673ab0c97e93df6ddfe6e556d8615019529ac5b0355f8e51b0faeb691cf6bb8a.json",
+        "job": "20261214-143000-spring-02-web-w02-caller-runtime-a023ea78",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "W02.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 4787.720744,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "EW-1. The servlet factory is the same Java source in the W02 and W03 callers. Each pair compiles it independently. No earlier result transfers.",
+  "planSha256": "4c0139b28ebc8ba525d0887e16509e8369af271a6d43c21a6cb15a780cc709db",
+  "assessment": null,
+  "setupLimitation": {
+    "operation": "Building the caller classpath stopped before compilation. The receipt 8638b10b059e records no runtime scope of spring-test at the fix: it has spring-web. The caller-runtime task explicitly built the public mocks with the same source pair and retained both scopes.",
+    "receipts": [
+      {
+        "title": "Original landed-tests receipt",
+        "path": "../../../../../readiness/receipts/8638b10b059eb982b00a55e3251563f15f56512789f44a1c2b54511555559cd8.json",
+        "sha256": "7c50807ec702968b45e1f6c72d60efd0dd26559e90952fc42ded17182672e7af"
+      },
+      {
+        "title": "Caller runtime with matching Spring Test",
+        "path": "../../../../../readiness/receipts/673ab0c97e93df6ddfe6e556d8615019529ac5b0355f8e51b0faeb691cf6bb8a.json",
+        "sha256": "8ade6210e3aa74046705beb1e9ccf012867ed3e7fda4fad281897edf22ea5e0b"
+      }
+    ]
+  },
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-framework/pull/37850",
+    "revisions": {
+      "parent": "9dd7a2b0575f9e918be3f0847b300b58ab2d38a6",
+      "fix": "0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120"
+    },
+    "trees": {
+      "parent": "47a8943a4a6afc35edf58070aaf7d02cd3e6ee41",
+      "fix": "3435d07d1517d9119d81c548591834c2852b4903"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-web/src/main/java/org/springframework/http/server/observation/ServerRequestObservationContext.java",
+            "blob": "76d5216a94305b514dcb144c2d11e9eb54170cba",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/main/java/org/springframework/http/server/observation/ServerRequestObservationContext.java",
+            "blob": "acaff7c19bf0aed07f16fc63bcba83de511f16fa",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-web/src/test/java/org/springframework/http/server/observation/ServerRequestObservationContextTests.java",
+            "blob": "239e6f41ae1e3dc198461e6481400e9f18f3ccb7",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/test/java/org/springframework/http/server/observation/ServerRequestObservationContextTests.java",
+            "blob": "7fe56ef4222c81eeae29f64a1b744e31ff9595e2",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "W02.1",
+      "domain": "Add no `X-Trace` header.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Both yield `[]` and a null scalar.",
+      "basis": "The request has no supplied values. Looking ahead in an empty enumeration cannot create one.",
+      "falsifier": "A placeholder value, exception or non-null scalar.",
+      "control": "W02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "all=[] headers=[] scalar=null first=null"
+        },
+        "fix": {
+          "return": "all=[] headers=[] scalar=null first=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "observed": {
+            "return": "all=[] headers=[] scalar=null first=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "observed": {
+            "return": "all=[] headers=[] scalar=null first=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W02.2",
+      "domain": "Change only the header value sequence from absent to a single empty string.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both yield `[\"\"]` and scalar `\"\"`.",
+      "basis": "A supplied empty value occupies one position and differs from absence.",
+      "falsifier": "The result collapses to zero values or returns null.",
+      "control": "W02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "all=[\"\"] headers=[\"\"] scalar=\"\" first=\"\""
+        },
+        "fix": {
+          "return": "all=[\"\"] headers=[\"\"] scalar=\"\" first=\"\""
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "observed": {
+            "return": "all=[\"\"] headers=[\"\"] scalar=\"\" first=\"\""
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "observed": {
+            "return": "all=[\"\"] headers=[\"\"] scalar=\"\" first=\"\""
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W02.3",
+      "domain": "Add `A` then `B` as two values of the same header. Repeat on a fresh request with B then A and read [B,A] and scalar B.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both yield `[A,B]` and scalar `A`.",
+      "basis": "The getter projects this fixture’s enumeration and first-value access.",
+      "falsifier": "A consumed first item, swapped order or joined string.",
+      "control": "W02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "all=[\"A\", \"B\"] headers=[\"A\", \"B\"] scalar=\"A\" first=\"A\" / reversed all=[\"B\", \"A\"] headers=[\"B\", \"A\"] scalar=\"B\" first=\"B\""
+        },
+        "fix": {
+          "return": "all=[\"A\", \"B\"] headers=[\"A\", \"B\"] scalar=\"A\" first=\"A\" / reversed all=[\"B\", \"A\"] headers=[\"B\", \"A\"] scalar=\"B\" first=\"B\""
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "observed": {
+            "return": "all=[\"A\", \"B\"] headers=[\"A\", \"B\"] scalar=\"A\" first=\"A\" / reversed all=[\"B\", \"A\"] headers=[\"B\", \"A\"] scalar=\"B\" first=\"B\""
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "observed": {
+            "return": "all=[\"A\", \"B\"] headers=[\"A\", \"B\"] scalar=\"A\" first=\"A\" / reversed all=[\"B\", \"A\"] headers=[\"B\", \"A\"] scalar=\"B\" first=\"B\""
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W02.4",
+      "domain": "Read the absent header, append `B`, `A`, `B` to the same request, then repeat the lookup on the same context. Reiterate the earlier result.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both retain `[]` for the first result, then yield `[B,A,B]` and scalar `B` for the new lookup.",
+      "basis": "The earlier collection is a snapshot. A new call reads the current carrier, including repetitions.",
+      "falsifier": "An empty result is cached across calls, an old result changes, or a duplicate disappears.",
+      "control": "W02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "all=[] headers=[] scalar=null first=null / all=[\"B\", \"A\", \"B\"] headers=[\"B\", \"A\", \"B\"] scalar=\"B\" first=\"B\" / retained=[]"
+        },
+        "fix": {
+          "return": "all=[] headers=[] scalar=null first=null / all=[\"B\", \"A\", \"B\"] headers=[\"B\", \"A\", \"B\"] scalar=\"B\" first=\"B\" / retained=[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "observed": {
+            "return": "all=[] headers=[] scalar=null first=null / all=[\"B\", \"A\", \"B\"] headers=[\"B\", \"A\", \"B\"] scalar=\"B\" first=\"B\" / retained=[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w02-6a5b6b08/observations.json",
+          "observed": {
+            "return": "all=[] headers=[] scalar=null first=null / all=[\"B\", \"A\", \"B\"] headers=[\"B\", \"A\", \"B\"] scalar=\"B\" first=\"B\" / retained=[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "W02.1",
+      "W02.2",
+      "W02.3",
+      "W02.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "caller-runtime"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "673ab0c97e93df6ddfe6e556d8615019529ac5b0355f8e51b0faeb691cf6bb8a",
+        "jobReceiptSha256": "4282a77cf8087e76c0fbcb3b5f739848d52aa24ceddf4faffe77a3839909cac0",
+        "revisions": {
+          "parent": "9dd7a2b0575f9e918be3f0847b300b58ab2d38a6",
+          "fix": "0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120"
+        }
+      },
+      "observation": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "caller-runtime"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "673ab0c97e93df6ddfe6e556d8615019529ac5b0355f8e51b0faeb691cf6bb8a",
+        "jobReceiptSha256": "4282a77cf8087e76c0fbcb3b5f739848d52aa24ceddf4faffe77a3839909cac0",
+        "revisions": {
+          "parent": "9dd7a2b0575f9e918be3f0847b300b58ab2d38a6",
+          "fix": "0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}

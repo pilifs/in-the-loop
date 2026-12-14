@@ -1,0 +1,84 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "83509d5bf796313ba15dc8783b19d23fb9e90c113c8cf6be91f0ec7979c543f9",
+  "runtimeSha256": "0aafc24dc91f84f048b94dbb665f63266cf803f79c06f91926ca6820639455c3",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "ff1109160cd58b889420a3048fa3927633819d3e7aad3dce13bed5efef323215"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Books.class": "652554f97df680b9c9eb47cf58b830b1647fb8b45c58bc641931558d91d750cc",
+        "PublicCaller.class": "e4a48f97ca4479991fc298e210e69fbd2b6986eb85871b062994456312f0ae1d",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "W09.1",
+          "outcome": {
+            "return": "status=200 body=7 text=/books/{id} parsed=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W09.2",
+          "outcome": {
+            "return": "status=200 body=8 text=/books/{id} parsed=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W09.3",
+          "outcome": {
+            "return": "status=200 body=7 text=/books/{id} parsed=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "W09.4",
+          "outcome": {
+            "return": "status=200 body=7 text=/books/{id} parsed=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W09.1",
+          "outcome": {
+            "return": "status=200 body=7 text=/books/{id} parsed=PathPattern(/books/{id})"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W09.2",
+          "outcome": {
+            "return": "status=200 body=8 text=/books/{id} parsed=PathPattern(/books/{id})"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W09.3",
+          "outcome": {
+            "return": "status=200 body=7 text=/books/{id} parsed=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "W09.4",
+          "outcome": {
+            "return": "status=200 body=7 text=/books/{id} parsed=PathPattern(/books/{id}) book={id=9} authors=null"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

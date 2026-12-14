@@ -1,0 +1,635 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37806",
+  "kind": "landed",
+  "summary": "Spring Framework #37806 · Recover a fallback view after a publisher fails",
+  "revisions": {
+    "parent": "598765ffabfb92a3228f99cacdcec726ee20dba0",
+    "fix": "41da9d6b1dca0936ba71ea60d5ef7512e95703c6"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/598765ffabfb92a3228f99cacdcec726ee20dba0...41da9d6b1dca0936ba71ea60d5ef7512e95703c6",
+  "submittedHead": "9b974676f2969b6c74f1e9f3f9b06a39f2970e2c",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "W05.1",
+      "role": "Intent",
+      "basis": "The adapter must receive a `ModelAndView` to render the fallback. A status change alone cannot carry the model.",
+      "deployment": "pins",
+      "control": "W05.3",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=null resume=skipped status=400 fallback=1"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=view=error reason=bad status=400 fallback=1"
+        }
+      },
+      "domain": "Signal `IllegalArgumentException(\"bad\")` before any data.",
+      "statement": "No dispatch on the signal → dispatch to `/`, view `error`, reason `bad`, status 400.",
+      "falsifier": "A missing dispatch, null view or dropped reason on the merge.",
+      "observerChallenge": {
+        "alternative": "A missing dispatch, null view or dropped reason on the merge.",
+        "observation": "Signal `IllegalArgumentException(\"bad\")` before any data. No dispatch on the signal → dispatch to `/`, view `error`, reason `bad`, status 400.",
+        "independentControl": "W05.3 — Normal completion ends the empty body without an error handler."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W05.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "initialNull=true dispatch=null resume=skipped status=400 fallback=1"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W05.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "initialNull=true dispatch=/ resume=view=error reason=bad status=400 fallback=1"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W05.2",
+      "role": "Variation",
+      "basis": "The provider projects the exact message for this request.",
+      "deployment": "pins",
+      "control": "W05.3",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=null resume=skipped status=400 fallback=1"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=view=error reason=late status=400 fallback=1"
+        }
+      },
+      "domain": "Change only the exception message to `late`.",
+      "statement": "No dispatch → `/` with view `error`, reason `late`, status 400.",
+      "falsifier": "A stale reason or missing view.",
+      "observerChallenge": {
+        "alternative": "A stale reason or missing view.",
+        "observation": "Change only the exception message to `late`. No dispatch → `/` with view `error`, reason `late`, status 400.",
+        "independentControl": "W05.3 — Normal completion ends the empty body without an error handler."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W05.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "initialNull=true dispatch=null resume=skipped status=400 fallback=1"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W05.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "initialNull=true dispatch=/ resume=view=error reason=late status=400 fallback=1"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W05.3",
+      "role": "Control",
+      "basis": "Normal completion ends the empty body without an error handler.",
+      "deployment": "pins",
+      "control": "W05.3",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=/ resume=null status=200 fallback=0"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=null status=200 fallback=0"
+        }
+      },
+      "domain": "Complete the same sink empty without an error.",
+      "statement": "Both dispatch to `/`, resume with null view and status 200, and invoke no fallback.",
+      "falsifier": "An error view appears or the normal completion stalls.",
+      "observerChallenge": {
+        "alternative": "An error view appears or the normal completion stalls.",
+        "observation": "Complete the same sink empty without an error. Both dispatch to `/`, resume with null view and status 200, and invoke no fallback.",
+        "independentControl": "Normal completion ends the empty body without an error handler."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W05.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "initialNull=true dispatch=/ resume=null status=200 fallback=0"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W05.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "initialNull=true dispatch=/ resume=null status=200 fallback=0"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W05.4",
+      "role": "Challenge",
+      "basis": "The final landed test explicitly requires identity on an unmatched error. The earlier response error path wraps non-servlet exceptions.",
+      "deployment": "pins",
+      "control": "W05.3",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=/ resume=jakarta.servlet.ServletException same=false cause=java.lang.IllegalArgumentException causeSame=true status=200 fallback=0"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=java.lang.IllegalArgumentException same=true cause=null causeSame=false status=200 fallback=0"
+        }
+      },
+      "domain": "Keep the original exception object but change the predicate to match only `IllegalStateException`.",
+      "statement": "Both dispatch to `/`. The adapter throws `ServletException` carrying that object as cause → throws the identical original `IllegalArgumentException`.",
+      "falsifier": "A wrapper remains after the merge, a fallback runs, or the cause changes on the parent.",
+      "observerChallenge": {
+        "alternative": "A fallback could set status 400 without dispatching a view. An unmatched failure could be wrapped again.",
+        "observation": "Read the dispatched path immediately after the synchronous signal, resume only on dispatch and compare the view, model, status, fallback count and exception identity.",
+        "independentControl": "W05.3 — Normal completion ends the empty body without an error handler."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W05.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "initialNull=true dispatch=/ resume=jakarta.servlet.ServletException same=false cause=java.lang.IllegalArgumentException causeSame=true status=200 fallback=0"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W05.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "initialNull=true dispatch=/ resume=java.lang.IllegalArgumentException same=true cause=null causeSame=false status=200 fallback=0"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261214-155830-spring-02-web-observ-w05-e3d2eadb",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "2f5e77a15775d482d04c2ce8b154d27fd3af75a2",
+      "finishedAt": "2026-12-14T17:18:11+00:00",
+      "receiptSha256": "c958236147180440b8ec04c9413b08de1aa65d1abd094c31615b84514b6a48cd",
+      "specification": "../../../../../jobs/2026/12/14/20261214-155830-spring-02-web-observ-w05-e3d2eadb.json",
+      "wallSeconds": 327.8,
+      "evidence": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-02-web/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/c968b51144b8c99251d950ada61a9878cc9094cdeee0c781e4e2cabcfd1be166.json",
+        "job": "20261214-143000-spring-02-web-w05-landed-tests-58455b71",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/a1c29dc8efac5f70ce765290245cdcc385fd48bc51503175347ac73f562210ce.json",
+        "job": "20261214-143000-spring-02-web-w05-caller-runtime-af8084c6",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "W05.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 4780.372535,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Adapt the request setup and error predicate from HandlerFunctionAdapterTests at 41da9d6b1dca. Use public servlet mocks and a fresh sink per invocation.",
+  "planSha256": "7997d9bd11fa7bf7f7c91b66825bdc9094588a2da48dea8ca6debfcca2a5c23d",
+  "assessment": null,
+  "setupLimitation": {
+    "operation": "Building the caller classpath stopped before compilation. The receipt c968b51144b8 records no runtime scope of spring-test at the fix: it has spring-webmvc. The caller-runtime task explicitly built the public mocks with the same source pair and retained both scopes.",
+    "receipts": [
+      {
+        "title": "Original landed-tests receipt",
+        "path": "../../../../../readiness/receipts/c968b51144b8c99251d950ada61a9878cc9094cdeee0c781e4e2cabcfd1be166.json",
+        "sha256": "86a6cd0b96682b05bd3f6021ae865d04691f54dc3d833698e1d13b354032bd6d"
+      },
+      {
+        "title": "Caller runtime with matching Spring Test",
+        "path": "../../../../../readiness/receipts/a1c29dc8efac5f70ce765290245cdcc385fd48bc51503175347ac73f562210ce.json",
+        "sha256": "35051e9a76d2e21c93962658422bdd3f760416ce3d0918d0aeb21bbd14b7ffac"
+      }
+    ]
+  },
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-framework/pull/37806",
+    "revisions": {
+      "parent": "598765ffabfb92a3228f99cacdcec726ee20dba0",
+      "fix": "41da9d6b1dca0936ba71ea60d5ef7512e95703c6"
+    },
+    "trees": {
+      "parent": "5bc2c8f2c14e22640aecf81d0127971f5d939067",
+      "fix": "93b05760d4e7bf1de94a4c22dab0d9af2e79319d"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-webmvc/src/main/java/org/springframework/web/servlet/function/DefaultEntityResponseBuilder.java",
+            "blob": "a06c73c48abe753d20712330a21f479abd337e51",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-webmvc/src/main/java/org/springframework/web/servlet/function/DefaultEntityResponseBuilder.java",
+            "blob": "f923da4a6ad6b394dfa843ae77ed4af983c6b8b5",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-webmvc/src/test/java/org/springframework/web/servlet/function/support/HandlerFunctionAdapterTests.java",
+            "blob": "9e245a4bcda96366904ebbdcf1fffede722d1b01",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-webmvc/src/test/java/org/springframework/web/servlet/function/support/HandlerFunctionAdapterTests.java",
+            "blob": "23db69a8faa5945e474f0aa7e5af4a220f8032d0",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "W05.1",
+      "domain": "Signal `IllegalArgumentException(\"bad\")` before any data.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "No dispatch on the signal → dispatch to `/`, view `error`, reason `bad`, status 400.",
+      "basis": "The adapter must receive a `ModelAndView` to render the fallback. A status change alone cannot carry the model.",
+      "falsifier": "A missing dispatch, null view or dropped reason on the merge.",
+      "control": "W05.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=null resume=skipped status=400 fallback=1"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=view=error reason=bad status=400 fallback=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "observed": {
+            "return": "initialNull=true dispatch=null resume=skipped status=400 fallback=1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "observed": {
+            "return": "initialNull=true dispatch=/ resume=view=error reason=bad status=400 fallback=1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W05.2",
+      "domain": "Change only the exception message to `late`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "No dispatch → `/` with view `error`, reason `late`, status 400.",
+      "basis": "The provider projects the exact message for this request.",
+      "falsifier": "A stale reason or missing view.",
+      "control": "W05.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=null resume=skipped status=400 fallback=1"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=view=error reason=late status=400 fallback=1"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "observed": {
+            "return": "initialNull=true dispatch=null resume=skipped status=400 fallback=1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "observed": {
+            "return": "initialNull=true dispatch=/ resume=view=error reason=late status=400 fallback=1"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W05.3",
+      "domain": "Complete the same sink empty without an error.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both dispatch to `/`, resume with null view and status 200, and invoke no fallback.",
+      "basis": "Normal completion ends the empty body without an error handler.",
+      "falsifier": "An error view appears or the normal completion stalls.",
+      "control": "W05.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=/ resume=null status=200 fallback=0"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=null status=200 fallback=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "observed": {
+            "return": "initialNull=true dispatch=/ resume=null status=200 fallback=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "observed": {
+            "return": "initialNull=true dispatch=/ resume=null status=200 fallback=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W05.4",
+      "domain": "Keep the original exception object but change the predicate to match only `IllegalStateException`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both dispatch to `/`. The adapter throws `ServletException` carrying that object as cause → throws the identical original `IllegalArgumentException`.",
+      "basis": "The final landed test explicitly requires identity on an unmatched error. The earlier response error path wraps non-servlet exceptions.",
+      "falsifier": "A wrapper remains after the merge, a fallback runs, or the cause changes on the parent.",
+      "control": "W05.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=/ resume=jakarta.servlet.ServletException same=false cause=java.lang.IllegalArgumentException causeSame=true status=200 fallback=0"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=java.lang.IllegalArgumentException same=true cause=null causeSame=false status=200 fallback=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "observed": {
+            "return": "initialNull=true dispatch=/ resume=jakarta.servlet.ServletException same=false cause=java.lang.IllegalArgumentException causeSame=true status=200 fallback=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w05-e3d2eadb/observations.json",
+          "observed": {
+            "return": "initialNull=true dispatch=/ resume=java.lang.IllegalArgumentException same=true cause=null causeSame=false status=200 fallback=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "W05.1",
+      "W05.2",
+      "W05.3",
+      "W05.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "caller-runtime"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "a1c29dc8efac5f70ce765290245cdcc385fd48bc51503175347ac73f562210ce",
+        "jobReceiptSha256": "b5288d6aff4ca3196fefd8411a80422c4f4515c6e4fc46f935df839fde04b241",
+        "revisions": {
+          "parent": "598765ffabfb92a3228f99cacdcec726ee20dba0",
+          "fix": "41da9d6b1dca0936ba71ea60d5ef7512e95703c6"
+        }
+      },
+      "observation": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "caller-runtime"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "a1c29dc8efac5f70ce765290245cdcc385fd48bc51503175347ac73f562210ce",
+        "jobReceiptSha256": "b5288d6aff4ca3196fefd8411a80422c4f4515c6e4fc46f935df839fde04b241",
+        "revisions": {
+          "parent": "598765ffabfb92a3228f99cacdcec726ee20dba0",
+          "fix": "41da9d6b1dca0936ba71ea60d5ef7512e95703c6"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}
