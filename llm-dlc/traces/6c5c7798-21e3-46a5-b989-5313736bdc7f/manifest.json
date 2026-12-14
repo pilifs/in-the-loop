@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-14T15:48:46.884Z",
-  "duration_seconds": 2499680,
+  "ended": "2026-12-14T15:49:52.456Z",
+  "duration_seconds": 2499746,
   "stats": {
     "turns": 4140,
-    "api_calls": 18611,
-    "tool_calls": 16185,
+    "api_calls": 18613,
+    "tool_calls": 16187,
     "tool_errors": 164,
     "compactions": 44,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 46034,
-      "output_tokens": 7642591,
-      "cache_read_input_tokens": 5884880936,
-      "cache_creation_input_tokens": 27302440
+      "input_tokens": 46038,
+      "output_tokens": 7643183,
+      "cache_read_input_tokens": 5885542959,
+      "cache_creation_input_tokens": 27303777
     }
   },
   "tools": {
-    "Bash": 15551,
+    "Bash": 15553,
     "SendMessage": 305,
     "Edit": 97,
     "ToolSearch": 52,
@@ -732,24 +732,24 @@
     {
       "index": 44,
       "started": "2026-12-14T12:24:35.192Z",
-      "ended": "2026-12-14T15:48:46.884Z",
+      "ended": "2026-12-14T15:49:52.456Z",
       "turns": 54,
-      "api_calls": 239,
+      "api_calls": 241,
       "usage": {
-        "input_tokens": 590,
-        "output_tokens": 110243,
-        "cache_read_input_tokens": 55953065,
-        "cache_creation_input_tokens": 312950
+        "input_tokens": 594,
+        "output_tokens": 110835,
+        "cache_read_input_tokens": 56615088,
+        "cache_creation_input_tokens": 314287
       },
-      "peak_context_tokens": 330675
+      "peak_context_tokens": 332012
     }
   ],
   "log": {
-    "sha256": "16c3b606bcdd21f49a0c9fca309a479804e20d0b8e3a25496185f62fe012535b",
-    "bytes": 70078030,
-    "lines": 91647,
+    "sha256": "582acec21c06a651700ea3b16fee57bb211ad6f5bc93df9c8411c54f2fd3f92b",
+    "bytes": 70085828,
+    "lines": 91660,
     "gzip_bytes": null,
-    "cutId": "0fdf5ebb6de30807485e0575a7880c46972fe930627cb2e6d58a3b78b44f03d8",
+    "cutId": "952fb7dd545b6ad13f77e44d6d42f8b3f984e0dd97b5011cbf5292f0342c83d0",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -52168,6 +52168,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "16c3b606bcdd21f49a0c9fca309a479804e20d0b8e3a25496185f62fe012535b"
+    },
+    {
+      "change_id": "zoqsrkszqomrvsmqwoqynrtsxzpozuln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 6 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261214-155723-resolve-23d5fa3d6709-w04-builds-the-spri, 20261214-155723-resolve-46581051a48b-w03-builds-the-spri, 20261214-155723-resolve-4e228b0d6b71-w09-builds-the-spri, 20261214-155723-resolve-5d39b3b40862-w07-builds-the-spri, 20261214-155723-resolve-673ab0c97e93-w02-builds-the-spri, 20261214-155723-resolve-a1c29dc8efac-w05-builds-the-spri. Each makes ready, once, what the jobs that wait for it asked for: 23d5fa3d6709 for 20261214-143000-spring-02-web-w04-caller-runtime-b559c947; 46581051a48b for 20261214-143000-spring-02-web-w03-caller-runtime-ac980b59; 4e228b0d6b71 for 20261214-143000-spring-02-web-w09-caller-runtime-e901e009; 5d39b3b40862 for 20261214-143000-spring-02-web-w07-caller-runtime-0bc16682; 673ab0c97e93 for 20261214-143000-spring-02-web-w02-caller-runtime-a023ea78; a1c29dc8efac for 20261214-143000-spring-02-web-w05-caller-runtime-af8084c6. Admitted by the watcher of the spring-02-web run, which keeps the queue while the run is under way.",
+      "log_sha256": "582acec21c06a651700ea3b16fee57bb211ad6f5bc93df9c8411c54f2fd3f92b"
     }
   ],
   "logs": {
@@ -72889,6 +72897,15 @@
       "lines": 91647,
       "gzip_bytes": null,
       "cutId": "0fdf5ebb6de30807485e0575a7880c46972fe930627cb2e6d58a3b78b44f03d8",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "582acec21c06a651700ea3b16fee57bb211ad6f5bc93df9c8411c54f2fd3f92b": {
+      "url": null,
+      "bytes": 70085828,
+      "lines": 91660,
+      "gzip_bytes": null,
+      "cutId": "952fb7dd545b6ad13f77e44d6d42f8b3f984e0dd97b5011cbf5292f0342c83d0",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

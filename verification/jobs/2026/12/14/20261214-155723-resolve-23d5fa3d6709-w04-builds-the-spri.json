@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-155723-resolve-23d5fa3d6709-w04-builds-the-spri",
+  "title": "Resolve readiness 23d5fa3d6709: W04 builds the Spring Test mocks and the changed modules together on each pin and runs the landed tests",
+  "description": "Makes the operation in verification/readiness/23d5fa3d67091c419d196643715e3c667242874137538a8f76324696fa068437.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261214-143000-spring-02-web-w04-caller-runtime-b559c947.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "23d5fa3d67091c419d196643715e3c667242874137538a8f76324696fa068437"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261214-143000-spring-02-web-w04-caller-runtime-b559c947"
+    ],
+    "paths": [
+      "verification/readiness/23d5fa3d67091c419d196643715e3c667242874137538a8f76324696fa068437.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "W04",
+  "submitted": {
+    "at": "2026-12-14T15:57:23+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the spring-02-web run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "8a577467a6bc80699255436dddcfc8505c3041c9"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/23d5fa3d67091c419d196643715e3c667242874137538a8f76324696fa068437.json --receipt verification/readiness/receipts/23d5fa3d67091c419d196643715e3c667242874137538a8f76324696fa068437.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/23d5fa3d67091c419d196643715e3c667242874137538a8f76324696fa068437.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
