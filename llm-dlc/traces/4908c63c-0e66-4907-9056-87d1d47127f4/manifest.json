@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-13T23:31:02.211Z",
-  "ended": "2026-12-14T01:31:07.448Z",
-  "duration_seconds": 7205,
+  "ended": "2026-12-14T01:41:10.856Z",
+  "duration_seconds": 7809,
   "stats": {
     "turns": 2,
-    "api_calls": 283,
-    "tool_calls": 291,
+    "api_calls": 298,
+    "tool_calls": 306,
     "tool_errors": 6,
     "compactions": 1,
     "peak_context_tokens": 565733,
     "usage": {
-      "input_tokens": 568,
-      "output_tokens": 425805,
-      "cache_read_input_tokens": 90381761,
-      "cache_creation_input_tokens": 1039817
+      "input_tokens": 598,
+      "output_tokens": 445551,
+      "cache_read_input_tokens": 98052871,
+      "cache_creation_input_tokens": 1074772
     }
   },
   "tools": {
-    "Bash": 265,
+    "Bash": 280,
     "Write": 14,
     "Read": 11,
     "ToolSearch": 1
@@ -68,24 +68,24 @@
     {
       "index": 1,
       "started": "2026-12-14T00:14:44.387Z",
-      "ended": "2026-12-14T01:31:07.448Z",
+      "ended": "2026-12-14T01:41:10.856Z",
       "turns": 1,
-      "api_calls": 190,
+      "api_calls": 205,
       "usage": {
-        "input_tokens": 382,
-        "output_tokens": 196754,
-        "cache_read_input_tokens": 55964594,
-        "cache_creation_input_tokens": 484325
+        "input_tokens": 412,
+        "output_tokens": 216500,
+        "cache_read_input_tokens": 63635704,
+        "cache_creation_input_tokens": 519280
       },
-      "peak_context_tokens": 498005
+      "peak_context_tokens": 532960
     }
   ],
   "log": {
-    "sha256": "f34431771d7d0007830f1a1aa4d7f7218771e9c46b0d4dbc5cf365661ce36144",
-    "bytes": 2489403,
-    "lines": 1411,
+    "sha256": "f4f0bf195808009dc4dc06332aea5568e604c121792a90059014af020806a6d6",
+    "bytes": 2593491,
+    "lines": 1493,
     "gzip_bytes": null,
-    "cutId": "39dee53733cae168b01177baa9346c6baca85759c6855489e02cf7783101e67d",
+    "cutId": "581317306ab929ce6a99cfb4a5e5bee392c7bf97d83447bcf3407ad0af0a7f24",
     "generation": 1,
     "stream": "4908c63c-0e66-4907-9056-87d1d47127f4"
   },
@@ -106,6 +106,14 @@
       "summary": "Bind the stripe-stream model to the collected Codec records and queue its kernel check (verification pending)",
       "body": "All 14 jobs of batch proof-follow-ups-3-stripe passed, and the watcher recorded them on the canonical line (44d59bf86c08). This commit merges that line into the run's, with no conflict, so the collected records are in the tree a later job reads. They say what was registered: on Commons Codec 1.14 and on lz4-java 1.7.1 and 1.8.0 the receiver relation is established and all 262,144 selectors return 1; on Codec 1.13 the relation is established with the signed-length read and exactly the 65,536 selectors with a 16-byte payload return -3, first at 32768. The pinned baseline checker verifies Codec 1.14 in one run, finds history(code=32768) on 1.13, and stops on both lz4 releases at ClassLoader.loadClass in the factory. Every changed copy was noticed and the original JVM counted the same failed histories as the cover; the lz4 prologue on the original JVM agrees with the derived premise.\n\nlib/python/lean_application.py gains the correspondence stripe-stream-transitions/v1. It qualifies a release only when each registered arm's collected record is the registered one (job, collector digest, record digest, registration, worker digest, envelope), every class the checker read has the digest of that class in the release archive, the relation was established with the registered read, the cover matches the prediction selector for selector, each rewrite used is a registered proposition, every control was noticed, and for lz4-java the derived premise agrees with the original JVM. On the collected Codec records with a stand-in model both sides qualify, and a scratch run refused each of ten changed premises with its reason. Its test file needs both families' plans and comes with the lz4 plan.\n\nstripe_plan.py writes a family's release comparison and Lean plan from the registration and the collected digests. The Codec comparison (1.13 beafa49f to 1.14 af7b9475, assessment stripe-boundary-codec) registers two claims: the signed-length read on 1.13 and stripe-boundary equivalence on 1.14. Job 20261214-013000-stripe-boundary-code-first-9fea6a9f checks the 61 propositions and both bindings; the pinned Lean 4.36.0 checked all 61 with foundational axioms only in a capped local run. The worker's summary of the baseline arm read the checker's verdict under a word it does not use, so the two Codec 1.13 and 1.14 records are right in their verdict and counterexample fields and the 1.13 status word says open; the worker is corrected for later runs and the tables read the verdict. jobs/lean.md names the recipe.\n\nTests: the Python suites chosen from the change ran 167 of 169 clean. jobs/test_script_inventory.py fails on the run's new scripts under verification/, which a landing renders; llm-dlc/tools/test_review_phase.py fails one case because brief_queue.py refuses a kind's settings from inside this run's loop. Neither reads the changed code.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "f34431771d7d0007830f1a1aa4d7f7218771e9c46b0d4dbc5cf365661ce36144"
+    },
+    {
+      "change_id": "yswszlovowqnsrnurllzotkstpvorptp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the warm lz4-java stripe-boundary comparison and queue its kernel check (verification pending)",
+      "body": "The release comparison lz4-java 1.7.1 (45639f68) to 1.8.0 (78eae489), assessment stripe-boundary-lz4-warm, registers one claim on both releases: stripe-boundary equivalence on the registered caller once an earlier XXHashFactory.safeInstance() has returned in the JVM. Each side names the collected transition, controls and prologue records of batch proof-follow-ups-3-stripe by job, collector digest and record digest, and the same recipe xxh32-stripe-stream/v1 as the Codec comparison. On those records with a stand-in model the binder qualifies both sides. The plan names the earlier refusal of the MurmurHash3 model on this pair (h5-lz4-wrong-consumer) as its previous review.\n\nJob 20261214-014000-stripe-boundary-lz4-first-27454a7b checks the 61 propositions and both bindings. It runs the kernel itself and does not take the model from the Codec review: on the writer-managed line a review is published on the canonical line after a run has landed, so inside this run there is no published review to reuse, and stripe_plan.py loses the option it had for that. The Codec kernel job 20261214-013000-stripe-boundary-code-first-9fea6a9f has passed and is recorded on the canonical line (5064dc99dca6).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "f4f0bf195808009dc4dc06332aea5568e604c121792a90059014af020806a6d6"
     }
   ],
   "logs": {
@@ -124,6 +132,15 @@
       "lines": 1411,
       "gzip_bytes": null,
       "cutId": "39dee53733cae168b01177baa9346c6baca85759c6855489e02cf7783101e67d",
+      "stream": "4908c63c-0e66-4907-9056-87d1d47127f4",
+      "generation": 1
+    },
+    "f4f0bf195808009dc4dc06332aea5568e604c121792a90059014af020806a6d6": {
+      "url": null,
+      "bytes": 2593491,
+      "lines": 1493,
+      "gzip_bytes": null,
+      "cutId": "581317306ab929ce6a99cfb4a5e5bee392c7bf97d83447bcf3407ad0af0a7f24",
       "stream": "4908c63c-0e66-4907-9056-87d1d47127f4",
       "generation": 1
     }

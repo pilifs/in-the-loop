@@ -1,11 +1,12 @@
 """Write a family's release comparison and its Lean plan from the registration and the collected arm records.
 
     python3 verification/experiments/proof-follow-ups/stripe_plan.py codec
-    python3 verification/experiments/proof-follow-ups/stripe_plan.py lz4 [--reuse]
+    python3 verification/experiments/proof-follow-ups/stripe_plan.py lz4
 
 Each side names the collected record of every registered arm by job, collector digest and record digest.
-`--reuse` binds the model the Codec review validated, so the lz4 job runs no kernel again. The plan is
-written once: a plan that is there is compared, not replaced.
+Each family's job checks the model itself: a review is published on the canonical line after a run has
+landed, so a plan written inside the run has no published review to take a validated model from
+(`route.lean.reuseModel`). The plan is written once: a plan that is there is compared, not replaced.
 """
 import json
 from pathlib import Path
@@ -21,7 +22,7 @@ BATCH = "proof-follow-ups-3-stripe"
 TRANSITION_VIEW = "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4"
 # When each family's plan was written. The arms' batch of the same day carries 09:00 in its ids, a time
 # written before its submission at about 00:50 UTC: an id is a name, and each job records when it ran.
-REGISTERED = {"codec": "2026-12-14T01:30:00Z", "lz4": None}
+REGISTERED = {"codec": "2026-12-14T01:30:00Z", "lz4": "2026-12-14T01:40:00Z"}
 FAMILIES = {
     "codec": {
         "repository": "apache/commons-codec", "sides": {"parent": "codec-1.13", "fix": "codec-1.14"},
@@ -57,7 +58,7 @@ def collected(binding, arm, rows):
     return {"job": job, "receiptSha256": digest(reader.raw), "attemptSha256": digest(record)}
 
 
-def plan(family, reuse):
+def plan(family):
     spec = FAMILIES[family]
     reg = json.loads((HERE / "stripe.json").read_bytes())
     rows = json.loads((ROOT / "verification/batches" / (BATCH + ".json")).read_bytes())["rows"]
@@ -97,19 +98,6 @@ def plan(family, reuse):
         sides[side] = row
     lean = {"recipe": recipe_path, "recipeId": recipe["id"], "recipeSha256": sha(ROOT / recipe_path),
             "algorithm": recipe["algorithm"], "readiness": TRANSITION_VIEW, "registeredAt": REGISTERED[family], "sides": sides}
-    if reuse:
-        codec = FAMILIES["codec"]
-        first = {s: reg["bindings"][n]["revision"] for s, n in codec["sides"].items()}
-        case = project_pr.folder({"kind": "release", "assessment": codec["assessment"], "before": first["parent"],
-                                  "after": first["fix"], "url": f"https://github.com/{codec['repository']}/compare/"
-                                                               f"{first['parent']}...{first['fix']}"})
-        review = json.loads((ROOT / case / "review.json").read_bytes())
-        last = review["attempts"][-1]
-        if review["primaryOutcome"] != "covered" or "receipts" not in last:
-            raise SystemExit("the Codec review holds no validated model to reuse")
-        lean["reuseModel"] = {"case": str(case), "reviewSha256": sha(ROOT / case / "review.json"), "job": last["job"],
-                              "collectorSha256": last["collectorSha256"],
-                              "modelReceiptSha256": last["receipts"]["model"]["sha256"]}
     if family == "lz4":
         earlier = Path("verification/projects/lz4/lz4-java/releases") / f"{before}-{after}" / \
             "assessments/h5-lz4-wrong-consumer/review.json"
@@ -122,8 +110,8 @@ def plan(family, reuse):
 
 
 def main(argv):
-    family, reuse = argv[0], "--reuse" in argv[1:]
-    pair, document = plan(family, reuse)
+    family, = argv
+    pair, document = plan(family)
     directory = ROOT / project_pr.folder(pair)
     for name, doc in (("comparison.json", pair), ("plan.json", document)):
         path, text = directory / name, json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
