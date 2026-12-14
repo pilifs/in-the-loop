@@ -13,33 +13,35 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-14T12:19:33.565Z",
-  "duration_seconds": 563675,
+  "ended": "2026-12-14T12:20:37.619Z",
+  "duration_seconds": 563739,
   "stats": {
     "turns": 52,
-    "api_calls": 1861,
-    "tool_calls": 4017,
+    "api_calls": 1867,
+    "tool_calls": 4026,
     "tool_errors": 73,
     "compactions": 6,
     "peak_context_tokens": 550056,
     "usage": {
-      "input_tokens": 5232788,
-      "output_tokens": 752976,
-      "cache_read_input_tokens": 548281472,
+      "input_tokens": 5234857,
+      "output_tokens": 754501,
+      "cache_read_input_tokens": 549900544,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2168,
-    "exec": 1766,
+    "Bash": 2172,
+    "exec": 1770,
     "apply_patch": 53,
     "wait": 19,
-    "send_message_to_user_async": 4,
+    "send_message_to_user_async": 5,
     "request_user_input_async": 3,
     "spawn_agent": 3,
     "followup_task": 1
   },
   "files_touched": [
+    "llm-dlc/loops/in-the-loop-run-operations-recovery-brief.md",
+    "llm-dlc/loops/in-the-loop-trace-byte-cache-brief.md",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/brief_queue.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/single_run.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/test_review_phase.py",
@@ -94,8 +96,6 @@
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_reviews.py",
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_shadow.py",
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_workspace.py",
-    "~/code/in-the-loop/llm-dlc/loops/in-the-loop-run-operations-recovery-brief.md",
-    "~/code/in-the-loop/llm-dlc/loops/in-the-loop-trace-byte-cache-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-two-drives-revised-brief.md"
   ],
   "context_windows": [
@@ -186,24 +186,24 @@
     {
       "index": 6,
       "started": "2026-12-14T05:40:12.315Z",
-      "ended": "2026-12-14T12:19:33.565Z",
+      "ended": "2026-12-14T12:20:37.619Z",
       "turns": 3,
-      "api_calls": 205,
+      "api_calls": 211,
       "usage": {
-        "input_tokens": 226388,
-        "output_tokens": 55504,
-        "cache_read_input_tokens": 38139520,
+        "input_tokens": 228457,
+        "output_tokens": 57029,
+        "cache_read_input_tokens": 39758592,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 268917
+      "peak_context_tokens": 271398
     }
   ],
   "log": {
-    "sha256": "a5486ffb5f26ababf63315253cb3fc34325658bd6fa45ec060b53b3ef95854b4",
-    "bytes": 24839371,
-    "lines": 15092,
+    "sha256": "bf733f6c00ebde106aedb16352941011fc8a5813d5f35e19b93ef55b466ba4f8",
+    "bytes": 24863581,
+    "lines": 15131,
     "gzip_bytes": null,
-    "cutId": "60dfc919a6c8e30a6f8e97f3f74b60185dd7583046d069de254674ba9ea9fe18",
+    "cutId": "9d8834c13712097408e238b7638082e72bc1feec1742a4a3898f20ab6b40204b",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2136,6 +2136,14 @@
       "summary": "Refresh the viewer snapshot merge against the current writer line",
       "body": "Preserve the earlier private merge and the newer integration work. The sole conflict was the shared producer manifest. The writer joins the cumulative log inventories from both parents and records the new merge. All 17 snapshot regressions passed on the combined tree.",
       "log_sha256": "a5486ffb5f26ababf63315253cb3fc34325658bd6fa45ec060b53b3ef95854b4"
+    },
+    {
+      "change_id": "rvxozmkpqnsozuuzrtovrwsrqmwpprlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261214-122536-resolve-2189b48d6426-c09-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: 2189b48d6426 for 20261214-070000-spring-01-core-c09-landed-tests-b67605de. Admitted by the watcher of the spring-01-core-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "bf733f6c00ebde106aedb16352941011fc8a5813d5f35e19b93ef55b466ba4f8"
     }
   ],
   "logs": {
@@ -2982,6 +2990,15 @@
       "lines": 15092,
       "gzip_bytes": null,
       "cutId": "60dfc919a6c8e30a6f8e97f3f74b60185dd7583046d069de254674ba9ea9fe18",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "bf733f6c00ebde106aedb16352941011fc8a5813d5f35e19b93ef55b466ba4f8": {
+      "url": null,
+      "bytes": 24863581,
+      "lines": 15131,
+      "gzip_bytes": null,
+      "cutId": "9d8834c13712097408e238b7638082e72bc1feec1742a4a3898f20ab6b40204b",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }
