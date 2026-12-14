@@ -1,0 +1,439 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6",
+  "title": "J01: rebuilt-inputs on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.4s, peak 44.7 MiB (estimated 1h00m, 8.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6.json",
+    "sha256": "5973324f257c4a617654647bcf1701af4f227d21040044946d32908e9701718a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6",
+      "title": "J01: rebuilt-inputs on the prepared inputs",
+      "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/26cd9f4dc863d75bbf9c166ceb1812fe962d94982401671594817b4e61ec19af.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "spring-04-batch"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "J01",
+      "batch": {
+        "id": "spring-04-batch",
+        "row": "J01-rebuilt-inputs",
+        "work": "ffb06ed692ed973869e90b7233ff0a6a8460f445db2095e90e5f80f52f8b250e"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/spring-04-batch.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-14T21:02:08+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "26cd9f4dc863d75bbf9c166ceb1812fe962d94982401671594817b4e61ec19af"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "verify-rebuilt",
+          "run": "python3 jobs/rebuild.py --verify verification/setups/spring-04-batch/out/J01/rebuilt-inputs",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/spring-04-batch/out/J01/rebuilt-inputs/rebuilt.json"
+      ],
+      "supersedes": "20261214-210208-spring-04-batch-j01-rebuilt-inputs-b52aa4ad",
+      "format": 4
+    }
+  },
+  "sourceCommit": "cc084467e827b92a52ba8fdaf2ce6265a739a1b7",
+  "runnerRoles": {
+    "source": "cc084467e827b92a52ba8fdaf2ce6265a739a1b7",
+    "requiredLevel": 4,
+    "capabilities": [
+      "door.content"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "efd5865d5ca92e8d047f05699c5f9a8462c5f92f",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      },
+      "inputs": [
+        {
+          "key": "26cd9f4dc863d75bbf9c166ceb1812fe962d94982401671594817b4e61ec19af",
+          "bundleDigest": "016f81be0b1336fd784ca98b6d6dac270462ef0a11df95ccdc337771ce8572fa",
+          "resolvedBy": {
+            "job": "20261214-225801-resolve-26cd9f4dc863-j01-rebuild-its-unr",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "efd5865d5ca92e8d047f05699c5f9a8462c5f92f",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    }
+  },
+  "startedAt": "2026-12-14T23:07:36+00:00",
+  "finishedAt": "2026-12-14T23:07:54+00:00",
+  "wallSeconds": 18.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3100414,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+      "commit": "efd5865d5ca92e8d047f05699c5f9a8462c5f92f",
+      "formatLevel": 8
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 46862336,
+    "wallSeconds": 0.4,
+    "cpuSeconds": 0.2,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "verify-rebuilt",
+      "run": "python3 jobs/rebuild.py --verify verification/setups/spring-04-batch/out/J01/rebuilt-inputs",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 0.402,
+      "cpuSeconds": 0.217,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 46862336,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-verify-rebuilt.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/spring-04-batch/out/J01/rebuilt-inputs/rebuilt.json",
+      "change": "added",
+      "bytes": 24386,
+      "sha256": "652b60f3902ddf0069c64021aef29997a205ee6ef233f9fed3bd616edb9ce477",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T23:09:15+00:00",
+    "applied": [
+      "verification/setups/spring-04-batch/out/J01/rebuilt-inputs/rebuilt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "3f7c6ad35b7941cb2e3d87bd5a9d95e68eb5369b9fd7c33cda16ee794a7c7126",
+    "disk": {
+      "resultBytes": 53248,
+      "retainedBytes": 3652562944
+    }
+  },
+  "attempt": {
+    "id": "20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6.001.d0c397",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6/001-d0c397",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "26cd9f4dc863d75bbf9c166ceb1812fe962d94982401671594817b4e61ec19af",
+      "view": "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6/20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6.001.d0c397/readiness/26cd9f4dc863d75b",
+      "env": "SPRING04_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6/20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6.001.d0c397/readiness/26cd9f4dc863d75b/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6/20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6.001.d0c397/readiness/26cd9f4dc863d75b/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6/20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6.001.d0c397/readiness/26cd9f4dc863d75b/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_REBUILT_TREE": "/home/filip/.cache/in-the-loop/readiness/produced/88bcf96e59ee9452567740b53672222073fd7e1ad7306fa1943ac315fcfdaf1b",
+        "ITL_REBUILT_DIGEST": "88bcf96e59ee9452567740b53672222073fd7e1ad7306fa1943ac315fcfdaf1b"
+      },
+      "bundleDigest": "016f81be0b1336fd784ca98b6d6dac270462ef0a11df95ccdc337771ce8572fa",
+      "receiptAt": "2026-12-14T23:07:25+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-projects/spring-framework.git",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261214-225801-resolve-26cd9f4dc863-j01-rebuild-its-unr",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven",
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 16.9,
+  "declared": [
+    {
+      "path": "verification/setups/spring-04-batch/out/J01/rebuilt-inputs/rebuilt.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6.001.d0c397"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 7528.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 18.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 0.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-14T22:57:32+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-14T22:58:33+00:00",
+      "admittedAt": "2026-12-14T23:07:36+00:00",
+      "startedAt": "2026-12-14T23:07:36+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 543.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 604.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261214-225801-resolve-26cd9f4dc863-j01-rebuild-its-unr for readiness 26cd9f4dc863 has not finished",
+          "at": "2026-12-14T22:58:35+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T230754Z-597983ee751bd01f",
+      "outputs": "20261214T230754Z-646005195a5bf903",
+      "diff": "20261214T230754Z-686913614a1b675c"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6.001.d0c397",
+    "generation": "53629767fe1edcb71cc58ca5203e52f8",
+    "access": "ordinary",
+    "review": {
+      "members": 40,
+      "bytes": 747435,
+      "allocation": "c61f1cd957c3f84c9db90f6f46168f56",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 271234691072,
+    "peakBytes": 3652546560,
+    "endBytes": 3652546560,
+    "retainedBytes": 3652546560,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3652526080,
+        "bytes": 3652526080,
+        "inodes": 146003
+      }
+    }
+  }
+}
