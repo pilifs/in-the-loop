@@ -1,0 +1,582 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-013000-stripe-boundary-code-first-9fea6a9f",
+  "title": "XXH32 stream reads on Commons Codec 1.13 and 1.14 against the stripe model",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 17.4s, peak 3.0 GiB (estimated 3m00s, 2.0 GiB); 18 output file(s) changed",
+  "attention": [
+    "peak memory 3.0 GiB is 1.52× the estimate"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-013000-stripe-boundary-code-first-9fea6a9f.json",
+    "sha256": "b966b53ca2ecd7476f2a27d1db4571b8edade7316770bccca18c129527ff52ab",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-013000-stripe-boundary-code-first-9fea6a9f",
+      "title": "XXH32 stream reads on Commons Codec 1.13 and 1.14 against the stripe model",
+      "description": "The read starts from the folded lanes only when the signed 32-bit total is greater than 16, where the model asks whether a stripe was folded. history returns 1 on the 196,608 selectors whose payload is not 16 bytes and -3 on the 65,536 whose payload is 16 bytes, first at selector 32768, where the one-shot value is 0xf4379fd5 and the read returns 0x7e130e81. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ],
+        "proof-case": [
+          "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec"
+        ]
+      },
+      "case": "stripe-boundary-codec",
+      "batch": {
+        "id": "stripe-boundary-codec",
+        "row": "first",
+        "work": "9fea6a9fead7b2d0509bfad5486a3b4ea68cd7e07db4f89c8c4945c2c06de678"
+      },
+      "submitted": {
+        "at": "2026-12-14T01:30:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check the registered model and original deployments",
+          "phase": "proof",
+          "run": "python3 jobs/lean.py worker verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/plan.json b9ee9ab1585cc8a42df6bdef22e5a2b7b56660263f499588ceb653561983f924 first"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs"
+      ]
+    }
+  },
+  "sourceCommit": "1b8cc117b02a6bed227e4ebe347a96ecb5df7653",
+  "runnerRoles": {
+    "source": "1b8cc117b02a6bed227e4ebe347a96ecb5df7653",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "43b94429fcd5aa6a6fa4933959709669c3c25305",
+        "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261214-005106-resolve-06e8d8264ad7-open-prepared-trans",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "43b94429fcd5aa6a6fa4933959709669c3c25305",
+        "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-14T01:32:48+00:00",
+  "finishedAt": "2026-12-14T01:33:20+00:00",
+  "wallSeconds": 32.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1095473,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+      "commit": "43b94429fcd5aa6a6fa4933959709669c3c25305",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3268452352,
+    "wallSeconds": 17.4,
+    "cpuSeconds": 13.5,
+    "memoryOfEstimate": 1.52,
+    "durationOfEstimate": 0.1
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check the registered model and original deployments",
+      "run": "python3 jobs/lean.py worker verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/plan.json b9ee9ab1585cc8a42df6bdef22e5a2b7b56660263f499588ceb653561983f924 first",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 17.443,
+      "cpuSeconds": 13.549,
+      "cpuThrottledSeconds": 0.027,
+      "peakMemoryBytes": 3268452352,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-the-registered-model-and.log",
+        "lines": 9,
+        "bytes": 132,
+        "sha256": "dc1a388120fd933864d7ecbea890beef707e2dfb091518f1c639add46feb4d6a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{",
+        "  \"run\": \"completed\",",
+        "  \"checked\": 61,",
+        "  \"declarations\": 61,",
+        "  \"sides\": {",
+        "    \"parent\": \"qualified\",",
+        "    \"fix\": \"qualified\"",
+        "  }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/StripeStream.lean",
+      "change": "added",
+      "bytes": 11030,
+      "sha256": "eb43cd9fcd801f4759ce215e0dc5b67c7a79eb3a80d4aa375c5d9b7210996c5f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/StripeWords.lean",
+      "change": "added",
+      "bytes": 10826,
+      "sha256": "48c6a5f30deff9881353488572270396ee4770a4e8d04ce52143e2a4a684eb5e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/applications.json",
+      "change": "added",
+      "bytes": 20192,
+      "sha256": "67727837f6360524985f758a63647acb54ea47b6e04b5bd5ea13fc0be56ed693",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/compile-StripeStream.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/compile-StripeStream.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/compile-StripeWords.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/compile-StripeWords.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/control.stdout",
+      "change": "added",
+      "bytes": 191,
+      "sha256": "4cf678475246d15adcc050465cba8703a95e0893c40ceadc468655576d6b1973",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/inspect-StripeStream.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/inspect-StripeStream.stdout",
+      "change": "added",
+      "bytes": 1299,
+      "sha256": "7b27834fe4a411d2666042195af016b332d700913389d389c7f166aa109e8283",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/inspect-StripeWords.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/inspect-StripeWords.stdout",
+      "change": "added",
+      "bytes": 5189,
+      "sha256": "79a858e1ee058fc2ebab1990fa3bbcc93b824b656f5c0450d31f41be6479d6a4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/model.json",
+      "change": "added",
+      "bytes": 46809,
+      "sha256": "b0dc202bd235cc51ff49a7af9e54700c1e950b0f1d09dec94add6a77c7b1e5d4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/query-StripeStream.lean",
+      "change": "added",
+      "bytes": 2190,
+      "sha256": "df548f1bb90c21fd745d628cf1fbfc2896f3349a3367c348bd58ad79ebcb5ec1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/query-StripeWords.lean",
+      "change": "added",
+      "bytes": 10744,
+      "sha256": "6e2bb555e234d83f12b3abce36562855354b5f0ca05ee1434bc65ce4ac77274e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T01:36:50+00:00",
+    "applied": [
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/StripeStream.lean",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/StripeWords.lean",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/applications.json",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/compile-StripeStream.stderr",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/compile-StripeStream.stdout",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/compile-StripeWords.stderr",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/compile-StripeWords.stdout",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/control.stderr",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/control.stdout",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/inspect-StripeStream.stderr",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/inspect-StripeStream.stdout",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/inspect-StripeWords.stderr",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/inspect-StripeWords.stdout",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/inspector.stderr",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/inspector.stdout",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/model.json",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/query-StripeStream.lean",
+      "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/query-StripeWords.lean"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "db880e1f33f5cfe787177da815ceca9238eca4d232642053f3e45b3a66123ed7",
+    "disk": {
+      "resultBytes": 155648,
+      "retainedBytes": 3439149056
+    }
+  },
+  "attempt": {
+    "id": "20261214-013000-stripe-boundary-code-first-9fea6a9f.001.263574",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-013000-stripe-boundary-code-first-9fea6a9f/001-263574",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4",
+      "view": "/srv/in-the-loop/proof-data/work/20261214-013000-stripe-boundary-code-first-9fea6a9f/20261214-013000-stripe-boundary-code-first-9fea6a9f.001.263574/readiness/06e8d8264ad72f64",
+      "env": "STREAM_INPUTS",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261214-013000-stripe-boundary-code-first-9fea6a9f/20261214-013000-stripe-boundary-code-first-9fea6a9f.001.263574/readiness/06e8d8264ad72f64/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261214-013000-stripe-boundary-code-first-9fea6a9f/20261214-013000-stripe-boundary-code-first-9fea6a9f.001.263574/readiness/06e8d8264ad72f64/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261214-013000-stripe-boundary-code-first-9fea6a9f/20261214-013000-stripe-boundary-code-first-9fea6a9f.001.263574/readiness/06e8d8264ad72f64/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-14T00:59:44+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.13/commons-codec-1.13.jar",
+          "verified": true,
+          "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
+          "files": 1,
+          "bytes": 344339
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.14/commons-codec-1.14.jar",
+          "verified": true,
+          "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+          "files": 1,
+          "bytes": 347669
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
+          "verified": true,
+          "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+          "files": 1,
+          "bytes": 649950
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+          "verified": true,
+          "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+          "files": 1,
+          "bytes": 682804
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/f6a03a02680dffaf-d1e1aea8/out-1/spec/xxhash_spec.md",
+          "verified": true,
+          "sha256": "61c47af338b2feefcc7621700ef6b941bcf9b1dd33899c503f68cb797e7ef333",
+          "files": 1,
+          "bytes": 35240
+        },
+        {
+          "path": "~/code/in-the-loop/verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/checker/jvmcontract",
+          "verified": true,
+          "sha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "files": 1,
+          "bytes": 18224016
+        },
+        {
+          "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261214-005106-resolve-06e8d8264ad7-open-prepared-trans",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 15.0,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 18
+      },
+      "producer": "20261214-013000-stripe-boundary-code-first-9fea6a9f.001.263574"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 168.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 32.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 17.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 13.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 17.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-14T01:30:41+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-14T01:32:46+00:00",
+      "admittedAt": "2026-12-14T01:32:48+00:00",
+      "startedAt": "2026-12-14T01:32:48+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 127.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T013320Z-9410186678bf25d6",
+      "outputs": "20261214T013320Z-977024db59193472",
+      "diff": "20261214T013321Z-0126299a49b4fdef"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-013000-stripe-boundary-code-first-9fea6a9f.001.263574",
+    "generation": "93cf2ed63233c873496f01409cf20d8b",
+    "access": "ordinary",
+    "review": {
+      "members": 68,
+      "bytes": 1657750,
+      "allocation": "95869ffcc5e1a09f1f2fb355f8b8fdc9",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 303393099776,
+    "peakBytes": 3440214016,
+    "endBytes": 3439124480,
+    "retainedBytes": 3439124480,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3440197632,
+        "bytes": 3439104000,
+        "inodes": 134749
+      }
+    }
+  }
+}
