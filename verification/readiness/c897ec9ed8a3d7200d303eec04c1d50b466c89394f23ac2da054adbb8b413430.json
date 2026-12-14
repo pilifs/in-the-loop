@@ -1,0 +1,214 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign, as in spring-02-web and spring-03-boot: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the build tool's distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "SPRING04_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven",
+      "gradle"
+    ],
+    "content": [
+      {
+        "repository": "https://repo.spring.io/plugins-release/",
+        "groups": [
+          "io.spring.gradle"
+        ],
+        "absent": [
+          401
+        ]
+      },
+      {
+        "repository": "https://repo.spring.io/release/",
+        "groups": [
+          "io.spring.gradle"
+        ],
+        "absent": [
+          401
+        ]
+      }
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/",
+    "https://repo.spring.io/plugins-release/",
+    "https://repo.spring.io/release/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "J01: rebuild its unreleased inputs (spring-framework) from their own repositories",
+  "consumer": "J01",
+  "describes": {
+    "batch": "spring-04-batch",
+    "case": "J01",
+    "project": "https://github.com/spring-projects/spring-batch.git",
+    "pullRequest": "https://github.com/spring-projects/spring-batch/pull/5050",
+    "revisions": {
+      "parent": "b848638e5798a19d847798891b586908426487b0",
+      "fix": "d6ce9f60c3b89076224ed6ffc016b59bf1547b7e"
+    },
+    "task": "rebuilt-inputs",
+    "jdk": "jdk-17.0.21-9",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/rebuild.py",
+    "templateSha256": "d0efb768f40c74518976a94c53f860d3ac7f53e254f2197df41a06e7837cbb7a",
+    "recipe": {
+      "schema": "itl-rebuild/v1",
+      "jdk": "jdk-17.0.21-9",
+      "jdks": [
+        {
+          "id": "jdk-17.0.21-9",
+          "feature": 17,
+          "version": "17.0.21+9",
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+        },
+        {
+          "id": "jdk-21.0.13-9-LTS",
+          "feature": 21,
+          "version": "21.0.13+9-LTS",
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+        },
+        {
+          "id": "jdk-25.0.5-8-LTS",
+          "feature": 25,
+          "version": "25.0.5+8-LTS",
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      ],
+      "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+      "viewEnv": "SPRING04_VIEW",
+      "inputs": [
+        {
+          "source": "spring-framework",
+          "mirror": "~/.cache/in-the-loop/git-mirrors/spring-projects/spring-framework.git",
+          "version": "7.0.0-SNAPSHOT",
+          "branch": "main",
+          "provides": [
+            "org.springframework:spring-core",
+            "org.springframework:spring-beans",
+            "org.springframework:spring-context",
+            "org.springframework:spring-aop",
+            "org.springframework:spring-tx",
+            "org.springframework:spring-jdbc"
+          ],
+          "flags": [
+            "-x",
+            "javadoc"
+          ],
+          "tool": "gradle"
+        }
+      ]
+    },
+    "spec": {
+      "path": "verification/setups/spring-04-batch/cases/J01.rebuild.json",
+      "sha256": "6fed399312a7369f5b1e5f102853f2e3139eeb88d57b525d225ba8552d59ca11"
+    },
+    "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+    "inputs": [
+      {
+        "source": "spring-framework",
+        "branch": "main",
+        "version": "7.0.0-SNAPSHOT",
+        "provides": [
+          "org.springframework:spring-core",
+          "org.springframework:spring-beans",
+          "org.springframework:spring-context",
+          "org.springframework:spring-aop",
+          "org.springframework:spring-tx",
+          "org.springframework:spring-jdbc"
+        ],
+        "why": "Both J01 pins (b848638e, d6ce9f60; 2025-10-28) name org.springframework:*:7.0.0-SNAPSHOT. The only build the snapshot repository still serves is spring-core-7.0.0-20251113.091409-1122 (the last before the 7.0.0 release), and spring-batch-core does not compile against it: ChunkOrientedStepBuilder.java:404 calls RetryPolicy.Builder.maxAttempts(long), which that build lacks (readiness d10248aa143e, withheld at the consumer stage). Spring Framework's own main branch at the fix's commit time is what the pins were written against."
+      }
+    ],
+    "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published",
+    "chosen": [
+      {
+        "source": "spring-framework",
+        "commit": "830f846766e83209d1c5b256cd9621665fa9d003",
+        "branch": "main",
+        "at": "2025-10-28T18:07:20+00:00",
+        "atCommit": "d6ce9f60c3b89076224ed6ffc016b59bf1547b7e",
+        "commitTime": "2025-10-28T14:39:02+00:00",
+        "walked": 0
+      }
+    ],
+    "revisionInputs": [
+      {
+        "repo": "https://github.com/spring-projects/spring-framework.git",
+        "commit": "830f846766e83209d1c5b256cd9621665fa9d003",
+        "version": "7.0.0-SNAPSHOT",
+        "coordinates": [
+          "org.springframework:spring-aop",
+          "org.springframework:spring-beans",
+          "org.springframework:spring-context",
+          "org.springframework:spring-core",
+          "org.springframework:spring-jdbc",
+          "org.springframework:spring-tx"
+        ]
+      }
+    ]
+  },
+  "level": "builds",
+  "reads": [
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "~/.cache/in-the-loop/git-mirrors/spring-projects/spring-framework.git"
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.1.0-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.1.0-bin.zip",
+      "sha256": "a17ddd85a26b6a7f5ddb71ff8b05fc5104c0202c6e64782429790c933686c806"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/spring-04-batch/input-lock.json",
+    "entries": [
+      "revision:spring-framework@830f846766e83209d1c5b256cd9621665fa9d003",
+      "tool:jdk-17.0.21-9",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:jdk-25.0.5-8-LTS",
+      "tool:rebuild-gradle-0e933a95c4f7bcdb"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "rebuild",
+        "run": "python3 jobs/rebuild.py verification/setups/spring-04-batch/cases/J01.rebuild.json \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600
+  },
+  "outputs": [
+    {
+      "path": "rebuilt.json"
+    },
+    {
+      "path": "rebuilt",
+      "tree": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "60m"
+  }
+}
