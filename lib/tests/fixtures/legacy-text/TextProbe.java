@@ -1,7 +1,14 @@
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.ConcurrentModificationException;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 
 public final class TextProbe {
     public static boolean surrogate(int index) {
@@ -41,11 +48,31 @@ public final class TextProbe {
         return n == 0;
     }
 
+    public static boolean exchange(int index) {
+        AtomicReferenceArray<byte[]> values = new AtomicReferenceArray<>(2);
+        byte[] original = new byte[]{42};
+        if (values.length() != 2 || values.get(index) != null) return false;
+        values.set(index, original);
+        if (values.get(1-index) != null || values.getAndSet(index, null) != original || values.get(index) != null)
+            return false;
+        try { values.getAndSet(2, original); return false; } catch (ArrayIndexOutOfBoundsException expected) { }
+        try { new AtomicReferenceArray<Object>(-1); return false; } catch (NegativeArraySizeException expected) { }
+        return true;
+    }
+
+    public static boolean copied(int n) {
+        return new AtomicReferenceArray<String>(new String[]{"x"}).length() == 1;
+    }
+
     public static void main(String[] args) throws Exception {
         for (int index = 0; index < 2048; ++index) {
             if (!surrogate(index)) throw new AssertionError(index);
         }
         if (System.getProperty("java.version").equals("1.8.0_512") && (!form(0) || !collections(0)))
+            throw new AssertionError();
+        // The VarHandle implementation checked by the engine is specific to 21.0.13.
+        // 8u512 uses checkedByteOffset and throws IndexOutOfBoundsException instead.
+        if (System.getProperty("java.version").equals("21.0.13") && (!exchange(0) || !exchange(1) || !copied(0)))
             throw new AssertionError();
         System.out.println("2048");
     }

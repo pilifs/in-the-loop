@@ -4253,6 +4253,13 @@ impl<'a> Engine<'a> {
             Insn::GetStatic(index) => {
                 let member = class.pool.member(index).map_err(|e| Stop::Unsupported(e.to_string()))?;
                 if self.output_stream(path, &member) { return Ok(None); }
+                if class.name == reference_handles::ATOMIC && member.owner == class.name
+                    && member.name == "AA" && member.descriptor == "Ljava/lang/invoke/VarHandle;"
+                    && self.cp.atomic_array_image() {
+                    self.push(path, Val::Handle(ArrayHandle::ObjectElements));
+                    self.advance(path);
+                    return Ok(None);
+                }
                 let frame = path.frames.last().expect("a frame");
                 if self.cp.properties_store_fence(&class, &member, frame.code.insns.get(frame.at + 1)) {
                     path.frames.last_mut().expect("a frame").at += 2;
@@ -6034,6 +6041,7 @@ impl<'a> Engine<'a> {
                 if let Some(step) = self.basic_base64_call(path, o, member, &args) { return step; }
             }
             if let Some(step) = self.image_map_call(path, o, special, member, &args) { return step; }
+            if let Some(step) = self.atomic_array_call(path, o, member, &args, special) { return step; }
             if !path.objects[o].assumed && !path.objects[o].given {
                 const QUEUE: &str = "java/lang/ref/ReferenceQueue";
                 const COUNTER: &str = "java/util/concurrent/atomic/AtomicInteger";

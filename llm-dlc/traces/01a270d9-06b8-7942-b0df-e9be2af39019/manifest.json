@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T19:20:01.524Z",
-  "ended": "2026-12-14T06:50:19.884Z",
-  "duration_seconds": 41418,
+  "ended": "2026-12-14T06:50:41.292Z",
+  "duration_seconds": 41440,
   "stats": {
     "turns": 5,
-    "api_calls": 958,
-    "tool_calls": 1884,
+    "api_calls": 961,
+    "tool_calls": 1889,
     "tool_errors": 44,
     "compactions": 3,
     "peak_context_tokens": 549834,
     "usage": {
-      "input_tokens": 1381981,
-      "output_tokens": 359845,
-      "cache_read_input_tokens": 244840960,
+      "input_tokens": 1383518,
+      "output_tokens": 360334,
+      "cache_read_input_tokens": 246195712,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 950,
-    "Bash": 915,
+    "exec": 953,
+    "Bash": 917,
     "apply_patch": 18,
     "request_user_input_async": 1
   },
@@ -106,24 +106,24 @@
     {
       "index": 3,
       "started": "2026-12-13T21:47:42.028Z",
-      "ended": "2026-12-14T06:50:19.884Z",
+      "ended": "2026-12-14T06:50:41.292Z",
       "turns": 2,
-      "api_calls": 246,
+      "api_calls": 249,
       "usage": {
-        "input_tokens": 449285,
-        "output_tokens": 101519,
-        "cache_read_input_tokens": 69537664,
+        "input_tokens": 450822,
+        "output_tokens": 102008,
+        "cache_read_input_tokens": 70892416,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 450895
+      "peak_context_tokens": 452608
     }
   ],
   "log": {
-    "sha256": "7016af1abf2440d35b963c9fe4c9e199f86a0e040984b5257ab6aa7ed3fddd8c",
-    "bytes": 13283587,
-    "lines": 7436,
+    "sha256": "b647a1f53c18f413c2bd1acf8aede2bfb3e65c948da4c57ef25422aea86eae0a",
+    "bytes": 13301442,
+    "lines": 7460,
     "gzip_bytes": null,
-    "cutId": "c978cca906898d350473e41c5b848c1bf04cd1c3239ca82f666d74dfc4436d90",
+    "cutId": "feb9bb4207455d95a88dac76c0b638decd51b18d9a9fbba8a64be4795d7e5be1",
     "generation": 1,
     "stream": "01a270d9-06b8-7942-b0df-e9be2af39019"
   },
@@ -272,6 +272,14 @@
       "summary": "Isolate the temporary operator in the review flow test",
       "body": "The temporary queue must simulate an operator changing a product default while a domain run is active. Scope the operator identity to that one fixture action so a surrounding feature loop cannot supply its own role. The initial run exposed the leak twice. All 18 review tests passed in affected run 0d9039fe9c06422b86086ebb4b8d6f32. Production queue policy and actual defaults are unchanged.",
       "log_sha256": "7016af1abf2440d35b963c9fe4c9e199f86a0e040984b5257ab6aa7ed3fddd8c"
+    },
+    {
+      "change_id": "owmktymvvuwnznxzsslmxpqrwqmpkupl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind fresh atomic reference arrays to Temurin 21 bytecode",
+      "body": "Both Jackson 1698 gates cleared CharTypes at unwind 32 and stopped at AtomicReferenceArray construction in BufferRecycler. Execute the exact constructor, get, set, exchange and length bytecode with the existing single-threaded Object array handle. Check a false assertion, a copied-array refusal, bounds, identity and null stores. Run 0d9039fe9c06422b86086ebb4b8d6f32 passed all 197 selected targets. A separate JDK 8 control revealed its different bounds exception. After limiting the Java control to the selected 21 image, the focused test passed on 8u512, 17, 21 and 25. Leave the original unsuccessful Jackson proof for a later attempt.",
+      "log_sha256": "b647a1f53c18f413c2bd1acf8aede2bfb3e65c948da4c57ef25422aea86eae0a"
     }
   ],
   "logs": {
@@ -434,6 +442,15 @@
       "lines": 7436,
       "gzip_bytes": null,
       "cutId": "c978cca906898d350473e41c5b848c1bf04cd1c3239ca82f666d74dfc4436d90",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "b647a1f53c18f413c2bd1acf8aede2bfb3e65c948da4c57ef25422aea86eae0a": {
+      "url": null,
+      "bytes": 13301442,
+      "lines": 7460,
+      "gzip_bytes": null,
+      "cutId": "feb9bb4207455d95a88dac76c0b638decd51b18d9a9fbba8a64be4795d7e5be1",
       "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
       "generation": 1
     }

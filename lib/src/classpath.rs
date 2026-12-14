@@ -544,6 +544,7 @@ impl ClassPath {
         self.fields.get_mut().clear();
         self.classes.replace(None);
         self.byte_array_view_image.take();
+        self.reference_array_handle_image.take();
         self.wildcard_type_image.take();
         self.method_return_image.take();
         self.initializer_runs.borrow_mut().clear();
@@ -1556,6 +1557,14 @@ impl ClassPath {
             "java/lang/NullPointerException", "java/lang/ArrayIndexOutOfBoundsException", "java/lang/ClassCastException"];
         *self.reference_array_handle_image.get_or_init(|| names.iter().all(|name| !self.is_application(name))
             && self.matches_jdk_classes(&names, &["f261f57ac928404643052ad39233e1f4ecdf49fd02a6a24a816a17163073fc39"]))
+    }
+
+    /// Temurin 21.0.13 initializes AA once, from the Object[] class
+    /// literal and MethodHandles.arrayElementVarHandle. Bind both parts.
+    pub(crate) fn atomic_array_image(&self) -> bool {
+        let owner = "java/util/concurrent/atomic/AtomicReferenceArray";
+        !self.is_application(owner) && self.reference_array_handle_image()
+            && self.matches_jdk_classes(&[owner], &["e4811da59c0256ea7e17aa0a6449e149dee0930a5bd11049fcf63e5977fd1c6d"])
     }
 
     /// OpenJDK's wildcard objects expose clones of their reified upper and lower bounds.

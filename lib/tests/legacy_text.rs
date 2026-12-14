@@ -28,6 +28,11 @@ fn selected_jvm_and_native_agree_on_surrogate_groups_and_legacy_text() {
     };
     prove("TextProbe#surrogate", "index >= 0 && index < 2048", "result", "verified");
     let release = Command::new("java").arg("-version").output().unwrap();
+    if String::from_utf8_lossy(&release.stderr).contains("21.0.13") {
+        prove("TextProbe#exchange", "index >= 0 && index < 2", "result", "verified");
+        prove("TextProbe#exchange", "index == 1", "false", "violation");
+        prove("TextProbe#copied", "n == 0", "result", "unverifiable");
+    }
     if String::from_utf8_lossy(&release.stderr).contains("1.8.0_512") {
         prove("TextProbe#collections", "n == 0", "result", "verified");
         prove("TextProbe#form", "n == 0", "result", "verified");
