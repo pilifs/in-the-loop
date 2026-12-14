@@ -998,8 +998,8 @@
       "operation": "verification/readiness/f76e462322b34d8f4f1837e1e86a7cc1edc944a564f6f0866994e5fe4bdb7913.json",
       "job": {
         "id": "20261214-210208-spring-04-batch-j03-landed-tests-7e6cc74f",
-        "state": "running",
-        "status": null
+        "state": "collected",
+        "status": "passed"
       },
       "receipt": "verification/readiness/receipts/f76e462322b34d8f4f1837e1e86a7cc1edc944a564f6f0866994e5fe4bdb7913.json",
       "starts": {
@@ -1512,7 +1512,89 @@
       "bundle": "c0c0bc09611233b0f23a54dcdb3b5a3c8b4296287cf0ac4ae2d8e9cc47d52e83",
       "template": {
         "profile": [],
-        "fromJob": false
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.7.jar",
+                "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "spring-batch-infrastructure": {
+              "entries": 68,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+            "entry": "org/springframework/batch/infrastructure/item/file/mapping/RecordFieldSetMapper.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 4
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.7.jar",
+                "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [],
+          "runtime": {
+            "spring-batch-infrastructure": {
+              "entries": 68,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+            "entry": "org/springframework/batch/infrastructure/item/file/mapping/RecordFieldSetMapper.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
       }
     },
     {
@@ -4373,16 +4455,16 @@
       "case": "J01",
       "task": "rebuilt-inputs",
       "level": "builds",
-      "key": "f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2",
-      "operation": "verification/readiness/f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2.json",
+      "key": "26cd9f4dc863d75bbf9c166ceb1812fe962d94982401671594817b4e61ec19af",
+      "operation": "verification/readiness/26cd9f4dc863d75bbf9c166ceb1812fe962d94982401671594817b4e61ec19af.json",
       "job": {
-        "id": "20261214-210208-spring-04-batch-j01-rebuilt-inputs-b52aa4ad",
+        "id": "20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6",
         "state": "waiting",
         "status": null
       },
       "stage": null,
       "outcome": null,
-      "why": "waiting: resolution job 20261214-221228-resolve-f2cc2e3d2e25-j01-rebuild-its-unr for readiness f2cc2e3d2e25 has not finished"
+      "why": "waiting: resolution job 20261214-225801-resolve-26cd9f4dc863-j01-rebuild-its-unr for readiness 26cd9f4dc863 has not finished"
     },
     {
       "case": "J09",
@@ -4419,7 +4501,7 @@
       "task": "landed-tests",
       "stage": null,
       "outcome": null,
-      "why": "its rebuilt inputs are not ready: the task rebuilt-inputs (operation f2cc2e3d2e25) is not resolved yet"
+      "why": "its rebuilt inputs are not ready: the task rebuilt-inputs (operation 26cd9f4dc863) is not resolved yet"
     },
     {
       "case": "J09",
@@ -4571,6 +4653,26 @@
       "rely": "may-not",
       "at": "2026-12-14T22:41:17+00:00",
       "n": 15
+    },
+    {
+      "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+      "what": "J01's operations ask only the file mirror, Maven Central, the Gradle plugin portal and repo.spring.io milestone and snapshot: the request's repo.spring.io/plugins-release and /release are left out of J01's operation (case.operation.repositories)",
+      "why": "The Spring Framework rebuild (readiness f2cc2e3d2e25) was withheld at round-limit after 51 rounds. Its fetch runs (consumer-fetch.log, consumer-fetch-2.log) stopped at the first plugin-marker jar Gradle probes (io.spring.develocity.conventions.gradle.plugin-0.0.22.jar, which no repository holds): plugins-release and release answer HTTP 401, so the door could not say absent and answered 503, and Gradle disables a repository after a 503. Resolution then went on in offline rounds one parent POM at a time and ran out at the backstop while still in the root project's plugin classpath (round 51: log4j-core 2.25.2 -> oss-parent 68). Those two repositories were added (J5) for J09/J10's spring-io-plugin alone; J01's own pins and Spring Framework 7.0 take nothing from them. Without them an absent file is a 404, which Gradle passes over, so one fetch run can bring the graph.",
+      "case": "J01",
+      "rely": "may",
+      "at": "2026-12-14T22:56:22+00:00",
+      "n": 16,
+      "supersededBy": 17
+    },
+    {
+      "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+      "what": "J01's door is told what repo.spring.io/plugins-release and /release hold (door.content): the group io.spring.gradle alone, and their HTTP 401 read as not here. Every other path is asked of the S mirror, Maven Central, the Gradle plugin portal and repo.spring.io milestone/snapshot only. (J16 tried to leave the two repositories out of J01's operation; the template keeps the request's resolveFrom for every case, so that change did nothing and is withdrawn.)",
+      "why": "The Spring Framework rebuild (readiness f2cc2e3d2e25) was withheld at round-limit after 51 rounds. Both fetch runs (consumer-fetch.log, consumer-fetch-2.log) stopped at the first plugin-marker jar Gradle probes (io.spring.develocity.conventions.gradle.plugin-0.0.22.jar, which no repository holds): plugins-release and release answer HTTP 401 for everything, so the door could not say absent and answered 503, and Gradle disables a repository after a 503. Resolution then went on in offline rounds one parent POM at a time and ran out at the backstop while still in the root project's plugin classpath (round 51: log4j-core 2.25.2 -> oss-parent 68). The two repositories were added (J5) for J09/J10's io.spring.gradle:spring-io-plugin alone; J01's pins and Spring Framework 7.0 take nothing from them. jobs/README.md ('What a repository holds') gives door.content with absent statuses for this shape, as Gradle #39630 needed. The 401 is read as not here only for these two repositories and only in J01's operations; no file is taken from anywhere new.",
+      "case": "J01",
+      "rely": "may",
+      "supersedes": 16,
+      "at": "2026-12-14T22:57:21+00:00",
+      "n": 17
     }
   ],
   "rely": {
@@ -4583,6 +4685,12 @@
       "J02 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
       "J02 landed-tests: the job's build of the parent is bound to the build its resolution proved: 0 archive(s) by their bytes, 2 by their entries (the same names with the same contents, whatever their times and order).",
       "J03 landed-tests: ready at `tests-run` by receipt `f76e462322b3`: the task ran through with no network on the base and the bundle the receipt names, and 9 test(s) executed.",
+      "J03 landed-tests: at the fix, the runtime closure was kept: spring-batch-infrastructure: 68 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write f76e462322b3 --module MODULE`), not by hand.",
+      "J03 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "J03 landed-tests: the job's build of the fix is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "J03 landed-tests: at the parent, the runtime closure was kept: spring-batch-infrastructure: 68 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write f76e462322b3 --module MODULE`), not by hand.",
+      "J03 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "J03 landed-tests: the job's build of the parent is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
       "J04 landed-tests: ready at `tests-run` by receipt `0ee8f651fa22`: the task ran through with no network on the base and the bundle the receipt names, and 51 test(s) executed.",
       "J04 landed-tests: at the fix, the runtime closure was kept: spring-batch-infrastructure: 69 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 0ee8f651fa22 --module MODULE`), not by hand.",
       "J04 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.15.11.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
@@ -4626,14 +4734,15 @@
       "revision `5ee6699ce3197878daa2ae0de18fd3b1d5958d4b` of spring-batch: in the mirror, and its signature verifies (Mahmoud Ben Hassine <mbenhassine@pivotal.io>).",
       "J01, J02, J03, J06, J07 and J08 build and run on JDK 25 (25.0.5+8-LTS, template option jdk: 25) in place of the template's Maven default of 21; J04 and J05 stay on 21 (setup agent of spring-04-batch (Claude Opus 5.5): Each of these six pins' root pom.xml configures Error Prone's NullAway with JSpecifyMode, and the first resolutions (8ffb1296d5e1, 2dd95bd913bf, 98eaedeed176, 1e02fc9061c0, 9e392ec71d52) stopped compiling spring-batch-infrastructure on JDK 21 with NullAway's own message: JSpecify mode requires JDK 22+ or -XDaddTypeAnnotationsToSymbol=true. JDK 25 is the LTS above that bound that this machine holds; the POMs keep java.version 17 as the release, so the classes target 17 either way. J04's and J05's POMs have no JSpecifyMode and passed on 21. Not a flag added to the build: the project's own compiler configuration is unchanged.)",
       "J04: J04's ready receipt (0ee8f651fa22) is accepted at tests-run although its Spring Framework 7.0.0-SNAPSHOT jars are the build served at setup time (20251113.091409-1122), five months after the pins (2025-06-13); it is not rebuilt (setup agent of spring-04-batch (Claude Opus 5.5): Both sides compiled and the landed test class ran and passed on that classpath, the J04 claims concern FlatFileItemReaderBuilder in spring-batch-infrastructure and touch Spring only through ByteArrayResource and DefaultFieldSet, and the receipt records every jar by digest. A domain agent may rely on the receipt as a build of the pinned Spring Batch sources; the Spring jars are a later snapshot than the pins saw, which the results should state as a condition.)",
-      "The ready receipts of J02, J03, J06, J07 and J08 are accepted at tests-run with their Spring snapshots as served at setup time, not rebuilt: J02/J03 got framework 7.0.7-SNAPSHOT 20260416 (before their 2026-05-26 pins), J06 7.0.8-SNAPSHOT 20260608 (10 days after its 2026-05-29 pins), J07/J08 7.1.0-SNAPSHOT 20261113 and micrometer 1.18.0-SNAPSHOT 20261116 (6 to 9 weeks after their 2026-09 pins) (setup agent of spring-04-batch (Claude Opus 5.5): Each side compiled on JDK 25 and its landed test classes ran and passed offline on that classpath, and every jar is in the receipt by digest. Only J01's snapshot broke the build, so only J01 is rebuilt. A domain agent may rely on these receipts as builds of the pinned Spring Batch sources; where a claim's outcome could depend on Spring Framework or Micrometer behaviour, the results should name the snapshot build actually used, which may differ from what the pin saw.)"
+      "The ready receipts of J02, J03, J06, J07 and J08 are accepted at tests-run with their Spring snapshots as served at setup time, not rebuilt: J02/J03 got framework 7.0.7-SNAPSHOT 20260416 (before their 2026-05-26 pins), J06 7.0.8-SNAPSHOT 20260608 (10 days after its 2026-05-29 pins), J07/J08 7.1.0-SNAPSHOT 20261113 and micrometer 1.18.0-SNAPSHOT 20261116 (6 to 9 weeks after their 2026-09 pins) (setup agent of spring-04-batch (Claude Opus 5.5): Each side compiled on JDK 25 and its landed test classes ran and passed offline on that classpath, and every jar is in the receipt by digest. Only J01's snapshot broke the build, so only J01 is rebuilt. A domain agent may rely on these receipts as builds of the pinned Spring Batch sources; where a claim's outcome could depend on Spring Framework or Micrometer behaviour, the results should name the snapshot build actually used, which may differ from what the pin saw.)",
+      "J01: J01's door is told what repo.spring.io/plugins-release and /release hold (door.content): the group io.spring.gradle alone, and their HTTP 401 read as not here. Every other path is asked of the S mirror, Maven Central, the Gradle plugin portal and repo.spring.io milestone/snapshot only. (J16 tried to leave the two repositories out of J01's operation; the template keeps the request's resolveFrom for every case, so that change did nothing and is withdrawn.) (setup agent of spring-04-batch (Claude Opus 5.5): The Spring Framework rebuild (readiness f2cc2e3d2e25) was withheld at round-limit after 51 rounds. Both fetch runs (consumer-fetch.log, consumer-fetch-2.log) stopped at the first plugin-marker jar Gradle probes (io.spring.develocity.conventions.gradle.plugin-0.0.22.jar, which no repository holds): plugins-release and release answer HTTP 401 for everything, so the door could not say absent and answered 503, and Gradle disables a repository after a 503. Resolution then went on in offline rounds one parent POM at a time and ran out at the backstop while still in the root project's plugin classpath (round 51: log4j-core 2.25.2 -> oss-parent 68). The two repositories were added (J5) for J09/J10's io.spring.gradle:spring-io-plugin alone; J01's pins and Spring Framework 7.0 take nothing from them. jobs/README.md ('What a repository holds') gives door.content with absent statuses for this shape, as Gradle #39630 needed. The 401 is read as not here only for these two repositories and only in J01's operations; no file is taken from anywhere new.)"
     ],
     "mayNot": [
       "J01 rebuilt-inputs: no readiness yet (waiting).",
       "J07 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
       "J09 landed-tests: no readiness at `tests-run` (withheld at the fetch stage, repository-unavailable).",
       "J10 landed-tests: no readiness at `tests-run` (withheld at the fetch stage, repository-unavailable).",
-      "J01 landed-tests: no readiness yet (its rebuilt inputs are not ready: the task rebuilt-inputs (operation f2cc2e3d2e25) is not resolved yet).",
+      "J01 landed-tests: no readiness yet (its rebuilt inputs are not ready: the task rebuilt-inputs (operation 26cd9f4dc863) is not resolved yet).",
       "revision `b848638e5798a19d847798891b586908426487b0` of spring-batch is pinned by its id alone: unsigned (no signature).",
       "revision `c91b8ac7b34b9738b2aba93ebe28b4024062545b` of spring-batch is pinned by its id alone: unsigned (no signature).",
       "revision `899411a7bfc4da01ed8260c7c709c61d1488deac` of spring-batch is pinned by its id alone: unsigned (no signature).",
