@@ -1,0 +1,356 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "spring-02-web",
+  "request": "verification/setups/spring-02-web/request.json",
+  "folder": "verification/setups/spring-02-web",
+  "askedBy": "the setup agent of llm-dlc/loops/spring-02-web.md (Claude Opus 5.5), following the /run-setup skill's steps",
+  "lock": {
+    "path": "verification/setups/spring-02-web/input-lock.json",
+    "state": "pinned",
+    "entries": 27
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "asked": [
+    {
+      "case": "W01",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37857",
+      "revisions": {
+        "parent": "b87492c8cc057ea3028d1a1db4a33a52e8805422",
+        "fix": "3e21b82fabdefc7e0c82bd9aca29a9f2fb2caaea"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "W02",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37850",
+      "revisions": {
+        "parent": "9dd7a2b0575f9e918be3f0847b300b58ab2d38a6",
+        "fix": "0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "W03",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37849",
+      "revisions": {
+        "parent": "0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120",
+        "fix": "d3a75df5a800d1235addca1cc2c96a5a140e48f2"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "W04",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37830",
+      "revisions": {
+        "parent": "feafc11c3c36e92da7f77079856bc8cef8fd1433",
+        "fix": "36e544dc1cb4a0358a13998e3b86502b11e30f0d"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "W05",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37806",
+      "revisions": {
+        "parent": "598765ffabfb92a3228f99cacdcec726ee20dba0",
+        "fix": "41da9d6b1dca0936ba71ea60d5ef7512e95703c6"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "W06",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37791",
+      "revisions": {
+        "parent": "7b5ed7cd1b0e8c5929e1cdb14f0ff788572e1eef",
+        "fix": "6d0d9592db5525f4ada02560eaed6d2eeb8eb171"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "W07",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37711",
+      "revisions": {
+        "parent": "bf18bcd4c977f83084a057ed8c3b31b20af969bd",
+        "fix": "ef3426f033060917e38d519c43dc47f30c036774"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "W08",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37412",
+      "revisions": {
+        "parent": "11d2c457e7bc32cc3670dbedc6a47503757fdd6f",
+        "fix": "4397416220525eb7e4dea6e2c4c97f2185bd64f9"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "W09",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37272",
+      "revisions": {
+        "parent": "12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5",
+        "fix": "f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "W10",
+      "source": "spring-framework",
+      "pullRequest": "https://github.com/spring-projects/spring-framework/pull/37224",
+      "revisions": {
+        "parent": "815911b39cab66c1e353bd871bf8f416b2b1a71b",
+        "fix": "130b0ec50cd7cc0f89aa035d21086a8b66fa3e13"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [],
+  "withheld": [
+    {
+      "case": "W01",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "1af7988e4dc4e0dd2fb1e1e4eacc65de974ac088a864bf5fbeafd023dce73742",
+      "operation": "verification/readiness/1af7988e4dc4e0dd2fb1e1e4eacc65de974ac088a864bf5fbeafd023dce73742.json",
+      "job": {
+        "id": "20261214-143000-spring-02-web-w01-landed-tests-4b5c248d",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: resolution job 20261214-141953-resolve-1af7988e4dc4-w01-build-the-jars for readiness 1af7988e4dc4 has not finished"
+    },
+    {
+      "case": "W02",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "8638b10b059eb982b00a55e3251563f15f56512789f44a1c2b54511555559cd8",
+      "operation": "verification/readiness/8638b10b059eb982b00a55e3251563f15f56512789f44a1c2b54511555559cd8.json",
+      "job": {
+        "id": "20261214-143000-spring-02-web-w02-landed-tests-9b2a7b73",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: resolution job 20261214-141953-resolve-8638b10b059e-w02-build-the-jars for readiness 8638b10b059e has not finished"
+    },
+    {
+      "case": "W03",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "024fe6899ea6c1f56cedd545986f45ce6617d03e91684bce1955e06a39d1dd98",
+      "operation": "verification/readiness/024fe6899ea6c1f56cedd545986f45ce6617d03e91684bce1955e06a39d1dd98.json",
+      "job": {
+        "id": "20261214-143000-spring-02-web-w03-landed-tests-516f6d03",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: resolution job 20261214-141953-resolve-024fe6899ea6-w03-build-the-jars for readiness 024fe6899ea6 has not finished"
+    },
+    {
+      "case": "W04",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "2d9ee6bb75732ddd5c392cb359f0af82a621ee49eeb5195d91669229570ceb13",
+      "operation": "verification/readiness/2d9ee6bb75732ddd5c392cb359f0af82a621ee49eeb5195d91669229570ceb13.json",
+      "job": {
+        "id": "20261214-143000-spring-02-web-w04-landed-tests-8f37f4f9",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: resolution job 20261214-141953-resolve-2d9ee6bb7573-w04-build-the-jars for readiness 2d9ee6bb7573 has not finished"
+    },
+    {
+      "case": "W05",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "c968b51144b8c99251d950ada61a9878cc9094cdeee0c781e4e2cabcfd1be166",
+      "operation": "verification/readiness/c968b51144b8c99251d950ada61a9878cc9094cdeee0c781e4e2cabcfd1be166.json",
+      "job": {
+        "id": "20261214-143000-spring-02-web-w05-landed-tests-58455b71",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: resolution job 20261214-141953-resolve-c968b51144b8-w05-build-the-jars for readiness c968b51144b8 has not finished"
+    },
+    {
+      "case": "W06",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "95059475674e12d6de2ec611eaa5106c1699ec9b01bfacfdb3527375c6fa05c0",
+      "operation": "verification/readiness/95059475674e12d6de2ec611eaa5106c1699ec9b01bfacfdb3527375c6fa05c0.json",
+      "job": {
+        "id": "20261214-143000-spring-02-web-w06-landed-tests-8505b4ec",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: resolution job 20261214-141953-resolve-95059475674e-w06-build-the-jars for readiness 95059475674e has not finished"
+    },
+    {
+      "case": "W07",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "29de7a257a5c4ad853ad7fd82cedae759e29d8d42f4318c8e7e45f4e211a3046",
+      "operation": "verification/readiness/29de7a257a5c4ad853ad7fd82cedae759e29d8d42f4318c8e7e45f4e211a3046.json",
+      "job": {
+        "id": "20261214-143000-spring-02-web-w07-landed-tests-5dfcfaf0",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: resolution job 20261214-141953-resolve-29de7a257a5c-w07-build-the-jars for readiness 29de7a257a5c has not finished"
+    },
+    {
+      "case": "W08",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "794a3c566409825a39aff8ab461c56548fa239349491c1da8431a4f6b8981274",
+      "operation": "verification/readiness/794a3c566409825a39aff8ab461c56548fa239349491c1da8431a4f6b8981274.json",
+      "job": {
+        "id": "20261214-143000-spring-02-web-w08-landed-tests-21dc43dc",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: resolution job 20261214-141953-resolve-794a3c566409-w08-build-the-jars for readiness 794a3c566409 has not finished"
+    },
+    {
+      "case": "W09",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "71b74e8a06b1879642b452ab8300f6d71ff5465cfd14d28b2edda8d28c6c67bc",
+      "operation": "verification/readiness/71b74e8a06b1879642b452ab8300f6d71ff5465cfd14d28b2edda8d28c6c67bc.json",
+      "job": {
+        "id": "20261214-143000-spring-02-web-w09-landed-tests-c642da03",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: resolution job 20261214-141953-resolve-71b74e8a06b1-w09-build-the-jars for readiness 71b74e8a06b1 has not finished"
+    },
+    {
+      "case": "W10",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "e4d5bf7abbc8beb6a8eb4d23e3d3296d65e45013932f931137e3c9b0437f7391",
+      "operation": "verification/readiness/e4d5bf7abbc8beb6a8eb4d23e3d3296d65e45013932f931137e3c9b0437f7391.json",
+      "job": {
+        "id": "20261214-143000-spring-02-web-w10-landed-tests-ce714b26",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: resolution job 20261214-141953-resolve-e4d5bf7abbc8-w10-build-the-jars for readiness e4d5bf7abbc8 has not finished"
+    }
+  ],
+  "judgments": [
+    {
+      "by": "setup agent of spring-02-web (Claude Opus 5.5)",
+      "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan",
+      "why": "The brief is a single-agent run's brief (llm-dlc/loops/spring-02-web.md, identical to the run input e49991dc), not a Proof Workflow entry; it has no .routing.json sibling, and no file in the repository holds its decision digests (subject-af0190bfc1b8 is a generic runtime subject). None of the ten pull requests has a comparison under verification/projects/. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares the pins and tasks by case label (W01-W10), as spring-01-core's setup did (its J1).",
+      "at": "2026-12-14T14:19:49+00:00",
+      "n": 1
+    },
+    {
+      "by": "setup agent of spring-02-web (Claude Opus 5.5)",
+      "what": "Every case uses the task template with the runtime closure kept of the modules its brief caller uses: spring-web (W01, W08, W10); spring-web and spring-test (W02, W03, W04, W07); spring-webmvc and spring-test (W05, W09); spring-test and spring-webmvc (W06)",
+      "why": "The brief asks for the original module on each side with an independently compiled caller, an ordered classpath and matching Web, MVC, Core and Test artifacts. Spring's optional configuration extends each source set's runtimeClasspath (buildSrc OptionalDependenciesPlugin), so these closures carry what the callers name: Jakarta Servlet, Micrometer Observation, Reactor Core (through reactor-netty-http and reactor-test), the JAXB API, and spring-test's servlet, reactive and HTTP mocks with spring-webmvc and spring-web as sibling jars at the same pin. The domain agent writes each classpath with jobs/classpath.py write RECEIPT --module MODULE (again for the second module), not by hand.",
+      "at": "2026-12-14T14:19:49+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent of spring-02-web (Claude Opus 5.5)",
+      "what": "W07 keeps a detached closure jaxbProvider of com.sun.xml.bind:jaxb-impl:3.0.2 and jaxb-core:3.0.2 (inspectConfigurations), the same on both sides",
+      "why": "The brief asks for the Jakarta XML Binding API plus a compatible runtime provider, the same on both sides. spring-web's runtime closure has the API (jakarta.xml.bind-api 3.0.1) but no provider; the provider its own Jaxb2 converter tests run with is testRuntimeOnly com.sun.xml.bind:jaxb-core and jaxb-impl, which framework-platform pins at 3.0.2 at both W07 pins. A detached closure of those two release coordinates gives that provider by digest without resolving spring-test's whole test classpath. Read it with jobs/classpath.py write RECEIPT --module spring-web --scope jaxbProvider.",
+      "case": "W07",
+      "at": "2026-12-14T14:19:49+00:00",
+      "n": 3
+    },
+    {
+      "by": "setup agent of spring-02-web (Claude Opus 5.5)",
+      "what": "Every case asks for the level tests-run, with the template's default landed test classes; W03's task also builds and tests spring-webflux, which its landing changed",
+      "why": "Every landing changed at least one test class (W01: FormHttpMessageConverterTests, MultipartHttpMessageConverterTests, RestClientAdapterTests; W03: six observation convention tests in spring-web and spring-webflux; W09: three handler mapping tests; the others one each), so the regression can be seen to run at the fix and, where the parent holds the class, at the parent. The brief's claims are the domain agent's JVM observations on the built jars; the landed tests are evidence of intent.",
+      "at": "2026-12-14T14:19:49+00:00",
+      "n": 4
+    },
+    {
+      "by": "setup agent of spring-02-web (Claude Opus 5.5)",
+      "what": "Dependencies at a -SNAPSHOT version (micrometer-bom 1.18.1-SNAPSHOT, and reactor-bom 2026.0.1-SNAPSHOT where a pin names it) are resolved as repo.spring.io/snapshot serves them now, and recorded by digest",
+      "why": "The pins of W01-W06 are on main at 7.1.1-SNAPSHOT and their platform imports snapshot BOMs. repo.spring.io/snapshot is the profile's repository and allowed; a snapshot it serves today may be a later build than the one the pin was tested against in December 2026. The receipt's runtime closure names each resolved jar by coordinates and digest, which is what the domain agent's classpath uses on both sides of a case, so the two sides share them; the domain agent should say that the dependency was the served snapshot, not the one of the pin's date, where a claim could depend on it.",
+      "at": "2026-12-14T14:19:50+00:00",
+      "n": 5
+    }
+  ],
+  "rely": {
+    "may": [],
+    "mayNot": [
+      "W01 landed-tests: no readiness yet (waiting).",
+      "W02 landed-tests: no readiness yet (waiting).",
+      "W03 landed-tests: no readiness yet (waiting).",
+      "W04 landed-tests: no readiness yet (waiting).",
+      "W05 landed-tests: no readiness yet (waiting).",
+      "W06 landed-tests: no readiness yet (waiting).",
+      "W07 landed-tests: no readiness yet (waiting).",
+      "W08 landed-tests: no readiness yet (waiting).",
+      "W09 landed-tests: no readiness yet (waiting).",
+      "W10 landed-tests: no readiness yet (waiting).",
+      "revision `b87492c8cc057ea3028d1a1db4a33a52e8805422` of spring-framework is pinned by its id alone: unsigned (no signature).",
+      "revision `3e21b82fabdefc7e0c82bd9aca29a9f2fb2caaea` of spring-framework is pinned by its id alone: unsigned (no signature).",
+      "revision `9dd7a2b0575f9e918be3f0847b300b58ab2d38a6` of spring-framework is pinned by its id alone: unsigned (no signature).",
+      "revision `0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120` of spring-framework is pinned by its id alone: unsigned (no signature).",
+      "revision `d3a75df5a800d1235addca1cc2c96a5a140e48f2` of spring-framework is pinned by its id alone: unsigned (no signature).",
+      "revision `feafc11c3c36e92da7f77079856bc8cef8fd1433` of spring-framework is pinned by its id alone: unsigned (no signature).",
+      "revision `36e544dc1cb4a0358a13998e3b86502b11e30f0d` of spring-framework is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
+      "revision `598765ffabfb92a3228f99cacdcec726ee20dba0` of spring-framework is pinned by its id alone: unsigned (no signature).",
+      "revision `41da9d6b1dca0936ba71ea60d5ef7512e95703c6` of spring-framework is pinned by its id alone: unsigned (no signature).",
+      "revision `7b5ed7cd1b0e8c5929e1cdb14f0ff788572e1eef` of spring-framework is pinned by its id alone: unsigned (no signature).",
+      "revision `6d0d9592db5525f4ada02560eaed6d2eeb8eb171` of spring-framework is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
+      "revision `bf18bcd4c977f83084a057ed8c3b31b20af969bd` of spring-framework is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
+      "revision `ef3426f033060917e38d519c43dc47f30c036774` of spring-framework is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
+      "revision `11d2c457e7bc32cc3670dbedc6a47503757fdd6f` of spring-framework is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
+      "revision `4397416220525eb7e4dea6e2c4c97f2185bd64f9` of spring-framework is pinned by its id alone: signed, key not held: not checked (key `B5690EEEBB952194`).",
+      "revision `12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5` of spring-framework is pinned by its id alone: unsigned (no signature).",
+      "revision `f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29` of spring-framework is pinned by its id alone: unsigned (no signature).",
+      "revision `815911b39cab66c1e353bd871bf8f416b2b1a71b` of spring-framework is pinned by its id alone: unsigned (no signature).",
+      "revision `130b0ec50cd7cc0f89aa035d21086a8b66fa3e13` of spring-framework is pinned by its id alone: unsigned (no signature)."
+    ]
+  }
+}
