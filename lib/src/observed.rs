@@ -416,7 +416,9 @@ fn observe_on(classes: &[String], classpath: &[PathBuf], work: &Path, runtime: R
         dir
     };
     std::fs::create_dir_all(&dir)?;
-    helper::prepare(&home, &dir, traced)?;
+    let started = std::time::Instant::now();
+    let origin = helper::prepare(&home, &dir, traced)?;
+    let preparation = started.elapsed().as_secs_f64();
     let absolute = |p: &Path| std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf());
     let entries: Vec<PathBuf> = std::iter::once(absolute(&dir)).chain(classpath.iter().map(|e| absolute(e))).collect();
     let class_path = std::env::join_paths(&entries).map_err(|e| Error::new(format!("a class path entry cannot be joined: {e}")))?;
@@ -434,6 +436,8 @@ fn observe_on(classes: &[String], classpath: &[PathBuf], work: &Path, runtime: R
     let binding = typed.then(|| receipt::bindings(&tool, &home, &entries[1..], classes, &runtime)).transpose()?;
     let jvm = Jvm { java: home.join("bin").join("java"), class_path, dir: dir.clone(), runtime: runtime.clone(), additional, binding: binding.clone() };
     let mut alone: BTreeMap<String, serde_json::Value> = BTreeMap::new();
+    let parallel = runtime == Runtime::default()
+        && std::thread::available_parallelism().is_ok_and(|cpus| cpus.get() >= 2);
     for class in classes.iter().take(if runtime.preinitialize_together { 1 } else { classes.len() }) {
         let internal = class.replace('.', "/");
         let binary = internal.replace('/', ".");
@@ -499,7 +503,11 @@ fn observe_on(classes: &[String], classpath: &[PathBuf], work: &Path, runtime: R
         // ordered startup and qualify its requested members before unrelated gaps.
         let mut comparisons: Vec<_> = observed.on.initialized.iter().collect();
         if runtime.reflective_members { comparisons.sort_by_key(|i| !member::has_methods(&i.state)); }
-        for other in comparisons {
+        // Each comparison still starts a separate JVM. Pair only adjacent
+        // ordinary comparisons, with distinct logs and a checked class hash.
+        // The result (or the first error) is consumed in initializer order.
+        let mut prefetched = None;
+        for (position, &other) in comparisons.iter().enumerate() {
             let name = other.name.replace('/', ".");
             if tool_sha256(&tool, &other.name)?.as_deref() != Some(other.sha256.as_str()) {
                 return Err(Error::new(format!("--observed-initializer {binary}: its initialization initialized {name}, whose class file the JVM read is not the one the tool reads of it on this class path")));
@@ -507,7 +515,23 @@ fn observe_on(classes: &[String], classpath: &[PathBuf], work: &Path, runtime: R
             if observed.joint_fields.is_some() { continue; }
             if !alone.contains_key(&other.name) {
                 let needs_trace = runtime.charset_locale.is_some() || member::has_methods(&other.state) || runtime.live_properties;
-                let line = jvm.run(&name, None, needs_trace)?;
+                let next = comparisons.get(position + 1).copied().filter(|n|
+                    parallel && !needs_trace && n.name != other.name && !member::has_methods(&n.state)
+                    && !alone.contains_key(&n.name));
+                let line = if let Some(line) = prefetched.take() {
+                    line?
+                } else if let Some(next) = next.filter(|n|
+                    tool_sha256(&tool, &n.name).ok().flatten().as_deref() == Some(&n.sha256)) {
+                    let binary = next.name.replace('/', ".");
+                    std::thread::scope(|scope| {
+                        let child = scope.spawn(|| jvm.run(&binary, None, false));
+                        let line = jvm.run(&name, None, false);
+                        prefetched = Some(child.join().expect("independent comparison"));
+                        line
+                    })?
+                } else {
+                    jvm.run(&name, None, needs_trace)?
+                };
                 if let Some(binding) = &binding {
                     let raw: serde_json::Value = serde_json::from_str(&line).map_err(|e| Error::new(e.to_string()))?;
                     receipt::first_use(work, &name, raw.get("startupBoundary"), binding)?;
@@ -574,6 +598,11 @@ fn observe_on(classes: &[String], classpath: &[PathBuf], work: &Path, runtime: R
         }
         out.insert(internal, observed);
     }
+    // Diagnostic only. No helper timing or cache state participates in a proof.
+    let record = serde_json::json!({"origin":origin, "preparationSeconds":preparation,
+        "elapsedSeconds":started.elapsed().as_secs_f64(), "independentComparisons":alone.len(),
+        "rootLaunches":if runtime.preinitialize_together { 1 } else { classes.len() }});
+    std::fs::write(work.join("observed-helper.json"), record.to_string())?;
     Ok(out)
 }
 

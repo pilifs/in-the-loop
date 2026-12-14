@@ -3377,7 +3377,7 @@
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "experiments",
-   "jobs": 8,
+   "jobs": 13,
    "lastJob": "20261213-093840-jvmcontract-18-contr-certificate-242c5ae2",
    "lastJobStatus": "passed",
    "lastWorkedAt": "f0a459968e5046e4cfe18b90c8a7e435fb85aac2",
@@ -3390,9 +3390,10 @@
    "code": [],
    "pages": [
     "lib/README.md",
-    "verification/experiments/jvmcontract-18/controls.manifest.json"
+    "verification/experiments/jvmcontract-18/controls.manifest.json",
+    "verification/experiments/jvmcontract-20/z3.manifest.json"
    ],
-   "pagesCount": 2,
+   "pagesCount": 3,
    "records": [],
    "recordsCount": 0
   },
@@ -3448,7 +3449,7 @@
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "experiments",
-   "jobs": 20,
+   "jobs": 23,
    "lastJob": "20261213-084607-jvmcontract-18-after-guava-c283adb3",
    "lastJobStatus": "passed",
    "lastWorkedAt": "2f0257db8e6b92c15d81fa07447ccb311db2bf47",
@@ -3460,14 +3461,16 @@
    "tests": [],
    "code": [
     "verification/experiments/jvmcontract-18/controls.py",
-    "verification/experiments/jvmcontract-18/selector_phases.py"
+    "verification/experiments/jvmcontract-18/selector_phases.py",
+    "verification/experiments/jvmcontract-20/observer_bench.py"
    ],
    "pages": [
     "verification/experiments/jvmcontract-18/after.manifest.json",
     "verification/experiments/jvmcontract-18/before-310.manifest.json",
-    "verification/experiments/jvmcontract-18/before.manifest.json"
+    "verification/experiments/jvmcontract-18/before.manifest.json",
+    "verification/experiments/jvmcontract-20/before.manifest.json"
    ],
-   "pagesCount": 3,
+   "pagesCount": 4,
    "records": [
     "llm-dlc/loops/18-jvmcontract-enhancements-results.md"
    ],
@@ -3478,7 +3481,7 @@
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
    "owner": "experiments",
-   "jobs": 8,
+   "jobs": 22,
    "lastJob": "20261213-082849-jvmcontract-18-pr-ga-json-1083-fragment-8c2f1746",
    "lastJobStatus": "passed",
    "lastWorkedAt": "ae44545994aa8eb8ea1040ac2c4834e616a8cab2",
@@ -3490,9 +3493,12 @@
    "tests": [],
    "code": [],
    "pages": [
-    "verification/experiments/jvmcontract-18/gates.manifest.json"
+    "verification/experiments/jvmcontract-18/gates.manifest.json",
+    "verification/experiments/jvmcontract-20/baseline.manifest.json",
+    "verification/experiments/jvmcontract-20/dispatch.manifest.json",
+    "verification/experiments/jvmcontract-20/tables.manifest.json"
    ],
-   "pagesCount": 1,
+   "pagesCount": 4,
    "records": [
     "llm-dlc/loops/18-jvmcontract-enhancements-results.md"
    ],
@@ -3519,6 +3525,68 @@
     "verification/experiments/jvmcontract-18/phases.manifest.json"
    ],
    "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/jvmcontract-20/cli.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "experiments",
+   "jobs": 1,
+   "lastJob": "20261214-062027-brief-20-cli-443-on-original-jars-and-ob-8b2772f8bc20",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/jvmcontract-20/hex.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "experiments",
+   "jobs": 1,
+   "lastJob": "20261214-061626-brief-20-example-109-strict-ascii-equiva-e89a6998405c",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/jvmcontract-20/observer_bench.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "experiments",
+   "jobs": 3,
+   "lastJob": "20261214-064107-jvmcontract-20-after-guava-b207813d",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/jvmcontract-20/after.manifest.json"
+   ],
+   "pagesCount": 1,
    "records": [],
    "recordsCount": 0
   },
@@ -4684,7 +4752,9 @@
     "at": "74ad8c72442b3b0e14904f6fc24952faa397bd43"
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/experiments/jvmcontract-20/hex.py"
+   ],
    "pages": [
     "verification/experiments/proof-backlog-sweep/hex/jobs.manifest.json"
    ],
@@ -4845,10 +4915,12 @@
    "pages": [
     "lib/benchmark/stripe-stream/xxh32-stripe-stream.lean-recipe.json",
     "verification/experiments/proof-follow-ups/stripe.json",
+    "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/proofs/models/145e382b3060b64675d34f592e7c9b8a7da5220ab50d2fbf8046f2984bafeadb.json",
     "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/model.json",
+    "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stripe-boundary-lz4-warm/proofs/models/145e382b3060b64675d34f592e7c9b8a7da5220ab50d2fbf8046f2984bafeadb.json",
     "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stripe-boundary-lz4-warm/runs/20261214-014000-stripe-boundary-lz4-first-27454a7b/model.json"
    ],
-   "pagesCount": 4,
+   "pagesCount": 6,
    "records": [
     "llm-dlc/loops/12c-proof-follow-ups-3.md",
     "llm-dlc/loops/proof-follow-ups-3-results.md"
@@ -4926,10 +4998,12 @@
    "pages": [
     "lib/benchmark/stripe-stream/xxh32-stripe-stream.lean-recipe.json",
     "verification/experiments/proof-follow-ups/stripe.json",
+    "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/proofs/models/145e382b3060b64675d34f592e7c9b8a7da5220ab50d2fbf8046f2984bafeadb.json",
     "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/model.json",
+    "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stripe-boundary-lz4-warm/proofs/models/145e382b3060b64675d34f592e7c9b8a7da5220ab50d2fbf8046f2984bafeadb.json",
     "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stripe-boundary-lz4-warm/runs/20261214-014000-stripe-boundary-lz4-first-27454a7b/model.json"
    ],
-   "pagesCount": 4,
+   "pagesCount": 6,
    "records": [
     "llm-dlc/loops/proof-follow-ups-3-results.md"
    ],
@@ -4980,10 +5054,12 @@
    "pages": [
     "lib/benchmark/stripe-stream/xxh32-stripe-stream.lean-recipe.json",
     "verification/experiments/proof-follow-ups/stripe.json",
+    "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/proofs/models/145e382b3060b64675d34f592e7c9b8a7da5220ab50d2fbf8046f2984bafeadb.json",
     "verification/projects/apache/commons-codec/releases/beafa49f88be397f89b78d125d2c7c52b0114006-af7b94750e2178b8437d9812b28e36ac87a455f2/assessments/stripe-boundary-codec/runs/20261214-013000-stripe-boundary-code-first-9fea6a9f/model.json",
+    "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stripe-boundary-lz4-warm/proofs/models/145e382b3060b64675d34f592e7c9b8a7da5220ab50d2fbf8046f2984bafeadb.json",
     "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stripe-boundary-lz4-warm/runs/20261214-014000-stripe-boundary-lz4-first-27454a7b/model.json"
    ],
-   "pagesCount": 4,
+   "pagesCount": 6,
    "records": [
     "llm-dlc/loops/proof-follow-ups-3-results.md"
    ],
@@ -6723,7 +6799,7 @@
     "examples/349-commons-text-csv-upgrade/target.json",
     "examples/README.md"
    ],
-   "pagesCount": 46,
+   "pagesCount": 47,
    "records": [
     "llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md",
     "llm-dlc/loops/05-first-attempt-evidence-hardening.md",
@@ -6732,7 +6808,7 @@
     "llm-dlc/loops/19-setup-hardening.md",
     "llm-dlc/loops/application-core.md"
    ],
-   "recordsCount": 48
+   "recordsCount": 50
   },
   {
    "script": "verification/preservation/campaign.py",
@@ -9764,7 +9840,9 @@
     "by": null
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/experiments/jvmcontract-20/cli.py"
+   ],
    "pages": [
     "verification/readiness/8bafd60ee53f543c40125fce29f41ca68740049ad7f78bd5eb2360f97ed100e9.json"
    ],
@@ -10898,13 +10976,13 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 402,
+  "of": 405,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 11,
-   "supported campaign replay": 265,
-   "historical-only tool": 92,
+   "supported campaign replay": 266,
+   "historical-only tool": 94,
    "orphan candidate": 31
   }
  }

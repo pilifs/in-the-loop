@@ -1,5 +1,13 @@
 # `lib/models/`: the tool's models of JDK classes
 
+The [observer bundle](observer.zip) holds the verifier's own recorder and optional tracers separately
+from the JDK models. Run `python3 lib/models/build_observer.py` after editing the Java sources under
+`lib/src/observed`. The [builder](build_observer.py) uses `javac --release 17`, sorts the files,
+fixes ZIP metadata and records source and class hashes. [Helper tests](../src/observed/helper.rs)
+recompile the sources, check the complete class set and require byte-for-byte parity on the recorded
+compiler version. Other javac releases can lower the same code differently. On those releases the test
+compares the embedded source hashes and the nonsynthetic class declarations.
+
 JBMC 6 embeds no model of the Java class library. `jvmcontract` hands it the real bytecode of six JDK classes it
 extracts from the running JDK's image (`Byte`, `Short`, `Integer`, `Long`, `Math`, `StrictMath`), and every other JDK
 class is a stub whose methods return nondeterministic values and whose static fields are nondeterministic references,

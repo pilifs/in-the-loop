@@ -1,0 +1,65 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "jvmcontract-20-z3",
+  "title": "Brief 20 live Z3 parity on the original all-length array obligations",
+  "created": "2026-12-14T06:41:07+00:00",
+  "template": {
+    "title": "Compare fresh Z3 answers for {row}",
+    "description": "Regenerate each SMT obligation and run the pinned Z3 with the original deadline. Match the ordered answers and exact formula to a complete saved record. Preserve the unmatched frame obligation in the caller-extra control.",
+    "purpose": "verify",
+    "workload": "verification",
+    "case": "jvmcontract-20",
+    "labels": {
+      "capability": [
+        "jvmcontract:induce"
+      ]
+    },
+    "environment": {
+      "network": "none"
+    },
+    "needs": [
+      {
+        "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+      }
+    ],
+    "requires": [
+      "java",
+      "javac",
+      "jvmcontract"
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "5G",
+      "duration": "2m",
+      "timeout": "18m",
+      "disk": "3G"
+    },
+    "steps": [
+      {
+        "name": "Check original solver answers and formula bytes",
+        "phase": "proof",
+        "run": "python3 verification/experiments/jvmcontract-18/controls.py {row} && mkdir -p verification/experiments/jvmcontract-20/z3 && cp verification/experiments/jvmcontract-18/controls/{row}.json verification/experiments/jvmcontract-20/z3/{row}.json"
+      }
+    ],
+    "outputs": [
+      "verification/experiments/jvmcontract-20/z3/{row}.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "336-first-any-length"
+    },
+    {
+      "row": "337-fill-any-length"
+    },
+    {
+      "row": "337-caller-any-length"
+    },
+    {
+      "row": "337-caller-extra-any-length"
+    },
+    {
+      "row": "346-first-any-length"
+    }
+  ]
+}

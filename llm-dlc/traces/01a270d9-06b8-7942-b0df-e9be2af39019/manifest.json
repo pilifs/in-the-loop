@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T19:20:01.524Z",
-  "ended": "2026-12-14T06:50:41.292Z",
-  "duration_seconds": 41440,
+  "ended": "2026-12-14T06:50:54.082Z",
+  "duration_seconds": 41453,
   "stats": {
     "turns": 5,
-    "api_calls": 961,
-    "tool_calls": 1889,
+    "api_calls": 963,
+    "tool_calls": 1893,
     "tool_errors": 44,
     "compactions": 3,
     "peak_context_tokens": 549834,
     "usage": {
-      "input_tokens": 1383518,
-      "output_tokens": 360334,
-      "cache_read_input_tokens": 246195712,
+      "input_tokens": 1384333,
+      "output_tokens": 360599,
+      "cache_read_input_tokens": 247101696,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 953,
-    "Bash": 917,
+    "exec": 955,
+    "Bash": 919,
     "apply_patch": 18,
     "request_user_input_async": 1
   },
@@ -106,24 +106,24 @@
     {
       "index": 3,
       "started": "2026-12-13T21:47:42.028Z",
-      "ended": "2026-12-14T06:50:41.292Z",
+      "ended": "2026-12-14T06:50:54.082Z",
       "turns": 2,
-      "api_calls": 249,
+      "api_calls": 251,
       "usage": {
-        "input_tokens": 450822,
-        "output_tokens": 102008,
-        "cache_read_input_tokens": 70892416,
+        "input_tokens": 451637,
+        "output_tokens": 102273,
+        "cache_read_input_tokens": 71798400,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 452608
+      "peak_context_tokens": 453545
     }
   ],
   "log": {
-    "sha256": "b647a1f53c18f413c2bd1acf8aede2bfb3e65c948da4c57ef25422aea86eae0a",
-    "bytes": 13301442,
-    "lines": 7460,
+    "sha256": "cee0c57a7642208e4570fd6a7d9bf851c22baa59c7a2c0f5c3ec008a30553efd",
+    "bytes": 13316634,
+    "lines": 7478,
     "gzip_bytes": null,
-    "cutId": "feb9bb4207455d95a88dac76c0b638decd51b18d9a9fbba8a64be4795d7e5be1",
+    "cutId": "341472d3af680749dd1ef810fff3a6a14f36a28615ad0c59881874501dc5501f",
     "generation": 1,
     "stream": "01a270d9-06b8-7942-b0df-e9be2af39019"
   },
@@ -280,6 +280,14 @@
       "summary": "Bind fresh atomic reference arrays to Temurin 21 bytecode",
       "body": "Both Jackson 1698 gates cleared CharTypes at unwind 32 and stopped at AtomicReferenceArray construction in BufferRecycler. Execute the exact constructor, get, set, exchange and length bytecode with the existing single-threaded Object array handle. Check a false assertion, a copied-array refusal, bounds, identity and null stores. Run 0d9039fe9c06422b86086ebb4b8d6f32 passed all 197 selected targets. A separate JDK 8 control revealed its different bounds exception. After limiting the Java control to the selected 21 image, the focused test passed on 8u512, 17, 21 and 25. Leave the original unsuccessful Jackson proof for a later attempt.",
       "log_sha256": "b647a1f53c18f413c2bd1acf8aede2bfb3e65c948da4c57ef25422aea86eae0a"
+    },
+    {
+      "change_id": "pmsqvluzttwmmwzlnvmlkswrznpkrykw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ship a checked observer and repair its cache (verification pending)",
+      "body": "Build the recorder and tracers for Java 17 and embed their source and bytecode inventories. Restore only matching classes, repair corrupted directories and isolate compiler flags. Keep each JVM private and overlap independent default comparisons in pairs. Test the archive capability check and standalone induction reader. Close VF-015 on the two strict native results and exact JVM mutation. Record the next CLI stop at Appendable.append. Rebuilt the observer twice identically. The JDK 17, 21 and 25 comparison tests passed. Regenerated the script inventory, checked costs and retired references and ran the affected suites with 3,435 executed and 19 skipped across 197 targets in 0d9039fe9c06422b86086ebb4b8d6f32. The jobs compare real observer deployments and replay Z3 on five contracts.\n\nVerification jobs include 20261214-064107-jvmcontract-20-after-355-0a0d9acf, 20261214-064107-jvmcontract-20-after-360-c67b003d, 20261214-064107-jvmcontract-20-after-guava-b207813d, 20261214-064107-jvmcontract-20-z3-336-first-any-length-fd5de532, 20261214-064107-jvmcontract-20-z3-337-fill-any-length-9a2d356a, 20261214-064107-jvmcontract-20-z3-337-caller-any-lengt-bba713df, 20261214-064107-jvmcontract-20-z3-337-caller-extra-any-1e057cb1, 20261214-064107-jvmcontract-20-z3-346-first-any-length-fe8cb798.",
+      "log_sha256": "cee0c57a7642208e4570fd6a7d9bf851c22baa59c7a2c0f5c3ec008a30553efd"
     }
   ],
   "logs": {
@@ -451,6 +459,15 @@
       "lines": 7460,
       "gzip_bytes": null,
       "cutId": "feb9bb4207455d95a88dac76c0b638decd51b18d9a9fbba8a64be4795d7e5be1",
+      "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
+      "generation": 1
+    },
+    "cee0c57a7642208e4570fd6a7d9bf851c22baa59c7a2c0f5c3ec008a30553efd": {
+      "url": null,
+      "bytes": 13316634,
+      "lines": 7478,
+      "gzip_bytes": null,
+      "cutId": "341472d3af680749dd1ef810fff3a6a14f36a28615ad0c59881874501dc5501f",
       "stream": "01a270d9-06b8-7942-b0df-e9be2af39019",
       "generation": 1
     }

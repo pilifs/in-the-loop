@@ -2,8 +2,10 @@
 import copy
 import json
 from pathlib import Path
+import sys
 import unittest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from targets import array_induction_native as adapter
 
 
@@ -26,3 +28,7 @@ class Comparison(unittest.TestCase):
                 generated["indexBits"] = 64
                 self.assertFalse(adapter.equivalent(generated, original, formula_only=True))
         self.assertEqual(seen, {True,False})
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -672,7 +672,14 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 
 ### VF-092: the strict native checker stops on the formatter's default output stream
 
-- **Status**: open for a product proof-model decision. The Commons CLI project review is available.
+- **Status** Open at the next operation. The [Brief 20 replay](experiments/jvmcontract-20/commons-cli.json)
+  on 2026-12-14 verified both original JAR digests and the caller class. The explicit output premise
+  passes the default-stream read. The JVM printed `7` in the independent control. Strict checking without
+  the flag refused the read, the scoped plain write passed, and even the scoped call refused `checkError()`.
+  The three scoped checks on each pin then stopped at `Appendable.append(CharSequence)` in
+  `HelpFormatter.appendWrappedText` (parent line 515, fix line 517). A later attempt needs a qualified
+  target for this interface call and the exact effects on the supplied writer. Preserve the padding
+  domain 3–8, including the fix's counterexamples at 6–8. No whole-method result is claimed.
 - **Raised**: 2026-11-30 on vm-1 by the Commons CLI #443 Proof Workflow. The original source pair is `340b50c30ef3774403518e4210c17bbf61572635` and `b263d66d990f30200ed9e647f7f227d9db784330`.
 - **Found**: the public caller passes its own writer to `HelpFormatter.printHelp`. The strict checker for `PublicCaller#aligned(int)` reaches a read of `java.lang.System.out` on both pins and returns unverifiable. Separate original JVMs evaluated the same predicate for every registered padding value. The submitted revision refutes the stronger fixed-column prediction at 6, 7 and 8. [Pinned plan, original readbacks and checker receipts](../verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md)
 - **Needs**: a product brief may investigate sound treatment of the stream read when an explicit writer is supplied, with a control where the default stream is observable. The project needs no credentials or intent clarification.
@@ -2339,7 +2346,13 @@ that did not execute can also cause refusal.
 
 ### VF-015: example 109's old `toDigit` refuted, but its witness can't be replayed: the interpreter can't read `StandardCharsets.UTF_8`
 
-- **Status**: open
+- **Status** Closed 2026-12-14 in Brief 20. [Example 109](experiments/jvmcontract-20/hex/receipt.json)
+  reproduced the previous class inventories and the original relocated Hex class and checked-exception harness.
+  Both [native](experiments/jvmcontract-20/hex/native.json) and [auto](experiments/jvmcontract-20/hex/auto.json)
+  verified ASCII equivalence over every signed int index under strict gaps at unwind 16 and array bound 8.
+  Both used the native engine. The [mutation](experiments/jvmcontract-20/hex/mutation.json) changed decimal
+  zero to one. At char 48 and index 0 separate JVMs returned 0 on both originals and 1 on the mutant.
+  This closes the remaining step 5 obligation. The historical JBMC diagnostics below still describe those runs.
 - **Raised**: 2026-11-07, from the inventory of failed results for the cleanup loop. Job
   `20261103-010716-example-109-revisited-hex-todigit-s-regr` at `4abee307b922`, on `FilSurface`, failed on
   2026-11-03. It was never rerun or tracked.

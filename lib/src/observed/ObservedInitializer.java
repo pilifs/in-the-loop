@@ -660,11 +660,7 @@ public final class ObservedInitializer {
             if (in == null) {
                 return "";
             }
-            StringBuilder hex = new StringBuilder();
-            for (byte b : MessageDigest.getInstance("SHA-256").digest(in.readAllBytes())) {
-                hex.append(String.format("%02x", b));
-            }
-            return hex.toString();
+            return java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(in.readAllBytes()));
         }
     }
 
@@ -677,7 +673,7 @@ public final class ObservedInitializer {
                 o.append('\\').append(ch);
             }
             else if (ch < 0x20 || ch > 0x7e) {
-                o.append(String.format("\\u%04x", (int) ch));
+                o.append("\\u").append(java.util.HexFormat.of().toHexDigits(ch));
             }
             else {
                 o.append(ch);
