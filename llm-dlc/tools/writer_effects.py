@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import contextlib
+import sqlite3
+import threading
 import time
 
 import artifacts
@@ -34,6 +36,16 @@ CONSUMERS = (
 MAINTENANCE_DRAIN = ("private-transfer", "notify", "projections")
 MAINTENANCE_PROJECTIONS = ("finding-numbers", "test-costs", "script-inventory", "candidate-page", "metrics")
 MAINTENANCE_CONSUMERS = MAINTENANCE_DRAIN + MAINTENANCE_PROJECTIONS
+LEASE_SECONDS = 300
+MAX_RENEWAL_INTERVAL = 100
+MAX_RETRIES = 20
+TRANSIENT_RETRY_MARKERS = (
+    "waiting for ",
+    "awaiting ",
+    "stale",
+    "Concurrent checkout",
+    "writer generation changed",
+)
 
 
 def _due_consumers(authority, names):
@@ -115,7 +127,7 @@ def consume(s, authority, name, limit):
         name,
         handler,
         limit=limit,
-        lease_seconds=3600,
+        lease_seconds=LEASE_SECONDS,
         handler_version=writer_reviews.HANDLER if name == "review" else None,
     )
 
@@ -146,6 +158,52 @@ def transfer(event):
         return {"occurrences": occurrences, "verified": len(occurrences)}
 
 
+@contextlib.contextmanager
+def _renew_while_active(authority, lease, seconds):
+    """A live transfer or render can take longer than the crash recovery window."""
+    finished = threading.Event()
+
+    def renew():
+        while not finished.wait(min(MAX_RENEWAL_INTERVAL, seconds / 3)):
+            try:
+                # SQLite connections belong to the thread that opened them.
+                with authority.ledger() as ledger:
+                    if not ledger.renew(lease, seconds):
+                        return
+            except sqlite3.OperationalError:
+                # Contention can outlast a busy timeout. The next tick and settlement
+                # both check the original token and expiry.
+                continue
+
+    worker = threading.Thread(target=renew, name="writer-lease", daemon=True)
+    worker.start()
+    try:
+        yield
+    finally:
+        finished.set()
+        worker.join()
+
+
+def _deliver(handler, lease, handler_version):
+    try:
+        result = handler(lease["event"])
+    except Exception as exc:
+        # A long wait for another delivery must not use up the failure allowance.
+        reason = str(exc)
+        transient = any(marker in reason for marker in TRANSIENT_RETRY_MARKERS)
+        previous = lease.get("previous") or {}
+        failures = 0 if transient else previous.get("consecutiveFailures", 0) + 1
+        result = {"reason": reason}
+        if failures:
+            result["consecutiveFailures"] = failures
+        if handler_version:
+            result["handlerVersion"] = handler_version
+        if failures >= MAX_RETRIES:
+            return "blocked", {**result, "maxRetries": MAX_RETRIES}
+        return "retry", result
+    return ("blocked" if result.get("state") == "launch_unknown" else "done"), result
+
+
 def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None, handler_version=None):
     receipts = []
     with authority.effect_lock(), authority.ledger() as ledger:
@@ -164,20 +222,18 @@ def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None
             if lease is None:
                 break
             try:
-                result = handler(lease["event"])
-            except Exception as exc:
-                # This is the independent worker boundary. An unforeseen renderer or transport exception
-                # must retain its original input and release the lease for retry after a repair.
-                state, result = "retry", {"reason": str(exc)}
-                if handler_version:
-                    result["handlerVersion"] = handler_version
-            else:
-                state = "blocked" if result.get("state") == "launch_unknown" else "done"
-            if authority.mode() != generation:
-                state, result = "retry", {"reason": "writer generation changed during delivery. Reconcile its receipt"}
-            accepted = ledger.settle(
-                lease, state, result, delay=min(600, 2 ** min(lease["try"], 9)) if state == "retry" else 0
-            )
+                with _renew_while_active(authority, lease, lease_seconds):
+                    state, result = _deliver(handler, lease, handler_version)
+                if authority.mode() != generation:
+                    state, result = "retry", {"reason": "writer generation changed during delivery. Reconcile its receipt"}
+                accepted = ledger.settle(
+                    lease, state, result, delay=min(600, 2 ** min(lease["try"], 9)) if state == "retry" else 0
+                )
+            except BaseException:
+                # The token check is a no-op if settlement or another worker already won.
+                with contextlib.suppress(Exception):
+                    ledger.release_lease(lease)
+                raise
             if (
                 accepted
                 and consumer == "private-transfer"

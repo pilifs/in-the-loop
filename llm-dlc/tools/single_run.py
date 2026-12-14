@@ -619,91 +619,102 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
         queue = "off"
         kept.append("verificationQueue: off, as the leg before (--verification turns it on)")
 
+    reserved_budget = False
+    spawn_attempted = False
     if ticket:
         import writer_runs
         if not writer_runs.reserve(ticket[0],run,ticket[1],folder):
             raise Problem("the launch already has a reservation. Reconcile its controller receipt")
-    owed = prepare_leg_files(run, new, prompt, given, owes)
-    base = change_id(folder)
-    leg_model = a.model or data.get("model") or MODEL
-    leg_effort = a.effort or data.get("effort") or EFFORT
-    is_durable_leg = bool(queued_as and queued_as.get("definitionSha256"))
-    prior_legs = [dict(x) for x in (data.get("legs") or [])]
-    leg_override = bool(
-        prior_legs
-        and (
-            (data.get("model") and leg_model != data.get("model"))
-            or (data.get("effort") and leg_effort != data.get("effort"))
-            or (data.get("client") and client != data.get("client"))
+        reserved_budget = True
+    try:
+        owed = prepare_leg_files(run, new, prompt, given, owes)
+        base = change_id(folder)
+        leg_model = a.model or data.get("model") or MODEL
+        leg_effort = a.effort or data.get("effort") or EFFORT
+        is_durable_leg = bool(queued_as and queued_as.get("definitionSha256"))
+        prior_legs = [dict(x) for x in (data.get("legs") or [])]
+        leg_override = bool(
+            prior_legs
+            and (
+                (data.get("model") and leg_model != data.get("model"))
+                or (data.get("effort") and leg_effort != data.get("effort"))
+                or (data.get("client") and client != data.get("client"))
+            )
         )
-    )
-    if leg_override:
-        for prev in prior_legs:
-            prev.setdefault("client", data.get("client") or client)
-            prev.setdefault("model", data.get("model") or MODEL)
-            prev.setdefault("runs", data.get("runs") or prev["model"])
-            prev.setdefault("effort", data.get("effort") or EFFORT)
-    leg_entry = {
-        "started": conductor.now(),
-        "first": "the prompt" if prompt or owed else "the continue message",
-        "base": base,
-        **({"compactFirst": True} if compact_first else {}),
-    }
-    if is_durable_leg or leg_override:
-        leg_entry.update({
-            "client": client,
-            "model": leg_model,
-            "runs": resolved["model"],
-            "effort": leg_effort,
-        })
-    if queued_as and queued_as.get("definitionSha256"):
-        leg_entry["definitionSha256"] = queued_as["definitionSha256"]
-    if queued_as and queued_as.get("briefRevision") is not None:
-        leg_entry["briefRevision"] = queued_as["briefRevision"]
-    legs = prior_legs + [leg_entry]
-    if claimed is not None:
-        run.update(scope=claimed)   # the landing reads the case from here, and refuses a marker that names another (landing.integrate)
-    if narrowed is not None:
-        # One record a leg, and the run's own says what held for all of them: a leg that started in a whole checkout
-        # is not made good by a later one that was narrowed.
-        views = [*(data.get("views") or ([data["view"]] if data.get("view") else [])), {**narrowed, "leg": len(legs)}]
-        run.update(views=views, view={**{k: v for k, v in narrowed.items() if k not in ("hide", "watch")}, "enforced": all(v.get("enforced") for v in views),
-                                      **({"why": next(v["why"] for v in views if not v.get("enforced") and v.get("why"))}
-                                         if any(not v.get("enforced") and v.get("why") for v in views) else {})})
-    run.update(name=run.name, session=session, fork=fork_of, continued=bool(a.session) or data.get("continued", False),
-               # For a fork: where the session it copies is bound to its Codex thread (the loop's fork needs the
-               # folder), and whether the copy is compacted before the first text, whichever leg makes the fork.
-               forkFolder=str(fork_folder) if fork_folder else data.get("forkFolder"), forkCompact=fork_compact,
-               # What the copy is still owed before the run goes on as any run does (cmd_loop clears it).
-               **({"forkOwes": owes} if fork_of else {}),
-               folder=str(folder), workspace=workspace, brief=brief, model=a.model or data.get("model") or MODEL,
-               client=client, runs=resolved["model"],
-               effort=a.effort or data.get("effort") or EFFORT, memory=memory, cycles=cycles,
-               verdictWait=a.verdict_wait or data.get("verdictWait") or VERDICT_WAIT, verification=queue,
-               base=data.get("base") or base, legs=legs, told=[], lastSummary=None, loop=None,
-               stopAsked=None,  # a stop was asked of the leg before, not of this one (cmd_stop)
-               **({"launchIntent":ticket[1]["id"],"startRevision":selected_parent,
-                   "memberGeneration":ticket[1]["payload"]["memberGeneration"]} if ticket else {}),
-               # A new leg's commits are not landed yet, whatever an earlier leg's landing left here: the queue's
-               # domain-land step reads this, and once skipped the leg's commits for a landing of the leg before.
-               landed=None, changePlan=getattr(a, "change_plan", None) or data.get("changePlan"),
-               compactFirst=compact_first,
-               **({"queue": queued_as} if queued_as else {}),
-               **({"compactAt": compact_at} if compact_at else {}),
-               **({"interval": a.summary_interval} if a.summary_interval else {}), **(extra or {}))
-    # Join to the existing cycle-start event by leg. Measurements do not change
-    # the controller's replayable run record or event sequence.
-    with contextlib.suppress(OSError):
-        with (run.dir / "workspace-timing.jsonl").open("a") as stream:
-            stream.write(json.dumps({"leg": len(legs), "began": workspace_began, "created": made,
-                                     "workspaceSeconds": workspace_seconds, "launch": time.time()}) + "\n")
-    intent = ["--launch-intent", ticket[1]["id"]] if ticket else []
-    pid = run_common.detached([sys.executable, str(Path(__file__).resolve()), "--root", str(run.root), "loop", run.name, *intent],
-                         run.root, run.dir / "loop.log")
-    run.update(loop={"pid": pid, "started": legs[-1]["started"], "log": str(run.dir / "loop.log"),
-                     **({"launchIntent":ticket[1]["id"], "processIdentity":writer_runs.process_identity(pid)} if ticket else {})})
-    if ticket:
-        writer_runs.started(ticket[0],run,ticket[1]["id"],pid)
+        if leg_override:
+            for prev in prior_legs:
+                prev.setdefault("client", data.get("client") or client)
+                prev.setdefault("model", data.get("model") or MODEL)
+                prev.setdefault("runs", data.get("runs") or prev["model"])
+                prev.setdefault("effort", data.get("effort") or EFFORT)
+        leg_entry = {
+            "started": conductor.now(),
+            "first": "the prompt" if prompt or owed else "the continue message",
+            "base": base,
+            **({"compactFirst": True} if compact_first else {}),
+        }
+        if is_durable_leg or leg_override:
+            leg_entry.update({
+                "client": client,
+                "model": leg_model,
+                "runs": resolved["model"],
+                "effort": leg_effort,
+            })
+        if queued_as and queued_as.get("definitionSha256"):
+            leg_entry["definitionSha256"] = queued_as["definitionSha256"]
+        if queued_as and queued_as.get("briefRevision") is not None:
+            leg_entry["briefRevision"] = queued_as["briefRevision"]
+        legs = prior_legs + [leg_entry]
+        if claimed is not None:
+            run.update(scope=claimed)   # the landing reads the case from here, and refuses a marker that names another (landing.integrate)
+        if narrowed is not None:
+            # One record a leg, and the run's own says what held for all of them: a leg that started in a whole checkout
+            # is not made good by a later one that was narrowed.
+            views = [*(data.get("views") or ([data["view"]] if data.get("view") else [])), {**narrowed, "leg": len(legs)}]
+            run.update(views=views, view={**{k: v for k, v in narrowed.items() if k not in ("hide", "watch")}, "enforced": all(v.get("enforced") for v in views),
+                                          **({"why": next(v["why"] for v in views if not v.get("enforced") and v.get("why"))}
+                                             if any(not v.get("enforced") and v.get("why") for v in views) else {})})
+        run.update(name=run.name, session=session, fork=fork_of, continued=bool(a.session) or data.get("continued", False),
+                   # For a fork: where the session it copies is bound to its Codex thread (the loop's fork needs the
+                   # folder), and whether the copy is compacted before the first text, whichever leg makes the fork.
+                   forkFolder=str(fork_folder) if fork_folder else data.get("forkFolder"), forkCompact=fork_compact,
+                   # What the copy is still owed before the run goes on as any run does (cmd_loop clears it).
+                   **({"forkOwes": owes} if fork_of else {}),
+                   folder=str(folder), workspace=workspace, brief=brief, model=a.model or data.get("model") or MODEL,
+                   client=client, runs=resolved["model"],
+                   effort=a.effort or data.get("effort") or EFFORT, memory=memory, cycles=cycles,
+                   verdictWait=a.verdict_wait or data.get("verdictWait") or VERDICT_WAIT, verification=queue,
+                   base=data.get("base") or base, legs=legs, told=[], lastSummary=None, loop=None,
+                   stopAsked=None,  # a stop was asked of the leg before, not of this one (cmd_stop)
+                   **({"launchIntent":ticket[1]["id"],"startRevision":selected_parent,
+                       "memberGeneration":ticket[1]["payload"]["memberGeneration"]} if ticket else {}),
+                   # A new leg's commits are not landed yet, whatever an earlier leg's landing left here: the queue's
+                   # domain-land step reads this, and once skipped the leg's commits for a landing of the leg before.
+                   landed=None, changePlan=getattr(a, "change_plan", None) or data.get("changePlan"),
+                   compactFirst=compact_first,
+                   **({"queue": queued_as} if queued_as else {}),
+                   **({"compactAt": compact_at} if compact_at else {}),
+                   **({"interval": a.summary_interval} if a.summary_interval else {}), **(extra or {}))
+        # Join to the existing cycle-start event by leg. Measurements do not change
+        # the controller's replayable run record or event sequence.
+        with contextlib.suppress(OSError):
+            with (run.dir / "workspace-timing.jsonl").open("a") as stream:
+                stream.write(json.dumps({"leg": len(legs), "began": workspace_began, "created": made,
+                                         "workspaceSeconds": workspace_seconds, "launch": time.time()}) + "\n")
+        intent = ["--launch-intent", ticket[1]["id"]] if ticket else []
+        # Once spawn starts, a lost acknowledgement is ambiguous. Keep the slot
+        # until the controller or stop reconciliation proves the leg ended.
+        spawn_attempted = True
+        pid = run_common.detached([sys.executable, str(Path(__file__).resolve()), "--root", str(run.root), "loop", run.name, *intent],
+                             run.root, run.dir / "loop.log")
+        run.update(loop={"pid": pid, "started": legs[-1]["started"], "log": str(run.dir / "loop.log"),
+                         **({"launchIntent":ticket[1]["id"], "processIdentity":writer_runs.process_identity(pid)} if ticket else {})})
+        if ticket:
+            writer_runs.started(ticket[0],run,ticket[1]["id"],pid)
+    except BaseException:
+        if reserved_budget and not spawn_attempted:
+            writer_runs.release_host_budget(run.root, run.name)
+        raise
     data = run.read()
     print(json.dumps({
         "started": run.name, "pid": pid, "session": session, "newSession": new and not a.session,
@@ -1777,14 +1788,25 @@ def cmd_land(run: Run) -> int:
                       f"{run.name}` gives the agent a cycle to finish and commit them")
     try:
         from writer_workspace import generated_subject
-        out = landing.land(run, workspace, (
+        land_message = (
             generated_subject("Merge", f"the single-agent run {run.name} into the line"),
             f"The single-agent run {run.name} (session {data.get('session')}) worked in the workspace {workspace} while "
             f"this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they "
-            f"were regenerated from the session files."))
+            f"were regenerated from the session files.")
+        out = None
+        for attempt_no in range(3):
+            try:
+                out = landing.land(run, workspace, land_message)
+                break
+            except run_common.Problem as e:
+                if attempt_no < 2 and '"state": "stale"' in str(e):
+                    continue
+                raise
     except run_common.Problem as e:
         raise Problem(str(e))
     run.update(landed=out.get("commit"))
+    import writer_runs
+    writer_runs.release_host_budget(run.root, run.name)
     # Until 2026-12-03 a merge was followed here by "run the default test run inline, as CLAUDE.md asks after a merge".
     # CLAUDE.md and the operating notes have said otherwise since 2026-11-21: that run is owed at a promotion to
     # `main` alone, which runs it itself.

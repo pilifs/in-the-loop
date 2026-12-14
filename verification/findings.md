@@ -30,6 +30,9 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - **Landed.** 13c was landed with its pre-landing review (agy), at `0807005d`.
   - **Published.** `brief_queue.py project-publish https://github.com/grpc/grpc-java/pull/13083 --revision b73115867acdc501984e037440702a01498cffaa --assessment channel-termination-1` gave `reported` (`70d6abfa`): six original-JVM side conclusions, no open formal side, no maintainer question.
   - **Not shown by `report`.** `brief_queue.py report` lists queue entries, not project assessments, so it does not print this review. The *Closes when* line should name another reader for it.
+- **Update 2026-12-14, item 5 fixed and items 2–4 scoped to Brief 21** (workspace `writer-unblock`):
+  - **Item 5 closed:** `test_review_phase.py` was fixed on `develop` in `8ae43b09` (Brief 20), which mocks `brief_queue.run_common.enclosing_loop` to `None`.
+  - **Items 2–4 tracked in:** [`llm-dlc/loops/21-writer-hardening.md`](../llm-dlc/loops/21-writer-hardening.md) (Workstreams 2 and 4).
 - **Raised**: 2026-12-14 on vm-1 by the run `proof-follow-ups-3` ([brief](../llm-dlc/loops/12c-proof-follow-ups-3.md), [results](../llm-dlc/loops/proof-follow-ups-3-results.md)). Kernel jobs `20261214-013000-stripe-boundary-code-first-9fea6a9f` and `20261214-014000-stripe-boundary-lz4-first-27454a7b`.
 - **Found**:
   1. **Both kernel jobs passed and both sides of both comparisons are qualified in the collected application receipts, and neither review is published.** `brief_queue.py project-publish` from the run's workspace answers "awaiting canonical case ... at TIP": on the writer line a review is prepared from the canonical line, and the run's commits, which hold the two cases, are prepared and not admitted. That is as the brief asks (the run lands nothing), so the publication is a step after landing.
@@ -118,6 +121,15 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
     - **The effect.** Together with the running setup's own reservation, they took 56 of the policy's 64 GiB. So spring-01-core's ten 6 GiB resolution jobs sat queued for an hour: "waiting for shared memory capacity", while the host had 88 GB available. A runner started meanwhile ended having finished nothing.
     - **What the watcher did.** It released the six with `assembly_capacity.release` and started a runner. The builds then began.
     - **Needed (main:2).** A Brief Workflow run's reservation must be released when its phase lands or ends. Today only the Proof Workflow paths (`batch_queue`, `proof_line`, `give_back`) release theirs.
+  - **Update 2026-12-14 (Phase 0 + Phase 1 unblock fixes prepared in workspace `writer-unblock`):**
+    - **Fixed in `writer-unblock`:**
+      - **Item 10 (stale integration parent & false receipt failure):** `writer_workspace.refresh()` resolves byte/mode-identical overlaps; `sync.py writer submit`/`resume` auto-refresh the integration checkout; integration `writer_commit.commit()` and `single_run.py land` retry on `stale` (abandoning stale candidates); `brief_queue.checkpoint`, `queue_state.Landed`, `landing.merged_in`, and `landing.onto_line` read canonical `LINE`.
+      - **Item 11 (host-budget reservation leak):** `writer_runs.release_host_budget()` now releases slots on `ended()`, `stop()`, `_start()` failures before spawn, `_finish()`, `cmd_land()`, `land_phase()`, `set_aside()`, `give_back()`, and `cli_remove()` for Brief Workflow and whole-brief runs as well as Proof Workflow runs.
+      - **Setup stop/continue deadlock (`spring-01-core-setup`):** `writer_runs.register()` enables `private_continue` for any non-review continued run with unlanded private commits descending from `startRevision`, and supersedes stale unreserved `recorded` commands when `parent`, `envelope`, or `continuation` changes.
+      - Temporary renders and stale merges clean up their own jj heads. `writer prune-heads` now selects only unpinned empty, undescribed single-parent heads outside working copies and named refs. A stale attempt can still contain authored edits.
+      - `collect --keep-staged` persists through retries. `--release-staged` checks the exact admitted receipt, and the keeper can finish a release after a crash. The view caches immutable result sets and falls back to per-path source history for jobs changed more than once.
+      - The writer replaces a pending launch atomically and leaves a newer reservation alone on a repeated completion. Lost spawn acknowledgements retain capacity until reconciled. Maintenance releases interrupted leases by token, blocks after 20 consecutive non-transient failures and allows `retry --include-leased` only with workers idle.
+    - **Remaining open items (7, 9b, plus mid-run isolation & hygiene):** commissioned in [`llm-dlc/loops/21-writer-hardening.md`](../llm-dlc/loops/21-writer-hardening.md).
 
 ### VF-130: a failed job that wrote none of its declared outputs is counted as a job-outputs original with custody `missing_input`
 

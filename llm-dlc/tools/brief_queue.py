@@ -394,7 +394,8 @@ def commit(root: Path, paths: list[str], title: str, body: str) -> None:
         receipt = next((json.loads(line) for line in reversed(out.splitlines()) if line.startswith('{"')), {})
         accepted = authority.receipt(receipt["submission"]) if receipt.get("submission") else None
         if r.returncode or not accepted or accepted["descriptor"] != receipt.get("descriptor"):
-            raise Problem("the queue change has no matching canonical acceptance receipt: " + ("".join(errors) or out)[-500:])
+            detail = (json.dumps(receipt, sort_keys=True) if receipt else ("".join(errors) or out))[-500:]
+            raise Problem("the queue change has no matching canonical acceptance receipt: " + detail)
     left = [p for p in changed(root, paths) if p not in held]
     if left:
         raise Problem(f"could not commit {', '.join(left)}: {(''.join(errors) or out).strip()[-600:]}")
@@ -407,7 +408,8 @@ LINE_LEVEL = ("the develop checkpoint was refused",)
 
 def checkpoint(root: Path) -> dict:
     """Put the line's last commit on develop (sync.py checkpoint): unattended, as the user decided on 2026-11-21."""
-    r = subprocess.run([sys.executable, str(root / "llm-dlc/tools/sync.py"), "checkpoint", "--rev", "@-"], cwd=root,
+    rev = queue_state.writer_tip(root, integration_only=False) or "@-"
+    r = subprocess.run([sys.executable, str(root / "llm-dlc/tools/sync.py"), "checkpoint", "--rev", rev], cwd=root,
                        capture_output=True, text=True)
     if r.returncode != 0:
         raise Problem(f"the develop checkpoint was refused (a refusal is reported, not worked round): "
@@ -2313,6 +2315,12 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
             return out
         landed_commit = out.get("commit") or out.get("landed")
         queue_state.remember_landing(entry, run, landed_commit)
+        with contextlib.suppress(Exception):
+            budget = proof_line.HostBudget(root)
+            if budget is not None:
+                budget.release(run)
+                if review_run:
+                    budget.release(review_run)
         if review_run:
             queue_state.remember_landing(entry, review_run, landed_commit)
             single_run.Run(root, review_run).update(landed=landed_commit)
@@ -3151,6 +3159,7 @@ def set_aside(root: Path, data: dict, entry: dict, blocker: dict, report: dict |
            f"queue for the dead-letter list, with its state, its records and its place, so that the queue reaches what is "
            f"behind it. After each landing its blocker is asked again against the landed line"
            + (f"; it is held there ({held.get('reason') or held.get('until')})." if held else "."))
+    give_back(root, entry)
     if report is not None:
         report.setdefault("deadLettered", []).append({"name": entry["name"], "blocker": blocker, **({"held": held} if held else {})})
     return mark
@@ -4066,15 +4075,26 @@ def cmd_blocked(root: Path) -> list[dict]:
 
 
 def give_back(root: Path, e: dict) -> None:
-    """A Proof Workflow entry that leaves the dispatcher's reach with a phase stopped and not landed (`hold NAME`,
-    `move`) gives its session reservation back, as `remove` does: nothing lands or releases it out there, and the
-    phase reserves again when it is continued."""
-    if not e.get("project"):
+    """An entry that leaves the dispatcher's reach with a phase stopped and not landed (`hold NAME`,
+    `move`, `remove`, `set_aside`) gives its session reservation back: nothing lands or releases it out
+    there, and the phase reserves again when it is continued."""
+    runs = e.get("runs") or {}
+    if not runs:
         return
-    for stage in proof_line.STAGES:
-        if f"{stage}-start" in e.get("done", []) and f"{stage}-land" not in e.get("done", []) and (run := (e.get("runs") or {}).get(stage)):
-            with contextlib.suppress(Exception):
-                proof_line.HostBudget(root).release(run)
+    budget = None
+    with contextlib.suppress(Exception):
+        budget = proof_line.HostBudget(root)
+    if budget is None:
+        return
+    for stage, run in runs.items():
+        if not run:
+            continue
+        if e.get("project") and (f"{stage}-start" not in e.get("done", []) or f"{stage}-land" in e.get("done", [])):
+            continue
+        if run_state(root, run) == "running":
+            continue
+        with contextlib.suppress(Exception):
+            budget.release(run)
 
 
 def actor_role():
@@ -4151,7 +4171,6 @@ def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str,
             if running:
                 raise Problem(f"{name} cannot leave the queue while its run {running[0]} is under way: wait for its end, or "
                               f"stop it (`single_run.py stop {running[0]}`)")
-            give_back(root, e)
             set_aside(root, data, e, {"kind": "policy" if policy else "person", **({"policy": policy} if policy else {}), "stage": e["state"],
                                       "step": None, "why": reason or f"set aside by {hold['by']}", **given}, hold=hold, commit=lambda *a: None)
     closed_session = None
@@ -4781,6 +4800,8 @@ def cli_remove(root: Path, args: argparse.Namespace):
                 proof_line.HostBudget(root).release(args.run)
             queue_state.update_entry(e, disposition="withdrawn")
             saved = proof_line.event(root, e, "withdrawn", active or "queue", args.run or e["name"])
+        else:
+            give_back(root, e)
         if e.get(dead_letter.LIST):
             # Set aside and now removed: it goes back to its place among the entries, as a removed one, so that
             # `reopen` finds it where it was.

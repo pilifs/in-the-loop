@@ -608,7 +608,15 @@ An additional activity trailer has its own cut. `sync.py commit --submission KEY
 can also submit explicitly. Worker phases use their watcher's scoped landing. Ordinary commits retain the
 per-path `in the commit` acknowledgements. A repeated submission can retrieve the same outcome after further edits.
 The watcher validates the producer's phase files at their immutable revision and records the integration checkout's
-refresh separately.
+refresh separately. In the integration checkout `writer submit` and `writer resume` refresh after acceptance.
+An identical file change merges directly. A conflicting edit stays in place and the receipt reports
+`workspaceView.state = pending`. Retry the view refresh without repeating the accepted publication.
+
+`sync.py writer prune-heads --dry-run` lists empty, undescribed, mutable single-parent heads outside the
+canonical ancestry. It excludes working copies, conflicts, bookmarks, tags, prepared candidates and all
+submitted attempts, including stale ones. Omit `--dry-run` to abandon eligible heads. During preparation
+the writer can also discard the temporary output it just created when it loses a race. Blocked attempts
+stay available for `writer resume`.
 
 `sync.py writer capture SESSION` resolves the session through the provider registry and seals each completed
 stream. Client hooks on an initialized line record a request and start a detached worker. Overlapping requests
@@ -664,7 +672,11 @@ delivery leaves the previous complete review readable. Retrying uses the retaine
 iteration. `writer work CONSUMER --limit N` drains a bounded number. Separate consumers own private transfer,
 public transfer, checkpoint, promotion finalization, review intake, review publication and generated files.
 Test costs precede their dependent script inventory. The ledger retains the event, lease attempt and failure
-reason. The same `writer retry EVENT CONSUMER` addresses a single failed delivery.
+reason. A consumer renews its 300-second lease while handling a delivery. A dead worker
+stops renewing. An interruption during handling or settlement releases only the worker's own token. Twenty consecutive non-transient failures block that delivery. A wait for an
+upstream result resets this count. `writer retry EVENT CONSUMER` reopens one failed delivery. Add
+`--include-leased` to recover a stranded claim while workers are idle. An active delivery worker prevents
+the override.
 
 `writer status --consumer NAME` reports the latest observed event, the contiguous settled position and the
 first outstanding event for that consumer. A later completion cannot conceal an earlier gap. `writer reconcile
@@ -673,7 +685,9 @@ through the observed tip. A settled receipt retains its state, and the operation
 receipt lookup on an uninitialized host preserve the empty destination needed for a restore.
 
 On the initialized line, `single_run.py start` records a continuation command with its selected Git SHA,
-generation, retained instructions and dependency. `--queue-leg` returns its command ID. A worker rechecks
+generation, retained instructions and dependency. `--queue-leg` returns its command ID. A change of
+inputs can replace an unreserved command. Cancellation and replacement commit together and fail if
+the old command acquires a reservation first. Replaying an earlier completion leaves a later leg's slot intact. A worker rechecks
 the member, hold, budget, capacity and selected SHA before launch. An ambiguous spawn consumes its reservation
 and exposes `launch_unknown` until the same leg supplies its identity. A repeated named finish returns the
 existing receipt. A domain case still awaiting its review reports that condition.

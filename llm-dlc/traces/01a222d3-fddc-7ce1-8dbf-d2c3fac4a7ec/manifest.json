@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-14T12:32:21.488Z",
-  "duration_seconds": 1370791,
+  "ended": "2026-12-14T14:06:26.736Z",
+  "duration_seconds": 1376437,
   "stats": {
-    "turns": 89,
-    "api_calls": 4013,
-    "tool_calls": 8050,
-    "tool_errors": 202,
-    "compactions": 9,
+    "turns": 90,
+    "api_calls": 4222,
+    "tool_calls": 8505,
+    "tool_errors": 206,
+    "compactions": 10,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 10007656,
-      "output_tokens": 1695965,
-      "cache_read_input_tokens": 1214599680,
+      "input_tokens": 10274920,
+      "output_tokens": 1761541,
+      "cache_read_input_tokens": 1257255296,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4095,
-    "exec": 3718,
+    "Bash": 4342,
+    "exec": 3926,
     "wait": 164,
     "apply_patch": 48,
     "sleep": 10,
@@ -42,8 +42,6 @@
     "spawn_agent": 1
   },
   "files_touched": [
-    "llm-dlc/tools/redaction_rules.py",
-    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -74,6 +72,8 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
+    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-lifecycle-brief.md",
@@ -210,24 +210,38 @@
     {
       "index": 9,
       "started": "2026-12-08T01:27:57.561Z",
-      "ended": "2026-12-14T12:32:21.488Z",
-      "turns": 11,
-      "api_calls": 566,
+      "ended": "2026-12-14T13:35:47.199Z",
+      "turns": 12,
+      "api_calls": 580,
       "usage": {
-        "input_tokens": 1785984,
-        "output_tokens": 136315,
-        "cache_read_input_tokens": 149743360,
+        "input_tokens": 1839107,
+        "output_tokens": 144932,
+        "cache_read_input_tokens": 157029504,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 493864
+      "peak_context_tokens": 549976
+    },
+    {
+      "index": 10,
+      "started": "2026-12-14T13:35:47.220Z",
+      "ended": "2026-12-14T14:06:26.736Z",
+      "turns": 0,
+      "api_calls": 195,
+      "usage": {
+        "input_tokens": 214141,
+        "output_tokens": 56959,
+        "cache_read_input_tokens": 35369472,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 261140
     }
   ],
   "log": {
-    "sha256": "e418f8e6b24cd3be2d16bca028356577bc2ccde17f57eecd5d5b10645885e7a9",
-    "bytes": 44193611,
-    "lines": 30219,
+    "sha256": "55596fcfa0785cb2f080b4f9b9e0f9b67040dd83c98ec7cf9d223972d602db8d",
+    "bytes": 46996601,
+    "lines": 31874,
     "gzip_bytes": null,
-    "cutId": "815c4c171491beb575cce3cb84551e0851a578d7bfe85ad668b15e28800868b7",
+    "cutId": "a024a24caef12ad0392310902b50d7a9462b65cef095dd9e8342ada16c89998c",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7192,6 +7206,22 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261214-122536-resolve-2189b48d6426-c09-build-the-jars: passed: 1 passed step(s) in 7m21s, peak 6.8 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-01-core-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "e418f8e6b24cd3be2d16bca028356577bc2ccde17f57eecd5d5b10645885e7a9"
+    },
+    {
+      "change_id": "msqmukmvzvutxqnvnlokswmtmukmynst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Protect writer submissions, job receipts and live reservations",
+      "body": "Review the unblock changes against interrupted collection and overlapping controllers. Limit manual head cleanup to unpinned empty leaves, retain blocked output, and rebase identical edits directly. Replace a pending command atomically and keep a later leg's capacity when an earlier completion repeats. Renew live deliveries and fence retries against active workers.\n\nHold staged jobs through admission of the exact receipt, including older assembly attempts. Recover an interrupted release and preserve per-path source history when a merge resolves the job file. Brief 21 now distinguishes authored findings from derived files and requires controls for recovery, capture consistency and review ownership.\n\nVerified on the combined private line with the 137 changed Python suites, retries disabled, cost lint and the retirement check. In isolated repositories, exercised stale, blocked and interrupted work, lease expiry, delayed completion, mismatched admission and a full archive. Compared 40 batched job sources to direct Git history.",
+      "log_sha256": "3313729627d728ca000c1acbca2d843776a9fa7e7ef39e6dd8475f3c7b7fff8c"
+    },
+    {
+      "change_id": "zourzyuwvvnotvozymxulwromznzttoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the reviewed writer fixes on the current integration line",
+      "body": "Join the writer unblock and its review with the Spring job receipts, metrics and viewer changes through a8353e4546b7. The merge is clean. Both additions to the architecture and test inventory survived, and the other files match their respective parents.\n\nThe 137 writer and pipeline suites passed before the merge. All 27 affected suites for incoming work and seven for the later viewer and metrics updates passed without retries. Checked parent bindings, the test inventory and the retirement register.",
+      "log_sha256": "55596fcfa0785cb2f080b4f9b9e0f9b67040dd83c98ec7cf9d223972d602db8d"
     }
   ],
   "logs": {
@@ -9376,6 +9406,24 @@
       "lines": 30219,
       "gzip_bytes": null,
       "cutId": "815c4c171491beb575cce3cb84551e0851a578d7bfe85ad668b15e28800868b7",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "3313729627d728ca000c1acbca2d843776a9fa7e7ef39e6dd8475f3c7b7fff8c": {
+      "url": null,
+      "bytes": 46885746,
+      "lines": 31660,
+      "gzip_bytes": null,
+      "cutId": "542c30b3c24df4d5813403c5cf2521798628472df85d670131efba8d93f42617",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "55596fcfa0785cb2f080b4f9b9e0f9b67040dd83c98ec7cf9d223972d602db8d": {
+      "url": null,
+      "bytes": 46996601,
+      "lines": 31874,
+      "gzip_bytes": null,
+      "cutId": "a024a24caef12ad0392310902b50d7a9462b65cef095dd9e8342ada16c89998c",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }

@@ -147,8 +147,18 @@ def check_logs(root: Path, rev: str = "@-") -> dict | None:
                       f"{(r.stderr or r.stdout).strip()[-600:]}") from None
 
 
+def _canonical_line_tip(root: Path) -> str | None:
+    import queue_state
+
+    try:
+        return queue_state.writer_tip(root)
+    except queue_state.Problem as exc:
+        raise Problem(str(exc)) from exc
+
+
 def merged_in(root: Path, workspace: str) -> bool:
-    return is_ancestor(root, commit_id(root, f"{workspace}@-"), commit_id(root, "@-"))
+    tip = _canonical_line_tip(root) or commit_id(root, "@-")
+    return is_ancestor(root, commit_id(root, f"{workspace}@-"), tip)
 
 
 def onto_line(root: Path, workspace: str) -> str:
@@ -160,16 +170,20 @@ def onto_line(root: Path, workspace: str) -> str:
     folder = known[workspace]
     if folder is None or not folder.is_dir():
         raise Problem(f"jj knows the workspace {workspace} but not its folder")
-    heads = jj(root, "log", "--no-graph", "-r", "@-", "-T", 'commit_id ++ "\n"').stdout.split()
+    if canonical := _canonical_line_tip(root):
+        heads = [canonical]
+    else:
+        heads = jj(root, "log", "--no-graph", "-r", "@-", "-T", 'commit_id ++ "\n"').stdout.split()
     if len(heads) != 1:
         raise Problem("the default workspace is in the middle of a merge: commit it first")
-    if commit_id(root, f"{workspace}@-") == heads[0]:
+    incoming = commit_id(root, f"{workspace}@-")
+    if incoming == heads[0]:
         return "on the line already"
     dirty = [f for f in jj(folder, "diff", "-r", "@", "--name-only").stdout.splitlines() if f.strip()]
     left = [f for f in dirty if not regenerable(folder, f)]
     if left:
         raise Problem(f"the workspace {workspace} has uncommitted files ({', '.join(left[:5])}): land or finish them first")
-    if not merged_in(root, workspace):
+    if not is_ancestor(root, incoming, heads[0]):
         raise Problem(f"the workspace {workspace} has commits the line lacks: land its run first")
     if dirty:
         jj(folder, "restore", "--", *dirty)  # generated trace output only: sync.py writes it again

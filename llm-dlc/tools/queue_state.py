@@ -74,11 +74,25 @@ def read(root: Path) -> dict:
     return data
 
 
+def writer_tip(root: Path, *, integration_only=True) -> str | None:
+    """Only a checkout without an applicable writer may use the jj parent as its line."""
+    from commit_writer import LINE, WriterError
+    from writer_workspace import configured
+
+    try:
+        authority = configured(root)
+        if not authority or (integration_only and watcher_root(root) != root.resolve()):
+            return None
+        if tip := authority.ref(LINE):
+            return tip
+        raise Problem("the installed writer has no canonical line")
+    except (OSError, WriterError) as exc:
+        raise Problem(f"cannot resolve the writer line: {exc}") from exc
+
+
 class Landed:
-    """What is committed on the watcher's line: the first parent of the working-copy commit of the checkout the queue
-    is kept in, read without a snapshot (--ignore-working-copy). So looking changes nothing, and a file that is only
-    in a working copy (the watcher's own, or a run's workspace before it lands) is not there. `commit` is None,
-    with `why`, when the line has no such commit."""
+    """Pin the admitted writer line, or the first committed jj parent in a legacy checkout.
+    No working copy is snapshotted. An unavailable line has a reason and no commit."""
 
     def __init__(self, root: Path):
         self.root, self.commit, self.why = root, None, None
@@ -86,8 +100,8 @@ class Landed:
             self.why = "this checkout is no jj repository: nothing is landed in it"
             return
         try:
-            self.commit = run_common.working_parents(root)[0]
-        except run_common.Problem as exc:
+            self.commit = writer_tip(root) or run_common.working_parents(root)[0]
+        except (Problem, run_common.Problem) as exc:
             self.why = str(exc)
 
     @staticmethod

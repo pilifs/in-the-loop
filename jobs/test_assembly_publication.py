@@ -64,6 +64,24 @@ class Recovery(unittest.TestCase):
         self.assertEqual([r["status"] for r in report["results"]],["passed","passed"])
         self.assertEqual(len(list((state/"assembly-attempts").glob("*/*/result.json"))),2)
 
+        # A late delivery must retain its own receipt until its admission, even
+        # when a later attempt already occupies the result path for that job.
+        job = before_seal.parent.name
+        current, = (repo.dir / "verification/results").rglob(job + "/result.json")
+        newer = json.loads(current.read_bytes())
+        newer["attempt"]["number"] += 1
+        current.write_text(json.dumps(newer))
+        src = state / "results" / job
+        shutil.copytree(before_seal, src)
+        held = json.loads(repo.pipeline("collect", "--keep-staged", "--json", job).stdout)
+        self.assertEqual(held["stagedKept"], [job])
+        self.assertNotEqual(repo.pipeline("collect", "--release-staged", job, check=False).returncode, 0)
+        self.assertTrue((src / "result.json").is_file())
+        repo.commit("Admit earlier attempt alongside the later receipt")
+        repo.pipeline("collect", "--release-staged", job)
+        self.assertFalse(src.exists())
+        self.assertEqual(json.loads(current.read_bytes()), newer)
+
 
 if __name__ == "__main__":
     unittest.main()
