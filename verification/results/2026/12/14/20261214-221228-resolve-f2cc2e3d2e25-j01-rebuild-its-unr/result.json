@@ -1,0 +1,746 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-221228-resolve-f2cc2e3d2e25-j01-rebuild-its-unr",
+  "title": "Resolve readiness f2cc2e3d2e25: J01: rebuild its unreleased inputs (spring-framework) from their own repositories",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 18m42s, peak 3.1 GiB (estimated 1h00m, 8.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-221228-resolve-f2cc2e3d2e25-j01-rebuild-its-unr.json",
+    "sha256": "96758825c5ef945a1bd74a0722d3529db6463c43d8ed6b5282883b42e1f1bb98",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-221228-resolve-f2cc2e3d2e25-j01-rebuild-its-unr",
+      "title": "Resolve readiness f2cc2e3d2e25: J01: rebuild its unreleased inputs (spring-framework) from their own repositories",
+      "description": "Makes the operation in verification/readiness/f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261214-210208-spring-04-batch-j01-rebuilt-inputs-b52aa4ad.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261214-210208-spring-04-batch-j01-rebuilt-inputs-b52aa4ad"
+        ],
+        "paths": [
+          "verification/readiness/f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "J01",
+      "submitted": {
+        "at": "2026-12-14T22:12:28+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the spring-04-batch-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "8bee30ffa886306ee9c76e7b3ff310b2638719a3"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2.json --receipt verification/readiness/receipts/f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "8bee30ffa886306ee9c76e7b3ff310b2638719a3",
+  "runnerRoles": {
+    "source": "8bee30ffa886306ee9c76e7b3ff310b2638719a3",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "176a09160042f6dab1cdd9a6509640a96c89ac6e",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "176a09160042f6dab1cdd9a6509640a96c89ac6e",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    }
+  },
+  "startedAt": "2026-12-14T22:32:29+00:00",
+  "finishedAt": "2026-12-14T22:51:31+00:00",
+  "wallSeconds": 1142.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2496472,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+      "commit": "176a09160042f6dab1cdd9a6509640a96c89ac6e",
+      "formatLevel": 8
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3347202048,
+    "wallSeconds": 1122.2,
+    "cpuSeconds": 1444.9,
+    "memoryOfEstimate": 0.39,
+    "durationOfEstimate": 0.31
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2.json --receipt verification/readiness/receipts/f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 1122.165,
+      "cpuSeconds": 1444.947,
+      "cpuThrottledSeconds": 84.735,
+      "peakMemoryBytes": 3347202048,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 398,
+        "sha256": "e0db14c2b5c65336f21861d5590364689998820513618748c78cbeea40f9a9f3",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness f2cc2e3d2e25: failed after 2 fetch run(s) and 51 round(s), 326 file(s) fetched; the ceiling of 50 round(s) (the resolver's backstop) was reached while rounds still asked for something new; withheld at the rounds stage (round-limit): 50 round(s) were not enough (the resolver's backstop), an"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2.json",
+      "change": "added",
+      "bytes": 432837,
+      "sha256": "635d8e5b3176b1e086b41fb96dfe2e2c57a771a737f2292af7a0d3d446353c92",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T22:53:01+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "d5ac50afe773f212fb5f7f7b627ca8ac534b15daf4dbc2155ec5484f133543d2",
+    "disk": {
+      "resultBytes": 950272,
+      "retainedBytes": 4448342016
+    }
+  },
+  "attempt": {
+    "id": "20261214-221228-resolve-f2cc2e3d2e25-j01-rebuild-its-unr.001.e92ee8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-221228-resolve-f2cc2e3d2e25-j01-rebuild-its-unr/001-e92ee8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 19.1,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-221228-resolve-f2cc2e3d2e25-j01-rebuild-its-unr.001.e92ee8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1201.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 1142.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1122.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1444.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 1122.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-14T22:12:28+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-14T22:13:03+00:00",
+      "admittedAt": "2026-12-14T22:32:29+00:00",
+      "startedAt": "2026-12-14T22:32:29+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1166.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1201.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared downloads capacity",
+          "at": "2026-12-14T22:13:09+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "f2cc2e3d2e25037b282763403b38e0c3c5238b93d0963c5eb51f7afcef1bbff2",
+        "verdict": "withheld",
+        "stage": "rounds",
+        "outcome": "round-limit",
+        "why": "50 round(s) were not enough (the resolver's backstop), and the last one still brought something new; the door was last asked for 8 path(s) it did not have",
+        "level": "builds",
+        "rounds": 51,
+        "fetch": {
+          "files": 326,
+          "bytes": 254328499,
+          "seconds": 35.575,
+          "reused": 261,
+          "reusedBytes": 71303872,
+          "outside": {
+            "files": 65,
+            "bytes": 183024627
+          },
+          "doorAsked": {
+            "questions": 1296,
+            "outside": 854
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://services.gradle.org/distributions/gradle-9.1.0-bin.zip",
+              "to": "https://github.com/gradle/gradle-distributions/releases/download/v9.1.0/gradle-9.1.0-bin.zip",
+              "code": 307
+            },
+            {
+              "from": "https://github.com/gradle/gradle-distributions/releases/download/v9.1.0/gradle-9.1.0-bin.zip",
+              "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/a8a788d7-5c54-4cd2-a9fa-f7af8fe7f648?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/3.18.1/develocity-gradle-plugin-3.18.1.pom",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/3.18.1/6b1ea56d9f7f17d37b2de322997d06c57b380d8110f9adddebc001c94ff3af1c/develocity-gradle-plugin-3.18.1.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/3.18.1/develocity-gradle-plugin-3.18.1.module",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/3.18.1/eb84b59d32bc9581a025b0c5b24f8fad9248712f27ee275f54394a7e84cb186f/develocity-gradle-plugin-3.18.1.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/com/gradle/develocity-gradle-plugin/3.18.1/develocity-gradle-plugin-3.18.1.jar",
+              "to": "https://plugins-artifacts.gradle.org/com.gradle/develocity-gradle-plugin/3.18.1/0adf32afef4ae46a131367e393d18a5d9529750dfd1432287797a64b2c36c7ef/develocity-gradle-plugin-3.18.1.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/4.3.0/gradle-errorprone-plugin-4.3.0.pom",
+              "to": "https://plugins-artifacts.gradle.org/net.ltgt.gradle/gradle-errorprone-plugin/4.3.0/1007d791c2e64f5bf3280c592ad3590e1ae4b76dc6fdc02b3d9ed52d712bf54b/gradle-errorprone-plugin-4.3.0.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/4.3.0/gradle-errorprone-plugin-4.3.0.module",
+              "to": "https://plugins-artifacts.gradle.org/net.ltgt.gradle/gradle-errorprone-plugin/4.3.0/6d2b0a7809ffde227ec15a4cf28e68929be22a1a12a0f56ad5e795d5058f2f6e/gradle-errorprone-plugin-4.3.0.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+              "code": 303
+            }
+          ],
+          "downloadWaitSeconds": 0
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "downloadWaitSeconds": 0,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T225131Z-04399260d4a85e97",
+      "outputs": "20261214T225131Z-08530951e487c8d5",
+      "diff": "20261214T225131Z-1220591cf9bfd413",
+      "workdir": "20261214T225150Z-089715e379d1786f"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-221228-resolve-f2cc2e3d2e25-j01-rebuild-its-unr.001.e92ee8",
+    "generation": "2907e253cbc30746a07b6f448c421465",
+    "access": "ordinary",
+    "review": {
+      "members": 40,
+      "bytes": 1155820,
+      "allocation": "3318507d45d649dbeeaeaa59ad902c26",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 271423959040,
+    "peakBytes": 4970737664,
+    "endBytes": 4448296960,
+    "retainedBytes": 4448296960,
+    "samples": 65,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4970721280,
+        "bytes": 4448276480,
+        "inodes": 202715
+      }
+    }
+  }
+}
