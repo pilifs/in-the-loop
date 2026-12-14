@@ -223,6 +223,42 @@ def written(receipt: dict, module, sides=SIDES, without=(), replace=(), extra=()
             "exceptions": exceptions, "sides": out, "classpath": names, "sha256": digests}
 
 
+def retained_file(side: Path, filename: str, expected: str) -> Path | None:
+    """Find a generated dependency by its recorded bytes, including older name-based staging."""
+    folder = side / "runtime"
+    for name in (expected, filename):
+        path = folder / Path(name).name
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == expected:
+            return path
+    return None
+
+
+def dependency(row: dict, side: Path, m2: Path, view: Path | None = None, held=()) -> Path | None:
+    """Locate the receipt's exact bytes even when the build renamed a timestamped snapshot."""
+    name = Path(row["file"]).name
+    expected = row["sha256"]
+    if local := retained_file(side, name, expected):
+        return local
+
+    def candidates():
+        # Some modules also pack this file beside their own archive.
+        if row.get("kind") == "file":
+            yield side / name
+        bundle = row.get("bundle")
+        if bundle and view is not None:
+            yield view / bundle
+        if bundle and bundle.startswith("m2/"):
+            yield m2 / bundle[3:]
+        if row.get("coordinates") and len(row["coordinates"].split(":")) == 3:
+            group, artifact, version = row["coordinates"].split(":")
+            yield m2 / group.replace(".", "/") / artifact / version / name
+        # Older receipts can name only the file. A rebuilt input can live beside the view.
+        for tree in (m2, *held):
+            yield from sorted(Path(tree).expanduser().rglob(name))
+
+    return next((p for p in candidates() if p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == expected), None)
+
+
 def laid(document: dict, jars: Path, m2: Path, to: Path, view: Path | None = None, held: list[Path] | tuple[Path, ...] = ()) -> dict:
     """Each entry copied to `to` under its name and held to the document. Returns what each was bound by, and the
     class path of each side."""
@@ -240,18 +276,7 @@ def laid(document: dict, jars: Path, m2: Path, to: Path, view: Path | None = Non
                     raise Problem(f"{row['file']} is not the build the receipt proved: neither its bytes nor its entries are the recorded ones")
             else:
                 level = "archive"
-                at = [view / row["bundle"]] if view is not None and row.get("bundle") else []
-                if row.get("bundle") and row["bundle"].startswith("m2/"):
-                    at.append(m2 / row["bundle"][3:])
-                if row.get("coordinates") and len(row["coordinates"].split(":")) == 3:
-                    group, artifact, version = row["coordinates"].split(":")
-                    at.append(m2 / group.replace(".", "/") / artifact / version / Path(row["file"]).name)
-                source = next((p for p in at if p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == row["sha256"]), None)
-                if source is None:       # in the view under another place (a classifier's folder, a base's own layout): by its name and digest
-                    source = next((p for p in sorted(m2.rglob(Path(row["file"]).name)) if hashlib.sha256(p.read_bytes()).hexdigest() == row["sha256"]), None)
-                if source is None and held:  # a rebuilt input is held at the door outside the bundle ("bundle": null)
-                    source = next((p for tree in held for p in sorted(Path(tree).expanduser().rglob(Path(row["file"]).name))
-                                   if p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == row["sha256"]), None)
+                source = dependency(row, jars / side, m2, view, held)
                 if source is None:
                     raise Problem(f"the view holds no {Path(row['file']).name} with the digest the receipt records ({row['sha256'][:12]})")
             target.parent.mkdir(parents=True, exist_ok=True)

@@ -13,6 +13,7 @@ from project_pr import Problem, folder
 
 sys.path.insert(0, str(ROOT / "jobs"))
 import archives  # noqa: E402
+import classpath as scopes  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "examples/tools"))
 from targets import interfaces, public_comparison, route, runtime_maven
@@ -43,8 +44,8 @@ def rebuilt_jar(path, setup, actual, fresh):
             "changedClasses": setup["changedClasses"], "memberChanges": delta}
 
 
-def scoped(runtime, task, jars, result=None):
-    return scoped_runtime(ROOT, runtime, task, jars, result)
+def scoped(runtime, task, jars, result=None, *, dependencies=None):
+    return scoped_runtime(ROOT, runtime, task, jars, result, dependencies=dependencies)
 
 
 def held_trees(task):
@@ -153,9 +154,10 @@ def run_public(plan, handoff, task, asset, out, work, result):
     from targets import runtime_jdk
     manifest = pinned_runtime(ROOT, plan)
     runtime = None
+    dependencies = {}
     if (asset / "runtime.json").is_file():
         runtime = scoped(manifest if manifest is not None else load(asset / "runtime.json"),
-                         task, original_jars(handoff, task), result)
+                         task, original_jars(handoff, task), result, dependencies=dependencies)
     registered = deepcopy(runtime) if manifest is not None else None
     manifests = {o["contents"].get("step") for o in task["outputs"] if "jars" in o["contents"]}
     kept, jars, changes = rebuilt(handoff, task, work, plan["route"].get("attestFreshBuild", manifests == {"parent", "fix"}))
@@ -183,7 +185,8 @@ def run_public(plan, handoff, task, asset, out, work, result):
         # No list written by hand: the class path of the module the route names, from the task's receipt.
         runtime = scoped({"cache": "prepared", "jdk": jdk.name, "jdkReleaseSha256": release, "sha256": {},
                           "deployments": {"pins": {"classpath": {"receipt": {"module": plan["route"]["module"]}},
-                                                   "providers": {plan["route"]["provider"]: 0}}}}, task, jars, result)
+                                                   "providers": {plan["route"]["provider"]: 0}}}}, task, jars, result,
+                         dependencies=dependencies)
     else:
         if any(len(rows) != 1 for rows in jars.values()):
             raise Problem("recover the original dependency order from the build task: name the module in the route (`module`) where its task kept "
@@ -193,6 +196,8 @@ def run_public(plan, handoff, task, asset, out, work, result):
                                             "providers": {plan["route"]["provider"]: 0}}}}
     cache = work / "classpath"
     bound = {}
+    held = held_trees(task)
+    view = Path(os.environ["ITL_READINESS_VIEW"]) if os.environ.get("ITL_READINESS_VIEW") else None
     for name, deployment in runtime["deployments"].items():
         bound[name] = {}
         for side, order in deployment["classpath"].items():
@@ -202,21 +207,15 @@ def run_public(plan, handoff, task, asset, out, work, result):
                 path = Path(item)
                 if path.is_absolute() or ".." in path.parts:
                     raise Problem("invalid original classpath entry")
-                expected = products.get(path.name)
+                dependency = dependencies.get((name, side, item))
+                expected = products.get(path.name) if dependency is None else None
                 if expected:
                     source = kept / side / path.name
                 else:
                     expected = runtime["sha256"][item]
                     m2 = Path(os.environ["ITL_READINESS_M2"])
-                    retained = kept / side / "runtime" / path.name
-                    source = retained if retained.is_file() and digest(retained.read_bytes()) == expected else next(
-                        (p for p in m2.rglob(path.name) if digest(p.read_bytes()) == expected), None)
-                    if not source:
-                        # A rebuilt input is no file of the bundle: the receipt's scope records it with no place there
-                        # ("bundle": null), and the build read it at its door from a tree the operation holds and lists
-                        # under `reads` with its digest. The entry is still taken by its registered digest alone.
-                        source = next((p for tree in held_trees(task) for p in sorted(tree.rglob(path.name))
-                                       if p.is_file() and digest(p.read_bytes()) == expected), None)
+                    entry = dependency or {"file": item, "sha256": expected}
+                    source = scopes.dependency(entry, kept / side, m2, view, held)
                     if not source:
                         raise Problem(f"prepare the runtime dependency {path.name} at its registered digest")
                 if digest(source.read_bytes()) != expected:

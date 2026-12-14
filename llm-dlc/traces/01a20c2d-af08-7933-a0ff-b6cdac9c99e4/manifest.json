@@ -13,26 +13,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-14T13:08:05.385Z",
-  "duration_seconds": 1753035,
+  "ended": "2026-12-14T13:40:48.646Z",
+  "duration_seconds": 1754998,
   "stats": {
     "turns": 98,
-    "api_calls": 14522,
-    "tool_calls": 34757,
-    "tool_errors": 729,
+    "api_calls": 14667,
+    "tool_calls": 35242,
+    "tool_errors": 739,
     "compactions": 63,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 20964405,
-      "output_tokens": 8433046,
-      "cache_read_input_tokens": 4007466496,
+      "input_tokens": 21102417,
+      "output_tokens": 8477270,
+      "cache_read_input_tokens": 4063780480,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 18597,
-    "exec": 13749,
-    "apply_patch": 1861,
+    "Bash": 18929,
+    "exec": 13894,
+    "apply_patch": 1869,
     "wait": 360,
     "sleep": 126,
     "send_message": 43,
@@ -284,6 +284,8 @@
     "jobs/assembly_records.py",
     "jobs/attempt_evidence.py",
     "jobs/batch.py",
+    "jobs/case_task.py",
+    "jobs/classpath.py",
     "jobs/evidence.py",
     "jobs/immutable.py",
     "jobs/pipeline.py",
@@ -291,6 +293,8 @@
     "jobs/schema/job-format.json",
     "jobs/setup.py",
     "jobs/test_assembly_publication.py",
+    "jobs/test_case_task.py",
+    "jobs/test_classpath.py",
     "jobs/test_delayed_setup.py",
     "jobs/test_door.py",
     "jobs/test_evidence.py",
@@ -528,6 +532,7 @@
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/test_fork_record.py",
+    "llm-dlc/tools/test_project_classpath.py",
     "llm-dlc/tools/test_project_consumer.py",
     "llm-dlc/tools/test_project_frame_transfer.py",
     "llm-dlc/tools/test_project_permission_history.py",
@@ -1952,24 +1957,24 @@
     {
       "index": 63,
       "started": "2026-12-07T15:13:11.564Z",
-      "ended": "2026-12-14T13:08:05.385Z",
+      "ended": "2026-12-14T13:40:48.646Z",
       "turns": 2,
-      "api_calls": 68,
+      "api_calls": 213,
       "usage": {
-        "input_tokens": 330981,
-        "output_tokens": 29916,
-        "cache_read_input_tokens": 14658560,
+        "input_tokens": 468993,
+        "output_tokens": 74140,
+        "cache_read_input_tokens": 70972544,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 292885
+      "peak_context_tokens": 462429
     }
   ],
   "log": {
-    "sha256": "ecd467a2c715d00a370347d3e2c8d15d8d16c585a5851d1bedff9ce521a0285b",
-    "bytes": 176755401,
-    "lines": 114521,
+    "sha256": "ecf828a3ca3503dec4775dd302a6a95dd4266a077383f487d16adf79890029f8",
+    "bytes": 178346822,
+    "lines": 115905,
     "gzip_bytes": null,
-    "cutId": "f40aadba4878ddf3803e21e128a404f2d681bb6ac906861b2da10932cc478783",
+    "cutId": "a9d2b4f36ae6cf856cf29a805021b8fcf7fd2abee2ece25ec741e78aa671ea02",
     "generation": 1,
     "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4"
   },
@@ -8889,6 +8894,14 @@
       "summary": "Register 41 Spring caller histories (verification pending)",
       "body": "Bind all ten comparisons to the original setup, including the corrected multi-release build for #36919. Each job compiles its caller once and measures each history on both locked deployments in separate JVMs. The self-removal claim records partial state on failure. The compiler, annotation, XML, retry and MBean callers each preserve an independent control and a challenge.\n\nThe local tree classifier reproduced all ten decision digests. The ordered classpaths, original inventories, provider entries, exact Temurin 25 environments, 41 registrations and ten job input identities checked out. All six affected suites passed, covering 205 tests.\n\nBatch spring-01-core-observations contains jobs 20261214-130541-spring-01-core-obser-c01-afa99228, 20261214-130541-spring-01-core-obser-c02-8d295e05, 20261214-130541-spring-01-core-obser-c03-3ccb39ea, 20261214-130541-spring-01-core-obser-c04-5f890eb5, 20261214-130541-spring-01-core-obser-c05-d78075a0, 20261214-130541-spring-01-core-obser-c06-f90e9b2e, 20261214-130541-spring-01-core-obser-c07-189c426d, 20261214-130541-spring-01-core-obser-c08-bef747ae, 20261214-130541-spring-01-core-obser-c09-0adfe3c6 and 20261214-130541-spring-01-core-obser-c10-17065559.",
       "log_sha256": "ecd467a2c715d00a370347d3e2c8d15d8d16c585a5851d1bedff9ce521a0285b"
+    },
+    {
+      "change_id": "uoynvymyqsynxurnprvyzqlwxzlqwzns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve generated and timestamped JARs (verification pending)",
+      "body": "Three Spring jobs stopped looking up timestamped Reactor snapshots by their launch names. The exporter also needed two local repacks from a discarded Gradle build tree. Keep generated files by digest on their original side and let the public worker use the classpath reader to recover the exact bundle bytes at their recorded launch positions.\n\nThe classpath regressions reproduced missing local files and now reject substituted bytes, distinguish same-named files, preserve older staging and locate a timestamped snapshot. All 129 affected suites passed on stable inputs, with 2,429 tests and zero skips. Tier lint passed. A dry run confirmed the batch is idempotent.\n\nRetain the four stopped jobs and the six successful rows. Reopen C02, C04, C06 and C10 on the original plans, callers and receipts with 20261214-130541-spring-01-core-obser-c02-05face36, 20261214-130541-spring-01-core-obser-c04-bfc9b84e, 20261214-130541-spring-01-core-obser-c06-3fc68215 and 20261214-130541-spring-01-core-obser-c10-02aa9f1b.",
+      "log_sha256": "ecf828a3ca3503dec4775dd302a6a95dd4266a077383f487d16adf79890029f8"
     }
   ],
   "logs": {
@@ -11887,6 +11900,15 @@
       "lines": 114521,
       "gzip_bytes": null,
       "cutId": "f40aadba4878ddf3803e21e128a404f2d681bb6ac906861b2da10932cc478783",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "ecf828a3ca3503dec4775dd302a6a95dd4266a077383f487d16adf79890029f8": {
+      "url": null,
+      "bytes": 178346822,
+      "lines": 115905,
+      "gzip_bytes": null,
+      "cutId": "a9d2b4f36ae6cf856cf29a805021b8fcf7fd2abee2ece25ec741e78aa671ea02",
       "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
       "generation": 1
     }
