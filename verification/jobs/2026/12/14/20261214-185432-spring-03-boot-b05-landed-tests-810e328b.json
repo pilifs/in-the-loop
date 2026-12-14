@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-185432-spring-03-boot-b05-landed-tests-810e328b",
+  "title": "B05: landed-tests on the prepared inputs",
+  "description": "A task of the setup spring-03-boot (request verification/setups/spring-03-boot/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c13361ade4c079c3515623536771b4d6812cd9b3515a6476883536df972ab494.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "spring-03-boot"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "B05",
+  "batch": {
+    "id": "spring-03-boot",
+    "row": "B05-landed-tests",
+    "work": "810e328b80e4d38ec5295f742501d9856634c5d6dac37c0126a5c624eab5238c"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/spring-03-boot.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-14T18:54:32+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "c13361ade4c079c3515623536771b4d6812cd9b3515a6476883536df972ab494"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-03-boot/cases/B05.json fix verification/setups/spring-03-boot/out/B05/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/spring-03-boot/out/B05/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-03-boot/cases/B05.json parent verification/setups/spring-03-boot/out/B05/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-03-boot/cases/B05.json transplant verification/setups/spring-03-boot/out/B05/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/spring-03-boot/out/B05/landed-tests/tests-fix.json",
+    "verification/setups/spring-03-boot/out/B05/landed-tests/artifacts-fix.json",
+    "verification/setups/spring-03-boot/out/B05/landed-tests/tests-parent.json",
+    "verification/setups/spring-03-boot/out/B05/landed-tests/artifacts-parent.json",
+    "verification/setups/spring-03-boot/out/B05/landed-tests/tests-transplant.json"
+  ]
+}
