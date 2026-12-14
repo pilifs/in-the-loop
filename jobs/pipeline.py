@@ -876,7 +876,8 @@ def _load_recorded_cache(path: Path | None) -> dict[str, list[str]]:
     try:
         raw = json.loads(path.read_text())
         if isinstance(raw, dict):
-            return {k: v for k, v in raw.items() if isinstance(k, str) and _SHA40.match(k) and isinstance(v, list)}
+            return {k: v for k, v in raw.items() if _SHA40.fullmatch(k) and isinstance(v, list)
+                    and all(isinstance(job, str) for job in v)}
     except (OSError, ValueError):
         pass
     return {}
@@ -927,8 +928,10 @@ def recorded_on_heads():
                 _RECORDED[head] = set(disk_cache[head])
             else:
                 listed = git("ls-tree", "-r", "--name-only", head, "--", f"{RESULTS}/", check=False)
-                _RECORDED[head] = layout.recorded(listed.stdout.splitlines()) if listed.returncode == 0 else set()
-                if listed.returncode == 0 and _SHA40.match(head):
+                if listed.returncode:
+                    continue  # a transient read failure is not an immutable empty tree
+                _RECORDED[head] = layout.recorded(listed.stdout.splitlines())
+                if _SHA40.fullmatch(head):
                     disk_cache[head] = sorted(_RECORDED[head])
                     dirty_cache = True
         for job_id in _RECORDED[head]:
@@ -1060,51 +1063,31 @@ def project_problems(job, source):
 
 
 def _batch_last_commits(rev, paths):
-    """Resolve the most recent commit touching each path in `paths` in one streaming `git log` pass."""
-    remaining = set(paths)
-    if len(remaining) <= 1:
+    """Batch the common write-once case. The directory's simplified history can
+    choose a different merge parent from a single path's history. Inspect all
+    branches including merge resolutions, deferring repeats to git log -1 -- PATH.
+    """
+    wanted = set(paths)
+    if len(wanted) < 2:
         return {}
-    found = {}
-    try:
-        proc = subprocess.Popen(
-            ["git", "-C", str(ROOT), "-c", "core.quotepath=false", "log", "--format=\x1e%H%n%B\x1f", "--name-only",
-             rev, "--", JOBS + "/"],
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
-        )
-    except OSError:
+    history = git("log", "--full-history", "--diff-merges=combined", "--no-renames", "--name-only",
+                  "-z", "--format=@%H%x00%B%x00", rev, "--", JOBS + "/", check=False, binary=True)
+    if history.returncode:
         return {}
-    try:
-        sha = first_line = None
-        mode = "files"
-        for raw in proc.stdout:
-            line = raw.rstrip("\r\n")
-            if line.startswith("\x1e"):
-                sha = line[1:]
-                first_line = None
-                mode = "body"
-            elif mode == "body":
-                if "\x1f" in line:
-                    head = line.split("\x1f", 1)[0]
-                    if first_line is None:
-                        first_line = head
-                    mode = "files"
-                elif first_line is None:
-                    first_line = line
-            elif line and sha is not None and line in remaining:
-                found[line] = (sha, first_line or "")
-                remaining.remove(line)
-                if not remaining:
-                    break
-    finally:
-        if proc.stdout:
-            proc.stdout.close()
-        if proc.poll() is None:
-            proc.terminate()
-        try:
-            proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.wait()
+    found, seen = {}, set()
+    fields = iter(history.stdout.split(b"\0"))
+    for field in fields:
+        if field.startswith(b"@"):
+            sha = field[1:].decode("ascii")
+            subject = next(fields, b"").partition(b"\n")[0].decode(errors="replace")
+            continue
+        path = field.removeprefix(b"\n").decode(errors="surrogateescape")
+        if path in wanted:
+            if path in seen:
+                found.pop(path, None)
+            else:
+                found[path] = (sha, subject)
+                seen.add(path)
     return found
 
 
@@ -4189,6 +4172,8 @@ def lifecycle_view(config, revs, full=()):
         # Results a collect wrote into this working copy that the latest commit does not hold: owed a commit, and a
         # reading, by whoever keeps the queue (`collect` names them again and gives the message).
         "collectedNotCommitted": collected_not_committed(state),
+        # Also wake the keeper after a crash between admission and release.
+        "stagedForRelease": sorted(i for i in staged if (state / "results" / i / AWAITING_ADMISSION).is_file()),
         "readiness": sorted(requests.values(), key=lambda e: e["key"]),
         # What this machine's runner may fetch from, and what a waiting request asks for beside it.
         "sources": {"allowed": list(config["runner"]["fetch_allow"]), "asked": sorted(asked.values(), key=lambda a: a["url"])},
@@ -5054,29 +5039,11 @@ def collect_locked(args, config):
         ids = [i for i in ids if (spool / "assembly-attempts" / i).is_dir() or
                json.loads((state / i / "result.json").read_text()).get("status") != "cancelled"]
     say = (lambda *a, **k: None) if args.json else print   # with --json the report is the one thing printed
-    keep_staged = bool(getattr(args, "keep_staged", False))
     if getattr(args, "release_staged", False):
-        released_rows = []
-        capture = originals()
-        for job_id in ids:
-            src = state / job_id
-            if not args.ids and not (src / COLLECTED_MARK).exists():
-                continue
-            dest = layout.find_result(ROOT, job_id) or layout.new_result(ROOT, job_id)
-            raw = (src / "result.json").read_bytes()
-            staged_digest = sha256(raw)
-            if not already_collected(dest, staged_digest):
-                continue
-            result = json.loads(raw)
-            kept_result = json.loads((dest / "result.json").read_text())
-            released = release_staged(capture, config, job_id, src, dest, kept_result, result)
-            released_rows.append({"id": job_id, "released": bool(released)})
-            say(f"{job_id}: staged result {'released' if released else 'set aside, not sealed'}")
-        if args.json:
-            print(json.dumps({"schema": "itl-job-collect/v1", "at": iso(now()), "released": released_rows}, indent=2))
-        return 0
+        return release_admitted(args, ids, state, config, say)
+    keep_requested = bool(getattr(args, "keep_staged", False))
     report = {"schema": "itl-job-collect/v1", "at": iso(now()), "collected": [], "already": [], "uncommitted": [], "hooks": [], "commit": None}
-    if keep_staged:
+    if keep_requested:
         report["stagedKept"] = []
     # What an earlier collect wrote into the working copy and no commit holds yet: this collect says it again, so
     # that whoever commits after it (the keeper) commits, reads and triages those results too.
@@ -5088,6 +5055,10 @@ def collect_locked(args, config):
     tally = {"applied": 0, "none": 0, "kept": 0, "conflicts": 0}
     for job_id in ids:
         src = state / job_id
+        keep_staged = keep_requested or (src / AWAITING_ADMISSION).is_file()
+        if keep_staged:
+            (src / AWAITING_ADMISSION).touch()
+            report.setdefault("stagedKept", [])
         result = json.loads((src / "result.json").read_text())
         dest = layout.new_result(ROOT, job_id)  # beside its job: flat for a flat job, in the day's shard for a sharded one
         capture = originals()
@@ -5110,7 +5081,11 @@ def collect_locked(args, config):
                     if not notice.is_file():
                         batch.assembly_records.notify(ROOT, record, result)
                     batch.assembly_records.acknowledge(spool, record)
-                    release_staged(capture, config, job_id, src, dest, result, result)
+                    if keep_staged:
+                        (src / COLLECTED_MARK).touch()
+                        report["stagedKept"].append(job_id)
+                    else:
+                        release_staged(capture, config, job_id, src, dest, result, result)
                     note_collected(config["runner"]["state_dir"], job_id)
                     continue
         if already_collected(dest, staged_digest):
@@ -5319,6 +5294,7 @@ def retained_after_prune(config, result) -> int | None:
 
 
 COLLECTED_MARK = ".collected"  # in a staged result: its collected form is written and sealed, and it only waits to go
+AWAITING_ADMISSION = ".awaiting-admission"
 NOT_COMMITTED = "collected-not-committed.json"   # in the state: the results a collect wrote into the tree, until a commit holds them
 
 
@@ -5346,22 +5322,93 @@ def collected_not_committed(state_dir, forget=False):
         noted = [i for i in json.loads(path.read_text()) if isinstance(i, str)]
     except (OSError, ValueError, TypeError):
         return []
-    rels = {}
+    files = {}
     for job_id in noted:
         folder = layout.find_result(ROOT, job_id)
         if folder and (folder / "result.json").exists():
-            rels[job_id] = (folder / "result.json").relative_to(ROOT).as_posix()
-    committed = set()
-    if rels:
-        listed = git("ls-tree", "-r", "--name-only", default_rev(), "--", *rels.values(), check=False)
-        committed = set(listed.stdout.split()) if listed.returncode == 0 else set()
-    owed = [i for i in noted if i in rels and rels[i] not in committed]
+            files[job_id] = collection_files(Path(state_dir) / "results" / job_id, folder)
+    committed = admitted_receipts(files)
+    owed = [job for job in files if job not in committed]
     if forget and owed != noted:
         if owed:
             path.write_text(json.dumps(owed) + "\n")
         else:
             path.unlink(missing_ok=True)
     return owed
+
+
+def collection_files(src, dest):
+    """The current receipt, or an older assembly attempt kept beside a newer receipt."""
+    current = dest / "result.json"
+    if (src / AWAITING_ADMISSION).exists() and (src / "result.json").exists():
+        try:
+            staged = json.loads((src / "result.json").read_bytes())
+            attempt = staged.get("attempt") or {}
+            scope = batch.assembly_records.identity(staged["job"]["spec"])
+            latest = (json.loads(current.read_bytes()).get("attempt") or {}).get("number", 0)
+        except (OSError, KeyError, TypeError, ValueError, AttributeError):
+            return []  # incomplete evidence cannot authorize release or hide other jobs
+        if scope:
+            if not batch.assembly_records.safe(attempt.get("id")):
+                return []
+            folder = ROOT / batch.assembly_records.ROOT
+            token = attempt["id"]
+            evidence = [folder / "attempts" / src.name / token / "receipt.json",
+                        folder / "notifications" / scope["producer"] / (token + ".json")]
+            if latest > attempt.get("number", 0):
+                return evidence
+            return [current, *evidence]
+    return [current]
+
+
+def admitted_receipts(files):
+    """Read one authority snapshot. A private HEAD and a path occupied by other bytes prove nothing."""
+    if not files:
+        return {}
+    ref = git("rev-parse", "--verify", "-q", "refs/itl/writer/v1/line", check=False)
+    if ref.returncode and (ref.returncode != 1 or
+                           git("rev-parse", "--verify", "-q", "refs/itl/writer/v1/base", check=False).returncode != 1):
+        raise RuntimeError("cannot resolve the writer line for result admission")
+    tip = ref.stdout.strip() or default_rev()
+    paths = {path: path.relative_to(ROOT).as_posix() for group in files.values() for path in group}
+    admitted = show_many(tip, paths.values())
+    return {job: admitted[paths[group[0]]] for job, group in files.items()
+            if group and all(p.is_file() and admitted[paths[p]] == p.read_bytes() for p in group)}
+
+
+def release_admitted(args, ids, state, config, say):
+    files, rows = {}, []
+    for job in ids:
+        src = state / job
+        dest = layout.find_result(ROOT, job)
+        if (src / COLLECTED_MARK).is_file() and dest and (dest / "result.json").is_file():
+            files[job] = collection_files(src, dest)
+    committed = admitted_receipts(files)
+    capture = originals()
+    failed = False
+    for job in ids:
+        src = state / job
+        if not args.ids and not (src / COLLECTED_MARK).is_file():
+            continue
+        raw = (src / "result.json").read_bytes()
+        staged = json.loads(raw)
+        if job in committed and staged.get("id") == job:
+            receipt = files[job][0]
+            kept = json.loads(committed[job])
+            matches = ((kept.get("collected") or {}).get("staged") == sha256(raw) if receipt.name == "result.json"
+                       else committed[job] == raw)
+            if kept.get("id") == job and matches:
+                released = release_staged(capture, config, job, src, receipt.parent, kept, staged)
+                rows.append({"id": job, "released": bool(released)})
+                say(f"{job}: staged result {'released' if released else 'set aside, not sealed'}")
+                failed |= not released
+                continue
+        rows.append({"id": job, "released": False, "why": "matching collected receipt is not admitted"})
+        say(f"{job}: kept staged until the matching receipt is admitted")
+        failed = True
+    if args.json:
+        print(json.dumps({"schema": "itl-job-collect/v1", "at": iso(now()), "released": rows}, indent=2))
+    return int(failed)
 
 
 def already_collected(dest: Path, staged_digest: str) -> bool:
@@ -6162,8 +6209,9 @@ def main(argv=None):
     p.add_argument("--reindex", action="store_true", help="rebuild result indexes and journaled batch maps from durable records")
     p.add_argument("--state-dir")
     p.add_argument("--apply-failed", action="store_true", help="apply the outputs of jobs that did not pass too")
-    p.add_argument("--keep-staged", action="store_true", help="retain staged results until a follow-up --release-staged confirms commit admission")
-    p.add_argument("--release-staged", action="store_true", help="release already-collected staged results after their commit has been admitted")
+    staging = p.add_mutually_exclusive_group()
+    staging.add_argument("--keep-staged", action="store_true", help="retain staged results until a follow-up --release-staged confirms commit admission")
+    staging.add_argument("--release-staged", action="store_true", help="release already-collected staged results after their commit has been admitted")
     p.add_argument("--json", action="store_true", help="say it as data (itl-job-collect/v1): each result collected, each hook's exit, "
                    "and the commit message, in place of the lines")
     p.add_argument("ids", nargs="*")

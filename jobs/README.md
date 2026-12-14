@@ -1270,6 +1270,14 @@ would have. A hook after a collect has an outcome of its own: the results are co
 with, and a hook that failed is kept (`.state/last-collect.json`) and named by `status` and `view` until a later
 collect runs it again.
 
+The watcher uses `collect --json --keep-staged`. The report lists `stagedKept` and the view lists
+`stagedForRelease`, even after a stop just after admission. A later plain collect respects the hold.
+After committing, the keeper runs `collect --json --release-staged JOB...`. It compares the collected
+receipt byte for byte with one snapshot of the local writer line, or the committed parent before a
+writer is installed. For an older assembly attempt it checks that attempt's original receipt and
+notification. A missing or different receipt keeps the staged copy and the release command exits
+with an error. Once the matching bytes are admitted, retrying the release is safe.
+
 ### The family gate
 
 The brief queue works for one family of entries at a time ([families and rounds](../llm-dlc/specification.md#families-and-rounds)), and a runner must not start a parked family's queued job behind its back: the job's result would be collected for work nobody may land yet, and its CPUs and memory would be taken from the family that is active. So the queue writes a gate, and the runner reads it (`jobs/family_gate.py`).

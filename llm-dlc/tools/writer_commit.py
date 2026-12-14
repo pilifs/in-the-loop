@@ -71,7 +71,7 @@ def preparation(root, parents, *, full=False, sparse=(), abandon=False):
                     scratch_cid = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=False)
             jj(root, "workspace", "forget", name, snapshot=False)
             if (abandon or failed) and scratch_cid:
-                abandon_candidate(root, scratch_cid)
+                abandon_candidate(root, scratch_cid, failed=failed)
 
 
 def merge_inputs(authority, checker, parents, active):

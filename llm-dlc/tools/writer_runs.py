@@ -411,7 +411,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
                 if getattr(args, "leg_id", None):
                     raise WriterError("an existing leg still owns this run's reservation")
                 return last
-            if last["state"] in ("recorded", "preparing") and not getattr(args, "leg_id", None):
+            if last["state"] in ("recorded", "preparing"):
                 last_pending = last
     values = {k: v for k, v in vars(args).items() if isinstance(v, (str, int, float, bool)) or v is None}
     inputs = {}
@@ -448,7 +448,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
             and (not approved or last_pending["payload"].get("brief") == approved)
             and (not pin or pin["parent"] == last_pending["payload"]["parent"])
         )
-        if same_selection:
+        if same_selection and not getattr(args, "leg_id", None):
             return last_pending
     if reusable_qual is not None and authority.ancestor(parent, authority.ref(LINE)):
         proof = reusable_qual
@@ -486,15 +486,13 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
             if current["payload"] != payload:
                 raise WriterError("leg identity already names different authorized input")
             return current
+        # reserve() can win while inputs are frozen. Check ownership under the same lock
+        # and cancel the old ticket only in the transaction that installs its successor.
         if last_pending is not None:
-            with ledger.transaction():
-                stale_cmd = ledger.command(last_pending["id"])
-                if stale_cmd and stale_cmd["state"] in ("recorded", "preparing"):
-                    ledger.answer(
-                        stale_cmd["id"],
-                        "cancelled",
-                        {"state": "cancelled", "run": run.name, "supersededBy": logical},
-                    )
+            selected = ledger.selected(aggregate)
+            current = ledger.command(last_pending["id"])
+            if selected != active or current["state"] not in ("recorded", "preparing"):
+                raise WriterError("run selection or launch changed during registration. Read the current leg again")
         return ledger.issue(
             authority.baseline()["repository"],
             logical,
@@ -503,6 +501,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
             payload,
             ["launch"],
             expected=active["generation"],
+            supersede=last_pending["id"] if last_pending else None,
         )
 
 
@@ -664,10 +663,14 @@ def started(authority, run, identity, pid):
 def ended(authority, run, identity, code):
     with authority.ledger() as ledger, ledger.transaction():
         cmd = ledger.command(identity)
+        if not cmd or cmd["aggregate"] != "run/" + run.name or cmd["payload"].get("run") != run.name:
+            raise WriterError("unmatched controller completion")
         if cmd["state"] == "completed":
-            release_host_budget(run.root, run.name)
+            # The budget is indexed by run name. A later leg may already own that slot.
+            if ledger.selected(cmd["aggregate"])["command"] == identity:
+                release_host_budget(run.root, run.name)
             return cmd["answer"]
-        if cmd["state"] != "started" or cmd["payload"]["run"] != run.name:
+        if cmd["state"] != "started" or ledger.selected(cmd["aggregate"])["command"] != identity:
             raise WriterError("unmatched controller completion")
         data = run.read()
         outcome = (
@@ -695,8 +698,9 @@ def ended(authority, run, identity, code):
             ["wake-queue"],
         )
         ledger.answer(identity, "completed", receipt)
+        # reserve takes this same ledger transaction before acquiring capacity.
+        release_host_budget(run.root, run.name)
     run.update(endedLegReceipt=receipt["id"])
-    release_host_budget(run.root, run.name)
     writer_polls.from_end(authority, receipt)
     return receipt
 
@@ -791,7 +795,7 @@ def stop(authority, run):
                 data = run.read()
                 if data.get("launchIntent") == cmd["id"] and data.get("endedLegReceipt") != cmd["answer"]["id"]:
                     run.update(endedLegReceipt=cmd["answer"]["id"])
-                    reconciled = "completed"
+                reconciled = "completed"
             elif cmd["state"] == "started":
                 if not _started_leg_alive(run, cmd) and not _loop_lock_held(run):
                     loop = run.read().get("loop") or {}
@@ -803,14 +807,14 @@ def stop(authority, run):
                         else 137
                     )
                     action = ("ended", cmd["id"], code)
+            if reconciled in ("cancelled", "completed"):
+                release_host_budget(run.root, run.name)
         if action and action[0] == "started":
             started(authority, run, action[1], action[2])
             return "started"
         if action and action[0] == "ended":
             ended(authority, run, action[1], action[2])
             return "completed"
-        if reconciled in ("cancelled", "completed"):
-            release_host_budget(run.root, run.name)
     return reconciled
 
 

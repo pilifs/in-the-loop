@@ -92,6 +92,12 @@ def setup_batch(run: Run, status: dict | None) -> dict | None:
             "jobs": [{"job": row["job"], "state": row["state"], "status": row["status"], "why": row.get("held") or row["why"]} for row in rows]}
 
 
+def release_staged(root, jobs):
+    result = pipeline(root, "collect", "--json", "--release-staged", *jobs)
+    if result.returncode:
+        raise Problem("staged result release needs attention: " + (result.stderr or result.stdout).strip()[-600:])
+
+
 def collect(run: Run) -> dict | None:
     """Collect the results that are back (jobs/pipeline.py collect --json) and commit them with the paths a commit
     of results holds and nothing else (`sync.py commit --only $(pipeline.py commit-paths)`), as the verification
@@ -105,7 +111,8 @@ def collect(run: Run) -> dict | None:
         # Results that are back, or results an earlier collect wrote here and no commit followed (its keeper was stopped).
         staging = root / "verification/.state/assembly-staging"
         interrupted = staging.is_dir() and next(staging.glob("*/*/result.json"), None) is not None
-        if not status or not (in_state(status, "finished") or status.get("collectedNotCommitted") or interrupted):
+        if not status or not (in_state(status, "finished") or status.get("collectedNotCommitted")
+                              or status.get("stagedForRelease") or interrupted):
             return project_deliveries(run)
         r = pipeline(root, "collect", "--json", "--keep-staged")
         try:
@@ -120,7 +127,7 @@ def collect(run: Run) -> dict | None:
             if said.get("integrityFailures"):
                 return {"collected": [], "attention": said["integrityFailures"]}
             if staged_kept:
-                pipeline(root, "collect", "--json", "--release-staged", *staged_kept)
+                release_staged(root, staged_kept)
             return None  # every result here was collected before and is committed: nothing new to commit
         # Keep paths in the pipeline's generated collection message useful in another checkout.
         title, body = (run_common.portable(said["commit"][part], root) for part in ("summary", "body"))
@@ -131,7 +138,7 @@ def collect(run: Run) -> dict | None:
                                                f"queue while the run is under way."],
                            cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if c.returncode == 0 and staged_kept:
-            pipeline(root, "collect", "--json", "--release-staged", *staged_kept)
+            release_staged(root, staged_kept)
     results, attention = [], list(said.get("integrityFailures") or [])
     for job in ids:
         try:

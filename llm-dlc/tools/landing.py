@@ -148,17 +148,12 @@ def check_logs(root: Path, rev: str = "@-") -> dict | None:
 
 
 def _canonical_line_tip(root: Path) -> str | None:
-    try:
-        from commit_writer import LINE
-        import queue_state
-        from writer_workspace import configured
+    import queue_state
 
-        authority = configured(root)
-        if authority and queue_state.watcher_root(root) == root.resolve():
-            return authority.ref(LINE)
-    except Exception:
-        return None
-    return None
+    try:
+        return queue_state.writer_tip(root)
+    except queue_state.Problem as exc:
+        raise Problem(str(exc)) from exc
 
 
 def merged_in(root: Path, workspace: str) -> bool:
@@ -181,13 +176,14 @@ def onto_line(root: Path, workspace: str) -> str:
         heads = jj(root, "log", "--no-graph", "-r", "@-", "-T", 'commit_id ++ "\n"').stdout.split()
     if len(heads) != 1:
         raise Problem("the default workspace is in the middle of a merge: commit it first")
-    if commit_id(root, f"{workspace}@-") == heads[0]:
+    incoming = commit_id(root, f"{workspace}@-")
+    if incoming == heads[0]:
         return "on the line already"
     dirty = [f for f in jj(folder, "diff", "-r", "@", "--name-only").stdout.splitlines() if f.strip()]
     left = [f for f in dirty if not regenerable(folder, f)]
     if left:
         raise Problem(f"the workspace {workspace} has uncommitted files ({', '.join(left[:5])}): land or finish them first")
-    if not merged_in(root, workspace):
+    if not is_ancestor(root, incoming, heads[0]):
         raise Problem(f"the workspace {workspace} has commits the line lacks: land its run first")
     if dirty:
         jj(folder, "restore", "--", *dirty)  # generated trace output only: sync.py writes it again

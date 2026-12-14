@@ -620,6 +620,7 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
         kept.append("verificationQueue: off, as the leg before (--verification turns it on)")
 
     reserved_budget = False
+    spawn_attempted = False
     if ticket:
         import writer_runs
         if not writer_runs.reserve(ticket[0],run,ticket[1],folder):
@@ -701,6 +702,9 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
                 stream.write(json.dumps({"leg": len(legs), "began": workspace_began, "created": made,
                                          "workspaceSeconds": workspace_seconds, "launch": time.time()}) + "\n")
         intent = ["--launch-intent", ticket[1]["id"]] if ticket else []
+        # Once spawn starts, a lost acknowledgement is ambiguous. Keep the slot
+        # until the controller or stop reconciliation proves the leg ended.
+        spawn_attempted = True
         pid = run_common.detached([sys.executable, str(Path(__file__).resolve()), "--root", str(run.root), "loop", run.name, *intent],
                              run.root, run.dir / "loop.log")
         run.update(loop={"pid": pid, "started": legs[-1]["started"], "log": str(run.dir / "loop.log"),
@@ -708,7 +712,7 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
         if ticket:
             writer_runs.started(ticket[0],run,ticket[1]["id"],pid)
     except BaseException:
-        if reserved_budget and not run.running():
+        if reserved_budget and not spawn_attempted:
             writer_runs.release_host_budget(run.root, run.name)
         raise
     data = run.read()

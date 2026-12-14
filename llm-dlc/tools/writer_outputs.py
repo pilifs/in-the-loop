@@ -76,7 +76,7 @@ def publish(authority, services, submission, before, files, message, *, fence=No
 
         result = authority.admit(request["attempt"], evaluate, fence=fence)
     if result["state"] not in ("accepted", "satisfied"):
-        if candidate != before:
+        if result["state"] == "stale" and candidate != before:
             abandon_candidate(authority.root, candidate)
         raise WriterError("generated publication is pending: " + json.dumps(result, sort_keys=True))
     import landing

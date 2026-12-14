@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import threading
 from types import SimpleNamespace
 import unittest
 from unittest import mock
@@ -90,6 +91,16 @@ class WriterUnblock(unittest.TestCase):
         with host.authority.ledger() as ledger:
             self.assertEqual(ledger.command(cmd["id"])["state"], "cancelled")
 
+        # Losing the replacement event must also roll back the cancellation.
+        from writer_ledger import Ledger
+        retry_args = SimpleNamespace(**{**vars(args), "effort": "medium"})
+        with mock.patch.object(Ledger, "insert_event", side_effect=RuntimeError("event failed")):
+            with self.assertRaisesRegex(RuntimeError, "event failed"):
+                writer_runs.register(host.authority, sync.services(), run, retry_args)
+        with host.authority.ledger() as ledger:
+            self.assertEqual(ledger.command(cmd2["id"])["state"], "recorded")
+            self.assertEqual(ledger.selected(cmd2["aggregate"])["command"], cmd2["id"])
+
         # After landing the private commits onto LINE, a subsequent register advances parent to LINE.
         land_ws = root.parent / "land-ws"
         host.fixture.jj("workspace", "add", "--colocate", "--name", "land-ws", "-r", tip2, str(land_ws))
@@ -106,6 +117,21 @@ class WriterUnblock(unittest.TestCase):
         self.assertIsNone(cmd3["payload"].get("privateHead"))
         with host.authority.ledger() as ledger:
             self.assertEqual(ledger.command(cmd2["id"])["state"], "cancelled")
+
+        # The previous leg may reserve while register is freezing the changed envelope.
+        freeze = writer_runs.input_file
+
+        def reserve_first(authority, data):
+            with authority.ledger() as ledger, ledger.transaction():
+                ledger.answer(cmd3["id"], "launching", {"reservation": cmd3["id"]})
+            return freeze(authority, data)
+
+        with mock.patch.object(writer_runs, "input_file", side_effect=reserve_first):
+            with self.assertRaisesRegex(WriterError, "launch changed"):
+                writer_runs.register(host.authority, sync.services(), run, retry_args)
+        with host.authority.ledger() as ledger:
+            self.assertEqual(ledger.selected(cmd3["aggregate"])["command"], cmd3["id"])
+            self.assertEqual(ledger.command(cmd3["id"])["state"], "launching")
 
     def test_brief_workflow_host_budget_released_on_end_stop_and_give_back(self):
         host = Outage(self, baseline_files={"brief.md": "Budget brief\n"})
@@ -147,13 +173,14 @@ class WriterUnblock(unittest.TestCase):
 
         # Completing the leg immediately releases the host-budget controller slot.
         writer_runs.started(host.authority, run, cmd["id"], 999999)
-        writer_runs.ended(host.authority, run, cmd["id"], 0)
+        receipt = writer_runs.ended(host.authority, run, cmd["id"], 0)
         self.assertNotIn("brief-a-setup", assembly_capacity.read(state)["controllers"])
 
         # Stopping an unstarted launching reservation also releases the slot.
         args2 = SimpleNamespace(**{**vars(args), "leg_id": "leg-2"})
         cmd2 = writer_runs.register(host.authority, sync.services(), run, args2)
         self.assertTrue(writer_runs.reserve(host.authority, run, cmd2))
+        self.assertEqual(writer_runs.ended(host.authority, run, cmd["id"], 0), receipt)
         self.assertIn("brief-a-setup", assembly_capacity.read(state)["controllers"])
         self.assertEqual(writer_runs.stop(host.authority, run), "cancelled")
         self.assertNotIn("brief-a-setup", assembly_capacity.read(state)["controllers"])
@@ -177,9 +204,12 @@ class WriterUnblock(unittest.TestCase):
         # Put byte-identical shared.txt and an unrelated dirty file in integration checkout.
         (root / "shared.txt").write_text("v2\n")
         (root / "other.txt").write_text("unrelated-edit\n")
-        with contextlib.redirect_stdout(io.StringIO()) as out:
+        with contextlib.redirect_stdout(io.StringIO()) as out, mock.patch.object(
+            writer_workspace, "jj", wraps=writer_workspace.jj
+        ) as calls:
             rc = sync.run("writer", ["submit", "--submission", "sub-1", "--expected", host.base, "--rev", new_tip])
         self.assertEqual(rc, 0, out.getvalue())
+        self.assertNotIn("restore", [call.args[1] for call in calls.call_args_list])
         payload = json.loads(out.getvalue())
         self.assertEqual(payload["state"], "accepted")
         self.assertEqual(payload["workspaceView"]["state"], "refreshed")
@@ -195,6 +225,16 @@ class WriterUnblock(unittest.TestCase):
         self.assertEqual(submit(sync.services(), host.authority, "sub-2", new_tip, tip3)["state"], "accepted")
         with self.assertRaisesRegex(WriterError, "overlapping uncommitted edits: shared.txt"):
             writer_workspace.refresh(host.authority)
+        self.assertEqual(queue_state.Landed(root).commit, tip3)
+        self.assertEqual(run_common.working_parents(root), [new_tip])
+        with mock.patch.object(writer_workspace, "configured", return_value=host.authority), mock.patch.object(
+            host.authority, "ref", return_value=None
+        ):
+            missing = queue_state.Landed(root)
+            self.assertIsNone(missing.commit)
+            self.assertIn("no canonical line", missing.why)
+            with self.assertRaisesRegex(queue_state.Problem, "no canonical line"):
+                brief_queue.checkpoint(root)
 
     @cost("tool")
     def test_preparation_abandon_stale_publish_cleanup_and_prune_heads(self):
@@ -209,8 +249,6 @@ class WriterUnblock(unittest.TestCase):
         self.assertEqual(_visible_heads(root), before_heads)
 
         # writer_outputs.publish abandons its candidate when admit returns stale.
-        real_admit = host.authority.admit
-
         def stale_once(attempt, evaluate, *, fence=None):
             req = host.authority.saved_attempt(attempt)
             return host.authority.pending(req, "stale", expected=req["before"], observed="0" * 40)
@@ -222,7 +260,20 @@ class WriterUnblock(unittest.TestCase):
                 )
         self.assertEqual(_visible_heads(root), before_heads)
 
-        # Create an orphan undescribed non-working-copy head and verify prune-heads cleans it safely.
+        # A blocked projection can still be resumed. An unclaimed edit may be
+        # somebody's only work. Neither is disposable, even without a description.
+        def blocked(attempt, evaluate, *, fence=None):
+            req = host.authority.saved_attempt(attempt)
+            return host.authority.pending(req, "blocked", reason="review")
+
+        with mock.patch.object(host.authority, "admit", side_effect=blocked):
+            with self.assertRaisesRegex(WriterError, '"state": "blocked"'):
+                writer_outputs.publish(
+                    host.authority, sync.services(), "projection/blocked", host.base, {"a.txt": b"v3\n"}, "Render"
+                )
+        protected = _visible_heads(root)
+        self.assertEqual(len(protected - before_heads), 1)
+
         orphan_dir = root.parent / "orphan-ws"
         host.fixture.jj("workspace", "add", "--colocate", "--name", "orphan-ws", "-r", host.base, str(orphan_dir))
         (orphan_dir / "a.txt").write_text("leaked\n")
@@ -235,18 +286,26 @@ class WriterUnblock(unittest.TestCase):
         host.fixture.jj("workspace", "forget", "orphan-ws")
         self.assertIn(orphan_cid, _visible_heads(root))
 
+        # Even a stale request is not permission to discard a producer's revision.
+        req = host.authority.request("producer/stale", host.base, orphan_cid)
+        host.authority.pending(req, "stale", expected=host.base, observed="0" * 40)
+        host.fixture.jj("new", "--no-edit", host.base)
+        pinned, = _visible_heads(root) - protected - {orphan_cid}
+        host.authority.call("update-ref", "refs/itl/writer/v1/prepared/fixture", pinned)
+        host.fixture.jj("new", "--no-edit", host.base)
+        empty, = _visible_heads(root) - protected - {orphan_cid, pinned}
+
         with contextlib.redirect_stdout(io.StringIO()) as dry_out:
             self.assertEqual(sync.run("writer", ["prune-heads", "--dry-run"]), 0)
         dry = json.loads(dry_out.getvalue())
-        self.assertEqual([r["commit"] for r in dry["pruned"]], [orphan_cid])
+        self.assertEqual([r["commit"] for r in dry["pruned"]], [empty])
         self.assertIn(orphan_cid, _visible_heads(root))
 
         with contextlib.redirect_stdout(io.StringIO()) as run_out:
             self.assertEqual(sync.run("writer", ["prune-heads"]), 0)
         pruned = json.loads(run_out.getvalue())
         self.assertEqual(pruned["count"], 1)
-        self.assertEqual(_visible_heads(root), before_heads)
-        self.assertIsNotNone(real_admit)
+        self.assertEqual(_visible_heads(root), protected | {orphan_cid, pinned})
 
     @cost("tool")
     def test_integration_commit_retries_on_stale_and_abandons_stale_candidate(self):
@@ -298,31 +357,74 @@ class WriterUnblock(unittest.TestCase):
             row = ledger.db.execute("SELECT state, tries, expiry FROM deliveries WHERE consumer='notify'").fetchone()
             self.assertEqual((row["state"], row["tries"], row["expiry"]), ("pending", 0, None))
 
-        # Manual --include-leased rescues a leased delivery immediately.
+        # A signal in settlement has the same recovery path as a signal in the handler.
+        with mock.patch("writer_ledger.Ledger.settle", side_effect=SystemExit(143)), self.assertRaises(SystemExit):
+            writer_effects.work(host.authority, "notify", lambda e: {})
+
+        # Manual --include-leased rescues a stranded delivery only with workers idle.
         with host.authority.ledger() as ledger:
             lease = ledger.claim("notify", seconds=300)
             self.assertIsNotNone(lease)
             event_id = lease["event"]["id"]
             self.assertFalse(ledger.retry(event_id, "notify"))
-            self.assertTrue(ledger.retry(event_id, "notify", include_leased=True))
+            retry = ["retry", event_id, "notify", "--include-leased"]
+            with host.authority.effect_lock(), contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(sync.run("writer", retry), 1)
+                self.assertIn("worker is active", err.getvalue())
+            with contextlib.redirect_stdout(io.StringIO()) as result:
+                self.assertEqual(sync.run("writer", retry), 0)
+                self.assertTrue(json.loads(result.getvalue())["retried"])
             row = ledger.db.execute(
                 "SELECT state, expiry FROM deliveries WHERE event=? AND consumer='notify'", (event_id,)
             ).fetchone()
             self.assertEqual((row["state"], row["expiry"]), ("pending", None))
 
         # Hitting MAX_RETRIES on a non-transient error transitions to blocked instead of infinite retry.
-        with mock.patch.object(writer_effects, "MAX_RETRIES", 3):
+        with mock.patch.object(writer_effects, "MAX_RETRIES", 2):
+            waited = writer_effects.work(
+                host.authority, "notify", lambda e: (_ for _ in ()).throw(RuntimeError("waiting for a result"))
+            )
+            self.assertEqual(waited[0]["state"], "retry")
+            with host.authority.ledger() as ledger:
+                ledger.db.execute("UPDATE deliveries SET due=0 WHERE consumer='notify'")
             r1 = writer_effects.work(
                 host.authority, "notify", lambda e: (_ for _ in ()).throw(RuntimeError("boom"))
             )
-            self.assertEqual((r1[0]["state"], r1[0]["try"]), ("retry", 2))
+            self.assertEqual((r1[0]["state"], r1[0]["try"]), ("retry", 3))
             with host.authority.ledger() as ledger:
                 ledger.db.execute("UPDATE deliveries SET due=0 WHERE consumer='notify'")
             r2 = writer_effects.work(
                 host.authority, "notify", lambda e: (_ for _ in ()).throw(RuntimeError("boom"))
             )
-            self.assertEqual((r2[0]["state"], r2[0]["try"]), ("blocked", 3))
-            self.assertEqual(r2[0]["result"]["maxRetries"], 3)
+            self.assertEqual((r2[0]["state"], r2[0]["try"]), ("blocked", 4))
+            self.assertEqual(r2[0]["result"]["maxRetries"], 2)
+
+        # Let the clock pass the first expiry while the handler is live. A second
+        # worker must not claim the event, and the original token can still settle.
+        from writer_ledger import Ledger
+        renewed = threading.Event()
+        original = Ledger.renew
+        expiries = []
+
+        def advance(ledger, lease, seconds):
+            if original(ledger, lease, seconds, now=lease["expiry"] - 1):
+                expiries.append(lease["expiry"])
+                renewed.set()
+            return False  # a single renewal is enough for this clock
+
+        def slow(event):
+            if not renewed.wait(5):
+                raise RuntimeError("no lease renewal")
+            with host.authority.ledger() as ledger:
+                self.assertIsNone(ledger.claim("notify", event=event["id"], now=expiries[0] + 1))
+            return {}
+
+        with host.authority.ledger() as ledger:
+            self.assertTrue(ledger.retry(event_id, "notify"))
+            self.assertFalse(ledger.renew(lease, 300))
+        with mock.patch.object(writer_effects, "MAX_RENEWAL_INTERVAL", 0.01), mock.patch.object(Ledger, "renew", advance):
+            receipt, = writer_effects.work(host.authority, "notify", slow, lease_seconds=300)
+        self.assertEqual(receipt["state"], "done", receipt)
 
 
 if __name__ == "__main__":

@@ -96,57 +96,24 @@ def _log_serve(stream, scope, message):
     print(f"{stamp} [{scope}] {message}", file=stream, flush=True)
 
 
-def _prune_heads(writer, ledger, *, dry_run=False):
-    from writer_workspace import jj
+def _prune_heads(writer, *, dry_run=False):
+    """Being undescribed or stale is no evidence that a producer's edits are disposable."""
+    from writer_workspace import UNOWNED_HEADS, jj, pinned_heads
 
-    tip = writer.ref(LINE)
-    if not tip:
-        raise WriterError("no canonical writer line is installed")
-    out = jj(
-        writer.root,
-        "log",
-        "--no-graph",
-        "-r",
-        f"visible_heads() ~ working_copies() ~ immutable() ~ ::{tip}",
-        "-T",
-        'commit_id ++ "\\t" ++ if(empty, "1", "0") ++ "\\t" ++ description.first_line() ++ "\\n"',
-        snapshot=False,
-    )
-    stale_candidates = set()
-    recorded_candidates = set()
-    for row in ledger.db.execute("SELECT id, state FROM attempts").fetchall():
-        try:
-            req = writer.saved_attempt(row["id"])
-        except WriterError:
-            continue
-        cand = req.get("candidate")
-        if not cand:
-            continue
-        if row["state"] == "stale":
-            stale_candidates.add(cand)
-        elif row["state"] in ("recorded", "blocked"):
-            recorded_candidates.add(cand)
-    prepared_refs = set(
-        writer.call("for-each-ref", "--format=%(objectname)", "refs/itl/writer/v1/prepared/").decode().splitlines()
-    )
-    stale_candidates -= recorded_candidates
-    targets = []
-    for line in out.splitlines():
-        if not line.strip():
-            continue
-        parts = line.split("\t", 2)
-        cid = parts[0].strip()
-        desc = parts[2].strip() if len(parts) > 2 else ""
-        if not cid:
-            continue
-        if cid in stale_candidates:
-            targets.append({"commit": cid, "kind": "stale-attempt", "description": desc})
-        elif not desc and cid not in recorded_candidates and cid not in prepared_refs:
-            targets.append({"commit": cid, "kind": "undescribed-scratch", "description": ""})
-    if not dry_run and targets:
-        cids = [row["commit"] for row in targets]
-        for i in range(0, len(cids), 100):
-            jj(writer.root, "abandon", *cids[i : i + 100], snapshot=False)
+    with writer.lock():
+        tip = writer.ref(LINE)
+        if not tip:
+            raise WriterError("no canonical writer line is installed")
+        eligible = f'({UNOWNED_HEADS}) & empty() & description(exact:"") ~ merges() ~ ::{tip}'
+        heads = jj(writer.root, "log", "--no-graph", "-r", eligible, "-T", 'commit_id ++ "\\n"')
+        cids = sorted(set(heads.splitlines()).difference(pinned_heads(writer)))
+        if not dry_run:
+            for i in range(0, len(cids), 100):
+                batch = " | ".join(cids[i : i + 100])
+                jj(writer.root, "abandon", f"({eligible}) & ({batch})")
+            remaining = jj(writer.root, "log", "--no-graph", "-r", "visible_heads()", "-T", 'commit_id ++ "\\n"')
+            cids = sorted(set(cids).difference(remaining.splitlines()))
+    targets = [{"commit": cid, "kind": "empty-scratch", "description": ""} for cid in cids]
     return {"dryRun": bool(dry_run), "count": len(targets), "pruned": targets}
 
 
@@ -203,8 +170,8 @@ def run(services: Services, argv: list[str]) -> int:
     retry = commands.add_parser("retry")
     retry.add_argument("event")
     retry.add_argument("consumer")
-    retry.add_argument("--include-leased", action="store_true", help="also release and retry a currently leased delivery")
-    prune = commands.add_parser("prune-heads", help="abandon orphaned scratch and stale-attempt jj heads off the canonical line")
+    retry.add_argument("--include-leased", action="store_true", help="rescue a stranded lease when no delivery worker is active")
+    prune = commands.add_parser("prune-heads", help="abandon only unpinned empty, undescribed jj heads off the canonical line")
     prune.add_argument("--dry-run", action="store_true", help="list prunable heads without abandoning them")
     commands.add_parser("rebuild", help="rebuild read-only views from recorded facts without running effects")
     backup = commands.add_parser("backup", help="preserve the paused refs, command ledger and accepted cut bytes")
@@ -386,6 +353,8 @@ def run(services: Services, argv: list[str]) -> int:
                 if args.action == "restore"
                 else writer_recovery.rollback(services, writer, args.backup)
             )
+        elif args.action == "prune-heads":
+            result = _prune_heads(writer, dry_run=args.dry_run)
         elif args.action == "status" and not writer.ref(LINE):
             result = {
                 "mode": {"mode": "uninitialized"},
@@ -401,9 +370,12 @@ def run(services: Services, argv: list[str]) -> int:
                 elif args.action == "rebuild":
                     result = {"views": ledger.rebuild(), "externalActions": 0, "cursor": ledger.cursor()}
                 elif args.action == "retry":
-                    result = {"retried": ledger.retry(args.event, args.consumer, include_leased=args.include_leased)}
-                elif args.action == "prune-heads":
-                    result = _prune_heads(writer, ledger, dry_run=args.dry_run)
+                    if args.include_leased:
+                        # Workers hold a shared lock from claim through settlement.
+                        with writer.effect_lock(exclusive=True, wait=False):
+                            result = {"retried": ledger.retry(args.event, args.consumer, include_leased=True)}
+                    else:
+                        result = {"retried": ledger.retry(args.event, args.consumer)}
                 else:
                     if args.consumer and args.consumer not in writer_effects.CONSUMERS:
                         raise WriterError("unknown delivery consumer " + args.consumer)

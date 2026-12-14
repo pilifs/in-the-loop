@@ -107,12 +107,33 @@ def jj(root, *args, snapshot=False):
     return result.stdout.strip()
 
 
-def abandon_candidate(root, revision):
-    """Best-effort cleanup of an unadmitted temporary/stale jj candidate commit."""
+# Re-evaluate this selection in the abandon operation. A revision which gained a
+# descendant must never be abandoned: jj would rebase the descendant as well.
+UNOWNED_HEADS = (
+    "visible_heads() ~ working_copies() ~ immutable() ~ bookmarks() ~ remote_bookmarks() ~ tags() ~ conflicts()"
+)
+
+
+def pinned_heads(authority):
+    """Keep every prepared or submitted candidate, even before SQLite observes the request."""
+    refs = authority.call("for-each-ref", "--format=%(objectname) %(refname)",
+                          "refs/itl/writer/v1/prepared/", "refs/itl/writer/v1/candidates/")
+    for row in refs.decode().splitlines():
+        oid, name = row.split()
+        yield oid if "/prepared/" in name else name.split("/")[-2]
+
+
+def abandon_candidate(root, revision, *, failed=False):
+    """Discard only our own disposable scratch or known stale preparation."""
     if not revision:
         return
     with suppress(WriterError):
-        jj(root, "abandon", revision, snapshot=False)
+        authority = Authority(root)
+        tip = authority.ref(LINE)
+        # An interrupt may have arrived after recording the request or even after admission.
+        if not tip or (failed and revision in pinned_heads(authority)):
+            return
+        jj(root, "abandon", f"({UNOWNED_HEADS}) & {revision} ~ ::{tip}", snapshot=False)
 
 
 def _matches_tip_file(authority, tip, rel):
@@ -150,14 +171,11 @@ def refresh(authority):
         raise WriterError("integration workspace has a different parent. Preserve its candidate before refreshing")
     dirty = set(jj(root, "diff", "--name-only", snapshot=True).splitlines())
     overlapping = sorted(dirty.intersection(authority.changes(parents[0], tip)))
-    if overlapping:
-        identical = [path for path in overlapping if _matches_tip_file(authority, tip, path)]
-        conflicts = [path for path in overlapping if path not in identical]
-        if conflicts:
-            raise WriterError("integration workspace has overlapping uncommitted edits: " + ", ".join(conflicts[:8]))
-        for i in range(0, len(identical), 150):
-            names = ["root-file:" + json.dumps(p) for p in identical[i : i + 150]]
-            jj(root, "restore", "--from", parents[0], "--", *names, snapshot=True)
+    conflicts = [path for path in overlapping if not _matches_tip_file(authority, tip, path)]
+    if conflicts:
+        raise WriterError("integration workspace has overlapping uncommitted edits: " + ", ".join(conflicts[:8]))
+    # jj merges identical edits itself. Restoring old files first leaves a window for
+    # an interruption to erase an addition or overwrite a concurrent edit.
     jj(root, "rebase", "-r", "@", "-d", tip, snapshot=True)
     if run_common.working_parents(root) != [tip]:
         raise WriterError("integration workspace refresh has no matching parent receipt")

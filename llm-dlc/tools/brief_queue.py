@@ -408,10 +408,7 @@ LINE_LEVEL = ("the develop checkpoint was refused",)
 
 def checkpoint(root: Path) -> dict:
     """Put the line's last commit on develop (sync.py checkpoint): unattended, as the user decided on 2026-11-21."""
-    from commit_writer import LINE
-    from writer_workspace import configured
-    authority = configured(root)
-    rev = (authority.ref(LINE) if authority else None) or "@-"
+    rev = queue_state.writer_tip(root, integration_only=False) or "@-"
     r = subprocess.run([sys.executable, str(root / "llm-dlc/tools/sync.py"), "checkpoint", "--rev", rev], cwd=root,
                        capture_output=True, text=True)
     if r.returncode != 0:

@@ -141,7 +141,7 @@ class Ledger:
         }
 
     def issue(
-        self, repository, identity, kind, aggregate, payload, consumers, *, expected=None, select=True, extra_events=()
+        self, repository, identity, kind, aggregate, payload, consumers, *, expected=None, select=True, extra_events=(), supersede=None
     ):
         """The command and its work survive a crash together. Existing keys never change meaning."""
         with self.transaction():
@@ -153,6 +153,14 @@ class Ledger:
             current = self.selected(aggregate)
             if expected is not None and current["generation"] != expected:
                 raise ValueError("command generation is stale")
+            if supersede is not None:
+                previous = self.command(supersede)
+                if (not select or current["command"] != supersede or not previous
+                        or previous["kind"] != kind or previous["state"] not in ("recorded", "preparing")):
+                    raise ValueError("the selected command is no longer awaiting launch")
+                self.answer(supersede, "cancelled", {
+                    "state": "cancelled", "run": previous["payload"]["run"], "supersededBy": identity,
+                })
             generation = current["generation"] + 1
             self.db.execute(
                 "INSERT INTO commands VALUES (?,?,?,?,?,'recorded',NULL)",
@@ -214,7 +222,7 @@ class Ledger:
             raise ValueError("a delivery lease must have a positive duration")
         with self.transaction():
             row = self.db.execute(
-                """SELECT d.event,d.tries,e.payload FROM deliveries d JOIN events e ON d.event=e.id
+                """SELECT d.event,d.tries,d.detail,e.payload FROM deliveries d JOIN events e ON d.event=e.id
                 WHERE consumer=? AND ((state IN ('pending','retry') AND due<=?) OR (state='leased' AND expiry<=?))
                 AND (? IS NULL OR d.event=?) ORDER BY e.seq LIMIT 1""",
                 (consumer, now, now, event, event),
@@ -232,8 +240,18 @@ class Ledger:
                 "consumer": consumer,
                 "token": token,
                 "try": row["tries"] + 1,
+                "previous": json.loads(row["detail"]) if row["detail"] else {},
                 "expiry": now + seconds,
             }
+
+    def renew(self, lease, seconds, *, now=None):
+        """Only a live token can renew. Never reclaim an expired or reassigned delivery."""
+        now = time.time() if now is None else now
+        return self.db.execute(
+            """UPDATE deliveries SET expiry=?
+               WHERE event=? AND consumer=? AND state='leased' AND token=? AND expiry>?""",
+            (now + seconds, lease["event"]["id"], lease["consumer"], lease["token"], now),
+        ).rowcount == 1
 
     def settle(self, lease, state, detail, *, delay=0, now=None):
         if state not in {"done", "retry", "blocked"}:
