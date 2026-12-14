@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-14T21:00:10.017Z",
-  "ended": "2026-12-14T23:25:04.547Z",
-  "duration_seconds": 8695,
+  "ended": "2026-12-14T23:33:35.642Z",
+  "duration_seconds": 9206,
   "stats": {
-    "turns": 19,
-    "api_calls": 299,
-    "tool_calls": 295,
+    "turns": 20,
+    "api_calls": 303,
+    "tool_calls": 299,
     "tool_errors": 3,
     "compactions": 3,
     "peak_context_tokens": 248021,
     "usage": {
-      "input_tokens": 622,
-      "output_tokens": 158044,
-      "cache_read_input_tokens": 41964543,
-      "cache_creation_input_tokens": 708160
+      "input_tokens": 632,
+      "output_tokens": 159564,
+      "cache_read_input_tokens": 42628439,
+      "cache_creation_input_tokens": 711019
     }
   },
   "tools": {
-    "Bash": 278,
+    "Bash": 282,
     "Read": 8,
     "TaskStop": 2,
     "ToolSearch": 2,
@@ -88,24 +88,24 @@
     {
       "index": 3,
       "started": "2026-12-14T23:03:18.773Z",
-      "ended": "2026-12-14T23:25:04.547Z",
-      "turns": 6,
-      "api_calls": 64,
+      "ended": "2026-12-14T23:33:35.642Z",
+      "turns": 7,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 29663,
-        "cache_read_input_tokens": 7687705,
-        "cache_creation_input_tokens": 151202
+        "input_tokens": 146,
+        "output_tokens": 31183,
+        "cache_read_input_tokens": 8351601,
+        "cache_creation_input_tokens": 154061
       },
-      "peak_context_tokens": 165053
+      "peak_context_tokens": 167912
     }
   ],
   "log": {
-    "sha256": "ae79cc2afb57ff6a31498fd6c25ae117a96ca8d50e174c70e75a0ce8eb40d8b5",
-    "bytes": 1879915,
-    "lines": 1326,
+    "sha256": "dc9e0375b22a60346643942f6efdbde3fd74ed1aa478bddf9899bbd14278d724",
+    "bytes": 1894090,
+    "lines": 1343,
     "gzip_bytes": null,
-    "cutId": "ba4c76a3dc0b931cbaac3e6d185caa92a63c88c62582e320c64a95993d2ce42e",
+    "cutId": "0bd271c31ab00ccef6958fbdbff87415f4c93eb8dedeb6da96e918a9bf995dcf",
     "generation": 1,
     "stream": "a86fee81-faad-435c-86bf-64f05058f441"
   },
@@ -276,6 +276,14 @@
       "summary": "Record J01's move to JDK 17 in the spring-04-batch setup page and profile proposal",
       "body": "The setup page now says why J01 builds on JDK 17 (judgment J18): its pins declare NullAway 0.12.10 and build on Java 17 in their own CI, and on JDK 25 NullAway rejects spring-batch-core's MethodInvokerMethodInterceptor.java:71. J01 waits on a third Spring Framework rebuild (operation c897ec9ed8a3, which differs from the ready 26cd9f4dc863 only in the JDK its Gradle runs on). The proposed Spring Batch build profile gains a first JDK rule, nullaway.version 0.12.0 to 0.12.10 -> JDK 17, ahead of the JSpecifyMode -> 25 rule; checked against the pins' POMs (only J01's two pins match) and by setup.py check. setup.py record --into rewrote the record and its section of the page.",
       "log_sha256": "ae79cc2afb57ff6a31498fd6c25ae117a96ca8d50e174c70e75a0ce8eb40d8b5"
+    },
+    {
+      "change_id": "omvkntqskwkmuslkromqztynqzswlmnq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make J01's landed tests ready on JDK 17 against the third Spring Framework rebuild (verification pending)",
+      "body": "The Spring Framework 7.0.0-SNAPSHOT rebuild with its Gradle on JDK 17 (readiness c897ec9ed8a3) came back ready at builds, and its job 20261214-210208-spring-04-batch-j01-rebuilt-inputs-2786db5c passed. setup.py tasks wrote J01's landed-tests again (operation 344771adb2ff, JDK 17, judgment J18), and the submission added job 20261214-210208-spring-04-batch-j01-landed-tests-d74ffcf3, superseding -5ad346ed, which was withheld when NullAway on JDK 25 stopped spring-batch-core. The nine other rows are unchanged.",
+      "log_sha256": "dc9e0375b22a60346643942f6efdbde3fd74ed1aa478bddf9899bbd14278d724"
     }
   ],
   "logs": {
@@ -438,6 +446,15 @@
       "lines": 1326,
       "gzip_bytes": null,
       "cutId": "ba4c76a3dc0b931cbaac3e6d185caa92a63c88c62582e320c64a95993d2ce42e",
+      "stream": "a86fee81-faad-435c-86bf-64f05058f441",
+      "generation": 1
+    },
+    "dc9e0375b22a60346643942f6efdbde3fd74ed1aa478bddf9899bbd14278d724": {
+      "url": null,
+      "bytes": 1894090,
+      "lines": 1343,
+      "gzip_bytes": null,
+      "cutId": "0bd271c31ab00ccef6958fbdbff87415f4c93eb8dedeb6da96e918a9bf995dcf",
       "stream": "a86fee81-faad-435c-86bf-64f05058f441",
       "generation": 1
     }
