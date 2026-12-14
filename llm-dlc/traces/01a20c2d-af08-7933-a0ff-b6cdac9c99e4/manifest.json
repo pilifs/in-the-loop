@@ -13,26 +13,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-14T14:07:03.567Z",
-  "duration_seconds": 1756573,
+  "ended": "2026-12-14T17:23:37.640Z",
+  "duration_seconds": 1768367,
   "stats": {
-    "turns": 99,
-    "api_calls": 14749,
-    "tool_calls": 35459,
-    "tool_errors": 744,
+    "turns": 100,
+    "api_calls": 15044,
+    "tool_calls": 36522,
+    "tool_errors": 769,
     "compactions": 64,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 21675598,
-      "output_tokens": 8501860,
-      "cache_read_input_tokens": 4099494528,
+      "input_tokens": 22047254,
+      "output_tokens": 8577643,
+      "cache_read_input_tokens": 4194634329,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 19066,
-    "exec": 13972,
-    "apply_patch": 1870,
+    "Bash": 19828,
+    "exec": 14267,
+    "apply_patch": 1876,
     "wait": 360,
     "sleep": 127,
     "send_message": 43,
@@ -292,6 +292,7 @@
     "jobs/readiness.py",
     "jobs/schema/job-format.json",
     "jobs/setup.py",
+    "jobs/template.py",
     "jobs/test_assembly_publication.py",
     "jobs/test_case_task.py",
     "jobs/test_classpath.py",
@@ -499,6 +500,7 @@
     "llm-dlc/loops/organic-java-pr-product-behaviour-20-additional-cases-results.md",
     "llm-dlc/loops/setup-agent-template.md",
     "llm-dlc/loops/spring-01-core-results.md",
+    "llm-dlc/loops/spring-02-web-setup.md",
     "llm-dlc/loops/spring-boot-merged-pr-links-s01-s50-brief-results.md",
     "llm-dlc/loops/spring-boot-merged-pr-links-t01-t10-brief-results.md",
     "llm-dlc/loops/spring-framework-pr-links-p01-p30-brief-results.md",
@@ -1972,24 +1974,24 @@
     {
       "index": 64,
       "started": "2026-12-14T14:04:53.255Z",
-      "ended": "2026-12-14T14:07:03.567Z",
-      "turns": 1,
-      "api_calls": 8,
+      "ended": "2026-12-14T17:23:37.640Z",
+      "turns": 2,
+      "api_calls": 303,
       "usage": {
-        "input_tokens": 63407,
-        "output_tokens": 4110,
-        "cache_read_input_tokens": 433792,
+        "input_tokens": 435063,
+        "output_tokens": 79893,
+        "cache_read_input_tokens": 95573593,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 74122
+      "peak_context_tokens": 445636
     }
   ],
   "log": {
-    "sha256": "84c005b92a3bb714041766ab8d94ce385d30dc20f8a532f7fa01b7d2aa06eb71",
-    "bytes": 179188800,
-    "lines": 116654,
+    "sha256": "dd7618334456817c5ea4e538479ca0103c02cd5008efbfa3c3212483868488ce",
+    "bytes": 182862944,
+    "lines": 119568,
     "gzip_bytes": null,
-    "cutId": "482f79823f2e8e4d313f058a92da93f6e08420565e624365c2f53f5b92924c16",
+    "cutId": "9b970bb1f12f409d7799510eecc65900b36cd5a58601f393c2a48b0f803adc42",
     "generation": 1,
     "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4"
   },
@@ -8941,6 +8943,110 @@
       "summary": "Ask for the spring-02-web setup and pin its ten cases (verification pending)",
       "body": "One setup request for the ten merged Spring Framework web pull requests of llm-dlc/loops/spring-02-web.md (W01-W10), every case from the task template landed-tests, with the runtime closure kept of the module each brief caller uses: spring-web (W01, W08, W10), spring-web and spring-test (W02-W04, W07), spring-webmvc and spring-test (W05, W09), spring-test (W06, with spring-webmvc). W07 also keeps a detached closure of the JAXB provider the landed tests use (com.sun.xml.bind jaxb-impl and jaxb-core 3.0.2). expand read the profile and each pin's wrapper: JDK 25 with toolchains 17, 21, 25 from sdkman, Gradle 9.7.1 to 9.9.3. All 19 distinct commits are in the bare mirror. Pin job 20261214-143000-spring-02-web-pin-pin-663c97fd, batch spring-02-web-pin.",
       "log_sha256": "84c005b92a3bb714041766ab8d94ce385d30dc20f8a532f7fa01b7d2aa06eb71"
+    },
+    {
+      "change_id": "mknlnzqpuoyzumyovquovuxomkztyvxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare matching Spring Test mocks (verification pending)",
+      "body": "Six test receipts kept only changed modules. Request the public mock JAR and the changed Spring modules together on the original pins, retaining all prior tests and their receipts. The ten existing jobs were unchanged. Checked every new task spec against its operation, validated the request and dry run, and passed all 830 tests in 37 affected suites.\n\nBatch spring-02-web adds 20261214-143000-spring-02-web-w02-caller-runtime-a023ea78, 20261214-143000-spring-02-web-w03-caller-runtime-ac980b59, 20261214-143000-spring-02-web-w04-caller-runtime-b559c947, 20261214-143000-spring-02-web-w05-caller-runtime-af8084c6, 20261214-143000-spring-02-web-w07-caller-runtime-0bc16682 and 20261214-143000-spring-02-web-w09-caller-runtime-e901e009.",
+      "log_sha256": "8ccb61ba5be8d2599bbcc8c2f1edcf7b83a8888e9f17dd7bb0500c1ab4fc9a1a"
+    },
+    {
+      "change_id": "qnlwqtqlnwmxwoylxtnozqltkkmllrol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register Spring Web and 16 caller histories (verification pending)",
+      "body": "Freeze all ten PR pairs in brief order, with matching local Git trees and routing digests. Bind W01, W06, W08 and W10 to the original artifacts. Check written form bytes, same-thread request identity following failure, the native deadline before subscription, and both strict date readers. Each comparison has an unchanged control and independent falsifiers. Six comparisons still need the Spring Test setup.\n\nThe four handoffs, provider locations, classpaths, exact Temurin roles, registrations and manifest identities passed preflight. All 205 tests in six affected suites passed. A second manifest dry run found the same four jobs.\n\nBatch spring-02-web-observations starts with 20261214-155830-spring-02-web-observ-w01-871093e2, 20261214-155830-spring-02-web-observ-w06-64bbbaa0, 20261214-155830-spring-02-web-observ-w08-97deadea and 20261214-155830-spring-02-web-observ-w10-f2e5baa5.",
+      "log_sha256": "7fb50a8b1c823f5ee2ebee805512c945e73065476e2e5847c5215713c853517a"
+    },
+    {
+      "change_id": "tmsxmpuqqxvzqoytkwzxnswrwllnnxvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the form, MockMvc and request deadline reviews",
+      "body": "All 24 observations on W01, W06 and W08 matched. The selected writer emitted field=value, the next successful MockMvc request exposed which binding survived a failure, and resetting the connector left the first native deadline intact. No publisher was subscribed.\n\nMatched nine outputs to the collector and checked all 662 classpath positions and 45 review links. All three reports reopened by PR and landing. In copies, six control substitutions held the dependent claims open and 18 changed observations refuted the corresponding predictions. All 205 tests in six affected suites passed.",
+      "log_sha256": "5c4be441f1ab98514119944438d912d6cb69cdc2c5af0f1eec5ea95c1da83914"
+    },
+    {
+      "change_id": "lnplqskpnsrsyyqrwnrwvlwsrsvrplup",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register servlet tag and reactive form histories",
+      "body": "Pin W03 and W04 to their new Spring Test runtime receipts. The servlet caller retains all five tags across a method and status change. Constructor binding distinguishes an omitted boxed field from a marker, default and explicit value. Both plans retain their original classpath stop. The prepared inputs still await their setup consumers before observation.\n\nThe two receipt files match the original collector outputs byte for byte. Each launch has 196 entries with identical external dependency pairs. Both public plans and all eight questions passed registration checks and 205 tests passed in the six affected suites.",
+      "log_sha256": "55607d3536cafd258bacb6288a86327b2e15388bb94d93c5884e395cf4f79a58"
+    },
+    {
+      "change_id": "oszplypquonuwrtyromnxmslytoqnlsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify signed HTTP dates and record the first four pairs",
+      "body": "Both strict readers preserve first-value selection. The landing accepts one second on either side of the epoch, while both pins reject an empty numeric payload even before a valid field. Record the 16 histories verified to date and the exact original classpath stops of the six pending pairs.\n\nAll eight date readbacks, three collected outputs and 214 classpath entries checked out. Six substitutions refuted a prediction and two control mutations left the dependent questions open. Reopened the report by URL and revision, checked 51 links across the new pages and passed 205 tests in six suites.",
+      "log_sha256": "795c11a5ac47e763b60b1bec41a93cc0792b3a6aed804b8b2b1b2baa3dc89d67"
+    },
+    {
+      "change_id": "ptsmzvtsnvvxoutmyrrysrlzxmmyzynr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind servlet tags and form callers (verification pending)",
+      "body": "Attach W03 and W04 to their completed builds and correct the setup narrative. The new builds ran 220 and 36 upstream tests. Both recovered classpaths preserve the initial Spring archives byte for byte and the original Web scope on each pin.\n\nVerified exact JDK role admission, provider positions and all 784 classpath entries. The six-row observation dry run was stable. All 1,057 tests in 51 affected suites passed.\n\nThe new jobs in spring-02-web-observations are 20261214-155830-spring-02-web-observ-w03-62a07b2c and 20261214-155830-spring-02-web-observ-w04-d9e68fff.",
+      "log_sha256": "c550c1c10c59b0caf052b59f0cea3f7606ca0faa00f3a88f64602a7db94e801f"
+    },
+    {
+      "change_id": "usmkompkkyvmrrvnmyxvpnlkwttyxxsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register XML queue consumption and MVC pattern reuse",
+      "body": "W07 casts the decoded XML collection at the call site and consumes it in both directions. W09 reads both request attributes, changes the id and route prefix, and covers the string matcher on its own. Both registrations retain the missing mock lookup and pin the replacement scopes before measurement.\n\nVerified the two receipts against the collector, including unchanged original Spring archive hashes and the same JAXB provider bytes. Checked eight registrations, both classpath orders and provider positions. All 205 tests passed across the six affected suites.",
+      "log_sha256": "ceb1045c78b422c81e4e24d8694c92bf710e649d308c093efa20ca5c4b5a0f00"
+    },
+    {
+      "change_id": "wooozpvwwwyyrpmryyovxsytlsmxupst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind JAXB and MVC route callers (verification pending)",
+      "body": "W07 and W09 now have collected setup builds, with 27 and 147 tests respectively. W07 adds only the two missing JAXB provider JARs from the same receipt. W09 runs both path strategies through the pinned handler mapping.\n\nVerified the exact JDKs, both module and dependency orders, eight registered questions, and the classpath positions of the providers. The eight-row manifest reproduced every job identity. All 1,057 tests in the 51 affected suites passed.\n\nThe two new jobs in spring-02-web-observations are 20261214-155830-spring-02-web-observ-w07-d1d67a00 and 20261214-155830-spring-02-web-observ-w09-b2eb203c.",
+      "log_sha256": "a32a60f9710c021f67d703436c14bba64b2779fa4f48561fbcdc97002583f2ca"
+    },
+    {
+      "change_id": "sstrurlwlqknxtrknslwqopryrnrykxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register tracing and async histories and retain a review stop",
+      "body": "Complete registration of the 40 Spring Web questions. W02 checks repeated, reversed and retained header values. W05 follows successful and failed sink signals into dispatch and compares exception identity. The new runtime receipts match their collectors and retain every previous Spring archive.\n\nOn W03, all eight tag readbacks matched but the first publication stopped because a receipt-backed Micrometer class was checked as a Spring-built artifact. Keep this first failure with its job reference for a replay from the same evidence. Both new plans passed preflight and all 205 affected tests passed.",
+      "log_sha256": "055a0c53766c680512fdba36e7c920f389e406e4457a165d6fba3e7054f8bc39"
+    },
+    {
+      "change_id": "kvvrukrtrrtymxovtxomxnksmmvnunqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check dependency providers alongside the original project JAR",
+      "body": "A caller may check the origin of a class from its registered runtime scope in addition to the Spring class it tests. Verify the dependency path and digest, recompute the bundle digest against the observation job and require the original provider on that call. Keep the first W03 and W04 publication stops and qualify the same collected evidence without repeating the measurements.\n\nMicrometer tags and reactive constructor binding matched on all 16 reads. Reopened both reviews at their exact landings, matched all six outputs and 784 classpath entries, and challenged both controls and all six non-control claims on both revisions. Rejected a changed path, substituted bytes, mismatched bundle and a call relying on the dependency alone. All 2,446 tests passed across 132 affected suites.",
+      "log_sha256": "895d235881ffab72a56825d806eaa30ab0844a74c07a873195470cd00e68ec40"
+    },
+    {
+      "change_id": "rzonnvtzppuzxnluyyqznoswnzmtomvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind tracing and MVC error callers (verification pending)",
+      "body": "All 16 setup tasks passed. The new W02 and W05 launches use both requested modules from each original revision. All 196 classpath digests at the W02 landing match the corresponding W03 parent positions, including every resolved snapshot. The callers run independently.\n\nChecked the two setup jobs, 11 and 15 upstream tests respectively, the exact toolchain roles, class origins and ordered deployments. The ten-row dry run reproduced all identities. All 1,057 tests in 51 affected suites passed.\n\nThe final observation rows are 20261214-155830-spring-02-web-observ-w02-6a5b6b08 and 20261214-155830-spring-02-web-observ-w05-e3d2eadb.",
+      "log_sha256": "b4e2464fba9addb7c2e84842068172a334b0e5b897f97d9229a431529af14f15"
+    },
+    {
+      "change_id": "vwoosopwqlnolvmmlzzmmylvnmmvzynx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep unchanged Gradle modules named by the caller",
+      "body": "The Spring Web request named its mock module but six original jobs never selected its JAR. For default Gradle source layouts, combine named runtime modules with the changed modules and multi-release owners. Keep an explicit jarModules override authoritative and avoid changing existing operations when the default selection suffices.\n\nA regression for an unchanged fixture failed before the change. Expansion now reproduces the six supplemental specifications and leaves all ten Spring Core specifications unchanged. Checked implicit and explicit module selection, versioned sources and invalid module paths. All 2,443 tests across 131 affected suites passed.",
+      "log_sha256": "f0da38d3b1bd735b6fbbdf14d483e414f1ae4cd7da25c694d053f6c3b9cc6ca3"
+    },
+    {
+      "change_id": "ulzqqtonwtmqowzpkqluyxystmlnqsol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete all 40 Spring Web histories on the original JVMs",
+      "body": "Finish the tracing, async dispatch, XML and MVC route reviews. All ten original caller jobs passed. Across 80 observations, 21 histories changed and 19 stayed stable, including all controls. Both MVC error paths set status 400, but only the landing dispatched the fallback view and supplied its reason. The results page records each finite bound, first stop and evidence path.\n\nReopened ten reports by URL and landing and checked all 30 collected outputs, 3,098 classpath entries and 241 local links. In private copies all 20 control substitutions left dependent claims open and all 60 non-control substitutions refuted their predictions. The ordered submission reports ten covered comparisons and zero strict proofs. All 205 tests across the six affected suites passed.",
+      "log_sha256": "dd7618334456817c5ea4e538479ca0103c02cd5008efbfa3c3212483868488ce"
     }
   ],
   "logs": {
@@ -11975,6 +12081,123 @@
       "lines": 116654,
       "gzip_bytes": null,
       "cutId": "482f79823f2e8e4d313f058a92da93f6e08420565e624365c2f53f5b92924c16",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "8ccb61ba5be8d2599bbcc8c2f1edcf7b83a8888e9f17dd7bb0500c1ab4fc9a1a": {
+      "url": null,
+      "bytes": 180480832,
+      "lines": 117069,
+      "gzip_bytes": null,
+      "cutId": "dedf7c872086d690e30bb869d9bd0e5458f0f46251eaa21e6e512f4edc8803dd",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "7fb50a8b1c823f5ee2ebee805512c945e73065476e2e5847c5215713c853517a": {
+      "url": null,
+      "bytes": 180764271,
+      "lines": 117268,
+      "gzip_bytes": null,
+      "cutId": "ecf7cac9515cddc41ae506dc80d42e935dc5097c7989311bff8fed754b40fde3",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "5c4be441f1ab98514119944438d912d6cb69cdc2c5af0f1eec5ea95c1da83914": {
+      "url": null,
+      "bytes": 181716664,
+      "lines": 118085,
+      "gzip_bytes": null,
+      "cutId": "191369301fc090f1f0f5cae8f32e8e92ce551d6bac814bfbbe2404b3073a459c",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "55607d3536cafd258bacb6288a86327b2e15388bb94d93c5884e395cf4f79a58": {
+      "url": null,
+      "bytes": 181795228,
+      "lines": 118212,
+      "gzip_bytes": null,
+      "cutId": "a22370351cc0cd6579dc85c72dfcc3f73cbb4c6d531def6925d4fb65392bc113",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "795c11a5ac47e763b60b1bec41a93cc0792b3a6aed804b8b2b1b2baa3dc89d67": {
+      "url": null,
+      "bytes": 181880974,
+      "lines": 118365,
+      "gzip_bytes": null,
+      "cutId": "ed5b66d77dd279875aaaaef42e499b0a1d9d2bc29f5030142885bb30ba827995",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "c550c1c10c59b0caf052b59f0cea3f7606ca0faa00f3a88f64602a7db94e801f": {
+      "url": null,
+      "bytes": 182024372,
+      "lines": 118579,
+      "gzip_bytes": null,
+      "cutId": "5c841623c2dc9760e176f5ad0b05f3732e76604bba29da516c283c867895bebe",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "ceb1045c78b422c81e4e24d8694c92bf710e649d308c093efa20ca5c4b5a0f00": {
+      "url": null,
+      "bytes": 182061423,
+      "lines": 118636,
+      "gzip_bytes": null,
+      "cutId": "d044ff4bb7224afb3062c9fe85e852cc70b3bf1b4b2373c67406dfaea9654bc1",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "a32a60f9710c021f67d703436c14bba64b2779fa4f48561fbcdc97002583f2ca": {
+      "url": null,
+      "bytes": 182177703,
+      "lines": 118824,
+      "gzip_bytes": null,
+      "cutId": "6c1a6a709681f3d987c2bcf280c6bdfceb00f3db89c878311aee870939847a30",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "055a0c53766c680512fdba36e7c920f389e406e4457a165d6fba3e7054f8bc39": {
+      "url": null,
+      "bytes": 182386572,
+      "lines": 118998,
+      "gzip_bytes": null,
+      "cutId": "a6c65994f44e3c5f14b59e202fb8fbc914e633c3cc3c9bde12252124103500d6",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "895d235881ffab72a56825d806eaa30ab0844a74c07a873195470cd00e68ec40": {
+      "url": null,
+      "bytes": 182532885,
+      "lines": 119185,
+      "gzip_bytes": null,
+      "cutId": "209255fb53d7d5da10c34bc5baf1ffde8ab54512745c2858ff4c751d2b1be3d9",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "b4e2464fba9addb7c2e84842068172a334b0e5b897f97d9229a431529af14f15": {
+      "url": null,
+      "bytes": 182598733,
+      "lines": 119288,
+      "gzip_bytes": null,
+      "cutId": "ed6bf9d49817edfadd41dd6931ef26ec049ac2d27a23c289017015a5534b3cbf",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "f0da38d3b1bd735b6fbbdf14d483e414f1ae4cd7da25c694d053f6c3b9cc6ca3": {
+      "url": null,
+      "bytes": 182732725,
+      "lines": 119445,
+      "gzip_bytes": null,
+      "cutId": "aba009d0d7b03a2e4f63742aad58d0cd7bc9d6c2c505df8b3d72439c04bc626f",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "dd7618334456817c5ea4e538479ca0103c02cd5008efbfa3c3212483868488ce": {
+      "url": null,
+      "bytes": 182862944,
+      "lines": 119568,
+      "gzip_bytes": null,
+      "cutId": "9b970bb1f12f409d7799510eecc65900b36cd5a58601f393c2a48b0f803adc42",
       "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
       "generation": 1
     }

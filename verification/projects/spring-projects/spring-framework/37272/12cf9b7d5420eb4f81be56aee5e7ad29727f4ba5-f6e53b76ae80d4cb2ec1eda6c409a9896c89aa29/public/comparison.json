@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37272",
+  "revisions": {
+    "parent": "12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5",
+    "fix": "f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29"
+  },
+  "entry": "org.springframework.web.servlet.mvc.method.RequestMappingInfoHandlerMapping",
+  "questions": [
+    {
+      "id": "W09.1",
+      "role": "Intent",
+      "basis": "The new attribute describes the route selected by the mapping. Its source template is independent of the concrete ID.",
+      "deployment": "pins",
+      "control": "W09.3",
+      "expected": {
+        "parent": {
+          "return": "status=200 body=7 text=/books/{id} parsed=absent"
+        },
+        "fix": {
+          "return": "status=200 body=7 text=/books/{id} parsed=PathPattern(/books/{id})"
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "Request `/books/7`.",
+      "prediction": "Both report 200, body `7` and text `/books/{id}`. The second key is absent → a `PathPattern` whose `getPatternString()` matches the text.",
+      "refutation": "Only a string appears under the new key or the old text changes."
+    },
+    {
+      "id": "W09.2",
+      "role": "Variation",
+      "basis": "The route is unchanged while the captured value changes.",
+      "deployment": "pins",
+      "control": "W09.3",
+      "expected": {
+        "parent": {
+          "return": "status=200 body=8 text=/books/{id} parsed=absent"
+        },
+        "fix": {
+          "return": "status=200 body=8 text=/books/{id} parsed=PathPattern(/books/{id})"
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Replace only segment `7` with `8`.",
+      "prediction": "Both report 200 and body `8` with unchanged pattern text. The second key is absent → the same template as a `PathPattern`.",
+      "refutation": "The object or string is specialized to one ID."
+    },
+    {
+      "id": "W09.3",
+      "role": "Control",
+      "basis": "No parsed pattern was used in this configuration.",
+      "deployment": "pins",
+      "control": "W09.3",
+      "expected": {
+        "parent": {
+          "return": "status=200 body=7 text=/books/{id} parsed=absent"
+        },
+        "fix": {
+          "return": "status=200 body=7 text=/books/{id} parsed=absent"
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Keep `/books/7` and select the string matcher with `setPatternParser(null)`.",
+      "prediction": "Both return 200, `7`, the original text and no parsed pattern.",
+      "refutation": "A synthetic parsed attribute appears or the old attribute vanishes."
+    },
+    {
+      "id": "W09.4",
+      "role": "Challenge",
+      "basis": "A reusable route accepts another ID and enforces its fixed prefix.",
+      "deployment": "pins",
+      "control": "W09.3",
+      "expected": {
+        "parent": {
+          "return": "status=200 body=7 text=/books/{id} parsed=absent"
+        },
+        "fix": {
+          "return": "status=200 body=7 text=/books/{id} parsed=PathPattern(/books/{id}) book={id=9} authors=null"
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "After matching `/books/7`, call `matchAndExtract` on the exposed object with `PathContainer.parsePath(\"/books/9\")` and then `/authors/9`.",
+      "prediction": "Parent has no object. The merge extracts `id=9` for the first path and returns null for the second.",
+      "refutation": "A literal reconstruction rejects a new ID, or an overly broad pattern accepts another route."
+    }
+  ]
+}

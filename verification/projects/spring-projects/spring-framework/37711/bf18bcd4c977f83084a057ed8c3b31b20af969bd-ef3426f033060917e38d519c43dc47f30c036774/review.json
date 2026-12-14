@@ -1,0 +1,635 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37711",
+  "kind": "landed",
+  "summary": "Spring Framework #37711 · Consume an XML collection through its requested queue interface",
+  "revisions": {
+    "parent": "bf18bcd4c977f83084a057ed8c3b31b20af969bd",
+    "fix": "ef3426f033060917e38d519c43dc47f30c036774"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/bf18bcd4c977f83084a057ed8c3b31b20af969bd...ef3426f033060917e38d519c43dc47f30c036774",
+  "submittedHead": "1794f540b9b277b5f102b7ace15db24306b78384",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "W07.1",
+      "role": "Intent",
+      "basis": "The requested interface must be usable and normal insertion into this FIFO queue follows XML order.",
+      "deployment": "pins",
+      "control": "W07.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 set=true queue=false cast=java.lang.ClassCastException cause=null retained=2"
+        },
+        "fix": {
+          "return": "size=2 set=false queue=true polls=B,A,null empty=true"
+        }
+      },
+      "domain": "Read items with IDs `B, A` as a queue.",
+      "statement": "The caller’s cast throws `ClassCastException` → `poll` yields `B`, `A`, then null.",
+      "falsifier": "A set is returned, order changes, or a third item appears.",
+      "observerChallenge": {
+        "alternative": "A set is returned, order changes, or a third item appears.",
+        "observation": "Read items with IDs `B, A` as a queue. The caller’s cast throws `ClassCastException` → `poll` yields `B`, `A`, then null.",
+        "independentControl": "W07.3 — List binding already preserves document order and uses the same JAXB element mapping."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W07.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=2 set=true queue=false cast=java.lang.ClassCastException cause=null retained=2"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W07.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=2 set=false queue=true polls=B,A,null empty=true"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W07.2",
+      "role": "Variation",
+      "basis": "Only the source order changed. Delivery must reverse with it.",
+      "deployment": "pins",
+      "control": "W07.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 set=true queue=false cast=java.lang.ClassCastException cause=null retained=2"
+        },
+        "fix": {
+          "return": "size=2 set=false queue=true polls=A,B,null empty=true"
+        }
+      },
+      "domain": "Reverse just the two XML children to `A, B`.",
+      "statement": "The same cast fails → `A`, `B`, then null.",
+      "falsifier": "The new queue still yields `B` first or loses an item.",
+      "observerChallenge": {
+        "alternative": "The new queue still yields `B` first or loses an item.",
+        "observation": "Reverse just the two XML children to `A, B`. The same cast fails → `A`, `B`, then null.",
+        "independentControl": "W07.3 — List binding already preserves document order and uses the same JAXB element mapping."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W07.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=2 set=true queue=false cast=java.lang.ClassCastException cause=null retained=2"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W07.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=2 set=false queue=true polls=A,B,null empty=true"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W07.3",
+      "role": "Control",
+      "basis": "List binding already preserves document order and uses the same JAXB element mapping.",
+      "deployment": "pins",
+      "control": "W07.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 set=false list=B,A"
+        },
+        "fix": {
+          "return": "size=2 set=false list=B,A"
+        }
+      },
+      "domain": "Read the original document as `List<Item>` and access positions 0 and 1.",
+      "statement": "Both yield a two-element list in order `B, A`.",
+      "falsifier": "Either index is wrong, missing or accompanied by extra elements.",
+      "observerChallenge": {
+        "alternative": "Either index is wrong, missing or accompanied by extra elements.",
+        "observation": "Read the original document as `List<Item>` and access positions 0 and 1. Both yield a two-element list in order `B, A`.",
+        "independentControl": "List binding already preserves document order and uses the same JAXB element mapping."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W07.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=2 set=false list=B,A"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W07.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=2 set=false list=B,A"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W07.4",
+      "role": "Challenge",
+      "basis": "A FIFO-only replacement cannot satisfy both ends of the requested subtype.",
+      "deployment": "pins",
+      "control": "W07.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 set=true deque=false cast=java.lang.ClassCastException cause=null retained=2"
+        },
+        "fix": {
+          "return": "size=2 set=false deque=true last=A first=B empty=true"
+        }
+      },
+      "domain": "Read the original document as `Deque<Item>`. Remove last, then first, then inspect emptiness.",
+      "statement": "The deque cast fails → `A`, `B`, then empty.",
+      "falsifier": "The result is only a queue, the tail is wrong or an element remains.",
+      "observerChallenge": {
+        "alternative": "A replacement might expose a FIFO queue without implementing both deque operations, or sort rather than preserve insertion order.",
+        "observation": "Read the interface and size before casting, then poll through null or remove from opposite ends and check emptiness.",
+        "independentControl": "W07.3 — List binding already preserves document order and uses the same JAXB element mapping."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W07.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=2 set=true deque=false cast=java.lang.ClassCastException cause=null retained=2"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W07.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "size=2 set=false deque=true last=A first=B empty=true"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261214-155830-spring-02-web-observ-w07-d1d67a00",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "eef07437ea22b7cbaa5a24ff8b0fa392d7fac8a6",
+      "finishedAt": "2026-12-14T17:00:52+00:00",
+      "receiptSha256": "4905f5b2d932110a9182ed4480653704e673ef62921e01e877f8ec2543e8f16f",
+      "specification": "../../../../../jobs/2026/12/14/20261214-155830-spring-02-web-observ-w07-d1d67a00.json",
+      "wallSeconds": 386.6,
+      "evidence": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-02-web/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/29de7a257a5c4ad853ad7fd82cedae759e29d8d42f4318c8e7e45f4e211a3046.json",
+        "job": "20261214-143000-spring-02-web-w07-landed-tests-5dfcfaf0",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/5d39b3b4086282425c2adc1146e17134b8f26af702cb02def86229403804da50.json",
+        "job": "20261214-143000-spring-02-web-w07-caller-runtime-0bc16682",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "W07.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 3741.245279,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "New two-element XML document and public item class. Both deployments use the JAXB provider from the detached jaxbProvider scope of the W07 receipt.",
+  "planSha256": "805e632b619ee309ff6a47f2e5f0648c221b8cccfcaa694d3ac7a6a9f314acbd",
+  "assessment": null,
+  "setupLimitation": {
+    "operation": "Building the caller classpath stopped before compilation. The receipt 29de7a257a5c records no runtime scope of spring-test at the fix: it has spring-web. The caller-runtime task explicitly built the public mocks with the same source pair and retained both scopes.",
+    "receipts": [
+      {
+        "title": "Original landed-tests receipt",
+        "path": "../../../../../readiness/receipts/29de7a257a5c4ad853ad7fd82cedae759e29d8d42f4318c8e7e45f4e211a3046.json",
+        "sha256": "b347779accbf57a381b7c12808fdb4ded2573fdb7922f6f99c4a11ca0695da99"
+      },
+      {
+        "title": "Caller runtime with matching Spring Test",
+        "path": "../../../../../readiness/receipts/5d39b3b4086282425c2adc1146e17134b8f26af702cb02def86229403804da50.json",
+        "sha256": "432d8772225e78886de555db3e550861a8c9a35d79e6fec51c299a0841fe8b10"
+      }
+    ]
+  },
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-framework/pull/37711",
+    "revisions": {
+      "parent": "bf18bcd4c977f83084a057ed8c3b31b20af969bd",
+      "fix": "ef3426f033060917e38d519c43dc47f30c036774"
+    },
+    "trees": {
+      "parent": "d30d06092fd9792b2ed15f5c8fbbc26b19f754bc",
+      "fix": "eb51973724e29f93a1809b35f16976c8972502dd"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-web/src/main/java/org/springframework/http/converter/xml/Jaxb2CollectionHttpMessageConverter.java",
+            "blob": "2a1a9fb1a8446c485aa29423028dfc592862a8aa",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/main/java/org/springframework/http/converter/xml/Jaxb2CollectionHttpMessageConverter.java",
+            "blob": "8399a58e227118753e71e56c81f04418374965ab",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-web/src/test/java/org/springframework/http/converter/xml/Jaxb2CollectionHttpMessageConverterTests.java",
+            "blob": "f0000ec4421c29ebfacef7a7ff473c7b27dcafe1",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/test/java/org/springframework/http/converter/xml/Jaxb2CollectionHttpMessageConverterTests.java",
+            "blob": "b5a6951e3c521888896fea3ef5f20c9b76d736e5",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "W07.1",
+      "domain": "Read items with IDs `B, A` as a queue.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The caller’s cast throws `ClassCastException` → `poll` yields `B`, `A`, then null.",
+      "basis": "The requested interface must be usable and normal insertion into this FIFO queue follows XML order.",
+      "falsifier": "A set is returned, order changes, or a third item appears.",
+      "control": "W07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "size=2 set=true queue=false cast=java.lang.ClassCastException cause=null retained=2"
+        },
+        "fix": {
+          "return": "size=2 set=false queue=true polls=B,A,null empty=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "observed": {
+            "return": "size=2 set=true queue=false cast=java.lang.ClassCastException cause=null retained=2"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "observed": {
+            "return": "size=2 set=false queue=true polls=B,A,null empty=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W07.2",
+      "domain": "Reverse just the two XML children to `A, B`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "The same cast fails → `A`, `B`, then null.",
+      "basis": "Only the source order changed. Delivery must reverse with it.",
+      "falsifier": "The new queue still yields `B` first or loses an item.",
+      "control": "W07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "size=2 set=true queue=false cast=java.lang.ClassCastException cause=null retained=2"
+        },
+        "fix": {
+          "return": "size=2 set=false queue=true polls=A,B,null empty=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "observed": {
+            "return": "size=2 set=true queue=false cast=java.lang.ClassCastException cause=null retained=2"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "observed": {
+            "return": "size=2 set=false queue=true polls=A,B,null empty=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W07.3",
+      "domain": "Read the original document as `List<Item>` and access positions 0 and 1.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both yield a two-element list in order `B, A`.",
+      "basis": "List binding already preserves document order and uses the same JAXB element mapping.",
+      "falsifier": "Either index is wrong, missing or accompanied by extra elements.",
+      "control": "W07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "size=2 set=false list=B,A"
+        },
+        "fix": {
+          "return": "size=2 set=false list=B,A"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "observed": {
+            "return": "size=2 set=false list=B,A"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "observed": {
+            "return": "size=2 set=false list=B,A"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W07.4",
+      "domain": "Read the original document as `Deque<Item>`. Remove last, then first, then inspect emptiness.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "The deque cast fails → `A`, `B`, then empty.",
+      "basis": "A FIFO-only replacement cannot satisfy both ends of the requested subtype.",
+      "falsifier": "The result is only a queue, the tail is wrong or an element remains.",
+      "control": "W07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "size=2 set=true deque=false cast=java.lang.ClassCastException cause=null retained=2"
+        },
+        "fix": {
+          "return": "size=2 set=false deque=true last=A first=B empty=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "observed": {
+            "return": "size=2 set=true deque=false cast=java.lang.ClassCastException cause=null retained=2"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w07-d1d67a00/observations.json",
+          "observed": {
+            "return": "size=2 set=false deque=true last=A first=B empty=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "W07.1",
+      "W07.2",
+      "W07.3",
+      "W07.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "caller-runtime"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "5d39b3b4086282425c2adc1146e17134b8f26af702cb02def86229403804da50",
+        "jobReceiptSha256": "9da0a6aa1f01249f67f4397134a76dc8b78f62b4122cea80f01431e5fb1343d9",
+        "revisions": {
+          "parent": "bf18bcd4c977f83084a057ed8c3b31b20af969bd",
+          "fix": "ef3426f033060917e38d519c43dc47f30c036774"
+        }
+      },
+      "observation": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "caller-runtime"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "5d39b3b4086282425c2adc1146e17134b8f26af702cb02def86229403804da50",
+        "jobReceiptSha256": "9da0a6aa1f01249f67f4397134a76dc8b78f62b4122cea80f01431e5fb1343d9",
+        "revisions": {
+          "parent": "bf18bcd4c977f83084a057ed8c3b31b20af969bd",
+          "fix": "ef3426f033060917e38d519c43dc47f30c036774"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}

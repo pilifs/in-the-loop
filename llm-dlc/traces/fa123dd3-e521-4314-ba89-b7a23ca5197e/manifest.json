@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-14T14:10:34.926Z",
-  "ended": "2026-12-14T15:43:49.699Z",
-  "duration_seconds": 5595,
+  "ended": "2026-12-14T15:48:30.860Z",
+  "duration_seconds": 5876,
   "stats": {
-    "turns": 8,
-    "api_calls": 80,
-    "tool_calls": 82,
+    "turns": 11,
+    "api_calls": 85,
+    "tool_calls": 86,
     "tool_errors": 2,
-    "compactions": 2,
+    "compactions": 3,
     "peak_context_tokens": 164645,
     "usage": {
-      "input_tokens": 162,
-      "output_tokens": 42441,
-      "cache_read_input_tokens": 8893564,
-      "cache_creation_input_tokens": 335514
+      "input_tokens": 172,
+      "output_tokens": 45853,
+      "cache_read_input_tokens": 9267726,
+      "cache_creation_input_tokens": 385689
     }
   },
   "tools": {
-    "Bash": 73,
+    "Bash": 77,
     "Read": 6,
     "Edit": 2,
     "Write": 1
@@ -69,24 +69,38 @@
     {
       "index": 2,
       "started": "2026-12-14T14:36:57.554Z",
-      "ended": "2026-12-14T15:43:49.699Z",
+      "ended": "2026-12-14T15:44:25.316Z",
       "turns": 4,
-      "api_calls": 16,
+      "api_calls": 18,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 8651,
-        "cache_read_input_tokens": 1358765,
-        "cache_creation_input_tokens": 112419
+        "input_tokens": 38,
+        "output_tokens": 9824,
+        "cache_read_input_tokens": 1612681,
+        "cache_creation_input_tokens": 114227
       },
-      "peak_context_tokens": 126272
+      "peak_context_tokens": 128080
+    },
+    {
+      "index": 3,
+      "started": "2026-12-14T15:44:51.773Z",
+      "ended": "2026-12-14T15:48:30.860Z",
+      "turns": 3,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 2239,
+        "cache_read_input_tokens": 120246,
+        "cache_creation_input_tokens": 48367
+      },
+      "peak_context_tokens": 62220
     }
   ],
   "log": {
-    "sha256": "a0d54b107ff9ca32fd9c500a1159ae52f1861afad877a28b82a07e386e784174",
-    "bytes": 689497,
-    "lines": 385,
+    "sha256": "fc185f698ffa4dad54ec997139f3022de2701b8f2b8b0e05cbe6d25802e0f2df",
+    "bytes": 735486,
+    "lines": 442,
     "gzip_bytes": null,
-    "cutId": "9d7079ecdddfdef667fa91efc9887efc60cda3a21a7ba7805e308d9ec56d9634",
+    "cutId": "1629a0ec1515cd1a91ce7c1fd6d4b29c7ca43f32c8f91b98156e77e987fedf59",
     "generation": 1,
     "stream": "fa123dd3-e521-4314-ba89-b7a23ca5197e"
   },
@@ -123,6 +137,14 @@
       "summary": "Record the spring-02-web setup as complete: ten tasks ready at tests-run",
       "body": "All ten resolution jobs (20261214-141953-resolve-...) published a ready receipt with an offline run that passed, and all ten task jobs (20261214-143000-spring-02-web-wNN-landed-tests-...) passed on the prepared inputs; setup.py wait --phase tasks settled and setup.py record wrote the record into llm-dlc/loops/spring-02-web-setup.md: 10 asked, 10 ready, 0 withheld, judgments J1-J5. Tests executed per receipt range from 11 (W02) to 220 (W03). No receipt warns and no source is proposed. W07's receipt holds the jaxbProvider scope on both sides; W06's parent is build-only (it holds none of the landed test classes). The page's hand-written part says so, with the signature and version notes.",
       "log_sha256": "a0d54b107ff9ca32fd9c500a1159ae52f1861afad877a28b82a07e386e784174"
+    },
+    {
+      "change_id": "mknlnzqpuoyzumyovquovuxomkztyvxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare matching Spring Test mocks (verification pending)",
+      "body": "Six test receipts kept only changed modules. Request the public mock JAR and the changed Spring modules together on the original pins, retaining all prior tests and their receipts. The ten existing jobs were unchanged. Checked every new task spec against its operation, validated the request and dry run, and passed all 830 tests in 37 affected suites.\n\nBatch spring-02-web adds 20261214-143000-spring-02-web-w02-caller-runtime-a023ea78, 20261214-143000-spring-02-web-w03-caller-runtime-ac980b59, 20261214-143000-spring-02-web-w04-caller-runtime-b559c947, 20261214-143000-spring-02-web-w05-caller-runtime-af8084c6, 20261214-143000-spring-02-web-w07-caller-runtime-0bc16682 and 20261214-143000-spring-02-web-w09-caller-runtime-e901e009.",
+      "log_sha256": "fc185f698ffa4dad54ec997139f3022de2701b8f2b8b0e05cbe6d25802e0f2df"
     }
   ],
   "logs": {
@@ -159,6 +181,15 @@
       "lines": 385,
       "gzip_bytes": null,
       "cutId": "9d7079ecdddfdef667fa91efc9887efc60cda3a21a7ba7805e308d9ec56d9634",
+      "stream": "fa123dd3-e521-4314-ba89-b7a23ca5197e",
+      "generation": 1
+    },
+    "fc185f698ffa4dad54ec997139f3022de2701b8f2b8b0e05cbe6d25802e0f2df": {
+      "url": null,
+      "bytes": 735486,
+      "lines": 442,
+      "gzip_bytes": null,
+      "cutId": "1629a0ec1515cd1a91ce7c1fd6d4b29c7ca43f32c8f91b98156e77e987fedf59",
       "stream": "fa123dd3-e521-4314-ba89-b7a23ca5197e",
       "generation": 1
     }

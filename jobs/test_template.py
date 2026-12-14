@@ -55,7 +55,8 @@ class OnFile(unittest.TestCase):
         files = sorted(template.PROFILES.glob("*/*.json"))
         self.assertGreaterEqual(len(files), 37)
         for bad in ({"jdk":"8"},{"base":"../bad"},{"testTasks":["/bad"]},{"attachedClassifiers":True},
-                    {"classpathScopes":["unknown"]},{"inputRepositories":[{"repository":"invalid"}]},
+                    {"runtime":["../sibling"]},{"runtime":"app"},{"classpathScopes":["unknown"]},
+                    {"inputRepositories":[{"repository":"invalid"}]},
                     {"inputRepositories": None}, {"jdkRules": 21}, {"jdkRules":[{"when":{}, "jdk":1}]},
                     {"jdkRules":[{"when":{"pomMatches":"("},"jdk":8}]}):
             self.assertTrue(template.profile_problems({"schema":template.PROFILE,"repository":"a/b",**bad}))
@@ -422,6 +423,15 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         made = template.expanded(named, named["cases"][0], FOLDER, [], self.profiles)
         self.assertEqual((made["task"]["level"], made["task"]["tests"]["min"], "tests" in made["task"]["describes"]), ("tests-run", 1, False))
         self.assertNotIn("jarModules", made["spec"])
+        # A caller needs an unchanged fixture module alongside the changed production module.
+        case = named["cases"][0]
+        case["template"]["runtime"] = ["."]
+        self.assertNotIn("jarModules", template.expanded(named, case, FOLDER, [], self.profiles)["spec"])
+        case["template"]["runtime"] = [".", "fixtures"]
+        expanded = template.expanded(named, case, FOLDER, [], self.profiles)
+        self.assertEqual(expanded["spec"]["jarModules"], [".", "fixtures"])
+        self.assertEqual(expanded["spec"]["runtime"], [".", "fixtures"])
+        self.assertNotEqual(expanded["task"]["describes"]["spec"]["sha256"], made["task"]["describes"]["spec"]["sha256"])
         # Spring-01 C09 only changed src/main/java24. Keep its owning JAR even
         # with explicitly chosen tests, and respect a case's explicit override.
         self.write("spring-core/src/main/java24/org/example/Factory.java", "class Factory {}")
@@ -433,10 +443,13 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         built = template.expanded(named, case, FOLDER, [], self.profiles)
         self.assertEqual(built["spec"]["jarModules"], ["spring-core"])
         self.assertEqual(built["task"]["level"], "tests-run")
+        case["template"]["runtime"] = ["fixtures"]
+        self.assertEqual(template.expanded(named, case, FOLDER, [], self.profiles)["spec"]["jarModules"],
+                         ["fixtures", "spring-core"])
         case["template"]["jarModules"] = ["explicit"]
         self.assertEqual(template.expanded(named, case, FOLDER, [], self.profiles)["spec"]["jarModules"], ["explicit"])
-        self.assertEqual(template.versioned_jar_modules(["src/main/java9/p/F.java", "m/src/main/java/p/A.java",
-                         "m/src/main/java21/p/A.java", "r/src/main/resources/lookup", "t/src/test/java24/p/T.java"]),
+        self.assertEqual(template.gradle_jar_modules(["src/main/java9/p/F.java", "m/src/main/java/p/A.java",
+                         "m/src/main/java21/p/A.java", "r/src/main/resources/lookup", "t/src/test/java24/p/T.java"], True),
                          [".", "m", "r"])
         # A tree that is no build the template knows says so, with what to do.
         plain = self.asked(self.fix, self.parent)

@@ -1,0 +1,780 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37849",
+  "kind": "landed",
+  "summary": "Spring Framework #37849 · Preserve servlet metric labels when reusing key values",
+  "revisions": {
+    "parent": "0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120",
+    "fix": "d3a75df5a800d1235addca1cc2c96a5a140e48f2"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120...d3a75df5a800d1235addca1cc2c96a5a140e48f2",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "W03.1",
+      "role": "Intent",
+      "basis": "503 belongs to the server error series. The request method and numeric status are independent inputs.",
+      "deployment": "pins",
+      "control": "W03.3",
+      "expected": {
+        "parent": {
+          "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+        },
+        "fix": {
+          "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+        }
+      },
+      "domain": "Set status 503.",
+      "statement": "Both return `[GET, SERVER_ERROR, 503]`.",
+      "falsifier": "A shifted series index, duplicate tag or altered status.",
+      "observerChallenge": {
+        "alternative": "A shifted series index, duplicate tag or altered status.",
+        "observation": "Set status 503. Both return `[GET, SERVER_ERROR, 503]`.",
+        "independentControl": "W03.3 — Success already had its own label before the optimization."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W03.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W03.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W03.2",
+      "role": "Variation",
+      "basis": "The regression distinguishes an unregistered non-success code from an enumerated 5xx status.",
+      "deployment": "pins",
+      "control": "W03.3",
+      "expected": {
+        "parent": {
+          "return": "[exception=none, method=GET, outcome=UNKNOWN, status=599, uri=/orders/{id}]"
+        },
+        "fix": {
+          "return": "[exception=none, method=GET, outcome=UNKNOWN, status=599, uri=/orders/{id}]"
+        }
+      },
+      "domain": "Change only 503 to 599.",
+      "statement": "Both return `[GET, UNKNOWN, 599]`.",
+      "falsifier": "A numeric-series shortcut emits `SERVER_ERROR`.",
+      "observerChallenge": {
+        "alternative": "A numeric-series shortcut emits `SERVER_ERROR`.",
+        "observation": "Change only 503 to 599. Both return `[GET, UNKNOWN, 599]`.",
+        "independentControl": "W03.3 — Success already had its own label before the optimization."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W03.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[exception=none, method=GET, outcome=UNKNOWN, status=599, uri=/orders/{id}]"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W03.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[exception=none, method=GET, outcome=UNKNOWN, status=599, uri=/orders/{id}]"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W03.3",
+      "role": "Control",
+      "basis": "Success already had its own label before the optimization.",
+      "deployment": "pins",
+      "control": "W03.3",
+      "expected": {
+        "parent": {
+          "return": "[exception=none, method=GET, outcome=SUCCESS, status=200, uri=/orders/{id}]"
+        },
+        "fix": {
+          "return": "[exception=none, method=GET, outcome=SUCCESS, status=200, uri=/orders/{id}]"
+        }
+      },
+      "domain": "Set status 200 with the same GET.",
+      "statement": "Both return `[GET, SUCCESS, 200]`.",
+      "falsifier": "The label becomes `SUCCESSFUL` or a non-success value.",
+      "observerChallenge": {
+        "alternative": "The label becomes `SUCCESSFUL` or a non-success value.",
+        "observation": "Set status 200 with the same GET. Both return `[GET, SUCCESS, 200]`.",
+        "independentControl": "Success already had its own label before the optimization."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W03.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[exception=none, method=GET, outcome=SUCCESS, status=200, uri=/orders/{id}]"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W03.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[exception=none, method=GET, outcome=SUCCESS, status=200, uri=/orders/{id}]"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W03.4",
+      "role": "Challenge",
+      "basis": "Unknown methods use a fixed label. Reusing immutable values must allow a new observation without mutating prior readings.",
+      "deployment": "pins",
+      "control": "W03.3",
+      "expected": {
+        "parent": {
+          "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}] / [exception=none, method=UNKNOWN, outcome=REDIRECTION, status=302, uri=/orders/{id}] / retained=[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+        },
+        "fix": {
+          "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}] / [exception=none, method=UNKNOWN, outcome=REDIRECTION, status=302, uri=/orders/{id}] / retained=[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+        }
+      },
+      "domain": "Retain the first 503 tag collection. On the same context replace the method with `SPRING` and set status 302. Read again and revisit the retained collection.",
+      "statement": "Both return `[UNKNOWN, REDIRECTION, 302]` for the new call and the original 503 tuple for the first.",
+      "falsifier": "A previous tag persists in the new call, the raw method appears or the stored values change.",
+      "observerChallenge": {
+        "alternative": "The convention could cache the previous method or outcome on the context, or mutate an earlier tag collection.",
+        "observation": "Read every key and value in iteration order, change the method and status together and iterate the retained tags again.",
+        "independentControl": "W03.3 — Success already had its own label before the optimization."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W03.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}] / [exception=none, method=UNKNOWN, outcome=REDIRECTION, status=302, uri=/orders/{id}] / retained=[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W03.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}] / [exception=none, method=UNKNOWN, outcome=REDIRECTION, status=302, uri=/orders/{id}] / retained=[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261214-155830-spring-02-web-observ-w03-62a07b2c",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "295577764eaf92fe354a7bc2336700839474b4bc",
+      "finishedAt": "2026-12-14T16:45:41+00:00",
+      "receiptSha256": "267e486c99bb31c6a48b89876b86cf638b09aecc404419995a87d97eb14b743a",
+      "specification": "../../../../../jobs/2026/12/14/20261214-155830-spring-02-web-observ-w03-62a07b2c.json",
+      "wallSeconds": 416.0,
+      "evidence": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-02-web/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/024fe6899ea6c1f56cedd545986f45ce6617d03e91684bce1955e06a39d1dd98.json",
+        "job": "20261214-143000-spring-02-web-w03-landed-tests-516f6d03",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/46581051a48b5203c652b1c38e6991f75cd32e1593df7b5e2e4dc10b2dc587e7.json",
+        "job": "20261214-143000-spring-02-web-w03-caller-runtime-ac980b59",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "W03.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 2830.51757,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "EW-1. The servlet factory is the same Java source in the W02 and W03 callers. Each pair compiles it independently. No earlier result transfers.",
+  "planSha256": "06e8499dce33e45d16bd53d1c28f373157120746b9fb6e5923f44326b23f5803",
+  "assessment": null,
+  "firstPublicationStop": {
+    "receipt": "first-publication-stop.json",
+    "sha256": "e017d5822f6154fbaefd597e3f7705710cb230fbd375ac6d621d5c9893976c8d",
+    "reason": "Checking provider origins in 20261214-155830-spring-02-web-observ-w03-62a07b2c stopped at io.micrometer.common.KeyValues (Micrometer Commons, index 79). The publisher reported “the observed public provider is not the setup-bound original”. The JVM had checked both the Spring providers and this dependency against their registered positions."
+  },
+  "setupLimitation": {
+    "operation": "Building the caller classpath stopped before compilation. The receipt 024fe6899ea6 records no runtime scope of spring-test at the fix: it has spring-web, spring-webflux. The caller-runtime task explicitly built the public mocks with the same source pair and retained both scopes.",
+    "receipts": [
+      {
+        "title": "Original landed-tests receipt",
+        "path": "../../../../../readiness/receipts/024fe6899ea6c1f56cedd545986f45ce6617d03e91684bce1955e06a39d1dd98.json",
+        "sha256": "9c87fdcca368b70f196b28a2607ab951aecd1cfd2379fa201e54f100b10a9a2c"
+      },
+      {
+        "title": "Caller runtime with matching Spring Test",
+        "path": "../../../../../readiness/receipts/46581051a48b5203c652b1c38e6991f75cd32e1593df7b5e2e4dc10b2dc587e7.json",
+        "sha256": "6078b2b894f9d9b920f6983e6922b7f3e6a146d85bcff396d08dbfa5911b51a8"
+      }
+    ]
+  },
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-framework/pull/37849",
+    "revisions": {
+      "parent": "0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120",
+      "fix": "d3a75df5a800d1235addca1cc2c96a5a140e48f2"
+    },
+    "trees": {
+      "parent": "3435d07d1517d9119d81c548591834c2852b4903",
+      "fix": "fd92b1038bf0a90cce9c346dcc89dcb241180e79"
+    },
+    "changedFiles": 12,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-web/src/main/java/org/springframework/http/client/observation/DefaultClientRequestObservationConvention.java",
+            "blob": "9def2bebc084d72cda4cfa76dc3653cda3b82727",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/main/java/org/springframework/http/client/observation/DefaultClientRequestObservationConvention.java",
+            "blob": "129275405e97e5763d7b757b0a6dd57078d87ec8",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-web/src/main/java/org/springframework/http/server/observation/DefaultServerRequestObservationConvention.java",
+            "blob": "06ee3b5bd3d7fe83fbf40976281fa2f6651041d6",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/main/java/org/springframework/http/server/observation/DefaultServerRequestObservationConvention.java",
+            "blob": "bd163916bac04b17357506b8937f2ef4d424ffc8",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-web/src/main/java/org/springframework/http/server/observation/OpenTelemetryServerRequestObservationConvention.java",
+            "blob": "7014af9630d984b5c61a5a6918c475240623633f",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/main/java/org/springframework/http/server/observation/OpenTelemetryServerRequestObservationConvention.java",
+            "blob": "7c898b88d4cc0a2682445ae04dd68592024a18ea",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-web/src/main/java/org/springframework/http/server/reactive/observation/DefaultServerRequestObservationConvention.java",
+            "blob": "715d0af80e86c291df75a997f960388d2b7eefb2",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/main/java/org/springframework/http/server/reactive/observation/DefaultServerRequestObservationConvention.java",
+            "blob": "6bdcaa1886a9dae3676d9f5e71183321f6579062",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-web/src/main/java/org/springframework/http/server/reactive/observation/OpenTelemetryServerRequestObservationConvention.java",
+            "blob": "4c0a1691c1b7135302cd69ad7595caa5791a5693",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/main/java/org/springframework/http/server/reactive/observation/OpenTelemetryServerRequestObservationConvention.java",
+            "blob": "bf3c28fdbe94bc8276336eb1631ff45c23732904",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-webflux/src/main/java/org/springframework/web/reactive/function/client/DefaultClientRequestObservationConvention.java",
+            "blob": "a657d617ba58d9624038f179e48d74a17f5dcb5f",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-webflux/src/main/java/org/springframework/web/reactive/function/client/DefaultClientRequestObservationConvention.java",
+            "blob": "56d09f2003e9d64fd0a6121e1a36a58520cc2a14",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-web/src/test/java/org/springframework/http/client/observation/DefaultClientRequestObservationConventionTests.java",
+            "blob": "e4310596c298755ed538fa205ae1c35b98281780",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/test/java/org/springframework/http/client/observation/DefaultClientRequestObservationConventionTests.java",
+            "blob": "64489003cacfe181de2f7bb5946f8de12ef76314",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-web/src/test/java/org/springframework/http/server/observation/DefaultServerRequestObservationConventionTests.java",
+            "blob": "2b09642bd94d7437795b69a52d9c691f6370bde0",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/test/java/org/springframework/http/server/observation/DefaultServerRequestObservationConventionTests.java",
+            "blob": "14f33baa1570d0f53517c23baf690bd4c3d998b2",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-web/src/test/java/org/springframework/http/server/observation/OpenTelemetryServerRequestObservationConventionTests.java",
+            "blob": "9cd67e707870b77f39048b4693c70745b53aa3ee",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/test/java/org/springframework/http/server/observation/OpenTelemetryServerRequestObservationConventionTests.java",
+            "blob": "fdc42b2378b08b0e256ef08a7e3ee9fca4266fdb",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-web/src/test/java/org/springframework/http/server/reactive/observation/DefaultServerRequestObservationConventionTests.java",
+            "blob": "9369aa8370e97487abb2a00ecdba4bbc2d0b29ce",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/test/java/org/springframework/http/server/reactive/observation/DefaultServerRequestObservationConventionTests.java",
+            "blob": "8e77224073631c17dbc3c40f1c616b161956a837",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-web/src/test/java/org/springframework/http/server/reactive/observation/OpenTelemetryServerRequestObservationConventionTests.java",
+            "blob": "3a95694925fce4c687977c9cf4ef01970af040aa",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-web/src/test/java/org/springframework/http/server/reactive/observation/OpenTelemetryServerRequestObservationConventionTests.java",
+            "blob": "ccffa9423b36f929874244a3a561ea0ce0453905",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-webflux/src/test/java/org/springframework/web/reactive/function/client/DefaultClientRequestObservationConventionTests.java",
+            "blob": "70469024edc684accd9a61dcd1b0541b3f458591",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-webflux/src/test/java/org/springframework/web/reactive/function/client/DefaultClientRequestObservationConventionTests.java",
+            "blob": "c3048f4ecc61bab9089f99b31db11049fca7c96a",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "W03.1",
+      "domain": "Set status 503.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Both return `[GET, SERVER_ERROR, 503]`.",
+      "basis": "503 belongs to the server error series. The request method and numeric status are independent inputs.",
+      "falsifier": "A shifted series index, duplicate tag or altered status.",
+      "control": "W03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+        },
+        "fix": {
+          "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "observed": {
+            "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "observed": {
+            "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W03.2",
+      "domain": "Change only 503 to 599.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both return `[GET, UNKNOWN, 599]`.",
+      "basis": "The regression distinguishes an unregistered non-success code from an enumerated 5xx status.",
+      "falsifier": "A numeric-series shortcut emits `SERVER_ERROR`.",
+      "control": "W03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[exception=none, method=GET, outcome=UNKNOWN, status=599, uri=/orders/{id}]"
+        },
+        "fix": {
+          "return": "[exception=none, method=GET, outcome=UNKNOWN, status=599, uri=/orders/{id}]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "observed": {
+            "return": "[exception=none, method=GET, outcome=UNKNOWN, status=599, uri=/orders/{id}]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "observed": {
+            "return": "[exception=none, method=GET, outcome=UNKNOWN, status=599, uri=/orders/{id}]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W03.3",
+      "domain": "Set status 200 with the same GET.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return `[GET, SUCCESS, 200]`.",
+      "basis": "Success already had its own label before the optimization.",
+      "falsifier": "The label becomes `SUCCESSFUL` or a non-success value.",
+      "control": "W03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[exception=none, method=GET, outcome=SUCCESS, status=200, uri=/orders/{id}]"
+        },
+        "fix": {
+          "return": "[exception=none, method=GET, outcome=SUCCESS, status=200, uri=/orders/{id}]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "observed": {
+            "return": "[exception=none, method=GET, outcome=SUCCESS, status=200, uri=/orders/{id}]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "observed": {
+            "return": "[exception=none, method=GET, outcome=SUCCESS, status=200, uri=/orders/{id}]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W03.4",
+      "domain": "Retain the first 503 tag collection. On the same context replace the method with `SPRING` and set status 302. Read again and revisit the retained collection.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both return `[UNKNOWN, REDIRECTION, 302]` for the new call and the original 503 tuple for the first.",
+      "basis": "Unknown methods use a fixed label. Reusing immutable values must allow a new observation without mutating prior readings.",
+      "falsifier": "A previous tag persists in the new call, the raw method appears or the stored values change.",
+      "control": "W03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}] / [exception=none, method=UNKNOWN, outcome=REDIRECTION, status=302, uri=/orders/{id}] / retained=[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+        },
+        "fix": {
+          "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}] / [exception=none, method=UNKNOWN, outcome=REDIRECTION, status=302, uri=/orders/{id}] / retained=[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "observed": {
+            "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}] / [exception=none, method=UNKNOWN, outcome=REDIRECTION, status=302, uri=/orders/{id}] / retained=[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w03-62a07b2c/observations.json",
+          "observed": {
+            "return": "[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}] / [exception=none, method=UNKNOWN, outcome=REDIRECTION, status=302, uri=/orders/{id}] / retained=[exception=none, method=GET, outcome=SERVER_ERROR, status=503, uri=/orders/{id}]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "W03.1",
+      "W03.2",
+      "W03.3",
+      "W03.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "caller-runtime"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "46581051a48b5203c652b1c38e6991f75cd32e1593df7b5e2e4dc10b2dc587e7",
+        "jobReceiptSha256": "20f1356a61bc4181c7ffef41b27b154332491f80fa9f7e07487df38465c725c3",
+        "revisions": {
+          "parent": "0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120",
+          "fix": "d3a75df5a800d1235addca1cc2c96a5a140e48f2"
+        }
+      },
+      "observation": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "caller-runtime"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "46581051a48b5203c652b1c38e6991f75cd32e1593df7b5e2e4dc10b2dc587e7",
+        "jobReceiptSha256": "20f1356a61bc4181c7ffef41b27b154332491f80fa9f7e07487df38465c725c3",
+        "revisions": {
+          "parent": "0a9d70caec4a0fa7fbe67c525b0a46fdf3a41120",
+          "fix": "d3a75df5a800d1235addca1cc2c96a5a140e48f2"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}

@@ -579,16 +579,23 @@ def landed_classes(mirror: Path, revisions: dict, base: str, layout: dict | None
         case_task.use_layout(None)
 
 
-def versioned_jar_modules(changed: list[str]) -> list[str]:
-    """A versioned source set contributes to the module's JAR. Its classes may
-    reside only under META-INF/versions, so never claim a root class match."""
+def gradle_jar_modules(changed: list[str], runtime: bool | list[str]) -> list[str]:
+    """Override the worker's ordinary changed modules only when another JAR is needed.
+
+    A caller can request an unchanged module's scope. Versioned source sets
+    also contribute to their owning JAR, even without a root class match.
+    """
     import case_task
     versioned = {m[1] or "." for path in changed
                  if (m := re.fullmatch(r"(?:(.+)/)?src/main/java[1-9][0-9]*/.+\.java", path))}
-    if not versioned:
+    requested = runtime if isinstance(runtime, list) else []
+    if not versioned and not requested:
         return []
     ordinary, _ = case_task.modules_of(changed, resources=True)
-    return sorted(versioned.union(ordinary))
+    modules = versioned.union(ordinary)
+    if not modules.issuperset(requested):
+        return list(dict.fromkeys([*requested, *sorted(modules)]))
+    return sorted(modules) if versioned else []
 
 
 def options_of(case: dict) -> dict | None:
@@ -678,6 +685,10 @@ TASK_OPTIONS = ("attachedClassifiers", "classpathScopes", "effectivePom", "activ
 
 def mode_problems(settings):
     issues = []
+    runtime = settings.get("runtime", False)
+    if not isinstance(runtime, bool) and not (isinstance(runtime, list) and all(
+            isinstance(m, str) and m and not Path(m).is_absolute() and ".." not in Path(m).parts for m in runtime)):
+        issues.append("runtime needs a boolean or a list of relative module paths")
     for name in ("attachedClassifiers", "keepMavenPlugins", "testTasks", "buildOnlyTasks"):
         if name in settings and not (isinstance(settings[name], list) and all(isinstance(v, str) and
                 re.fullmatch(r"[a-zA-Z0-9_:][a-zA-Z0-9.:_-]*", v) for v in settings[name])):
@@ -863,7 +874,7 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     if tool == "gradle" and not spec.get("jarModules") and not profile.get("layout"):
         changed = changed_paths(mirror, revisions, base)
         # Keep the existing build task and its cache key for all unaffected cases.
-        if modules := versioned_jar_modules(changed):
+        if modules := gradle_jar_modules(changed, spec.get("runtime", False)):
             spec["jarModules"] = modules
     runs_tests = bool(options.get("tests") or landed_classes(mirror, revisions, base, profile.get("layout"), changed))
     if not runs_tests and options.get("defaultTests"):

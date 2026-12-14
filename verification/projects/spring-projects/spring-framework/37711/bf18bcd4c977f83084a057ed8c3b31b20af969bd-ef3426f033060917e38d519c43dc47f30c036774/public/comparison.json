@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37711",
+  "revisions": {
+    "parent": "bf18bcd4c977f83084a057ed8c3b31b20af969bd",
+    "fix": "ef3426f033060917e38d519c43dc47f30c036774"
+  },
+  "entry": "org.springframework.http.converter.xml.Jaxb2CollectionHttpMessageConverter",
+  "questions": [
+    {
+      "id": "W07.1",
+      "role": "Intent",
+      "basis": "The requested interface must be usable and normal insertion into this FIFO queue follows XML order.",
+      "deployment": "pins",
+      "control": "W07.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 set=true queue=false cast=java.lang.ClassCastException cause=null retained=2"
+        },
+        "fix": {
+          "return": "size=2 set=false queue=true polls=B,A,null empty=true"
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "Read items with IDs `B, A` as a queue.",
+      "prediction": "The caller’s cast throws `ClassCastException` → `poll` yields `B`, `A`, then null.",
+      "refutation": "A set is returned, order changes, or a third item appears."
+    },
+    {
+      "id": "W07.2",
+      "role": "Variation",
+      "basis": "Only the source order changed. Delivery must reverse with it.",
+      "deployment": "pins",
+      "control": "W07.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 set=true queue=false cast=java.lang.ClassCastException cause=null retained=2"
+        },
+        "fix": {
+          "return": "size=2 set=false queue=true polls=A,B,null empty=true"
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Reverse just the two XML children to `A, B`.",
+      "prediction": "The same cast fails → `A`, `B`, then null.",
+      "refutation": "The new queue still yields `B` first or loses an item."
+    },
+    {
+      "id": "W07.3",
+      "role": "Control",
+      "basis": "List binding already preserves document order and uses the same JAXB element mapping.",
+      "deployment": "pins",
+      "control": "W07.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 set=false list=B,A"
+        },
+        "fix": {
+          "return": "size=2 set=false list=B,A"
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Read the original document as `List<Item>` and access positions 0 and 1.",
+      "prediction": "Both yield a two-element list in order `B, A`.",
+      "refutation": "Either index is wrong, missing or accompanied by extra elements."
+    },
+    {
+      "id": "W07.4",
+      "role": "Challenge",
+      "basis": "A FIFO-only replacement cannot satisfy both ends of the requested subtype.",
+      "deployment": "pins",
+      "control": "W07.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 set=true deque=false cast=java.lang.ClassCastException cause=null retained=2"
+        },
+        "fix": {
+          "return": "size=2 set=false deque=true last=A first=B empty=true"
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "Read the original document as `Deque<Item>`. Remove last, then first, then inspect emptiness.",
+      "prediction": "The deque cast fails → `A`, `B`, then empty.",
+      "refutation": "The result is only a queue, the tail is wrong or an element remains."
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37791",
+  "revisions": {
+    "parent": "7b5ed7cd1b0e8c5929e1cdb14f0ff788572e1eef",
+    "fix": "6d0d9592db5525f4ada02560eaed6d2eeb8eb171"
+  },
+  "entry": "org.springframework.test.web.servlet.MockMvc",
+  "questions": [
+    {
+      "id": "W06.1",
+      "role": "Intent",
+      "basis": "The callback runs inside the request scope. Its exceptional exit must end that scope.",
+      "deployment": "pins",
+      "control": "W06.3",
+      "expected": {
+        "parent": {
+          "return": "calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=first"
+        },
+        "fix": {
+          "return": "calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=sentinel"
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "Throw the precreated exception in `alwaysDo`.",
+      "prediction": "Both propagate that exception. The failed request remains bound → the sentinel is restored.",
+      "refutation": "The caller sees the failed request or a cleared holder in place of the sentinel on the merge."
+    },
+    {
+      "id": "W06.2",
+      "role": "Variation",
+      "basis": "With no prior value, restoring the caller means returning null.",
+      "deployment": "pins",
+      "control": "W06.3",
+      "expected": {
+        "parent": {
+          "return": "calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=first"
+        },
+        "fix": {
+          "return": "calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=absent"
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Change only the initial binding to absent via `resetRequestAttributes()`.",
+      "prediction": "Same exception on both. The failed request remains bound → no binding remains.",
+      "refutation": "Any new binding survives the failure on the merge."
+    },
+    {
+      "id": "W06.3",
+      "role": "Control",
+      "basis": "Restoring too early hides the active request from result actions.",
+      "deployment": "pins",
+      "control": "W06.3",
+      "expected": {
+        "parent": {
+          "return": "calls=1 current=true result=200 OK after=sentinel"
+        },
+        "fix": {
+          "return": "calls=1 current=true result=200 OK after=sentinel"
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Keep the sentinel and let the callback return normally.",
+      "prediction": "Both record the current request inside the callback, return `OK` and expose the original sentinel afterwards.",
+      "refutation": "Callback sees the sentinel or caller sees the request after normal return."
+    },
+    {
+      "id": "W06.4",
+      "role": "Challenge",
+      "basis": "A successful nested scope should restore exactly the state it inherited.",
+      "deployment": "pins",
+      "control": "W06.3",
+      "expected": {
+        "parent": {
+          "return": "calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=first / calls=1 current=true result=200 OK distinct=true after=first"
+        },
+        "fix": {
+          "return": "calls=1 current=true result=java.lang.IllegalStateException same=true cause=null after=sentinel / calls=1 current=true result=200 OK distinct=true after=sentinel"
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "Following the intent failure, perform a successful `GET /` on a second standalone instance on that thread without rebinding.",
+      "prediction": "Both see the second request inside its action. The second call restores the first failed request → restores the original sentinel.",
+      "refutation": "The second action sees stale attributes, or its return loses the sentinel on the merge."
+    }
+  ]
+}

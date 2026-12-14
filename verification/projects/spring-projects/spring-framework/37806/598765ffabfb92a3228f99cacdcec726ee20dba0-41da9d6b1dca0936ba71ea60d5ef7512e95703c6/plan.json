@@ -1,0 +1,174 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37806",
+  "revisions": {
+    "parent": "598765ffabfb92a3228f99cacdcec726ee20dba0",
+    "fix": "41da9d6b1dca0936ba71ea60d5ef7512e95703c6"
+  },
+  "routingSha256": "3dbdae42908c54853b5bbbaae96ceb79df38890cd4efdfa4c19d612d93dfabd2",
+  "brief": "llm-dlc/loops/spring-02-web.md",
+  "summary": "Spring Framework #37806 · Recover a fallback view after a publisher fails",
+  "entry": "Prepare async-enabled mock servlet `GET /` and response. Set `RouterFunctions.REQUEST_ATTRIBUTE` to `ServerRequest.create(request, List.of(new StringHttpMessageConverter()))`. Apply `HandlerFilterFunction.ofErrorHandler` matching `IllegalArgumentException` to a handler returning `ServerResponse.ok().body(sink.asMono())` with a fresh `Sinks.One<String>`. Render view `error` with status 400 and model `reason` from the message. Call `HandlerFunctionAdapter.handle`, expect null, signal the sink, read `MockAsyncContext.getDispatchedPath()` and call `handle` again only on dispatch.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37806/598765ffabfb92a3228f99cacdcec726ee20dba0-41da9d6b1dca0936ba71ea60d5ef7512e95703c6/public",
+    "module": "spring-webmvc",
+    "provider": "org.springframework.web.servlet.function.support.HandlerFunctionAdapter",
+    "setupTask": "caller-runtime",
+    "runtimeSha256": "aae885dc6054a382f4960d5d6fc6f0c84058d5ced8592a556c07f696af4f5292",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium",
+      "task": "caller-runtime"
+    },
+    "observation": {
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium",
+      "task": "caller-runtime"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-02-web-observations",
+    "row": "w05"
+  },
+  "claims": [
+    {
+      "id": "W05.1",
+      "role": "Intent",
+      "basis": "The adapter must receive a `ModelAndView` to render the fallback. A status change alone cannot carry the model.",
+      "deployment": "pins",
+      "control": "W05.3",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=null resume=skipped status=400 fallback=1"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=view=error reason=bad status=400 fallback=1"
+        }
+      },
+      "domain": "Signal `IllegalArgumentException(\"bad\")` before any data.",
+      "statement": "No dispatch on the signal → dispatch to `/`, view `error`, reason `bad`, status 400.",
+      "falsifier": "A missing dispatch, null view or dropped reason on the merge.",
+      "observerChallenge": {
+        "alternative": "A missing dispatch, null view or dropped reason on the merge.",
+        "observation": "Signal `IllegalArgumentException(\"bad\")` before any data. No dispatch on the signal → dispatch to `/`, view `error`, reason `bad`, status 400.",
+        "independentControl": "W05.3 — Normal completion ends the empty body without an error handler."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "W05.2",
+      "role": "Variation",
+      "basis": "The provider projects the exact message for this request.",
+      "deployment": "pins",
+      "control": "W05.3",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=null resume=skipped status=400 fallback=1"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=view=error reason=late status=400 fallback=1"
+        }
+      },
+      "domain": "Change only the exception message to `late`.",
+      "statement": "No dispatch → `/` with view `error`, reason `late`, status 400.",
+      "falsifier": "A stale reason or missing view.",
+      "observerChallenge": {
+        "alternative": "A stale reason or missing view.",
+        "observation": "Change only the exception message to `late`. No dispatch → `/` with view `error`, reason `late`, status 400.",
+        "independentControl": "W05.3 — Normal completion ends the empty body without an error handler."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "W05.3",
+      "role": "Control",
+      "basis": "Normal completion ends the empty body without an error handler.",
+      "deployment": "pins",
+      "control": "W05.3",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=/ resume=null status=200 fallback=0"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=null status=200 fallback=0"
+        }
+      },
+      "domain": "Complete the same sink empty without an error.",
+      "statement": "Both dispatch to `/`, resume with null view and status 200, and invoke no fallback.",
+      "falsifier": "An error view appears or the normal completion stalls.",
+      "observerChallenge": {
+        "alternative": "An error view appears or the normal completion stalls.",
+        "observation": "Complete the same sink empty without an error. Both dispatch to `/`, resume with null view and status 200, and invoke no fallback.",
+        "independentControl": "Normal completion ends the empty body without an error handler."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "W05.4",
+      "role": "Challenge",
+      "basis": "The final landed test explicitly requires identity on an unmatched error. The earlier response error path wraps non-servlet exceptions.",
+      "deployment": "pins",
+      "control": "W05.3",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=/ resume=jakarta.servlet.ServletException same=false cause=java.lang.IllegalArgumentException causeSame=true status=200 fallback=0"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=java.lang.IllegalArgumentException same=true cause=null causeSame=false status=200 fallback=0"
+        }
+      },
+      "domain": "Keep the original exception object but change the predicate to match only `IllegalStateException`.",
+      "statement": "Both dispatch to `/`. The adapter throws `ServletException` carrying that object as cause → throws the identical original `IllegalArgumentException`.",
+      "falsifier": "A wrapper remains after the merge, a fallback runs, or the cause changes on the parent.",
+      "observerChallenge": {
+        "alternative": "A fallback could set status 400 without dispatching a view. An unmatched failure could be wrapped again.",
+        "observation": "Read the dispatched path immediately after the synchronous signal, resume only on dispatch and compare the view, model, status, fallback count and exception identity.",
+        "independentControl": "W05.3 — Normal completion ends the empty body without an error handler."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "Adapt the request setup and error predicate from HandlerFunctionAdapterTests at 41da9d6b1dca. Use public servlet mocks and a fresh sink per invocation.",
+  "setupLimitation": {
+    "operation": "Building the caller classpath stopped before compilation. The receipt c968b51144b8 records no runtime scope of spring-test at the fix: it has spring-webmvc. The caller-runtime task explicitly built the public mocks with the same source pair and retained both scopes.",
+    "receipts": [
+      {
+        "title": "Original landed-tests receipt",
+        "path": "verification/readiness/receipts/c968b51144b8c99251d950ada61a9878cc9094cdeee0c781e4e2cabcfd1be166.json"
+      },
+      {
+        "title": "Caller runtime with matching Spring Test",
+        "path": "verification/readiness/receipts/a1c29dc8efac5f70ce765290245cdcc385fd48bc51503175347ac73f562210ce.json"
+      }
+    ]
+  }
+}

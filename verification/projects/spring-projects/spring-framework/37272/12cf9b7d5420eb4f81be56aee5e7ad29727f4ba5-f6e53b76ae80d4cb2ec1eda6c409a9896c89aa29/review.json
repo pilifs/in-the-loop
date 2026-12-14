@@ -1,0 +1,705 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37272",
+  "kind": "landed",
+  "summary": "Spring Framework #37272 · Read the parsed MVC route alongside its existing text",
+  "revisions": {
+    "parent": "12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5",
+    "fix": "f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5...f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29",
+  "submittedHead": "f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "W09.1",
+      "role": "Intent",
+      "basis": "The new attribute describes the route selected by the mapping. Its source template is independent of the concrete ID.",
+      "deployment": "pins",
+      "control": "W09.3",
+      "expected": {
+        "parent": {
+          "return": "status=200 body=7 text=/books/{id} parsed=absent"
+        },
+        "fix": {
+          "return": "status=200 body=7 text=/books/{id} parsed=PathPattern(/books/{id})"
+        }
+      },
+      "domain": "Request `/books/7`.",
+      "statement": "Both report 200, body `7` and text `/books/{id}`. The second key is absent → a `PathPattern` whose `getPatternString()` matches the text.",
+      "falsifier": "Only a string appears under the new key or the old text changes.",
+      "observerChallenge": {
+        "alternative": "Only a string appears under the new key or the old text changes.",
+        "observation": "Request `/books/7`. Both report 200, body `7` and text `/books/{id}`. The second key is absent → a `PathPattern` whose `getPatternString()` matches the text.",
+        "independentControl": "W09.3 — No parsed pattern was used in this configuration."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W09.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "status=200 body=7 text=/books/{id} parsed=absent"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W09.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "status=200 body=7 text=/books/{id} parsed=PathPattern(/books/{id})"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W09.2",
+      "role": "Variation",
+      "basis": "The route is unchanged while the captured value changes.",
+      "deployment": "pins",
+      "control": "W09.3",
+      "expected": {
+        "parent": {
+          "return": "status=200 body=8 text=/books/{id} parsed=absent"
+        },
+        "fix": {
+          "return": "status=200 body=8 text=/books/{id} parsed=PathPattern(/books/{id})"
+        }
+      },
+      "domain": "Replace only segment `7` with `8`.",
+      "statement": "Both report 200 and body `8` with unchanged pattern text. The second key is absent → the same template as a `PathPattern`.",
+      "falsifier": "The object or string is specialized to one ID.",
+      "observerChallenge": {
+        "alternative": "The object or string is specialized to one ID.",
+        "observation": "Replace only segment `7` with `8`. Both report 200 and body `8` with unchanged pattern text. The second key is absent → the same template as a `PathPattern`.",
+        "independentControl": "W09.3 — No parsed pattern was used in this configuration."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W09.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "status=200 body=8 text=/books/{id} parsed=absent"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W09.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "status=200 body=8 text=/books/{id} parsed=PathPattern(/books/{id})"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W09.3",
+      "role": "Control",
+      "basis": "No parsed pattern was used in this configuration.",
+      "deployment": "pins",
+      "control": "W09.3",
+      "expected": {
+        "parent": {
+          "return": "status=200 body=7 text=/books/{id} parsed=absent"
+        },
+        "fix": {
+          "return": "status=200 body=7 text=/books/{id} parsed=absent"
+        }
+      },
+      "domain": "Keep `/books/7` and select the string matcher with `setPatternParser(null)`.",
+      "statement": "Both return 200, `7`, the original text and no parsed pattern.",
+      "falsifier": "A synthetic parsed attribute appears or the old attribute vanishes.",
+      "observerChallenge": {
+        "alternative": "A synthetic parsed attribute appears or the old attribute vanishes.",
+        "observation": "Keep `/books/7` and select the string matcher with `setPatternParser(null)`. Both return 200, `7`, the original text and no parsed pattern.",
+        "independentControl": "No parsed pattern was used in this configuration."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W09.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "status=200 body=7 text=/books/{id} parsed=absent"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W09.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "status=200 body=7 text=/books/{id} parsed=absent"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "W09.4",
+      "role": "Challenge",
+      "basis": "A reusable route accepts another ID and enforces its fixed prefix.",
+      "deployment": "pins",
+      "control": "W09.3",
+      "expected": {
+        "parent": {
+          "return": "status=200 body=7 text=/books/{id} parsed=absent"
+        },
+        "fix": {
+          "return": "status=200 body=7 text=/books/{id} parsed=PathPattern(/books/{id}) book={id=9} authors=null"
+        }
+      },
+      "domain": "After matching `/books/7`, call `matchAndExtract` on the exposed object with `PathContainer.parsePath(\"/books/9\")` and then `/authors/9`.",
+      "statement": "Parent has no object. The merge extracts `id=9` for the first path and returns null for the second.",
+      "falsifier": "A literal reconstruction rejects a new ID, or an overly broad pattern accepts another route.",
+      "observerChallenge": {
+        "alternative": "The attribute might be a concrete path specialized to the first ID or an overly broad expression.",
+        "observation": "Read both route attributes with the HTTP result. Use the actual exposed pattern against a different book and an unrelated route.",
+        "independentControl": "W09.3 — No parsed pattern was used in this configuration."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "W09.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "status=200 body=7 text=/books/{id} parsed=absent"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "W09.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "status=200 body=7 text=/books/{id} parsed=PathPattern(/books/{id}) book={id=9} authors=null"
+          },
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261214-155830-spring-02-web-observ-w09-b2eb203c",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "eef07437ea22b7cbaa5a24ff8b0fa392d7fac8a6",
+      "finishedAt": "2026-12-14T17:00:56+00:00",
+      "receiptSha256": "6352a398aae4808b24c57f26492a0d68f7a2d5fd73e7baebcb297bc1df45bbd2",
+      "specification": "../../../../../jobs/2026/12/14/20261214-155830-spring-02-web-observ-w09-b2eb203c.json",
+      "wallSeconds": 389.8,
+      "evidence": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-02-web/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/71b74e8a06b1879642b452ab8300f6d71ff5465cfd14d28b2edda8d28c6c67bc.json",
+        "job": "20261214-143000-spring-02-web-w09-landed-tests-c642da03",
+        "jobStatus": "passed"
+      },
+      {
+        "task": "caller-runtime",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/4e228b0d6b71f7a8ac47f8e95a274d3bfca701ee4681d8b5c65c76aee73c4224.json",
+        "job": "20261214-143000-spring-02-web-w09-caller-runtime-e901e009",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "W09.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 3745.030617,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Fresh fixture. Only the Spring build profile was reused, with no previous verdict.",
+  "planSha256": "db05f2c98365f718c850d610d479fa8ae510afb8e6ddab6ab4b8372442d2fcc2",
+  "assessment": null,
+  "setupLimitation": {
+    "operation": "Building the caller classpath stopped before compilation. The receipt 71b74e8a06b1 records no runtime scope of spring-test at the fix: it has spring-webmvc. The caller-runtime task explicitly built the public mocks with the same source pair and retained both scopes.",
+    "receipts": [
+      {
+        "title": "Original landed-tests receipt",
+        "path": "../../../../../readiness/receipts/71b74e8a06b1879642b452ab8300f6d71ff5465cfd14d28b2edda8d28c6c67bc.json",
+        "sha256": "eb9d6d7c0faaf38c246000441e64951576b560de55cc186fd42925b9ee980dac"
+      },
+      {
+        "title": "Caller runtime with matching Spring Test",
+        "path": "../../../../../readiness/receipts/4e228b0d6b71f7a8ac47f8e95a274d3bfca701ee4681d8b5c65c76aee73c4224.json",
+        "sha256": "8f48fa94ff21029ecf03e54cf15af2db0e63f71f7c8e6e7ed3c0770f16e7e45b"
+      }
+    ]
+  },
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-framework/pull/37272",
+    "revisions": {
+      "parent": "12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5",
+      "fix": "f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29"
+    },
+    "trees": {
+      "parent": "837d68a70e8a0f98c8570d69f16bd3a5272898c3",
+      "fix": "142a0e2e34839ff02c417b6a258cad1fd468d433"
+    },
+    "changedFiles": 7,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-webmvc/src/main/java/org/springframework/web/servlet/HandlerMapping.java",
+            "blob": "fb9cb372694d9767b909e5f5510d43fd0d7926ef",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-webmvc/src/main/java/org/springframework/web/servlet/HandlerMapping.java",
+            "blob": "7023ef56459d819577948ff501d13d5ade9fe754",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-webmvc/src/main/java/org/springframework/web/servlet/function/support/RouterFunctionMapping.java",
+            "blob": "5b85bb09f0e85c6d679ccb24d6ceb19bb65e6ff7",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-webmvc/src/main/java/org/springframework/web/servlet/function/support/RouterFunctionMapping.java",
+            "blob": "5b477dc5c04d33c92c9126a2a7148f8ee98efa87",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-webmvc/src/main/java/org/springframework/web/servlet/handler/AbstractUrlHandlerMapping.java",
+            "blob": "dfb8060c792557998cb7ceadbd0b9c35fb589345",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-webmvc/src/main/java/org/springframework/web/servlet/handler/AbstractUrlHandlerMapping.java",
+            "blob": "6789592cc34e820ed1d14be02ad222f925627179",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-webmvc/src/main/java/org/springframework/web/servlet/mvc/method/RequestMappingInfoHandlerMapping.java",
+            "blob": "0b5e366c0cb1a87fcaad9267cb0c8d857e0ccad9",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-webmvc/src/main/java/org/springframework/web/servlet/mvc/method/RequestMappingInfoHandlerMapping.java",
+            "blob": "7005909f97708fdc311df81768fb5f600558d6d8",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-webmvc/src/test/java/org/springframework/web/servlet/function/support/RouterFunctionMappingTests.java",
+            "blob": "4428e38c5367acb34f52d2717cad8bd672dd2b9e",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-webmvc/src/test/java/org/springframework/web/servlet/function/support/RouterFunctionMappingTests.java",
+            "blob": "383ae9c2ba035012d75681fe01f79484c55286e3",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-webmvc/src/test/java/org/springframework/web/servlet/handler/SimpleUrlHandlerMappingTests.java",
+            "blob": "79cfd3748795f1cced4b3f697873a4c4976f5086",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-webmvc/src/test/java/org/springframework/web/servlet/handler/SimpleUrlHandlerMappingTests.java",
+            "blob": "8f535095aa786e7c069c82054e508e9b0740c111",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "spring-webmvc/src/test/java/org/springframework/web/servlet/mvc/method/RequestMappingInfoHandlerMappingTests.java",
+            "blob": "d2937784e700e1e3f49b984104606f0fff3a1b91",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-webmvc/src/test/java/org/springframework/web/servlet/mvc/method/RequestMappingInfoHandlerMappingTests.java",
+            "blob": "ded635c9b0fa6355ded2e977dd86547430dc88a0",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "W09.1",
+      "domain": "Request `/books/7`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Both report 200, body `7` and text `/books/{id}`. The second key is absent → a `PathPattern` whose `getPatternString()` matches the text.",
+      "basis": "The new attribute describes the route selected by the mapping. Its source template is independent of the concrete ID.",
+      "falsifier": "Only a string appears under the new key or the old text changes.",
+      "control": "W09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "status=200 body=7 text=/books/{id} parsed=absent"
+        },
+        "fix": {
+          "return": "status=200 body=7 text=/books/{id} parsed=PathPattern(/books/{id})"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "observed": {
+            "return": "status=200 body=7 text=/books/{id} parsed=absent"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "observed": {
+            "return": "status=200 body=7 text=/books/{id} parsed=PathPattern(/books/{id})"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W09.2",
+      "domain": "Replace only segment `7` with `8`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both report 200 and body `8` with unchanged pattern text. The second key is absent → the same template as a `PathPattern`.",
+      "basis": "The route is unchanged while the captured value changes.",
+      "falsifier": "The object or string is specialized to one ID.",
+      "control": "W09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "status=200 body=8 text=/books/{id} parsed=absent"
+        },
+        "fix": {
+          "return": "status=200 body=8 text=/books/{id} parsed=PathPattern(/books/{id})"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "observed": {
+            "return": "status=200 body=8 text=/books/{id} parsed=absent"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "observed": {
+            "return": "status=200 body=8 text=/books/{id} parsed=PathPattern(/books/{id})"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W09.3",
+      "domain": "Keep `/books/7` and select the string matcher with `setPatternParser(null)`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return 200, `7`, the original text and no parsed pattern.",
+      "basis": "No parsed pattern was used in this configuration.",
+      "falsifier": "A synthetic parsed attribute appears or the old attribute vanishes.",
+      "control": "W09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "status=200 body=7 text=/books/{id} parsed=absent"
+        },
+        "fix": {
+          "return": "status=200 body=7 text=/books/{id} parsed=absent"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "observed": {
+            "return": "status=200 body=7 text=/books/{id} parsed=absent"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "observed": {
+            "return": "status=200 body=7 text=/books/{id} parsed=absent"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "W09.4",
+      "domain": "After matching `/books/7`, call `matchAndExtract` on the exposed object with `PathContainer.parsePath(\"/books/9\")` and then `/authors/9`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent has no object. The merge extracts `id=9` for the first path and returns null for the second.",
+      "basis": "A reusable route accepts another ID and enforces its fixed prefix.",
+      "falsifier": "A literal reconstruction rejects a new ID, or an overly broad pattern accepts another route.",
+      "control": "W09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "status=200 body=7 text=/books/{id} parsed=absent"
+        },
+        "fix": {
+          "return": "status=200 body=7 text=/books/{id} parsed=PathPattern(/books/{id}) book={id=9} authors=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "observed": {
+            "return": "status=200 body=7 text=/books/{id} parsed=absent"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-155830-spring-02-web-observ-w09-b2eb203c/observations.json",
+          "observed": {
+            "return": "status=200 body=7 text=/books/{id} parsed=PathPattern(/books/{id}) book={id=9} authors=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "W09.1",
+      "W09.2",
+      "W09.3",
+      "W09.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "caller-runtime"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "4e228b0d6b71f7a8ac47f8e95a274d3bfca701ee4681d8b5c65c76aee73c4224",
+        "jobReceiptSha256": "24a1b6f18505aad31e0d8c1cb8e03d84c9604e008700dfd9e877c45a03826f33",
+        "revisions": {
+          "parent": "12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5",
+          "fix": "f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29"
+        }
+      },
+      "observation": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "caller-runtime"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "4e228b0d6b71f7a8ac47f8e95a274d3bfca701ee4681d8b5c65c76aee73c4224",
+        "jobReceiptSha256": "24a1b6f18505aad31e0d8c1cb8e03d84c9604e008700dfd9e877c45a03826f33",
+        "revisions": {
+          "parent": "12cf9b7d5420eb4f81be56aee5e7ad29727f4ba5",
+          "fix": "f6e53b76ae80d4cb2ec1eda6c409a9896c89aa29"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}

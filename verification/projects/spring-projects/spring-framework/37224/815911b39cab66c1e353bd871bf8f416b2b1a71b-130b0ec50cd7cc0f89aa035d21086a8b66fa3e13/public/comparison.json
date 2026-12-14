@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37224",
+  "revisions": {
+    "parent": "815911b39cab66c1e353bd871bf8f416b2b1a71b",
+    "fix": "130b0ec50cd7cc0f89aa035d21086a8b66fa3e13"
+  },
+  "entry": "org.springframework.http.HttpHeaders",
+  "questions": [
+    {
+      "id": "W10.1",
+      "role": "Intent",
+      "basis": "The first entry is one second. Its short representation tests the parser’s minimum length.",
+      "deployment": "pins",
+      "control": "W10.3",
+      "expected": {
+        "parent": {
+          "return": "millis=java.lang.IllegalArgumentException cause=null / instant=java.lang.IllegalArgumentException cause=null / retained=[@1, @-1]"
+        },
+        "fix": {
+          "return": "millis=1000 matched=true / instant=1970-01-01T00:00:01Z matched=true / retained=[@1, @-1]"
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "Add `@1` then `@-1`.",
+      "prediction": "Both calls throw `IllegalArgumentException` → 1000 ms and instant one second after the epoch.",
+      "refutation": "The merge rejects `@1`, selects the second entry or treats seconds as milliseconds."
+    },
+    {
+      "id": "W10.2",
+      "role": "Variation",
+      "basis": "First-value selection must follow insertion order. Minus one second is distinct from the absent-header sentinel.",
+      "deployment": "pins",
+      "control": "W10.3",
+      "expected": {
+        "parent": {
+          "return": "millis=java.lang.IllegalArgumentException cause=null / instant=java.lang.IllegalArgumentException cause=null / retained=[@-1, @1]"
+        },
+        "fix": {
+          "return": "millis=-1000 matched=true / instant=1969-12-31T23:59:59Z matched=true / retained=[@-1, @1]"
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the value order to `@-1`, `@1`.",
+      "prediction": "Both calls throw `IllegalArgumentException` → −1000 ms and instant one second before the epoch.",
+      "refutation": "A positive instant, −1 ms, null or mismatch between readers."
+    },
+    {
+      "id": "W10.3",
+      "role": "Control",
+      "basis": "The established HTTP date spelling already denotes that instant.",
+      "deployment": "pins",
+      "control": "W10.3",
+      "expected": {
+        "parent": {
+          "return": "millis=1000 matched=true / instant=1970-01-01T00:00:01Z matched=true / retained=[Thu, 1 Jan 1970 00:00:01 GMT]"
+        },
+        "fix": {
+          "return": "millis=1000 matched=true / instant=1970-01-01T00:00:01Z matched=true / retained=[Thu, 1 Jan 1970 00:00:01 GMT]"
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Set just `Thu, 1 Jan 1970 00:00:01 GMT`.",
+      "prediction": "Both return 1000 ms and the same instant as `Instant.ofEpochSecond(1)`.",
+      "refutation": "A classical date stops parsing or drifts with the local timezone."
+    },
+    {
+      "id": "W10.4",
+      "role": "Challenge",
+      "basis": "The first field needs a numeric payload. A usable later field cannot repair the first.",
+      "deployment": "pins",
+      "control": "W10.3",
+      "expected": {
+        "parent": {
+          "return": "millis=java.lang.IllegalArgumentException cause=null / instant=java.lang.IllegalArgumentException cause=null / retained=[@, @1]"
+        },
+        "fix": {
+          "return": "millis=java.lang.IllegalArgumentException cause=null / instant=java.lang.IllegalArgumentException cause=null / retained=[@, @1]"
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "Put invalid `@` first and valid `@1` second.",
+      "prediction": "Both accessors throw `IllegalArgumentException` on both revisions.",
+      "refutation": "Either getter silently chooses the second or reports absence."
+    }
+  ]
+}

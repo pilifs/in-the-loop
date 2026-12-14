@@ -319,6 +319,30 @@ def earlier_stops(root, directory, path, raw, revision):
     return {key: result for key, result in conclusions.items() if result["status"] == "open"}
 
 
+def verify_supporting_providers(root, task, receipt, primary, deploy, questions, support):
+    """Accept a loaded dependency only alongside the project class the caller tests."""
+    from project_evidence import task_receipt
+
+    if primary not in deploy["providers"] or primary in support or not questions:
+        raise Problem("a dependency cannot replace the original public provider")
+    for question in questions:
+        used = public_comparison.call_providers(question, deploy)
+        if support.keys() & used.keys() and primary not in used:
+            raise Problem(f"{question['id']}: a dependency needs the original public provider on the same call")
+
+    ready = task_receipt(root, task)
+    bundle = ready["bundle"]
+    digest = job_setup.readiness.tree_digest(bundle["files"])
+    if digest != bundle["digest"] or not any(
+            entry["key"] == task["receiptKey"] and entry.get("bundleDigest") == digest
+            for entry in receipt.get("readiness", [])):
+        raise Problem("the provider bundle differs from the collected job's prepared inputs")
+    files = {(row["path"], row["sha256"]) for row in bundle["files"]}
+    for cls, row in support.items():
+        if (row.get("bundle"), row["sha256"]) not in files:
+            raise Problem(f"{cls}: the supporting provider is absent from the prepared bundle")
+
+
 def collect(root, pair, view):
     from review_preparation import private_case
     private_case(root, folder(pair))
@@ -483,7 +507,9 @@ def collect(root, pair, view):
             task = route_task(plan, handoff)
             originals = original_jars(handoff, task)
             changes = load(out / "fresh-builds.json") if raw.get("freshBuilds") else []
-            verify_public_runtime(scoped_runtime(root, pinned_runtime(root, plan), task, originals), runtime, changes)
+            dependencies = {}
+            registered = scoped_runtime(root, pinned_runtime(root, plan), task, originals, dependencies=dependencies)
+            verify_public_runtime(registered, runtime, changes)
             for name, deploy in runtime["deployments"].items():
                 for side, names in deploy["classpath"].items():
                     order = [{"file": n, "sha256": runtime["sha256"][n]} for n in names]
@@ -495,11 +521,22 @@ def collect(root, pair, view):
                         if old["sha256"] != c["setupSha256"] or old["changedClasses"] != c["changedClasses"]:
                             raise Problem("fresh-build attestation differs from setup")
                     executed = {c["jar"]: c["executedSha256"] for c in changes if c["side"] == side}
-                    for position in deploy["providers"].values():
+                    support = {}
+                    for cls, position in deploy["providers"].items():
                         provider = order[position]
+                        dependency = dependencies.get((name, side, provider["file"]))
+                        if dependency is not None:
+                            if dependency.get("inPlaceOf") or provider["sha256"] != dependency["sha256"]:
+                                raise Problem(f"{cls}: supporting provider differs from the original dependency")
+                            support[cls] = dependency
+                            continue
                         jar = Path(provider["file"]).name
                         if jar not in previous or provider["sha256"] != executed.get(jar, previous[jar]["sha256"]):
                             raise Problem("the observed public provider is not the setup-bound original")
+                    if support:
+                        questions = (registration or load(asset / "comparison.json"))["questions"]
+                        verify_supporting_providers(root, task, receipt, plan["route"].get("provider"), deploy,
+                                                    [q for q in questions if q.get("deployment", name) == name], support)
             if changes:
                 evidence_path = relative(out / "fresh-builds.json", directory)
                 fresh_builds.append(evidence_path)

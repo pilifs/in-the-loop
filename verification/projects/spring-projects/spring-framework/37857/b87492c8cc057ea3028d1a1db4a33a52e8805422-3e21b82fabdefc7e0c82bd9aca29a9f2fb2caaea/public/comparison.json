@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37857",
+  "revisions": {
+    "parent": "b87492c8cc057ea3028d1a1db4a33a52e8805422",
+    "fix": "3e21b82fabdefc7e0c82bd9aca29a9f2fb2caaea"
+  },
+  "entry": "org.springframework.http.converter.FormHttpMessageConverter",
+  "questions": [
+    {
+      "id": "W01.1",
+      "role": "Intent",
+      "basis": "The smart writer API identifies `valueClass` as the class to write. Both writers accept this concrete map.",
+      "deployment": "pins",
+      "control": "W01.3",
+      "expected": {
+        "parent": {
+          "return": "form=false multipart=false"
+        },
+        "fix": {
+          "return": "form=true multipart=true"
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "`target = ResolvableType.forClass(Object.class)`.",
+      "prediction": "`[false,false]` → `[true,true]`.",
+      "refutation": "Either writer refuses the actual value on the merge."
+    },
+    {
+      "id": "W01.2",
+      "role": "Variation",
+      "basis": "Omitting generic metadata changes neither the runtime value nor its encodings.",
+      "deployment": "pins",
+      "control": "W01.3",
+      "expected": {
+        "parent": {
+          "return": "form=false multipart=false"
+        },
+        "fix": {
+          "return": "form=true multipart=true"
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Change only `target` to `ResolvableType.NONE`.",
+      "prediction": "`[false,false]` → `[true,true]`.",
+      "refutation": "A missing declaration still prevents selection."
+    },
+    {
+      "id": "W01.3",
+      "role": "Control",
+      "basis": "This fully specified body already fits both converters.",
+      "deployment": "pins",
+      "control": "W01.3",
+      "expected": {
+        "parent": {
+          "return": "form=true multipart=true"
+        },
+        "fix": {
+          "return": "form=true multipart=true"
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Declare `LinkedMultiValueMap.class` via `ResolvableType.forClass`.",
+      "prediction": "Both return `[true,true]`.",
+      "refutation": "Either explicit map declaration loses a writer."
+    },
+    {
+      "id": "W01.4",
+      "role": "Challenge",
+      "basis": "Ordinary maps support URL encoding. The multipart writer requires a `MultiValueMap`. One field has a unique literal encoding here.",
+      "deployment": "pins",
+      "control": "W01.3",
+      "expected": {
+        "parent": {
+          "return": "form=false multipart=false write=skipped"
+        },
+        "fix": {
+          "return": "form=true multipart=false body=field=value"
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "Keep `Object`. Substitute a plain `LinkedHashMap<String,String>` containing the same pair. For an affirmative form decision, call `write` into a fresh in-memory HTTP output message and read the UTF-8 body.",
+      "prediction": "`[false,false]` with no write → `[true,false]` with `field=value`.",
+      "refutation": "Both accept the plain map, both reject it, or the selected form writer emits different text."
+    }
+  ]
+}

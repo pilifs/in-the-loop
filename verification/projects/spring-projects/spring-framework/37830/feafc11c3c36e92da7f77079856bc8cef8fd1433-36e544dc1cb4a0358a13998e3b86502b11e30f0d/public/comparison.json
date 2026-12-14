@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37830",
+  "revisions": {
+    "parent": "feafc11c3c36e92da7f77079856bc8cef8fd1433",
+    "fix": "36e544dc1cb4a0358a13998e3b86502b11e30f0d"
+  },
+  "entry": "org.springframework.web.bind.support.WebExchangeDataBinder",
+  "questions": [
+    {
+      "id": "W04.1",
+      "role": "Intent",
+      "basis": "A visible checkbox with no selected value has the binder’s empty Boolean value, distinct from absence.",
+      "deployment": "pins",
+      "control": "W04.3",
+      "expected": {
+        "parent": {
+          "return": "errors=[] newsletter=null"
+        },
+        "fix": {
+          "return": "errors=[] newsletter=false"
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "Submit only `_newsletter=visible`.",
+      "prediction": "`null` → `false`.",
+      "refutation": "The merge leaves it unset, sets true, or reports a conversion error."
+    },
+    {
+      "id": "W04.2",
+      "role": "Variation",
+      "basis": "An explicit default supplies a value before the marker is considered.",
+      "deployment": "pins",
+      "control": "W04.3",
+      "expected": {
+        "parent": {
+          "return": "errors=[] newsletter=null"
+        },
+        "fix": {
+          "return": "errors=[] newsletter=true"
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Add only the field default `!newsletter=on` to that form.",
+      "prediction": "`null` → `true`.",
+      "refutation": "The marker overrides the default or the default is ignored."
+    },
+    {
+      "id": "W04.3",
+      "role": "Control",
+      "basis": "The explicit field takes precedence over either fallback.",
+      "deployment": "pins",
+      "control": "W04.3",
+      "expected": {
+        "parent": {
+          "return": "errors=[] newsletter=false"
+        },
+        "fix": {
+          "return": "errors=[] newsletter=false"
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Include `newsletter=off` alongside `!newsletter=on` and `_newsletter=visible`.",
+      "prediction": "Both bind `false`.",
+      "refutation": "A fallback replaces the submitted value."
+    },
+    {
+      "id": "W04.4",
+      "role": "Challenge",
+      "basis": "The single underscore no longer marks this field. Omission must stay distinguishable from unchecked.",
+      "deployment": "pins",
+      "control": "W04.3",
+      "expected": {
+        "parent": {
+          "return": "errors=[] newsletter=null"
+        },
+        "fix": {
+          "return": "errors=[] newsletter=null"
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "Keep the original marker form. Change only the binder’s marker prefix to `__` via `setFieldMarkerPrefix`.",
+      "prediction": "Both return `null`.",
+      "refutation": "A hard-coded prefix still resets the omitted field to false."
+    }
+  ]
+}

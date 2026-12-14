@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37806",
+  "revisions": {
+    "parent": "598765ffabfb92a3228f99cacdcec726ee20dba0",
+    "fix": "41da9d6b1dca0936ba71ea60d5ef7512e95703c6"
+  },
+  "entry": "org.springframework.web.servlet.function.support.HandlerFunctionAdapter",
+  "questions": [
+    {
+      "id": "W05.1",
+      "role": "Intent",
+      "basis": "The adapter must receive a `ModelAndView` to render the fallback. A status change alone cannot carry the model.",
+      "deployment": "pins",
+      "control": "W05.3",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=null resume=skipped status=400 fallback=1"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=view=error reason=bad status=400 fallback=1"
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "Signal `IllegalArgumentException(\"bad\")` before any data.",
+      "prediction": "No dispatch on the signal → dispatch to `/`, view `error`, reason `bad`, status 400.",
+      "refutation": "A missing dispatch, null view or dropped reason on the merge."
+    },
+    {
+      "id": "W05.2",
+      "role": "Variation",
+      "basis": "The provider projects the exact message for this request.",
+      "deployment": "pins",
+      "control": "W05.3",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=null resume=skipped status=400 fallback=1"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=view=error reason=late status=400 fallback=1"
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Change only the exception message to `late`.",
+      "prediction": "No dispatch → `/` with view `error`, reason `late`, status 400.",
+      "refutation": "A stale reason or missing view."
+    },
+    {
+      "id": "W05.3",
+      "role": "Control",
+      "basis": "Normal completion ends the empty body without an error handler.",
+      "deployment": "pins",
+      "control": "W05.3",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=/ resume=null status=200 fallback=0"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=null status=200 fallback=0"
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Complete the same sink empty without an error.",
+      "prediction": "Both dispatch to `/`, resume with null view and status 200, and invoke no fallback.",
+      "refutation": "An error view appears or the normal completion stalls."
+    },
+    {
+      "id": "W05.4",
+      "role": "Challenge",
+      "basis": "The final landed test explicitly requires identity on an unmatched error. The earlier response error path wraps non-servlet exceptions.",
+      "deployment": "pins",
+      "control": "W05.3",
+      "expected": {
+        "parent": {
+          "return": "initialNull=true dispatch=/ resume=jakarta.servlet.ServletException same=false cause=java.lang.IllegalArgumentException causeSame=true status=200 fallback=0"
+        },
+        "fix": {
+          "return": "initialNull=true dispatch=/ resume=java.lang.IllegalArgumentException same=true cause=null causeSame=false status=200 fallback=0"
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "Keep the original exception object but change the predicate to match only `IllegalStateException`.",
+      "prediction": "Both dispatch to `/`. The adapter throws `ServletException` carrying that object as cause → throws the identical original `IllegalArgumentException`.",
+      "refutation": "A wrapper remains after the merge, a fallback runs, or the cause changes on the parent."
+    }
+  ]
+}
