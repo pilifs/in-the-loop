@@ -1,0 +1,173 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37395",
+  "revisions": {
+    "parent": "9b93e5f635dd6576cf049f8e1f8f623968c88047",
+    "fix": "afaa8fddc869ff2b1f991720f114babc1fe49152"
+  },
+  "routingSha256": "d10929739eda37bc985ace07dc028d8e755c9322260fa9ded3c01b9641bcee67",
+  "brief": "llm-dlc/loops/spring-01-core.md",
+  "summary": "Spring Framework #37395 · Primitive annotation arrays retain element order in diagnostics",
+  "entry": "Construct `a = new AnnotationAttributes()`. Put `codes` with `v = new int[]{2, 7}`, then `tag` with `ok`. Call `a.toString()` and record the full string. For each parent prediction, `I(v)` denotes `String.valueOf(v)` on that exact primitive array in the same process.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37395/9b93e5f635dd6576cf049f8e1f8f623968c88047-afaa8fddc869ff2b1f991720f114babc1fe49152/public",
+    "module": "spring-core",
+    "provider": "org.springframework.core.annotation.AnnotationAttributes",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "289eb5f8ff4f2f0b55288b4f83d394836c7c01b5c80eaea5cecc4a64692f4103",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium",
+      "task": "landed-tests"
+    },
+    "observation": {
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium",
+      "task": "landed-tests"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-01-core-observations",
+    "row": "c03"
+  },
+  "claims": [
+    {
+      "id": "C03.1",
+      "role": "Intent",
+      "basis": "Read indices 0 and 1 directly and retain key order.",
+      "deployment": "pins",
+      "control": "C03.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "identityText=true elementText=false I(v)=[I@"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "identityText=false elementText=true I(v)=[I@"
+          ]
+        }
+      },
+      "domain": "Render the two entries as inserted.",
+      "statement": "`{codes=I(v), tag=ok} → {codes=[2, 7], tag=ok}` after substituting the runtime identity string on the left.",
+      "falsifier": "The merge loses an index, changes separators or includes an array identity.",
+      "observerChallenge": {
+        "alternative": "The merge loses an index, changes separators or includes an array identity.",
+        "observation": "Render the two entries as inserted. `{codes=I(v), tag=ok} → {codes=[2, 7], tag=ok}` after substituting the runtime identity string on the left.",
+        "independentControl": "C03.3 — An object array already has bracketed element rendering."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "C03.2",
+      "role": "Variation",
+      "basis": "An annotation array is ordered. Reversal must survive formatting.",
+      "deployment": "pins",
+      "control": "C03.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "identityText=true elementText=false I(v)=[I@"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "identityText=false elementText=true I(v)=[I@"
+          ]
+        }
+      },
+      "domain": "Reverse only the array elements to `[7, 2]`.",
+      "statement": "`{codes=I(v), tag=ok} → {codes=[7, 2], tag=ok}`.",
+      "falsifier": "The merge sorts values or still shows `[2, 7]`.",
+      "observerChallenge": {
+        "alternative": "The merge sorts values or still shows `[2, 7]`.",
+        "observation": "Reverse only the array elements to `[7, 2]`. `{codes=I(v), tag=ok} → {codes=[7, 2], tag=ok}`.",
+        "independentControl": "C03.3 — An object array already has bracketed element rendering."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "C03.3",
+      "role": "Control",
+      "basis": "An object array already has bracketed element rendering.",
+      "deployment": "pins",
+      "control": "C03.3",
+      "expected": {
+        "parent": {
+          "return": "first={codes=[2, 7], tag=ok}"
+        },
+        "fix": {
+          "return": "first={codes=[2, 7], tag=ok}"
+        }
+      },
+      "domain": "Substitute `Integer[]{2, 7}`.",
+      "statement": "Both give `{codes=[2, 7], tag=ok}`.",
+      "falsifier": "Boxed values change representation or `tag` moves.",
+      "observerChallenge": {
+        "alternative": "Boxed values change representation or `tag` moves.",
+        "observation": "Substitute `Integer[]{2, 7}`. Both give `{codes=[2, 7], tag=ok}`.",
+        "independentControl": "An object array already has bracketed element rendering."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "C03.4",
+      "role": "Challenge",
+      "basis": "An alias to the stored array sees the update. Identity remains constant.",
+      "deployment": "pins",
+      "control": "C03.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "identityText=true elementText=false sameObject=true firstElement=2 sameText=true updated=false I(v)=[I@"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "identityText=false elementText=true sameObject=true firstElement=2 sameText=false updated=true I(v)=[I@"
+          ]
+        }
+      },
+      "domain": "After the first rendering, change `v[1]` to `9`, read `a.get(\"codes\")` and render again.",
+      "statement": "Both retain the same array object. The parent repeats its first text and the merge gives `{codes=[2, 9], tag=ok}`.",
+      "falsifier": "Stale merged text, a replaced object or a mutated first element.",
+      "observerChallenge": {
+        "alternative": "The diagnostic sorts the array, copies it on insertion or caches the first rendering.",
+        "observation": "Compare the complete text with the same array’s identity and its actual indices, then check object identity and the second rendering after mutation.",
+        "independentControl": "C03.3 — An object array already has bracketed element rendering."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "Fresh primitive and boxed arrays. No earlier caller or verdict reused."
+}

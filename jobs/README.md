@@ -814,7 +814,11 @@ ready and what may be relied on:
   (Maven's `dependency:build-classpath` with `includeScope=runtime`; for Gradle a task of the step's own over
   `runtimeClasspath`, which the sibling modules' jars are built for), keeps the sibling modules' jars at the same
   pin beside the module's own, and records the scope in `artifacts-STEP.json` (`runtime`): the module's own jar,
-  each sibling by its project, each dependency by its coordinates with the digest of the bytes the build read.
+  each sibling by its project, each repository dependency by its coordinates with the digest of the bytes the build read.
+  A local file dependency such as a Gradle repack may disappear with the build tree. The step keeps its bytes
+  under `SIDE/runtime/SHA256`. Both `classpath.py lay` and the project worker verify that digest before use.
+  For a timestamped snapshot they read the bundle path recorded for the digest and keep the build's
+  classpath name and order when launching the caller.
   The receipt repeats it (`offline.outputs[].runtime`). A case that asks for a closure the build did not give is
   not ready. A module counts as changed, for the jars kept and the scopes recorded, when the landing changed a
   production class of it **or a resource its jar packs** (`src/main/resources/`): Tika #3543 changed tika-core by

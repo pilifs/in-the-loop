@@ -1,0 +1,112 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37415",
+  "revisions": {
+    "parent": "2c4183c327bf700b704cbb5d64c569df9ebfd1a5",
+    "fix": "bba8142174471a8b3370bfca8cb6ddaa7514a789"
+  },
+  "entry": "org.springframework.core.annotation.MergedAnnotationCollectors",
+  "questions": [
+    {
+      "id": "C07.1",
+      "role": "Intent",
+      "basis": "The default accumulated map is already the final result. A sequential ordered collector preserves encounter order.",
+      "deployment": "pins",
+      "control": "C07.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "flag=false values=[a, b] done=null sameIdentity="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "flag=true values=[a, b] done=null sameIdentity="
+          ]
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "Use the no-argument collector on `[a, b]`.",
+      "prediction": "Expect flag `false → true` and list `[a, b]` on both.",
+      "refutation": "The merge omits the flag or either side changes the values."
+    },
+    {
+      "id": "C07.2",
+      "role": "Variation",
+      "basis": "The finishing rule is independent of encounter order.",
+      "deployment": "pins",
+      "control": "C07.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "flag=false values=[b, a] done=null sameIdentity="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "flag=true values=[b, a] done=null sameIdentity="
+          ]
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only stream order.",
+      "prediction": "Flag `false → true` with `[b, a]` on both.",
+      "refutation": "Flag depends on input order or the second list remains `[a, b]`."
+    },
+    {
+      "id": "C07.3",
+      "role": "Control",
+      "basis": "A nontrivial finisher must run exactly once for the completed result.",
+      "deployment": "pins",
+      "control": "C07.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "flag=false values=[a, b] done=[true] sameIdentity="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "flag=false values=[a, b] done=[true] sameIdentity="
+          ]
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Use an explicit finisher that adds `done → true` to the map and returns it.",
+      "prediction": "Both omit the flag, preserve `[a, b]` and return `done` list `[true]`.",
+      "refutation": "The flag is set, the marker is absent or duplicated, or order changes."
+    },
+    {
+      "id": "C07.4",
+      "role": "Challenge",
+      "basis": "The JDK defines identity by result, with no guarantee of a shared function instance. The merged explicit overload treats all supplied finishers alike.",
+      "deployment": "pins",
+      "control": "C07.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "flag=",
+            " values=[a, b] done=null sameIdentity="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "flag=false values=[a, b] done=null sameIdentity="
+          ]
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "Use the overload with an explicit `Function.identity()` and `[a, b]`.",
+      "prediction": "Parent flag depends on its reference comparison with the JDK identity function. Either flag is permitted there. Merge must omit it. Both return `[a, b]`.",
+      "refutation": "The merge advertises identity or either result loses a value."
+    }
+  ]
+}

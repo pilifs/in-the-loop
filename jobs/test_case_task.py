@@ -271,7 +271,9 @@ class TheDecisions(unittest.TestCase):
         self.assertEqual(rows[:3], [{"kind": "module", "coordinates": "org.x:dep:2.0", "file": "dep-2.0.jar", "sha256": sha(b"a dependency")},
                                     {"kind": "project", "project": "core", "jar": "core-1.0.jar", "sha256": sha(b"the sibling's jar")},
                                     {"kind": "file", "file": "loose.jar", "sha256": sha(b"a file")}])
-        self.assertEqual((rows[3], sorted(p.name for p in keep.iterdir())), ({"kind": "project", "project": "api", "path": "classes", "unpacked": True}, ["core-1.0.jar"]))
+        self.assertEqual(rows[3], {"kind": "project", "project": "api", "path": "classes", "unpacked": True})
+        self.assertEqual([p.name for p in keep.glob("*.jar")], ["core-1.0.jar"])
+        self.assertEqual((keep / "runtime" / rows[2]["sha256"]).read_bytes(), b"a file")
         written = work / "_core.txt"
         written.write_text(f"project\t:core\t{tree / 'core/target/core-1.0.jar'}\nmodule\torg.x:dep:2.0\t{m2 / 'org/x/dep/2.0/dep-2.0.jar'}\n")
         self.assertEqual([(kind, name) for kind, name, _ in case_task.gradle_runtime(written)], [("project", ":core"), ("module", "org.x:dep:2.0")])

@@ -52,7 +52,8 @@ What the template decides, each recorded in tests-STEP.json (`decisions`) so tha
   case that says it goes without the file.
 - **The runtime closure**, for a case whose brief names a runtime observation (`runtime` in the spec): each kept
   module's resolved runtime scope is recorded in the inventory, its sibling modules' jars at the same pin are kept
-  beside its own, and every other entry is named by its coordinates with the digest of the bytes the build read.
+  beside its own, and local file dependencies are kept under runtime/ by digest. Repository dependencies
+  are named by their coordinates with the digest of the bytes the build read.
   A caller's class path is made from that and the receipt that records it (jobs/classpath.py), not by hand.
 - **The spec the operation describes** is the spec the step reads: where a resolution or a job names its operation
   (`ITL_READINESS_KEY`), the step holds the file to the digest that operation states, and stops on another.
@@ -917,7 +918,8 @@ def runtime_rows(lines: list[tuple[str, str, Path]], keep: Path) -> list[dict]:
         if not path.is_file():
             rows.append({"kind": kind, **({"project" if kind == "project" else "coordinates": name} if name else {}), "path": path.name, "unpacked": True})
             continue
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        data = path.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
         if kind == "project":
             if not (keep / path.name).is_file():
                 shutil.copy(path, keep)
@@ -925,6 +927,12 @@ def runtime_rows(lines: list[tuple[str, str, Path]], keep: Path) -> list[dict]:
         elif kind == "module":
             rows.append({"kind": "module", "coordinates": name, "file": path.name, "sha256": digest})
         else:
+            # A local file can be generated in a sibling's build tree and disappear with that tree.
+            # Use its digest so two configurations can each contribute a file of the same name.
+            target = keep / "runtime" / digest
+            target.parent.mkdir(exist_ok=True)
+            if not target.exists():
+                target.write_bytes(data)
             rows.append({"kind": "file", "file": path.name, "sha256": digest})
     return rows
 

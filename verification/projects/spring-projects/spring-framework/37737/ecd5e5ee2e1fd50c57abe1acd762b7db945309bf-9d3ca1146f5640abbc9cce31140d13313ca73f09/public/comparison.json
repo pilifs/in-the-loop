@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37737",
+  "revisions": {
+    "parent": "ecd5e5ee2e1fd50c57abe1acd762b7db945309bf",
+    "fix": "9d3ca1146f5640abbc9cce31140d13313ca73f09"
+  },
+  "entry": "org.springframework.util.LinkedCaseInsensitiveMap",
+  "questions": [
+    {
+      "id": "C01.1",
+      "role": "Intent",
+      "basis": "A set removal reports a change in membership. A null old value is compatible with membership.",
+      "deployment": "pins",
+      "control": "C01.3",
+      "expected": {
+        "parent": {
+          "return": "before=true first=false present=false keys=[Keep] size=1 KEY=null KEEP=y / second=false present=false keys=[Keep] size=1 KEY=null KEEP=y"
+        },
+        "fix": {
+          "return": "before=true first=true present=false keys=[Keep] size=1 KEY=null KEEP=y / second=false present=false keys=[Keep] size=1 KEY=null KEEP=y"
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "Remove `KEY` twice, sampling state between calls.",
+      "prediction": "First return `false → true`. Both go from present to absent, retain `[Keep]` and return `false` on the second call.",
+      "refutation": "The merge returns false first, leaves a folded key present or reports a second change."
+    },
+    {
+      "id": "C01.2",
+      "role": "Variation",
+      "basis": "Exact and folded spellings designate one entry.",
+      "deployment": "pins",
+      "control": "C01.3",
+      "expected": {
+        "parent": {
+          "return": "before=true first=false present=false keys=[Keep] size=1 KEY=null KEEP=y / second=false present=false keys=[Keep] size=1 KEY=null KEEP=y"
+        },
+        "fix": {
+          "return": "before=true first=true present=false keys=[Keep] size=1 KEY=null KEEP=y / second=false present=false keys=[Keep] size=1 KEY=null KEEP=y"
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Change only the requested spelling to `Key` in both removals.",
+      "prediction": "The first return remains `false → true`. Both leave `[Keep]`, the key absent and the second return false.",
+      "refutation": "Exact case repairs the parent or changes the merged result."
+    },
+    {
+      "id": "C01.3",
+      "role": "Control",
+      "basis": "The old mapping now has an unambiguous non-null value.",
+      "deployment": "pins",
+      "control": "C01.3",
+      "expected": {
+        "parent": {
+          "return": "before=true first=true present=false keys=[Keep] size=1 KEY=null KEEP=y / second=false present=false keys=[Keep] size=1 KEY=null KEEP=y"
+        },
+        "fix": {
+          "return": "before=true first=true present=false keys=[Keep] size=1 KEY=null KEEP=y / second=false present=false keys=[Keep] size=1 KEY=null KEEP=y"
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Change only the original value to `x`.",
+      "prediction": "Both return true then false, with only `[Keep]` left after the first call.",
+      "refutation": "Either misses the first removal or touches the survivor."
+    },
+    {
+      "id": "C01.4",
+      "role": "Challenge",
+      "basis": "A new insertion belongs at the end and must use the new spelling.",
+      "deployment": "pins",
+      "control": "C01.3",
+      "expected": {
+        "parent": {
+          "return": "before=true first=false present=false keys=[Keep] size=1 KEY=null KEEP=y / put=null present=true keys=[Keep, key] size=2 KEY=z KEEP=y"
+        },
+        "fix": {
+          "return": "before=true first=true present=false keys=[Keep] size=1 KEY=null KEEP=y / put=null present=true keys=[Keep, key] size=2 KEY=z KEEP=y"
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "After the original first removal, put `key → z` and iterate the retained view, then read `m.get(\"KEY\")`.",
+      "prediction": "Despite the different first return, both must expose `[Keep, key]`, size 2 and `z`.",
+      "refutation": "A stale spelling, wrong order or failed uppercase read on either side."
+    }
+  ]
+}

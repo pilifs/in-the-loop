@@ -1,0 +1,119 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/36919",
+  "revisions": {
+    "parent": "34ed7a5e2262a0999b41215aa8f805c32780245b",
+    "fix": "6316c06a9772a88001e73f04b595eb10ee42f4cb"
+  },
+  "entry": "org.springframework.core.type.classreading.MetadataReaderFactory",
+  "questions": [
+    {
+      "id": "C09.1",
+      "role": "Intent",
+      "basis": "The reflective parameter classes give the qualified component and primitive names in declaration order.",
+      "deployment": "pins",
+      "control": "C09.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "count=1 text=public java.lang.String demo.Probe.sample(.String[],.int) return=java.lang.String reflection=(java.lang.String[],int) agrees=false factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=",
+            " tagSha256="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "count=1 text=public java.lang.String demo.Probe.sample(java.lang.String[],int) return=java.lang.String reflection=(java.lang.String[],int) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=",
+            " tagSha256="
+          ]
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "Read the declared `String[], int` signature.",
+      "prediction": "`(.String[],.int)` → `(java.lang.String[],int)`.",
+      "refutation": "Either parameter is missing or wrongly qualified on the merge."
+    },
+    {
+      "id": "C09.2",
+      "role": "Variation",
+      "basis": "The descriptor records the reversed parameter sequence.",
+      "deployment": "pins",
+      "control": "C09.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "count=1 text=public java.lang.String demo.Probe.sample(.int,.String[]) return=java.lang.String reflection=(int,java.lang.String[]) agrees=false factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=",
+            " tagSha256="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "count=1 text=public java.lang.String demo.Probe.sample(int,java.lang.String[]) return=java.lang.String reflection=(int,java.lang.String[]) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=",
+            " tagSha256="
+          ]
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the two parameters. Compile in a fresh fixture directory with the same class name.",
+      "prediction": "`(.int,.String[])` → `(int,java.lang.String[])`.",
+      "refutation": "The result reuses the original order or retains a leading dot."
+    },
+    {
+      "id": "C09.3",
+      "role": "Control",
+      "basis": "A non-array reference already exposes a package directly.",
+      "deployment": "pins",
+      "control": "C09.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "count=1 text=public java.lang.String demo.Probe.sample(java.lang.String) return=java.lang.String reflection=(java.lang.String) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=",
+            " tagSha256="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "count=1 text=public java.lang.String demo.Probe.sample(java.lang.String) return=java.lang.String reflection=(java.lang.String) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=",
+            " tagSha256="
+          ]
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Use one ordinary reference parameter `String`.",
+      "prediction": "Both render `(java.lang.String)` with the same prefix and return name.",
+      "refutation": "Package, return type or modifiers change."
+    },
+    {
+      "id": "C09.4",
+      "role": "Challenge",
+      "basis": "The array rank comes from its descriptor and its package from the innermost component.",
+      "deployment": "pins",
+      "control": "C09.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "count=1 text=public java.lang.String demo.Probe.sample(.String[][],.int) return=java.lang.String reflection=(java.lang.String[][],int) agrees=false factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=",
+            " tagSha256="
+          ]
+        },
+        "fix": {
+          "contains": [
+            "count=1 text=public java.lang.String demo.Probe.sample(java.lang.String[][],int) return=java.lang.String reflection=(java.lang.String[][],int) agrees=true factory=ClassFileMetadataReaderFactory method=ClassFileMethodMetadata delegate=META-INF/versions/24/org/springframework/core/type/classreading/MetadataReaderFactoryDelegate.class provider=META-INF/versions/24/org/springframework/core/type/classreading/ClassFileMethodMetadata.class probeSha256=",
+            " tagSha256="
+          ]
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "Change the array to `String[][]` and obtain the same method through reflection. Join `Class.getTypeName()` values with commas.",
+      "prediction": "`(.String[][],.int)` → `(java.lang.String[][],int)`. Only the merge should match the independent joined list.",
+      "refutation": "The merge loses a dimension or diverges from reflection."
+    }
+  ]
+}

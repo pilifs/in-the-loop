@@ -290,7 +290,7 @@ def task_receipt(root, task):
     return receipt
 
 
-def scoped_runtime(root, runtime, task, jars, result=None):
+def scoped_runtime(root, runtime, task, jars, result=None, *, dependencies=None):
     """A caller's runtime whose deployments take their class path from the task's readiness receipt, written out.
 
     A deployment of `runtime.json` may say `"classpath": {"receipt": {"module": MODULE}}` (or `"modules": [...]`, each
@@ -301,7 +301,8 @@ def scoped_runtime(root, runtime, task, jars, result=None):
     recorded with the run. Six observations of Tika #3543 threw NoClassDefFoundError over a hand-written list that
     left out a jar the sealed bundle held, and Caffeine #2010's list lacked its sibling module (2026-12-02, -03).
     A jar the task built is named by the digest of the task's own inventory, as a hand-written list names it; the
-    receipt's record of the same archive must be that build, by its bytes or its entries."""
+    receipt's record of the same archive must be that build, by its bytes or its entries. The worker can
+    request the dependency rows as well, since the bundle path and the launch filename can differ."""
     asked = {name: d["classpath"]["receipt"] for name, d in ((runtime or {}).get("deployments") or {}).items()
              if isinstance(d.get("classpath"), dict) and "receipt" in d["classpath"]}
     if not asked:
@@ -324,6 +325,8 @@ def scoped_runtime(root, runtime, task, jars, result=None):
                         expected = mine["sha256"]
                     else:
                         expected = row["sha256"]
+                        if dependencies is not None:
+                            dependencies[name, side, row["file"]] = row
                     if runtime["sha256"].setdefault(row["file"], expected) != expected:
                         raise project_pr.Problem(f"the runtime names {row['file']} by another digest than the receipt's scope")
             runtime["deployments"][name]["classpath"] = document["classpath"]

@@ -74,6 +74,29 @@ class ACallersRuntime(unittest.TestCase):
                                                        {"how": "replace", "what": ":caffeine", "by": released, "sha256": sha(b"the released core"), "why": "the adapter as published, over the released core"}]}})
         self.assertIn("receipt", runtime["deployments"]["pins"]["classpath"])      # what was registered is not changed in place
 
+        # The build resolves a timestamped Maven snapshot under a stable classpath name.
+        path = self.root / self.task["receipt"]
+        receipt = json.loads(path.read_bytes())
+        timestamped = "m2/org/demo/api/2-SNAPSHOT/api-2-20261209.070611-1.jar"
+        receipt["bundle"]["files"].append({"path": timestamped, "sha256": sha(b"snapshot")})
+        for output in receipt["offline"]["outputs"]:
+            output["runtime"]["jcache"]["entries"].append({
+                "kind": "module", "coordinates": "org.demo:api:2-SNAPSHOT",
+                "file": "api-2-SNAPSHOT.jar", "sha256": sha(b"snapshot")})
+        path.write_text(json.dumps(receipt))
+        dependencies = {}
+        resolved = project_worker.scoped(runtime, self.task, self.jars, dependencies=dependencies)
+        name = "dependencies/api-2-SNAPSHOT.jar"
+        self.assertEqual(resolved["deployments"]["pins"]["classpath"]["fix"][-1], name)
+        entry = dependencies["pins", "fix", name]
+        self.assertEqual(entry["bundle"], timestamped)
+        jar = self.root / timestamped
+        jar.parent.mkdir(parents=True)
+        jar.write_bytes(b"snapshot")
+        self.assertEqual(project_worker.scopes.dependency(entry, self.root / "fix", self.root / "m2"), jar)
+        jar.write_bytes(b"other snapshot")
+        self.assertIsNone(project_worker.scopes.dependency(entry, self.root / "fix", self.root / "m2"))
+
     def test_a_list_written_by_hand_is_left_as_it_is_and_a_scope_the_task_cannot_meet_is_refused(self):
         by_hand = {"sha256": {"fix/jcache.jar": "x"}, "deployments": {"pins": {"classpath": {"fix": ["fix/jcache.jar"], "parent": ["parent/jcache.jar"]}, "providers": {}}}}
         self.assertIs(project_worker.scoped(by_hand, self.task, self.jars), by_hand)

@@ -1,0 +1,110 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37413",
+  "revisions": {
+    "parent": "46c87e4577beabcaa28500948268a8b2c06df334",
+    "fix": "9b14f1c0337cca18e5678dff6dc624cad1a26e90"
+  },
+  "entry": "org.springframework.core.annotation.AnnotatedElementUtils",
+  "questions": [
+    {
+      "id": "C08.1",
+      "role": "Intent",
+      "basis": "Both alias names are nonempty. The target’s existence cannot excuse duplicate selectors.",
+      "deployment": "pins",
+      "control": "C08.3",
+      "expected": {
+        "parent": {
+          "return": "foo=v"
+        },
+        "fix": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "but only one is permitted"
+          ]
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "`V` is one space and `A` is `foo`.",
+      "prediction": "Merged value `v` → `AnnotationConfigurationException` containing `but only one is permitted`.",
+      "refutation": "The merge returns a value or reports target lookup instead."
+    },
+    {
+      "id": "C08.2",
+      "role": "Variation",
+      "basis": "Empty is the annotation’s omission default. One valid selector remains.",
+      "deployment": "pins",
+      "control": "C08.3",
+      "expected": {
+        "parent": {
+          "return": "foo=v"
+        },
+        "fix": {
+          "return": "foo=v"
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Change only `V` to the empty string.",
+      "prediction": "Both return `foo() = v`.",
+      "refutation": "Either rejects the declaration or leaves `foo` empty."
+    },
+    {
+      "id": "C08.3",
+      "role": "Control",
+      "basis": "Supplying two identical names still selects both attributes.",
+      "deployment": "pins",
+      "control": "C08.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "but only one is permitted"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "but only one is permitted"
+          ]
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Set both `V` and `A` to `foo`.",
+      "prediction": "Both throw `AnnotationConfigurationException` containing `but only one is permitted`.",
+      "refutation": "Either accepts equal names or changes failure category."
+    },
+    {
+      "id": "C08.4",
+      "role": "Challenge",
+      "basis": "Selector exclusivity should be decided before resolving either name, regardless of which slot holds whitespace.",
+      "deployment": "pins",
+      "control": "C08.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "nonexistent"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "throws=org.springframework.core.annotation.AnnotationConfigurationException cause=none diagnostic=",
+            "but only one is permitted"
+          ]
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "Swap the intent’s selectors so `V` is `foo` and `A` is one space.",
+      "prediction": "Both throw `AnnotationConfigurationException`. Parent diagnostic contains `nonexistent`, merged diagnostic contains `but only one is permitted`.",
+      "refutation": "The merge still looks up a blank target or accepts the declaration."
+    }
+  ]
+}

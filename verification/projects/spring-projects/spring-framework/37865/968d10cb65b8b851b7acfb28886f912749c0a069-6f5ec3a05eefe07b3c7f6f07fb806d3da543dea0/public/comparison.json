@@ -1,0 +1,137 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37865",
+  "revisions": {
+    "parent": "968d10cb65b8b851b7acfb28886f912749c0a069",
+    "fix": "6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0"
+  },
+  "entry": "org.springframework.util.LinkedCaseInsensitiveMap",
+  "questions": [
+    {
+      "id": "C02.1",
+      "role": "Intent",
+      "basis": "The argument contains exactly one folded map key. A miss cannot spare it.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet"
+      ],
+      "args": [
+        "1"
+      ],
+      "history": "Equal sizes, one case-only match and one miss.",
+      "prediction": "`false, [Key, Keep], true → true, [Keep], false`.",
+      "refutation": "The merge preserves `Key`, loses `Keep` or reports no change."
+    },
+    {
+      "id": "C02.2",
+      "role": "Variation",
+      "basis": "The same key is selected below the size boundary.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet"
+      ],
+      "args": [
+        "2"
+      ],
+      "history": "Drop only `Other` so the argument is smaller.",
+      "prediction": "Both give `true, [Keep], false`.",
+      "refutation": "Either misses a case-only match with the shorter list."
+    },
+    {
+      "id": "C02.3",
+      "role": "Control",
+      "basis": "Ordinary string equality now also matches.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet"
+      ],
+      "args": [
+        "3"
+      ],
+      "history": "Keep two arguments and change `KEY` to `Key`.",
+      "prediction": "Both give `true, [Keep], false`.",
+      "refutation": "Either retains the exact key or removes both."
+    },
+    {
+      "id": "C02.4",
+      "role": "Challenge",
+      "basis": "Entry removal requires both the folded key and equal value.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet",
+        "org.springframework.util.LinkedCaseInsensitiveMap$EntrySet"
+      ],
+      "args": [
+        "4"
+      ],
+      "history": "Use `entrySet().removeAll` with the two entries `KEY → x` and `KEEP → wrong`.",
+      "prediction": "`false, [Key, Keep], true → true, [Keep], false`. The value for `Keep` stays `y` on both.",
+      "refutation": "The merge removes by key alone or fails to remove the matching pair."
+    },
+    {
+      "id": "C02.5",
+      "role": "Remaining defect",
+      "basis": "The merge iterates a live view while removing through the map. The maintainer identified this in the PR discussion.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=true keys=[] present=false size=0 KEY=null KEEP=null"
+        },
+        "fix": {
+          "return": "throws=java.util.ConcurrentModificationException cause=none keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet"
+      ],
+      "args": [
+        "5"
+      ],
+      "history": "Retain `s = m.keySet()` and pass this live two-element view to `s.removeAll(s)`. Read the final order even on exception.",
+      "prediction": "Parent should return true with `[]`. At this landing expect `ConcurrentModificationException` with `[Keep]` on a fail-fast OpenJDK iterator. Desired result is true with `[]` on both.",
+      "refutation": "A normal empty result on the landing disproves this prediction. Record any other partial state separately."
+    }
+  ]
+}

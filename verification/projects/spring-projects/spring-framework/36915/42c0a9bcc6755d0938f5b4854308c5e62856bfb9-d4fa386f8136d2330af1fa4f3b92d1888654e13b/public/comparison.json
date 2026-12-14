@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/36915",
+  "revisions": {
+    "parent": "42c0a9bcc6755d0938f5b4854308c5e62856bfb9",
+    "fix": "d4fa386f8136d2330af1fa4f3b92d1888654e13b"
+  },
+  "entry": "org.springframework.util.xml.StaxUtils",
+  "questions": [
+    {
+      "id": "C04.1",
+      "role": "Intent",
+      "basis": "Compare the actual namespace from the XML declaration with the requested URI.",
+      "deployment": "pins",
+      "control": "C04.3",
+      "expected": {
+        "parent": {
+          "return": "ok event=1 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+        },
+        "fix": {
+          "return": "javax.xml.stream.XMLStreamException cause=none event=1 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "Require `START_ELEMENT`, `urn:b`, `item`.",
+      "prediction": "Normal return → `XMLStreamException`. Both stay on the start of `{urn:a}item`.",
+      "refutation": "Wrong URI accepted after merge or cursor advance on either pin."
+    },
+    {
+      "id": "C04.2",
+      "role": "Variation",
+      "basis": "Null leaves the namespace unrestricted.",
+      "deployment": "pins",
+      "control": "C04.3",
+      "expected": {
+        "parent": {
+          "return": "ok event=1 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+        },
+        "fix": {
+          "return": "ok event=1 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Change only the requested URI to `null`.",
+      "prediction": "Both succeed and stay on the same start.",
+      "refutation": "Either rejects the omitted constraint or changes the event."
+    },
+    {
+      "id": "C04.3",
+      "role": "Control",
+      "basis": "The prefix names exactly this expanded name.",
+      "deployment": "pins",
+      "control": "C04.3",
+      "expected": {
+        "parent": {
+          "return": "ok event=1 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+        },
+        "fix": {
+          "return": "ok event=1 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Require `START_ELEMENT`, `urn:a`, `item`.",
+      "prediction": "Both succeed and stay on the same start.",
+      "refutation": "Either rejects the correct name."
+    },
+    {
+      "id": "C04.4",
+      "role": "Challenge",
+      "basis": "The closing tag has the same expanded name. Validation leaves the cursor available for a retry.",
+      "deployment": "pins",
+      "control": "C04.3",
+      "expected": {
+        "parent": {
+          "return": "ok event=2 name={urn:a}item retry=ok event=2 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+        },
+        "fix": {
+          "return": "javax.xml.stream.XMLStreamException cause=none event=2 name={urn:a}item retry=ok event=2 name={urn:a}item factory=com.sun.xml.internal.stream.XMLInputFactoryImpl"
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "Move to the matching `END_ELEMENT`, require `END_ELEMENT`, `urn:a`, `other`, then repeat with `item` without advancing.",
+      "prediction": "First call succeeds → throws `XMLStreamException`. Both stay on the end and accept the corrected call.",
+      "refutation": "The merge ignores the local name, or either side consumes the end tag."
+    }
+  ]
+}

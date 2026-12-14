@@ -1,0 +1,211 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37865",
+  "revisions": {
+    "parent": "968d10cb65b8b851b7acfb28886f912749c0a069",
+    "fix": "6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0"
+  },
+  "routingSha256": "1ef0e6099ff564a422869c80364c693aee79ebd97f2f3861b70556efc799252a",
+  "brief": "llm-dlc/loops/spring-01-core.md",
+  "summary": "Spring Framework #37865 · Bulk removal respects key spelling rules at equal sizes",
+  "entry": "Populate `LinkedCaseInsensitiveMap<String>(Locale.ROOT)` in order with `Key → x`, `Keep → y`. Call `m.keySet().removeAll(List.of(\"KEY\", \"Other\"))`. Capture the return, ordered surviving keys and `m.containsKey(\"key\")`. Repeat each row on a fresh map.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37865/968d10cb65b8b851b7acfb28886f912749c0a069-6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0/public",
+    "module": "spring-core",
+    "provider": "org.springframework.util.LinkedCaseInsensitiveMap",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "d725b74ac6ebd26348344ef5f16d791d2d8d83b865ec73e37f30e9e8b22b908c",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium",
+      "task": "landed-tests"
+    },
+    "observation": {
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium",
+      "task": "landed-tests"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-01-core-observations",
+    "row": "c02"
+  },
+  "claims": [
+    {
+      "id": "C02.1",
+      "role": "Intent",
+      "basis": "The argument contains exactly one folded map key. A miss cannot spare it.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet"
+      ],
+      "domain": "Equal sizes, one case-only match and one miss.",
+      "statement": "`false, [Key, Keep], true → true, [Keep], false`.",
+      "falsifier": "The merge preserves `Key`, loses `Keep` or reports no change.",
+      "observerChallenge": {
+        "alternative": "The merge preserves `Key`, loses `Keep` or reports no change.",
+        "observation": "Equal sizes, one case-only match and one miss. `false, [Key, Keep], true → true, [Keep], false`.",
+        "independentControl": "C02.3 — Ordinary string equality now also matches."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "C02.2",
+      "role": "Variation",
+      "basis": "The same key is selected below the size boundary.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet"
+      ],
+      "domain": "Drop only `Other` so the argument is smaller.",
+      "statement": "Both give `true, [Keep], false`.",
+      "falsifier": "Either misses a case-only match with the shorter list.",
+      "observerChallenge": {
+        "alternative": "Either misses a case-only match with the shorter list.",
+        "observation": "Drop only `Other` so the argument is smaller. Both give `true, [Keep], false`.",
+        "independentControl": "C02.3 — Ordinary string equality now also matches."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "C02.3",
+      "role": "Control",
+      "basis": "Ordinary string equality now also matches.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet"
+      ],
+      "domain": "Keep two arguments and change `KEY` to `Key`.",
+      "statement": "Both give `true, [Keep], false`.",
+      "falsifier": "Either retains the exact key or removes both.",
+      "observerChallenge": {
+        "alternative": "Either retains the exact key or removes both.",
+        "observation": "Keep two arguments and change `KEY` to `Key`. Both give `true, [Keep], false`.",
+        "independentControl": "Ordinary string equality now also matches."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "C02.4",
+      "role": "Challenge",
+      "basis": "Entry removal requires both the folded key and equal value.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet",
+        "org.springframework.util.LinkedCaseInsensitiveMap$EntrySet"
+      ],
+      "domain": "Use `entrySet().removeAll` with the two entries `KEY → x` and `KEEP → wrong`.",
+      "statement": "`false, [Key, Keep], true → true, [Keep], false`. The value for `Keep` stays `y` on both.",
+      "falsifier": "The merge removes by key alone or fails to remove the matching pair.",
+      "observerChallenge": {
+        "alternative": "The implementation tests the argument with ordinary equality, drops a mismatched value or treats a live argument like a snapshot.",
+        "observation": "Observe the result or exception, ordered survivors and both backing values after the call, even on failure.",
+        "independentControl": "C02.3 — Ordinary string equality now also matches."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "C02.5",
+      "role": "Remaining defect",
+      "basis": "The merge iterates a live view while removing through the map. The maintainer identified this in the PR discussion.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=true keys=[] present=false size=0 KEY=null KEEP=null"
+        },
+        "fix": {
+          "return": "throws=java.util.ConcurrentModificationException cause=none keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet"
+      ],
+      "domain": "Retain `s = m.keySet()` and pass this live two-element view to `s.removeAll(s)`. Read the final order even on exception.",
+      "statement": "Parent should return true with `[]`. At this landing expect `ConcurrentModificationException` with `[Keep]` on a fail-fast OpenJDK iterator. Desired result is true with `[]` on both.",
+      "falsifier": "A normal empty result on the landing disproves this prediction. Record any other partial state separately.",
+      "observerChallenge": {
+        "alternative": "The implementation tests the argument with ordinary equality, drops a mismatched value or treats a live argument like a snapshot.",
+        "observation": "Observe the result or exception, ordered survivors and both backing values after the call, even on failure.",
+        "independentControl": "C02.3 — Ordinary string equality now also matches."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "The independent key and value checks follow Spring #37401. The folded lookups adapt example 483 (#37351) to bulk operations and a live self-argument."
+}

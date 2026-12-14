@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-framework/pull/37702",
+  "revisions": {
+    "parent": "f2b1a54b5d721e06ab35fe5280cfd75ae468cdf9",
+    "fix": "162f89b12a31a8a441cfc5b70a41f28a5eac716f"
+  },
+  "entry": "org.springframework.jmx.export.MBeanExporter",
+  "questions": [
+    {
+      "id": "C10.1",
+      "role": "Intent",
+      "basis": "The exporter obtained B only. An ignored collision cannot transfer ownership.",
+      "deployment": "pins",
+      "control": "C10.3",
+      "expected": {
+        "parent": {
+          "return": "A=foreign B=owned / A=absent B=absent registered=[] events=[]"
+        },
+        "fix": {
+          "return": "A=foreign B=owned / A=foreign B=absent registered=[] events=[]"
+        }
+      },
+      "args": [
+        "1"
+      ],
+      "history": "Attempt A, then B.",
+      "prediction": "Both show `[foreign, owned]` before destroy. Afterward neither name survives → A alone survives with `foreign`.",
+      "refutation": "The merge removes A, replaces its value or leaves B registered."
+    },
+    {
+      "id": "C10.2",
+      "role": "Variation",
+      "basis": "Inserting an unrelated owned name first cannot transfer ownership of A.",
+      "deployment": "pins",
+      "control": "C10.3",
+      "expected": {
+        "parent": {
+          "return": "A=foreign B=owned / A=absent B=absent registered=[] events=[]"
+        },
+        "fix": {
+          "return": "A=foreign B=owned / A=foreign B=absent registered=[] events=[]"
+        }
+      },
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the registration calls to B, then A. Read by name in A, B order.",
+      "prediction": "Again both show `[foreign, owned]`, then neither survives → only `A = foreign` survives.",
+      "refutation": "Either prediction differs with call order."
+    },
+    {
+      "id": "C10.3",
+      "role": "Control",
+      "basis": "Successful replacement gives the exporter responsibility for both resources.",
+      "deployment": "pins",
+      "control": "C10.3",
+      "expected": {
+        "parent": {
+          "return": "A=candidate B=owned / A=absent B=absent registered=[] events=[]"
+        },
+        "fix": {
+          "return": "A=candidate B=owned / A=absent B=absent registered=[] events=[]"
+        }
+      },
+      "args": [
+        "3"
+      ],
+      "history": "Set `REPLACE_EXISTING` instead and attempt A then B.",
+      "prediction": "Both expose `[candidate, owned]` and remove both on destroy.",
+      "refutation": "Either leaves a registration behind or exposes the old value."
+    },
+    {
+      "id": "C10.4",
+      "role": "Challenge",
+      "basis": "Exporter callbacks should track its actual work. These pins traverse tracked names in insertion order.",
+      "deployment": "pins",
+      "control": "C10.3",
+      "expected": {
+        "parent": {
+          "return": "A=foreign B=owned / A=absent B=absent registered=[+A, +B] events=[+A, +B, -A, -B]"
+        },
+        "fix": {
+          "return": "A=foreign B=owned / A=foreign B=absent registered=[+B] events=[+B, -B]"
+        }
+      },
+      "args": [
+        "4"
+      ],
+      "history": "Add a single nonthrowing `MBeanExporterListener` via `setListeners` before A then B under `IGNORE_EXISTING`. Log registration (+) and removal (−).",
+      "prediction": "`[+A, +B, −A, −B] → [+B, −B]`. Final registrations match the intent.",
+      "refutation": "An A callback survives on the merge, a B event is lost or order differs."
+    }
+  ]
+}

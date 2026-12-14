@@ -1,0 +1,809 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37865",
+  "kind": "landed",
+  "summary": "Spring Framework #37865 · Bulk removal respects key spelling rules at equal sizes",
+  "revisions": {
+    "parent": "968d10cb65b8b851b7acfb28886f912749c0a069",
+    "fix": "6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0"
+  },
+  "compare": "https://github.com/spring-projects/spring-framework/compare/968d10cb65b8b851b7acfb28886f912749c0a069...6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "C02.1",
+      "role": "Intent",
+      "basis": "The argument contains exactly one folded map key. A miss cannot spare it.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet"
+      ],
+      "domain": "Equal sizes, one case-only match and one miss.",
+      "statement": "`false, [Key, Keep], true → true, [Keep], false`.",
+      "falsifier": "The merge preserves `Key`, loses `Keep` or reports no change.",
+      "observerChallenge": {
+        "alternative": "The merge preserves `Key`, loses `Keep` or reports no change.",
+        "observation": "Equal sizes, one case-only match and one miss. `false, [Key, Keep], true → true, [Keep], false`.",
+        "independentControl": "C02.3 — Ordinary string equality now also matches."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C02.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C02.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "C02.2",
+      "role": "Variation",
+      "basis": "The same key is selected below the size boundary.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet"
+      ],
+      "domain": "Drop only `Other` so the argument is smaller.",
+      "statement": "Both give `true, [Keep], false`.",
+      "falsifier": "Either misses a case-only match with the shorter list.",
+      "observerChallenge": {
+        "alternative": "Either misses a case-only match with the shorter list.",
+        "observation": "Drop only `Other` so the argument is smaller. Both give `true, [Keep], false`.",
+        "independentControl": "C02.3 — Ordinary string equality now also matches."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C02.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C02.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "C02.3",
+      "role": "Control",
+      "basis": "Ordinary string equality now also matches.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet"
+      ],
+      "domain": "Keep two arguments and change `KEY` to `Key`.",
+      "statement": "Both give `true, [Keep], false`.",
+      "falsifier": "Either retains the exact key or removes both.",
+      "observerChallenge": {
+        "alternative": "Either retains the exact key or removes both.",
+        "observation": "Keep two arguments and change `KEY` to `Key`. Both give `true, [Keep], false`.",
+        "independentControl": "Ordinary string equality now also matches."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C02.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C02.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "C02.4",
+      "role": "Challenge",
+      "basis": "Entry removal requires both the folded key and equal value.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet",
+        "org.springframework.util.LinkedCaseInsensitiveMap$EntrySet"
+      ],
+      "domain": "Use `entrySet().removeAll` with the two entries `KEY → x` and `KEEP → wrong`.",
+      "statement": "`false, [Key, Keep], true → true, [Keep], false`. The value for `Keep` stays `y` on both.",
+      "falsifier": "The merge removes by key alone or fails to remove the matching pair.",
+      "observerChallenge": {
+        "alternative": "The implementation tests the argument with ordinary equality, drops a mismatched value or treats a live argument like a snapshot.",
+        "observation": "Observe the result or exception, ordered survivors and both backing values after the call, even on failure.",
+        "independentControl": "C02.3 — Ordinary string equality now also matches."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C02.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C02.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "C02.5",
+      "role": "Remaining defect",
+      "basis": "The merge iterates a live view while removing through the map. The maintainer identified this in the PR discussion.",
+      "deployment": "pins",
+      "control": "C02.3",
+      "expected": {
+        "parent": {
+          "return": "return=true keys=[] present=false size=0 KEY=null KEEP=null"
+        },
+        "fix": {
+          "return": "throws=java.util.ConcurrentModificationException cause=none keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "callProviders": [
+        "org.springframework.util.LinkedCaseInsensitiveMap",
+        "org.springframework.util.LinkedCaseInsensitiveMap$KeySet"
+      ],
+      "domain": "Retain `s = m.keySet()` and pass this live two-element view to `s.removeAll(s)`. Read the final order even on exception.",
+      "statement": "Parent should return true with `[]`. At this landing expect `ConcurrentModificationException` with `[Keep]` on a fail-fast OpenJDK iterator. Desired result is true with `[]` on both.",
+      "falsifier": "A normal empty result on the landing disproves this prediction. Record any other partial state separately.",
+      "observerChallenge": {
+        "alternative": "The implementation tests the argument with ordinary equality, drops a mismatched value or treats a live argument like a snapshot.",
+        "observation": "Observe the result or exception, ordered survivors and both backing values after the call, even on failure.",
+        "independentControl": "C02.3 — Ordinary string equality now also matches."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "C02.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "return=true keys=[] present=false size=0 KEY=null KEEP=null"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "C02.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "throws=java.util.ConcurrentModificationException cause=none keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          },
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261214-130541-spring-01-core-obser-c02-8d295e05",
+      "state": "recorded-elsewhere",
+      "status": "failed",
+      "execution": {
+        "status": "failed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 0,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": {
+          "step": 1,
+          "name": "Check registered project claims",
+          "reason": "exit",
+          "exitCode": 1
+        }
+      },
+      "fulfillment": {
+        "state": "unfulfilled",
+        "unmet": [
+          {
+            "kind": "step",
+            "step": 1,
+            "why": "exit 1, expected 0"
+          }
+        ]
+      },
+      "sourceCommit": "67c2e5b79fe94dda7ef57b9117e9cb3ab8cfb2a4",
+      "finishedAt": "2026-12-14T13:17:51+00:00",
+      "receiptSha256": "0a792aadcf6efb1894e1585bf187bb7826cb6063eeb9a4efc2a99170766298ee",
+      "specification": "../../../../../jobs/2026/12/14/20261214-130541-spring-01-core-obser-c02-8d295e05.json",
+      "wallSeconds": 295.5,
+      "blocker": "prepare the runtime dependency reactor-core-3.9.1-SNAPSHOT.jar at its registered digest",
+      "evidence": "runs/20261214-130541-spring-01-core-obser-c02-8d295e05/execution.json"
+    },
+    {
+      "job": "20261214-130541-spring-01-core-obser-c02-05face36",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "981688ed10eeca8fedd3b7d542762aa864db3da7",
+      "finishedAt": "2026-12-14T13:48:22+00:00",
+      "receiptSha256": "b8ca372763a4c50013a8c8a6ce285b1eff9b6f9ca771d0115521dfcb1431a3cc",
+      "specification": "../../../../../jobs/2026/12/14/20261214-130541-spring-01-core-obser-c02-05face36.json",
+      "wallSeconds": 290.7,
+      "evidence": "runs/20261214-130541-spring-01-core-obser-c02-05face36/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-01-core/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/29e42d37360e4ca8a45cde833f6bcf29ab59844ebbea2fec861b5dd55135b3ab.json",
+        "job": "20261214-070000-spring-01-core-c02-landed-tests-1550ab4a",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "C02.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10
+    },
+    "timeToFirstUsefulSeconds": 2866.337139,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The independent key and value checks follow Spring #37401. The folded lookups adapt example 483 (#37351) to bulk operations and a live self-argument.",
+  "planSha256": "2fcdec2c0e3d4b05dacc00c9c30779337db9888e0f70ceac11ae2e59412ded9a",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-framework/pull/37865",
+    "revisions": {
+      "parent": "968d10cb65b8b851b7acfb28886f912749c0a069",
+      "fix": "6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0"
+    },
+    "trees": {
+      "parent": "91824a7bcb65bdb5d10ca355faedbbea90476502",
+      "fix": "48f02f494e19f4de419d30bdc8a949bcd7665463"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-core/src/main/java/org/springframework/util/LinkedCaseInsensitiveMap.java",
+            "blob": "af2136184c3b4e3883a5f3d0192937f801c50584",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-core/src/main/java/org/springframework/util/LinkedCaseInsensitiveMap.java",
+            "blob": "7da6115ab1b10b95628039bc67a3168514b4068a",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-core/src/test/java/org/springframework/util/LinkedCaseInsensitiveMapTests.java",
+            "blob": "37841c2bf66c8d133cbab417f6d6b8a976339d12",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-core/src/test/java/org/springframework/util/LinkedCaseInsensitiveMapTests.java",
+            "blob": "47470179bd13a91d51896a6ce56953f945092b62",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "C02.1",
+      "domain": "Equal sizes, one case-only match and one miss.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "`false, [Key, Keep], true → true, [Keep], false`.",
+      "basis": "The argument contains exactly one folded map key. A miss cannot spare it.",
+      "falsifier": "The merge preserves `Key`, loses `Keep` or reports no change.",
+      "control": "C02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "observed": {
+            "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "observed": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "C02.2",
+      "domain": "Drop only `Other` so the argument is smaller.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both give `true, [Keep], false`.",
+      "basis": "The same key is selected below the size boundary.",
+      "falsifier": "Either misses a case-only match with the shorter list.",
+      "control": "C02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "observed": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "observed": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "C02.3",
+      "domain": "Keep two arguments and change `KEY` to `Key`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both give `true, [Keep], false`.",
+      "basis": "Ordinary string equality now also matches.",
+      "falsifier": "Either retains the exact key or removes both.",
+      "control": "C02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "observed": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "observed": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "C02.4",
+      "domain": "Use `entrySet().removeAll` with the two entries `KEY → x` and `KEEP → wrong`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "`false, [Key, Keep], true → true, [Keep], false`. The value for `Keep` stays `y` on both.",
+      "basis": "Entry removal requires both the folded key and equal value.",
+      "falsifier": "The merge removes by key alone or fails to remove the matching pair.",
+      "control": "C02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
+        },
+        "fix": {
+          "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "observed": {
+            "return": "return=false keys=[Key, Keep] present=true size=2 KEY=x KEEP=y"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "observed": {
+            "return": "return=true keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "C02.5",
+      "domain": "Retain `s = m.keySet()` and pass this live two-element view to `s.removeAll(s)`. Read the final order even on exception.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Parent should return true with `[]`. At this landing expect `ConcurrentModificationException` with `[Keep]` on a fail-fast OpenJDK iterator. Desired result is true with `[]` on both.",
+      "basis": "The merge iterates a live view while removing through the map. The maintainer identified this in the PR discussion.",
+      "falsifier": "A normal empty result on the landing disproves this prediction. Record any other partial state separately.",
+      "control": "C02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "return=true keys=[] present=false size=0 KEY=null KEEP=null"
+        },
+        "fix": {
+          "return": "throws=java.util.ConcurrentModificationException cause=none keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "observed": {
+            "return": "return=true keys=[] present=false size=0 KEY=null KEEP=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+          "observed": {
+            "return": "throws=java.util.ConcurrentModificationException cause=none keys=[Keep] present=false size=1 KEY=null KEEP=y"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 5
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "C02.1",
+      "C02.2",
+      "C02.3",
+      "C02.4",
+      "C02.5"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "landed-tests"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "29e42d37360e4ca8a45cde833f6bcf29ab59844ebbea2fec861b5dd55135b3ab",
+        "jobReceiptSha256": "3de85cc5298718234aef2444af528836e6e5a579aaf575566c1753874f758bde",
+        "revisions": {
+          "parent": "968d10cb65b8b851b7acfb28886f912749c0a069",
+          "fix": "6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0"
+        }
+      },
+      "observation": {
+        "requested": {
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium",
+          "task": "landed-tests"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "29e42d37360e4ca8a45cde833f6bcf29ab59844ebbea2fec861b5dd55135b3ab",
+        "jobReceiptSha256": "3de85cc5298718234aef2444af528836e6e5a579aaf575566c1753874f758bde",
+        "revisions": {
+          "parent": "968d10cb65b8b851b7acfb28886f912749c0a069",
+          "fix": "6f5ec3a05eefe07b3c7f6f07fb806d3da543dea0"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": [
+    {
+      "id": "RC-5a79621490",
+      "kind": "remaining-defect",
+      "shape": "changed",
+      "claim": "C02.5",
+      "role": "Remaining defect",
+      "statement": "Parent should return true with `[]`. At this landing expect `ConcurrentModificationException` with `[Keep]` on a fail-fast OpenJDK iterator. Desired result is true with `[]` on both.",
+      "domain": "Retain `s = m.keySet()` and pass this live two-element view to `s.removeAll(s)`. Read the final order even on exception.",
+      "observed": {
+        "parent": {
+          "return": "return=true keys=[] present=false size=0 KEY=null KEEP=null"
+        },
+        "fix": {
+          "return": "throws=java.util.ConcurrentModificationException cause=none keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json",
+        "fix": "runs/20261214-130541-spring-01-core-obser-c02-05face36/observations.json"
+      },
+      "observedSha256": "ccc5e733b1bc85459185069630e90e216e970620d5c3251b97269f7d949bdf58",
+      "expected": {
+        "parent": {
+          "return": "return=true keys=[] present=false size=0 KEY=null KEEP=null"
+        },
+        "fix": {
+          "return": "throws=java.util.ConcurrentModificationException cause=none keys=[Keep] present=false size=1 KEY=null KEEP=y"
+        }
+      }
+    }
+  ]
+}

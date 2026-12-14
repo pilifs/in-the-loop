@@ -20,6 +20,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import archives  # noqa: E402
+import case_task  # noqa: E402
 import classpath  # noqa: E402
 import readiness  # noqa: E402
 
@@ -184,6 +185,29 @@ class FromAReceipt(unittest.TestCase):
         (jars / "parent/jcache-3.3.0-SNAPSHOT.jar").unlink()
         with self.assertRaisesRegex(classpath.Problem, "the job built no parent/jcache-3.3.0-SNAPSHOT.jar"):
             classpath.laid(classpath.written(self.receipt, "jcache", sides=("parent",)), jars, self.m2, self.dir / "cache4")
+
+    def test_generated_file_dependencies_survive_the_build_tree_and_require_their_original_bytes(self):
+        """Spring Context needs the repacks made in another module's temporary build tree."""
+        jars = self.dir / "resolved"
+        side = jars / "fix"
+        generated = self.dir / "build"
+        paths = [jar(generated / name / "repack.jar", {"dependency.class": name.encode()})
+                 for name in ("one", "two")]
+        rows = case_task.runtime_rows([("file", "", path) for path in paths], side)
+        self.receipt["offline"]["outputs"][0]["runtime"]["jcache"]["entries"].extend(rows)
+        document = classpath.written(self.receipt, "jcache", sides=["fix"])
+        shutil.rmtree(generated)
+        laid = classpath.laid(document, jars, self.m2, self.dir / "cache")
+        actual = [sha(Path(path).read_bytes()) for path in laid["classPath"]["fix"].split(":")[-2:]]
+        self.assertEqual(actual, [row["sha256"] for row in rows])
+        (side / "runtime" / rows[0]["sha256"]).write_bytes(b"changed after the build")
+        with self.assertRaisesRegex(classpath.Problem, "no repack.jar with the digest"):
+            classpath.laid(document, jars, self.m2, self.dir / "changed")
+        # Older callers retained dependencies by name. The digest still decides which entry it can serve.
+        legacy = side / "runtime/repack.jar"
+        legacy.write_bytes(Path(laid["classPath"]["fix"].split(":")[-2]).read_bytes())
+        self.assertEqual(classpath.retained_file(side, legacy.name, rows[0]["sha256"]), legacy)
+        self.assertIsNone(classpath.retained_file(jars / "parent", legacy.name, rows[0]["sha256"]))
 
     def test_the_command_writes_the_document_and_every_exception_says_why(self):
         path = self.dir / "receipt.json"

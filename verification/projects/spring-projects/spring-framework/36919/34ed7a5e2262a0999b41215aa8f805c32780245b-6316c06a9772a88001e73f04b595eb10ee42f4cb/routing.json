@@ -1,0 +1,79 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/36919",
+  "revisions": {
+    "parent": "34ed7a5e2262a0999b41215aa8f805c32780245b",
+    "fix": "6316c06a9772a88001e73f04b595eb10ee42f4cb"
+  },
+  "trees": {
+    "parent": "addf020e2dba96da4399eaec29964fdf88911b7d",
+    "fix": "429035c01e5bbb15fce11e146fc42a31d338560d"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-core/src/main/java24/org/springframework/core/type/classreading/ClassFileMethodMetadata.java",
+          "blob": "be4e0d4761f0676c5d73636e91bccb53429bdbc6",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-core/src/main/java24/org/springframework/core/type/classreading/ClassFileMethodMetadata.java",
+          "blob": "d5f9163649c0f7e22f682d18326399e3ca5f158b",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-core/src/test/java/org/springframework/core/type/AbstractMethodMetadataTests.java",
+          "blob": "799626afd1be14d3014e22f69e1a2db0baf5adbf",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-core/src/test/java/org/springframework/core/type/AbstractMethodMetadataTests.java",
+          "blob": "a7defe230a7a08c8a64712be8c5d0da88ec2bd08",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
