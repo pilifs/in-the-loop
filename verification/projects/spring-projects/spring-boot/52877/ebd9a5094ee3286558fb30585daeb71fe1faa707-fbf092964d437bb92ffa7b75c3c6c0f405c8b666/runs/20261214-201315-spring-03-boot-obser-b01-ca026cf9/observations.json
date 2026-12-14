@@ -1,0 +1,85 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "0b1189d07a5c805b2770f9c858e7f141e4e1f8f034c75d1a65571ca41d18b668",
+  "runtimeSha256": "ba216e9a05b801a00e2e614d453c3b6902bd92767a4c1bdf6c8de62089460034",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "76fdcb2ca2f79ba8eccaf7a72fd133cb0a6ac6ab0c40492a0be616036c783935"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Annotated.class": "5517694a9a7cbe3e8742aa1a883f21c45e687e9fb5d734a354dfd259928df7e1",
+        "PublicCaller$Marker.class": "f71c6ecf9495b43370e5758986bc888ce0a23d0eb8773232329bdca0531d4d92",
+        "PublicCaller.class": "19ebcc9cfb325596966fbfd625ccfc6624e18b9bbc1ecf6f173a76dad4d8a46a",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "B01.1",
+          "outcome": {
+            "return": "RA restricted=false marker=true / R restricted=true marker=false / start restricted=false marker=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B01.2",
+          "outcome": {
+            "return": "AR restricted=true marker=true / A restricted=false marker=true / start restricted=false marker=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B01.3",
+          "outcome": {
+            "return": "A restricted=false marker=true / start restricted=false marker=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B01.4",
+          "outcome": {
+            "return": "RA restricted=false marker=true / R restricted=true marker=false / RA bound=blue / A bound=blue / start restricted=false marker=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B01.1",
+          "outcome": {
+            "return": "RA restricted=true marker=true / R restricted=true marker=false / start restricted=false marker=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B01.2",
+          "outcome": {
+            "return": "AR restricted=true marker=true / A restricted=false marker=true / start restricted=false marker=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B01.3",
+          "outcome": {
+            "return": "A restricted=false marker=true / start restricted=false marker=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B01.4",
+          "outcome": {
+            "return": "RA restricted=true marker=true / R restricted=true marker=false / RA unbound / A bound=blue / start restricted=false marker=false"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

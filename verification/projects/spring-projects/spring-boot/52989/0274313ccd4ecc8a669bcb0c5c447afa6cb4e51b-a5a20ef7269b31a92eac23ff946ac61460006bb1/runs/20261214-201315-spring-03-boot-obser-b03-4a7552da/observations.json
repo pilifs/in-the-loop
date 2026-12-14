@@ -1,0 +1,85 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "a1c6f16b49cb415b10c5ebe7ba64a316c76ed20ca253b11610cb44c269d580d5",
+  "runtimeSha256": "9d73bd8bc2312db355f9b5205b739b0ad9c49a2e93bbe57a2ff23fce46670fef",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PropertyFixture.java": "34cae065541328cc8c655a1f7a5503294d0a0c815d022fd074b9b6660c021d48",
+    "caller/PublicCaller.java": "40f2899148706d7095a46331fb662fffd7c2778aba3beda084d4dd9969039414"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PropertyFixture.class": "2d56605c115082d3f46869da058761e393656a9b35b4b59cd1adcf04f3be61a3",
+        "PublicCaller.class": "1a543a42ac5689f24ee1759bc9b689b1da5c6f92e9c3023e557415054fe305da",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "B03.1",
+          "outcome": {
+            "return": "sources=1 / plain=second space=null / JDK plain=first space=second / testResourceVisible=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B03.2",
+          "outcome": {
+            "return": "sources=1 / plain=first space=null / JDK plain=first space=second / testResourceVisible=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B03.3",
+          "outcome": {
+            "return": "sources=1 / plain=second space=null / JDK plain=second space=null / testResourceVisible=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "B03.4",
+          "outcome": {
+            "return": "sources=1 / plain=second space=null / JDK plain=first space=second / testResourceVisible=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B03.1",
+          "outcome": {
+            "return": "sources=1 / plain=first space=second / JDK plain=first space=second / testResourceVisible=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B03.2",
+          "outcome": {
+            "return": "sources=1 / plain=first space=second / JDK plain=first space=second / testResourceVisible=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B03.3",
+          "outcome": {
+            "return": "sources=1 / plain=second space=null / JDK plain=second space=null / testResourceVisible=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "B03.4",
+          "outcome": {
+            "return": "sources=1 / plain=first space=second / JDK plain=first space=second / testResourceVisible=false"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
