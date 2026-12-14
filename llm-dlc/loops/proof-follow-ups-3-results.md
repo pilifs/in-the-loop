@@ -8,14 +8,14 @@
 | Commons Codec 1.13 (`beafa49f88be`) | **Refuted**. Witness: selector 32768 (seed 0, one 16-byte update), where the one-shot value is `0xf4379fd5` and the read returns `0x7e130e81`. Exactly the 65,536 selectors with a 16-byte payload return -3. Established in its place: the read is the model's signed-length read, and the other 196,608 selectors return 1. | [plan][CP] · [parent application][CA] |
 | lz4-java 1.7.1 (`45639f68a3c4`) and 1.8.0 (`78eae489e816`) | **Established** under the warm premise: all 262,144 selectors return 1 once an earlier `XXHashFactory.safeInstance()` has returned in the JVM. Also established from classes in their initial state under six stated statements about class lookup. A strict cold start stays **open** ([VF-118][cold]). | [plan][LP] · [both applications][LA] |
 
-All four bindings are **qualified** by the kernel step. Neither review is **published** yet: publication is on the canonical line and waits for the watcher's landing (what to run is in [VF-NEW-proof-follow-ups-3-review-publication][pub]).
+All four bindings are **qualified** by the kernel step. Neither review is **published** yet: publication is on the canonical line and waits for the watcher's landing (what to run is in [VF-132][pub]).
 
 ## Stopping point
 
 The brief stops when both proofs are qualified and published in the ordinary review path, each with its exact revisions, premise and replay command, or when a proof meets a blocker that needs the user.
 
 - **Qualified: reached.** Both kernel jobs passed. Each checked all 61 registered propositions with foundational axioms only (`propext`, `Quot.sound`, `Classical.choice`), rejected the false control, and qualified both sides of its comparison. The run read both jobs back with the publisher's own validator (`project_lean.validate_attempt`, which writes nothing): one model identity on both projects, four qualified applications.
-- **Published: not reached, and not this run's to reach.** `brief_queue.py project-publish` from the run's workspace answers "awaiting canonical case": a review is prepared from the canonical line, and the two cases are in commits this run prepared and the watcher has not admitted. The brief has the run land nothing. What lifts it is the landing and then two commands from the integration checkout, written out in [VF-NEW-proof-follow-ups-3-review-publication][pub]. Until then there is no `review.md`; the revisions, premise and receipts are in each case's `plan.json` and `runs/JOB/`.
+- **Published: not reached, and not this run's to reach.** `brief_queue.py project-publish` from the run's workspace answers "awaiting canonical case": a review is prepared from the canonical line, and the two cases are in commits this run prepared and the watcher has not admitted. The brief has the run land nothing. What lifts it is the landing and then two commands from the integration checkout, written out in [VF-132][pub]. Until then there is no `review.md`; the revisions, premise and receipts are in each case's `plan.json` and `runs/JOB/`.
 - **No proof was unsuccessful.** The one refutation, Codec 1.13, is the registered prediction and carries its witness. The one open row, a strict cold start of the lz4 factory, is VF-118 and was not this brief's to close.
 - **Not part of this work**, as the brief says: Codec's JVM census, the Jackson confirmation and the lz4 block-format readings of 12b, and filing anything upstream.
 
@@ -223,7 +223,7 @@ Every arm stayed far inside 1 CPU, 4 GiB and 600 s: the longest took 63.7 s elap
 
 ## Left open, and for the user
 
-- **Publish the two reviews after the landing** ([VF-NEW-proof-follow-ups-3-review-publication][pub]). The same entry records what the run met on the writer-managed line: nothing drains review intake, a plan inside a run cannot reuse a model from a review of the same run, and collected results reached this run only by merging the canonical line into its own, twice, with no conflict.
+- **Publish the two reviews after the landing** ([VF-132][pub]). The same entry records what the run met on the writer-managed line: nothing drains review intake, a plan inside a run cannot reuse a model from a review of the same run, and collected results reached this run only by merging the canonical line into its own, twice, with no conflict.
 - **VF-118 stays open as a strict result.** Its entry has what this run adds and what would close it.
 - **Nothing to file upstream.** Codec's 16-byte boundary is what 1.14 changed, and no defect was found in lz4-java 1.7.1 or 1.8.0 on the registered family. Filing is the user's call in any case.
 - **The transition checker is trusted and unproved.** What would justify more: a need to rely on it without the JVM's count beside it. A second executor, or one that emits a checkable trace, would take it out of the trusted base.

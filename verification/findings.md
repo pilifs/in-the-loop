@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-proof-follow-ups-3-review-publication: two qualified release reviews wait for a landing to be published, and a run on the writer line cannot publish or reuse one itself
+### VF-132: two qualified release reviews wait for a landing to be published, and a run on the writer line cannot publish or reuse one itself
 
 - **Status**: open. For the watcher after landing brief 12c's line, then for main:2 or the user on the items under *Found*.
 - **Raised**: 2026-12-14 on vm-1 by the run `proof-follow-ups-3` ([brief](../llm-dlc/loops/12c-proof-follow-ups-3.md), [results](../llm-dlc/loops/proof-follow-ups-3-results.md)). Kernel jobs `20261214-013000-stripe-boundary-code-first-9fea6a9f` and `20261214-014000-stripe-boundary-lz4-first-27454a7b`.
