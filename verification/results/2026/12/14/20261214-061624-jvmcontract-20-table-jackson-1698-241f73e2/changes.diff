@@ -1,0 +1,469 @@
+--- /dev/null
++++ b/verification/experiments/jvmcontract-20/tables/jackson-1698.json
+@@ -0,0 +1,466 @@
++{
++  "schema": "jvmcontract-pr-measure/v1",
++  "case": "jackson-1698",
++  "job": "20261214-061624-jvmcontract-20-table-jackson-1698-241f73e2",
++  "libTree": "2b4b678999c2865ad706ebed1a6452cf3a472710",
++  "checker": "10abe46f2bf3fd0dd388d47433db23bdf2958cdc531f44f97e06280b5931e4b6",
++  "deploymentSha256": "67816ce5152ffe18963031a2ec9c6f2f7dfad80db5707dbe282f03c9974fb0dc",
++  "sides": {
++    "parent": {
++      "jvm": [
++        false,
++        false,
++        false
++      ],
++      "claim": {
++        "assume": "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
++        "assertion": "result",
++        "wall": 0.043,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "c345c8a51ff72f4fe37aae212c94ac59d26edc0d95eaf42444ad9ec2633cf76e",
++        "cpuSeconds": 0.0363,
++        "peakRssBytes": 54386688,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.033,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.022,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.01
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.022,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.004,
++              "lowering": 0.001,
++              "symbolic": 0.014,
++              "encoding": 0.002,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 470,
++              "clauses": 1195
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.concurrent.atomic.AtomicReferenceArray.<init>(I)V@jdk-21.0.13 (java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) at com.fasterxml.jackson.core.util.BufferRecycler.<init>:130). With --gaps assume it assumes instead that java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++      },
++      "positive": {
++        "assume": "a == 14 && b == 0 && c == 10",
++        "assertion": "!result",
++        "wall": 0.051,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "16aafd20c9a9af9320182cbbb894edbd78f5d1e4e13249ae2567ab3dd0166b25",
++        "cpuSeconds": 0.0448,
++        "peakRssBytes": 54386688,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.041,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.029,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.011
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "a == 14 && b == 0 && c == 10",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.029,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.004,
++              "lowering": 0.001,
++              "symbolic": 0.022,
++              "encoding": 0.002,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 203,
++              "clauses": 298
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.concurrent.atomic.AtomicReferenceArray.<init>(I)V@jdk-21.0.13 (java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) at com.fasterxml.jackson.core.util.BufferRecycler.<init>:130). With --gaps assume it assumes instead that java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++      },
++      "negative": {
++        "assume": "a == 14 && b == 0 && c == 10",
++        "assertion": "false",
++        "wall": 0.041,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "467c183a0e0add1557bdf846f06d871999d2f80be628b4c4569ecb503ef8b5c7",
++        "cpuSeconds": 0.0355,
++        "peakRssBytes": 54386688,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.032,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.022,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.01
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "a == 14 && b == 0 && c == 10",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.022,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.004,
++              "lowering": 0.001,
++              "symbolic": 0.015,
++              "encoding": 0.002,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 203,
++              "clauses": 298
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.concurrent.atomic.AtomicReferenceArray.<init>(I)V@jdk-21.0.13 (java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) at com.fasterxml.jackson.core.util.BufferRecycler.<init>:130). With --gaps assume it assumes instead that java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++      },
++      "controlsPassed": false,
++      "qualified": false
++    },
++    "fix": {
++      "jvm": [
++        true,
++        true,
++        true
++      ],
++      "claim": {
++        "assume": "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
++        "assertion": "result",
++        "wall": 0.041,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "462b8821e27adca995196d286c3b71af1aa7e0127b117694af88274f76ef9637",
++        "cpuSeconds": 0.0316,
++        "peakRssBytes": 54386688,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.028,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.019,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.009
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.019,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.004,
++              "lowering": 0.001,
++              "symbolic": 0.012,
++              "encoding": 0.002,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 470,
++              "clauses": 1195
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.concurrent.atomic.AtomicReferenceArray.<init>(I)V@jdk-21.0.13 (java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) at com.fasterxml.jackson.core.util.BufferRecycler.<init>:130). With --gaps assume it assumes instead that java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++      },
++      "positive": {
++        "assume": "a == 14 && b == 0 && c == 10",
++        "assertion": "result",
++        "wall": 0.041,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "114f820e9b39ceba560190308a09955fd53d5a56e0263df48ba2d2de8d222835",
++        "cpuSeconds": 0.0316,
++        "peakRssBytes": 54386688,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.028,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.019,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.009
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "a == 14 && b == 0 && c == 10",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.019,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.004,
++              "lowering": 0.001,
++              "symbolic": 0.012,
++              "encoding": 0.002,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 203,
++              "clauses": 298
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.concurrent.atomic.AtomicReferenceArray.<init>(I)V@jdk-21.0.13 (java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) at com.fasterxml.jackson.core.util.BufferRecycler.<init>:130). With --gaps assume it assumes instead that java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++      },
++      "negative": {
++        "assume": "a == 14 && b == 0 && c == 10",
++        "assertion": "false",
++        "wall": 0.041,
++        "exit": 1,
++        "status": "exited",
++        "outputSha256": "d9a9ea8a2acfe68a5429946ffb017da6af8f4c579c27b6b4b9267540d8be7610",
++        "cpuSeconds": 0.0331,
++        "peakRssBytes": 54386688,
++        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "phases": {
++          "seconds": 0.029,
++          "setup": 0.0,
++          "harness": 0.0,
++          "gaps": 0.0,
++          "contracts": 0.0,
++          "runs": 0.02,
++          "replay": 0.0,
++          "jvm": 0.0,
++          "other": 0.009
++        },
++        "assumptions": [
++          {
++            "kind": "precondition",
++            "text": "a == 14 && b == 0 && c == 10",
++            "basis": "stated"
++          },
++          {
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
++            "basis": "engine"
++          },
++          {
++            "kind": "library",
++            "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
++            "basis": "engine"
++          }
++        ],
++        "proof": null,
++        "runs": [
++          {
++            "checker": "native",
++            "purpose": "proof",
++            "stage": null,
++            "budget_seconds": 60.0,
++            "seconds": 0.02,
++            "ended": "no-verdict",
++            "ending": "no-verdict",
++            "phases": {
++              "loading": 0.004,
++              "lowering": 0.001,
++              "symbolic": 0.013,
++              "encoding": 0.002,
++              "solving": 0.0,
++              "trace": 0.0,
++              "other": 0.0
++            },
++            "formula": {
++              "variables": 203,
++              "clauses": 298
++            }
++          }
++        ],
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.concurrent.atomic.AtomicReferenceArray.<init>(I)V@jdk-21.0.13 (java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) at com.fasterxml.jackson.core.util.BufferRecycler.<init>:130). With --gaps assume it assumes instead that java.util.concurrent.atomic.AtomicReferenceArray.<init>(int) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++      },
++      "controlsPassed": false,
++      "qualified": false
++    }
++  }
++}

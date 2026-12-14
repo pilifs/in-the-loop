@@ -1,0 +1,163 @@
+{
+  "job": "20261214-061626-brief-20-example-109-strict-ascii-equiva-e89a6998405c",
+  "libTree": "2b4b678999c2865ad706ebed1a6452cf3a472710",
+  "prior": "c98fcb99f923657d716bae9f652b9e206f723a702210eff6cc19e2a068699a46",
+  "checker": "10abe46f2bf3fd0dd388d47433db23bdf2958cdc531f44f97e06280b5931e4b6",
+  "checks": {
+    "native": {
+      "command": [
+        "equivalence",
+        "--before",
+        "parent",
+        "--after",
+        "fix",
+        "--target",
+        "org.apache.commons.codec.binary.Hex#toDigit",
+        "--unchanged-unless",
+        "ch > 127",
+        "--timeout",
+        "600",
+        "--unwind",
+        "16",
+        "--max-array-length",
+        "8",
+        "--gaps",
+        "strict",
+        "--engine",
+        "native",
+        "--work",
+        "native",
+        "--json"
+      ],
+      "facts": {
+        "version": 1,
+        "verdict": "verified",
+        "complete": true,
+        "vacuity": "non-vacuous",
+        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over ch: char \u00d7 index: int in 0.0 s; loops unwound 16 times with unwinding assertions",
+        "fresh": true,
+        "reproduced": null,
+        "replayedBy": null,
+        "assumedGaps": [],
+        "contractGaps": []
+      },
+      "engine": "native",
+      "originalHarness": true
+    },
+    "auto": {
+      "command": [
+        "equivalence",
+        "--before",
+        "parent",
+        "--after",
+        "fix",
+        "--target",
+        "org.apache.commons.codec.binary.Hex#toDigit",
+        "--unchanged-unless",
+        "ch > 127",
+        "--timeout",
+        "600",
+        "--unwind",
+        "16",
+        "--max-array-length",
+        "8",
+        "--gaps",
+        "strict",
+        "--engine",
+        "auto",
+        "--work",
+        "auto",
+        "--json"
+      ],
+      "facts": {
+        "version": 1,
+        "verdict": "verified",
+        "complete": true,
+        "vacuity": "non-vacuous",
+        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over ch: char \u00d7 index: int in 0.0 s; loops unwound 16 times with unwinding assertions",
+        "fresh": true,
+        "reproduced": null,
+        "replayedBy": null,
+        "assumedGaps": [],
+        "contractGaps": []
+      },
+      "engine": "native",
+      "originalHarness": true
+    },
+    "mutation": {
+      "command": [
+        "equivalence",
+        "--before",
+        "parent",
+        "--after",
+        "mutant",
+        "--target",
+        "org.apache.commons.codec.binary.Hex#toDigit",
+        "--unchanged-unless",
+        "ch > 127",
+        "--timeout",
+        "600",
+        "--unwind",
+        "16",
+        "--max-array-length",
+        "8",
+        "--gaps",
+        "strict",
+        "--engine",
+        "native",
+        "--work",
+        "mutation",
+        "--json"
+      ],
+      "facts": {
+        "version": 1,
+        "verdict": "violation",
+        "complete": false,
+        "vacuity": null,
+        "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000] as toDigit(ch='0', index=-100000), shrunk to the input above in 15 interpreter runs, replayed in the interpreter; domain ch: char \u00d7 index: int",
+        "fresh": true,
+        "reproduced": true,
+        "replayedBy": "interpreter",
+        "assumedGaps": [],
+        "contractGaps": []
+      },
+      "engine": "native",
+      "jvm": {
+        "inputs": [
+          {
+            "name": "ch",
+            "type": "char",
+            "value": 48
+          },
+          {
+            "name": "index",
+            "type": "int",
+            "value": 0
+          }
+        ],
+        "returns": {
+          "parent": 0,
+          "fix": 0,
+          "mutant": 1
+        }
+      }
+    }
+  },
+  "inputs": {
+    "parent": {
+      "pin": "87f6aa2818836998528ff4b0d1ea35545a800ee5",
+      "hex": "5c81d792abe8cc2c640b730b85cb98ced9f3707609b8b52db3a871a00ba6c311",
+      "sha256": "4abd3f5905849c5e421a446b4b765b24d5321b28591f5df84e9592624e060c40"
+    },
+    "fix": {
+      "pin": "43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be",
+      "hex": "c5195ff3f175da952434f839a095fd547aa372961094ba8a0c7a7c671fc1ebb8",
+      "sha256": "bea28a1f2ab824ef9f9cad01151cd54074df3559a54ba9ff289aea1cc5728ccf"
+    },
+    "mutant": {
+      "pin": "43a9aa663c1b10b32a7cc6bbc1eccc10bba5f9be",
+      "hex": "8c405846a46b2eb6994e711038c58c423a3e04f8aefb94d76c9b3211896cff23",
+      "sha256": "f22df3c08c3935179f46feb7578aa63d5b8ed9353717ab2f454c241a72d6d5fa"
+    }
+  }
+}

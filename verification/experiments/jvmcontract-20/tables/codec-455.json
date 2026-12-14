@@ -1,0 +1,491 @@
+{
+  "schema": "jvmcontract-pr-measure/v1",
+  "case": "codec-455",
+  "job": "20261214-061624-jvmcontract-20-table-codec-455-6b4f8630",
+  "libTree": "2b4b678999c2865ad706ebed1a6452cf3a472710",
+  "checker": "10abe46f2bf3fd0dd388d47433db23bdf2958cdc531f44f97e06280b5931e4b6",
+  "deploymentSha256": "67816ce5152ffe18963031a2ec9c6f2f7dfad80db5707dbe282f03c9974fb0dc",
+  "sides": {
+    "parent": {
+      "jvm": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "claim": {
+        "assume": "index >= 0 && index <= 65792",
+        "assertion": "result",
+        "wall": 0.207,
+        "exit": 1,
+        "status": "exited",
+        "outputSha256": "bd044f3ed13efd3eb86b26c7692c1c156dcba2d300cf6090298d4f8e2f3bb92c",
+        "cpuSeconds": 0.1839,
+        "peakRssBytes": 53825536,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "violation",
+        "complete": false,
+        "vacuity": null,
+        "phases": {
+          "seconds": 0.181,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.161,
+          "replay": 0.01,
+          "jvm": 0.0,
+          "other": 0.01
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "index >= 0 && index <= 65792",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.2 s searching inputs in [-100000:100000] as conforms(index=2570), shrunk to the input above in 1 interpreter runs, replayed in the interpreter; domain index: int",
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.161,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.001,
+              "lowering": 0.0,
+              "symbolic": 0.112,
+              "encoding": 0.043,
+              "solving": 0.004,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 616,
+              "clauses": 1666
+            }
+          }
+        ],
+        "jvmReplay": {
+          "args": [
+            "0"
+          ],
+          "result": false,
+          "reproduced": true
+        }
+      },
+      "positive": {
+        "assume": "index == 0",
+        "assertion": "!result",
+        "wall": 0.031,
+        "exit": 0,
+        "status": "exited",
+        "outputSha256": "8f698df5e2744907b4933abe75682e5691fb40bc726b2a2becf18983458b74cf",
+        "cpuSeconds": 0.0245,
+        "peakRssBytes": 53825536,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "verified",
+        "complete": true,
+        "vacuity": "non-vacuous",
+        "phases": {
+          "seconds": 0.021,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.013,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.008
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "index == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over index: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.009,
+            "ended": "verified",
+            "ending": "verified",
+            "phases": {
+              "loading": 0.001,
+              "lowering": 0.0,
+              "symbolic": 0.006,
+              "encoding": 0.001,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 65,
+              "clauses": 94
+            }
+          },
+          {
+            "checker": "native",
+            "purpose": "probe",
+            "stage": null,
+            "budget_seconds": 59.99,
+            "seconds": 0.004,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.004,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 98,
+              "clauses": 196
+            }
+          }
+        ]
+      },
+      "negative": {
+        "assume": "index == 0",
+        "assertion": "false",
+        "wall": 0.031,
+        "exit": 1,
+        "status": "exited",
+        "outputSha256": "63f736bafe1ff1507fde5fd5e1ad3c1dd41449ae77812dc189ce34a064070325",
+        "cpuSeconds": 0.0293,
+        "peakRssBytes": 53825536,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "violation",
+        "complete": false,
+        "vacuity": null,
+        "phases": {
+          "seconds": 0.026,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.009,
+          "replay": 0.008,
+          "jvm": 0.0,
+          "other": 0.009
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "index == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain index: int",
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.009,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.001,
+              "lowering": 0.0,
+              "symbolic": 0.007,
+              "encoding": 0.001,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 102,
+              "clauses": 205
+            }
+          }
+        ],
+        "jvmReplay": {
+          "args": [
+            "0"
+          ],
+          "result": false,
+          "reproduced": true
+        }
+      },
+      "controlsPassed": true,
+      "qualified": true
+    },
+    "fix": {
+      "jvm": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "claim": {
+        "assume": "index >= 0 && index <= 65792",
+        "assertion": "result",
+        "wall": 0.598,
+        "exit": 0,
+        "status": "exited",
+        "outputSha256": "7c462319598ada1e3c6582e5028a09f9f1ac372cd9ca0e2077d374a666acedfa",
+        "cpuSeconds": 0.5932,
+        "peakRssBytes": 53825536,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "verified",
+        "complete": true,
+        "vacuity": "non-vacuous",
+        "phases": {
+          "seconds": 0.589,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.58,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.009
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "index >= 0 && index <= 65792",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over index: int in 0.6 s; loops unwound 32 times with unwinding assertions",
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.575,
+            "ended": "verified",
+            "ending": "verified",
+            "phases": {
+              "loading": 0.001,
+              "lowering": 0.0,
+              "symbolic": 0.399,
+              "encoding": 0.152,
+              "solving": 0.022,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 1180,
+              "clauses": 3426
+            }
+          },
+          {
+            "checker": "native",
+            "purpose": "probe",
+            "stage": null,
+            "budget_seconds": 59.424,
+            "seconds": 0.005,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.005,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 101,
+              "clauses": 205
+            }
+          }
+        ]
+      },
+      "positive": {
+        "assume": "index == 0",
+        "assertion": "result",
+        "wall": 0.031,
+        "exit": 0,
+        "status": "exited",
+        "outputSha256": "fec0b381eab8a68426c43931de201903ba09c9d2bc96f43ddfb2c40991958f1d",
+        "cpuSeconds": 0.0289,
+        "peakRssBytes": 53825536,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "verified",
+        "complete": true,
+        "vacuity": "non-vacuous",
+        "phases": {
+          "seconds": 0.025,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.013,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.012
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "index == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over index: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.011,
+            "ended": "verified",
+            "ending": "verified",
+            "phases": {
+              "loading": 0.002,
+              "lowering": 0.0,
+              "symbolic": 0.007,
+              "encoding": 0.002,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 65,
+              "clauses": 94
+            }
+          },
+          {
+            "checker": "native",
+            "purpose": "probe",
+            "stage": null,
+            "budget_seconds": 59.988,
+            "seconds": 0.002,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.002,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 98,
+              "clauses": 196
+            }
+          }
+        ]
+      },
+      "negative": {
+        "assume": "index == 0",
+        "assertion": "false",
+        "wall": 0.041,
+        "exit": 1,
+        "status": "exited",
+        "outputSha256": "64606511e06354ed5598f81a8f18f0a1cb1194223d191f5b12133fbdeb10ce53",
+        "cpuSeconds": 0.0309,
+        "peakRssBytes": 53825536,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "violation",
+        "complete": false,
+        "vacuity": null,
+        "phases": {
+          "seconds": 0.028,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.012,
+          "replay": 0.006,
+          "jvm": 0.0,
+          "other": 0.009
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "index == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain index: int",
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.012,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.001,
+              "lowering": 0.0,
+              "symbolic": 0.009,
+              "encoding": 0.001,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 102,
+              "clauses": 205
+            }
+          }
+        ],
+        "jvmReplay": {
+          "args": [
+            "0"
+          ],
+          "result": true,
+          "reproduced": true
+        }
+      },
+      "controlsPassed": true,
+      "qualified": true
+    }
+  }
+}
