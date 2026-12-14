@@ -1,0 +1,613 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52206",
+  "kind": "landed",
+  "summary": "Spring Boot #52206 · Strict configuration names reject a dangling index",
+  "revisions": {
+    "parent": "07fc2a630ee9da4fa518f15d62b03d87a37588bc",
+    "fix": "54aa8e789e001ea43307d9ceb09eeb6f2031f2c4"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/07fc2a630ee9da4fa518f15d62b03d87a37588bc...54aa8e789e001ea43307d9ceb09eeb6f2031f2c4",
+  "submittedHead": "0766f51aad1c45dd774619eca0a391cecf6239fe",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "B02.1",
+      "role": "Intent",
+      "basis": "An index needs a matching closing bracket even if its contents are empty.",
+      "deployment": "pins",
+      "control": "B02.3",
+      "expected": {
+        "parent": {
+          "return": "valid=true / ofIfValid=1 [foo] / of=1 [foo]"
+        },
+        "fix": {
+          "return": "valid=false / ofIfValid=null / of=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=foo[ invalid=U+005B cause=null"
+        }
+      },
+      "domain": "Pass `foo[` to all three methods.",
+      "statement": "True, non-null, one element `foo` → false, null, exception identifying `[`.",
+      "falsifier": "The merge accepts the token or the three public methods disagree.",
+      "observerChallenge": {
+        "alternative": "The merge accepts the token or the three public methods disagree.",
+        "observation": "Pass `foo[` to all three methods. True, non-null, one element `foo` → false, null, exception identifying `[`.",
+        "independentControl": "B02.3 — The closed numeric index satisfies the strict grammar."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "B02.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "valid=true / ofIfValid=1 [foo] / of=1 [foo]"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B02.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "valid=false / ofIfValid=null / of=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=foo[ invalid=U+005B cause=null"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "B02.2",
+      "role": "Variation",
+      "basis": "Removing the prefix cannot complete the index.",
+      "deployment": "pins",
+      "control": "B02.3",
+      "expected": {
+        "parent": {
+          "return": "valid=true / ofIfValid=0 [] / of=0 []"
+        },
+        "fix": {
+          "return": "valid=false / ofIfValid=null / of=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=[ invalid=U+005B cause=null"
+        }
+      },
+      "domain": "Change only the prefix from `foo` to empty, leaving `[`.",
+      "statement": "True, non-null, zero elements → false, null, the same invalid character.",
+      "falsifier": "The merge silently normalizes `[` into an empty name.",
+      "observerChallenge": {
+        "alternative": "The merge silently normalizes `[` into an empty name.",
+        "observation": "Change only the prefix from `foo` to empty, leaving `[`. True, non-null, zero elements → false, null, the same invalid character.",
+        "independentControl": "B02.3 — The closed numeric index satisfies the strict grammar."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "B02.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "valid=true / ofIfValid=0 [] / of=0 []"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B02.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "valid=false / ofIfValid=null / of=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=[ invalid=U+005B cause=null"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "B02.3",
+      "role": "Control",
+      "basis": "The closed numeric index satisfies the strict grammar.",
+      "deployment": "pins",
+      "control": "B02.3",
+      "expected": {
+        "parent": {
+          "return": "valid=true / ofIfValid=2 [foo, index(0)] / of=2 [foo, index(0)]"
+        },
+        "fix": {
+          "return": "valid=true / ofIfValid=2 [foo, index(0)] / of=2 [foo, index(0)]"
+        }
+      },
+      "domain": "Pass `foo[0]`.",
+      "statement": "Both accept it and expose two elements with numeric index `0` last.",
+      "falsifier": "A strict entry rejects it or loses its index.",
+      "observerChallenge": {
+        "alternative": "A strict entry rejects it or loses its index.",
+        "observation": "Pass `foo[0]`. Both accept it and expose two elements with numeric index `0` last.",
+        "independentControl": "The closed numeric index satisfies the strict grammar."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "B02.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "valid=true / ofIfValid=2 [foo, index(0)] / of=2 [foo, index(0)]"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B02.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "valid=true / ofIfValid=2 [foo, index(0)] / of=2 [foo, index(0)]"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "B02.4",
+      "role": "Challenge",
+      "basis": "The suffix still has to be a valid element when composed with a valid parent.",
+      "deployment": "pins",
+      "control": "B02.3",
+      "expected": {
+        "parent": {
+          "return": "append=2 [app, foo] / receiver=app 1 [app]"
+        },
+        "fix": {
+          "return": "append=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=foo[ invalid=U+005B cause=null / receiver=app 1 [app]"
+        }
+      },
+      "domain": "Call `app.append(\"foo[\")`, then read the original `app` again.",
+      "statement": "Append succeeds with two elements → throws `InvalidConfigurationPropertyNameException`. The receiver stays `app` on both.",
+      "falsifier": "The standalone parse rejects the suffix but merged append accepts it, or the receiver changes.",
+      "observerChallenge": {
+        "alternative": "The strict parser might reject the dangling bracket while the single-element append path still discards it.",
+        "observation": "Read all three strict entry points, the original elements and their numeric index status. Check the appended name and the retained receiver.",
+        "independentControl": "B02.3 — The closed numeric index satisfies the strict grammar."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "B02.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "append=2 [app, foo] / receiver=app 1 [app]"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B02.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "append=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=foo[ invalid=U+005B cause=null / receiver=app 1 [app]"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261214-201315-spring-03-boot-obser-b02-c6453378",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "4f823df01b6f7bd800a7f0edf02f0857f5add874",
+      "finishedAt": "2026-12-14T20:30:01+00:00",
+      "receiptSha256": "6021d4dcc138d1651695ba827a2e0b4b0fe0e984bd806f80792e05230ab262e8",
+      "specification": "../../../../../jobs/2026/12/14/20261214-201315-spring-03-boot-obser-b02-c6453378.json",
+      "wallSeconds": 289.5,
+      "evidence": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-03-boot/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/808709f4e16d9695994da157422d93281731110f962d8e4072a452dc0b49e14a.json",
+        "job": "20261214-185432-spring-03-boot-b02-landed-tests-d99026ba",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "B02.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 1006.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Fresh caller. The shared Spring Boot profile at 3aff3aa005fa supplied the conditional build settings. No earlier verdict was reused.",
+  "planSha256": "6f22338bdf6134c21066246eefaa220a9ccf3b98b4e5f314c75baed64db54cb3",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52206",
+    "revisions": {
+      "parent": "07fc2a630ee9da4fa518f15d62b03d87a37588bc",
+      "fix": "54aa8e789e001ea43307d9ceb09eeb6f2031f2c4"
+    },
+    "trees": {
+      "parent": "87ecc307906901c452aedf34742e268539971d5b",
+      "fix": "69e523cb5380a8f1d5db37c2899af85d01aa0c96"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/context/properties/source/ConfigurationPropertyName.java",
+            "blob": "e106f395f20e28a1a02bf898efe3e99c1e507a5f",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/context/properties/source/ConfigurationPropertyName.java",
+            "blob": "7dc8cf2f93f5e16833578b37bbeeb84f56e5b70b",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/context/properties/source/ConfigurationPropertyNameTests.java",
+            "blob": "5367826b3858f34c5fa8d2104f4ebc9682e582a9",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/context/properties/source/ConfigurationPropertyNameTests.java",
+            "blob": "b102541b991d6189a0ebcaf01b7434d7adc1ef8c",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "B02.1",
+      "domain": "Pass `foo[` to all three methods.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "True, non-null, one element `foo` → false, null, exception identifying `[`.",
+      "basis": "An index needs a matching closing bracket even if its contents are empty.",
+      "falsifier": "The merge accepts the token or the three public methods disagree.",
+      "control": "B02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "valid=true / ofIfValid=1 [foo] / of=1 [foo]"
+        },
+        "fix": {
+          "return": "valid=false / ofIfValid=null / of=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=foo[ invalid=U+005B cause=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "observed": {
+            "return": "valid=true / ofIfValid=1 [foo] / of=1 [foo]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "observed": {
+            "return": "valid=false / ofIfValid=null / of=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=foo[ invalid=U+005B cause=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B02.2",
+      "domain": "Change only the prefix from `foo` to empty, leaving `[`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "True, non-null, zero elements → false, null, the same invalid character.",
+      "basis": "Removing the prefix cannot complete the index.",
+      "falsifier": "The merge silently normalizes `[` into an empty name.",
+      "control": "B02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "valid=true / ofIfValid=0 [] / of=0 []"
+        },
+        "fix": {
+          "return": "valid=false / ofIfValid=null / of=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=[ invalid=U+005B cause=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "observed": {
+            "return": "valid=true / ofIfValid=0 [] / of=0 []"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "observed": {
+            "return": "valid=false / ofIfValid=null / of=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=[ invalid=U+005B cause=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B02.3",
+      "domain": "Pass `foo[0]`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both accept it and expose two elements with numeric index `0` last.",
+      "basis": "The closed numeric index satisfies the strict grammar.",
+      "falsifier": "A strict entry rejects it or loses its index.",
+      "control": "B02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "valid=true / ofIfValid=2 [foo, index(0)] / of=2 [foo, index(0)]"
+        },
+        "fix": {
+          "return": "valid=true / ofIfValid=2 [foo, index(0)] / of=2 [foo, index(0)]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "observed": {
+            "return": "valid=true / ofIfValid=2 [foo, index(0)] / of=2 [foo, index(0)]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "observed": {
+            "return": "valid=true / ofIfValid=2 [foo, index(0)] / of=2 [foo, index(0)]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B02.4",
+      "domain": "Call `app.append(\"foo[\")`, then read the original `app` again.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Append succeeds with two elements → throws `InvalidConfigurationPropertyNameException`. The receiver stays `app` on both.",
+      "basis": "The suffix still has to be a valid element when composed with a valid parent.",
+      "falsifier": "The standalone parse rejects the suffix but merged append accepts it, or the receiver changes.",
+      "control": "B02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "append=2 [app, foo] / receiver=app 1 [app]"
+        },
+        "fix": {
+          "return": "append=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=foo[ invalid=U+005B cause=null / receiver=app 1 [app]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "observed": {
+            "return": "append=2 [app, foo] / receiver=app 1 [app]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b02-c6453378/observations.json",
+          "observed": {
+            "return": "append=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=foo[ invalid=U+005B cause=null / receiver=app 1 [app]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "B02.1",
+      "B02.2",
+      "B02.3",
+      "B02.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "808709f4e16d9695994da157422d93281731110f962d8e4072a452dc0b49e14a",
+        "jobReceiptSha256": "3bb511d5a0b921bc0463f5fbb25f60edae04bbeff8e7d923f949453bdfd9e581",
+        "revisions": {
+          "parent": "07fc2a630ee9da4fa518f15d62b03d87a37588bc",
+          "fix": "54aa8e789e001ea43307d9ceb09eeb6f2031f2c4"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "808709f4e16d9695994da157422d93281731110f962d8e4072a452dc0b49e14a",
+        "jobReceiptSha256": "3bb511d5a0b921bc0463f5fbb25f60edae04bbeff8e7d923f949453bdfd9e581",
+        "revisions": {
+          "parent": "07fc2a630ee9da4fa518f15d62b03d87a37588bc",
+          "fix": "54aa8e789e001ea43307d9ceb09eeb6f2031f2c4"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}

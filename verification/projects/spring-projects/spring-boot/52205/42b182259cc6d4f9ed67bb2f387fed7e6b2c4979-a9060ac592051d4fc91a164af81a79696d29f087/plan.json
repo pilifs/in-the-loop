@@ -1,0 +1,161 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52205",
+  "revisions": {
+    "parent": "42b182259cc6d4f9ed67bb2f387fed7e6b2c4979",
+    "fix": "a9060ac592051d4fc91a164af81a79696d29f087"
+  },
+  "routingSha256": "71b0eb86bd87d5acc23d4b71e8606ec3ed32b28b46339514691eaa01e491878b",
+  "brief": "llm-dlc/loops/spring-03-boot.md",
+  "summary": "Spring Boot #52205 · Equivalent origin-tracked resources share a map entry",
+  "entry": "Create `r = new ClassPathResource(\"one.txt\")` without opening it. Use a local enum implementing `Origin` with constants ONE and TWO. Obtain distinct wrappers `a` and `b` by separately calling `OriginTrackedResource.of(r, ONE)`. Compare both directions, hash codes and collection use.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/52205/42b182259cc6d4f9ed67bb2f387fed7e6b2c4979-a9060ac592051d4fc91a164af81a79696d29f087/public",
+    "module": "core/spring-boot",
+    "provider": "org.springframework.boot.origin.OriginTrackedResource",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "b7fa2257616166b5121a58e5fb25e84ba8799a87d79e81911b68480397f9641f",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-03-boot-observations",
+    "row": "b07"
+  },
+  "claims": [
+    {
+      "id": "B07.1",
+      "role": "Intent",
+      "basis": "The resource and origin are identical, so distinct wrappers describe the same value.",
+      "deployment": "pins",
+      "control": "B07.3",
+      "expected": {
+        "parent": {
+          "return": "distinct=true a.equals(b)=false sameHash=true"
+        },
+        "fix": {
+          "return": "distinct=true a.equals(b)=true sameHash=true"
+        }
+      },
+      "domain": "Call `a.equals(b)` and compare hash codes.",
+      "statement": "False → true, with equal hashes on both.",
+      "falsifier": "The merge still distinguishes equal pairs or gives them different hashes.",
+      "observerChallenge": {
+        "alternative": "The merge still distinguishes equal pairs or gives them different hashes.",
+        "observation": "Call `a.equals(b)` and compare hash codes. False → true, with equal hashes on both.",
+        "independentControl": "B07.3 — A different origin distinguishes otherwise identical resources."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "B07.2",
+      "role": "Variation",
+      "basis": "Equality must be symmetric.",
+      "deployment": "pins",
+      "control": "B07.3",
+      "expected": {
+        "parent": {
+          "return": "distinct=true b.equals(a)=false sameHash=true"
+        },
+        "fix": {
+          "return": "distinct=true b.equals(a)=true sameHash=true"
+        }
+      },
+      "domain": "Reverse only the equality call to `b.equals(a)`.",
+      "statement": "False → true, matching the first direction on each revision.",
+      "falsifier": "The reverse call disagrees or stays false on the merge.",
+      "observerChallenge": {
+        "alternative": "The reverse call disagrees or stays false on the merge.",
+        "observation": "Reverse only the equality call to `b.equals(a)`. False → true, matching the first direction on each revision.",
+        "independentControl": "B07.3 — A different origin distinguishes otherwise identical resources."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "B07.3",
+      "role": "Control",
+      "basis": "A different origin distinguishes otherwise identical resources.",
+      "deployment": "pins",
+      "control": "B07.3",
+      "expected": {
+        "parent": {
+          "return": "distinct=true a.equals(b)=false b.equals(a)=false"
+        },
+        "fix": {
+          "return": "distinct=true a.equals(b)=false b.equals(a)=false"
+        }
+      },
+      "domain": "Keep `r` but construct `b` with TWO.",
+      "statement": "Both equality directions are false on both revisions.",
+      "falsifier": "The merge ignores provenance.",
+      "observerChallenge": {
+        "alternative": "The merge ignores provenance.",
+        "observation": "Keep `r` but construct `b` with TWO. Both equality directions are false on both revisions.",
+        "independentControl": "A different origin distinguishes otherwise identical resources."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "B07.4",
+      "role": "Challenge",
+      "basis": "A map replaces the entry for an equal key. Equal hashes alone cannot force replacement.",
+      "deployment": "pins",
+      "control": "B07.3",
+      "expected": {
+        "parent": {
+          "return": "distinct=true previous=null size=2 a=old b=new"
+        },
+        "fix": {
+          "return": "distinct=true previous=old size=1 a=new b=new"
+        }
+      },
+      "domain": "Insert `a` with value `old` into a `HashMap`. Put `b` with `new` and read back through `a`.",
+      "statement": "Parent returns null on the second put, size 2 and `old` via `a`. Merge returns `old`, size 1 and `new` via `a`.",
+      "falsifier": "Direct equality passes but replacement, cardinality or retrieval fails.",
+      "observerChallenge": {
+        "alternative": "Two unequal keys can have the same hash. Both entries would survive the second put.",
+        "observation": "Check distinct wrappers, both equality directions and hashes. Read the prior value, cardinality and both lookups after replacing a map entry.",
+        "independentControl": "B07.3 — A different origin distinguishes otherwise identical resources."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "Fresh caller. The shared Spring Boot profile at 3aff3aa005fa supplied the conditional build settings. No earlier verdict was reused."
+}

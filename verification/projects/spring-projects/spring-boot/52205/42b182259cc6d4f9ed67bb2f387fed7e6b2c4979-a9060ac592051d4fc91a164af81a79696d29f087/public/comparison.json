@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52205",
+  "revisions": {
+    "parent": "42b182259cc6d4f9ed67bb2f387fed7e6b2c4979",
+    "fix": "a9060ac592051d4fc91a164af81a79696d29f087"
+  },
+  "entry": "org.springframework.boot.origin.OriginTrackedResource",
+  "questions": [
+    {
+      "id": "B07.1",
+      "role": "Intent",
+      "basis": "The resource and origin are identical, so distinct wrappers describe the same value.",
+      "deployment": "pins",
+      "control": "B07.3",
+      "expected": {
+        "parent": {
+          "return": "distinct=true a.equals(b)=false sameHash=true"
+        },
+        "fix": {
+          "return": "distinct=true a.equals(b)=true sameHash=true"
+        }
+      },
+      "args": [
+        "forward"
+      ],
+      "history": "Call `a.equals(b)` and compare hash codes.",
+      "prediction": "False → true, with equal hashes on both.",
+      "refutation": "The merge still distinguishes equal pairs or gives them different hashes."
+    },
+    {
+      "id": "B07.2",
+      "role": "Variation",
+      "basis": "Equality must be symmetric.",
+      "deployment": "pins",
+      "control": "B07.3",
+      "expected": {
+        "parent": {
+          "return": "distinct=true b.equals(a)=false sameHash=true"
+        },
+        "fix": {
+          "return": "distinct=true b.equals(a)=true sameHash=true"
+        }
+      },
+      "args": [
+        "reverse"
+      ],
+      "history": "Reverse only the equality call to `b.equals(a)`.",
+      "prediction": "False → true, matching the first direction on each revision.",
+      "refutation": "The reverse call disagrees or stays false on the merge."
+    },
+    {
+      "id": "B07.3",
+      "role": "Control",
+      "basis": "A different origin distinguishes otherwise identical resources.",
+      "deployment": "pins",
+      "control": "B07.3",
+      "expected": {
+        "parent": {
+          "return": "distinct=true a.equals(b)=false b.equals(a)=false"
+        },
+        "fix": {
+          "return": "distinct=true a.equals(b)=false b.equals(a)=false"
+        }
+      },
+      "args": [
+        "different"
+      ],
+      "history": "Keep `r` but construct `b` with TWO.",
+      "prediction": "Both equality directions are false on both revisions.",
+      "refutation": "The merge ignores provenance."
+    },
+    {
+      "id": "B07.4",
+      "role": "Challenge",
+      "basis": "A map replaces the entry for an equal key. Equal hashes alone cannot force replacement.",
+      "deployment": "pins",
+      "control": "B07.3",
+      "expected": {
+        "parent": {
+          "return": "distinct=true previous=null size=2 a=old b=new"
+        },
+        "fix": {
+          "return": "distinct=true previous=old size=1 a=new b=new"
+        }
+      },
+      "args": [
+        "replace"
+      ],
+      "history": "Insert `a` with value `old` into a `HashMap`. Put `b` with `new` and read back through `a`.",
+      "prediction": "Parent returns null on the second put, size 2 and `old` via `a`. Merge returns `old`, size 1 and `new` via `a`.",
+      "refutation": "Direct equality passes but replacement, cardinality or retrieval fails."
+    }
+  ]
+}

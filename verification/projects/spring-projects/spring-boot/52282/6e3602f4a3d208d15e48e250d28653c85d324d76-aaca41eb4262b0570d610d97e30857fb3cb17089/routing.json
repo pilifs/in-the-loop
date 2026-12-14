@@ -1,0 +1,79 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52282",
+  "revisions": {
+    "parent": "6e3602f4a3d208d15e48e250d28653c85d324d76",
+    "fix": "aaca41eb4262b0570d610d97e30857fb3cb17089"
+  },
+  "trees": {
+    "parent": "3080a2f5f3bec5aff387cf66eff62101dbe09fe6",
+    "fix": "4f30f96f862843641666e04f4a80d158e2c0be2f"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "module/spring-boot-web-server/src/main/java/org/springframework/boot/web/server/MimeMappings.java",
+          "blob": "1a0c44f8a5f40961bcefa1573b57beef6e61bfa4",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-web-server/src/main/java/org/springframework/boot/web/server/MimeMappings.java",
+          "blob": "0257d500fc44e53f7adca3add3669bc7f826a1ca",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "module/spring-boot-web-server/src/test/java/org/springframework/boot/web/server/MimeMappingsTests.java",
+          "blob": "7343cc9e563aea72f4217e96b8365a09f94812b4",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "module/spring-boot-web-server/src/test/java/org/springframework/boot/web/server/MimeMappingsTests.java",
+          "blob": "28062f1ac683ac3fce9b6bbc72041ad5d819e024",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

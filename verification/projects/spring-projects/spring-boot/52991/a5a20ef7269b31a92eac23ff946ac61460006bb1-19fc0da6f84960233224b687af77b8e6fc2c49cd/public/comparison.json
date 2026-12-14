@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52991",
+  "revisions": {
+    "parent": "a5a20ef7269b31a92eac23ff946ac61460006bb1",
+    "fix": "19fc0da6f84960233224b687af77b8e6fc2c49cd"
+  },
+  "entry": "org.springframework.boot.actuate.web.exchanges.InMemoryHttpExchangeRepository",
+  "questions": [
+    {
+      "id": "B09.1",
+      "role": "Intent",
+      "basis": "Switching to chronological order places the oldest first and adding C evicts A.",
+      "deployment": "pins",
+      "control": "B09.3",
+      "expected": {
+        "parent": {
+          "return": "[POST, GET] / [GET, DELETE]"
+        },
+        "fix": {
+          "return": "[GET, POST] / [POST, DELETE]"
+        }
+      },
+      "args": [
+        "AB"
+      ],
+      "history": "Add A then B under default reverse order, call `setReverse(false)`, read, add C and read again.",
+      "prediction": "Parent `[B,A]` then `[A,C]` → merge `[A,B]` then `[B,C]`.",
+      "refutation": "The merge reorders only new entries or removes B."
+    },
+    {
+      "id": "B09.2",
+      "role": "Variation",
+      "basis": "Changing arrival order changes which identity is oldest. All timestamps are equal.",
+      "deployment": "pins",
+      "control": "B09.3",
+      "expected": {
+        "parent": {
+          "return": "[GET, POST] / [POST, DELETE]"
+        },
+        "fix": {
+          "return": "[POST, GET] / [GET, DELETE]"
+        }
+      },
+      "args": [
+        "BA"
+      ],
+      "history": "Reverse only the first two insertions to B then A.",
+      "prediction": "Parent `[A,B]` then `[B,C]` → merge `[B,A]` then `[A,C]`.",
+      "refutation": "B survives the merged eviction or A and C are reversed."
+    },
+    {
+      "id": "B09.3",
+      "role": "Control",
+      "basis": "The default order is newest first with the oldest evicted.",
+      "deployment": "pins",
+      "control": "B09.3",
+      "expected": {
+        "parent": {
+          "return": "[POST, GET] / [DELETE, POST]"
+        },
+        "fix": {
+          "return": "[POST, GET] / [DELETE, POST]"
+        }
+      },
+      "args": [
+        "default"
+      ],
+      "history": "Add A, B and C with no direction change. Read after B and after C.",
+      "prediction": "Both give `[B,A]` then `[C,B]`.",
+      "refutation": "The unchanged direction reorders or retains A."
+    },
+    {
+      "id": "B09.4",
+      "role": "Challenge",
+      "basis": "Reapplying a setting is idempotent and an earlier list copy is independent of later writes.",
+      "deployment": "pins",
+      "control": "B09.3",
+      "expected": {
+        "parent": {
+          "return": "before=[POST, GET] / switched=[POST, GET] / added=[GET, DELETE] / reversed=[GET, DELETE] / repeated=[GET, DELETE] / retained=[POST, GET]"
+        },
+        "fix": {
+          "return": "before=[POST, GET] / switched=[GET, POST] / added=[POST, DELETE] / reversed=[DELETE, POST] / repeated=[DELETE, POST] / retained=[POST, GET]"
+        }
+      },
+      "args": [
+        "snapshot"
+      ],
+      "history": "Hold the `[B,A]` snapshot from before the switch in the intent history. After C, call `setReverse(true)` twice and read after each call.",
+      "prediction": "Parent `[A,C]` twice → merge `[C,B]` twice. The retained snapshot remains `[B,A]` on both.",
+      "refutation": "A repeated setter reverses again, changes membership or rewrites the old snapshot."
+    }
+  ]
+}

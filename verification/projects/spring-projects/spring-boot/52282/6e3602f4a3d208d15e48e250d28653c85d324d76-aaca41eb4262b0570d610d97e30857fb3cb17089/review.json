@@ -1,0 +1,762 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52282",
+  "kind": "landed",
+  "summary": "Spring Boot #52282 · Copies and views retain default MIME mappings",
+  "revisions": {
+    "parent": "6e3602f4a3d208d15e48e250d28653c85d324d76",
+    "fix": "aaca41eb4262b0570d610d97e30857fb3cb17089"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/6e3602f4a3d208d15e48e250d28653c85d324d76...aaca41eb4262b0570d610d97e30857fb3cb17089",
+  "submittedHead": "34e9a89fa99d95ef095115557a82cabe3d3f4076",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "B08.1",
+      "role": "Intent",
+      "basis": "A copy starts with the source entries. The packaged table contains the HTML mapping.",
+      "deployment": "pins",
+      "control": "B08.3",
+      "expected": {
+        "parent": {
+          "return": "html=null copySize=0 sourceSize=1021 equal=false copyMatchesTable=false sourceMatchesTable=true"
+        },
+        "fix": {
+          "return": "html=text/html copySize=1021 sourceSize=1021 equal=true copyMatchesTable=true sourceMatchesTable=true"
+        }
+      },
+      "domain": "Read the copy and evaluate `d.equals(c)`.",
+      "statement": "Null, empty copy, false → `text/html`, same nonzero size as `d`, true.",
+      "falsifier": "The merge copies only common extensions, loses HTML or compares unequal.",
+      "observerChallenge": {
+        "alternative": "The merge copies only common extensions, loses HTML or compares unequal.",
+        "observation": "Read the copy and evaluate `d.equals(c)`. Null, empty copy, false → `text/html`, same nonzero size as `d`, true.",
+        "independentControl": "B08.3 — An eager mapping already exposes its only entry to the copy operation."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "B08.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "html=null copySize=0 sourceSize=1021 equal=false copyMatchesTable=false sourceMatchesTable=true"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B08.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "html=text/html copySize=1021 sourceSize=1021 equal=true copyMatchesTable=true sourceMatchesTable=true"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "B08.2",
+      "role": "Variation",
+      "basis": "A single successful direction can mask a comparison against empty storage.",
+      "deployment": "pins",
+      "control": "B08.3",
+      "expected": {
+        "parent": {
+          "return": "html=null copySize=0 sourceSize=1021 equal=true copyMatchesTable=false sourceMatchesTable=true"
+        },
+        "fix": {
+          "return": "html=text/html copySize=1021 sourceSize=1021 equal=true copyMatchesTable=true sourceMatchesTable=true"
+        }
+      },
+      "domain": "Reverse only the comparison to `c.equals(d)`, retaining the same lookups.",
+      "statement": "Parent still has the empty copy but reports true. Merge has the complete copy and reports true. Only the merge is symmetric.",
+      "falsifier": "The merge is asymmetric, or equality succeeds with a missing entry.",
+      "observerChallenge": {
+        "alternative": "The merge is asymmetric, or equality succeeds with a missing entry.",
+        "observation": "Reverse only the comparison to `c.equals(d)`, retaining the same lookups. Parent still has the empty copy but reports true. Merge has the complete copy and reports true. Only the merge is symmetric.",
+        "independentControl": "B08.3 — An eager mapping already exposes its only entry to the copy operation."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "B08.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "html=null copySize=0 sourceSize=1021 equal=true copyMatchesTable=false sourceMatchesTable=true"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B08.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "html=text/html copySize=1021 sourceSize=1021 equal=true copyMatchesTable=true sourceMatchesTable=true"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "B08.3",
+      "role": "Control",
+      "basis": "An eager mapping already exposes its only entry to the copy operation.",
+      "deployment": "pins",
+      "control": "B08.3",
+      "expected": {
+        "parent": {
+          "return": "html=text/html copySize=1 sourceSize=1 forward=true reverse=true"
+        },
+        "fix": {
+          "return": "html=text/html copySize=1 sourceSize=1 forward=true reverse=true"
+        }
+      },
+      "domain": "Replace `d` with `new MimeMappings(Map.of(\"html\", \"text/html\"))`.",
+      "statement": "Both copies have size 1 and return `text/html`. Both equality directions are true.",
+      "falsifier": "An eager copy loses the mapping or equality.",
+      "observerChallenge": {
+        "alternative": "An eager copy loses the mapping or equality.",
+        "observation": "Replace `d` with `new MimeMappings(Map.of(\"html\", \"text/html\"))`. Both copies have size 1 and return `text/html`. Both equality directions are true.",
+        "independentControl": "An eager mapping already exposes its only entry to the copy operation."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "B08.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "html=text/html copySize=1 sourceSize=1 forward=true reverse=true"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B08.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "html=text/html copySize=1 sourceSize=1 forward=true reverse=true"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "B08.4",
+      "role": "Challenge",
+      "basis": "The return value witnesses a real copied entry. Mutating the copy must leave its source intact.",
+      "deployment": "pins",
+      "control": "B08.3",
+      "expected": {
+        "parent": {
+          "return": "previous=null copy=text/x-demo original=text/html"
+        },
+        "fix": {
+          "return": "previous=text/html copy=text/x-demo original=text/html"
+        }
+      },
+      "domain": "Replace `html` via `c.add(\"html\", \"text/x-demo\")`. Read both tables again.",
+      "statement": "Previous value null → `text/html`. Both copies now yield `text/x-demo` and both originals still yield `text/html`.",
+      "falsifier": "A lookup-only fallback cannot return the previous entry, or the original changes.",
+      "observerChallenge": {
+        "alternative": "A fallback to common extensions could answer HTML without populating the copy. Replacement would then return null.",
+        "observation": "Compare every mapping against the packaged table, reverse the equality call, and read the lazy owner and its view across the first write.",
+        "independentControl": "B08.3 — An eager mapping already exposes its only entry to the copy operation."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "B08.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "previous=null copy=text/x-demo original=text/html"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B08.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "previous=text/html copy=text/x-demo original=text/html"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "B08.5",
+      "role": "Remaining defect",
+      "basis": "The API describes an unmodifiable view. The parent captures the initially empty local map. The merge captures the source map before the lazy copy switches backing maps.",
+      "deployment": "pins",
+      "control": "B08.3",
+      "expected": {
+        "parent": {
+          "return": "view=null -> text/x-demo / owner=text/html -> text/x-demo / previous=text/html original=text/html"
+        },
+        "fix": {
+          "return": "view=text/html -> text/html / owner=text/html -> text/x-demo / previous=text/html original=text/html"
+        }
+      },
+      "domain": "Set `l = MimeMappings.lazyCopy(d)` and `v = MimeMappings.unmodifiableMappings(l)`. Read `v.get(\"html\")`, then update `l` to `text/x-demo` and read `v` again.",
+      "statement": "The lazy owner changes from text/html to text/x-demo. Expect the view to return null then text/x-demo on the parent, and text/html twice on the landing. Under live view semantics each revision misses one read.",
+      "falsifier": "Both reads track `l`, or the observed sequence differs from the prediction.",
+      "observerChallenge": {
+        "alternative": "A view tied to the original storage can serve the first read, then miss a change when the lazy owner switches maps.",
+        "observation": "Set `l = MimeMappings.lazyCopy(d)` and `v = MimeMappings.unmodifiableMappings(l)`. Read `v.get(\"html\")`, then update `l` to `text/x-demo` and read `v` again. Parent is predicted to return null then `text/x-demo`. Merge is predicted to return `text/html` then stale `text/html`. Neither follows `l` for both reads.",
+        "independentControl": "B08.3 — An eager mapping already exposes its only entry to the copy operation."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "B08.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "view=null -> text/x-demo / owner=text/html -> text/x-demo / previous=text/html original=text/html"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B08.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "view=text/html -> text/html / owner=text/html -> text/x-demo / previous=text/html original=text/html"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261214-201315-spring-03-boot-obser-b08-74f8a1b1",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "4f823df01b6f7bd800a7f0edf02f0857f5add874",
+      "finishedAt": "2026-12-14T20:39:36+00:00",
+      "receiptSha256": "65a26c0beebd55710cc67c317a44cdb4544df7c58fb390e3e238736162214639",
+      "specification": "../../../../../jobs/2026/12/14/20261214-201315-spring-03-boot-obser-b08-74f8a1b1.json",
+      "wallSeconds": 284.1,
+      "evidence": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-03-boot/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/64cfc83f05bc0f2a184443b56966c33d0e6c5bb259bb9735201128995be29686.json",
+        "job": "20261214-185432-spring-03-boot-b08-landed-tests-d3944aa9",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "B08.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10
+    },
+    "timeToFirstUsefulSeconds": 1581.0,
+    "maintainerQuestions": 1,
+    "openFormalSides": 0
+  },
+  "questions": [
+    "Should unmodifiableMappings(lazyCopy(DEFAULT)) reflect the lazy owner’s first write, or is it intended to keep the mappings visible at construction? This decides whether the second HTML lookup in B08.5 is a defect."
+  ],
+  "priorWork": "Fresh caller. The shared Spring Boot profile at 3aff3aa005fa supplied the conditional build settings. No earlier verdict was reused.",
+  "planSha256": "2e1f5eb6c65f5b15c3fd8dceb9bb84cc2154579ebc4b88f7860fa6954393c8d9",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "8621fd17eae511937903895f452416a6d0a6e26af9b6cc4d6761684809af8dba"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52282",
+    "revisions": {
+      "parent": "6e3602f4a3d208d15e48e250d28653c85d324d76",
+      "fix": "aaca41eb4262b0570d610d97e30857fb3cb17089"
+    },
+    "trees": {
+      "parent": "3080a2f5f3bec5aff387cf66eff62101dbe09fe6",
+      "fix": "4f30f96f862843641666e04f4a80d158e2c0be2f"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "module/spring-boot-web-server/src/main/java/org/springframework/boot/web/server/MimeMappings.java",
+            "blob": "1a0c44f8a5f40961bcefa1573b57beef6e61bfa4",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-web-server/src/main/java/org/springframework/boot/web/server/MimeMappings.java",
+            "blob": "0257d500fc44e53f7adca3add3669bc7f826a1ca",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "module/spring-boot-web-server/src/test/java/org/springframework/boot/web/server/MimeMappingsTests.java",
+            "blob": "7343cc9e563aea72f4217e96b8365a09f94812b4",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-web-server/src/test/java/org/springframework/boot/web/server/MimeMappingsTests.java",
+            "blob": "28062f1ac683ac3fce9b6bbc72041ad5d819e024",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "B08.1",
+      "domain": "Read the copy and evaluate `d.equals(c)`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Null, empty copy, false → `text/html`, same nonzero size as `d`, true.",
+      "basis": "A copy starts with the source entries. The packaged table contains the HTML mapping.",
+      "falsifier": "The merge copies only common extensions, loses HTML or compares unequal.",
+      "control": "B08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "html=null copySize=0 sourceSize=1021 equal=false copyMatchesTable=false sourceMatchesTable=true"
+        },
+        "fix": {
+          "return": "html=text/html copySize=1021 sourceSize=1021 equal=true copyMatchesTable=true sourceMatchesTable=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "observed": {
+            "return": "html=null copySize=0 sourceSize=1021 equal=false copyMatchesTable=false sourceMatchesTable=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "observed": {
+            "return": "html=text/html copySize=1021 sourceSize=1021 equal=true copyMatchesTable=true sourceMatchesTable=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B08.2",
+      "domain": "Reverse only the comparison to `c.equals(d)`, retaining the same lookups.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent still has the empty copy but reports true. Merge has the complete copy and reports true. Only the merge is symmetric.",
+      "basis": "A single successful direction can mask a comparison against empty storage.",
+      "falsifier": "The merge is asymmetric, or equality succeeds with a missing entry.",
+      "control": "B08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "html=null copySize=0 sourceSize=1021 equal=true copyMatchesTable=false sourceMatchesTable=true"
+        },
+        "fix": {
+          "return": "html=text/html copySize=1021 sourceSize=1021 equal=true copyMatchesTable=true sourceMatchesTable=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "observed": {
+            "return": "html=null copySize=0 sourceSize=1021 equal=true copyMatchesTable=false sourceMatchesTable=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "observed": {
+            "return": "html=text/html copySize=1021 sourceSize=1021 equal=true copyMatchesTable=true sourceMatchesTable=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B08.3",
+      "domain": "Replace `d` with `new MimeMappings(Map.of(\"html\", \"text/html\"))`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both copies have size 1 and return `text/html`. Both equality directions are true.",
+      "basis": "An eager mapping already exposes its only entry to the copy operation.",
+      "falsifier": "An eager copy loses the mapping or equality.",
+      "control": "B08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "html=text/html copySize=1 sourceSize=1 forward=true reverse=true"
+        },
+        "fix": {
+          "return": "html=text/html copySize=1 sourceSize=1 forward=true reverse=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "observed": {
+            "return": "html=text/html copySize=1 sourceSize=1 forward=true reverse=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "observed": {
+            "return": "html=text/html copySize=1 sourceSize=1 forward=true reverse=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B08.4",
+      "domain": "Replace `html` via `c.add(\"html\", \"text/x-demo\")`. Read both tables again.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Previous value null → `text/html`. Both copies now yield `text/x-demo` and both originals still yield `text/html`.",
+      "basis": "The return value witnesses a real copied entry. Mutating the copy must leave its source intact.",
+      "falsifier": "A lookup-only fallback cannot return the previous entry, or the original changes.",
+      "control": "B08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "previous=null copy=text/x-demo original=text/html"
+        },
+        "fix": {
+          "return": "previous=text/html copy=text/x-demo original=text/html"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "observed": {
+            "return": "previous=null copy=text/x-demo original=text/html"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "observed": {
+            "return": "previous=text/html copy=text/x-demo original=text/html"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B08.5",
+      "domain": "Set `l = MimeMappings.lazyCopy(d)` and `v = MimeMappings.unmodifiableMappings(l)`. Read `v.get(\"html\")`, then update `l` to `text/x-demo` and read `v` again.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "The lazy owner changes from text/html to text/x-demo. Expect the view to return null then text/x-demo on the parent, and text/html twice on the landing. Under live view semantics each revision misses one read.",
+      "basis": "The API describes an unmodifiable view. The parent captures the initially empty local map. The merge captures the source map before the lazy copy switches backing maps.",
+      "falsifier": "Both reads track `l`, or the observed sequence differs from the prediction.",
+      "control": "B08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "view=null -> text/x-demo / owner=text/html -> text/x-demo / previous=text/html original=text/html"
+        },
+        "fix": {
+          "return": "view=text/html -> text/html / owner=text/html -> text/x-demo / previous=text/html original=text/html"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "observed": {
+            "return": "view=null -> text/x-demo / owner=text/html -> text/x-demo / previous=text/html original=text/html"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+          "observed": {
+            "return": "view=text/html -> text/html / owner=text/html -> text/x-demo / previous=text/html original=text/html"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 5
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "B08.1",
+      "B08.2",
+      "B08.3",
+      "B08.4",
+      "B08.5"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "64cfc83f05bc0f2a184443b56966c33d0e6c5bb259bb9735201128995be29686",
+        "jobReceiptSha256": "f88bd74b541eb077054663187abd5a8fa80792860f56cc5c113743637480d0ad",
+        "revisions": {
+          "parent": "6e3602f4a3d208d15e48e250d28653c85d324d76",
+          "fix": "aaca41eb4262b0570d610d97e30857fb3cb17089"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "64cfc83f05bc0f2a184443b56966c33d0e6c5bb259bb9735201128995be29686",
+        "jobReceiptSha256": "f88bd74b541eb077054663187abd5a8fa80792860f56cc5c113743637480d0ad",
+        "revisions": {
+          "parent": "6e3602f4a3d208d15e48e250d28653c85d324d76",
+          "fix": "aaca41eb4262b0570d610d97e30857fb3cb17089"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": [
+    {
+      "id": "RC-7fec332c3a",
+      "kind": "remaining-defect",
+      "shape": "changed",
+      "claim": "B08.5",
+      "role": "Remaining defect",
+      "statement": "The lazy owner changes from text/html to text/x-demo. Expect the view to return null then text/x-demo on the parent, and text/html twice on the landing. Under live view semantics each revision misses one read.",
+      "domain": "Set `l = MimeMappings.lazyCopy(d)` and `v = MimeMappings.unmodifiableMappings(l)`. Read `v.get(\"html\")`, then update `l` to `text/x-demo` and read `v` again.",
+      "observed": {
+        "parent": {
+          "return": "view=null -> text/x-demo / owner=text/html -> text/x-demo / previous=text/html original=text/html"
+        },
+        "fix": {
+          "return": "view=text/html -> text/html / owner=text/html -> text/x-demo / previous=text/html original=text/html"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json",
+        "fix": "runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json"
+      },
+      "observedSha256": "24bf443a92a7039a36ab09e7fbc5b8569159748fe744705f6fcf05540f96bb38",
+      "expected": {
+        "parent": {
+          "return": "view=null -> text/x-demo / owner=text/html -> text/x-demo / previous=text/html original=text/html"
+        },
+        "fix": {
+          "return": "view=text/html -> text/html / owner=text/html -> text/x-demo / previous=text/html original=text/html"
+        }
+      }
+    },
+    {
+      "id": "RC-2edfbeb071",
+      "kind": "question",
+      "shape": "question",
+      "question": "Should unmodifiableMappings(lazyCopy(DEFAULT)) reflect the lazy owner’s first write, or is it intended to keep the mappings visible at construction? This decides whether the second HTML lookup in B08.5 is a defect.",
+      "observedSha256": "5a2f86ae613076f1a3b780c8c3d8acab4daba20779223f4773222cbc679eff67"
+    }
+  ]
+}

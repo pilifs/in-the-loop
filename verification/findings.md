@@ -1373,6 +1373,14 @@ Streams that remember a failure and rethrow the same instance make the first cas
 
 [Review, claims q9 and q10](../projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/review.md)
 
+**33. Spring Boot [#52528](https://github.com/spring-projects/spring-boot/pull/52528). The basic JSON parser splits an escaped colon inside a quoted name.** `RC-6faa6ff922` (B06.5). Confirmed on the original JVM deployments at both pins. Open for the user to report or dismiss.
+
+- **Reproduce** with `new BasicJsonParser().parseMap(text)` where `text` contains the JSON `{"a\u003Ab":"v"}`. Build the backslash at runtime. The input describes a single string entry, `a:b` mapped to `v`.
+- On parent `26538599508a`, the only key is `au003Ab`, so looking up `a:b` returns null. Landing `a8113be3b9b1` throws `JsonParseException` caused by `IllegalStateException`. The lookup was already wrong. The change adds a failure to return a map.
+- This result covers one string key and a string value on the basic parser. The landed scalar and nested value cases passed. A separate parser chosen by an application and later releases remain outside these observations.
+
+[Minimal Java reproduction and source explanation](projects/spring-projects/spring-boot/52528/26538599508a0a95c00c41298f8f2356a5a0436b-a8113be3b9b1263fbebafcf50c6c17d9341c68e6/evidence-notes.md) · [Review and control](projects/spring-projects/spring-boot/52528/26538599508a0a95c00c41298f8f2356a5a0436b-a8113be3b9b1263fbebafcf50c6c17d9341c68e6/review.md)
+
 #### Candidates to sort
 
 - **Unmerged proposal, [lz4-java #181](https://github.com/lz4/lz4-java/pull/181).** At `d0106013` a default writer stores `0a2acfb9` for one zero byte. Its default reader expects `ba2acfb9` and throws “Stream is corrupted” at refill line 261 instead of returning 0 then EOF. The reader also rejects identical files from the base and the released 1.7.1 and 1.8.0 controls. The boolean overload accepts them. Double close and concatenation reduce to that same first read under both JNI and Java-only loading. This is a candidate for the archived proposal alone. [Reproduction, artifact and command](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/evidence-notes.md) · [Original-JVM evidence](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/compatibility/matrix.json)

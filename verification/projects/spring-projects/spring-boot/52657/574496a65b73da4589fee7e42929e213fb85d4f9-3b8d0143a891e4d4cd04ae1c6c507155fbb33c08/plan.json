@@ -1,0 +1,176 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52657",
+  "revisions": {
+    "parent": "574496a65b73da4589fee7e42929e213fb85d4f9",
+    "fix": "3b8d0143a891e4d4cd04ae1c6c507155fbb33c08"
+  },
+  "routingSha256": "24fd8c89e84cbc2b983d3e5a66639ab99a35791b761e8db15d0e11660d03c951",
+  "brief": "llm-dlc/loops/spring-03-boot.md",
+  "summary": "Spring Boot #52657 · Document separators keep the next indented property",
+  "entry": "Pass ISO-8859-1 `ByteArrayResource` data to `new PropertiesPropertySourceLoader().load(\"docs\", resource)`. Use three LF-separated lines, `a=a`, `#---` plus one space, and two spaces followed by `b=b`. Read both keys with `getProperty` in each returned source, in list order. Braces below give the only present key and value.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/52657/574496a65b73da4589fee7e42929e213fb85d4f9-3b8d0143a891e4d4cd04ae1c6c507155fbb33c08/public",
+    "module": "core/spring-boot",
+    "provider": "org.springframework.boot.env.PropertiesPropertySourceLoader",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "901b440cd84602a25e02d95f45ffad1a784fd84bebb20080dfac809cc0c42281",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-03-boot-observations",
+    "row": "b04"
+  },
+  "claims": [
+    {
+      "id": "B04.1",
+      "role": "Intent",
+      "basis": "The separator delimits two nonempty documents. Leading padding precedes the second key.",
+      "deployment": "pins",
+      "control": "B04.3",
+      "expected": {
+        "parent": {
+          "return": "a=a b=null"
+        },
+        "fix": {
+          "return": "a=a b=null / a=null b=b"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.PropertiesPropertySourceLoader",
+        "org.springframework.boot.env.OriginTrackedPropertiesLoader",
+        "org.springframework.core.io.ByteArrayResource"
+      ],
+      "domain": "Load the original document pair.",
+      "statement": "`[{a=a}]` → `[{a=a}, {b=b}]`.",
+      "falsifier": "The second source disappears, merges with the first or loses `b`.",
+      "observerChallenge": {
+        "alternative": "The second source disappears, merges with the first or loses `b`.",
+        "observation": "Load the original document pair. `[{a=a}]` → `[{a=a}, {b=b}]`.",
+        "independentControl": "B04.3 — An unpadded separator already marks a document boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "B04.2",
+      "role": "Variation",
+      "basis": "Only the slot after the separator is exposed to the cursor error.",
+      "deployment": "pins",
+      "control": "B04.3",
+      "expected": {
+        "parent": {
+          "return": "a=null b=b"
+        },
+        "fix": {
+          "return": "a=null b=b / a=a b=null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.PropertiesPropertySourceLoader",
+        "org.springframework.boot.env.OriginTrackedPropertiesLoader",
+        "org.springframework.core.io.ByteArrayResource"
+      ],
+      "domain": "Reverse which assignment occupies each slot, keeping the separator and indentation fixed.",
+      "statement": "`[{b=b}]` → `[{b=b}, {a=a}]`.",
+      "falsifier": "The merge sorts documents by key or loses the new second assignment.",
+      "observerChallenge": {
+        "alternative": "The merge sorts documents by key or loses the new second assignment.",
+        "observation": "Reverse which assignment occupies each slot, keeping the separator and indentation fixed. `[{b=b}]` → `[{b=b}, {a=a}]`.",
+        "independentControl": "B04.3 — An unpadded separator already marks a document boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "B04.3",
+      "role": "Control",
+      "basis": "An unpadded separator already marks a document boundary.",
+      "deployment": "pins",
+      "control": "B04.3",
+      "expected": {
+        "parent": {
+          "return": "a=a b=null / a=null b=b"
+        },
+        "fix": {
+          "return": "a=a b=null / a=null b=b"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.PropertiesPropertySourceLoader",
+        "org.springframework.boot.env.OriginTrackedPropertiesLoader",
+        "org.springframework.core.io.ByteArrayResource"
+      ],
+      "domain": "Drop only the trailing space after `#---`.",
+      "statement": "Both return `[{a=a}, {b=b}]` in that order.",
+      "falsifier": "A source vanishes or contains both keys.",
+      "observerChallenge": {
+        "alternative": "A source vanishes or contains both keys.",
+        "observation": "Drop only the trailing space after `#---`. Both return `[{a=a}, {b=b}]` in that order.",
+        "independentControl": "An unpadded separator already marks a document boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "B04.4",
+      "role": "Challenge",
+      "basis": "The value starts after the two characters `b=` on physical line three.",
+      "deployment": "pins",
+      "control": "B04.3",
+      "expected": {
+        "parent": {
+          "return": "a=a b=null / a=null b=b / origin=3:9"
+        },
+        "fix": {
+          "return": "a=a b=null / a=null b=b / origin=3:3"
+        }
+      },
+      "domain": "Remove indentation only, keeping the separator space. Read `OriginLookup.getOrigin(second, \"b\")` as `TextResourceOrigin` and format `getLocation()`.",
+      "statement": "Both return both documents in order. The one-based value position changes from `3:9` to `3:3`.",
+      "falsifier": "Correct values with stale column 9, missing origin or an incorrect line on the merge.",
+      "observerChallenge": {
+        "alternative": "The second value could be present while its origin still includes the consumed separator columns.",
+        "observation": "Read both keys in every document in order, then inspect the origin of the unindented second value.",
+        "independentControl": "B04.3 — An unpadded separator already marks a document boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "EW-1 shares the PropertyFixture.java source with B03 in this batch. Each pair compiles it separately. The loader source is identical at the B04 landing and B03 parent. No measurement is shared."
+}

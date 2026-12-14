@@ -1,0 +1,628 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52657",
+  "kind": "landed",
+  "summary": "Spring Boot #52657 · Document separators keep the next indented property",
+  "revisions": {
+    "parent": "574496a65b73da4589fee7e42929e213fb85d4f9",
+    "fix": "3b8d0143a891e4d4cd04ae1c6c507155fbb33c08"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/574496a65b73da4589fee7e42929e213fb85d4f9...3b8d0143a891e4d4cd04ae1c6c507155fbb33c08",
+  "submittedHead": "50e36078b40106426bfb7f85816fc38b7d52bf3d",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "B04.1",
+      "role": "Intent",
+      "basis": "The separator delimits two nonempty documents. Leading padding precedes the second key.",
+      "deployment": "pins",
+      "control": "B04.3",
+      "expected": {
+        "parent": {
+          "return": "a=a b=null"
+        },
+        "fix": {
+          "return": "a=a b=null / a=null b=b"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.PropertiesPropertySourceLoader",
+        "org.springframework.boot.env.OriginTrackedPropertiesLoader",
+        "org.springframework.core.io.ByteArrayResource"
+      ],
+      "domain": "Load the original document pair.",
+      "statement": "`[{a=a}]` → `[{a=a}, {b=b}]`.",
+      "falsifier": "The second source disappears, merges with the first or loses `b`.",
+      "observerChallenge": {
+        "alternative": "The second source disappears, merges with the first or loses `b`.",
+        "observation": "Load the original document pair. `[{a=a}]` → `[{a=a}, {b=b}]`.",
+        "independentControl": "B04.3 — An unpadded separator already marks a document boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "B04.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "a=a b=null"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B04.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "a=a b=null / a=null b=b"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "B04.2",
+      "role": "Variation",
+      "basis": "Only the slot after the separator is exposed to the cursor error.",
+      "deployment": "pins",
+      "control": "B04.3",
+      "expected": {
+        "parent": {
+          "return": "a=null b=b"
+        },
+        "fix": {
+          "return": "a=null b=b / a=a b=null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.PropertiesPropertySourceLoader",
+        "org.springframework.boot.env.OriginTrackedPropertiesLoader",
+        "org.springframework.core.io.ByteArrayResource"
+      ],
+      "domain": "Reverse which assignment occupies each slot, keeping the separator and indentation fixed.",
+      "statement": "`[{b=b}]` → `[{b=b}, {a=a}]`.",
+      "falsifier": "The merge sorts documents by key or loses the new second assignment.",
+      "observerChallenge": {
+        "alternative": "The merge sorts documents by key or loses the new second assignment.",
+        "observation": "Reverse which assignment occupies each slot, keeping the separator and indentation fixed. `[{b=b}]` → `[{b=b}, {a=a}]`.",
+        "independentControl": "B04.3 — An unpadded separator already marks a document boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "B04.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "a=null b=b"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B04.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "a=null b=b / a=a b=null"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "B04.3",
+      "role": "Control",
+      "basis": "An unpadded separator already marks a document boundary.",
+      "deployment": "pins",
+      "control": "B04.3",
+      "expected": {
+        "parent": {
+          "return": "a=a b=null / a=null b=b"
+        },
+        "fix": {
+          "return": "a=a b=null / a=null b=b"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.PropertiesPropertySourceLoader",
+        "org.springframework.boot.env.OriginTrackedPropertiesLoader",
+        "org.springframework.core.io.ByteArrayResource"
+      ],
+      "domain": "Drop only the trailing space after `#---`.",
+      "statement": "Both return `[{a=a}, {b=b}]` in that order.",
+      "falsifier": "A source vanishes or contains both keys.",
+      "observerChallenge": {
+        "alternative": "A source vanishes or contains both keys.",
+        "observation": "Drop only the trailing space after `#---`. Both return `[{a=a}, {b=b}]` in that order.",
+        "independentControl": "An unpadded separator already marks a document boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "B04.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "a=a b=null / a=null b=b"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B04.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "a=a b=null / a=null b=b"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "B04.4",
+      "role": "Challenge",
+      "basis": "The value starts after the two characters `b=` on physical line three.",
+      "deployment": "pins",
+      "control": "B04.3",
+      "expected": {
+        "parent": {
+          "return": "a=a b=null / a=null b=b / origin=3:9"
+        },
+        "fix": {
+          "return": "a=a b=null / a=null b=b / origin=3:3"
+        }
+      },
+      "domain": "Remove indentation only, keeping the separator space. Read `OriginLookup.getOrigin(second, \"b\")` as `TextResourceOrigin` and format `getLocation()`.",
+      "statement": "Both return both documents in order. The one-based value position changes from `3:9` to `3:3`.",
+      "falsifier": "Correct values with stale column 9, missing origin or an incorrect line on the merge.",
+      "observerChallenge": {
+        "alternative": "The second value could be present while its origin still includes the consumed separator columns.",
+        "observation": "Read both keys in every document in order, then inspect the origin of the unindented second value.",
+        "independentControl": "B04.3 — An unpadded separator already marks a document boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "B04.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "a=a b=null / a=null b=b / origin=3:9"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "B04.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "a=a b=null / a=null b=b / origin=3:3"
+          },
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261214-201315-spring-03-boot-obser-b04-e660be59",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "4f823df01b6f7bd800a7f0edf02f0857f5add874",
+      "finishedAt": "2026-12-14T20:29:57+00:00",
+      "receiptSha256": "0fbeb761b4a74cf5167684a8fb906f5fa2ca0facfde3bc63ba3c180ac935617e",
+      "specification": "../../../../../jobs/2026/12/14/20261214-201315-spring-03-boot-obser-b04-e660be59.json",
+      "wallSeconds": 286.6,
+      "evidence": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-03-boot/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3.json",
+        "job": "20261214-185432-spring-03-boot-b04-landed-tests-e708fc90",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "B04.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 1002.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "EW-1 shares the PropertyFixture.java source with B03 in this batch. Each pair compiles it separately. The loader source is identical at the B04 landing and B03 parent. No measurement is shared.",
+  "planSha256": "37d0194438866335cc4f89d29273d06149d6e60b9b78234aa8749e9122b59a73",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52657",
+    "revisions": {
+      "parent": "574496a65b73da4589fee7e42929e213fb85d4f9",
+      "fix": "3b8d0143a891e4d4cd04ae1c6c507155fbb33c08"
+    },
+    "trees": {
+      "parent": "858b39748a4de63b9d57e0032465e67f3c1facd0",
+      "fix": "ebf9771fc2d3ab466458c23852596add14e0bb23"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/env/OriginTrackedPropertiesLoader.java",
+            "blob": "df8e7967b713765acb1964bceee53edd9e8a8880",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/env/OriginTrackedPropertiesLoader.java",
+            "blob": "6d97623efcef7236afdda4c3de0dfd0d9e7f7256",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/env/OriginTrackedPropertiesLoaderTests.java",
+            "blob": "b3df1498d603ccdfb608a8a4c4a0dca7048f4205",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/env/OriginTrackedPropertiesLoaderTests.java",
+            "blob": "cb24fc753e75de15667905ca224a525bb0573a2e",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "B04.1",
+      "domain": "Load the original document pair.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "`[{a=a}]` → `[{a=a}, {b=b}]`.",
+      "basis": "The separator delimits two nonempty documents. Leading padding precedes the second key.",
+      "falsifier": "The second source disappears, merges with the first or loses `b`.",
+      "control": "B04.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "a=a b=null"
+        },
+        "fix": {
+          "return": "a=a b=null / a=null b=b"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "observed": {
+            "return": "a=a b=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "observed": {
+            "return": "a=a b=null / a=null b=b"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B04.2",
+      "domain": "Reverse which assignment occupies each slot, keeping the separator and indentation fixed.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "`[{b=b}]` → `[{b=b}, {a=a}]`.",
+      "basis": "Only the slot after the separator is exposed to the cursor error.",
+      "falsifier": "The merge sorts documents by key or loses the new second assignment.",
+      "control": "B04.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "a=null b=b"
+        },
+        "fix": {
+          "return": "a=null b=b / a=a b=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "observed": {
+            "return": "a=null b=b"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "observed": {
+            "return": "a=null b=b / a=a b=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B04.3",
+      "domain": "Drop only the trailing space after `#---`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return `[{a=a}, {b=b}]` in that order.",
+      "basis": "An unpadded separator already marks a document boundary.",
+      "falsifier": "A source vanishes or contains both keys.",
+      "control": "B04.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "a=a b=null / a=null b=b"
+        },
+        "fix": {
+          "return": "a=a b=null / a=null b=b"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "observed": {
+            "return": "a=a b=null / a=null b=b"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "observed": {
+            "return": "a=a b=null / a=null b=b"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "B04.4",
+      "domain": "Remove indentation only, keeping the separator space. Read `OriginLookup.getOrigin(second, \"b\")` as `TextResourceOrigin` and format `getLocation()`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both return both documents in order. The one-based value position changes from `3:9` to `3:3`.",
+      "basis": "The value starts after the two characters `b=` on physical line three.",
+      "falsifier": "Correct values with stale column 9, missing origin or an incorrect line on the merge.",
+      "control": "B04.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "a=a b=null / a=null b=b / origin=3:9"
+        },
+        "fix": {
+          "return": "a=a b=null / a=null b=b / origin=3:3"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "observed": {
+            "return": "a=a b=null / a=null b=b / origin=3:9"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-201315-spring-03-boot-obser-b04-e660be59/observations.json",
+          "observed": {
+            "return": "a=a b=null / a=null b=b / origin=3:3"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "B04.1",
+      "B04.2",
+      "B04.3",
+      "B04.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3",
+        "jobReceiptSha256": "c340220ca1951c310c6aca2a2e9c5ab1037e4a583f4a726d0191e8ab75564786",
+        "revisions": {
+          "parent": "574496a65b73da4589fee7e42929e213fb85d4f9",
+          "fix": "3b8d0143a891e4d4cd04ae1c6c507155fbb33c08"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3",
+        "jobReceiptSha256": "c340220ca1951c310c6aca2a2e9c5ab1037e4a583f4a726d0191e8ab75564786",
+        "revisions": {
+          "parent": "574496a65b73da4589fee7e42929e213fb85d4f9",
+          "fix": "3b8d0143a891e4d4cd04ae1c6c507155fbb33c08"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}

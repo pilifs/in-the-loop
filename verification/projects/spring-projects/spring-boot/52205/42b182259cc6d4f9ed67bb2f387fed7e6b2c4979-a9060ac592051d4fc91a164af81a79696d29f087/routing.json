@@ -1,0 +1,79 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52205",
+  "revisions": {
+    "parent": "42b182259cc6d4f9ed67bb2f387fed7e6b2c4979",
+    "fix": "a9060ac592051d4fc91a164af81a79696d29f087"
+  },
+  "trees": {
+    "parent": "ffa8f4ba897a9ca7451306e474cffa6d446fce60",
+    "fix": "5757644af799d465221ccc023e24ac4e1775cf51"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/main/java/org/springframework/boot/origin/OriginTrackedResource.java",
+          "blob": "47c67e808cf0fee5c950232f6bce2d3c73f7ac09",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/main/java/org/springframework/boot/origin/OriginTrackedResource.java",
+          "blob": "1f5760b1aa68b2c3fef43faf9aa07e57c784d123",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/origin/OriginTrackedResourceTests.java",
+          "blob": "def5f93e85c10230a65101ea4323e45068e0423b",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/origin/OriginTrackedResourceTests.java",
+          "blob": "6b5a8ca924ed3db033b496c0ebb72b357ac58be1",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

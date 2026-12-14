@@ -1,0 +1,194 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52528",
+  "revisions": {
+    "parent": "26538599508a0a95c00c41298f8f2356a5a0436b",
+    "fix": "a8113be3b9b1263fbebafcf50c6c17d9341c68e6"
+  },
+  "routingSha256": "0827773e7ca3ca6342c552c9a561be9eea297aa343804b06d8b91316df51c2ff",
+  "brief": "llm-dlc/loops/spring-03-boot.md",
+  "summary": "Spring Boot #52528 · JSON string escapes decode once at the scalar boundary",
+  "entry": "Call `new BasicJsonParser().parseMap(text)` on the exact JSON text shown. Each displayed backslash is a literal input character. Observe the returned keys, the Java type and exact string at each named path, or the exception class. Construct the text at runtime to avoid Java source Unicode substitution.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/52528/26538599508a0a95c00c41298f8f2356a5a0436b-a8113be3b9b1263fbebafcf50c6c17d9341c68e6/public",
+    "module": "core/spring-boot",
+    "provider": "org.springframework.boot.json.BasicJsonParser",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "2817fe8ebebf95910543d6841b65ad7706f197d73d51b75909a2f5e374d84a3b",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-03-boot-observations",
+    "row": "b06"
+  },
+  "claims": [
+    {
+      "id": "B06.1",
+      "role": "Intent",
+      "basis": "Hexadecimal 0026 denotes the ampersand.",
+      "deployment": "pins",
+      "control": "B06.3",
+      "expected": {
+        "parent": {
+          "return": "keys=[a] / a=String(7)=xu0026y"
+        },
+        "fix": {
+          "return": "keys=[a] / a=String(3)=x&y"
+        }
+      },
+      "domain": "Parse `{\"a\":\"x\\u0026y\"}`.",
+      "statement": "String `xu0026y` → string `x&y` at `a`.",
+      "falsifier": "The merge returns the hex digits, a literal escape or a non-string.",
+      "observerChallenge": {
+        "alternative": "The merge returns the hex digits, a literal escape or a non-string.",
+        "observation": "Parse `{\"a\":\"x\\u0026y\"}`. String `xu0026y` → string `x&y` at `a`.",
+        "independentControl": "B06.3 — The literal character needs no decoding."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "B06.2",
+      "role": "Variation",
+      "basis": "The JSON newline escape denotes U+000A.",
+      "deployment": "pins",
+      "control": "B06.3",
+      "expected": {
+        "parent": {
+          "return": "keys=[a] / a=String(3)=xny"
+        },
+        "fix": {
+          "return": "keys=[a] / a=String(3)=x\\ny"
+        }
+      },
+      "domain": "Change only the escape to `\\n` in `{\"a\":\"x\\ny\"}`.",
+      "statement": "String `xny` → `x`, one LF, `y` in a three-character string.",
+      "falsifier": "The merge retains the letter n, emits two characters for the escape or drops it.",
+      "observerChallenge": {
+        "alternative": "The merge retains the letter n, emits two characters for the escape or drops it.",
+        "observation": "Change only the escape to `\\n` in `{\"a\":\"x\\ny\"}`. String `xny` → `x`, one LF, `y` in a three-character string.",
+        "independentControl": "B06.3 — The literal character needs no decoding."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "B06.3",
+      "role": "Control",
+      "basis": "The literal character needs no decoding.",
+      "deployment": "pins",
+      "control": "B06.3",
+      "expected": {
+        "parent": {
+          "return": "keys=[a] / a=String(3)=x&y"
+        },
+        "fix": {
+          "return": "keys=[a] / a=String(3)=x&y"
+        }
+      },
+      "domain": "Parse `{\"a\":\"x&y\"}`.",
+      "statement": "Both return the string `x&y`.",
+      "falsifier": "Either reader modifies already decoded text.",
+      "observerChallenge": {
+        "alternative": "Either reader modifies already decoded text.",
+        "observation": "Parse `{\"a\":\"x&y\"}`. Both return the string `x&y`.",
+        "independentControl": "The literal character needs no decoding."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "B06.4",
+      "role": "Challenge",
+      "basis": "U+005C supplies a backslash as data. A second decoding pass would turn the following n into a line break.",
+      "deployment": "pins",
+      "control": "B06.3",
+      "expected": {
+        "parent": {
+          "return": "keys=[outer] / outer.keys=[a] / outer.a=String(8)=xu005Cny"
+        },
+        "fix": {
+          "return": "keys=[outer] / outer.keys=[a] / outer.a=String(4)=x\\\\ny"
+        }
+      },
+      "domain": "Parse `{\"outer\":{\"a\":\"x\\u005Cny\"}}` and read `outer.a`.",
+      "statement": "String `xu005Cny` → the four characters x, backslash, n, y.",
+      "falsifier": "The merged nested result has a newline, residual hex digits or no backslash.",
+      "observerChallenge": {
+        "alternative": "A second pass could turn the newly decoded backslash and n into one line break.",
+        "observation": "Read the exact keys and string lengths with visible escapes. Use a nested backslash followed by n and a colon inside an escaped property name.",
+        "independentControl": "B06.3 — The literal character needs no decoding."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "B06.5",
+      "role": "Remaining defect",
+      "basis": "U+003A in a quoted name is data. Token decoding precedes splitting at the first colon, so the decoded key can be split prematurely.",
+      "deployment": "pins",
+      "control": "B06.3",
+      "expected": {
+        "parent": {
+          "return": "keys=[au003Ab] / size=1 / a:b=null / au003Ab=String(1)=v"
+        },
+        "fix": {
+          "throws": "org.springframework.boot.json.JsonParseException",
+          "causes": [
+            "org.springframework.boot.json.JsonParseException",
+            "java.lang.IllegalStateException"
+          ]
+        }
+      },
+      "domain": "Parse `{\"a\\u003Ab\":\"v\"}`. Require one key `a:b` with value `v`.",
+      "statement": "The escaped colon is part of the key. Expect the parent to return au003Ab instead of a:b and the landing to throw JsonParseException caused by IllegalStateException. Neither supplies the requested value.",
+      "falsifier": "The expected key and value are recovered, or either revision differs from the predicted failure mode.",
+      "observerChallenge": {
+        "alternative": "Decoding the colon before choosing a separator could split the quoted key and fail before any map is returned.",
+        "observation": "Parse `{\"a\\u003Ab\":\"v\"}`. Require one key `a:b` with value `v`. Parent is predicted to use `au003Ab` as the key. Merge is predicted to throw `JsonParseException`. Both lack the requested lookup.",
+        "independentControl": "B06.3 — The literal character needs no decoding."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "Fresh caller. The shared Spring Boot profile at 3aff3aa005fa supplied the conditional build settings. No earlier verdict was reused."
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52206",
+  "revisions": {
+    "parent": "07fc2a630ee9da4fa518f15d62b03d87a37588bc",
+    "fix": "54aa8e789e001ea43307d9ceb09eeb6f2031f2c4"
+  },
+  "entry": "org.springframework.boot.context.properties.source.ConfigurationPropertyName",
+  "questions": [
+    {
+      "id": "B02.1",
+      "role": "Intent",
+      "basis": "An index needs a matching closing bracket even if its contents are empty.",
+      "deployment": "pins",
+      "control": "B02.3",
+      "expected": {
+        "parent": {
+          "return": "valid=true / ofIfValid=1 [foo] / of=1 [foo]"
+        },
+        "fix": {
+          "return": "valid=false / ofIfValid=null / of=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=foo[ invalid=U+005B cause=null"
+        }
+      },
+      "args": [
+        "foo["
+      ],
+      "history": "Pass `foo[` to all three methods.",
+      "prediction": "True, non-null, one element `foo` → false, null, exception identifying `[`.",
+      "refutation": "The merge accepts the token or the three public methods disagree."
+    },
+    {
+      "id": "B02.2",
+      "role": "Variation",
+      "basis": "Removing the prefix cannot complete the index.",
+      "deployment": "pins",
+      "control": "B02.3",
+      "expected": {
+        "parent": {
+          "return": "valid=true / ofIfValid=0 [] / of=0 []"
+        },
+        "fix": {
+          "return": "valid=false / ofIfValid=null / of=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=[ invalid=U+005B cause=null"
+        }
+      },
+      "args": [
+        "["
+      ],
+      "history": "Change only the prefix from `foo` to empty, leaving `[`.",
+      "prediction": "True, non-null, zero elements → false, null, the same invalid character.",
+      "refutation": "The merge silently normalizes `[` into an empty name."
+    },
+    {
+      "id": "B02.3",
+      "role": "Control",
+      "basis": "The closed numeric index satisfies the strict grammar.",
+      "deployment": "pins",
+      "control": "B02.3",
+      "expected": {
+        "parent": {
+          "return": "valid=true / ofIfValid=2 [foo, index(0)] / of=2 [foo, index(0)]"
+        },
+        "fix": {
+          "return": "valid=true / ofIfValid=2 [foo, index(0)] / of=2 [foo, index(0)]"
+        }
+      },
+      "args": [
+        "foo[0]"
+      ],
+      "history": "Pass `foo[0]`.",
+      "prediction": "Both accept it and expose two elements with numeric index `0` last.",
+      "refutation": "A strict entry rejects it or loses its index."
+    },
+    {
+      "id": "B02.4",
+      "role": "Challenge",
+      "basis": "The suffix still has to be a valid element when composed with a valid parent.",
+      "deployment": "pins",
+      "control": "B02.3",
+      "expected": {
+        "parent": {
+          "return": "append=2 [app, foo] / receiver=app 1 [app]"
+        },
+        "fix": {
+          "return": "append=org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException name=foo[ invalid=U+005B cause=null / receiver=app 1 [app]"
+        }
+      },
+      "args": [
+        "foo[",
+        "append"
+      ],
+      "history": "Call `app.append(\"foo[\")`, then read the original `app` again.",
+      "prediction": "Append succeeds with two elements → throws `InvalidConfigurationPropertyNameException`. The receiver stays `app` on both.",
+      "refutation": "The standalone parse rejects the suffix but merged append accepts it, or the receiver changes."
+    }
+  ]
+}

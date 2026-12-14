@@ -1,0 +1,104 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52877",
+  "revisions": {
+    "parent": "ebd9a5094ee3286558fb30585daeb71fe1faa707",
+    "fix": "fbf092964d437bb92ffa7b75c3c6c0f405c8b666"
+  },
+  "entry": "org.springframework.boot.context.properties.bind.Bindable",
+  "questions": [
+    {
+      "id": "B01.1",
+      "role": "Intent",
+      "basis": "Updating annotations should change only that attribute of the descriptor.",
+      "deployment": "pins",
+      "control": "B01.3",
+      "expected": {
+        "parent": {
+          "return": "RA restricted=false marker=true / R restricted=true marker=false / start restricted=false marker=false"
+        },
+        "fix": {
+          "return": "RA restricted=true marker=true / R restricted=true marker=false / start restricted=false marker=false"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.context.properties.bind.Bindable"
+      ],
+      "args": [
+        "RA"
+      ],
+      "history": "Apply R then A.",
+      "prediction": "Restriction absent → present. Both results carry the marker and the R intermediate stays restricted.",
+      "refutation": "The merged copy loses R, drops the marker or mutates its predecessor."
+    },
+    {
+      "id": "B01.2",
+      "role": "Variation",
+      "basis": "The two settings concern independent dimensions.",
+      "deployment": "pins",
+      "control": "B01.3",
+      "expected": {
+        "parent": {
+          "return": "AR restricted=true marker=true / A restricted=false marker=true / start restricted=false marker=false"
+        },
+        "fix": {
+          "return": "AR restricted=true marker=true / A restricted=false marker=true / start restricted=false marker=false"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.context.properties.bind.Bindable"
+      ],
+      "args": [
+        "AR"
+      ],
+      "history": "Reverse only the update order to A then R.",
+      "prediction": "Both finish with the marker and restriction. The A intermediate remains unrestricted.",
+      "refutation": "A disappears or the final target still permits direct matches."
+    },
+    {
+      "id": "B01.3",
+      "role": "Control",
+      "basis": "An annotation alone requests no restriction.",
+      "deployment": "pins",
+      "control": "B01.3",
+      "expected": {
+        "parent": {
+          "return": "A restricted=false marker=true / start restricted=false marker=false"
+        },
+        "fix": {
+          "return": "A restricted=false marker=true / start restricted=false marker=false"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.context.properties.bind.Bindable"
+      ],
+      "args": [
+        "A"
+      ],
+      "history": "Apply only A to the fresh target.",
+      "prediction": "Both show the marker and no restriction.",
+      "refutation": "The merged target invents R or loses its annotation."
+    },
+    {
+      "id": "B01.4",
+      "role": "Challenge",
+      "basis": "The documented restriction excludes the sole direct match. No descendant exists.",
+      "deployment": "pins",
+      "control": "B01.3",
+      "expected": {
+        "parent": {
+          "return": "RA restricted=false marker=true / R restricted=true marker=false / RA bound=blue / A bound=blue / start restricted=false marker=false"
+        },
+        "fix": {
+          "return": "RA restricted=true marker=true / R restricted=true marker=false / RA unbound / A bound=blue / start restricted=false marker=false"
+        }
+      },
+      "args": [
+        "bind"
+      ],
+      "history": "Bind the R-then-A result to `x` with `new Binder(new MapConfigurationPropertySource(Map.of(\"x\", \"blue\"))).bind(\"x\", target)`.",
+      "prediction": "Bound to `blue` → `isBound()` false. The A-only target binds to `blue` on both.",
+      "refutation": "The flag survives but the merged binder returns `blue`, or the unrestricted control stops binding."
+    }
+  ]
+}

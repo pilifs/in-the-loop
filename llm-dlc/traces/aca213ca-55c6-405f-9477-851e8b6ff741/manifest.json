@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-14T18:53:04.395Z",
-  "ended": "2026-12-14T20:07:08.829Z",
-  "duration_seconds": 4444,
+  "ended": "2026-12-14T20:09:50.498Z",
+  "duration_seconds": 4606,
   "stats": {
-    "turns": 5,
-    "api_calls": 76,
-    "tool_calls": 80,
+    "turns": 8,
+    "api_calls": 81,
+    "tool_calls": 85,
     "tool_errors": 0,
-    "compactions": 1,
+    "compactions": 2,
     "peak_context_tokens": 153390,
     "usage": {
-      "input_tokens": 154,
-      "output_tokens": 40646,
-      "cache_read_input_tokens": 8298988,
-      "cache_creation_input_tokens": 263695
+      "input_tokens": 164,
+      "output_tokens": 44458,
+      "cache_read_input_tokens": 8697168,
+      "cache_creation_input_tokens": 311699
     }
   },
   "tools": {
-    "Bash": 73,
+    "Bash": 78,
     "Read": 5,
     "Edit": 1,
     "Write": 1
@@ -55,24 +55,38 @@
     {
       "index": 1,
       "started": "2026-12-14T19:12:18.687Z",
-      "ended": "2026-12-14T20:07:08.829Z",
+      "ended": "2026-12-14T20:07:58.401Z",
       "turns": 4,
-      "api_calls": 28,
+      "api_calls": 30,
       "usage": {
-        "input_tokens": 58,
-        "output_tokens": 14231,
-        "cache_read_input_tokens": 2680816,
-        "cache_creation_input_tokens": 122117
+        "input_tokens": 62,
+        "output_tokens": 15811,
+        "cache_read_input_tokens": 2949627,
+        "cache_creation_input_tokens": 123358
       },
-      "peak_context_tokens": 133929
+      "peak_context_tokens": 135170
+    },
+    {
+      "index": 2,
+      "started": "2026-12-14T20:08:44.815Z",
+      "ended": "2026-12-14T20:09:50.498Z",
+      "turns": 3,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 2232,
+        "cache_read_input_tokens": 129369,
+        "cache_creation_input_tokens": 46763
+      },
+      "peak_context_tokens": 60656
     }
   ],
   "log": {
-    "sha256": "60d3c7928c64ab1f92f7ec5c5bd7c0649fd548adf0caa20511c9d89755257e12",
-    "bytes": 655686,
-    "lines": 374,
+    "sha256": "d517ca6dff9a5549c39aee8cc7d11ae8278dbbddf22defc3f39c243cfe01b17c",
+    "bytes": 694267,
+    "lines": 433,
     "gzip_bytes": null,
-    "cutId": "f53589dd239c51ec308972b63ada96005774aae0f3cc565ad9277c8a6219f70e",
+    "cutId": "c09ccd4eee611477075e42c74d3ae22b3491d873c46b83b9a8a50acd238c0d88",
     "generation": 1,
     "stream": "aca213ca-55c6-405f-9477-851e8b6ff741"
   },
@@ -117,6 +131,14 @@
       "summary": "Record the spring-03-boot setup: all ten cases ready at tests-run",
       "body": "The ten task jobs of batch spring-03-boot (Spring Boot #52877, #52206, #52989, #52657, #52557, #52528, #52205, #52282, #52991, #52992) all passed. setup.py wait --phase tasks settled them with every row passed. setup.py record now writes the setup record into llm-dlc/loops/spring-03-boot-setup.md and verification/setups/spring-03-boot/setup-record.{md,json}: 10 asked, 10 ready at tests-run, 0 withheld, 6 judgment calls.\n\nEach receipt shows one fetch run and one offline run, with no warnings. In every case the fix's landed tests pass and the parent's own tests pass at the parent. The transplant (the fix's tests on the parent's code) fails only on the landing's regression tests; for B03 that is OriginTrackedPropertiesLoaderTests.compareToJavaProperties, the class its case names. The Framework snapshots were still served as timestamped builds: 7.0.10-20261016.104357-125 for B02, B07 and B08, and 7.0.11-20261112.162258-46 for B04, recorded by digest, so no fallback was needed.\n\nNew judgment J6: B03's named test class stays in the case and is not proposed for the build profile. A profile holds a test only as defaultTests for every Spring Boot landing, so the record's 'in no build profile' flag for it remains by design. No profile-proposal.json is written. setup.py check is clean.",
       "log_sha256": "60d3c7928c64ab1f92f7ec5c5bd7c0649fd548adf0caa20511c9d89755257e12"
+    },
+    {
+      "change_id": "ypllxwspnkquzvpnqvmroykysulrymyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin ten Spring Boot comparisons and check their resources",
+      "body": "Register all ten merge pairs in brief order and bind the original setup jobs to their collector inventories. Read the parent fields of the original commit objects, including two shallow boundaries. Preserve the classifier’s open test fixture and document where its ISO-8859-1 bytes ran. Check the packaged MIME table against both source trees.\n\nReproduced all ten routing digests and checked 18 Git pins, 906 upstream test executions, 15 archive pairs and 764 ordered classpath positions. The landed properties fixture alone exposed the parent’s Java properties mismatch in the transplant. The affected test run passed all 165 tests in eight suites.",
+      "log_sha256": "d517ca6dff9a5549c39aee8cc7d11ae8278dbbddf22defc3f39c243cfe01b17c"
     }
   ],
   "logs": {
@@ -162,6 +184,15 @@
       "lines": 374,
       "gzip_bytes": null,
       "cutId": "f53589dd239c51ec308972b63ada96005774aae0f3cc565ad9277c8a6219f70e",
+      "stream": "aca213ca-55c6-405f-9477-851e8b6ff741",
+      "generation": 1
+    },
+    "d517ca6dff9a5549c39aee8cc7d11ae8278dbbddf22defc3f39c243cfe01b17c": {
+      "url": null,
+      "bytes": 694267,
+      "lines": 433,
+      "gzip_bytes": null,
+      "cutId": "c09ccd4eee611477075e42c74d3ae22b3491d873c46b83b9a8a50acd238c0d88",
       "stream": "aca213ca-55c6-405f-9477-851e8b6ff741",
       "generation": 1
     }
