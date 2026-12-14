@@ -1,0 +1,590 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/grpc/grpc-java/pull/13083",
+  "kind": "landed",
+  "summary": "Read whether the production channel terminates after shutdown() when a cancel completed while start waited to register its stream",
+  "revisions": {
+    "parent": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810",
+    "fix": "b73115867acdc501984e037440702a01498cffaa"
+  },
+  "compare": "https://github.com/grpc/grpc-java/compare/a74c3982e3d547ce6dc481d9f9e6489c1ce61810...b73115867acdc501984e037440702a01498cffaa",
+  "submittedHead": "8ace0ad8ea8f25252b16920be2e3b10885a9d297",
+  "targetTip": "cf50cf8f2e778bf08f4665a007c504b8efa25bc6",
+  "previousReport": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "termination-after-early-cancel",
+      "role": "Intent",
+      "statement": "After a cancel that completes while ClientCall.start waits to register its stream, shutdown() terminates the channel at once on the landed revision. On the parent, start then throws NullPointerException, the stream stays registered, and the channel is shut down but not terminated when the 2 s deadline expires; shutdownNow() terminates it. On both, the listener is told CANCELLED before start ends.",
+      "domain": "One unary call on a ManagedChannelImpl that ManagedChannelImplBuilder builds for a direct address, with the direct executor, retry as it is by default, the default pick-first policy and one transport that is still connecting. A second thread runs ClientCall.start. The main thread owns the monitor of the channel's stream registry until that thread is blocked on it inside RetriableStream.start, completes ClientCall.cancel, and lets go. Then shutdown(), awaitTermination(2 s), shutdownNow() and awaitTermination(2 s), on the main thread.",
+      "basis": "The parent's start adds its start entry to a buffer the cancel's commit has already cleared, after it has registered a stream nothing is left to remove; the channel shuts its delayed transport down only once that registry is empty. The landed start runs the post-commit step again after registering. The first assessment read the upstream fixture's own registry and one close of its listener, on no channel.",
+      "falsifier": "The parent's channel is terminated after shutdown(), or its start returns. The landed channel is not terminated after shutdown(), its start throws, or its registry still holds the stream. Either listener is not told CANCELLED.",
+      "control": "termination-after-ordinary-cancel",
+      "expected": {
+        "parent": {
+          "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; hold released; start threw java.lang.NullPointerException at io.grpc.internal.RetriableStream.start; registered=1; shutdown returned: isShutdown=true isTerminated=false state=SHUTDOWN; awaitTermination(2s)=false transports=1 streams=0 transportShutDown=false factoryClosed=false registered=1; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=1"
+        },
+        "fix": {
+          "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; hold released; start returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "What the registry holds decides nothing by itself: the parent's channel could terminate with the stream still registered, or the landed channel could stay open with an empty registry.",
+        "observation": "isTerminated() and awaitTermination(2 s) after shutdown(), with the transport's and the transport factory's own record of being shut down and closed, read beside the registry's size and the listener's callbacks, each at the same points of the history.",
+        "independentControl": "The same hold released before the cancel: start returns, the cancel closes the listener and empties the registry, and shutdown() terminates the channel at once on both revisions."
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+          "io.grpc.internal.RetriableStream": "1966144c04e6d34cf88b1e2612a8894e52573ac6476132561a8b2b903ef89882",
+          "io.grpc.internal.ManagedChannelImpl": "fcd12b4ea823a055704c8a0a78fccc5aded6e77053cc5f4928463de0db3d2717",
+          "io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry": "5f4ddf8b11673d55177db236d016d04c9fd9faf983007f560cb954da203428cd",
+          "io.grpc.internal.ClientCallImpl": "0bc3bc0407dfeb77474c5beb8cee5a289fae4986eecd2d0a07ea636f9494df6d"
+        },
+        "parent": {
+          "PublicCaller": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+          "io.grpc.internal.RetriableStream": "60d42c6a4c4cc40cf4d04e1a50d4364b6590176bb1edad6c82bd42fc40956283",
+          "io.grpc.internal.ManagedChannelImpl": "fcd12b4ea823a055704c8a0a78fccc5aded6e77053cc5f4928463de0db3d2717",
+          "io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry": "5f4ddf8b11673d55177db236d016d04c9fd9faf983007f560cb954da203428cd",
+          "io.grpc.internal.ClientCallImpl": "0bc3bc0407dfeb77474c5beb8cee5a289fae4986eecd2d0a07ea636f9494df6d"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "termination-after-early-cancel",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; hold released; start threw java.lang.NullPointerException at io.grpc.internal.RetriableStream.start; registered=1; shutdown returned: isShutdown=true isTerminated=false state=SHUTDOWN; awaitTermination(2s)=false transports=1 streams=0 transportShutDown=false factoryClosed=false registered=1; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=1"
+          },
+          "receipt": "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "termination-after-early-cancel",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; hold released; start returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          },
+          "receipt": "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "termination-after-ordinary-cancel",
+      "role": "Control",
+      "statement": "With the same hold released before the cancel, start returns with the stream registered, the cancel closes the listener with CANCELLED and empties the registry, and shutdown() terminates the channel at once, on both revisions.",
+      "domain": "One unary call on a ManagedChannelImpl that ManagedChannelImplBuilder builds for a direct address, with the direct executor, retry as it is by default, the default pick-first policy and one transport that is still connecting. A second thread runs ClientCall.start. The main thread owns the registry's monitor until that thread is blocked on it inside RetriableStream.start and lets go; ClientCall.cancel follows once start has returned. Then shutdown(), awaitTermination(2 s), shutdownNow() and awaitTermination(2 s), on the main thread.",
+      "basis": "A call cancelled after it started is the order every caller of ClientCall is promised. It goes through the same registry, the same pending stream of the delayed transport and the same shutdown, and neither revision changed it.",
+      "falsifier": "Either channel is not terminated after shutdown(), either start throws, the registry is not empty after the cancel, or the two revisions differ.",
+      "control": "termination-after-ordinary-cancel",
+      "expected": {
+        "parent": {
+          "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; hold released; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+        },
+        "fix": {
+          "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; hold released; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "The hold, the reflection or the caller's transport could by themselves keep a channel from terminating, or make start throw.",
+        "observation": "The whole history with the hold in place and the cancel moved after start's return.",
+        "independentControl": "The same history with no hold at all: start, cancel, shutdown, on both revisions."
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+          "io.grpc.internal.RetriableStream": "1966144c04e6d34cf88b1e2612a8894e52573ac6476132561a8b2b903ef89882",
+          "io.grpc.internal.ManagedChannelImpl": "fcd12b4ea823a055704c8a0a78fccc5aded6e77053cc5f4928463de0db3d2717",
+          "io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry": "5f4ddf8b11673d55177db236d016d04c9fd9faf983007f560cb954da203428cd",
+          "io.grpc.internal.ClientCallImpl": "0bc3bc0407dfeb77474c5beb8cee5a289fae4986eecd2d0a07ea636f9494df6d"
+        },
+        "parent": {
+          "PublicCaller": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+          "io.grpc.internal.RetriableStream": "60d42c6a4c4cc40cf4d04e1a50d4364b6590176bb1edad6c82bd42fc40956283",
+          "io.grpc.internal.ManagedChannelImpl": "fcd12b4ea823a055704c8a0a78fccc5aded6e77053cc5f4928463de0db3d2717",
+          "io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry": "5f4ddf8b11673d55177db236d016d04c9fd9faf983007f560cb954da203428cd",
+          "io.grpc.internal.ClientCallImpl": "0bc3bc0407dfeb77474c5beb8cee5a289fae4986eecd2d0a07ea636f9494df6d"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "termination-after-ordinary-cancel",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; hold released; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          },
+          "receipt": "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "termination-after-ordinary-cancel",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; hold released; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          },
+          "receipt": "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "termination-without-hold",
+      "role": "Control",
+      "statement": "With no hold, start returns with the stream registered, the cancel closes the listener with CANCELLED and empties the registry, and shutdown() terminates the channel at once, on both revisions.",
+      "domain": "One unary call on a ManagedChannelImpl that ManagedChannelImplBuilder builds for a direct address, with the direct executor, retry as it is by default, the default pick-first policy and one transport that is still connecting. A second thread runs ClientCall.start to its end; ClientCall.cancel follows on the main thread. Then shutdown(), awaitTermination(2 s), shutdownNow() and awaitTermination(2 s), on the main thread.",
+      "basis": "The ordinary shutdown of a channel whose one call was cancelled, with nothing of the caller's between start and the registry.",
+      "falsifier": "Either channel is not terminated after shutdown(), either start throws, the registry is not empty after the cancel, or the two revisions differ.",
+      "control": "termination-without-hold",
+      "expected": {
+        "parent": {
+          "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+        },
+        "fix": {
+          "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+        }
+      },
+      "deployment": "pins",
+      "subjectId": "subject-af0190bfc1b8",
+      "observerChallenge": {
+        "alternative": "A channel built on the caller's transport could fail to terminate whatever its calls did.",
+        "observation": "The whole history with nothing held: start, cancel, shutdown.",
+        "independentControl": "The same history with the hold in place and released before the cancel."
+      },
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+          "io.grpc.internal.RetriableStream": "1966144c04e6d34cf88b1e2612a8894e52573ac6476132561a8b2b903ef89882",
+          "io.grpc.internal.ManagedChannelImpl": "fcd12b4ea823a055704c8a0a78fccc5aded6e77053cc5f4928463de0db3d2717",
+          "io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry": "5f4ddf8b11673d55177db236d016d04c9fd9faf983007f560cb954da203428cd",
+          "io.grpc.internal.ClientCallImpl": "0bc3bc0407dfeb77474c5beb8cee5a289fae4986eecd2d0a07ea636f9494df6d"
+        },
+        "parent": {
+          "PublicCaller": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+          "io.grpc.internal.RetriableStream": "60d42c6a4c4cc40cf4d04e1a50d4364b6590176bb1edad6c82bd42fc40956283",
+          "io.grpc.internal.ManagedChannelImpl": "fcd12b4ea823a055704c8a0a78fccc5aded6e77053cc5f4928463de0db3d2717",
+          "io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry": "5f4ddf8b11673d55177db236d016d04c9fd9faf983007f560cb954da203428cd",
+          "io.grpc.internal.ClientCallImpl": "0bc3bc0407dfeb77474c5beb8cee5a289fae4986eecd2d0a07ea636f9494df6d"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "termination-without-hold",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          },
+          "receipt": "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "termination-without-hold",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          },
+          "receipt": "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261214-025623-pr-grpc-java-13083-f-review-36330a8f",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "d38a45880881cd2a5e67f5c237736e187de12f74",
+      "finishedAt": "2026-12-14T03:14:03+00:00",
+      "receiptSha256": "5db4745d92e41693306c117c899958e16fad918b6ff9bc45d911acb660635ab3",
+      "specification": "../../../../../../../jobs/2026/12/14/20261214-025623-pr-grpc-java-13083-f-review-36330a8f.json",
+      "wallSeconds": 148.5,
+      "evidence": "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/fresh-builds.json": [
+      "fix grpc-api-1.86.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "fix grpc-context-1.86.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "fix grpc-core-1.86.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent grpc-api-1.86.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent grpc-context-1.86.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent grpc-core-1.86.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/proof-campaign-replays/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f.json",
+        "job": "20261204-033039-grpc-java-13083-landed-tests-on-the-prep",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "termination-after-ordinary-cancel",
+      "termination-without-hold"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 6
+    },
+    "timeToFirstUsefulSeconds": 1059.288217,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The first assessment read the upstream fixture's registry and listener and left the production channel's termination open. This one reads the channel's own termination, with the registry and the listener beside it.",
+  "planSha256": "8f590d1d5eafe4bb3d96bd10a8911509ad636a39dd40491911e1a2e4841fe9e8",
+  "assessment": "channel-termination-1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "47c352cee3f606c0f0c8c6b75c9331650122effc0d0e5b686c4d1a9b4a087109"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/grpc/grpc-java/pull/13083",
+    "revisions": {
+      "parent": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810",
+      "fix": "b73115867acdc501984e037440702a01498cffaa"
+    },
+    "trees": {
+      "parent": "c1920c33c9f9d298ab2d8c86a879f35494e31ca4",
+      "fix": "41388bf82ad045b64a635997ce6e65443ed6f465"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/src/main/java/io/grpc/internal/RetriableStream.java",
+            "blob": "0c37a0beaca9f2d351b0c950ef9c566c5923631f",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/src/main/java/io/grpc/internal/RetriableStream.java",
+            "blob": "eec53360853312362a498fc6b74ddac487d7cc3d",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/src/test/java/io/grpc/internal/RetriableStreamTest.java",
+            "blob": "afbdaa395b0e9c1ab992ebb5c376bb180cc01bc8",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/src/test/java/io/grpc/internal/RetriableStreamTest.java",
+            "blob": "a958065f4c752591170c9e65a26c34a665a1ab74",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "termination-after-early-cancel",
+      "domain": "One unary call on a ManagedChannelImpl that ManagedChannelImplBuilder builds for a direct address, with the direct executor, retry as it is by default, the default pick-first policy and one transport that is still connecting. A second thread runs ClientCall.start. The main thread owns the monitor of the channel's stream registry until that thread is blocked on it inside RetriableStream.start, completes ClientCall.cancel, and lets go. Then shutdown(), awaitTermination(2 s), shutdownNow() and awaitTermination(2 s), on the main thread.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "After a cancel that completes while ClientCall.start waits to register its stream, shutdown() terminates the channel at once on the landed revision. On the parent, start then throws NullPointerException, the stream stays registered, and the channel is shut down but not terminated when the 2 s deadline expires; shutdownNow() terminates it. On both, the listener is told CANCELLED before start ends.",
+      "basis": "The parent's start adds its start entry to a buffer the cancel's commit has already cleared, after it has registered a stream nothing is left to remove; the channel shuts its delayed transport down only once that registry is empty. The landed start runs the post-commit step again after registering. The first assessment read the upstream fixture's own registry and one close of its listener, on no channel.",
+      "falsifier": "The parent's channel is terminated after shutdown(), or its start returns. The landed channel is not terminated after shutdown(), its start throws, or its registry still holds the stream. Either listener is not told CANCELLED.",
+      "control": "termination-after-ordinary-cancel",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; hold released; start threw java.lang.NullPointerException at io.grpc.internal.RetriableStream.start; registered=1; shutdown returned: isShutdown=true isTerminated=false state=SHUTDOWN; awaitTermination(2s)=false transports=1 streams=0 transportShutDown=false factoryClosed=false registered=1; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=1"
+        },
+        "fix": {
+          "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; hold released; start returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+          "observed": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; hold released; start threw java.lang.NullPointerException at io.grpc.internal.RetriableStream.start; registered=1; shutdown returned: isShutdown=true isTerminated=false state=SHUTDOWN; awaitTermination(2s)=false transports=1 streams=0 transportShutDown=false factoryClosed=false registered=1; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+          "observed": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; hold released; start returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "termination-after-ordinary-cancel",
+      "domain": "One unary call on a ManagedChannelImpl that ManagedChannelImplBuilder builds for a direct address, with the direct executor, retry as it is by default, the default pick-first policy and one transport that is still connecting. A second thread runs ClientCall.start. The main thread owns the registry's monitor until that thread is blocked on it inside RetriableStream.start and lets go; ClientCall.cancel follows once start has returned. Then shutdown(), awaitTermination(2 s), shutdownNow() and awaitTermination(2 s), on the main thread.",
+      "role": "Control",
+      "population": "new",
+      "statement": "With the same hold released before the cancel, start returns with the stream registered, the cancel closes the listener with CANCELLED and empties the registry, and shutdown() terminates the channel at once, on both revisions.",
+      "basis": "A call cancelled after it started is the order every caller of ClientCall is promised. It goes through the same registry, the same pending stream of the delayed transport and the same shutdown, and neither revision changed it.",
+      "falsifier": "Either channel is not terminated after shutdown(), either start throws, the registry is not empty after the cancel, or the two revisions differ.",
+      "control": "termination-after-ordinary-cancel",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; hold released; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+        },
+        "fix": {
+          "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; hold released; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+          "observed": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; hold released; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+          "observed": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; hold released; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "termination-without-hold",
+      "domain": "One unary call on a ManagedChannelImpl that ManagedChannelImplBuilder builds for a direct address, with the direct executor, retry as it is by default, the default pick-first policy and one transport that is still connecting. A second thread runs ClientCall.start to its end; ClientCall.cancel follows on the main thread. Then shutdown(), awaitTermination(2 s), shutdownNow() and awaitTermination(2 s), on the main thread.",
+      "role": "Control",
+      "population": "new",
+      "statement": "With no hold, start returns with the stream registered, the cancel closes the listener with CANCELLED and empties the registry, and shutdown() terminates the channel at once, on both revisions.",
+      "basis": "The ordinary shutdown of a channel whose one call was cancelled, with nothing of the caller's between start and the registry.",
+      "falsifier": "Either channel is not terminated after shutdown(), either start throws, the registry is not empty after the cancel, or the two revisions differ.",
+      "control": "termination-without-hold",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+        },
+        "fix": {
+          "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+          "observed": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+          "observed": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 3
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "termination-after-early-cancel",
+      "termination-after-ordinary-cancel",
+      "termination-without-hold"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "grpc-api-1.86.0-SNAPSHOT.jar": "bf2b5ad0a18e58e5e70c2373c25880d852f93d4fc6696e3671620a4c64bfba3b",
+              "grpc-context-1.86.0-SNAPSHOT.jar": "245f16384c331c74a443d07863f086887e9335d80c095f4f7f9704fbb0c7441d",
+              "grpc-core-1.86.0-SNAPSHOT.jar": "1f3f93f20f1eeb3125052fb9a204e8f6d4844ed041b9826099d2a1ff4449ad3f"
+            },
+            "parent": {
+              "grpc-api-1.86.0-SNAPSHOT.jar": "a5787ed2b622eb6a75363f86c8b4f5aa3bfd2c06b4aea6fc9ddbc5a5ea1351c3",
+              "grpc-context-1.86.0-SNAPSHOT.jar": "f86a960e553faa0b59da04d47a00a75708fd92fe12f8510ea1652301a9745d54",
+              "grpc-core-1.86.0-SNAPSHOT.jar": "36935682a523b86995813b70ba13f894b07cc8a1615715f69efbfb5218f6d575"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f",
+        "jobReceiptSha256": "8d466d8ad97ade2025c01b73ce42905cf61f604d89d421cdd57d4e0a965edbb9",
+        "revisions": {
+          "parent": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810",
+          "fix": "b73115867acdc501984e037440702a01498cffaa"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "fix": {
+              "grpc-api-1.86.0-SNAPSHOT.jar": "bf2b5ad0a18e58e5e70c2373c25880d852f93d4fc6696e3671620a4c64bfba3b",
+              "grpc-context-1.86.0-SNAPSHOT.jar": "245f16384c331c74a443d07863f086887e9335d80c095f4f7f9704fbb0c7441d",
+              "grpc-core-1.86.0-SNAPSHOT.jar": "1f3f93f20f1eeb3125052fb9a204e8f6d4844ed041b9826099d2a1ff4449ad3f"
+            },
+            "parent": {
+              "grpc-api-1.86.0-SNAPSHOT.jar": "a5787ed2b622eb6a75363f86c8b4f5aa3bfd2c06b4aea6fc9ddbc5a5ea1351c3",
+              "grpc-context-1.86.0-SNAPSHOT.jar": "f86a960e553faa0b59da04d47a00a75708fd92fe12f8510ea1652301a9745d54",
+              "grpc-core-1.86.0-SNAPSHOT.jar": "36935682a523b86995813b70ba13f894b07cc8a1615715f69efbfb5218f6d575"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f",
+        "jobReceiptSha256": "8d466d8ad97ade2025c01b73ce42905cf61f604d89d421cdd57d4e0a965edbb9",
+        "revisions": {
+          "parent": "a74c3982e3d547ce6dc481d9f9e6489c1ce61810",
+          "fix": "b73115867acdc501984e037440702a01498cffaa"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "One call, one hold point and one order of the two calls. Other interleavings of start and cancel, a cancel that arrives before RetriableStream.start has stored its listener, retry and hedging policies, and a channel with a ready transport or a stream in flight are outside this history.",
+  "findings": []
+}
