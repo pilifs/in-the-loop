@@ -1,0 +1,776 @@
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/attempt.json
+@@ -0,0 +1,367 @@
++{
++  "schema": "stripe-arm/v1",
++  "binding": "lz4-1.8.0",
++  "arm": "controls",
++  "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
++  "armSha256": "cebee182e13155dfc48c31ad3bd756cd3562f4cc3f02e8bc183ed4ec44f9602c",
++  "job": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad",
++  "attempt": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad.001.7af620",
++  "envelope": {
++    "cpus": 1,
++    "memoryLimit": "4G",
++    "seconds": 600,
++    "pinnedCpus": 1
++  },
++  "bound": {
++    "binding": "lz4-1.8.0",
++    "claim": "stripe-boundary-equivalence",
++    "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
++    "member": "net/jpountz/xxhash/StreamingXXHash32JavaSafe#update([BII)V, getValue()I, reset()V, from XXHashFactory#safeInstance().newStreamingHash32(I)",
++    "release": "1.8.0",
++    "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
++    "jarSha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++    "caller": {
++      "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++      "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++    },
++    "entry": "streams.Partitions#history(I)I",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "premise": "warm: an earlier XXHashFactory.safeInstance() returned in this JVM",
++    "classpath": [
++      {
++        "role": "caller",
++        "classes": {
++          "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++          "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++        }
++      },
++      {
++        "role": "original",
++        "name": "lz4-java-1.8.0.jar",
++        "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef"
++      }
++    ]
++  },
++  "controls": {
++    "released": {
++      "cover": {
++        "status": "established",
++        "results": {
++          "1": 262144
++        },
++        "firstRefutation": null
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "released.stdout",
++          "stdoutSha256": "88e8e3b1ce683c3f68e72d14d1075854561bcfa9d272f4f279bb726c23140c78",
++          "stderr": "released.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "selection": "selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++        "failures": 0,
++        "first": null
++      },
++      "countsAgree": true
++    },
++    "stale-reset": {
++      "site": {
++        "class": "net/jpountz/xxhash/AbstractStreamingXXHash32Java",
++        "method": "reset()V",
++        "pc": 53,
++        "was": "b5000c",
++        "is": "580000",
++        "meaning": "a reset that leaves the earlier tail live",
++        "originalClassSha256": "29ad3fbd4e5d52d4b6f0b8cb8d848db76b3bc0864eac2cef058396e82fd82a6c",
++        "changedClassSha256": "c0cf177c65ba1c537dc25f7f138a67b5c8acd265a3f6fca5edbe62d572df4953",
++        "archiveSha256": "f1130e37e6fbc4720367b1068e91f40861364b0227aa33509631ce7f73c28b61"
++      },
++      "expected": {
++        "relation": "reset(live 1)",
++        "results": {
++          "-2": 262144
++        },
++        "replay": {
++          "0": -2
++        }
++      },
++      "relation": {
++        "status": "open",
++        "firstBlocker": "net/jpountz/xxhash/StreamingXXHash32JavaSafe: reset(live 1): live length 1, the model has 0"
++      },
++      "cover": {
++        "status": "refuted",
++        "results": {
++          "-2": 262144
++        },
++        "firstRefutation": {
++          "selector": 0,
++          "result": -2,
++          "seed": 0,
++          "length": 0
++        },
++        "firstBlocker": null
++      },
++      "replay": {
++        "0": -2
++      },
++      "releasedReplay": {
++        "0": 1
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "stale-reset.stdout",
++          "stdoutSha256": "e51703c9354c0e74fbb00c16d71462826727367d16cebe072e61bfeee48754f5",
++          "stderr": "stale-reset.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "selection": "selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/stripe-arm-feyxa7u5/stale-reset.jar",
++        "failures": 262144,
++        "first": [
++          0,
++          -2
++        ]
++      },
++      "premise": {
++        "status": "available",
++        "paths": [
++          {
++            "outcome": "returns",
++            "class": null,
++            "site": null
++          }
++        ]
++      },
++      "countsAgree": true,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "missing-crossing-byte": {
++      "site": {
++        "class": "net/jpountz/xxhash/StreamingXXHash32JavaSafe",
++        "method": "update([BII)V",
++        "pc": 75,
++        "was": "1010",
++        "is": "100f",
++        "meaning": "the copy that completes a stripe takes one byte fewer",
++        "originalClassSha256": "b9b0fb4a2ff14e9b447d1f4ddab87b85a83dc310b8e5515925325780b14511ff",
++        "changedClassSha256": "3aed7ac607645082e0ffe8908ea027615717f05562c76da51794afb2727867e9",
++        "archiveSha256": "1fa3e205e3ffe00311738d584ebec453fb9e61db5919c728493b5ce4b1e0077c"
++      },
++      "expected": {
++        "relation": "update(live 1, length 15, offset 0)",
++        "cover": "read of a dead cell",
++        "replay": {
++          "32768": 1,
++          "49152": -3
++        }
++      },
++      "relation": {
++        "status": "open",
++        "firstBlocker": "net/jpountz/xxhash/StreamingXXHash32JavaSafe update(live 1, length 15, offset 0): lane 3 is (bvmul (bvor (bvshl (bvadd d (bvmul (bvor (bvor (bvor (zext x11) (bvshl (zext x12) #x00000008)) (bvshl (zext x13) #x00000010)) (bvshl (zext dead15) #x00000018)) #x85ebca77)) #x0000000d) (bvlshr (bvadd d (bvmul (bvor (bvor (bvor (zext x11) (bvshl (zext x12) #x00000008)) (bvshl (zext x13) #x00000010)) (bvshl "
++      },
++      "cover": {
++        "status": "open",
++        "results": null,
++        "firstRefutation": null,
++        "firstBlocker": "net/jpountz/util/SafeUtils.readIntLE([BI)I@37: read of a dead cell [15]"
++      },
++      "replay": {
++        "32768": 1,
++        "49152": -3
++      },
++      "releasedReplay": {
++        "32768": 1,
++        "49152": 1
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "missing-crossing-byte.stdout",
++          "stdoutSha256": "70302706d380af568fd6f9de2429eae5ed118dddc307a57ef61a70547bc9dcbb",
++          "stderr": "missing-crossing-byte.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "selection": "selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/stripe-arm-feyxa7u5/missing-crossing-byte.jar",
++        "failures": 196602,
++        "first": [
++          32769,
++          -3
++        ]
++      },
++      "countsAgree": null,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "throwing-self-check": {
++      "site": {
++        "class": "net/jpountz/xxhash/XXHashFactory",
++        "method": "<init>(Ljava/lang/String;)V",
++        "pc": 243,
++        "was": "9f",
++        "is": "a0",
++        "meaning": "the factory's self-check throws on equal digests",
++        "originalClassSha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4",
++        "changedClassSha256": "d4a284657019cfc34b5a94af81ad99206a84a8366925e76ad2984ab27e918ee9",
++        "archiveSha256": "d0531afec1979fa5a87e07a434e521de89965eb803228f1eeba77e5d46c889d0"
++      },
++      "expected": {
++        "relation": "established",
++        "premise": "unavailable"
++      },
++      "relation": {
++        "status": "established",
++        "firstBlocker": null
++      },
++      "cover": {
++        "status": "premise unavailable",
++        "results": null,
++        "firstRefutation": null,
++        "firstBlocker": null
++      },
++      "replay": {},
++      "releasedReplay": {},
++      "jvm": {
++        "execution": {
++          "exit": 1,
++          "stdout": "throwing-self-check.stdout",
++          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++          "stderr": "throwing-self-check.stderr",
++          "stderrSha256": "9f8a6f4b22946fa2e67827a3e86db0db5a7dbcba07c2735d51fb8ff80b05f874"
++        },
++        "threw": "AssertionError"
++      },
++      "premise": {
++        "status": "unavailable",
++        "paths": [
++          {
++            "outcome": "throws",
++            "class": "java/lang/AssertionError",
++            "site": "net/jpountz/xxhash/XXHashFactory.<init>(Ljava/lang/String;)V@253"
++          }
++        ]
++      },
++      "countsAgree": null,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "swapped-helper": {
++      "site": {
++        "class": "net/jpountz/util/SafeUtils",
++        "method": "readIntLE([BI)I",
++        "pc": 16,
++        "was": "1008",
++        "is": "1009",
++        "meaning": "the little-endian read shifts its second byte by nine",
++        "originalClassSha256": "52a386a2e2f76465c477d90a31c5f8bb373c83183de5c76aa4ba667222b8724c",
++        "changedClassSha256": "64847a92ea0a135308dad8d1581de28372575c589051de03aaf55f8a2bf83842",
++        "archiveSha256": "12d61588f3aab1b291cb6ab957729c97e4750b914c55047dda8c218bfc4c393d"
++      },
++      "expected": {
++        "relation": "update(live 0, length 16, offset 0)",
++        "results": {
++          "-1": 262144
++        },
++        "replay": {
++          "0": -1
++        }
++      },
++      "relation": {
++        "status": "open",
++        "firstBlocker": "net/jpountz/xxhash/StreamingXXHash32JavaSafe update(live 0, length 16, offset 0): lane 0 is (bvmul (bvor (bvshl (bvadd a (bvmul (bvor (bvor (bvor (zext x0) (bvshl (zext x1) #x00000009)) (bvshl (zext x2) #x00000010)) (bvshl (zext x3) #x00000018)) #x85ebca77)) #x0000000d) (bvlshr (bvadd a (bvmul (bvor (bvor (bvor (zext x0) (bvshl (zext x1) #x00000009)) (bvshl (zext x2) #x00000010)) (bvshl (zext x3) "
++      },
++      "cover": {
++        "status": "refuted",
++        "results": {
++          "-1": 262144
++        },
++        "firstRefutation": {
++          "selector": 0,
++          "result": -1,
++          "seed": 0,
++          "length": 0
++        },
++        "firstBlocker": null
++      },
++      "replay": {
++        "0": -1
++      },
++      "releasedReplay": {
++        "0": 1
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "swapped-helper.stdout",
++          "stdoutSha256": "2cf16cccfd05bab8719084ab951cdfba213b03522a18ab4cde41d90d4a84752b",
++          "stderr": "swapped-helper.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "selection": "selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/stripe-arm-feyxa7u5/swapped-helper.jar",
++        "failures": 262144,
++        "first": [
++          0,
++          -1
++        ]
++      },
++      "premise": {
++        "status": "available",
++        "paths": [
++          {
++            "outcome": "returns",
++            "class": null,
++            "site": null
++          }
++        ]
++      },
++      "countsAgree": true,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "replaced-caller-and-scalar": {
++      "classes": {
++        "streams/Partitions.class": "4992c93dd2048493c4d93c82a81e286960499cc2b88f1a113be1279a13416bbf",
++        "streams/Scalar32.class": "be056af09f7381cc1656a6e9b5a243b72e65cc0d0154669847932b1bd2a7aeae"
++      },
++      "registered": {
++        "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++        "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++      },
++      "bindingRefused": true,
++      "cover": {
++        "results": {
++          "-1": 2
++        },
++        "firstRefutation": {
++          "selector": 0,
++          "result": -1,
++          "seed": 0,
++          "length": 0
++        }
++      },
++      "noticed": true
++    },
++    "false-after-return": {
++      "execution": {
++        "exit": 1,
++        "stdout": "false-after-return.stdout",
++        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "stderr": "false-after-return.stderr",
++        "stderrSha256": "4516811ba4917a7f4d7f13fe51adf095a9345245836a4951bbe3dea676c0163e"
++      },
++      "noticed": true
++    }
++  },
++  "observation": {
++    "status": "established",
++    "firstBlocker": null
++  },
++  "cost": {
++    "elapsedSeconds": 48.499,
++    "cpuSeconds": 8.871,
++    "peakRssBytes": 114475008,
++    "memoryMeasure": "getrusage ru_maxrss of the worker and of its waited-for children"
++  }
++}
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/false-after-return.stderr
+@@ -0,0 +1,2 @@
++Exception in thread "main" java.lang.AssertionError: post-call false after return 1
++	at FalseAfterReturn.main(FalseAfterReturn.java:6)
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/missing-crossing-byte.stdout
+@@ -0,0 +1,3 @@
++selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/stripe-arm-feyxa7u5/missing-crossing-byte.jar
++first failure 32769 -3
++histories 262144 failures 196602
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/released.stdout
+@@ -0,0 +1,2 @@
++selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar
++histories 262144 failures 0
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/stale-reset.stdout
+@@ -0,0 +1,3 @@
++selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/stripe-arm-feyxa7u5/stale-reset.jar
++first failure 0 -2
++histories 262144 failures 262144
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/swapped-helper.stdout
+@@ -0,0 +1,3 @@
++selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/stripe-arm-feyxa7u5/swapped-helper.jar
++first failure 0 -1
++histories 262144 failures 262144
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/throwing-self-check.stderr
+@@ -0,0 +1,5 @@
++Exception in thread "main" java.lang.AssertionError
++	at net.jpountz.xxhash.XXHashFactory.<init>(XXHashFactory.java:199)
++	at net.jpountz.xxhash.XXHashFactory.instance(XXHashFactory.java:49)
++	at net.jpountz.xxhash.XXHashFactory.safeInstance(XXHashFactory.java:96)
++	at streams.HistoryCases.main(HistoryCases.java:8)
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/attempt.json
+@@ -0,0 +1,367 @@
++{
++  "schema": "stripe-arm/v1",
++  "binding": "lz4-1.8.0",
++  "arm": "controls",
++  "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
++  "armSha256": "cebee182e13155dfc48c31ad3bd756cd3562f4cc3f02e8bc183ed4ec44f9602c",
++  "job": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad",
++  "attempt": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad.001.7af620",
++  "envelope": {
++    "cpus": 1,
++    "memoryLimit": "4G",
++    "seconds": 600,
++    "pinnedCpus": 1
++  },
++  "bound": {
++    "binding": "lz4-1.8.0",
++    "claim": "stripe-boundary-equivalence",
++    "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
++    "member": "net/jpountz/xxhash/StreamingXXHash32JavaSafe#update([BII)V, getValue()I, reset()V, from XXHashFactory#safeInstance().newStreamingHash32(I)",
++    "release": "1.8.0",
++    "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
++    "jarSha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++    "caller": {
++      "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++      "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++    },
++    "entry": "streams.Partitions#history(I)I",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "premise": "warm: an earlier XXHashFactory.safeInstance() returned in this JVM",
++    "classpath": [
++      {
++        "role": "caller",
++        "classes": {
++          "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++          "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++        }
++      },
++      {
++        "role": "original",
++        "name": "lz4-java-1.8.0.jar",
++        "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef"
++      }
++    ]
++  },
++  "controls": {
++    "released": {
++      "cover": {
++        "status": "established",
++        "results": {
++          "1": 262144
++        },
++        "firstRefutation": null
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "released.stdout",
++          "stdoutSha256": "88e8e3b1ce683c3f68e72d14d1075854561bcfa9d272f4f279bb726c23140c78",
++          "stderr": "released.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "selection": "selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++        "failures": 0,
++        "first": null
++      },
++      "countsAgree": true
++    },
++    "stale-reset": {
++      "site": {
++        "class": "net/jpountz/xxhash/AbstractStreamingXXHash32Java",
++        "method": "reset()V",
++        "pc": 53,
++        "was": "b5000c",
++        "is": "580000",
++        "meaning": "a reset that leaves the earlier tail live",
++        "originalClassSha256": "29ad3fbd4e5d52d4b6f0b8cb8d848db76b3bc0864eac2cef058396e82fd82a6c",
++        "changedClassSha256": "c0cf177c65ba1c537dc25f7f138a67b5c8acd265a3f6fca5edbe62d572df4953",
++        "archiveSha256": "f1130e37e6fbc4720367b1068e91f40861364b0227aa33509631ce7f73c28b61"
++      },
++      "expected": {
++        "relation": "reset(live 1)",
++        "results": {
++          "-2": 262144
++        },
++        "replay": {
++          "0": -2
++        }
++      },
++      "relation": {
++        "status": "open",
++        "firstBlocker": "net/jpountz/xxhash/StreamingXXHash32JavaSafe: reset(live 1): live length 1, the model has 0"
++      },
++      "cover": {
++        "status": "refuted",
++        "results": {
++          "-2": 262144
++        },
++        "firstRefutation": {
++          "selector": 0,
++          "result": -2,
++          "seed": 0,
++          "length": 0
++        },
++        "firstBlocker": null
++      },
++      "replay": {
++        "0": -2
++      },
++      "releasedReplay": {
++        "0": 1
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "stale-reset.stdout",
++          "stdoutSha256": "e51703c9354c0e74fbb00c16d71462826727367d16cebe072e61bfeee48754f5",
++          "stderr": "stale-reset.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "selection": "selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/stripe-arm-feyxa7u5/stale-reset.jar",
++        "failures": 262144,
++        "first": [
++          0,
++          -2
++        ]
++      },
++      "premise": {
++        "status": "available",
++        "paths": [
++          {
++            "outcome": "returns",
++            "class": null,
++            "site": null
++          }
++        ]
++      },
++      "countsAgree": true,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "missing-crossing-byte": {
++      "site": {
++        "class": "net/jpountz/xxhash/StreamingXXHash32JavaSafe",
++        "method": "update([BII)V",
++        "pc": 75,
++        "was": "1010",
++        "is": "100f",
++        "meaning": "the copy that completes a stripe takes one byte fewer",
++        "originalClassSha256": "b9b0fb4a2ff14e9b447d1f4ddab87b85a83dc310b8e5515925325780b14511ff",
++        "changedClassSha256": "3aed7ac607645082e0ffe8908ea027615717f05562c76da51794afb2727867e9",
++        "archiveSha256": "1fa3e205e3ffe00311738d584ebec453fb9e61db5919c728493b5ce4b1e0077c"
++      },
++      "expected": {
++        "relation": "update(live 1, length 15, offset 0)",
++        "cover": "read of a dead cell",
++        "replay": {
++          "32768": 1,
++          "49152": -3
++        }
++      },
++      "relation": {
++        "status": "open",
++        "firstBlocker": "net/jpountz/xxhash/StreamingXXHash32JavaSafe update(live 1, length 15, offset 0): lane 3 is (bvmul (bvor (bvshl (bvadd d (bvmul (bvor (bvor (bvor (zext x11) (bvshl (zext x12) #x00000008)) (bvshl (zext x13) #x00000010)) (bvshl (zext dead15) #x00000018)) #x85ebca77)) #x0000000d) (bvlshr (bvadd d (bvmul (bvor (bvor (bvor (zext x11) (bvshl (zext x12) #x00000008)) (bvshl (zext x13) #x00000010)) (bvshl "
++      },
++      "cover": {
++        "status": "open",
++        "results": null,
++        "firstRefutation": null,
++        "firstBlocker": "net/jpountz/util/SafeUtils.readIntLE([BI)I@37: read of a dead cell [15]"
++      },
++      "replay": {
++        "32768": 1,
++        "49152": -3
++      },
++      "releasedReplay": {
++        "32768": 1,
++        "49152": 1
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "missing-crossing-byte.stdout",
++          "stdoutSha256": "70302706d380af568fd6f9de2429eae5ed118dddc307a57ef61a70547bc9dcbb",
++          "stderr": "missing-crossing-byte.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "selection": "selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/stripe-arm-feyxa7u5/missing-crossing-byte.jar",
++        "failures": 196602,
++        "first": [
++          32769,
++          -3
++        ]
++      },
++      "countsAgree": null,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "throwing-self-check": {
++      "site": {
++        "class": "net/jpountz/xxhash/XXHashFactory",
++        "method": "<init>(Ljava/lang/String;)V",
++        "pc": 243,
++        "was": "9f",
++        "is": "a0",
++        "meaning": "the factory's self-check throws on equal digests",
++        "originalClassSha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4",
++        "changedClassSha256": "d4a284657019cfc34b5a94af81ad99206a84a8366925e76ad2984ab27e918ee9",
++        "archiveSha256": "d0531afec1979fa5a87e07a434e521de89965eb803228f1eeba77e5d46c889d0"
++      },
++      "expected": {
++        "relation": "established",
++        "premise": "unavailable"
++      },
++      "relation": {
++        "status": "established",
++        "firstBlocker": null
++      },
++      "cover": {
++        "status": "premise unavailable",
++        "results": null,
++        "firstRefutation": null,
++        "firstBlocker": null
++      },
++      "replay": {},
++      "releasedReplay": {},
++      "jvm": {
++        "execution": {
++          "exit": 1,
++          "stdout": "throwing-self-check.stdout",
++          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++          "stderr": "throwing-self-check.stderr",
++          "stderrSha256": "9f8a6f4b22946fa2e67827a3e86db0db5a7dbcba07c2735d51fb8ff80b05f874"
++        },
++        "threw": "AssertionError"
++      },
++      "premise": {
++        "status": "unavailable",
++        "paths": [
++          {
++            "outcome": "throws",
++            "class": "java/lang/AssertionError",
++            "site": "net/jpountz/xxhash/XXHashFactory.<init>(Ljava/lang/String;)V@253"
++          }
++        ]
++      },
++      "countsAgree": null,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "swapped-helper": {
++      "site": {
++        "class": "net/jpountz/util/SafeUtils",
++        "method": "readIntLE([BI)I",
++        "pc": 16,
++        "was": "1008",
++        "is": "1009",
++        "meaning": "the little-endian read shifts its second byte by nine",
++        "originalClassSha256": "52a386a2e2f76465c477d90a31c5f8bb373c83183de5c76aa4ba667222b8724c",
++        "changedClassSha256": "64847a92ea0a135308dad8d1581de28372575c589051de03aaf55f8a2bf83842",
++        "archiveSha256": "12d61588f3aab1b291cb6ab957729c97e4750b914c55047dda8c218bfc4c393d"
++      },
++      "expected": {
++        "relation": "update(live 0, length 16, offset 0)",
++        "results": {
++          "-1": 262144
++        },
++        "replay": {
++          "0": -1
++        }
++      },
++      "relation": {
++        "status": "open",
++        "firstBlocker": "net/jpountz/xxhash/StreamingXXHash32JavaSafe update(live 0, length 16, offset 0): lane 0 is (bvmul (bvor (bvshl (bvadd a (bvmul (bvor (bvor (bvor (zext x0) (bvshl (zext x1) #x00000009)) (bvshl (zext x2) #x00000010)) (bvshl (zext x3) #x00000018)) #x85ebca77)) #x0000000d) (bvlshr (bvadd a (bvmul (bvor (bvor (bvor (zext x0) (bvshl (zext x1) #x00000009)) (bvshl (zext x2) #x00000010)) (bvshl (zext x3) "
++      },
++      "cover": {
++        "status": "refuted",
++        "results": {
++          "-1": 262144
++        },
++        "firstRefutation": {
++          "selector": 0,
++          "result": -1,
++          "seed": 0,
++          "length": 0
++        },
++        "firstBlocker": null
++      },
++      "replay": {
++        "0": -1
++      },
++      "releasedReplay": {
++        "0": 1
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "swapped-helper.stdout",
++          "stdoutSha256": "2cf16cccfd05bab8719084ab951cdfba213b03522a18ab4cde41d90d4a84752b",
++          "stderr": "swapped-helper.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "selection": "selection net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/tmp/stripe-arm-feyxa7u5/swapped-helper.jar",
++        "failures": 262144,
++        "first": [
++          0,
++          -1
++        ]
++      },
++      "premise": {
++        "status": "available",
++        "paths": [
++          {
++            "outcome": "returns",
++            "class": null,
++            "site": null
++          }
++        ]
++      },
++      "countsAgree": true,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "replaced-caller-and-scalar": {
++      "classes": {
++        "streams/Partitions.class": "4992c93dd2048493c4d93c82a81e286960499cc2b88f1a113be1279a13416bbf",
++        "streams/Scalar32.class": "be056af09f7381cc1656a6e9b5a243b72e65cc0d0154669847932b1bd2a7aeae"
++      },
++      "registered": {
++        "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++        "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++      },
++      "bindingRefused": true,
++      "cover": {
++        "results": {
++          "-1": 2
++        },
++        "firstRefutation": {
++          "selector": 0,
++          "result": -1,
++          "seed": 0,
++          "length": 0
++        }
++      },
++      "noticed": true
++    },
++    "false-after-return": {
++      "execution": {
++        "exit": 1,
++        "stdout": "false-after-return.stdout",
++        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "stderr": "false-after-return.stderr",
++        "stderrSha256": "4516811ba4917a7f4d7f13fe51adf095a9345245836a4951bbe3dea676c0163e"
++      },
++      "noticed": true
++    }
++  },
++  "observation": {
++    "status": "established",
++    "firstBlocker": null
++  },
++  "cost": {
++    "elapsedSeconds": 48.499,
++    "cpuSeconds": 8.871,
++    "peakRssBytes": 114475008,
++    "memoryMeasure": "getrusage ru_maxrss of the worker and of its waited-for children"
++  }
++}

@@ -1,0 +1,622 @@
+{
+  "schema": "stripe-arm/v1",
+  "binding": "codec-1.14",
+  "arm": "transition",
+  "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
+  "armSha256": "cebee182e13155dfc48c31ad3bd756cd3562f4cc3f02e8bc183ed4ec44f9602c",
+  "job": "20261214-090000-proof-follow-ups-3-s-transition-codec-1-1-2816151b",
+  "attempt": "20261214-090000-proof-follow-ups-3-s-transition-codec-1-1-2816151b.001.dfee46",
+  "envelope": {
+    "cpus": 1,
+    "memoryLimit": "4G",
+    "seconds": 600,
+    "pinnedCpus": 1
+  },
+  "bound": {
+    "binding": "codec-1.14",
+    "claim": "stripe-boundary-equivalence",
+    "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver",
+    "member": "org/apache/commons/codec/digest/XXHash32#<init>(I)V, update([BII)V, getValue()J, reset()V",
+    "release": "1.14",
+    "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
+    "jarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+    "caller": {
+      "streams/Partitions.class": "cb0fa3ae94caa3c0ef3066bc3e0a0df11a599a0aa1f089ecef48b6f9c8dbc2b4",
+      "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
+    },
+    "entry": "streams.Partitions#history(I)I",
+    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+    "premise": "a receiver the caller constructs on classes in their initial state",
+    "classpath": [
+      {
+        "role": "caller",
+        "classes": {
+          "streams/Partitions.class": "cb0fa3ae94caa3c0ef3066bc3e0a0df11a599a0aa1f089ecef48b6f9c8dbc2b4",
+          "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
+        }
+      },
+      {
+        "role": "original",
+        "name": "commons-codec-1.14.jar",
+        "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9"
+      }
+    ]
+  },
+  "relation": {
+    "status": "established",
+    "read": "laneValue",
+    "counts": {
+      "constructor": 1,
+      "update": 2176,
+      "read": 32,
+      "reset": 32,
+      "emptyUpdate": 64,
+      "fill": 480,
+      "firstStripe": 816,
+      "crossing": 1560,
+      "directStripe": 672,
+      "scalar": 68
+    },
+    "classes": {
+      "java/lang/Integer": {
+        "sha256": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
+        "origin": "jdk:java.base"
+      },
+      "java/lang/Object": {
+        "sha256": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2",
+        "origin": "jdk:java.base"
+      },
+      "org/apache/commons/codec/digest/XXHash32": {
+        "sha256": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc",
+        "origin": "commons-codec-1.14.jar"
+      },
+      "streams/Scalar32": {
+        "sha256": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a",
+        "origin": "caller"
+      }
+    },
+    "methods": {
+      "java/lang/Integer.rotateLeft(II)I": "e05c6db93724a7aee50237bb4c6faed5fb1945b7ab019f4b194d969cd38d5d8b",
+      "java/lang/Object.<init>()V": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d",
+      "org/apache/commons/codec/digest/XXHash32.<init>(I)V": "c018db079115d0e080227b55fc931fa067cc6ca518c47ad40bb4d738c060c60f",
+      "org/apache/commons/codec/digest/XXHash32.getInt([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff",
+      "org/apache/commons/codec/digest/XXHash32.getValue()J": "d4591d81a245f4e38d7febad3cc8750c4605a193de17eb281a3262c40490805e",
+      "org/apache/commons/codec/digest/XXHash32.initializeState()V": "ac8b266f847ebc6514fda50d24c3e39219dd5f6436cf3062ccda02ca33e043a6",
+      "org/apache/commons/codec/digest/XXHash32.process([BI)V": "9ed2a0eab5fb5d850aa825a36d22bab90c5aae1bd0f1171643021599ec5bcaa9",
+      "org/apache/commons/codec/digest/XXHash32.reset()V": "38847ac398deb55e6c58d6db94196c75d6ea73ad533db25d7f36d42e3e8d6ccf",
+      "org/apache/commons/codec/digest/XXHash32.update([BII)V": "bc92fe6e3d3a7dce9537afa9eca244bbbaccb227f5244518923e8ce00b6bdf7b",
+      "streams/Scalar32.digest([BIII)I": "18f2416e09e1e95c46be4e34367ce4bf57e9f1fb2a65fd90ecc3fbba65b3395d",
+      "streams/Scalar32.little([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff"
+    },
+    "visitedInstructions": 618,
+    "executedInstructions": 791434,
+    "trustedOperations": {
+      "java/lang/System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V": 3540
+    },
+    "rewrites": {
+      "byte_mask": 37266,
+      "unsigned_widening": 32
+    }
+  },
+  "cover": {
+    "status": "established",
+    "selectors": 262144,
+    "results": {
+      "1": 262144
+    },
+    "leaves": [
+      {
+        "seed": 0,
+        "length": 0,
+        "low": 0,
+        "free": 0,
+        "states": 1,
+        "forks": 0,
+        "merges": 0,
+        "results": {
+          "1": 1
+        }
+      },
+      {
+        "seed": 0,
+        "length": 1,
+        "low": 1,
+        "free": 0,
+        "states": 3,
+        "forks": 0,
+        "merges": 0,
+        "results": {
+          "1": 1
+        }
+      },
+      {
+        "seed": 0,
+        "length": 2,
+        "low": 2,
+        "free": 1,
+        "states": 8,
+        "forks": 1,
+        "merges": 1,
+        "results": {
+          "1": 2
+        }
+      },
+      {
+        "seed": 0,
+        "length": 3,
+        "low": 4,
+        "free": 2,
+        "states": 16,
+        "forks": 3,
+        "merges": 3,
+        "results": {
+          "1": 4
+        }
+      },
+      {
+        "seed": 0,
+        "length": 4,
+        "low": 8,
+        "free": 3,
+        "states": 27,
+        "forks": 6,
+        "merges": 6,
+        "results": {
+          "1": 8
+        }
+      },
+      {
+        "seed": 0,
+        "length": 5,
+        "low": 16,
+        "free": 4,
+        "states": 41,
+        "forks": 10,
+        "merges": 10,
+        "results": {
+          "1": 16
+        }
+      },
+      {
+        "seed": 0,
+        "length": 6,
+        "low": 32,
+        "free": 5,
+        "states": 58,
+        "forks": 15,
+        "merges": 15,
+        "results": {
+          "1": 32
+        }
+      },
+      {
+        "seed": 0,
+        "length": 7,
+        "low": 64,
+        "free": 6,
+        "states": 78,
+        "forks": 21,
+        "merges": 21,
+        "results": {
+          "1": 64
+        }
+      },
+      {
+        "seed": 0,
+        "length": 8,
+        "low": 128,
+        "free": 7,
+        "states": 101,
+        "forks": 28,
+        "merges": 28,
+        "results": {
+          "1": 128
+        }
+      },
+      {
+        "seed": 0,
+        "length": 9,
+        "low": 256,
+        "free": 8,
+        "states": 127,
+        "forks": 36,
+        "merges": 36,
+        "results": {
+          "1": 256
+        }
+      },
+      {
+        "seed": 0,
+        "length": 10,
+        "low": 512,
+        "free": 9,
+        "states": 156,
+        "forks": 45,
+        "merges": 45,
+        "results": {
+          "1": 512
+        }
+      },
+      {
+        "seed": 0,
+        "length": 11,
+        "low": 1024,
+        "free": 10,
+        "states": 188,
+        "forks": 55,
+        "merges": 55,
+        "results": {
+          "1": 1024
+        }
+      },
+      {
+        "seed": 0,
+        "length": 12,
+        "low": 2048,
+        "free": 11,
+        "states": 223,
+        "forks": 66,
+        "merges": 66,
+        "results": {
+          "1": 2048
+        }
+      },
+      {
+        "seed": 0,
+        "length": 13,
+        "low": 4096,
+        "free": 12,
+        "states": 261,
+        "forks": 78,
+        "merges": 78,
+        "results": {
+          "1": 4096
+        }
+      },
+      {
+        "seed": 0,
+        "length": 14,
+        "low": 8192,
+        "free": 13,
+        "states": 302,
+        "forks": 91,
+        "merges": 91,
+        "results": {
+          "1": 8192
+        }
+      },
+      {
+        "seed": 0,
+        "length": 15,
+        "low": 16384,
+        "free": 14,
+        "states": 346,
+        "forks": 105,
+        "merges": 105,
+        "results": {
+          "1": 16384
+        }
+      },
+      {
+        "seed": 0,
+        "length": 16,
+        "low": 32768,
+        "free": 15,
+        "states": 393,
+        "forks": 120,
+        "merges": 120,
+        "results": {
+          "1": 32768
+        }
+      },
+      {
+        "seed": 0,
+        "length": 17,
+        "low": 65536,
+        "free": 16,
+        "states": 443,
+        "forks": 136,
+        "merges": 136,
+        "results": {
+          "1": 65536
+        }
+      },
+      {
+        "seed": -1,
+        "length": 0,
+        "low": 131072,
+        "free": 0,
+        "states": 1,
+        "forks": 0,
+        "merges": 0,
+        "results": {
+          "1": 1
+        }
+      },
+      {
+        "seed": -1,
+        "length": 1,
+        "low": 131073,
+        "free": 0,
+        "states": 3,
+        "forks": 0,
+        "merges": 0,
+        "results": {
+          "1": 1
+        }
+      },
+      {
+        "seed": -1,
+        "length": 2,
+        "low": 131074,
+        "free": 1,
+        "states": 8,
+        "forks": 1,
+        "merges": 1,
+        "results": {
+          "1": 2
+        }
+      },
+      {
+        "seed": -1,
+        "length": 3,
+        "low": 131076,
+        "free": 2,
+        "states": 16,
+        "forks": 3,
+        "merges": 3,
+        "results": {
+          "1": 4
+        }
+      },
+      {
+        "seed": -1,
+        "length": 4,
+        "low": 131080,
+        "free": 3,
+        "states": 27,
+        "forks": 6,
+        "merges": 6,
+        "results": {
+          "1": 8
+        }
+      },
+      {
+        "seed": -1,
+        "length": 5,
+        "low": 131088,
+        "free": 4,
+        "states": 41,
+        "forks": 10,
+        "merges": 10,
+        "results": {
+          "1": 16
+        }
+      },
+      {
+        "seed": -1,
+        "length": 6,
+        "low": 131104,
+        "free": 5,
+        "states": 58,
+        "forks": 15,
+        "merges": 15,
+        "results": {
+          "1": 32
+        }
+      },
+      {
+        "seed": -1,
+        "length": 7,
+        "low": 131136,
+        "free": 6,
+        "states": 78,
+        "forks": 21,
+        "merges": 21,
+        "results": {
+          "1": 64
+        }
+      },
+      {
+        "seed": -1,
+        "length": 8,
+        "low": 131200,
+        "free": 7,
+        "states": 101,
+        "forks": 28,
+        "merges": 28,
+        "results": {
+          "1": 128
+        }
+      },
+      {
+        "seed": -1,
+        "length": 9,
+        "low": 131328,
+        "free": 8,
+        "states": 127,
+        "forks": 36,
+        "merges": 36,
+        "results": {
+          "1": 256
+        }
+      },
+      {
+        "seed": -1,
+        "length": 10,
+        "low": 131584,
+        "free": 9,
+        "states": 156,
+        "forks": 45,
+        "merges": 45,
+        "results": {
+          "1": 512
+        }
+      },
+      {
+        "seed": -1,
+        "length": 11,
+        "low": 132096,
+        "free": 10,
+        "states": 188,
+        "forks": 55,
+        "merges": 55,
+        "results": {
+          "1": 1024
+        }
+      },
+      {
+        "seed": -1,
+        "length": 12,
+        "low": 133120,
+        "free": 11,
+        "states": 223,
+        "forks": 66,
+        "merges": 66,
+        "results": {
+          "1": 2048
+        }
+      },
+      {
+        "seed": -1,
+        "length": 13,
+        "low": 135168,
+        "free": 12,
+        "states": 261,
+        "forks": 78,
+        "merges": 78,
+        "results": {
+          "1": 4096
+        }
+      },
+      {
+        "seed": -1,
+        "length": 14,
+        "low": 139264,
+        "free": 13,
+        "states": 302,
+        "forks": 91,
+        "merges": 91,
+        "results": {
+          "1": 8192
+        }
+      },
+      {
+        "seed": -1,
+        "length": 15,
+        "low": 147456,
+        "free": 14,
+        "states": 346,
+        "forks": 105,
+        "merges": 105,
+        "results": {
+          "1": 16384
+        }
+      },
+      {
+        "seed": -1,
+        "length": 16,
+        "low": 163840,
+        "free": 15,
+        "states": 393,
+        "forks": 120,
+        "merges": 120,
+        "results": {
+          "1": 32768
+        }
+      },
+      {
+        "seed": -1,
+        "length": 17,
+        "low": 196608,
+        "free": 16,
+        "states": 443,
+        "forks": 136,
+        "merges": 136,
+        "results": {
+          "1": 65536
+        }
+      }
+    ],
+    "firstRefutation": null,
+    "classes": {
+      "java/lang/Integer": {
+        "sha256": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
+        "origin": "jdk:java.base"
+      },
+      "java/lang/Object": {
+        "sha256": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2",
+        "origin": "jdk:java.base"
+      },
+      "org/apache/commons/codec/digest/XXHash32": {
+        "sha256": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc",
+        "origin": "commons-codec-1.14.jar"
+      },
+      "streams/Partitions": {
+        "sha256": "cb0fa3ae94caa3c0ef3066bc3e0a0df11a599a0aa1f089ecef48b6f9c8dbc2b4",
+        "origin": "caller"
+      },
+      "streams/Scalar32": {
+        "sha256": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a",
+        "origin": "caller"
+      }
+    },
+    "methods": {
+      "java/lang/Integer.rotateLeft(II)I": "e05c6db93724a7aee50237bb4c6faed5fb1945b7ab019f4b194d969cd38d5d8b",
+      "java/lang/Integer.toUnsignedLong(I)J": "0bd0604617133a50fcf4d644b7eb31b183999298dc92a6a4d6ca6a600348da3e",
+      "java/lang/Object.<init>()V": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d",
+      "org/apache/commons/codec/digest/XXHash32.<init>(I)V": "c018db079115d0e080227b55fc931fa067cc6ca518c47ad40bb4d738c060c60f",
+      "org/apache/commons/codec/digest/XXHash32.getInt([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff",
+      "org/apache/commons/codec/digest/XXHash32.getValue()J": "d4591d81a245f4e38d7febad3cc8750c4605a193de17eb281a3262c40490805e",
+      "org/apache/commons/codec/digest/XXHash32.initializeState()V": "ac8b266f847ebc6514fda50d24c3e39219dd5f6436cf3062ccda02ca33e043a6",
+      "org/apache/commons/codec/digest/XXHash32.process([BI)V": "9ed2a0eab5fb5d850aa825a36d22bab90c5aae1bd0f1171643021599ec5bcaa9",
+      "org/apache/commons/codec/digest/XXHash32.reset()V": "38847ac398deb55e6c58d6db94196c75d6ea73ad533db25d7f36d42e3e8d6ccf",
+      "org/apache/commons/codec/digest/XXHash32.update([BII)V": "bc92fe6e3d3a7dce9537afa9eca244bbbaccb227f5244518923e8ce00b6bdf7b",
+      "streams/Partitions.framed(I)[B": "b244516152feefbb53cfc90bf81cb44735a51818cf2e6377e25ceab26542db2e",
+      "streams/Partitions.history(I)I": "e079a36d2f79cccdd1caeb211639977cd6d37f0975fa57340e3ba45c5ddf0817",
+      "streams/Scalar32.digest([BIII)I": "18f2416e09e1e95c46be4e34367ce4bf57e9f1fb2a65fd90ecc3fbba65b3395d",
+      "streams/Scalar32.little([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff"
+    },
+    "visitedInstructions": 810,
+    "executedInstructions": 232998,
+    "trustedOperations": {
+      "[B.clone()Ljava/lang/Object;": 72,
+      "java/lang/System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V": 2000,
+      "java/util/Arrays.equals([B[B)Z": 72
+    },
+    "rewrites": {}
+  },
+  "outsideGuard": {
+    "-1": "throws java/lang/IllegalArgumentException",
+    "262144": "throws java/lang/IllegalArgumentException"
+  },
+  "falseAssertion": {
+    "status": "refuted",
+    "results": {
+      "1": 1
+    },
+    "firstRefutation": {
+      "selector": 0,
+      "result": 1,
+      "seed": 0,
+      "length": 0
+    },
+    "firstBlocker": null
+  },
+  "matchesPrediction": true,
+  "observation": {
+    "status": "established",
+    "firstBlocker": null,
+    "selectors": 262144,
+    "results": {
+      "1": 262144
+    },
+    "firstRefutation": null
+  },
+  "cost": {
+    "elapsedSeconds": 33.506,
+    "cpuSeconds": 4.451,
+    "peakRssBytes": 104378368,
+    "memoryMeasure": "getrusage ru_maxrss of the worker and of its waited-for children"
+  }
+}

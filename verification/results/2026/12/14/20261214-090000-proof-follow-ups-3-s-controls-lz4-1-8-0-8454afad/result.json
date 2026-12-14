@@ -1,0 +1,541 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad",
+  "title": "Check that changed copies of lz4-java 1.8.0 are noticed by the stripe-boundary checks",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 48.8s, peak 96.4 MiB (estimated 1m00s, 1.0 GiB); 14 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad.json",
+    "sha256": "db40d51ef9cc6c629e1d18636367d65f9ca96ac176a89891da98c8522b0a1161",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad",
+      "title": "Check that changed copies of lz4-java 1.8.0 are noticed by the stripe-boundary checks",
+      "description": "Change one instruction of the released receiver at a time (a reset that keeps the live length, a first stripe that takes one byte fewer, a little-endian read that shifts its second byte by nine, and the family's signed widening or throwing factory self-check), and run each copy through the receiver relation, the selector cover and the original JVM on every history. Each change must stop the relation at the transition it breaks, the cover and the JVM must count the same failed histories, and a receipt of the released classes must not cover the changed class. A caller and scalar compiled from other source must be refused by digest. The released archive goes through the same driver first.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ]
+      },
+      "case": "proof-follow-ups-3",
+      "batch": {
+        "id": "proof-follow-ups-3-stripe",
+        "row": "controls-lz4-1-8-0",
+        "work": "8454afadf8ad43a2350f8c0a9c3e82fcd2165ca6beb30a8afca96c6852aa96d6"
+      },
+      "submitted": {
+        "at": "2026-12-14T09:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "memoryLimit": "4G",
+        "duration": "1m",
+        "timeout": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run the controls arm on lz4-java 1.8.0",
+          "phase": "test",
+          "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.8.0 controls"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls",
+        "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/attempt.json"
+      ]
+    }
+  },
+  "sourceCommit": "4456ac8085327b6add9ad762624669cf013809e4",
+  "runnerRoles": {
+    "source": "4456ac8085327b6add9ad762624669cf013809e4",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "5f478ca09b6ce2dcdfdc05fff7722f96f3486591",
+        "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-130619-resolve-dc3926ea3d90-open-prepared-bound",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "5f478ca09b6ce2dcdfdc05fff7722f96f3486591",
+        "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-14T00:50:08+00:00",
+  "finishedAt": "2026-12-14T00:52:09+00:00",
+  "wallSeconds": 121.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4104859,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+      "commit": "5f478ca09b6ce2dcdfdc05fff7722f96f3486591",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 101060608,
+    "wallSeconds": 48.8,
+    "cpuSeconds": 8.9,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.81
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run the controls arm on lz4-java 1.8.0",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.8.0 controls",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 48.795,
+      "cpuSeconds": 8.921,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 101060608,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-the-controls-arm-on-lz4-ja.log",
+        "lines": 1,
+        "bytes": 39,
+        "sha256": "128981f3aaccb5c48a088670ba3601ad8ccea75cb8ffff42aad7f00c363558bb",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "lz4-1.8.0 controls established  48.499"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/attempt.json",
+      "change": "added",
+      "bytes": 13062,
+      "sha256": "577cd30a3f5e9af6ed2c3bf3d19085d21f55d85526004cefea920753da0dc059",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/false-after-return.stderr",
+      "change": "added",
+      "bytes": 135,
+      "sha256": "4516811ba4917a7f4d7f13fe51adf095a9345245836a4951bbe3dea676c0163e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/false-after-return.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/missing-crossing-byte.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/missing-crossing-byte.stdout",
+      "change": "added",
+      "bytes": 167,
+      "sha256": "70302706d380af568fd6f9de2429eae5ed118dddc307a57ef61a70547bc9dcbb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/released.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/released.stdout",
+      "change": "added",
+      "bytes": 247,
+      "sha256": "88e8e3b1ce683c3f68e72d14d1075854561bcfa9d272f4f279bb726c23140c78",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/stale-reset.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/stale-reset.stdout",
+      "change": "added",
+      "bytes": 153,
+      "sha256": "e51703c9354c0e74fbb00c16d71462826727367d16cebe072e61bfeee48754f5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/swapped-helper.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/swapped-helper.stdout",
+      "change": "added",
+      "bytes": 156,
+      "sha256": "2cf16cccfd05bab8719084ab951cdfba213b03522a18ab4cde41d90d4a84752b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/throwing-self-check.stderr",
+      "change": "added",
+      "bytes": 313,
+      "sha256": "9f8a6f4b22946fa2e67827a3e86db0db5a7dbcba07c2735d51fb8ff80b05f874",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/throwing-self-check.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/attempt.json",
+      "change": "added",
+      "bytes": 13062,
+      "sha256": "577cd30a3f5e9af6ed2c3bf3d19085d21f55d85526004cefea920753da0dc059",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T01:02:17+00:00",
+    "applied": [
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/attempt.json",
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/false-after-return.stderr",
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/false-after-return.stdout",
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/missing-crossing-byte.stderr",
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/missing-crossing-byte.stdout",
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/released.stderr",
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/released.stdout",
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/stale-reset.stderr",
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/stale-reset.stdout",
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/swapped-helper.stderr",
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/swapped-helper.stdout",
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/throwing-self-check.stderr",
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/throwing-self-check.stdout",
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/attempt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "63129780b2d66619fad52542cded38a16afe74ced5872de0379cb252422a8c9d",
+    "disk": {
+      "resultBytes": 65536,
+      "retainedBytes": 3435667456
+    }
+  },
+  "attempt": {
+    "id": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad.001.7af620",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad/001-7af620",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3",
+      "view": "/srv/in-the-loop/proof-data/work/20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad/20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad.001.7af620/readiness/dc3926ea3d90cd80",
+      "env": "STREAM_INPUTS",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad/20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad.001.7af620/readiness/dc3926ea3d90cd80/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad/20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad.001.7af620/readiness/dc3926ea3d90cd80/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad/20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad.001.7af620/readiness/dc3926ea3d90cd80/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T13:10:16+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.13/commons-codec-1.13.jar",
+          "verified": true,
+          "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
+          "files": 1,
+          "bytes": 344339
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.14/commons-codec-1.14.jar",
+          "verified": true,
+          "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+          "files": 1,
+          "bytes": 347669
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
+          "verified": true,
+          "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+          "files": 1,
+          "bytes": 649950
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+          "verified": true,
+          "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+          "files": 1,
+          "bytes": 682804
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/f6a03a02680dffaf-d1e1aea8/out-1/spec/xxhash_spec.md",
+          "verified": true,
+          "sha256": "61c47af338b2feefcc7621700ef6b941bcf9b1dd33899c503f68cb797e7ef333",
+          "files": 1,
+          "bytes": 35240
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-130619-resolve-dc3926ea3d90-open-prepared-bound",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 71.6,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 13
+      },
+      "producer": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad.001.7af620"
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/controls/attempt.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad.001.7af620"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 121.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 71.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 48.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 8.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 48.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-14T00:28:27+00:00",
+      "announcedAt": "2026-12-14T00:48:18+00:00",
+      "seenAt": "2026-12-14T00:50:06+00:00",
+      "admittedAt": "2026-12-14T00:50:08+00:00",
+      "startedAt": "2026-12-14T00:50:08+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 1191.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 108.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1301.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T005209Z-995155199215ce98",
+      "outputs": "20261214T005210Z-11280951f5fff085",
+      "diff": "20261214T005210Z-171145b1fdf1bf53"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-090000-proof-follow-ups-3-s-controls-lz4-1-8-0-8454afad.001.7af620",
+    "generation": "98055509ae74137907ee68421da29428",
+    "access": "ordinary",
+    "review": {
+      "members": 47,
+      "bytes": 179505,
+      "allocation": "b75afd94559695ddff20b75c8169d92f",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 303790137344,
+    "peakBytes": 3437764608,
+    "endBytes": 3435646976,
+    "retainedBytes": 3435646976,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3437748224,
+        "bytes": 3435626496,
+        "inodes": 134527
+      }
+    }
+  }
+}

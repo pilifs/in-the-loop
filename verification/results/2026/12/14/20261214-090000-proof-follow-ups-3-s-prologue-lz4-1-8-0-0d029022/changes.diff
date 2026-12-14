@@ -1,0 +1,670 @@
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/prologue/attempt.json
+@@ -0,0 +1,316 @@
++{
++  "schema": "stripe-arm/v1",
++  "binding": "lz4-1.8.0",
++  "arm": "prologue",
++  "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
++  "armSha256": "cebee182e13155dfc48c31ad3bd756cd3562f4cc3f02e8bc183ed4ec44f9602c",
++  "job": "20261214-090000-proof-follow-ups-3-s-prologue-lz4-1-8-0-0d029022",
++  "attempt": "20261214-090000-proof-follow-ups-3-s-prologue-lz4-1-8-0-0d029022.001.9a79b7",
++  "envelope": {
++    "cpus": 1,
++    "memoryLimit": "4G",
++    "seconds": 600,
++    "pinnedCpus": 1
++  },
++  "bound": {
++    "binding": "lz4-1.8.0",
++    "claim": "stripe-boundary-equivalence",
++    "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
++    "member": "net/jpountz/xxhash/StreamingXXHash32JavaSafe#update([BII)V, getValue()I, reset()V, from XXHashFactory#safeInstance().newStreamingHash32(I)",
++    "release": "1.8.0",
++    "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
++    "jarSha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++    "caller": {
++      "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++      "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++    },
++    "entry": "streams.Partitions#history(I)I",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "premise": "warm: an earlier XXHashFactory.safeInstance() returned in this JVM",
++    "classpath": [
++      {
++        "role": "caller",
++        "classes": {
++          "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++          "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++        }
++      },
++      {
++        "role": "original",
++        "name": "lz4-java-1.8.0.jar",
++        "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef"
++      }
++    ]
++  },
++  "derived": {
++    "entry": "net/jpountz/xxhash/XXHashFactory.safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
++    "environment": [
++      "one thread runs the entry method, so a monitor is free and no other write reaches the factory's fields",
++      "the classes of the ordered class path are defined by one application loader, which Class.getClassLoader returns",
++      "ClassLoader.loadClass(name) returns the first class of that name on the ordered class path, or throws ClassNotFoundException",
++      "Class.getField(name).get(null) initialises the class and returns its public static field",
++      "java.util.Random returns unknown bytes and an unknown int",
++      "no agent, reflection or native code writes the library's private state"
++    ],
++    "paths": [
++      {
++        "outcome": "returns",
++        "class": null,
++        "site": null
++      }
++    ],
++    "lookups": [
++      {
++        "name": "net.jpountz.xxhash.XXHash32JavaSafe",
++        "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      {
++        "name": "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
++        "sha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      {
++        "name": "net.jpountz.xxhash.XXHash64JavaSafe",
++        "sha256": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      {
++        "name": "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
++        "sha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
++        "origin": "lz4-java-1.8.0.jar"
++      }
++    ],
++    "states": [
++      {
++        "singleton": {
++          "class": "net/jpountz/xxhash/XXHashFactory",
++          "sha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4",
++          "origin": "lz4-java-1.8.0.jar",
++          "fields": {
++            "hash32": {
++              "class": "net/jpountz/xxhash/XXHash32JavaSafe",
++              "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e",
++              "origin": "lz4-java-1.8.0.jar",
++              "fields": {}
++            },
++            "hash64": {
++              "class": "net/jpountz/xxhash/XXHash64JavaSafe",
++              "sha256": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a",
++              "origin": "lz4-java-1.8.0.jar",
++              "fields": {}
++            },
++            "impl": {
++              "string": "JavaSafe"
++            },
++            "streamingHash32Factory": {
++              "class": "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory",
++              "sha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
++              "origin": "lz4-java-1.8.0.jar",
++              "fields": {}
++            },
++            "streamingHash64Factory": {
++              "class": "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory",
++              "sha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
++              "origin": "lz4-java-1.8.0.jar",
++              "fields": {}
++            }
++          }
++        },
++        "initialised": [
++          "net/jpountz/util/SafeUtils",
++          "net/jpountz/xxhash/AbstractStreamingXXHash32Java",
++          "net/jpountz/xxhash/AbstractStreamingXXHash64Java",
++          "net/jpountz/xxhash/StreamingXXHash32",
++          "net/jpountz/xxhash/StreamingXXHash32JavaSafe",
++          "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory",
++          "net/jpountz/xxhash/StreamingXXHash64",
++          "net/jpountz/xxhash/StreamingXXHash64JavaSafe",
++          "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory",
++          "net/jpountz/xxhash/XXHash32",
++          "net/jpountz/xxhash/XXHash32JavaSafe",
++          "net/jpountz/xxhash/XXHash64",
++          "net/jpountz/xxhash/XXHash64JavaSafe",
++          "net/jpountz/xxhash/XXHashFactory"
++        ]
++      }
++    ],
++    "status": "available"
++  },
++  "applicationLoader": {
++    "execution": {
++      "exit": 0,
++      "stdout": "prologue.stdout",
++      "stdoutSha256": "59b6adb9e8a89a713322aad34aa1a92e85c35c35a74cf84674504af999e0e2f9",
++      "stderr": "prologue.stderr",
++      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++    },
++    "facts": {
++      "fields": {
++        "impl": [
++          "string",
++          "JavaSafe"
++        ],
++        "hash32": [
++          "net.jpountz.xxhash.XXHash32JavaSafe",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "application"
++        ],
++        "hash64": [
++          "net.jpountz.xxhash.XXHash64JavaSafe",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "application"
++        ],
++        "streamingHash32Factory": [
++          "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "application"
++        ],
++        "streamingHash64Factory": [
++          "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "application"
++        ]
++      },
++      "receiver": [
++        [
++          "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "application"
++        ],
++        [
++          "net.jpountz.xxhash.AbstractStreamingXXHash32Java",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "application"
++        ],
++        [
++          "net.jpountz.xxhash.StreamingXXHash32",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "application"
++        ]
++      ],
++      "singleton": [
++        "true",
++        "net.jpountz.xxhash.XXHashFactory",
++        "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++        "application"
++      ],
++      "factory-instance": [
++        "true"
++      ],
++      "caller": [
++        "streams.Partitions",
++        "file:/tmp/stripe-arm-1j2i5bb4/prologue/",
++        "application"
++      ],
++      "second": [
++        "true"
++      ],
++      "histories": [
++        "262144",
++        "failures",
++        "0"
++      ]
++    },
++    "mismatch": null
++  },
++  "otherLoader": {
++    "execution": {
++      "exit": 0,
++      "stdout": "isolated.stdout",
++      "stdoutSha256": "1cac9593450893e65f48cdd4877612249d208925903872b18bac54196549ea08",
++      "stderr": "isolated.stderr",
++      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++    },
++    "facts": {
++      "fields": {
++        "impl": [
++          "string",
++          "JavaSafe"
++        ],
++        "hash32": [
++          "net.jpountz.xxhash.XXHash32JavaSafe",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "java.net.URLClassLoader"
++        ],
++        "hash64": [
++          "net.jpountz.xxhash.XXHash64JavaSafe",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "java.net.URLClassLoader"
++        ],
++        "streamingHash32Factory": [
++          "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "java.net.URLClassLoader"
++        ],
++        "streamingHash64Factory": [
++          "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "java.net.URLClassLoader"
++        ]
++      },
++      "receiver": [
++        [
++          "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "java.net.URLClassLoader"
++        ],
++        [
++          "net.jpountz.xxhash.AbstractStreamingXXHash32Java",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "java.net.URLClassLoader"
++        ],
++        [
++          "net.jpountz.xxhash.StreamingXXHash32",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "java.net.URLClassLoader"
++        ]
++      ],
++      "singleton": [
++        "true",
++        "net.jpountz.xxhash.XXHashFactory",
++        "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++        "java.net.URLClassLoader"
++      ],
++      "factory-instance": [
++        "true"
++      ],
++      "caller": [
++        "streams.Partitions",
++        "file:/tmp/stripe-arm-1j2i5bb4/prologue/",
++        "java.net.URLClassLoader"
++      ],
++      "second": [
++        "true"
++      ],
++      "histories": [
++        "262144",
++        "failures",
++        "0"
++      ]
++    },
++    "mismatch": "singleton: the JVM holds net.jpountz.xxhash.XXHashFactory file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar java.net.URLClassLoader"
++  },
++  "staleRecord": {
++    "from": "lz4-1.7.1",
++    "mismatch": "receiver: the JVM holds net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar application"
++  },
++  "otherReceiver": {
++    "mismatch": "receiver: the JVM holds net.jpountz.xxhash.StreamingXXHash32JavaUnsafe file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar application"
++  },
++  "observation": {
++    "status": "established",
++    "firstBlocker": null,
++    "histories": [
++      "262144",
++      "failures",
++      "0"
++    ]
++  },
++  "cost": {
++    "elapsedSeconds": 30.733,
++    "cpuSeconds": 3.912,
++    "peakRssBytes": 117178368,
++    "memoryMeasure": "getrusage ru_maxrss of the worker and of its waited-for children"
++  }
++}
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/prologue/isolated.stdout
+@@ -0,0 +1,13 @@
++singleton true net.jpountz.xxhash.XXHashFactory file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar java.net.URLClassLoader
++field impl string JavaSafe
++field hash32 net.jpountz.xxhash.XXHash32JavaSafe file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar java.net.URLClassLoader
++field hash64 net.jpountz.xxhash.XXHash64JavaSafe file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar java.net.URLClassLoader
++field streamingHash32Factory net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar java.net.URLClassLoader
++field streamingHash64Factory net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar java.net.URLClassLoader
++factory-instance true
++receiver net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar java.net.URLClassLoader
++receiver net.jpountz.xxhash.AbstractStreamingXXHash32Java file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar java.net.URLClassLoader
++receiver net.jpountz.xxhash.StreamingXXHash32 file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar java.net.URLClassLoader
++caller streams.Partitions file:/tmp/stripe-arm-1j2i5bb4/prologue/ java.net.URLClassLoader
++second true
++histories 262144 failures 0
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/prologue/prologue.stdout
+@@ -0,0 +1,13 @@
++singleton true net.jpountz.xxhash.XXHashFactory file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar application
++field impl string JavaSafe
++field hash32 net.jpountz.xxhash.XXHash32JavaSafe file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar application
++field hash64 net.jpountz.xxhash.XXHash64JavaSafe file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar application
++field streamingHash32Factory net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar application
++field streamingHash64Factory net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar application
++factory-instance true
++receiver net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar application
++receiver net.jpountz.xxhash.AbstractStreamingXXHash32Java file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar application
++receiver net.jpountz.xxhash.StreamingXXHash32 file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar application
++caller streams.Partitions file:/tmp/stripe-arm-1j2i5bb4/prologue/ application
++second true
++histories 262144 failures 0
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/prologue/attempt.json
+@@ -0,0 +1,316 @@
++{
++  "schema": "stripe-arm/v1",
++  "binding": "lz4-1.8.0",
++  "arm": "prologue",
++  "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
++  "armSha256": "cebee182e13155dfc48c31ad3bd756cd3562f4cc3f02e8bc183ed4ec44f9602c",
++  "job": "20261214-090000-proof-follow-ups-3-s-prologue-lz4-1-8-0-0d029022",
++  "attempt": "20261214-090000-proof-follow-ups-3-s-prologue-lz4-1-8-0-0d029022.001.9a79b7",
++  "envelope": {
++    "cpus": 1,
++    "memoryLimit": "4G",
++    "seconds": 600,
++    "pinnedCpus": 1
++  },
++  "bound": {
++    "binding": "lz4-1.8.0",
++    "claim": "stripe-boundary-equivalence",
++    "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
++    "member": "net/jpountz/xxhash/StreamingXXHash32JavaSafe#update([BII)V, getValue()I, reset()V, from XXHashFactory#safeInstance().newStreamingHash32(I)",
++    "release": "1.8.0",
++    "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
++    "jarSha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++    "caller": {
++      "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++      "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++    },
++    "entry": "streams.Partitions#history(I)I",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "premise": "warm: an earlier XXHashFactory.safeInstance() returned in this JVM",
++    "classpath": [
++      {
++        "role": "caller",
++        "classes": {
++          "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++          "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++        }
++      },
++      {
++        "role": "original",
++        "name": "lz4-java-1.8.0.jar",
++        "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef"
++      }
++    ]
++  },
++  "derived": {
++    "entry": "net/jpountz/xxhash/XXHashFactory.safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
++    "environment": [
++      "one thread runs the entry method, so a monitor is free and no other write reaches the factory's fields",
++      "the classes of the ordered class path are defined by one application loader, which Class.getClassLoader returns",
++      "ClassLoader.loadClass(name) returns the first class of that name on the ordered class path, or throws ClassNotFoundException",
++      "Class.getField(name).get(null) initialises the class and returns its public static field",
++      "java.util.Random returns unknown bytes and an unknown int",
++      "no agent, reflection or native code writes the library's private state"
++    ],
++    "paths": [
++      {
++        "outcome": "returns",
++        "class": null,
++        "site": null
++      }
++    ],
++    "lookups": [
++      {
++        "name": "net.jpountz.xxhash.XXHash32JavaSafe",
++        "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      {
++        "name": "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
++        "sha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      {
++        "name": "net.jpountz.xxhash.XXHash64JavaSafe",
++        "sha256": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      {
++        "name": "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
++        "sha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
++        "origin": "lz4-java-1.8.0.jar"
++      }
++    ],
++    "states": [
++      {
++        "singleton": {
++          "class": "net/jpountz/xxhash/XXHashFactory",
++          "sha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4",
++          "origin": "lz4-java-1.8.0.jar",
++          "fields": {
++            "hash32": {
++              "class": "net/jpountz/xxhash/XXHash32JavaSafe",
++              "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e",
++              "origin": "lz4-java-1.8.0.jar",
++              "fields": {}
++            },
++            "hash64": {
++              "class": "net/jpountz/xxhash/XXHash64JavaSafe",
++              "sha256": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a",
++              "origin": "lz4-java-1.8.0.jar",
++              "fields": {}
++            },
++            "impl": {
++              "string": "JavaSafe"
++            },
++            "streamingHash32Factory": {
++              "class": "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory",
++              "sha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
++              "origin": "lz4-java-1.8.0.jar",
++              "fields": {}
++            },
++            "streamingHash64Factory": {
++              "class": "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory",
++              "sha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
++              "origin": "lz4-java-1.8.0.jar",
++              "fields": {}
++            }
++          }
++        },
++        "initialised": [
++          "net/jpountz/util/SafeUtils",
++          "net/jpountz/xxhash/AbstractStreamingXXHash32Java",
++          "net/jpountz/xxhash/AbstractStreamingXXHash64Java",
++          "net/jpountz/xxhash/StreamingXXHash32",
++          "net/jpountz/xxhash/StreamingXXHash32JavaSafe",
++          "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory",
++          "net/jpountz/xxhash/StreamingXXHash64",
++          "net/jpountz/xxhash/StreamingXXHash64JavaSafe",
++          "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory",
++          "net/jpountz/xxhash/XXHash32",
++          "net/jpountz/xxhash/XXHash32JavaSafe",
++          "net/jpountz/xxhash/XXHash64",
++          "net/jpountz/xxhash/XXHash64JavaSafe",
++          "net/jpountz/xxhash/XXHashFactory"
++        ]
++      }
++    ],
++    "status": "available"
++  },
++  "applicationLoader": {
++    "execution": {
++      "exit": 0,
++      "stdout": "prologue.stdout",
++      "stdoutSha256": "59b6adb9e8a89a713322aad34aa1a92e85c35c35a74cf84674504af999e0e2f9",
++      "stderr": "prologue.stderr",
++      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++    },
++    "facts": {
++      "fields": {
++        "impl": [
++          "string",
++          "JavaSafe"
++        ],
++        "hash32": [
++          "net.jpountz.xxhash.XXHash32JavaSafe",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "application"
++        ],
++        "hash64": [
++          "net.jpountz.xxhash.XXHash64JavaSafe",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "application"
++        ],
++        "streamingHash32Factory": [
++          "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "application"
++        ],
++        "streamingHash64Factory": [
++          "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "application"
++        ]
++      },
++      "receiver": [
++        [
++          "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "application"
++        ],
++        [
++          "net.jpountz.xxhash.AbstractStreamingXXHash32Java",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "application"
++        ],
++        [
++          "net.jpountz.xxhash.StreamingXXHash32",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "application"
++        ]
++      ],
++      "singleton": [
++        "true",
++        "net.jpountz.xxhash.XXHashFactory",
++        "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++        "application"
++      ],
++      "factory-instance": [
++        "true"
++      ],
++      "caller": [
++        "streams.Partitions",
++        "file:/tmp/stripe-arm-1j2i5bb4/prologue/",
++        "application"
++      ],
++      "second": [
++        "true"
++      ],
++      "histories": [
++        "262144",
++        "failures",
++        "0"
++      ]
++    },
++    "mismatch": null
++  },
++  "otherLoader": {
++    "execution": {
++      "exit": 0,
++      "stdout": "isolated.stdout",
++      "stdoutSha256": "1cac9593450893e65f48cdd4877612249d208925903872b18bac54196549ea08",
++      "stderr": "isolated.stderr",
++      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++    },
++    "facts": {
++      "fields": {
++        "impl": [
++          "string",
++          "JavaSafe"
++        ],
++        "hash32": [
++          "net.jpountz.xxhash.XXHash32JavaSafe",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "java.net.URLClassLoader"
++        ],
++        "hash64": [
++          "net.jpountz.xxhash.XXHash64JavaSafe",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "java.net.URLClassLoader"
++        ],
++        "streamingHash32Factory": [
++          "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "java.net.URLClassLoader"
++        ],
++        "streamingHash64Factory": [
++          "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "java.net.URLClassLoader"
++        ]
++      },
++      "receiver": [
++        [
++          "net.jpountz.xxhash.StreamingXXHash32JavaSafe",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "java.net.URLClassLoader"
++        ],
++        [
++          "net.jpountz.xxhash.AbstractStreamingXXHash32Java",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "java.net.URLClassLoader"
++        ],
++        [
++          "net.jpountz.xxhash.StreamingXXHash32",
++          "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "java.net.URLClassLoader"
++        ]
++      ],
++      "singleton": [
++        "true",
++        "net.jpountz.xxhash.XXHashFactory",
++        "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++        "java.net.URLClassLoader"
++      ],
++      "factory-instance": [
++        "true"
++      ],
++      "caller": [
++        "streams.Partitions",
++        "file:/tmp/stripe-arm-1j2i5bb4/prologue/",
++        "java.net.URLClassLoader"
++      ],
++      "second": [
++        "true"
++      ],
++      "histories": [
++        "262144",
++        "failures",
++        "0"
++      ]
++    },
++    "mismatch": "singleton: the JVM holds net.jpountz.xxhash.XXHashFactory file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar java.net.URLClassLoader"
++  },
++  "staleRecord": {
++    "from": "lz4-1.7.1",
++    "mismatch": "receiver: the JVM holds net.jpountz.xxhash.StreamingXXHash32JavaSafe file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar application"
++  },
++  "otherReceiver": {
++    "mismatch": "receiver: the JVM holds net.jpountz.xxhash.StreamingXXHash32JavaUnsafe file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar application"
++  },
++  "observation": {
++    "status": "established",
++    "firstBlocker": null,
++    "histories": [
++      "262144",
++      "failures",
++      "0"
++    ]
++  },
++  "cost": {
++    "elapsedSeconds": 30.733,
++    "cpuSeconds": 3.912,
++    "peakRssBytes": 117178368,
++    "memoryMeasure": "getrusage ru_maxrss of the worker and of its waited-for children"
++  }
++}
