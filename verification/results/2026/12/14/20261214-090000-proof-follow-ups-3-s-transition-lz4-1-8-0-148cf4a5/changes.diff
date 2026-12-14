@@ -1,0 +1,1806 @@
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/transition/attempt.json
+@@ -0,0 +1,900 @@
++{
++  "schema": "stripe-arm/v1",
++  "binding": "lz4-1.8.0",
++  "arm": "transition",
++  "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
++  "armSha256": "cebee182e13155dfc48c31ad3bd756cd3562f4cc3f02e8bc183ed4ec44f9602c",
++  "job": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5",
++  "attempt": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5.001.fb7151",
++  "envelope": {
++    "cpus": 1,
++    "memoryLimit": "4G",
++    "seconds": 600,
++    "pinnedCpus": 1
++  },
++  "bound": {
++    "binding": "lz4-1.8.0",
++    "claim": "stripe-boundary-equivalence",
++    "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
++    "member": "net/jpountz/xxhash/StreamingXXHash32JavaSafe#update([BII)V, getValue()I, reset()V, from XXHashFactory#safeInstance().newStreamingHash32(I)",
++    "release": "1.8.0",
++    "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
++    "jarSha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++    "caller": {
++      "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++      "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++    },
++    "entry": "streams.Partitions#history(I)I",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "premise": "warm: an earlier XXHashFactory.safeInstance() returned in this JVM",
++    "classpath": [
++      {
++        "role": "caller",
++        "classes": {
++          "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++          "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++        }
++      },
++      {
++        "role": "original",
++        "name": "lz4-java-1.8.0.jar",
++        "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef"
++      }
++    ]
++  },
++  "relation": {
++    "status": "established",
++    "read": "totalValue",
++    "counts": {
++      "constructor": 1,
++      "update": 1088,
++      "read": 32,
++      "reset": 16,
++      "emptyUpdate": 32,
++      "fill": 240,
++      "firstStripe": 816,
++      "crossing": 780,
++      "directStripe": 336,
++      "scalar": 68
++    },
++    "classes": {
++      "java/lang/Enum": {
++        "sha256": "19a1dc15ac2aebfc68c3a03d535f16b8614ffacce5b30b67ca5d142c46841a22",
++        "origin": "jdk:java.base"
++      },
++      "java/lang/Integer": {
++        "sha256": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
++        "origin": "jdk:java.base"
++      },
++      "java/lang/Object": {
++        "sha256": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2",
++        "origin": "jdk:java.base"
++      },
++      "net/jpountz/util/SafeUtils": {
++        "sha256": "52a386a2e2f76465c477d90a31c5f8bb373c83183de5c76aa4ba667222b8724c",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/AbstractStreamingXXHash32Java": {
++        "sha256": "29ad3fbd4e5d52d4b6f0b8cb8d848db76b3bc0864eac2cef058396e82fd82a6c",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash32": {
++        "sha256": "4ffd0c0ad289d3ebbf531fc988df4f67a74e154a9fbdc01731647c5965dd3362",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe": {
++        "sha256": "b9b0fb4a2ff14e9b447d1f4ddab87b85a83dc310b8e5515925325780b14511ff",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "streams/Scalar32": {
++        "sha256": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a",
++        "origin": "caller"
++      }
++    },
++    "methods": {
++      "java/lang/Integer.rotateLeft(II)I": "e05c6db93724a7aee50237bb4c6faed5fb1945b7ab019f4b194d969cd38d5d8b",
++      "java/lang/Object.<init>()V": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d",
++      "net/jpountz/util/SafeUtils.<clinit>()V": "e324f68d888b8abdebddd2974d5f8624faa61dee8956f9b0f2a7f527d391f815",
++      "net/jpountz/util/SafeUtils.checkLength(I)V": "89e2170fb2d88100403976b6aa5d59a4649777cac8cd00d3309e6c63d90f17e7",
++      "net/jpountz/util/SafeUtils.checkRange([BI)V": "a517fcfcfc149ba2f0044df63a433c284b502f4b520a501303d86b9e995b8153",
++      "net/jpountz/util/SafeUtils.checkRange([BII)V": "0d7e5da0b111036eb1b77f9678050be89dc5d9783ca0919548bf03179c976605",
++      "net/jpountz/util/SafeUtils.readByte([BI)B": "a08d4eb5c3c1c3f8fa7513c96993fef513d2cb5a6c0914e1469cdadc24cd9d85",
++      "net/jpountz/util/SafeUtils.readIntLE([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff",
++      "net/jpountz/xxhash/AbstractStreamingXXHash32Java.<init>(I)V": "8aa213ea7f792ddc068f372fe3f2c0f3c7f75e9d4e7593f1ca00bed701dead0a",
++      "net/jpountz/xxhash/AbstractStreamingXXHash32Java.reset()V": "69479e9d14d0674fcc83346a9631d318cfcb47d1a894ac0c294d6444b583f124",
++      "net/jpountz/xxhash/StreamingXXHash32.<init>(I)V": "d28b759818dc43f39901f3f3a0822389056e047916d83f350dcf949d436efd69",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe.<init>(I)V": "30bb1e04d4a1d03a8a6137208d139809d8f19d6b14a4645862901554a440e8d0",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe.getValue()I": "4e4f6ca1fef5af1b94a81223058e7695f668ed212cf6544de9f5ab8d13b4ec4b",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe.update([BII)V": "5eea338c550a01192e11e7b47328d42a30272a0cf0700983cb350c1654051729",
++      "streams/Scalar32.digest([BIII)I": "18f2416e09e1e95c46be4e34367ce4bf57e9f1fb2a65fd90ecc3fbba65b3395d",
++      "streams/Scalar32.little([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff"
++    },
++    "visitedInstructions": 710,
++    "executedInstructions": 450911,
++    "trustedOperations": {
++      "java/lang/System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V": 1802
++    },
++    "rewrites": {
++      "byte_mask": 19314,
++      "long_count": 32
++    }
++  },
++  "cover": {
++    "status": "established",
++    "selectors": 262144,
++    "results": {
++      "1": 262144
++    },
++    "leaves": [
++      {
++        "seed": 0,
++        "length": 0,
++        "low": 0,
++        "free": 0,
++        "states": 1,
++        "forks": 0,
++        "merges": 0,
++        "results": {
++          "1": 1
++        }
++      },
++      {
++        "seed": 0,
++        "length": 1,
++        "low": 1,
++        "free": 0,
++        "states": 3,
++        "forks": 0,
++        "merges": 0,
++        "results": {
++          "1": 1
++        }
++      },
++      {
++        "seed": 0,
++        "length": 2,
++        "low": 2,
++        "free": 1,
++        "states": 8,
++        "forks": 1,
++        "merges": 1,
++        "results": {
++          "1": 2
++        }
++      },
++      {
++        "seed": 0,
++        "length": 3,
++        "low": 4,
++        "free": 2,
++        "states": 16,
++        "forks": 3,
++        "merges": 3,
++        "results": {
++          "1": 4
++        }
++      },
++      {
++        "seed": 0,
++        "length": 4,
++        "low": 8,
++        "free": 3,
++        "states": 27,
++        "forks": 6,
++        "merges": 6,
++        "results": {
++          "1": 8
++        }
++      },
++      {
++        "seed": 0,
++        "length": 5,
++        "low": 16,
++        "free": 4,
++        "states": 41,
++        "forks": 10,
++        "merges": 10,
++        "results": {
++          "1": 16
++        }
++      },
++      {
++        "seed": 0,
++        "length": 6,
++        "low": 32,
++        "free": 5,
++        "states": 58,
++        "forks": 15,
++        "merges": 15,
++        "results": {
++          "1": 32
++        }
++      },
++      {
++        "seed": 0,
++        "length": 7,
++        "low": 64,
++        "free": 6,
++        "states": 78,
++        "forks": 21,
++        "merges": 21,
++        "results": {
++          "1": 64
++        }
++      },
++      {
++        "seed": 0,
++        "length": 8,
++        "low": 128,
++        "free": 7,
++        "states": 101,
++        "forks": 28,
++        "merges": 28,
++        "results": {
++          "1": 128
++        }
++      },
++      {
++        "seed": 0,
++        "length": 9,
++        "low": 256,
++        "free": 8,
++        "states": 127,
++        "forks": 36,
++        "merges": 36,
++        "results": {
++          "1": 256
++        }
++      },
++      {
++        "seed": 0,
++        "length": 10,
++        "low": 512,
++        "free": 9,
++        "states": 156,
++        "forks": 45,
++        "merges": 45,
++        "results": {
++          "1": 512
++        }
++      },
++      {
++        "seed": 0,
++        "length": 11,
++        "low": 1024,
++        "free": 10,
++        "states": 188,
++        "forks": 55,
++        "merges": 55,
++        "results": {
++          "1": 1024
++        }
++      },
++      {
++        "seed": 0,
++        "length": 12,
++        "low": 2048,
++        "free": 11,
++        "states": 223,
++        "forks": 66,
++        "merges": 66,
++        "results": {
++          "1": 2048
++        }
++      },
++      {
++        "seed": 0,
++        "length": 13,
++        "low": 4096,
++        "free": 12,
++        "states": 261,
++        "forks": 78,
++        "merges": 78,
++        "results": {
++          "1": 4096
++        }
++      },
++      {
++        "seed": 0,
++        "length": 14,
++        "low": 8192,
++        "free": 13,
++        "states": 302,
++        "forks": 91,
++        "merges": 91,
++        "results": {
++          "1": 8192
++        }
++      },
++      {
++        "seed": 0,
++        "length": 15,
++        "low": 16384,
++        "free": 14,
++        "states": 346,
++        "forks": 105,
++        "merges": 105,
++        "results": {
++          "1": 16384
++        }
++      },
++      {
++        "seed": 0,
++        "length": 16,
++        "low": 32768,
++        "free": 15,
++        "states": 393,
++        "forks": 120,
++        "merges": 120,
++        "results": {
++          "1": 32768
++        }
++      },
++      {
++        "seed": 0,
++        "length": 17,
++        "low": 65536,
++        "free": 16,
++        "states": 443,
++        "forks": 136,
++        "merges": 136,
++        "results": {
++          "1": 65536
++        }
++      },
++      {
++        "seed": -1,
++        "length": 0,
++        "low": 131072,
++        "free": 0,
++        "states": 1,
++        "forks": 0,
++        "merges": 0,
++        "results": {
++          "1": 1
++        }
++      },
++      {
++        "seed": -1,
++        "length": 1,
++        "low": 131073,
++        "free": 0,
++        "states": 3,
++        "forks": 0,
++        "merges": 0,
++        "results": {
++          "1": 1
++        }
++      },
++      {
++        "seed": -1,
++        "length": 2,
++        "low": 131074,
++        "free": 1,
++        "states": 8,
++        "forks": 1,
++        "merges": 1,
++        "results": {
++          "1": 2
++        }
++      },
++      {
++        "seed": -1,
++        "length": 3,
++        "low": 131076,
++        "free": 2,
++        "states": 16,
++        "forks": 3,
++        "merges": 3,
++        "results": {
++          "1": 4
++        }
++      },
++      {
++        "seed": -1,
++        "length": 4,
++        "low": 131080,
++        "free": 3,
++        "states": 27,
++        "forks": 6,
++        "merges": 6,
++        "results": {
++          "1": 8
++        }
++      },
++      {
++        "seed": -1,
++        "length": 5,
++        "low": 131088,
++        "free": 4,
++        "states": 41,
++        "forks": 10,
++        "merges": 10,
++        "results": {
++          "1": 16
++        }
++      },
++      {
++        "seed": -1,
++        "length": 6,
++        "low": 131104,
++        "free": 5,
++        "states": 58,
++        "forks": 15,
++        "merges": 15,
++        "results": {
++          "1": 32
++        }
++      },
++      {
++        "seed": -1,
++        "length": 7,
++        "low": 131136,
++        "free": 6,
++        "states": 78,
++        "forks": 21,
++        "merges": 21,
++        "results": {
++          "1": 64
++        }
++      },
++      {
++        "seed": -1,
++        "length": 8,
++        "low": 131200,
++        "free": 7,
++        "states": 101,
++        "forks": 28,
++        "merges": 28,
++        "results": {
++          "1": 128
++        }
++      },
++      {
++        "seed": -1,
++        "length": 9,
++        "low": 131328,
++        "free": 8,
++        "states": 127,
++        "forks": 36,
++        "merges": 36,
++        "results": {
++          "1": 256
++        }
++      },
++      {
++        "seed": -1,
++        "length": 10,
++        "low": 131584,
++        "free": 9,
++        "states": 156,
++        "forks": 45,
++        "merges": 45,
++        "results": {
++          "1": 512
++        }
++      },
++      {
++        "seed": -1,
++        "length": 11,
++        "low": 132096,
++        "free": 10,
++        "states": 188,
++        "forks": 55,
++        "merges": 55,
++        "results": {
++          "1": 1024
++        }
++      },
++      {
++        "seed": -1,
++        "length": 12,
++        "low": 133120,
++        "free": 11,
++        "states": 223,
++        "forks": 66,
++        "merges": 66,
++        "results": {
++          "1": 2048
++        }
++      },
++      {
++        "seed": -1,
++        "length": 13,
++        "low": 135168,
++        "free": 12,
++        "states": 261,
++        "forks": 78,
++        "merges": 78,
++        "results": {
++          "1": 4096
++        }
++      },
++      {
++        "seed": -1,
++        "length": 14,
++        "low": 139264,
++        "free": 13,
++        "states": 302,
++        "forks": 91,
++        "merges": 91,
++        "results": {
++          "1": 8192
++        }
++      },
++      {
++        "seed": -1,
++        "length": 15,
++        "low": 147456,
++        "free": 14,
++        "states": 346,
++        "forks": 105,
++        "merges": 105,
++        "results": {
++          "1": 16384
++        }
++      },
++      {
++        "seed": -1,
++        "length": 16,
++        "low": 163840,
++        "free": 15,
++        "states": 393,
++        "forks": 120,
++        "merges": 120,
++        "results": {
++          "1": 32768
++        }
++      },
++      {
++        "seed": -1,
++        "length": 17,
++        "low": 196608,
++        "free": 16,
++        "states": 443,
++        "forks": 136,
++        "merges": 136,
++        "results": {
++          "1": 65536
++        }
++      }
++    ],
++    "firstRefutation": null,
++    "premise": {
++      "entry": "net/jpountz/xxhash/XXHashFactory.safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
++      "environment": [
++        "one thread runs the entry method, so a monitor is free and no other write reaches the factory's fields",
++        "the classes of the ordered class path are defined by one application loader, which Class.getClassLoader returns",
++        "ClassLoader.loadClass(name) returns the first class of that name on the ordered class path, or throws ClassNotFoundException",
++        "Class.getField(name).get(null) initialises the class and returns its public static field",
++        "java.util.Random returns unknown bytes and an unknown int",
++        "no agent, reflection or native code writes the library's private state"
++      ],
++      "paths": [
++        {
++          "outcome": "returns",
++          "class": null,
++          "site": null
++        }
++      ],
++      "lookups": [
++        {
++          "name": "net.jpountz.xxhash.XXHash32JavaSafe",
++          "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e",
++          "origin": "lz4-java-1.8.0.jar"
++        },
++        {
++          "name": "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
++          "sha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
++          "origin": "lz4-java-1.8.0.jar"
++        },
++        {
++          "name": "net.jpountz.xxhash.XXHash64JavaSafe",
++          "sha256": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a",
++          "origin": "lz4-java-1.8.0.jar"
++        },
++        {
++          "name": "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
++          "sha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
++          "origin": "lz4-java-1.8.0.jar"
++        }
++      ],
++      "states": [
++        {
++          "singleton": {
++            "class": "net/jpountz/xxhash/XXHashFactory",
++            "sha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4",
++            "origin": "lz4-java-1.8.0.jar",
++            "fields": {
++              "hash32": {
++                "class": "net/jpountz/xxhash/XXHash32JavaSafe",
++                "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e",
++                "origin": "lz4-java-1.8.0.jar",
++                "fields": {}
++              },
++              "hash64": {
++                "class": "net/jpountz/xxhash/XXHash64JavaSafe",
++                "sha256": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a",
++                "origin": "lz4-java-1.8.0.jar",
++                "fields": {}
++              },
++              "impl": {
++                "string": "JavaSafe"
++              },
++              "streamingHash32Factory": {
++                "class": "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory",
++                "sha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
++                "origin": "lz4-java-1.8.0.jar",
++                "fields": {}
++              },
++              "streamingHash64Factory": {
++                "class": "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory",
++                "sha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
++                "origin": "lz4-java-1.8.0.jar",
++                "fields": {}
++              }
++            }
++          },
++          "initialised": [
++            "net/jpountz/util/SafeUtils",
++            "net/jpountz/xxhash/AbstractStreamingXXHash32Java",
++            "net/jpountz/xxhash/AbstractStreamingXXHash64Java",
++            "net/jpountz/xxhash/StreamingXXHash32",
++            "net/jpountz/xxhash/StreamingXXHash32JavaSafe",
++            "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory",
++            "net/jpountz/xxhash/StreamingXXHash64",
++            "net/jpountz/xxhash/StreamingXXHash64JavaSafe",
++            "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory",
++            "net/jpountz/xxhash/XXHash32",
++            "net/jpountz/xxhash/XXHash32JavaSafe",
++            "net/jpountz/xxhash/XXHash64",
++            "net/jpountz/xxhash/XXHash64JavaSafe",
++            "net/jpountz/xxhash/XXHashFactory"
++          ]
++        }
++      ],
++      "status": "available"
++    },
++    "classes": {
++      "java/lang/Enum": {
++        "sha256": "19a1dc15ac2aebfc68c3a03d535f16b8614ffacce5b30b67ca5d142c46841a22",
++        "origin": "jdk:java.base"
++      },
++      "java/lang/Integer": {
++        "sha256": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
++        "origin": "jdk:java.base"
++      },
++      "java/lang/Long": {
++        "sha256": "cc18d51ef0f74906c2c8714849ff778f7e01a4a29539ba8817faedb989a50f29",
++        "origin": "jdk:java.base"
++      },
++      "java/lang/Object": {
++        "sha256": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2",
++        "origin": "jdk:java.base"
++      },
++      "net/jpountz/util/SafeUtils": {
++        "sha256": "52a386a2e2f76465c477d90a31c5f8bb373c83183de5c76aa4ba667222b8724c",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/AbstractStreamingXXHash32Java": {
++        "sha256": "29ad3fbd4e5d52d4b6f0b8cb8d848db76b3bc0864eac2cef058396e82fd82a6c",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/AbstractStreamingXXHash64Java": {
++        "sha256": "1b2e5d6872bc338d48da478a324f935164f55407ad3a0d92e05a43039a2954a0",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash32": {
++        "sha256": "4ffd0c0ad289d3ebbf531fc988df4f67a74e154a9fbdc01731647c5965dd3362",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe": {
++        "sha256": "b9b0fb4a2ff14e9b447d1f4ddab87b85a83dc310b8e5515925325780b14511ff",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory": {
++        "sha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash64": {
++        "sha256": "1f4fafd527cfc6b93569eb8193800d5070cd5ae7e26b1112488b9d5a808aaa94",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe": {
++        "sha256": "1032020ce6770869e51eb06c94bc2dfc6be5404d186851b4324cde988880cf77",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory": {
++        "sha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/XXHash32": {
++        "sha256": "a34a2f3b6e8aea62705aaa4b9675ef0692d5b39e78f3979bcdecba7e798ee5d4",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/XXHash32JavaSafe": {
++        "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/XXHash64": {
++        "sha256": "4d145cd881687c3373c962433e774c54494e91c902676fa427d8f2d5935db171",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/XXHash64JavaSafe": {
++        "sha256": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/XXHashFactory": {
++        "sha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "streams/Partitions": {
++        "sha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++        "origin": "caller"
++      },
++      "streams/Scalar32": {
++        "sha256": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a",
++        "origin": "caller"
++      }
++    },
++    "methods": {
++      "java/lang/Integer.rotateLeft(II)I": "e05c6db93724a7aee50237bb4c6faed5fb1945b7ab019f4b194d969cd38d5d8b",
++      "java/lang/Long.rotateLeft(JI)J": "275cf1805df04c94c782b46e0b9cdbc1109d8b20218ecdba088ba1a2a5056ab1",
++      "java/lang/Object.<init>()V": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d",
++      "net/jpountz/util/SafeUtils.<clinit>()V": "e324f68d888b8abdebddd2974d5f8624faa61dee8956f9b0f2a7f527d391f815",
++      "net/jpountz/util/SafeUtils.checkLength(I)V": "89e2170fb2d88100403976b6aa5d59a4649777cac8cd00d3309e6c63d90f17e7",
++      "net/jpountz/util/SafeUtils.checkRange([BI)V": "a517fcfcfc149ba2f0044df63a433c284b502f4b520a501303d86b9e995b8153",
++      "net/jpountz/util/SafeUtils.checkRange([BII)V": "0d7e5da0b111036eb1b77f9678050be89dc5d9783ca0919548bf03179c976605",
++      "net/jpountz/util/SafeUtils.readByte([BI)B": "a08d4eb5c3c1c3f8fa7513c96993fef513d2cb5a6c0914e1469cdadc24cd9d85",
++      "net/jpountz/util/SafeUtils.readIntLE([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff",
++      "net/jpountz/util/SafeUtils.readLongLE([BI)J": "b4dfc9f695a44a23168579b64dc0764ff3be30b2dd1ac66db8bfa6d6ef7111f3",
++      "net/jpountz/xxhash/AbstractStreamingXXHash32Java.<init>(I)V": "8aa213ea7f792ddc068f372fe3f2c0f3c7f75e9d4e7593f1ca00bed701dead0a",
++      "net/jpountz/xxhash/AbstractStreamingXXHash32Java.reset()V": "69479e9d14d0674fcc83346a9631d318cfcb47d1a894ac0c294d6444b583f124",
++      "net/jpountz/xxhash/AbstractStreamingXXHash64Java.<init>(J)V": "bb82de41cd5390dc4d7e5b361d4391d25ef9167da1c96349f50fea76bf0d622a",
++      "net/jpountz/xxhash/AbstractStreamingXXHash64Java.reset()V": "f2d53d608cf309b47f983c6b39ac7777895af74ee328add11ead4bfb85d69ce7",
++      "net/jpountz/xxhash/StreamingXXHash32.<init>(I)V": "d28b759818dc43f39901f3f3a0822389056e047916d83f350dcf949d436efd69",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory.<clinit>()V": "ae306cf026389d4d33b1de029f81e4b997091849f231825a8ac312ca2653fb00",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory.<init>()V": "d6f7264189858f154b120ac2e9b76f4b4dae9ddb629e4ec627af7810207e1a24",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory.newStreamingHash(I)Lnet/jpountz/xxhash/StreamingXXHash32;": "da8bae383bc69a0cd36a57a3c6a8d83c1db02541aeb9c1625c2ed452522add2d",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe.<init>(I)V": "30bb1e04d4a1d03a8a6137208d139809d8f19d6b14a4645862901554a440e8d0",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe.getValue()I": "4e4f6ca1fef5af1b94a81223058e7695f668ed212cf6544de9f5ab8d13b4ec4b",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe.update([BII)V": "5eea338c550a01192e11e7b47328d42a30272a0cf0700983cb350c1654051729",
++      "net/jpountz/xxhash/StreamingXXHash64.<init>(J)V": "51a3c9cdacb3c5d665953c860f48d5a42fb96ce7b0f494d9870244da7badba36",
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory.<clinit>()V": "ae306cf026389d4d33b1de029f81e4b997091849f231825a8ac312ca2653fb00",
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory.<init>()V": "d6f7264189858f154b120ac2e9b76f4b4dae9ddb629e4ec627af7810207e1a24",
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory.newStreamingHash(J)Lnet/jpountz/xxhash/StreamingXXHash64;": "e536610fea6340231e8948509596846c948514b26bbada4f73e3334cbd48caaa",
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe.<init>(J)V": "35115a4eccc1ba14f1ee3064c86c3b130c99b7dd8d2b57f59d5d730c347b915d",
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe.getValue()J": "76c3e2b40abe1485816790eb9de5c0681011db5c18495805ddfa9fa9e473240e",
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe.update([BII)V": "1e6ded8751e54274f52df161ae4e50c24a1e522f660d1536656cd0d2032c7654",
++      "net/jpountz/xxhash/XXHash32.<init>()V": "d6f7264189858f154b120ac2e9b76f4b4dae9ddb629e4ec627af7810207e1a24",
++      "net/jpountz/xxhash/XXHash32JavaSafe.<clinit>()V": "85c3fd335fb2a0a9593c079c175b54ff595e32c2faf45c6cfc95a842b532015f",
++      "net/jpountz/xxhash/XXHash32JavaSafe.<init>()V": "d6f7264189858f154b120ac2e9b76f4b4dae9ddb629e4ec627af7810207e1a24",
++      "net/jpountz/xxhash/XXHash32JavaSafe.hash([BIII)I": "e061567b97138e2c9d9b13edae389b40ee22a35561ededbe55c7b759a1bf21fb",
++      "net/jpountz/xxhash/XXHash64.<init>()V": "d6f7264189858f154b120ac2e9b76f4b4dae9ddb629e4ec627af7810207e1a24",
++      "net/jpountz/xxhash/XXHash64JavaSafe.<clinit>()V": "03a121535e9c62fa42f53d4ef60a596e9f11ff480dd8e624acc2feffe792801e",
++      "net/jpountz/xxhash/XXHash64JavaSafe.<init>()V": "d6f7264189858f154b120ac2e9b76f4b4dae9ddb629e4ec627af7810207e1a24",
++      "net/jpountz/xxhash/XXHash64JavaSafe.hash([BIIJ)J": "b0027228185d4fdbaaff88b8b196797eb258eca8ea274ccff8f4e3d68c858d10",
++      "net/jpountz/xxhash/XXHashFactory.<init>(Ljava/lang/String;)V": "7645e39113b5208e6a83414b6bf61a804ca23ff099c568ccf5190bd0ea439d76",
++      "net/jpountz/xxhash/XXHashFactory.classInstance(Ljava/lang/String;)Ljava/lang/Object;": "63d3bec5e9670274da0d3b714cc5cc2ba054ec4414c016d81b05d51c1b52a2ce",
++      "net/jpountz/xxhash/XXHashFactory.instance(Ljava/lang/String;)Lnet/jpountz/xxhash/XXHashFactory;": "a6f3add52576b6553dc02ae9f3aa84aa54c82bb7d2243582afc9a64bc3ea0f1e",
++      "net/jpountz/xxhash/XXHashFactory.newStreamingHash32(I)Lnet/jpountz/xxhash/StreamingXXHash32;": "24adb5b78d345ec76ed0b6e67107f77358e4f285885c3ca9b28c2a043e9d438b",
++      "net/jpountz/xxhash/XXHashFactory.newStreamingHash64(J)Lnet/jpountz/xxhash/StreamingXXHash64;": "d390d23b62cf67df09e1d93633f66f8c2abe8232bf583f17a825e34f8faf6c89",
++      "net/jpountz/xxhash/XXHashFactory.safeInstance()Lnet/jpountz/xxhash/XXHashFactory;": "8c673611378eb4554f4d01ccfa5943c064ee02154eb39a26bf32bbfa4471d8f7",
++      "streams/Partitions.framed(I)[B": "b244516152feefbb53cfc90bf81cb44735a51818cf2e6377e25ceab26542db2e",
++      "streams/Partitions.history(I)I": "89275ca84a529e82801becb26bbae9095c48cafea392b8d5365d78a7a59da139",
++      "streams/Scalar32.digest([BIII)I": "18f2416e09e1e95c46be4e34367ce4bf57e9f1fb2a65fd90ecc3fbba65b3395d",
++      "streams/Scalar32.little([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff"
++    },
++    "visitedInstructions": 2036,
++    "executedInstructions": 303580,
++    "trustedOperations": {
++      "[B.clone()Ljava/lang/Object;": 72,
++      "java/lang/Class.getClassLoader()Ljava/lang/ClassLoader;": 4,
++      "java/lang/Class.getField(Ljava/lang/String;)Ljava/lang/reflect/Field;": 4,
++      "java/lang/ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;": 4,
++      "java/lang/StringBuilder.<init>()V": 4,
++      "java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;": 10,
++      "java/lang/StringBuilder.toString()Ljava/lang/String;": 4,
++      "java/lang/System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V": 2038,
++      "java/lang/reflect/Field.get(Ljava/lang/Object;)Ljava/lang/Object;": 4,
++      "java/util/Arrays.equals([B[B)Z": 72,
++      "java/util/Random.<init>()V": 1,
++      "java/util/Random.nextBytes([B)V": 1,
++      "java/util/Random.nextInt()I": 1
++    },
++    "rewrites": {
++      "byte_mask": 208,
++      "long_byte_mask": 192,
++      "long_count": 1,
++      "sign_twice": 192,
++      "unsigned_widening": 2
++    }
++  },
++  "coldUnderEnvironment": {
++    "status": "established",
++    "environment": [
++      "one thread runs the entry method, so a monitor is free and no other write reaches the factory's fields",
++      "the classes of the ordered class path are defined by one application loader, which Class.getClassLoader returns",
++      "ClassLoader.loadClass(name) returns the first class of that name on the ordered class path, or throws ClassNotFoundException",
++      "Class.getField(name).get(null) initialises the class and returns its public static field",
++      "java.util.Random returns unknown bytes and an unknown int",
++      "no agent, reflection or native code writes the library's private state"
++    ],
++    "lookups": [
++      {
++        "name": "net.jpountz.xxhash.XXHash32JavaSafe",
++        "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      {
++        "name": "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
++        "sha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      {
++        "name": "net.jpountz.xxhash.XXHash64JavaSafe",
++        "sha256": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      {
++        "name": "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
++        "sha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
++        "origin": "lz4-java-1.8.0.jar"
++      }
++    ],
++    "selectors": 262144,
++    "results": {
++      "1": 262144
++    },
++    "firstRefutation": null,
++    "states": 5544,
++    "trustedOperations": {
++      "[B.clone()Ljava/lang/Object;": 72,
++      "java/lang/Class.getClassLoader()Ljava/lang/ClassLoader;": 144,
++      "java/lang/Class.getField(Ljava/lang/String;)Ljava/lang/reflect/Field;": 144,
++      "java/lang/ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;": 144,
++      "java/lang/StringBuilder.<init>()V": 144,
++      "java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;": 360,
++      "java/lang/StringBuilder.toString()Ljava/lang/String;": 144,
++      "java/lang/System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V": 2108,
++      "java/lang/reflect/Field.get(Ljava/lang/Object;)Ljava/lang/Object;": 144,
++      "java/util/Arrays.equals([B[B)Z": 72,
++      "java/util/Random.<init>()V": 36,
++      "java/util/Random.nextBytes([B)V": 36,
++      "java/util/Random.nextInt()I": 36
++    }
++  },
++  "outsideGuard": {
++    "-1": "throws java/lang/IllegalArgumentException",
++    "262144": "throws java/lang/IllegalArgumentException"
++  },
++  "falseAssertion": {
++    "status": "refuted",
++    "results": {
++      "1": 1
++    },
++    "firstRefutation": {
++      "selector": 0,
++      "result": 1,
++      "seed": 0,
++      "length": 0
++    },
++    "firstBlocker": null
++  },
++  "matchesPrediction": true,
++  "observation": {
++    "status": "established",
++    "firstBlocker": null,
++    "selectors": 262144,
++    "results": {
++      "1": 262144
++    },
++    "firstRefutation": null
++  },
++  "cost": {
++    "elapsedSeconds": 8.774,
++    "cpuSeconds": 4.776,
++    "peakRssBytes": 104984576,
++    "memoryMeasure": "getrusage ru_maxrss of the worker and of its waited-for children"
++  }
++}
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/transition/attempt.json
+@@ -0,0 +1,900 @@
++{
++  "schema": "stripe-arm/v1",
++  "binding": "lz4-1.8.0",
++  "arm": "transition",
++  "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
++  "armSha256": "cebee182e13155dfc48c31ad3bd756cd3562f4cc3f02e8bc183ed4ec44f9602c",
++  "job": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5",
++  "attempt": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5.001.fb7151",
++  "envelope": {
++    "cpus": 1,
++    "memoryLimit": "4G",
++    "seconds": 600,
++    "pinnedCpus": 1
++  },
++  "bound": {
++    "binding": "lz4-1.8.0",
++    "claim": "stripe-boundary-equivalence",
++    "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
++    "member": "net/jpountz/xxhash/StreamingXXHash32JavaSafe#update([BII)V, getValue()I, reset()V, from XXHashFactory#safeInstance().newStreamingHash32(I)",
++    "release": "1.8.0",
++    "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
++    "jarSha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++    "caller": {
++      "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++      "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++    },
++    "entry": "streams.Partitions#history(I)I",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "premise": "warm: an earlier XXHashFactory.safeInstance() returned in this JVM",
++    "classpath": [
++      {
++        "role": "caller",
++        "classes": {
++          "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++          "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++        }
++      },
++      {
++        "role": "original",
++        "name": "lz4-java-1.8.0.jar",
++        "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef"
++      }
++    ]
++  },
++  "relation": {
++    "status": "established",
++    "read": "totalValue",
++    "counts": {
++      "constructor": 1,
++      "update": 1088,
++      "read": 32,
++      "reset": 16,
++      "emptyUpdate": 32,
++      "fill": 240,
++      "firstStripe": 816,
++      "crossing": 780,
++      "directStripe": 336,
++      "scalar": 68
++    },
++    "classes": {
++      "java/lang/Enum": {
++        "sha256": "19a1dc15ac2aebfc68c3a03d535f16b8614ffacce5b30b67ca5d142c46841a22",
++        "origin": "jdk:java.base"
++      },
++      "java/lang/Integer": {
++        "sha256": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
++        "origin": "jdk:java.base"
++      },
++      "java/lang/Object": {
++        "sha256": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2",
++        "origin": "jdk:java.base"
++      },
++      "net/jpountz/util/SafeUtils": {
++        "sha256": "52a386a2e2f76465c477d90a31c5f8bb373c83183de5c76aa4ba667222b8724c",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/AbstractStreamingXXHash32Java": {
++        "sha256": "29ad3fbd4e5d52d4b6f0b8cb8d848db76b3bc0864eac2cef058396e82fd82a6c",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash32": {
++        "sha256": "4ffd0c0ad289d3ebbf531fc988df4f67a74e154a9fbdc01731647c5965dd3362",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe": {
++        "sha256": "b9b0fb4a2ff14e9b447d1f4ddab87b85a83dc310b8e5515925325780b14511ff",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "streams/Scalar32": {
++        "sha256": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a",
++        "origin": "caller"
++      }
++    },
++    "methods": {
++      "java/lang/Integer.rotateLeft(II)I": "e05c6db93724a7aee50237bb4c6faed5fb1945b7ab019f4b194d969cd38d5d8b",
++      "java/lang/Object.<init>()V": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d",
++      "net/jpountz/util/SafeUtils.<clinit>()V": "e324f68d888b8abdebddd2974d5f8624faa61dee8956f9b0f2a7f527d391f815",
++      "net/jpountz/util/SafeUtils.checkLength(I)V": "89e2170fb2d88100403976b6aa5d59a4649777cac8cd00d3309e6c63d90f17e7",
++      "net/jpountz/util/SafeUtils.checkRange([BI)V": "a517fcfcfc149ba2f0044df63a433c284b502f4b520a501303d86b9e995b8153",
++      "net/jpountz/util/SafeUtils.checkRange([BII)V": "0d7e5da0b111036eb1b77f9678050be89dc5d9783ca0919548bf03179c976605",
++      "net/jpountz/util/SafeUtils.readByte([BI)B": "a08d4eb5c3c1c3f8fa7513c96993fef513d2cb5a6c0914e1469cdadc24cd9d85",
++      "net/jpountz/util/SafeUtils.readIntLE([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff",
++      "net/jpountz/xxhash/AbstractStreamingXXHash32Java.<init>(I)V": "8aa213ea7f792ddc068f372fe3f2c0f3c7f75e9d4e7593f1ca00bed701dead0a",
++      "net/jpountz/xxhash/AbstractStreamingXXHash32Java.reset()V": "69479e9d14d0674fcc83346a9631d318cfcb47d1a894ac0c294d6444b583f124",
++      "net/jpountz/xxhash/StreamingXXHash32.<init>(I)V": "d28b759818dc43f39901f3f3a0822389056e047916d83f350dcf949d436efd69",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe.<init>(I)V": "30bb1e04d4a1d03a8a6137208d139809d8f19d6b14a4645862901554a440e8d0",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe.getValue()I": "4e4f6ca1fef5af1b94a81223058e7695f668ed212cf6544de9f5ab8d13b4ec4b",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe.update([BII)V": "5eea338c550a01192e11e7b47328d42a30272a0cf0700983cb350c1654051729",
++      "streams/Scalar32.digest([BIII)I": "18f2416e09e1e95c46be4e34367ce4bf57e9f1fb2a65fd90ecc3fbba65b3395d",
++      "streams/Scalar32.little([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff"
++    },
++    "visitedInstructions": 710,
++    "executedInstructions": 450911,
++    "trustedOperations": {
++      "java/lang/System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V": 1802
++    },
++    "rewrites": {
++      "byte_mask": 19314,
++      "long_count": 32
++    }
++  },
++  "cover": {
++    "status": "established",
++    "selectors": 262144,
++    "results": {
++      "1": 262144
++    },
++    "leaves": [
++      {
++        "seed": 0,
++        "length": 0,
++        "low": 0,
++        "free": 0,
++        "states": 1,
++        "forks": 0,
++        "merges": 0,
++        "results": {
++          "1": 1
++        }
++      },
++      {
++        "seed": 0,
++        "length": 1,
++        "low": 1,
++        "free": 0,
++        "states": 3,
++        "forks": 0,
++        "merges": 0,
++        "results": {
++          "1": 1
++        }
++      },
++      {
++        "seed": 0,
++        "length": 2,
++        "low": 2,
++        "free": 1,
++        "states": 8,
++        "forks": 1,
++        "merges": 1,
++        "results": {
++          "1": 2
++        }
++      },
++      {
++        "seed": 0,
++        "length": 3,
++        "low": 4,
++        "free": 2,
++        "states": 16,
++        "forks": 3,
++        "merges": 3,
++        "results": {
++          "1": 4
++        }
++      },
++      {
++        "seed": 0,
++        "length": 4,
++        "low": 8,
++        "free": 3,
++        "states": 27,
++        "forks": 6,
++        "merges": 6,
++        "results": {
++          "1": 8
++        }
++      },
++      {
++        "seed": 0,
++        "length": 5,
++        "low": 16,
++        "free": 4,
++        "states": 41,
++        "forks": 10,
++        "merges": 10,
++        "results": {
++          "1": 16
++        }
++      },
++      {
++        "seed": 0,
++        "length": 6,
++        "low": 32,
++        "free": 5,
++        "states": 58,
++        "forks": 15,
++        "merges": 15,
++        "results": {
++          "1": 32
++        }
++      },
++      {
++        "seed": 0,
++        "length": 7,
++        "low": 64,
++        "free": 6,
++        "states": 78,
++        "forks": 21,
++        "merges": 21,
++        "results": {
++          "1": 64
++        }
++      },
++      {
++        "seed": 0,
++        "length": 8,
++        "low": 128,
++        "free": 7,
++        "states": 101,
++        "forks": 28,
++        "merges": 28,
++        "results": {
++          "1": 128
++        }
++      },
++      {
++        "seed": 0,
++        "length": 9,
++        "low": 256,
++        "free": 8,
++        "states": 127,
++        "forks": 36,
++        "merges": 36,
++        "results": {
++          "1": 256
++        }
++      },
++      {
++        "seed": 0,
++        "length": 10,
++        "low": 512,
++        "free": 9,
++        "states": 156,
++        "forks": 45,
++        "merges": 45,
++        "results": {
++          "1": 512
++        }
++      },
++      {
++        "seed": 0,
++        "length": 11,
++        "low": 1024,
++        "free": 10,
++        "states": 188,
++        "forks": 55,
++        "merges": 55,
++        "results": {
++          "1": 1024
++        }
++      },
++      {
++        "seed": 0,
++        "length": 12,
++        "low": 2048,
++        "free": 11,
++        "states": 223,
++        "forks": 66,
++        "merges": 66,
++        "results": {
++          "1": 2048
++        }
++      },
++      {
++        "seed": 0,
++        "length": 13,
++        "low": 4096,
++        "free": 12,
++        "states": 261,
++        "forks": 78,
++        "merges": 78,
++        "results": {
++          "1": 4096
++        }
++      },
++      {
++        "seed": 0,
++        "length": 14,
++        "low": 8192,
++        "free": 13,
++        "states": 302,
++        "forks": 91,
++        "merges": 91,
++        "results": {
++          "1": 8192
++        }
++      },
++      {
++        "seed": 0,
++        "length": 15,
++        "low": 16384,
++        "free": 14,
++        "states": 346,
++        "forks": 105,
++        "merges": 105,
++        "results": {
++          "1": 16384
++        }
++      },
++      {
++        "seed": 0,
++        "length": 16,
++        "low": 32768,
++        "free": 15,
++        "states": 393,
++        "forks": 120,
++        "merges": 120,
++        "results": {
++          "1": 32768
++        }
++      },
++      {
++        "seed": 0,
++        "length": 17,
++        "low": 65536,
++        "free": 16,
++        "states": 443,
++        "forks": 136,
++        "merges": 136,
++        "results": {
++          "1": 65536
++        }
++      },
++      {
++        "seed": -1,
++        "length": 0,
++        "low": 131072,
++        "free": 0,
++        "states": 1,
++        "forks": 0,
++        "merges": 0,
++        "results": {
++          "1": 1
++        }
++      },
++      {
++        "seed": -1,
++        "length": 1,
++        "low": 131073,
++        "free": 0,
++        "states": 3,
++        "forks": 0,
++        "merges": 0,
++        "results": {
++          "1": 1
++        }
++      },
++      {
++        "seed": -1,
++        "length": 2,
++        "low": 131074,
++        "free": 1,
++        "states": 8,
++        "forks": 1,
++        "merges": 1,
++        "results": {
++          "1": 2
++        }
++      },
++      {
++        "seed": -1,
++        "length": 3,
++        "low": 131076,
++        "free": 2,
++        "states": 16,
++        "forks": 3,
++        "merges": 3,
++        "results": {
++          "1": 4
++        }
++      },
++      {
++        "seed": -1,
++        "length": 4,
++        "low": 131080,
++        "free": 3,
++        "states": 27,
++        "forks": 6,
++        "merges": 6,
++        "results": {
++          "1": 8
++        }
++      },
++      {
++        "seed": -1,
++        "length": 5,
++        "low": 131088,
++        "free": 4,
++        "states": 41,
++        "forks": 10,
++        "merges": 10,
++        "results": {
++          "1": 16
++        }
++      },
++      {
++        "seed": -1,
++        "length": 6,
++        "low": 131104,
++        "free": 5,
++        "states": 58,
++        "forks": 15,
++        "merges": 15,
++        "results": {
++          "1": 32
++        }
++      },
++      {
++        "seed": -1,
++        "length": 7,
++        "low": 131136,
++        "free": 6,
++        "states": 78,
++        "forks": 21,
++        "merges": 21,
++        "results": {
++          "1": 64
++        }
++      },
++      {
++        "seed": -1,
++        "length": 8,
++        "low": 131200,
++        "free": 7,
++        "states": 101,
++        "forks": 28,
++        "merges": 28,
++        "results": {
++          "1": 128
++        }
++      },
++      {
++        "seed": -1,
++        "length": 9,
++        "low": 131328,
++        "free": 8,
++        "states": 127,
++        "forks": 36,
++        "merges": 36,
++        "results": {
++          "1": 256
++        }
++      },
++      {
++        "seed": -1,
++        "length": 10,
++        "low": 131584,
++        "free": 9,
++        "states": 156,
++        "forks": 45,
++        "merges": 45,
++        "results": {
++          "1": 512
++        }
++      },
++      {
++        "seed": -1,
++        "length": 11,
++        "low": 132096,
++        "free": 10,
++        "states": 188,
++        "forks": 55,
++        "merges": 55,
++        "results": {
++          "1": 1024
++        }
++      },
++      {
++        "seed": -1,
++        "length": 12,
++        "low": 133120,
++        "free": 11,
++        "states": 223,
++        "forks": 66,
++        "merges": 66,
++        "results": {
++          "1": 2048
++        }
++      },
++      {
++        "seed": -1,
++        "length": 13,
++        "low": 135168,
++        "free": 12,
++        "states": 261,
++        "forks": 78,
++        "merges": 78,
++        "results": {
++          "1": 4096
++        }
++      },
++      {
++        "seed": -1,
++        "length": 14,
++        "low": 139264,
++        "free": 13,
++        "states": 302,
++        "forks": 91,
++        "merges": 91,
++        "results": {
++          "1": 8192
++        }
++      },
++      {
++        "seed": -1,
++        "length": 15,
++        "low": 147456,
++        "free": 14,
++        "states": 346,
++        "forks": 105,
++        "merges": 105,
++        "results": {
++          "1": 16384
++        }
++      },
++      {
++        "seed": -1,
++        "length": 16,
++        "low": 163840,
++        "free": 15,
++        "states": 393,
++        "forks": 120,
++        "merges": 120,
++        "results": {
++          "1": 32768
++        }
++      },
++      {
++        "seed": -1,
++        "length": 17,
++        "low": 196608,
++        "free": 16,
++        "states": 443,
++        "forks": 136,
++        "merges": 136,
++        "results": {
++          "1": 65536
++        }
++      }
++    ],
++    "firstRefutation": null,
++    "premise": {
++      "entry": "net/jpountz/xxhash/XXHashFactory.safeInstance()Lnet/jpountz/xxhash/XXHashFactory;",
++      "environment": [
++        "one thread runs the entry method, so a monitor is free and no other write reaches the factory's fields",
++        "the classes of the ordered class path are defined by one application loader, which Class.getClassLoader returns",
++        "ClassLoader.loadClass(name) returns the first class of that name on the ordered class path, or throws ClassNotFoundException",
++        "Class.getField(name).get(null) initialises the class and returns its public static field",
++        "java.util.Random returns unknown bytes and an unknown int",
++        "no agent, reflection or native code writes the library's private state"
++      ],
++      "paths": [
++        {
++          "outcome": "returns",
++          "class": null,
++          "site": null
++        }
++      ],
++      "lookups": [
++        {
++          "name": "net.jpountz.xxhash.XXHash32JavaSafe",
++          "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e",
++          "origin": "lz4-java-1.8.0.jar"
++        },
++        {
++          "name": "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
++          "sha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
++          "origin": "lz4-java-1.8.0.jar"
++        },
++        {
++          "name": "net.jpountz.xxhash.XXHash64JavaSafe",
++          "sha256": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a",
++          "origin": "lz4-java-1.8.0.jar"
++        },
++        {
++          "name": "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
++          "sha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
++          "origin": "lz4-java-1.8.0.jar"
++        }
++      ],
++      "states": [
++        {
++          "singleton": {
++            "class": "net/jpountz/xxhash/XXHashFactory",
++            "sha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4",
++            "origin": "lz4-java-1.8.0.jar",
++            "fields": {
++              "hash32": {
++                "class": "net/jpountz/xxhash/XXHash32JavaSafe",
++                "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e",
++                "origin": "lz4-java-1.8.0.jar",
++                "fields": {}
++              },
++              "hash64": {
++                "class": "net/jpountz/xxhash/XXHash64JavaSafe",
++                "sha256": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a",
++                "origin": "lz4-java-1.8.0.jar",
++                "fields": {}
++              },
++              "impl": {
++                "string": "JavaSafe"
++              },
++              "streamingHash32Factory": {
++                "class": "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory",
++                "sha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
++                "origin": "lz4-java-1.8.0.jar",
++                "fields": {}
++              },
++              "streamingHash64Factory": {
++                "class": "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory",
++                "sha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
++                "origin": "lz4-java-1.8.0.jar",
++                "fields": {}
++              }
++            }
++          },
++          "initialised": [
++            "net/jpountz/util/SafeUtils",
++            "net/jpountz/xxhash/AbstractStreamingXXHash32Java",
++            "net/jpountz/xxhash/AbstractStreamingXXHash64Java",
++            "net/jpountz/xxhash/StreamingXXHash32",
++            "net/jpountz/xxhash/StreamingXXHash32JavaSafe",
++            "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory",
++            "net/jpountz/xxhash/StreamingXXHash64",
++            "net/jpountz/xxhash/StreamingXXHash64JavaSafe",
++            "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory",
++            "net/jpountz/xxhash/XXHash32",
++            "net/jpountz/xxhash/XXHash32JavaSafe",
++            "net/jpountz/xxhash/XXHash64",
++            "net/jpountz/xxhash/XXHash64JavaSafe",
++            "net/jpountz/xxhash/XXHashFactory"
++          ]
++        }
++      ],
++      "status": "available"
++    },
++    "classes": {
++      "java/lang/Enum": {
++        "sha256": "19a1dc15ac2aebfc68c3a03d535f16b8614ffacce5b30b67ca5d142c46841a22",
++        "origin": "jdk:java.base"
++      },
++      "java/lang/Integer": {
++        "sha256": "44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179",
++        "origin": "jdk:java.base"
++      },
++      "java/lang/Long": {
++        "sha256": "cc18d51ef0f74906c2c8714849ff778f7e01a4a29539ba8817faedb989a50f29",
++        "origin": "jdk:java.base"
++      },
++      "java/lang/Object": {
++        "sha256": "10cc90d16479279e1d6ee258fdaea4c5640ac6125acb5a7100a7b0a20237a9f2",
++        "origin": "jdk:java.base"
++      },
++      "net/jpountz/util/SafeUtils": {
++        "sha256": "52a386a2e2f76465c477d90a31c5f8bb373c83183de5c76aa4ba667222b8724c",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/AbstractStreamingXXHash32Java": {
++        "sha256": "29ad3fbd4e5d52d4b6f0b8cb8d848db76b3bc0864eac2cef058396e82fd82a6c",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/AbstractStreamingXXHash64Java": {
++        "sha256": "1b2e5d6872bc338d48da478a324f935164f55407ad3a0d92e05a43039a2954a0",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash32": {
++        "sha256": "4ffd0c0ad289d3ebbf531fc988df4f67a74e154a9fbdc01731647c5965dd3362",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe": {
++        "sha256": "b9b0fb4a2ff14e9b447d1f4ddab87b85a83dc310b8e5515925325780b14511ff",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory": {
++        "sha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash64": {
++        "sha256": "1f4fafd527cfc6b93569eb8193800d5070cd5ae7e26b1112488b9d5a808aaa94",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe": {
++        "sha256": "1032020ce6770869e51eb06c94bc2dfc6be5404d186851b4324cde988880cf77",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory": {
++        "sha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/XXHash32": {
++        "sha256": "a34a2f3b6e8aea62705aaa4b9675ef0692d5b39e78f3979bcdecba7e798ee5d4",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/XXHash32JavaSafe": {
++        "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/XXHash64": {
++        "sha256": "4d145cd881687c3373c962433e774c54494e91c902676fa427d8f2d5935db171",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/XXHash64JavaSafe": {
++        "sha256": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "net/jpountz/xxhash/XXHashFactory": {
++        "sha256": "7062db90f1e8eb19c878e252cf949bbeb3e1049db611c2855083a2941299ebd4",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      "streams/Partitions": {
++        "sha256": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
++        "origin": "caller"
++      },
++      "streams/Scalar32": {
++        "sha256": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a",
++        "origin": "caller"
++      }
++    },
++    "methods": {
++      "java/lang/Integer.rotateLeft(II)I": "e05c6db93724a7aee50237bb4c6faed5fb1945b7ab019f4b194d969cd38d5d8b",
++      "java/lang/Long.rotateLeft(JI)J": "275cf1805df04c94c782b46e0b9cdbc1109d8b20218ecdba088ba1a2a5056ab1",
++      "java/lang/Object.<init>()V": "149488d869cbef080602a371ab0d39d97af103fb726aaeb02ccd36c06f494e5d",
++      "net/jpountz/util/SafeUtils.<clinit>()V": "e324f68d888b8abdebddd2974d5f8624faa61dee8956f9b0f2a7f527d391f815",
++      "net/jpountz/util/SafeUtils.checkLength(I)V": "89e2170fb2d88100403976b6aa5d59a4649777cac8cd00d3309e6c63d90f17e7",
++      "net/jpountz/util/SafeUtils.checkRange([BI)V": "a517fcfcfc149ba2f0044df63a433c284b502f4b520a501303d86b9e995b8153",
++      "net/jpountz/util/SafeUtils.checkRange([BII)V": "0d7e5da0b111036eb1b77f9678050be89dc5d9783ca0919548bf03179c976605",
++      "net/jpountz/util/SafeUtils.readByte([BI)B": "a08d4eb5c3c1c3f8fa7513c96993fef513d2cb5a6c0914e1469cdadc24cd9d85",
++      "net/jpountz/util/SafeUtils.readIntLE([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff",
++      "net/jpountz/util/SafeUtils.readLongLE([BI)J": "b4dfc9f695a44a23168579b64dc0764ff3be30b2dd1ac66db8bfa6d6ef7111f3",
++      "net/jpountz/xxhash/AbstractStreamingXXHash32Java.<init>(I)V": "8aa213ea7f792ddc068f372fe3f2c0f3c7f75e9d4e7593f1ca00bed701dead0a",
++      "net/jpountz/xxhash/AbstractStreamingXXHash32Java.reset()V": "69479e9d14d0674fcc83346a9631d318cfcb47d1a894ac0c294d6444b583f124",
++      "net/jpountz/xxhash/AbstractStreamingXXHash64Java.<init>(J)V": "bb82de41cd5390dc4d7e5b361d4391d25ef9167da1c96349f50fea76bf0d622a",
++      "net/jpountz/xxhash/AbstractStreamingXXHash64Java.reset()V": "f2d53d608cf309b47f983c6b39ac7777895af74ee328add11ead4bfb85d69ce7",
++      "net/jpountz/xxhash/StreamingXXHash32.<init>(I)V": "d28b759818dc43f39901f3f3a0822389056e047916d83f350dcf949d436efd69",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory.<clinit>()V": "ae306cf026389d4d33b1de029f81e4b997091849f231825a8ac312ca2653fb00",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory.<init>()V": "d6f7264189858f154b120ac2e9b76f4b4dae9ddb629e4ec627af7810207e1a24",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe$Factory.newStreamingHash(I)Lnet/jpountz/xxhash/StreamingXXHash32;": "da8bae383bc69a0cd36a57a3c6a8d83c1db02541aeb9c1625c2ed452522add2d",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe.<init>(I)V": "30bb1e04d4a1d03a8a6137208d139809d8f19d6b14a4645862901554a440e8d0",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe.getValue()I": "4e4f6ca1fef5af1b94a81223058e7695f668ed212cf6544de9f5ab8d13b4ec4b",
++      "net/jpountz/xxhash/StreamingXXHash32JavaSafe.update([BII)V": "5eea338c550a01192e11e7b47328d42a30272a0cf0700983cb350c1654051729",
++      "net/jpountz/xxhash/StreamingXXHash64.<init>(J)V": "51a3c9cdacb3c5d665953c860f48d5a42fb96ce7b0f494d9870244da7badba36",
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory.<clinit>()V": "ae306cf026389d4d33b1de029f81e4b997091849f231825a8ac312ca2653fb00",
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory.<init>()V": "d6f7264189858f154b120ac2e9b76f4b4dae9ddb629e4ec627af7810207e1a24",
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe$Factory.newStreamingHash(J)Lnet/jpountz/xxhash/StreamingXXHash64;": "e536610fea6340231e8948509596846c948514b26bbada4f73e3334cbd48caaa",
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe.<init>(J)V": "35115a4eccc1ba14f1ee3064c86c3b130c99b7dd8d2b57f59d5d730c347b915d",
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe.getValue()J": "76c3e2b40abe1485816790eb9de5c0681011db5c18495805ddfa9fa9e473240e",
++      "net/jpountz/xxhash/StreamingXXHash64JavaSafe.update([BII)V": "1e6ded8751e54274f52df161ae4e50c24a1e522f660d1536656cd0d2032c7654",
++      "net/jpountz/xxhash/XXHash32.<init>()V": "d6f7264189858f154b120ac2e9b76f4b4dae9ddb629e4ec627af7810207e1a24",
++      "net/jpountz/xxhash/XXHash32JavaSafe.<clinit>()V": "85c3fd335fb2a0a9593c079c175b54ff595e32c2faf45c6cfc95a842b532015f",
++      "net/jpountz/xxhash/XXHash32JavaSafe.<init>()V": "d6f7264189858f154b120ac2e9b76f4b4dae9ddb629e4ec627af7810207e1a24",
++      "net/jpountz/xxhash/XXHash32JavaSafe.hash([BIII)I": "e061567b97138e2c9d9b13edae389b40ee22a35561ededbe55c7b759a1bf21fb",
++      "net/jpountz/xxhash/XXHash64.<init>()V": "d6f7264189858f154b120ac2e9b76f4b4dae9ddb629e4ec627af7810207e1a24",
++      "net/jpountz/xxhash/XXHash64JavaSafe.<clinit>()V": "03a121535e9c62fa42f53d4ef60a596e9f11ff480dd8e624acc2feffe792801e",
++      "net/jpountz/xxhash/XXHash64JavaSafe.<init>()V": "d6f7264189858f154b120ac2e9b76f4b4dae9ddb629e4ec627af7810207e1a24",
++      "net/jpountz/xxhash/XXHash64JavaSafe.hash([BIIJ)J": "b0027228185d4fdbaaff88b8b196797eb258eca8ea274ccff8f4e3d68c858d10",
++      "net/jpountz/xxhash/XXHashFactory.<init>(Ljava/lang/String;)V": "7645e39113b5208e6a83414b6bf61a804ca23ff099c568ccf5190bd0ea439d76",
++      "net/jpountz/xxhash/XXHashFactory.classInstance(Ljava/lang/String;)Ljava/lang/Object;": "63d3bec5e9670274da0d3b714cc5cc2ba054ec4414c016d81b05d51c1b52a2ce",
++      "net/jpountz/xxhash/XXHashFactory.instance(Ljava/lang/String;)Lnet/jpountz/xxhash/XXHashFactory;": "a6f3add52576b6553dc02ae9f3aa84aa54c82bb7d2243582afc9a64bc3ea0f1e",
++      "net/jpountz/xxhash/XXHashFactory.newStreamingHash32(I)Lnet/jpountz/xxhash/StreamingXXHash32;": "24adb5b78d345ec76ed0b6e67107f77358e4f285885c3ca9b28c2a043e9d438b",
++      "net/jpountz/xxhash/XXHashFactory.newStreamingHash64(J)Lnet/jpountz/xxhash/StreamingXXHash64;": "d390d23b62cf67df09e1d93633f66f8c2abe8232bf583f17a825e34f8faf6c89",
++      "net/jpountz/xxhash/XXHashFactory.safeInstance()Lnet/jpountz/xxhash/XXHashFactory;": "8c673611378eb4554f4d01ccfa5943c064ee02154eb39a26bf32bbfa4471d8f7",
++      "streams/Partitions.framed(I)[B": "b244516152feefbb53cfc90bf81cb44735a51818cf2e6377e25ceab26542db2e",
++      "streams/Partitions.history(I)I": "89275ca84a529e82801becb26bbae9095c48cafea392b8d5365d78a7a59da139",
++      "streams/Scalar32.digest([BIII)I": "18f2416e09e1e95c46be4e34367ce4bf57e9f1fb2a65fd90ecc3fbba65b3395d",
++      "streams/Scalar32.little([BI)I": "9e8f12a76dbf2c30388b9401ca1008b30d935cb047a87450c278429c4c894cff"
++    },
++    "visitedInstructions": 2036,
++    "executedInstructions": 303580,
++    "trustedOperations": {
++      "[B.clone()Ljava/lang/Object;": 72,
++      "java/lang/Class.getClassLoader()Ljava/lang/ClassLoader;": 4,
++      "java/lang/Class.getField(Ljava/lang/String;)Ljava/lang/reflect/Field;": 4,
++      "java/lang/ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;": 4,
++      "java/lang/StringBuilder.<init>()V": 4,
++      "java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;": 10,
++      "java/lang/StringBuilder.toString()Ljava/lang/String;": 4,
++      "java/lang/System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V": 2038,
++      "java/lang/reflect/Field.get(Ljava/lang/Object;)Ljava/lang/Object;": 4,
++      "java/util/Arrays.equals([B[B)Z": 72,
++      "java/util/Random.<init>()V": 1,
++      "java/util/Random.nextBytes([B)V": 1,
++      "java/util/Random.nextInt()I": 1
++    },
++    "rewrites": {
++      "byte_mask": 208,
++      "long_byte_mask": 192,
++      "long_count": 1,
++      "sign_twice": 192,
++      "unsigned_widening": 2
++    }
++  },
++  "coldUnderEnvironment": {
++    "status": "established",
++    "environment": [
++      "one thread runs the entry method, so a monitor is free and no other write reaches the factory's fields",
++      "the classes of the ordered class path are defined by one application loader, which Class.getClassLoader returns",
++      "ClassLoader.loadClass(name) returns the first class of that name on the ordered class path, or throws ClassNotFoundException",
++      "Class.getField(name).get(null) initialises the class and returns its public static field",
++      "java.util.Random returns unknown bytes and an unknown int",
++      "no agent, reflection or native code writes the library's private state"
++    ],
++    "lookups": [
++      {
++        "name": "net.jpountz.xxhash.XXHash32JavaSafe",
++        "sha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      {
++        "name": "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
++        "sha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      {
++        "name": "net.jpountz.xxhash.XXHash64JavaSafe",
++        "sha256": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a",
++        "origin": "lz4-java-1.8.0.jar"
++      },
++      {
++        "name": "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
++        "sha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653",
++        "origin": "lz4-java-1.8.0.jar"
++      }
++    ],
++    "selectors": 262144,
++    "results": {
++      "1": 262144
++    },
++    "firstRefutation": null,
++    "states": 5544,
++    "trustedOperations": {
++      "[B.clone()Ljava/lang/Object;": 72,
++      "java/lang/Class.getClassLoader()Ljava/lang/ClassLoader;": 144,
++      "java/lang/Class.getField(Ljava/lang/String;)Ljava/lang/reflect/Field;": 144,
++      "java/lang/ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;": 144,
++      "java/lang/StringBuilder.<init>()V": 144,
++      "java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;": 360,
++      "java/lang/StringBuilder.toString()Ljava/lang/String;": 144,
++      "java/lang/System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V": 2108,
++      "java/lang/reflect/Field.get(Ljava/lang/Object;)Ljava/lang/Object;": 144,
++      "java/util/Arrays.equals([B[B)Z": 72,
++      "java/util/Random.<init>()V": 36,
++      "java/util/Random.nextBytes([B)V": 36,
++      "java/util/Random.nextInt()I": 36
++    }
++  },
++  "outsideGuard": {
++    "-1": "throws java/lang/IllegalArgumentException",
++    "262144": "throws java/lang/IllegalArgumentException"
++  },
++  "falseAssertion": {
++    "status": "refuted",
++    "results": {
++      "1": 1
++    },
++    "firstRefutation": {
++      "selector": 0,
++      "result": 1,
++      "seed": 0,
++      "length": 0
++    },
++    "firstBlocker": null
++  },
++  "matchesPrediction": true,
++  "observation": {
++    "status": "established",
++    "firstBlocker": null,
++    "selectors": 262144,
++    "results": {
++      "1": 262144
++    },
++    "firstRefutation": null
++  },
++  "cost": {
++    "elapsedSeconds": 8.774,
++    "cpuSeconds": 4.776,
++    "peakRssBytes": 104984576,
++    "memoryMeasure": "getrusage ru_maxrss of the worker and of its waited-for children"
++  }
++}

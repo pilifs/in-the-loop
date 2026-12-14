@@ -1,0 +1,1105 @@
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/codec-1.14/controls/attempt.json
+@@ -0,0 +1,452 @@
++{
++  "schema": "stripe-arm/v1",
++  "binding": "codec-1.14",
++  "arm": "controls",
++  "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
++  "armSha256": "cebee182e13155dfc48c31ad3bd756cd3562f4cc3f02e8bc183ed4ec44f9602c",
++  "job": "20261214-090000-proof-follow-ups-3-s-controls-codec-1-14-1565b4ff",
++  "attempt": "20261214-090000-proof-follow-ups-3-s-controls-codec-1-14-1565b4ff.001.5c0b52",
++  "envelope": {
++    "cpus": 1,
++    "memoryLimit": "4G",
++    "seconds": 600,
++    "pinnedCpus": 1
++  },
++  "bound": {
++    "binding": "codec-1.14",
++    "claim": "stripe-boundary-equivalence",
++    "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver",
++    "member": "org/apache/commons/codec/digest/XXHash32#<init>(I)V, update([BII)V, getValue()J, reset()V",
++    "release": "1.14",
++    "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
++    "jarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
++    "caller": {
++      "streams/Partitions.class": "cb0fa3ae94caa3c0ef3066bc3e0a0df11a599a0aa1f089ecef48b6f9c8dbc2b4",
++      "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++    },
++    "entry": "streams.Partitions#history(I)I",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "premise": "a receiver the caller constructs on classes in their initial state",
++    "classpath": [
++      {
++        "role": "caller",
++        "classes": {
++          "streams/Partitions.class": "cb0fa3ae94caa3c0ef3066bc3e0a0df11a599a0aa1f089ecef48b6f9c8dbc2b4",
++          "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++        }
++      },
++      {
++        "role": "original",
++        "name": "commons-codec-1.14.jar",
++        "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9"
++      }
++    ]
++  },
++  "controls": {
++    "released": {
++      "cover": {
++        "status": "established",
++        "results": {
++          "1": 262144
++        },
++        "firstRefutation": null
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "released.stdout",
++          "stdoutSha256": "35a47c570e5c0b0b2d52dfe20ef26c2a086ab14eca36362c68c4cecf0d72b07c",
++          "stderr": "released.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "failures": 0,
++        "disagreements": 0,
++        "wrongByLeaf": {}
++      },
++      "countsAgree": true
++    },
++    "stale-reset": {
++      "site": {
++        "class": "org/apache/commons/codec/digest/XXHash32",
++        "method": "reset()V",
++        "pc": 11,
++        "was": "b5000a",
++        "is": "580000",
++        "meaning": "a reset that leaves the earlier tail live",
++        "originalClassSha256": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc",
++        "changedClassSha256": "d11e65d61beb68da57a1d10886202ad5c12dc94b44b8d518984770c6f24d839d",
++        "archiveSha256": "d44ef6ee547323e1a303a332eaca0f1248f1dd75e09de877dd7fa866d61a6e36"
++      },
++      "expected": {
++        "relation": "reset(live 1)",
++        "results": {
++          "-2": 262144
++        },
++        "replay": {
++          "0": -2
++        }
++      },
++      "relation": {
++        "status": "open",
++        "firstBlocker": "org/apache/commons/codec/digest/XXHash32: reset(live 1): live length 1, the model has 0"
++      },
++      "cover": {
++        "status": "refuted",
++        "results": {
++          "-2": 262144
++        },
++        "firstRefutation": {
++          "selector": 0,
++          "result": -2,
++          "seed": 0,
++          "length": 0
++        },
++        "firstBlocker": null
++      },
++      "replay": {
++        "0": -2
++      },
++      "releasedReplay": {
++        "0": 1
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "stale-reset.stdout",
++          "stdoutSha256": "fcd1d8fe467049be77f2a68b7a46f8c7a8c7fba403b34030409eeb0b435cea82",
++          "stderr": "stale-reset.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "failures": 262144,
++        "disagreements": 0,
++        "wrongByLeaf": {
++          "0:0": 1,
++          "0:1": 1,
++          "0:2": 2,
++          "0:3": 4,
++          "0:4": 8,
++          "0:5": 16,
++          "0:6": 32,
++          "0:7": 64,
++          "0:8": 128,
++          "0:9": 256,
++          "0:10": 512,
++          "0:11": 1024,
++          "0:12": 2048,
++          "0:13": 4096,
++          "0:14": 8192,
++          "0:15": 16384,
++          "0:16": 32768,
++          "0:17": 65536,
++          "-1:0": 1,
++          "-1:1": 1,
++          "-1:2": 2,
++          "-1:3": 4,
++          "-1:4": 8,
++          "-1:5": 16,
++          "-1:6": 32,
++          "-1:7": 64,
++          "-1:8": 128,
++          "-1:9": 256,
++          "-1:10": 512,
++          "-1:11": 1024,
++          "-1:12": 2048,
++          "-1:13": 4096,
++          "-1:14": 8192,
++          "-1:15": 16384,
++          "-1:16": 32768,
++          "-1:17": 65536
++        }
++      },
++      "countsAgree": true,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "missing-crossing-byte": {
++      "site": {
++        "class": "org/apache/commons/codec/digest/XXHash32",
++        "method": "update([BII)V",
++        "pc": 64,
++        "was": "1010",
++        "is": "100f",
++        "meaning": "the copy that completes a stripe takes one byte fewer",
++        "originalClassSha256": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc",
++        "changedClassSha256": "5bac44c035947b918ca0fcc9886fbdb4d21728b4af62320c7c1b054a2b1f8a5f",
++        "archiveSha256": "d648aefb958db68a806c5847412bffe7efc04669727be93a1a81f4a509e6cbbb"
++      },
++      "expected": {
++        "relation": "update(live 1, length 15, offset 0)",
++        "cover": "read of a dead cell",
++        "replay": {
++          "32768": 1,
++          "49152": -3
++        }
++      },
++      "relation": {
++        "status": "open",
++        "firstBlocker": "org/apache/commons/codec/digest/XXHash32 update(live 1, length 15, offset 0): lane 3 is (bvmul (bvor (bvshl (bvadd d (bvmul (bvor (bvor (bvor (zext x11) (bvshl (zext x12) #x00000008)) (bvshl (zext x13) #x00000010)) (bvshl (zext dead15) #x00000018)) #x85ebca77)) #x0000000d) (bvlshr (bvadd d (bvmul (bvor (bvor (bvor (zext x11) (bvshl (zext x12) #x00000008)) (bvshl (zext x13) #x00000010)) (bvshl (zex"
++      },
++      "cover": {
++        "status": "open",
++        "results": null,
++        "firstRefutation": null,
++        "firstBlocker": "org/apache/commons/codec/digest/XXHash32.getInt([BI)I@37: read of a dead cell [15]"
++      },
++      "replay": {
++        "32768": 1,
++        "49152": -3
++      },
++      "releasedReplay": {
++        "32768": 1,
++        "49152": 1
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "missing-crossing-byte.stdout",
++          "stdoutSha256": "d5c9e3ccad767d7957fcb85d2d1006e4c0e672aab685e62e5bc19969fe97dd52",
++          "stderr": "missing-crossing-byte.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "failures": 196602,
++        "disagreements": 0,
++        "wrongByLeaf": {
++          "0:16": 32767,
++          "0:17": 65534,
++          "-1:16": 32767,
++          "-1:17": 65534
++        }
++      },
++      "countsAgree": null,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "signed-widening": {
++      "site": {
++        "class": "org/apache/commons/codec/digest/XXHash32",
++        "method": "getValue()J",
++        "pc": 187,
++        "was": "1400167f",
++        "is": "00000000",
++        "meaning": "the digest is widened with its sign",
++        "originalClassSha256": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc",
++        "changedClassSha256": "01ee7352daf9a94f5d7253c5129fa591d788b78411e1ebcf30eafae8e7ad9995",
++        "archiveSha256": "b2986099c2611d7c51d41835e8211fb9e2dfa8c940613d77b94450303e2c9150"
++      },
++      "expected": {
++        "relation": "read(live 0, no stripe folded)",
++        "results": {
++          "-1": 262144
++        },
++        "replay": {
++          "0": -1
++        }
++      },
++      "relation": {
++        "status": "open",
++        "firstBlocker": "org/apache/commons/codec/digest/XXHash32 read(live 0, no stripe folded): (sext (bvxor (bvmul (bvxor (bvmul (bvxor (bvadd (bvadd c #x165667b1) total) (bvlshr (bvadd (bvadd c #x165667b1) total) #x0000000f)) #x85ebca77) (bvlshr (bvmul (bvxor (bvadd (bvadd c #x165667b1) total) (bvlshr (bvadd (bvadd c #x165667b1) total) #x0000000f)) #x85ebca77) #x0000000d)) #xc2b2ae3d) (bvlshr (bvmul (bvxor (bvmul (bvx"
++      },
++      "cover": {
++        "status": "refuted",
++        "results": {
++          "-1": 262144
++        },
++        "firstRefutation": {
++          "selector": 0,
++          "result": -1,
++          "seed": 0,
++          "length": 0
++        },
++        "firstBlocker": null
++      },
++      "replay": {
++        "0": -1
++      },
++      "releasedReplay": {
++        "0": 1
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "signed-widening.stdout",
++          "stdoutSha256": "fcd1d8fe467049be77f2a68b7a46f8c7a8c7fba403b34030409eeb0b435cea82",
++          "stderr": "signed-widening.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "failures": 262144,
++        "disagreements": 0,
++        "wrongByLeaf": {
++          "0:0": 1,
++          "0:1": 1,
++          "0:2": 2,
++          "0:3": 4,
++          "0:4": 8,
++          "0:5": 16,
++          "0:6": 32,
++          "0:7": 64,
++          "0:8": 128,
++          "0:9": 256,
++          "0:10": 512,
++          "0:11": 1024,
++          "0:12": 2048,
++          "0:13": 4096,
++          "0:14": 8192,
++          "0:15": 16384,
++          "0:16": 32768,
++          "0:17": 65536,
++          "-1:0": 1,
++          "-1:1": 1,
++          "-1:2": 2,
++          "-1:3": 4,
++          "-1:4": 8,
++          "-1:5": 16,
++          "-1:6": 32,
++          "-1:7": 64,
++          "-1:8": 128,
++          "-1:9": 256,
++          "-1:10": 512,
++          "-1:11": 1024,
++          "-1:12": 2048,
++          "-1:13": 4096,
++          "-1:14": 8192,
++          "-1:15": 16384,
++          "-1:16": 32768,
++          "-1:17": 65536
++        }
++      },
++      "countsAgree": true,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "swapped-helper": {
++      "site": {
++        "class": "org/apache/commons/codec/digest/XXHash32",
++        "method": "getInt([BI)I",
++        "pc": 16,
++        "was": "1008",
++        "is": "1009",
++        "meaning": "the little-endian read shifts its second byte by nine",
++        "originalClassSha256": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc",
++        "changedClassSha256": "81943ac23527d3bb045c007f274e227ae775b1c4d8f12a9f7eb7be2c12efaeff",
++        "archiveSha256": "2656cc79be06b18debd96f8a10862f424229f0db4379590e482fb5cb07bdc7ed"
++      },
++      "expected": {
++        "relation": "update(live 0, length 16, offset 0)",
++        "results": {
++          "-1": 262144
++        },
++        "replay": {
++          "0": -1
++        }
++      },
++      "relation": {
++        "status": "open",
++        "firstBlocker": "org/apache/commons/codec/digest/XXHash32 update(live 0, length 16, offset 0): lane 0 is (bvmul (bvor (bvshl (bvadd a (bvmul (bvor (bvor (bvor (zext x0) (bvshl (zext x1) #x00000009)) (bvshl (zext x2) #x00000010)) (bvshl (zext x3) #x00000018)) #x85ebca77)) #x0000000d) (bvlshr (bvadd a (bvmul (bvor (bvor (bvor (zext x0) (bvshl (zext x1) #x00000009)) (bvshl (zext x2) #x00000010)) (bvshl (zext x3) #x00"
++      },
++      "cover": {
++        "status": "refuted",
++        "results": {
++          "-1": 262144
++        },
++        "firstRefutation": {
++          "selector": 0,
++          "result": -1,
++          "seed": 0,
++          "length": 0
++        },
++        "firstBlocker": null
++      },
++      "replay": {
++        "0": -1
++      },
++      "releasedReplay": {
++        "0": 1
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "swapped-helper.stdout",
++          "stdoutSha256": "fcd1d8fe467049be77f2a68b7a46f8c7a8c7fba403b34030409eeb0b435cea82",
++          "stderr": "swapped-helper.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "failures": 262144,
++        "disagreements": 0,
++        "wrongByLeaf": {
++          "0:0": 1,
++          "0:1": 1,
++          "0:2": 2,
++          "0:3": 4,
++          "0:4": 8,
++          "0:5": 16,
++          "0:6": 32,
++          "0:7": 64,
++          "0:8": 128,
++          "0:9": 256,
++          "0:10": 512,
++          "0:11": 1024,
++          "0:12": 2048,
++          "0:13": 4096,
++          "0:14": 8192,
++          "0:15": 16384,
++          "0:16": 32768,
++          "0:17": 65536,
++          "-1:0": 1,
++          "-1:1": 1,
++          "-1:2": 2,
++          "-1:3": 4,
++          "-1:4": 8,
++          "-1:5": 16,
++          "-1:6": 32,
++          "-1:7": 64,
++          "-1:8": 128,
++          "-1:9": 256,
++          "-1:10": 512,
++          "-1:11": 1024,
++          "-1:12": 2048,
++          "-1:13": 4096,
++          "-1:14": 8192,
++          "-1:15": 16384,
++          "-1:16": 32768,
++          "-1:17": 65536
++        }
++      },
++      "countsAgree": true,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "replaced-caller-and-scalar": {
++      "classes": {
++        "streams/Partitions.class": "cf9ebcf03eb3eb70386f338908695d43476e4736662deb577bbb50d35e0ba02b",
++        "streams/Scalar32.class": "be056af09f7381cc1656a6e9b5a243b72e65cc0d0154669847932b1bd2a7aeae"
++      },
++      "registered": {
++        "streams/Partitions.class": "cb0fa3ae94caa3c0ef3066bc3e0a0df11a599a0aa1f089ecef48b6f9c8dbc2b4",
++        "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++      },
++      "bindingRefused": true,
++      "cover": {
++        "results": {
++          "-1": 2
++        },
++        "firstRefutation": {
++          "selector": 0,
++          "result": -1,
++          "seed": 0,
++          "length": 0
++        }
++      },
++      "noticed": true
++    }
++  },
++  "observation": {
++    "status": "established",
++    "firstBlocker": null
++  },
++  "cost": {
++    "elapsedSeconds": 53.927,
++    "cpuSeconds": 11.259,
++    "peakRssBytes": 116420608,
++    "memoryMeasure": "getrusage ru_maxrss of the worker and of its waited-for children"
++  }
++}
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/codec-1.14/controls/missing-crossing-byte.stdout
+@@ -0,0 +1,36 @@
++{"seed":0,"length":0,"base":0,"cases":1,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":1,"base":1,"cases":1,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":2,"base":2,"cases":2,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":3,"base":4,"cases":4,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":4,"base":8,"cases":8,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":5,"base":16,"cases":16,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":6,"base":32,"cases":32,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":7,"base":64,"cases":64,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":8,"base":128,"cases":128,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":9,"base":256,"cases":256,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":10,"base":512,"cases":512,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":11,"base":1024,"cases":1024,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":12,"base":2048,"cases":2048,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":13,"base":4096,"cases":4096,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":14,"base":8192,"cases":8192,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":15,"base":16384,"cases":16384,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":16,"base":32768,"cases":32768,"wrong":32767,"disagreements":0,"vector":true}
++{"seed":0,"length":17,"base":65536,"cases":65536,"wrong":65534,"disagreements":0,"vector":true}
++{"seed":-1,"length":0,"base":131072,"cases":1,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":1,"base":131073,"cases":1,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":2,"base":131074,"cases":2,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":3,"base":131076,"cases":4,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":4,"base":131080,"cases":8,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":5,"base":131088,"cases":16,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":6,"base":131104,"cases":32,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":7,"base":131136,"cases":64,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":8,"base":131200,"cases":128,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":9,"base":131328,"cases":256,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":10,"base":131584,"cases":512,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":11,"base":132096,"cases":1024,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":12,"base":133120,"cases":2048,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":13,"base":135168,"cases":4096,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":14,"base":139264,"cases":8192,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":15,"base":147456,"cases":16384,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":16,"base":163840,"cases":32768,"wrong":32767,"disagreements":0,"vector":true}
++{"seed":-1,"length":17,"base":196608,"cases":65536,"wrong":65534,"disagreements":0,"vector":true}
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/codec-1.14/controls/released.stdout
+@@ -0,0 +1,36 @@
++{"seed":0,"length":0,"base":0,"cases":1,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":1,"base":1,"cases":1,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":2,"base":2,"cases":2,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":3,"base":4,"cases":4,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":4,"base":8,"cases":8,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":5,"base":16,"cases":16,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":6,"base":32,"cases":32,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":7,"base":64,"cases":64,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":8,"base":128,"cases":128,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":9,"base":256,"cases":256,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":10,"base":512,"cases":512,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":11,"base":1024,"cases":1024,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":12,"base":2048,"cases":2048,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":13,"base":4096,"cases":4096,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":14,"base":8192,"cases":8192,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":15,"base":16384,"cases":16384,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":16,"base":32768,"cases":32768,"wrong":0,"disagreements":0,"vector":true}
++{"seed":0,"length":17,"base":65536,"cases":65536,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":0,"base":131072,"cases":1,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":1,"base":131073,"cases":1,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":2,"base":131074,"cases":2,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":3,"base":131076,"cases":4,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":4,"base":131080,"cases":8,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":5,"base":131088,"cases":16,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":6,"base":131104,"cases":32,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":7,"base":131136,"cases":64,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":8,"base":131200,"cases":128,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":9,"base":131328,"cases":256,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":10,"base":131584,"cases":512,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":11,"base":132096,"cases":1024,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":12,"base":133120,"cases":2048,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":13,"base":135168,"cases":4096,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":14,"base":139264,"cases":8192,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":15,"base":147456,"cases":16384,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":16,"base":163840,"cases":32768,"wrong":0,"disagreements":0,"vector":true}
++{"seed":-1,"length":17,"base":196608,"cases":65536,"wrong":0,"disagreements":0,"vector":true}
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/codec-1.14/controls/signed-widening.stdout
+@@ -0,0 +1,36 @@
++{"seed":0,"length":0,"base":0,"cases":1,"wrong":1,"disagreements":0,"vector":true}
++{"seed":0,"length":1,"base":1,"cases":1,"wrong":1,"disagreements":0,"vector":true}
++{"seed":0,"length":2,"base":2,"cases":2,"wrong":2,"disagreements":0,"vector":true}
++{"seed":0,"length":3,"base":4,"cases":4,"wrong":4,"disagreements":0,"vector":true}
++{"seed":0,"length":4,"base":8,"cases":8,"wrong":8,"disagreements":0,"vector":true}
++{"seed":0,"length":5,"base":16,"cases":16,"wrong":16,"disagreements":0,"vector":true}
++{"seed":0,"length":6,"base":32,"cases":32,"wrong":32,"disagreements":0,"vector":true}
++{"seed":0,"length":7,"base":64,"cases":64,"wrong":64,"disagreements":0,"vector":true}
++{"seed":0,"length":8,"base":128,"cases":128,"wrong":128,"disagreements":0,"vector":true}
++{"seed":0,"length":9,"base":256,"cases":256,"wrong":256,"disagreements":0,"vector":true}
++{"seed":0,"length":10,"base":512,"cases":512,"wrong":512,"disagreements":0,"vector":true}
++{"seed":0,"length":11,"base":1024,"cases":1024,"wrong":1024,"disagreements":0,"vector":true}
++{"seed":0,"length":12,"base":2048,"cases":2048,"wrong":2048,"disagreements":0,"vector":true}
++{"seed":0,"length":13,"base":4096,"cases":4096,"wrong":4096,"disagreements":0,"vector":true}
++{"seed":0,"length":14,"base":8192,"cases":8192,"wrong":8192,"disagreements":0,"vector":true}
++{"seed":0,"length":15,"base":16384,"cases":16384,"wrong":16384,"disagreements":0,"vector":true}
++{"seed":0,"length":16,"base":32768,"cases":32768,"wrong":32768,"disagreements":0,"vector":true}
++{"seed":0,"length":17,"base":65536,"cases":65536,"wrong":65536,"disagreements":0,"vector":true}
++{"seed":-1,"length":0,"base":131072,"cases":1,"wrong":1,"disagreements":0,"vector":true}
++{"seed":-1,"length":1,"base":131073,"cases":1,"wrong":1,"disagreements":0,"vector":true}
++{"seed":-1,"length":2,"base":131074,"cases":2,"wrong":2,"disagreements":0,"vector":true}
++{"seed":-1,"length":3,"base":131076,"cases":4,"wrong":4,"disagreements":0,"vector":true}
++{"seed":-1,"length":4,"base":131080,"cases":8,"wrong":8,"disagreements":0,"vector":true}
++{"seed":-1,"length":5,"base":131088,"cases":16,"wrong":16,"disagreements":0,"vector":true}
++{"seed":-1,"length":6,"base":131104,"cases":32,"wrong":32,"disagreements":0,"vector":true}
++{"seed":-1,"length":7,"base":131136,"cases":64,"wrong":64,"disagreements":0,"vector":true}
++{"seed":-1,"length":8,"base":131200,"cases":128,"wrong":128,"disagreements":0,"vector":true}
++{"seed":-1,"length":9,"base":131328,"cases":256,"wrong":256,"disagreements":0,"vector":true}
++{"seed":-1,"length":10,"base":131584,"cases":512,"wrong":512,"disagreements":0,"vector":true}
++{"seed":-1,"length":11,"base":132096,"cases":1024,"wrong":1024,"disagreements":0,"vector":true}
++{"seed":-1,"length":12,"base":133120,"cases":2048,"wrong":2048,"disagreements":0,"vector":true}
++{"seed":-1,"length":13,"base":135168,"cases":4096,"wrong":4096,"disagreements":0,"vector":true}
++{"seed":-1,"length":14,"base":139264,"cases":8192,"wrong":8192,"disagreements":0,"vector":true}
++{"seed":-1,"length":15,"base":147456,"cases":16384,"wrong":16384,"disagreements":0,"vector":true}
++{"seed":-1,"length":16,"base":163840,"cases":32768,"wrong":32768,"disagreements":0,"vector":true}
++{"seed":-1,"length":17,"base":196608,"cases":65536,"wrong":65536,"disagreements":0,"vector":true}
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/codec-1.14/controls/stale-reset.stdout
+@@ -0,0 +1,36 @@
++{"seed":0,"length":0,"base":0,"cases":1,"wrong":1,"disagreements":0,"vector":true}
++{"seed":0,"length":1,"base":1,"cases":1,"wrong":1,"disagreements":0,"vector":true}
++{"seed":0,"length":2,"base":2,"cases":2,"wrong":2,"disagreements":0,"vector":true}
++{"seed":0,"length":3,"base":4,"cases":4,"wrong":4,"disagreements":0,"vector":true}
++{"seed":0,"length":4,"base":8,"cases":8,"wrong":8,"disagreements":0,"vector":true}
++{"seed":0,"length":5,"base":16,"cases":16,"wrong":16,"disagreements":0,"vector":true}
++{"seed":0,"length":6,"base":32,"cases":32,"wrong":32,"disagreements":0,"vector":true}
++{"seed":0,"length":7,"base":64,"cases":64,"wrong":64,"disagreements":0,"vector":true}
++{"seed":0,"length":8,"base":128,"cases":128,"wrong":128,"disagreements":0,"vector":true}
++{"seed":0,"length":9,"base":256,"cases":256,"wrong":256,"disagreements":0,"vector":true}
++{"seed":0,"length":10,"base":512,"cases":512,"wrong":512,"disagreements":0,"vector":true}
++{"seed":0,"length":11,"base":1024,"cases":1024,"wrong":1024,"disagreements":0,"vector":true}
++{"seed":0,"length":12,"base":2048,"cases":2048,"wrong":2048,"disagreements":0,"vector":true}
++{"seed":0,"length":13,"base":4096,"cases":4096,"wrong":4096,"disagreements":0,"vector":true}
++{"seed":0,"length":14,"base":8192,"cases":8192,"wrong":8192,"disagreements":0,"vector":true}
++{"seed":0,"length":15,"base":16384,"cases":16384,"wrong":16384,"disagreements":0,"vector":true}
++{"seed":0,"length":16,"base":32768,"cases":32768,"wrong":32768,"disagreements":0,"vector":true}
++{"seed":0,"length":17,"base":65536,"cases":65536,"wrong":65536,"disagreements":0,"vector":true}
++{"seed":-1,"length":0,"base":131072,"cases":1,"wrong":1,"disagreements":0,"vector":true}
++{"seed":-1,"length":1,"base":131073,"cases":1,"wrong":1,"disagreements":0,"vector":true}
++{"seed":-1,"length":2,"base":131074,"cases":2,"wrong":2,"disagreements":0,"vector":true}
++{"seed":-1,"length":3,"base":131076,"cases":4,"wrong":4,"disagreements":0,"vector":true}
++{"seed":-1,"length":4,"base":131080,"cases":8,"wrong":8,"disagreements":0,"vector":true}
++{"seed":-1,"length":5,"base":131088,"cases":16,"wrong":16,"disagreements":0,"vector":true}
++{"seed":-1,"length":6,"base":131104,"cases":32,"wrong":32,"disagreements":0,"vector":true}
++{"seed":-1,"length":7,"base":131136,"cases":64,"wrong":64,"disagreements":0,"vector":true}
++{"seed":-1,"length":8,"base":131200,"cases":128,"wrong":128,"disagreements":0,"vector":true}
++{"seed":-1,"length":9,"base":131328,"cases":256,"wrong":256,"disagreements":0,"vector":true}
++{"seed":-1,"length":10,"base":131584,"cases":512,"wrong":512,"disagreements":0,"vector":true}
++{"seed":-1,"length":11,"base":132096,"cases":1024,"wrong":1024,"disagreements":0,"vector":true}
++{"seed":-1,"length":12,"base":133120,"cases":2048,"wrong":2048,"disagreements":0,"vector":true}
++{"seed":-1,"length":13,"base":135168,"cases":4096,"wrong":4096,"disagreements":0,"vector":true}
++{"seed":-1,"length":14,"base":139264,"cases":8192,"wrong":8192,"disagreements":0,"vector":true}
++{"seed":-1,"length":15,"base":147456,"cases":16384,"wrong":16384,"disagreements":0,"vector":true}
++{"seed":-1,"length":16,"base":163840,"cases":32768,"wrong":32768,"disagreements":0,"vector":true}
++{"seed":-1,"length":17,"base":196608,"cases":65536,"wrong":65536,"disagreements":0,"vector":true}
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/codec-1.14/controls/swapped-helper.stdout
+@@ -0,0 +1,36 @@
++{"seed":0,"length":0,"base":0,"cases":1,"wrong":1,"disagreements":0,"vector":true}
++{"seed":0,"length":1,"base":1,"cases":1,"wrong":1,"disagreements":0,"vector":true}
++{"seed":0,"length":2,"base":2,"cases":2,"wrong":2,"disagreements":0,"vector":true}
++{"seed":0,"length":3,"base":4,"cases":4,"wrong":4,"disagreements":0,"vector":true}
++{"seed":0,"length":4,"base":8,"cases":8,"wrong":8,"disagreements":0,"vector":true}
++{"seed":0,"length":5,"base":16,"cases":16,"wrong":16,"disagreements":0,"vector":true}
++{"seed":0,"length":6,"base":32,"cases":32,"wrong":32,"disagreements":0,"vector":true}
++{"seed":0,"length":7,"base":64,"cases":64,"wrong":64,"disagreements":0,"vector":true}
++{"seed":0,"length":8,"base":128,"cases":128,"wrong":128,"disagreements":0,"vector":true}
++{"seed":0,"length":9,"base":256,"cases":256,"wrong":256,"disagreements":0,"vector":true}
++{"seed":0,"length":10,"base":512,"cases":512,"wrong":512,"disagreements":0,"vector":true}
++{"seed":0,"length":11,"base":1024,"cases":1024,"wrong":1024,"disagreements":0,"vector":true}
++{"seed":0,"length":12,"base":2048,"cases":2048,"wrong":2048,"disagreements":0,"vector":true}
++{"seed":0,"length":13,"base":4096,"cases":4096,"wrong":4096,"disagreements":0,"vector":true}
++{"seed":0,"length":14,"base":8192,"cases":8192,"wrong":8192,"disagreements":0,"vector":true}
++{"seed":0,"length":15,"base":16384,"cases":16384,"wrong":16384,"disagreements":0,"vector":true}
++{"seed":0,"length":16,"base":32768,"cases":32768,"wrong":32768,"disagreements":0,"vector":true}
++{"seed":0,"length":17,"base":65536,"cases":65536,"wrong":65536,"disagreements":0,"vector":true}
++{"seed":-1,"length":0,"base":131072,"cases":1,"wrong":1,"disagreements":0,"vector":true}
++{"seed":-1,"length":1,"base":131073,"cases":1,"wrong":1,"disagreements":0,"vector":true}
++{"seed":-1,"length":2,"base":131074,"cases":2,"wrong":2,"disagreements":0,"vector":true}
++{"seed":-1,"length":3,"base":131076,"cases":4,"wrong":4,"disagreements":0,"vector":true}
++{"seed":-1,"length":4,"base":131080,"cases":8,"wrong":8,"disagreements":0,"vector":true}
++{"seed":-1,"length":5,"base":131088,"cases":16,"wrong":16,"disagreements":0,"vector":true}
++{"seed":-1,"length":6,"base":131104,"cases":32,"wrong":32,"disagreements":0,"vector":true}
++{"seed":-1,"length":7,"base":131136,"cases":64,"wrong":64,"disagreements":0,"vector":true}
++{"seed":-1,"length":8,"base":131200,"cases":128,"wrong":128,"disagreements":0,"vector":true}
++{"seed":-1,"length":9,"base":131328,"cases":256,"wrong":256,"disagreements":0,"vector":true}
++{"seed":-1,"length":10,"base":131584,"cases":512,"wrong":512,"disagreements":0,"vector":true}
++{"seed":-1,"length":11,"base":132096,"cases":1024,"wrong":1024,"disagreements":0,"vector":true}
++{"seed":-1,"length":12,"base":133120,"cases":2048,"wrong":2048,"disagreements":0,"vector":true}
++{"seed":-1,"length":13,"base":135168,"cases":4096,"wrong":4096,"disagreements":0,"vector":true}
++{"seed":-1,"length":14,"base":139264,"cases":8192,"wrong":8192,"disagreements":0,"vector":true}
++{"seed":-1,"length":15,"base":147456,"cases":16384,"wrong":16384,"disagreements":0,"vector":true}
++{"seed":-1,"length":16,"base":163840,"cases":32768,"wrong":32768,"disagreements":0,"vector":true}
++{"seed":-1,"length":17,"base":196608,"cases":65536,"wrong":65536,"disagreements":0,"vector":true}
+--- /dev/null
++++ b/verification/experiments/proof-follow-ups/attempts/codec-1.14/controls/attempt.json
+@@ -0,0 +1,452 @@
++{
++  "schema": "stripe-arm/v1",
++  "binding": "codec-1.14",
++  "arm": "controls",
++  "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
++  "armSha256": "cebee182e13155dfc48c31ad3bd756cd3562f4cc3f02e8bc183ed4ec44f9602c",
++  "job": "20261214-090000-proof-follow-ups-3-s-controls-codec-1-14-1565b4ff",
++  "attempt": "20261214-090000-proof-follow-ups-3-s-controls-codec-1-14-1565b4ff.001.5c0b52",
++  "envelope": {
++    "cpus": 1,
++    "memoryLimit": "4G",
++    "seconds": 600,
++    "pinnedCpus": 1
++  },
++  "bound": {
++    "binding": "codec-1.14",
++    "claim": "stripe-boundary-equivalence",
++    "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver",
++    "member": "org/apache/commons/codec/digest/XXHash32#<init>(I)V, update([BII)V, getValue()J, reset()V",
++    "release": "1.14",
++    "revision": "af7b94750e2178b8437d9812b28e36ac87a455f2",
++    "jarSha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
++    "caller": {
++      "streams/Partitions.class": "cb0fa3ae94caa3c0ef3066bc3e0a0df11a599a0aa1f089ecef48b6f9c8dbc2b4",
++      "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++    },
++    "entry": "streams.Partitions#history(I)I",
++    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++    "premise": "a receiver the caller constructs on classes in their initial state",
++    "classpath": [
++      {
++        "role": "caller",
++        "classes": {
++          "streams/Partitions.class": "cb0fa3ae94caa3c0ef3066bc3e0a0df11a599a0aa1f089ecef48b6f9c8dbc2b4",
++          "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++        }
++      },
++      {
++        "role": "original",
++        "name": "commons-codec-1.14.jar",
++        "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9"
++      }
++    ]
++  },
++  "controls": {
++    "released": {
++      "cover": {
++        "status": "established",
++        "results": {
++          "1": 262144
++        },
++        "firstRefutation": null
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "released.stdout",
++          "stdoutSha256": "35a47c570e5c0b0b2d52dfe20ef26c2a086ab14eca36362c68c4cecf0d72b07c",
++          "stderr": "released.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "failures": 0,
++        "disagreements": 0,
++        "wrongByLeaf": {}
++      },
++      "countsAgree": true
++    },
++    "stale-reset": {
++      "site": {
++        "class": "org/apache/commons/codec/digest/XXHash32",
++        "method": "reset()V",
++        "pc": 11,
++        "was": "b5000a",
++        "is": "580000",
++        "meaning": "a reset that leaves the earlier tail live",
++        "originalClassSha256": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc",
++        "changedClassSha256": "d11e65d61beb68da57a1d10886202ad5c12dc94b44b8d518984770c6f24d839d",
++        "archiveSha256": "d44ef6ee547323e1a303a332eaca0f1248f1dd75e09de877dd7fa866d61a6e36"
++      },
++      "expected": {
++        "relation": "reset(live 1)",
++        "results": {
++          "-2": 262144
++        },
++        "replay": {
++          "0": -2
++        }
++      },
++      "relation": {
++        "status": "open",
++        "firstBlocker": "org/apache/commons/codec/digest/XXHash32: reset(live 1): live length 1, the model has 0"
++      },
++      "cover": {
++        "status": "refuted",
++        "results": {
++          "-2": 262144
++        },
++        "firstRefutation": {
++          "selector": 0,
++          "result": -2,
++          "seed": 0,
++          "length": 0
++        },
++        "firstBlocker": null
++      },
++      "replay": {
++        "0": -2
++      },
++      "releasedReplay": {
++        "0": 1
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "stale-reset.stdout",
++          "stdoutSha256": "fcd1d8fe467049be77f2a68b7a46f8c7a8c7fba403b34030409eeb0b435cea82",
++          "stderr": "stale-reset.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "failures": 262144,
++        "disagreements": 0,
++        "wrongByLeaf": {
++          "0:0": 1,
++          "0:1": 1,
++          "0:2": 2,
++          "0:3": 4,
++          "0:4": 8,
++          "0:5": 16,
++          "0:6": 32,
++          "0:7": 64,
++          "0:8": 128,
++          "0:9": 256,
++          "0:10": 512,
++          "0:11": 1024,
++          "0:12": 2048,
++          "0:13": 4096,
++          "0:14": 8192,
++          "0:15": 16384,
++          "0:16": 32768,
++          "0:17": 65536,
++          "-1:0": 1,
++          "-1:1": 1,
++          "-1:2": 2,
++          "-1:3": 4,
++          "-1:4": 8,
++          "-1:5": 16,
++          "-1:6": 32,
++          "-1:7": 64,
++          "-1:8": 128,
++          "-1:9": 256,
++          "-1:10": 512,
++          "-1:11": 1024,
++          "-1:12": 2048,
++          "-1:13": 4096,
++          "-1:14": 8192,
++          "-1:15": 16384,
++          "-1:16": 32768,
++          "-1:17": 65536
++        }
++      },
++      "countsAgree": true,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "missing-crossing-byte": {
++      "site": {
++        "class": "org/apache/commons/codec/digest/XXHash32",
++        "method": "update([BII)V",
++        "pc": 64,
++        "was": "1010",
++        "is": "100f",
++        "meaning": "the copy that completes a stripe takes one byte fewer",
++        "originalClassSha256": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc",
++        "changedClassSha256": "5bac44c035947b918ca0fcc9886fbdb4d21728b4af62320c7c1b054a2b1f8a5f",
++        "archiveSha256": "d648aefb958db68a806c5847412bffe7efc04669727be93a1a81f4a509e6cbbb"
++      },
++      "expected": {
++        "relation": "update(live 1, length 15, offset 0)",
++        "cover": "read of a dead cell",
++        "replay": {
++          "32768": 1,
++          "49152": -3
++        }
++      },
++      "relation": {
++        "status": "open",
++        "firstBlocker": "org/apache/commons/codec/digest/XXHash32 update(live 1, length 15, offset 0): lane 3 is (bvmul (bvor (bvshl (bvadd d (bvmul (bvor (bvor (bvor (zext x11) (bvshl (zext x12) #x00000008)) (bvshl (zext x13) #x00000010)) (bvshl (zext dead15) #x00000018)) #x85ebca77)) #x0000000d) (bvlshr (bvadd d (bvmul (bvor (bvor (bvor (zext x11) (bvshl (zext x12) #x00000008)) (bvshl (zext x13) #x00000010)) (bvshl (zex"
++      },
++      "cover": {
++        "status": "open",
++        "results": null,
++        "firstRefutation": null,
++        "firstBlocker": "org/apache/commons/codec/digest/XXHash32.getInt([BI)I@37: read of a dead cell [15]"
++      },
++      "replay": {
++        "32768": 1,
++        "49152": -3
++      },
++      "releasedReplay": {
++        "32768": 1,
++        "49152": 1
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "missing-crossing-byte.stdout",
++          "stdoutSha256": "d5c9e3ccad767d7957fcb85d2d1006e4c0e672aab685e62e5bc19969fe97dd52",
++          "stderr": "missing-crossing-byte.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "failures": 196602,
++        "disagreements": 0,
++        "wrongByLeaf": {
++          "0:16": 32767,
++          "0:17": 65534,
++          "-1:16": 32767,
++          "-1:17": 65534
++        }
++      },
++      "countsAgree": null,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "signed-widening": {
++      "site": {
++        "class": "org/apache/commons/codec/digest/XXHash32",
++        "method": "getValue()J",
++        "pc": 187,
++        "was": "1400167f",
++        "is": "00000000",
++        "meaning": "the digest is widened with its sign",
++        "originalClassSha256": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc",
++        "changedClassSha256": "01ee7352daf9a94f5d7253c5129fa591d788b78411e1ebcf30eafae8e7ad9995",
++        "archiveSha256": "b2986099c2611d7c51d41835e8211fb9e2dfa8c940613d77b94450303e2c9150"
++      },
++      "expected": {
++        "relation": "read(live 0, no stripe folded)",
++        "results": {
++          "-1": 262144
++        },
++        "replay": {
++          "0": -1
++        }
++      },
++      "relation": {
++        "status": "open",
++        "firstBlocker": "org/apache/commons/codec/digest/XXHash32 read(live 0, no stripe folded): (sext (bvxor (bvmul (bvxor (bvmul (bvxor (bvadd (bvadd c #x165667b1) total) (bvlshr (bvadd (bvadd c #x165667b1) total) #x0000000f)) #x85ebca77) (bvlshr (bvmul (bvxor (bvadd (bvadd c #x165667b1) total) (bvlshr (bvadd (bvadd c #x165667b1) total) #x0000000f)) #x85ebca77) #x0000000d)) #xc2b2ae3d) (bvlshr (bvmul (bvxor (bvmul (bvx"
++      },
++      "cover": {
++        "status": "refuted",
++        "results": {
++          "-1": 262144
++        },
++        "firstRefutation": {
++          "selector": 0,
++          "result": -1,
++          "seed": 0,
++          "length": 0
++        },
++        "firstBlocker": null
++      },
++      "replay": {
++        "0": -1
++      },
++      "releasedReplay": {
++        "0": 1
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "signed-widening.stdout",
++          "stdoutSha256": "fcd1d8fe467049be77f2a68b7a46f8c7a8c7fba403b34030409eeb0b435cea82",
++          "stderr": "signed-widening.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "failures": 262144,
++        "disagreements": 0,
++        "wrongByLeaf": {
++          "0:0": 1,
++          "0:1": 1,
++          "0:2": 2,
++          "0:3": 4,
++          "0:4": 8,
++          "0:5": 16,
++          "0:6": 32,
++          "0:7": 64,
++          "0:8": 128,
++          "0:9": 256,
++          "0:10": 512,
++          "0:11": 1024,
++          "0:12": 2048,
++          "0:13": 4096,
++          "0:14": 8192,
++          "0:15": 16384,
++          "0:16": 32768,
++          "0:17": 65536,
++          "-1:0": 1,
++          "-1:1": 1,
++          "-1:2": 2,
++          "-1:3": 4,
++          "-1:4": 8,
++          "-1:5": 16,
++          "-1:6": 32,
++          "-1:7": 64,
++          "-1:8": 128,
++          "-1:9": 256,
++          "-1:10": 512,
++          "-1:11": 1024,
++          "-1:12": 2048,
++          "-1:13": 4096,
++          "-1:14": 8192,
++          "-1:15": 16384,
++          "-1:16": 32768,
++          "-1:17": 65536
++        }
++      },
++      "countsAgree": true,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "swapped-helper": {
++      "site": {
++        "class": "org/apache/commons/codec/digest/XXHash32",
++        "method": "getInt([BI)I",
++        "pc": 16,
++        "was": "1008",
++        "is": "1009",
++        "meaning": "the little-endian read shifts its second byte by nine",
++        "originalClassSha256": "13e2ef9cff5dc00bc4e6a57a4b5af36839122a6dfbaca40100be8ecba00dabcc",
++        "changedClassSha256": "81943ac23527d3bb045c007f274e227ae775b1c4d8f12a9f7eb7be2c12efaeff",
++        "archiveSha256": "2656cc79be06b18debd96f8a10862f424229f0db4379590e482fb5cb07bdc7ed"
++      },
++      "expected": {
++        "relation": "update(live 0, length 16, offset 0)",
++        "results": {
++          "-1": 262144
++        },
++        "replay": {
++          "0": -1
++        }
++      },
++      "relation": {
++        "status": "open",
++        "firstBlocker": "org/apache/commons/codec/digest/XXHash32 update(live 0, length 16, offset 0): lane 0 is (bvmul (bvor (bvshl (bvadd a (bvmul (bvor (bvor (bvor (zext x0) (bvshl (zext x1) #x00000009)) (bvshl (zext x2) #x00000010)) (bvshl (zext x3) #x00000018)) #x85ebca77)) #x0000000d) (bvlshr (bvadd a (bvmul (bvor (bvor (bvor (zext x0) (bvshl (zext x1) #x00000009)) (bvshl (zext x2) #x00000010)) (bvshl (zext x3) #x00"
++      },
++      "cover": {
++        "status": "refuted",
++        "results": {
++          "-1": 262144
++        },
++        "firstRefutation": {
++          "selector": 0,
++          "result": -1,
++          "seed": 0,
++          "length": 0
++        },
++        "firstBlocker": null
++      },
++      "replay": {
++        "0": -1
++      },
++      "releasedReplay": {
++        "0": 1
++      },
++      "jvm": {
++        "execution": {
++          "exit": 0,
++          "stdout": "swapped-helper.stdout",
++          "stdoutSha256": "fcd1d8fe467049be77f2a68b7a46f8c7a8c7fba403b34030409eeb0b435cea82",
++          "stderr": "swapped-helper.stderr",
++          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++        },
++        "failures": 262144,
++        "disagreements": 0,
++        "wrongByLeaf": {
++          "0:0": 1,
++          "0:1": 1,
++          "0:2": 2,
++          "0:3": 4,
++          "0:4": 8,
++          "0:5": 16,
++          "0:6": 32,
++          "0:7": 64,
++          "0:8": 128,
++          "0:9": 256,
++          "0:10": 512,
++          "0:11": 1024,
++          "0:12": 2048,
++          "0:13": 4096,
++          "0:14": 8192,
++          "0:15": 16384,
++          "0:16": 32768,
++          "0:17": 65536,
++          "-1:0": 1,
++          "-1:1": 1,
++          "-1:2": 2,
++          "-1:3": 4,
++          "-1:4": 8,
++          "-1:5": 16,
++          "-1:6": 32,
++          "-1:7": 64,
++          "-1:8": 128,
++          "-1:9": 256,
++          "-1:10": 512,
++          "-1:11": 1024,
++          "-1:12": 2048,
++          "-1:13": 4096,
++          "-1:14": 8192,
++          "-1:15": 16384,
++          "-1:16": 32768,
++          "-1:17": 65536
++        }
++      },
++      "countsAgree": true,
++      "noticed": true,
++      "bindingRefused": true
++    },
++    "replaced-caller-and-scalar": {
++      "classes": {
++        "streams/Partitions.class": "cf9ebcf03eb3eb70386f338908695d43476e4736662deb577bbb50d35e0ba02b",
++        "streams/Scalar32.class": "be056af09f7381cc1656a6e9b5a243b72e65cc0d0154669847932b1bd2a7aeae"
++      },
++      "registered": {
++        "streams/Partitions.class": "cb0fa3ae94caa3c0ef3066bc3e0a0df11a599a0aa1f089ecef48b6f9c8dbc2b4",
++        "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
++      },
++      "bindingRefused": true,
++      "cover": {
++        "results": {
++          "-1": 2
++        },
++        "firstRefutation": {
++          "selector": 0,
++          "result": -1,
++          "seed": 0,
++          "length": 0
++        }
++      },
++      "noticed": true
++    }
++  },
++  "observation": {
++    "status": "established",
++    "firstBlocker": null
++  },
++  "cost": {
++    "elapsedSeconds": 53.927,
++    "cpuSeconds": 11.259,
++    "peakRssBytes": 116420608,
++    "memoryMeasure": "getrusage ru_maxrss of the worker and of its waited-for children"
++  }
++}

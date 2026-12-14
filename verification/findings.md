@@ -1442,6 +1442,17 @@ Streams that remember a failure and rethrow the same instance make the first cas
     2. **Hold.** Keep system-level projects out of Codex briefs until the trigger is understood. Kafka stays parked.
     3. **Accept the stops.** Run as planned and set each stopped case aside.
   - **Gap.** Neither the queue nor a brief records a project's risk class. A brief author or the queue cannot warn before a paid start. A per-project tally of stops (with attempts, for a rate) is the cheapest first step.
+- **Update 2026-12-13 ~23:10 UTC, the user's decision: stops 21 and 22 go to Claude** (relayed to the watcher by the advisor session, then confirmed by the user to the watcher: "Go ahead and queue, then start, the Fable reruns of 12 and 13"):
+  - **The user's words:** "Can you assign Fable 5.2 xhigh to 12 and 13? Let's get those started next in the queue, ask the watcher to land, then we can work through review jobs for the rest."
+  - **What it decides.** For these two cases the user sets aside the 2026-11-27 rule that a stopped case is never rerouted, as on 2026-12-06 for transfer-10.
+    - Brief 12's held remainder (the Codec XXH32 stripe-boundary proof and its transfer to lz4-java) runs on Claude Fable 5.2 at xhigh, in a new session.
+    - So does brief 13's (gRPC Java #13083).
+    - Both run ahead of Kafka, which stays parked. Neither continues or forks `d338b519` or `2ab7c9c1`.
+  - **How the watcher carried it out.** The queue refuses to release an entry held by this policy ("replace the position, or work without it"). So both held entries stay held as the record of the stops. Their remainders are queued as new successor entries, in that order:
+    - `proof-follow-ups-3` (brief 12c);
+    - `proof-backlog-sweep-3` (brief 13c).
+  - **Scope of each.** Each brief cites what 12b and 13b landed and keeps the VF-061 precautions (property-named files and claims, raw listings in files by path and digest, no reading of the stopped sessions).
+  - **If a Fable run is stopped,** it is recorded here and the case is left.
 - **Closes when**: a later Lean or bytecode-level Codex run has followed these precautions and its outcome, stopped or not, is recorded here; and the user has decided how system-level projects are routed (in advance, held, or as planned), with that decision recorded here and applied before turn 15 (Kafka) or any other system-level brief starts.
 
 ### VF-060: a job can be exported from a conflicted revision and run on jj's conflict layout

@@ -345,9 +345,12 @@ def monolith(bound, dest, deadline):
             answer, = decoded.outcomes
             facts = checker_output.wire.facts(answer)
             reason = checker_output.wire.text(answer.get("problem")) or checker_output.wire.text(answer.get("output"))
-            observation = {"status": {"verified": "established", "violated": "refuted"}.get(facts["verdict"], "open"),
+            # The records of 2026-12-14 were written when this read `violated`, a word the checker does not
+            # use: their status says open beside `verdict: violation` and the counterexample.
+            decided = {"verified": "established", "violation": "refuted"}
+            observation = {"status": decided.get(facts["verdict"], "open"),
                            "verdict": facts["verdict"], "complete": facts["complete"],
-                           "firstBlocker": None if facts["verdict"] in ("verified", "violated") else (reason or "")[:600],
+                           "firstBlocker": None if facts["verdict"] in decided else (reason or "")[:600],
                            "search": answer.get("search"), "counterexample": answer.get("counterexample")}
     return {"argv": shown, "execution": ran, "observation": observation,
             "premiseNote": None if bound.spec["family"] == "codec" else

@@ -26,6 +26,13 @@ WIRE_SEQUENCE = Path("verification/beyond-jbmc/assurance/wire-sequence/receipt.j
 WIRE_PHYSICAL = Path("verification/beyond-jbmc/physical/wire/receipt.json")
 SEED_SEQUENCE = Path("verification/beyond-jbmc/assurance/seed-sequence/receipt.json")
 BEYOND_JBMC = Path("lib/benchmark/beyond-jbmc")
+STRIPE = Path("verification/experiments/proof-follow-ups")
+# The model's statement of each read a released receiver can be related to, with the form the checker compares.
+STRIPE_READS = {
+    "laneValue": ["StripeStream.lane_digest", "StripeWords.lane_read"],
+    "totalValue": ["StripeStream.total_digest", "StripeWords.total_read"],
+    "lengthValue": ["StripeStream.length_test_digest", "StripeStream.boundary_vector", "StripeWords.length_read"],
+}
 
 
 def require(test, reason):
@@ -358,6 +365,145 @@ def codec_seed_binding(root, side, recipe):
     }
 
 
+def stripe_arm(root, reg, side, arm):
+    """One registered arm's record, from the original collector of the job the side names."""
+    ref = side["receipts"][arm]
+    reader = JobOutput(root, ref["job"])
+    name = str(STRIPE / "attempts" / side["binding"] / arm / "attempt.json")
+    raw = reader.output(name)
+    require(digest(reader.raw) == ref["receiptSha256"] and digest(raw) == ref["attemptSha256"]
+            and reader.receipt["status"] == "passed"
+            and all(step["network"]["enforced"] for step in reader.receipt["steps"]),
+            f"{ref['job']}: recover the passed offline collector and its {arm} record")
+    record = json.loads(raw)
+    cost, envelope = record["cost"], reg["envelope"]
+    require(record["binding"] == side["binding"] and record["arm"] == arm and record["job"] == ref["job"]
+            and "error" not in record and record["registrationSha256"] == side["registrationSha256"]
+            and record["armSha256"] == side["workerSha256"],
+            f"{arm}: the record is of another registration, worker or job")
+    require(record["envelope"] == {**envelope, "pinnedCpus": 1} and cost["elapsedSeconds"] <= envelope["seconds"]
+            and cost["peakRssBytes"] <= 4 * 2 ** 30 and envelope["memoryLimit"] == "4G",
+            f"{arm}: the run left the registered envelope")
+    return record
+
+
+def stripe_classes(jar, bound, records):
+    """Hold each class a record read to the registered caller or to the bytes of the original archive."""
+    classes = {}
+    with zipfile.ZipFile(jar) as z:
+        for record in records:
+            for cls, row in record["classes"].items():
+                if row["origin"] == "caller":
+                    require(row["sha256"] == bound["caller"][cls + ".class"], f"{cls}: another caller class")
+                elif row["origin"] != "jdk:java.base":
+                    require(row["origin"] == jar.name and digest(z.read(cls + ".class")) == row["sha256"],
+                            f"{bound['binding']}: changed original class {cls}")
+                    classes[cls] = row["sha256"]
+    return classes
+
+
+def stripe_stream_binding(root, side, recipe):
+    """Bind one release to the stream model through its transition, control and premise records."""
+    reg = load(checked(root / STRIPE / "stripe.json", side["registrationSha256"]))
+    for path, wanted in reg["files"].items():
+        checked(inside(root, path), wanted)
+    require(load(inside(root, reg["relation"]["recipe"])) == recipe and reg["relation"]["model"] == recipe["id"],
+            "the registration names another model")
+    name = side["binding"]
+    spec = reg["bindings"][name]
+    require(all(spec[k] == side[k] for k in ("revision", "claim", "domain", "member", "release", "read", "premise")),
+            "the side differs from its registered binding")
+    lz4 = spec["family"] == "lz4"
+    require(set(side["receipts"]) == {"transition", "controls"} | ({"prologue"} if lz4 else set()),
+            "name the collected record of each registered arm")
+    transition, controls = (stripe_arm(root, reg, side, arm) for arm in ("transition", "controls"))
+    bound, relation, cover = transition["bound"], transition["relation"], transition["cover"]
+    require(bound == controls["bound"] and bound["revision"] == side["revision"]
+            and bound["jarSha256"] == side["jarSha256"] and bound["entry"] == reg["claim"]["entry"]
+            and bound["caller"]["streams/Partitions.class"] == spec["caller"],
+            "release, archive or caller differs from the registered binding")
+    # What the checker read is what the release holds: each class of the archive again, by its digest.
+    landed = load(checked(root / reg["landed"]["registration"]["path"], reg["landed"]["registration"]["sha256"]))
+    entry = landed["files"][spec["file"]]
+    require(entry["sha256"] == side["jarSha256"] and bound["jdkModulesSha256"] == landed["modules"],
+            "the prepared archive or runtime is not the registered one")
+    jar = resolve_jar(entry["path"], entry["sha256"])
+    classes = stripe_classes(jar, bound, [relation, cover])
+    require(spec["member"].split("#")[0] in classes, "the registered receiver class was not read")
+    # The relation, with the read the registration names, and the whole guard of the caller.
+    prediction, selectors = spec["prediction"], reg["claim"]["selectors"]
+    first = (cover.get("firstRefutation") or {}).get("selector")
+    require(relation["status"] == "established" and relation["read"] == spec["read"],
+            relation.get("firstBlocker") or "the receiver relation was established with another read")
+    require(transition["matchesPrediction"] and cover.get("results") == prediction["results"]
+            and cover.get("selectors") == selectors == sum(cover["results"].values())
+            and first == prediction["firstRefutation"],
+            cover.get("firstBlocker") or "the selector cover differs from the registered prediction")
+    require(set(transition["outsideGuard"].values()) == {"throws java/lang/IllegalArgumentException"}
+            and transition["falseAssertion"]["status"] == "refuted",
+            "the guard or the false statement about the same returns was not told apart")
+    declared = {row["name"] for row in recipe["declarations"]}
+    rewrites = sorted(set(relation["rewrites"]) | set(cover["rewrites"]))
+    require({"StripeWords." + rule for rule in rewrites} | set(STRIPE_READS[spec["read"]]) <= declared,
+            "a rewrite or the read of the receipts is not a proposition of the model")
+    # Every registered change of the release was noticed, and the original JVM counts what the cover counts.
+    rows = controls["controls"]
+    wanted = set(reg["controls"][name]) | {"replaced-caller-and-scalar"} | ({"false-after-return"} if lz4 else set())
+    missed = sorted(c for c in wanted if not (rows.get(c) or {}).get("noticed"))
+    require(controls["observation"]["status"] == "established" and not missed
+            and all(rows[c]["bindingRefused"] for c in reg["controls"][name])
+            and rows["released"]["countsAgree"] is True
+            and rows["released"]["jvm"]["failures"] == selectors - cover["results"].get("1", 0),
+            "control not noticed: " + (", ".join(missed) or "the released archive on the original JVM"))
+    jvm = {"histories": selectors, "failures": rows["released"]["jvm"]["failures"]}
+    premise = None
+    if lz4:
+        prologue = stripe_arm(root, reg, side, "prologue")
+        derived = cover["premise"]
+        require(prologue["bound"] == bound and derived["status"] == "available"
+                and [p["outcome"] for p in derived["paths"]] == prediction["premisePaths"]
+                and derived["environment"] == reg["environment"] and prologue["derived"] == derived,
+                "the warm premise was not derived as registered")
+        require(prologue["observation"] == {"status": "established", "firstBlocker": None,
+                                            "histories": [str(selectors), "failures", "0"]}
+                and prologue["applicationLoader"]["mismatch"] is None and prologue["otherLoader"]["mismatch"]
+                and prologue["staleRecord"]["mismatch"],
+                "the original JVM after the factory's first call differs from the derived premise")
+        cold = transition["coldUnderEnvironment"]
+        # The caller's own first call of the factory is a row of its own, and no premise of this one.
+        premise = {"entry": derived["entry"], "paths": derived["paths"], "environment": derived["environment"],
+                   "lookups": derived["lookups"], "singleton": derived["states"][0]["singleton"]["class"],
+                   "coldUnderEnvironment": {k: cold.get(k) for k in ("status", "results", "firstBlocker")}}
+    else:
+        witness = load(checked(inside(root, side["witness"]["path"]), side["witness"]["sha256"]))
+        seen = witness["results"][jar.name]
+        require(seen["sha256"] == side["jarSha256"] and witness["caller"]["streams/Partitions.class"] == spec["caller"],
+                "the landed JVM witness is of another archive or caller")
+        at = {row["selector"]: row for row in seen["rows"]}
+        for selector in (32768, 49152, 16384, 65536):
+            code = 1 if str(selector) not in side.get("boundary", {}) else -3
+            require(at[selector]["result"] == code and at[selector]["observed"] == at[selector]["again"],
+                    f"the landed JVM witness at selector {selector} differs")
+        for selector, (expected, observed) in side.get("boundary", {}).items():
+            row = at[int(selector)]
+            require((row["expected"], row["observed"]) == (expected, observed)
+                    and all("0x" + value in reg["claims"][spec["claim"]] for value in (expected, observed)),
+                    f"the boundary values at selector {selector} differ from the claim")
+        jvm["witness"] = side["witness"]
+    return {"release": spec["release"], "jarSha256": bound["jarSha256"], "member": side["member"],
+            "domain": side["domain"], "claim": side["claim"], "statement": reg["claims"][side["claim"]],
+            "premise": spec["premise"], "warmPremise": premise, "read": spec["read"],
+            "readPropositions": STRIPE_READS[spec["read"]], "entry": bound["entry"], "caller": bound["caller"],
+            "jdkModulesSha256": bound["jdkModulesSha256"], "classes": classes,
+            "selectors": selectors, "results": cover["results"], "firstRefutation": cover.get("firstRefutation"),
+            "relation": relation["counts"], "rewrites": rewrites,
+            "assumptions": {"jdkOperations": sorted(set(relation["trustedOperations"]) | set(cover["trustedOperations"])),
+                            "relation": reg["relation"]["statement"]},
+            "controls": {c: rows[c]["site"]["meaning"] for c in reg["controls"][name]},
+            "originalJvm": jvm, "cost": transition["cost"], "registrationSha256": side["registrationSha256"],
+            "receipts": side["receipts"]}
+
+
 def application_key(fact):
     """Address the claim and correspondence evidence. The collector separately seals provenance."""
     binding = {k: v for k, v in fact["binding"].items() if k not in ("jarPath", "observedJarPath")}
@@ -399,6 +545,7 @@ def apply(root, recipe, model, side):
                 "lucene-wire-records/v1": wire_records_binding,
                 "lucene-wire-frame/v1": wire_frame_binding,
                 "codec-seed-128/v1": codec_seed_binding,
+                "stripe-stream-transitions/v1": stripe_stream_binding,
             }.get(recipe.get("application"))
             require(binder is not None, "a registered Java correspondence procedure is required")
             fact["evidence"] = binder(root, side, recipe)

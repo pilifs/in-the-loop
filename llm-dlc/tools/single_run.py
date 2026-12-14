@@ -132,6 +132,7 @@ import os
 import re
 import shlex
 import signal
+import sqlite3
 import subprocess
 import sys
 import time
@@ -529,7 +530,12 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
             reply = writer_runs.drive(sync.services(),authority,cmd)
             print(json.dumps(reply))
             return 1 if reply.get("state")=="launch_unknown" else 0
-        except (OSError,ValueError) as exc:
+        except (OSError, ValueError, sqlite3.Error) as exc:
+            if (extra or {}).get("review") and isinstance(
+                exc, (TimeoutError, BlockingIOError, ConnectionError, sqlite3.OperationalError)
+            ):
+                print(f"temporary review launch failure: {exc}", file=sys.stderr)
+                return os.EX_TEMPFAIL
             raise Problem(str(exc)) from exc
     return _start(run,a,extra)
 
@@ -551,7 +557,8 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
     workspace_began = time.time()
     is_review = bool((extra or {}).get("review") or data.get("review"))
     selected_parent = ticket[1]["payload"]["parent"] if ticket else None
-    folder, made = ((workspace_folder(run, workspace, None if is_review else selected_parent) if ticket else workspace_folder(run, workspace))
+    private_head = ticket[1]["payload"].get("privateHead") if ticket else None
+    folder, made = ((workspace_folder(run, workspace, None if (is_review or private_head) else selected_parent) if ticket else workspace_folder(run, workspace))
                     if workspace else (run.root, False))
     workspace_seconds = time.time() - workspace_began
     claimed, narrowed, prompt, given = claim_start_scope(run, folder, workspace, data, new, extra, prompt, given)
@@ -559,7 +566,13 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
             ready_start_workspace(run, folder, workspace, new, made, pinned=is_review))
     if ticket:
         parents = run_common.working_parents(folder)
-        if is_review:
+        if review := ticket[1]["payload"].get("review"):
+            import writer_runs
+            writer_runs.check_review_workspace(ticket[0], folder, review)
+        elif private_head:
+            if parents != [private_head] or not landing.is_ancestor(run.root, selected_parent, private_head):
+                raise Problem("the private workspace changed since the continuation head was selected")
+        elif is_review:
             if not parents or not landing.is_ancestor(run.root, selected_parent, parents[0]):
                 raise Problem("the review workspace does not descend from the authorized parent")
         elif parents != [selected_parent]:
@@ -684,7 +697,8 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
         with (run.dir / "workspace-timing.jsonl").open("a") as stream:
             stream.write(json.dumps({"leg": len(legs), "began": workspace_began, "created": made,
                                      "workspaceSeconds": workspace_seconds, "launch": time.time()}) + "\n")
-    pid = run_common.detached([sys.executable, str(Path(__file__).resolve()), "--root", str(run.root), "loop", run.name],
+    intent = ["--launch-intent", ticket[1]["id"]] if ticket else []
+    pid = run_common.detached([sys.executable, str(Path(__file__).resolve()), "--root", str(run.root), "loop", run.name, *intent],
                          run.root, run.dir / "loop.log")
     run.update(loop={"pid": pid, "started": legs[-1]["started"], "log": str(run.dir / "loop.log"),
                      **({"launchIntent":ticket[1]["id"], "processIdentity":writer_runs.process_identity(pid)} if ticket else {})})
@@ -833,8 +847,10 @@ def proof_guidance(queued: dict) -> str:
     return ""
 
 
-def cmd_loop(run: Run) -> int:
+def cmd_loop(run: Run, launch_intent=None) -> int:
     identity = run.read().get("launchIntent")
+    if launch_intent and launch_intent != identity:
+        raise Problem("this controller's launch was superseded")
     if identity:
         from writer_workspace import configured
         import writer_runs
@@ -873,7 +889,11 @@ def _loop(run: Run) -> int:
                                             "phase": phase_owner["phase"], "entry": phase_owner["entry"], "run": run.name})
     if routing_index := (data.get("setup") or {}).get("routingIndex"):
         env["ITL_SETUP_ROUTING_INDEX"] = json.dumps(routing_index)
-    if guidance := proof_guidance(data.get("queue") or {}):
+    guidance = proof_guidance(phase_owner)
+    if phase_owner.get("watcherLanding"):
+        guidance = (guidance + "\n\nCommit normally with sync.py commit. Use prepared revisions for jobs and "
+                    "evidence. Leave admission and landing to the watcher after review.").strip()
+    if guidance:
         env["FEATURE_LOOP_PROOF_GUIDANCE"] = guidance
         if single_parent(data["queue"]):
             env["FEATURE_LOOP_SINGLE_PARENT"] = "1"
@@ -1535,12 +1555,18 @@ def cmd_cycles(run: Run, line: str) -> int:
 
 def cmd_stop(run: Run, now: bool) -> int:
     from writer_workspace import configured
+    reconciled = None
     if authority := configured(run.root):
         import writer_runs
-        writer_runs.stop(authority,run)
+        reconciled = writer_runs.stop(authority, run)
     loop = run.read().get("loop") or {}
     if not run.running():
-        print(f"the run {run.name} is not under way")
+        if reconciled == "cancelled":
+            print(f"the run {run.name} is not under way (cancelled its unconfirmed launch reservation)")
+        elif reconciled == "completed":
+            print(f"the run {run.name} is not under way (reconciled its ended writer leg)")
+        else:
+            print(f"the run {run.name} is not under way")
         return 0
     # That a stop was asked of this leg stays in the run's own state. The command's file does not: the loop takes it
     # (conductor.py commands deletes `commands.taken` once read) and then ends with status 0, as a run that ended by
@@ -2003,9 +2029,11 @@ def cmd_review(run: Run, a: argparse.Namespace) -> int:
         raise Problem(f"no {REVIEW_TEMPLATE} in {run.root}: this checkout is on a line from before pre-landing review phases")
     brief = brief_named(run, a.brief, a.workspace)
     folder = (run_common.workspaces(run.root).get(a.workspace) if a.workspace else None) or run.root
-    base_id, head_id, commits = review_range(run.root, folder, getattr(a, "base", None), getattr(a, "head", None))
-    short = lambda rev: rev[:12] if re.fullmatch(r"[0-9a-f]{12,}", rev) else rev
     domain_run = getattr(a, "domain_run", None) or run.name.removesuffix("-review")
+    domain_data = Run(run.root, domain_run).read() if domain_run and NAME.fullmatch(domain_run) else {}
+    base = getattr(a, "base", None) or (domain_data.get("startRevision") if a.queue_record else None)
+    base_id, head_id, commits = review_range(run.root, folder, base, getattr(a, "head", None))
+    short = lambda rev: rev[:12] if re.fullmatch(r"[0-9a-f]{12,}", rev) else rev
     fills = {"brief": f"`{brief}`", "base": short(base_id), "head": short(head_id),
              "commits": commits, "domain_run": domain_run, "section": REVIEW_SECTION}
     first, cont = review_texts(template, fills)
@@ -2016,9 +2044,6 @@ def cmd_review(run: Run, a: argparse.Namespace) -> int:
     a.prompt, a.prompt_file = own(given[0]) if given[0] else first, None
     setattr(a, "continue", own(given[1]) if given[1] else cont)
     a.continue_file = None
-    domain_data = {}
-    if domain_run and NAME.fullmatch(domain_run):
-        domain_data = Run(run.root, domain_run).read()
     a.client, a.model, a.effort = resolve_review(
         a.client, a.model, a.effort, domain_data.get("client"), domain_data.get("model"))
     if a.cycles is None:
@@ -2206,7 +2231,9 @@ def build_parser() -> argparse.ArgumentParser:
     h = named("handoff-summary", "render the current leg’s staged round for the ending loop")
     h.add_argument("leg", type=int)
     h.add_argument("start")
-    sub.add_parser("loop").add_argument("name")  # the detached process of a run: `start` runs it
+    loop = sub.add_parser("loop")  # detached by start
+    loop.add_argument("name")
+    loop.add_argument("--launch-intent", help=argparse.SUPPRESS)
     sub.add_parser("list", help="the runs this checkout knows")
     return ap
 
@@ -2246,7 +2273,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             print(text)
             return 0
         if args.command == "loop":
-            return cmd_loop(run)
+            return cmd_loop(run, args.launch_intent)
         if args.command == "wait":
             return cmd_wait(run, args.interval, args.timeout)
         if args.command == "answer":

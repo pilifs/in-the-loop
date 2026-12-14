@@ -242,6 +242,7 @@ RULES = {
     "step-finished": Rule(ACTIVE | {"done"}, ENGINE),
     "reuse-setup": Rule(ACTIVE, ENGINE),
     "retry-land": Rule(ACTIVE, ENGINE),
+    "retry-review": Rule(frozenset({"domain"}), ENGINE),
     "amend-batch-setup": Rule(ACTIVE, ENGINE),
     "revise-batch": Rule(ACTIVE, OPERATORS | ENGINE),
     "publish-handoff": Rule(ACTIVE | {"done"}, ENGINE),
@@ -312,12 +313,17 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
         phase_name, _, edge = step.partition("-")
         if (phase_name in PHASES
                 and not (phase_name == "generate" and entry.get("recoveredGeneration"))
-                and not (phase_name == "review" and entry.get("reviewNote"))):
+                and not (phase_name == "review" and (entry.get("reviewNote") or {}).get("status") in ("skipped", "waived"))):
             if edge == "land" and phase_name + "-start" not in entry["done"]:
                 raise Problem(f"{step} requires its start")
             if edge == "start" and not entry["runs"].get(phase_name):
                 raise Problem(f"{step} requires its recorded run")
         entry["done"].append(step)
+    elif event == "retry-review":
+        if ("review-start" not in entry["done"] or "domain-land" in entry["done"]
+                or entry["runs"].get("review") or (entry.get("reviewNote") or {}).get("status") not in ("warning", "waived")):
+            raise Problem("only an unlanded review without a launch can be retried")
+        entry["done"].remove("review-start")
     elif event == "retry-land":
         if step not in ("generate-land", "setup-land") or step not in entry["done"]:
             raise Problem(f"cannot retry incomplete landing {step!r}")
@@ -914,6 +920,8 @@ def event_subject(entry, event):
     if event in ("hold", "resume"):
         return {"hold": copy.deepcopy(entry["hold"])} if entry.get("hold") else {}
     row = {k: copy.deepcopy(entry[k]) for k in ("name", "state", "done", "runs", "generation") if k in entry}
+    if event in ("step-finished", "retry-review") and entry.get("reviewNote"):
+        row["reviewNote"] = {"status": entry["reviewNote"].get("status")}
     if entry.get("disposition") == "superseded":
         row["disposition"] = "superseded"
     if event == "await-round" and isinstance(entry.get("rounds"), dict):

@@ -19,12 +19,16 @@ from types import SimpleNamespace
 from unittest import mock
 
 import brief_queue
+from commit_writer import Authority, WriterError
 import queue_settings
 import queue_state
 import run_record
 import single_run
 import test_single_run
 import writer_runs
+import writer_commit
+import writer_workspace
+from sync_commands.writer import check_owners
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -34,6 +38,33 @@ REPO = TOOLS.parents[1]
 
 
 class ReviewNotesAndSettingsTest(unittest.TestCase):
+    def test_retry_only_a_known_transient_before_reservation(self):
+        with (mock.patch.object(brief_queue, "run_state", return_value="none"),
+              mock.patch.object(brief_queue, "review_launch_state", return_value="recorded") as status,
+              mock.patch.object(brief_queue, "run_tool") as start):
+            start.side_effect = [TimeoutError(), {"session": "one"}]
+            self.assertEqual(brief_queue.launch_review(None, None, "review"), {"session": "one"})
+            self.assertEqual(start.call_count, 2)
+            for state, failure, tries in (("recorded", TimeoutError(), 2), ("cancelled", TimeoutError(), 2),
+                                           ("recorded", ValueError(), 1), ("launch_unknown", TimeoutError(), 1),
+                                           ("started", TimeoutError(), 1)):
+                start.reset_mock()
+                status.return_value = state
+                start.side_effect = failure
+                with self.assertRaises(type(failure)):
+                    brief_queue.launch_review(None, None, "review")
+                self.assertEqual(start.call_count, tries)
+
+    def test_review_run_name_isolates_later_generations(self):
+        self.assertEqual(brief_queue._review_run_name({"name": "prod", "runs": {}}), "prod-review")
+        self.assertEqual(brief_queue._review_run_name({"name": "prod", "runs": {}, "generation": 0}), "prod-review")
+        self.assertEqual(brief_queue._review_run_name({"name": "prod", "runs": {}, "generation": 2}), "prod-g2-review")
+        self.assertEqual(brief_queue._review_run_name({"name": "prod", "runs": {}, "generation": "g3"}), "prod-g3-review")
+        self.assertEqual(brief_queue._review_run_name({"name": "prod", "runs": {"review": "custom-rev"}, "generation": 2}), "custom-rev")
+        names = [brief_queue._review_run_name({"name": "a" * 47 + end, "generation": 2}) for end in ("x", "y")]
+        self.assertTrue(all(single_run.NAME.fullmatch(name) for name in names))
+        self.assertNotEqual(*names)
+
     def test_review_notes_extract_append_and_replace_in_place(self):
         brief = "# Product Brief\n\nDo the work.\n\n## Stopping point\n\nDone.\n"
         notes = "## Review & Fixer Notes\n\n- **Fixes applied:** Fixed edge case (abc123).\n- **Notes / follow-ups:** None.\n"
@@ -145,6 +176,12 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
 
         # Domain -> review transition, skip without runs["review"] via reviewNote, and await-round reset.
         entry = {"name": "b1", "state": "domain", "done": ["domain-start"], "runs": {"domain": "b1"}}
+        queue_state.update_entry(entry, reviewNote={"status": "pending"})
+        with self.assertRaises(queue_state.Problem):
+            queue_state.transition(entry, "step-finished", "queue", "failed launch", step="review-start")
+        legacy = {**entry, "done": ["domain-start", "review-start"], "reviewNote": {"status": "warning"}}
+        queue_state.transition(legacy, "retry-review", "queue", "unstarted review")
+        self.assertEqual(legacy["done"], ["domain-start"])
         queue_state.update_entry(entry, reviewNote={"status": "skipped", "reason": "no commits", "at": "2026-12-12T00:00:00Z"})
         queue_state.transition(entry, "step-finished", "queue", "skipped review", step="review-start")
         self.assertIn("review-start", entry["done"])
@@ -245,6 +282,95 @@ class SingleRunReviewCommandTest(unittest.TestCase):
         self.assertIn("{brief}", err.getvalue())
 
     @cost("tool")
+    def test_writer_review_pins_domain_leg_across_divergence_and_rechecks_before_launch(self):
+        auth = Authority(self.root)
+        base, = single_run.run_common.working_parents(self.root)
+        head, = single_run.run_common.working_parents(self.ws)
+        auth.initialize(base, "review-test")
+        entry = {"name": "product", "state": "domain", "runs": {"domain": "product"}, "done": ["domain-start"],
+                 "settings": {"review": "gemini-4-neon"}, "copy": "llm-dlc/loops/product-brief.md"}
+        entry["approvedBrief"] = writer_runs.freeze_entry(auth, self.root, entry)
+        self.enterContext(mock.patch.object(queue_state, "read", return_value={"entries": [entry], "defaults": {}}))
+        domain = single_run.Run(self.root, "product")
+        args = SimpleNamespace(queue_record=json.dumps({"entry": "product", "phase": "domain"}), workspace="ws")
+        command = writer_runs.register(auth, None, domain, args)
+        writer_runs.reserve(auth, domain, command)
+        domain.update(workspace="ws", startRevision=base, launchIntent=command["id"], memberGeneration=0)
+        writer_runs.started(auth, domain, command["id"], 123)
+        with mock.patch.object(writer_runs.writer_polls, "from_end"):
+            writer_runs.ended(auth, domain, command["id"], 0)
+
+        # Independent maintenance advances the admitted line while the domain work stays private.
+        (self.root / "metrics.txt").write_text("rendered")
+        subprocess.run(["jj", "--quiet", "commit", "-m", "Render metrics"], cwd=self.root, check=True, capture_output=True)
+        tip, = single_run.run_common.working_parents(self.root)
+        attempt = auth.request("metrics", base, tip)
+        auth.admit(attempt["attempt"], lambda *_: {})
+        self.assertEqual(auth.ref(writer_runs.LINE), tip)
+        self.assertFalse(auth.ancestor(tip, head))
+        owner = writer_workspace.private_phase(self.ws)
+        self.assertEqual(owner["domain"], domain.name)
+        with self.assertRaisesRegex(WriterError, "review pending"):
+            writer_commit.commit(None, Authority(self.ws), None, "publish", explicit={"submission": "own"})
+        auth.request("private", base, head, phase=owner)
+        with self.assertRaisesRegex(WriterError, "reserved"):
+            check_owners(auth, base, head)
+        check_owners(auth, base, head, owner)
+        with mock.patch.dict(entry["settings"], review="none"):
+            self.assertIsNone(writer_workspace.private_phase(self.ws))
+
+        review = single_run.Run(self.root, "product-review")
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            rc = single_run.main(["review", review.name, "--brief", entry["copy"], "--domain-run", domain.name,
+                                  "--workspace", "ws", "--queue-leg", "--queue-record",
+                                  json.dumps({"entry": entry["name"], "phase": "review"})], root=self.root)
+        self.assertEqual(rc, 0)
+        with auth.ledger() as ledger:
+            ticket = ledger.command(json.loads(out.getvalue())["legCommand"])
+        self.assertEqual(ticket["payload"]["parent"], base)
+        self.assertEqual(ticket["payload"]["review"]["head"], head)
+        self.assertEqual(ticket["payload"]["dependency"], domain.read()["endedLegReceipt"])
+        with mock.patch.dict(entry, state="done"), self.assertRaisesRegex(WriterError, "active domain"):
+            writer_runs.reserve(auth, review, ticket, self.ws)
+        with mock.patch.dict(entry, generation=1), self.assertRaisesRegex(WriterError, "stale member"):
+            writer_runs.reserve(auth, review, ticket, self.ws)
+        with mock.patch.object(writer_runs.run_common, "working_parents", return_value=[tip]), self.assertRaisesRegex(
+                WriterError, "workspace changed"):
+            writer_runs.reserve(auth, review, ticket, self.ws)
+        edit = self.ws / "late.txt"
+        edit.write_text("uncommitted")
+        with self.assertRaisesRegex(WriterError, "clean"):
+            writer_runs.reserve(auth, review, ticket, self.ws)
+        edit.unlink()
+        self.assertTrue(writer_runs.reserve(auth, review, ticket, self.ws))
+        self.assertFalse(writer_runs.reserve(auth, review, ticket, self.ws))
+
+        # Admission still belongs to the queue. Use a real private merge with a stand-in for trace checks.
+        import sync
+        from sync_commands import writer
+        services = SimpleNamespace(repo=SimpleNamespace(REPO=self.root))
+        with (mock.patch.object(sync, "services", return_value=services),
+              mock.patch.object(writer, "attributed", return_value=None),
+              mock.patch.object(writer, "Evidence") as evidence,
+              mock.patch.object(single_run.landing, "commit_pending_decisions"),
+              mock.patch.object(writer_workspace, "refresh", return_value={"state": "current"})):
+            evidence.return_value.policy.return_value = "policy"
+            evidence.return_value.evaluate.return_value = {}
+            with self.assertRaisesRegex(single_run.run_common.Problem, "domain-land"):
+                writer_workspace.land(domain, "ws", None, auth)
+            with mock.patch.dict(entry, reviewNote={"status": "waived", "head": [base]}), \
+                    writer_workspace.queue_landing(self.root, entry), self.assertRaisesRegex(single_run.run_common.Problem, "waiver"):
+                writer_workspace.land(domain, "ws", None, auth)
+            writer_runs.started(auth, review, ticket["id"], 456)
+            with mock.patch.object(writer_runs.writer_polls, "from_end"):
+                writer_runs.ended(auth, review, ticket["id"], 0)
+            with mock.patch.dict(entry["runs"], review=review.name), writer_workspace.queue_landing(self.root, entry):
+                landed = writer_workspace.land(domain, "ws", None, auth)
+                self.assertEqual(writer_workspace.land(domain, "ws", None, auth)["receipt"], landed["receipt"])
+            self.assertTrue(auth.ancestor(head, auth.ref(writer_runs.LINE)))
+            self.assertTrue(auth.ancestor(tip, auth.ref(writer_runs.LINE)))
+
+    @cost("tool")
     def test_writer_runs_reserve_accepts_descendant_parent_only_for_review_phase(self):
         # Verify the descendant parent rule in writer_runs.reserve without resetting unlanded commits.
         expected = "a" * 40
@@ -283,6 +409,167 @@ class SingleRunReviewCommandTest(unittest.TestCase):
             cmd_domain = {**cmd, "payload": {**cmd["payload"], "phase": "domain"}}
             with self.assertRaisesRegex(writer_runs.WriterError, "parent changed"):
                 writer_runs.reserve(FakeAuthority(True, cmd_domain), run, cmd_domain, self.ws)
+
+    @cost("tool")
+    def test_private_domain_run_continues_leg_two_with_unlanded_commits_and_reconciles_dead_legs(self):
+        auth = Authority(self.root)
+        base, = single_run.run_common.working_parents(self.root)
+        c1, = single_run.run_common.working_parents(self.ws)
+        auth.initialize(base, "multi-leg-review-test")
+        entry = {"name": "product", "state": "domain", "runs": {"domain": "product"}, "done": ["domain-start"],
+                 "settings": {"review": "gemini-4-neon"}, "copy": "llm-dlc/loops/product-brief.md"}
+        entry["approvedBrief"] = writer_runs.freeze_entry(auth, self.root, entry)
+        self.enterContext(mock.patch.object(queue_state, "read", return_value={"entries": [entry], "defaults": {}}))
+
+        domain = single_run.Run(self.root, "product")
+        qrec = json.dumps({"entry": "product", "phase": "domain", "watcherLanding": True})
+        leg1_args = SimpleNamespace(queue_record=qrec, workspace="ws")
+        cmd1 = writer_runs.register(auth, None, domain, leg1_args)
+        writer_runs.reserve(auth, domain, cmd1)
+        domain.update(
+            session="dom-s1", workspace="ws", folder=str(self.ws), startRevision=base,
+            launchIntent=cmd1["id"], memberGeneration=0,
+            queue={"entry": "product", "phase": "domain", "watcherLanding": True},
+            legs=[{"started": "2026-12-13T00:00:00Z", "base": "ch1"}],
+        )
+        # Simulate an OOM/SIGKILL'd domain leg: state stays "started" with a dead PID and no endedLegReceipt.
+        writer_runs.started(auth, domain, cmd1["id"], 99999999)
+        review = single_run.Run(self.root, "product-review")
+        with auth.ledger() as ledger:
+            blocked_cmd = {
+                "id": "fake-rev-cmd", "aggregate": "run/product-review",
+                "payload": {"entry": "product", "phase": "review", "memberGeneration": 0,
+                            "parent": base, "brief": entry["approvedBrief"],
+                            "review": {"domain": "product", "receipt": "r", "base": base, "head": c1, "workspace": "ws"}},
+            }
+            real_selected = ledger.selected
+            with mock.patch.object(
+                ledger,
+                "selected",
+                side_effect=lambda agg: {"command": "fake-rev-cmd", "generation": 0}
+                if agg == "run/product-review"
+                else real_selected(agg),
+            ):
+                reason = writer_runs.blocked(auth, ledger, review, blocked_cmd)
+        self.assertIsInstance(reason, str)
+        self.assertIn("completed domain leg", reason)
+
+        # `writer_runs.stop` reconciles the confirmed-dead "started" leg to "completed" with endedLegReceipt.
+        with mock.patch.object(writer_runs.writer_polls, "from_end"):
+            self.assertEqual(writer_runs.stop(auth, domain), "completed")
+        self.assertTrue(domain.read().get("endedLegReceipt"))
+
+        # Advance canonical LINE while the private domain work stays unlanded at c1.
+        (self.root / "metrics.txt").write_text("rendered\n")
+        subprocess.run(["jj", "--quiet", "commit", "-m", "Render metrics"], cwd=self.root, check=True, capture_output=True)
+        tip, = single_run.run_common.working_parents(self.root)
+        attempt = auth.request("metrics", base, tip)
+        auth.admit(attempt["attempt"], lambda *_: {})
+        self.assertEqual(auth.ref(writer_runs.LINE), tip)
+
+        # Leg 2 of the private domain run preserves base as parent, pins privateHead=c1, and reuses empty qualification.
+        leg2_args = SimpleNamespace(
+            queue_record=None, workspace="ws", brief=None, prompt=None, prompt_file=None,
+            continue_file=None, session=None, fork=None, compact_first=False, memory=None,
+            cycles=None, no_verification=True, verification=False, model=None, effort=None,
+            client=None, verdict_wait=None, summary_interval=None, change_plan=None,
+            compact_at=None,
+        )
+        setattr(leg2_args, "continue", None)
+        with mock.patch.object(writer_runs, "parent_check", side_effect=AssertionError("should reuse qualification")):
+            cmd2 = writer_runs.register(auth, None, domain, leg2_args)
+        self.assertEqual(cmd2["payload"]["parent"], base)
+        self.assertEqual(cmd2["payload"]["privateHead"], c1)
+        # Exercise single_run._start directly (workspace_folder + ticket parent check + writer_runs.reserve).
+        with (mock.patch.object(single_run, "ready_start_workspace", return_value=None),
+              mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"}, None)),
+              mock.patch.object(single_run.run_common, "detached", return_value=99999998),
+              mock.patch.object(writer_runs, "process_identity", return_value={"boot": "b", "startTicks": 1}),
+              contextlib.redirect_stdout(io.StringIO())):
+            rc_leg2 = single_run._start(domain, leg2_args, ticket=(auth, cmd2))
+        self.assertEqual(rc_leg2, 0)
+        self.assertEqual(domain.read()["startRevision"], base)
+        self.assertEqual(single_run.run_common.working_parents(self.ws), [c1])
+
+        # Commit leg 2's private commit c2 on top of c1 and end leg 2.
+        (self.ws / "widget.txt").write_text("v3\n")
+        subprocess.run(["jj", "--quiet", "commit", "-m", "Implement widget v3"], cwd=self.ws, check=True, capture_output=True)
+        c2, = single_run.run_common.working_parents(self.ws)
+        with mock.patch.object(writer_runs.writer_polls, "from_end"):
+            writer_runs.ended(auth, domain, cmd2["id"], 0)
+        ended = domain.read()["endedLegReceipt"]
+        domain.update(endedLegReceipt=None)
+        self.assertEqual(writer_runs.stop(auth, domain), "completed")
+        self.assertEqual(domain.read()["endedLegReceipt"], ended)
+
+        # Review pins original base..c2 (covering both leg 1 and leg 2) without redundantly re-running parent_check.
+        with (mock.patch.object(writer_runs, "parent_check", side_effect=AssertionError("should reuse qualification")),
+              contextlib.redirect_stdout(io.StringIO()) as out):
+            rc = single_run.main(
+                ["review", review.name, "--brief", entry["copy"], "--domain-run", domain.name,
+                 "--workspace", "ws", "--queue-leg", "--queue-record",
+                 json.dumps({"entry": entry["name"], "phase": "review"})],
+                root=self.root,
+            )
+        self.assertEqual(rc, 0)
+        rev_cmd_id = json.loads(out.getvalue())["legCommand"]
+        with auth.ledger() as ledger:
+            rev_cmd = ledger.command(rev_cmd_id)
+        self.assertEqual(rev_cmd["payload"]["parent"], base)
+        self.assertEqual(rev_cmd["payload"]["review"]["head"], c2)
+
+        # Reserve -> launch_unknown -> reconciled cleanly via `writer_runs.stop` so review can retry or be waived.
+        self.assertTrue(writer_runs.reserve(auth, review, rev_cmd, self.ws))
+        # _start persisted a session but the child never acknowledged this launch.
+        review.update(session="unstarted", launchIntent=rev_cmd_id, legs=[{"started": "fixture"}],
+                      review={"domainRun": domain.name})
+        self.assertEqual(writer_runs.drive(None, auth, rev_cmd)["state"], "launch_unknown")
+        self.assertEqual(writer_runs.stop(auth, review), "cancelled")
+        self.assertEqual(brief_queue.run_state(self.root, review.name), "none")
+        self.assertEqual(review.read()["legs"][-1]["cancelledLaunch"], rev_cmd_id)
+        with auth.ledger() as ledger:
+            self.assertEqual(ledger.command(rev_cmd_id)["state"], "cancelled")
+        review.update(launchIntent="next")
+        with self.assertRaisesRegex(single_run.Problem, "superseded"):
+            single_run.cmd_loop(review, rev_cmd_id)
+
+    @cost("tool")
+    def test_check_owners_batches_for_each_ref_and_land_rejects_multi_parent_workspace(self):
+        auth = Authority(self.root)
+        base, = single_run.run_common.working_parents(self.root)
+        c1, = single_run.run_common.working_parents(self.ws)
+        auth.initialize(base, "batch-owner-test")
+        owner = {"workspace": "ws", "domain": "product", "entry": "product", "generation": 0}
+        auth.request("private-c1", base, c1, phase=owner)
+        (self.ws / "widget.txt").write_text("v3\n")
+        subprocess.run(["jj", "--quiet", "commit", "-m", "Commit 2"], cwd=self.ws, check=True, capture_output=True)
+        (self.ws / "widget.txt").write_text("v4\n")
+        subprocess.run(["jj", "--quiet", "commit", "-m", "Commit 3"], cwd=self.ws, check=True, capture_output=True)
+        c3, = single_run.run_common.working_parents(self.ws)
+
+        real_call = auth.call
+        for_each_calls = []
+
+        def spy_call(*args):
+            if args and args[0] == "for-each-ref":
+                for_each_calls.append(args)
+            return real_call(*args)
+
+        with mock.patch.object(auth, "call", side_effect=spy_call):
+            with self.assertRaisesRegex(WriterError, "reserved"):
+                check_owners(auth, base, c3)
+            self.assertEqual(len(for_each_calls), 1, "check_owners should batch for-each-ref across all commits")
+            for_each_calls.clear()
+            check_owners(auth, base, c3, owner)
+            self.assertEqual(len(for_each_calls), 1)
+
+        import sync
+        domain = single_run.Run(self.root, "product")
+        services = SimpleNamespace(repo=SimpleNamespace(REPO=self.root))
+        with (mock.patch.object(sync, "services", return_value=services),
+              mock.patch.object(writer_workspace.run_common, "working_parents", return_value=[c1, c3])):
+            with self.assertRaisesRegex(single_run.run_common.Problem, "has 2 parents"):
+                writer_workspace.land(domain, "ws", None, auth)
 
 
 @cost("tool")
@@ -467,9 +754,9 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         self.assertFalse(self.run_dir("round-work-review").exists())
 
     @cost("tool")
-    def test_review_start_failure_never_blocks_landing(self):
+    def test_review_start_failure_waits_for_a_reasoned_waiver(self):
         b = self.analysis / "fail-start.md"
-        b.write_text("# Launch Failure Test\n\nMust still land.\n")
+        b.write_text("# Launch Failure Test\n\nWait for the watcher.\n")
         self.data("add", b, "kind=product")
         self.data("next")
         self.finish("fail-start")
@@ -486,9 +773,19 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
 
         with mock.patch.object(brief_queue, "run_tool", fail_only_review):
             out = self.data("next", "--finished")
-        self.assertEqual(out["done"], ["fail-start"], "launch error must never block landing")
-        self.assertEqual((self.root / "good.txt").read_text(), "solid work\n")
-        self.assertTrue(any("pre-landing review warning" in line and "agy unavailable" in line for line in out.get("forTheUser") or []))
+        self.assertEqual(out["reviewPending"], "fail-start")
+        self.assertNotIn("fail-start: review-start", out["steps"])
+        self.assertFalse((self.root / "good.txt").exists())
+        self.assertNotEqual(self.queue("waive-review", "fail-start", "--reason", " ", ok=False)[0], 0)
+        self.data("waive-review", "fail-start", "--reason", "review client is offline")
+        (ws / "good.txt").write_text("updated work\n")
+        subprocess.run(["jj", "--quiet", "commit", "-m", "Work after waiver"], cwd=ws, check=True, capture_output=True)
+        self.assertIn("reviewPending", self.data("next", "--finished", "fail-start"))
+        self.data("waive-review", "fail-start", "--reason", "still offline")
+        out = self.data("next", "--finished", "fail-start")
+        self.assertEqual(out["done"], ["fail-start"])
+        self.assertEqual((self.root / "good.txt").read_text(), "updated work\n")
+        self.assertTrue(any("review waived" in line and "offline" in line for line in out.get("forTheUser") or []))
 
     @cost("tool")
     def test_review_crash_with_uncommitted_files_and_nonzero_status_still_lands_cleanly(self):
@@ -539,6 +836,48 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         self.data("resume")
         out2 = self.data("next", "--finished")
         self.assertEqual((out2["brief"], out2["started"]), ("held-work", "held-work-review"))
+
+    @cost("tool")
+    def test_dirty_zero_commit_workspace_midrun_review_none_and_waiver_while_held(self):
+        b = self.analysis / "edge-review.md"
+        b.write_text("# Edge Review Test\n\nCheck dirty guard, mid-run review=none, and waived landing under hold.\n")
+        self.data("add", b, "kind=product")
+        self.data("next")
+        self.finish("edge-review")
+        ws = self._ws()
+
+        # 1. Domain edited a file without committing (0 commits ahead of line): must NOT skip review!
+        (ws / "uncommitted.txt").write_text("unsaved work\n")
+        out = self.data("next", "--finished")
+        self.assertEqual(out.get("reviewPending"), "edge-review")
+        self.assertIn("uncommitted.txt", out.get("reason", ""))
+        self.assertNotIn("edge-review: review-start", out.get("steps", []))
+
+        # Waiving while uncommitted edits remain must be refused.
+        rc, _, err = self.queue("waive-review", "edge-review", "--reason", "try dirty waiver", ok=False)
+        self.assertNotEqual(rc, 0)
+        self.assertIn("uncommitted edits", err)
+
+        # Direct `set ENTRY review=none` is refused while watcherLanding domain run is active.
+        rc_set, _, err_set = self.queue("set", "edge-review", "review=none", ok=False)
+        self.assertNotEqual(rc_set, 0)
+        self.assertIn("waive-review", err_set)
+
+        # Commit the edit cleanly.
+        subprocess.run(["jj", "--quiet", "commit", "-m", "Commit domain edit"], cwd=ws, check=True, capture_output=True)
+
+        # 2. Indirect kind default `review=none` mid-run keeps review-start required instead of wedging domain-land.
+        self.data("defaults", "--kind", "product", "review=none")
+        out2 = self.data("next", "--finished")
+        self.assertEqual(out2.get("reviewPending"), "edge-review")
+        self.assertIn("disabled after domain-start", out2.get("reason", ""))
+
+        # 3. Waive review, hold the queue, and confirm waived landing still proceeds cleanly while held.
+        self.data("waive-review", "edge-review", "--reason", "operator waived after disabling kind default")
+        self.data("hold", "--reason", "pause new starts")
+        out3 = self.data("next", "--finished", "edge-review")
+        self.assertEqual(out3["done"], ["edge-review"])
+        self.assertEqual((self.root / "uncommitted.txt").read_text(), "unsaved work\n")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,244 @@
+--- /dev/null
++++ b/verification/readiness/receipts/06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4.json
+@@ -0,0 +1,241 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4",
++  "operation": {
++    "schema": "itl-readiness-operation/v1",
++    "title": "Open prepared transition inputs for proof-follow-ups",
++    "consumer": "proof-follow-ups-transition",
++    "describes": {
++      "task": "transition",
++      "receipts": [
++        "eefcb71327e6f4788c33ac71ff19667d3fc3749af3440517d9826ed0c3b65677",
++        "594e6825d26b2820272c18dc21565d94b2e2db1fbb4de824d7bd94bb502fae86",
++        "d65fbba0a325f14da9e8c3423db710eb6db297d5787cf944e248dde99785e64a"
++      ]
++    },
++    "level": "readable",
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "Join prepared files from separate offline tasks. No repository requests."
++    },
++    "view": {
++      "env": "STREAM_INPUTS"
++    },
++    "reads": [
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.13/commons-codec-1.13.jar",
++        "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.14/commons-codec-1.14.jar",
++        "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
++        "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++        "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef"
++      },
++      {
++        "path": "~/.cache/in-the-loop/readiness/work/f6a03a02680dffaf-d1e1aea8/out-1/spec/xxhash_spec.md",
++        "sha256": "61c47af338b2feefcc7621700ef6b941bcf9b1dd33899c503f68cb797e7ef333"
++      },
++      {
++        "path": "~/code/in-the-loop/verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/checker/jvmcontract",
++        "sha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487"
++      },
++      "~/.elan/toolchains/leanprover--lean4---v4.36.0"
++    ],
++    "task": {
++      "steps": [
++        {
++          "name": "Check the locked Java runtime and read-only input digests",
++          "run": "set -e\n\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\" -version"
++        }
++      ]
++    },
++    "repositories": []
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4",
++    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++    "files": []
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/06e8d8264ad72f64-9c22634c",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.13/commons-codec-1.13.jar",
++          "/home/filip/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.14/commons-codec-1.14.jar",
++          "/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
++          "/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++          "/home/filip/.cache/in-the-loop/readiness/work/f6a03a02680dffaf-d1e1aea8/out-1/spec/xxhash_spec.md",
++          "/home/filip/code/in-the-loop/verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/checker/jvmcontract",
++          "/home/filip/.elan/toolchains/leanprover--lean4---v4.36.0"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "Check the locked Java runtime and read-only input digests",
++        "run": "set -e\n\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\" -version",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "logStart": 62,
++        "logEnd": 257
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261214-005106-resolve-06e8d8264ad7-open-prepared-trans/20261214-005106-resolve-06e8d8264ad7-open-prepared-trans.001.7d1c48/resolution/06e8d8264ad72f64-52cceeba/consumer-1.log",
++    "outputs": []
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.1,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "Join prepared files from separate offline tasks. No repository requests."
++  },
++  "reads": [
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.13/commons-codec-1.13.jar",
++      "verified": true,
++      "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
++      "files": 1,
++      "bytes": 344339
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.14/commons-codec-1.14.jar",
++      "verified": true,
++      "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
++      "files": 1,
++      "bytes": 347669
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
++      "verified": true,
++      "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
++      "files": 1,
++      "bytes": 649950
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
++      "verified": true,
++      "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
++      "files": 1,
++      "bytes": 682804
++    },
++    {
++      "path": "~/.cache/in-the-loop/readiness/work/f6a03a02680dffaf-d1e1aea8/out-1/spec/xxhash_spec.md",
++      "verified": true,
++      "sha256": "61c47af338b2feefcc7621700ef6b941bcf9b1dd33899c503f68cb797e7ef333",
++      "files": 1,
++      "bytes": 35240
++    },
++    {
++      "path": "~/code/in-the-loop/verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/checker/jvmcontract",
++      "verified": true,
++      "sha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
++      "files": 1,
++      "bytes": 18224016
++    },
++    {
++      "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
++      "verified": false
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261214-005106-resolve-06e8d8264ad7-open-prepared-trans",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-14T00:59:43+00:00",
++  "at": "2026-12-14T00:59:44+00:00",
++  "attempts": [],
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "disk": {
++    "peakBytes": 36864,
++    "endBytes": 36864,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 8192
++  }
++}

@@ -111,8 +111,9 @@ watcher's place reads `brief_queue.py status` and carries on.
     and start the domain run.
   - When a brief's domain run finishes and `review` is enabled (default for `product`, skipped on intermediate
     `await-round` pauses or when `review=none` / `--no-review`): start the pre-landing fixer run (`review-start`,
-    [`review.md`](review.md)) in the same workspace on top of the unlanded commits. When it finishes (or non-blockingly
-    warns/skips on error or failure to start), land the workspace once (`domain-land`), mirror `## Review & Fixer Notes`
+    [`review.md`](review.md)) in the same workspace on top of the unlanded commits. A `reviewPending` report
+    needs a retry or a recorded watcher waiver. When the review finishes or is waived, land the workspace
+    once (`domain-land`), mirror `## Review & Fixer Notes`
     back to the external brief if one exists, checkpoint develop, and move on to the next brief.
   - For a list of pull requests: start its generation run. After it: land it, check the brief (the `brief` step),
     put its copy beside the list, queue that right after the list (or at the end), and checkpoint develop.

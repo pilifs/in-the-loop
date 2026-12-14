@@ -375,6 +375,23 @@ parent, per-leg reservation and launcher receipt. A worker with a lost spawn ack
 of that same leg. A clean end creates one durable wake for the ordinary dispatcher. Cross-turn polling defaults
 to watcher-only and changes mode by a person's explicit command. [Run admission](llm-dlc/tools/writer_runs.py) · [Watcher wakeups](llm-dlc/tools/writer_polls.py)
 
+For a queue brief with review enabled, the domain agent and fixer commit privately in one workspace.
+The writer records its owning brief, domain run and generation on each prepared candidate. Only the
+watcher's `domain-land` step admits that work, including when a later submission contains it as an ancestor.
+The review ticket binds the domain's completion receipt, admitted starting revision and exact unlanded
+head. Independent maintenance commits can advance the integration line while the reviewer works.
+Private continuations retain the admitted base and pin their workspace head. A detached controller
+identifies its reservation so a delayed process cannot claim a later attempt. The watcher's
+`single_run.py stop RUN` can reconcile a dead controller or cancel an unacknowledged reservation.
+The queue retries a known transient failure once before a launch reservation. An unconfirmed reservation
+needs reconciliation. A failed start leaves the brief at `review-start` until the watcher retries or
+records a reason with `brief_queue.py waive-review RUN --reason TEXT`. A started review remains advisory.
+[Review procedure](.claude/skills/orchestrate-run/review.md)
+
+When a producer prepares a two-parent merge, the writer joins shared session manifests before extending
+them with the current capture. It preserves both parents' log inventories and checks the full incoming
+change against the first parent. The watcher still owns canonical admission.
+
 The migration command prepares the historical inventory outside the writer lock. It acquires the former
 landing, collector, sync and remote-transition locks, rechecks the sole integration parent, and installs the
 baseline and a paused control ref atomically. The import records existing queue authorization and notifications

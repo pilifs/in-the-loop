@@ -1,0 +1,179 @@
+{
+  "schema": "stripe-arm/v1",
+  "binding": "lz4-1.7.1",
+  "arm": "monolith",
+  "registrationSha256": "7e9f4a71f0d9ef3189c5cd08d32e890c3cb6fc635638d9c5485a8e7e72f63b45",
+  "armSha256": "cebee182e13155dfc48c31ad3bd756cd3562f4cc3f02e8bc183ed4ec44f9602c",
+  "job": "20261214-090000-proof-follow-ups-3-s-monolith-lz4-1-7-1-af98ad67",
+  "attempt": "20261214-090000-proof-follow-ups-3-s-monolith-lz4-1-7-1-af98ad67.001.77f4cf",
+  "envelope": {
+    "cpus": 1,
+    "memoryLimit": "4G",
+    "seconds": 600,
+    "pinnedCpus": 1
+  },
+  "bound": {
+    "binding": "lz4-1.7.1",
+    "claim": "stripe-boundary-equivalence",
+    "domain": "every selector 0 <= code < 262144 of streams.Partitions#history(int): seed 0 or -1, a payload of 0 through 17 bytes, every ordered partition of it into non-empty chunks, after a 15-byte update, a read, a reset and an empty update on the same receiver, in a JVM where an earlier XXHashFactory.safeInstance() has returned",
+    "member": "net/jpountz/xxhash/StreamingXXHash32JavaSafe#update([BII)V, getValue()I, reset()V, from XXHashFactory#safeInstance().newStreamingHash32(I)",
+    "release": "1.7.1",
+    "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+    "jarSha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+    "caller": {
+      "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+      "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
+    },
+    "entry": "streams.Partitions#history(I)I",
+    "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
+    "premise": "warm: an earlier XXHashFactory.safeInstance() returned in this JVM",
+    "classpath": [
+      {
+        "role": "caller",
+        "classes": {
+          "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+          "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
+        }
+      },
+      {
+        "role": "original",
+        "name": "lz4-java-1.7.1.jar",
+        "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac"
+      }
+    ]
+  },
+  "argv": [
+    "jvmcontract",
+    "prove",
+    "streams.Partitions#history(int)",
+    "--classes",
+    "caller",
+    "--classpath",
+    "/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
+    "--assume",
+    "code >= 0 && code < 262144",
+    "--assert",
+    "result == 1",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--unwind",
+    "160",
+    "--max-array-length",
+    "128",
+    "--timeout",
+    "589",
+    "--work",
+    "native",
+    "--report",
+    "report",
+    "--json"
+  ],
+  "execution": {
+    "status": "exited",
+    "exit": 1,
+    "wallSeconds": 0.119,
+    "cpuSeconds": 0.0328,
+    "peakRssBytes": 35549184,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+    "stdout": "checker.stdout",
+    "stdoutSha256": "4dd1bdbd046f60805060cd1a1ad37487fe29703a99a9dff48e653483bb3dcc30",
+    "stderr": "checker.stderr",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "observation": {
+    "status": "open",
+    "verdict": "unverifiable",
+    "complete": false,
+    "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;@jdk-21.0.13 (java.lang.ClassLoader.loadClass(java.lang.String) at net.jpountz.xxhash.XXHashFactory.classInstance:164). With --gaps assume it assumes instead that java.lang.ClassLoader.loadClass(java.lang.String) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.044705775,
+      "properties": 1,
+      "unwind": 160,
+      "max_array_length": 128,
+      "stage": null,
+      "native": {
+        "paths": 20,
+        "merges": 0,
+        "solver_calls": 20,
+        "solving_seconds": 0.001010655,
+        "gates_evaluated": 359,
+        "evaluating_seconds": 1.9408e-05,
+        "divisions": 1,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 2616,
+        "clauses": 8407,
+        "seconds": 0.043284882,
+        "loading_seconds": 0.000807388,
+        "decoding_seconds": 0.000119554,
+        "encoding_seconds": 0.017758689,
+        "witness_seconds": 0.0,
+        "assumed": [
+          "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        ]
+      },
+      "gap_mode": "strict",
+      "gaps": [
+        {
+          "id": "jdk-reference-method:java.lang.ClassLoader.loadClass(Ljava/lang/String;)Ljava/lang/Class;@jdk-21.0.13",
+          "kind": "jdk-reference-method",
+          "call": "java.lang.ClassLoader.loadClass(java.lang.String)",
+          "sites": [
+            "net.jpountz.xxhash.XXHashFactory.classInstance:164"
+          ],
+          "approximation": "returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments",
+          "treatment": "refused"
+        }
+      ],
+      "deadline_seconds": 589.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 589.0,
+          "seconds": 0.043,
+          "ended": "no-verdict",
+          "ending": "no-verdict",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 0.024,
+            "encoding": 0.018,
+            "solving": 0.001,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 2616,
+            "clauses": 8407
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.096,
+        "setup": 0.001,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.043,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.052
+      }
+    },
+    "counterexample": null
+  },
+  "premiseNote": "The baseline checker has no option for a heap an earlier call left. It starts the caller on classes in their initial state, which is where the transition arm's own derivation of the premise starts too.",
+  "cost": {
+    "elapsedSeconds": 5.604,
+    "cpuSeconds": 1.485,
+    "peakRssBytes": 104222720,
+    "memoryMeasure": "getrusage ru_maxrss of the worker and of its waited-for children"
+  }
+}

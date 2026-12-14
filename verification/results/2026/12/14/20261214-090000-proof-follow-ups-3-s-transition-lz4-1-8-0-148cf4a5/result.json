@@ -1,0 +1,452 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5",
+  "title": "Check stripe-boundary equivalence on lz4-java 1.8.0 by receiver transitions",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 9.1s, peak 77.3 MiB (estimated 30.0s, 1.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5.json",
+    "sha256": "2542590adfe124cde1bcbb2b2bc40d0a4978b1d61253f276a3141461b00e2ebf",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5",
+      "title": "Check stripe-boundary equivalence on lz4-java 1.8.0 by receiver transitions",
+      "description": "Relate every constructor, update, read and reset of the released XXH32 stream receiver to the registered Lean model by term identity, with unknown seed, lanes, total, tail and input bytes. Then run the registered caller streams.Partitions#history(int) on its own bytecode over 36 leaves that tile all 262,144 selectors, with free cut bits. The premise is warm: an earlier XXHashFactory.safeInstance() returned in this JVM, which the arm derives from the factory's own bytecode under the registered environment. It also runs the caller from classes in their initial state under the same stated environment, where the caller's lookup is the factory's first call, and keeps that as a row of its own. Record the result of every selector, the first one that misses the assertion if any, the classes and methods read, and the cost. Envelope: 1 CPU, 4 GiB for the process tree, 600 s. The record is kept whatever it finds and is compared with the registered prediction.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ]
+      },
+      "case": "proof-follow-ups-3",
+      "batch": {
+        "id": "proof-follow-ups-3-stripe",
+        "row": "transition-lz4-1-8-0",
+        "work": "148cf4a5c8033faa0b2e29b50a19856e34e8bf3bb4a90885bd42bed146661319"
+      },
+      "submitted": {
+        "at": "2026-12-14T09:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "memoryLimit": "4G",
+        "duration": "30s",
+        "timeout": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run the transition arm on lz4-java 1.8.0",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.8.0 transition"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/transition",
+        "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/transition/attempt.json"
+      ]
+    }
+  },
+  "sourceCommit": "4456ac8085327b6add9ad762624669cf013809e4",
+  "runnerRoles": {
+    "source": "4456ac8085327b6add9ad762624669cf013809e4",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "5f478ca09b6ce2dcdfdc05fff7722f96f3486591",
+        "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-130619-resolve-dc3926ea3d90-open-prepared-bound",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "5f478ca09b6ce2dcdfdc05fff7722f96f3486591",
+        "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-14T00:59:26+00:00",
+  "finishedAt": "2026-12-14T00:59:56+00:00",
+  "wallSeconds": 30.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4104859,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+      "commit": "5f478ca09b6ce2dcdfdc05fff7722f96f3486591",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 30.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 81010688,
+    "wallSeconds": 9.1,
+    "cpuSeconds": 4.8,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.3
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run the transition arm on lz4-java 1.8.0",
+      "run": "python3 verification/experiments/proof-follow-ups/stripe_arm.py lz4-1.8.0 transition",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 9.064,
+      "cpuSeconds": 4.829,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 81010688,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-the-transition-arm-on-lz4.log",
+        "lines": 1,
+        "bytes": 40,
+        "sha256": "a00e0fbe427584c8bbbeb4b07d8a47a541f005e81ea7580ca8fe3711971fef29",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "lz4-1.8.0 transition established  8.774"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/transition/attempt.json",
+      "change": "added",
+      "bytes": 32157,
+      "sha256": "f5b3574f89239818bfba30252a28f626360129205029fa6b7e2a16325520c3a2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/transition/attempt.json",
+      "change": "added",
+      "bytes": 32157,
+      "sha256": "f5b3574f89239818bfba30252a28f626360129205029fa6b7e2a16325520c3a2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T01:05:47+00:00",
+    "applied": [
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/transition/attempt.json",
+      "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/transition/attempt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "950d554565e0158e20c3fbaae7a2a26c78b66155385d319029f40e6c8da15638",
+    "disk": {
+      "resultBytes": 98304,
+      "retainedBytes": 3435671552
+    }
+  },
+  "attempt": {
+    "id": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5.001.fb7151",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5/001-fb7151",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "dc3926ea3d90cd8043fccb1f577ca493adb3960b3eb7ccbd54436b40c680acb3",
+      "view": "/srv/in-the-loop/proof-data/work/20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5/20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5.001.fb7151/readiness/dc3926ea3d90cd80",
+      "env": "STREAM_INPUTS",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5/20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5.001.fb7151/readiness/dc3926ea3d90cd80/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5/20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5.001.fb7151/readiness/dc3926ea3d90cd80/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5/20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5.001.fb7151/readiness/dc3926ea3d90cd80/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T13:10:16+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.13/commons-codec-1.13.jar",
+          "verified": true,
+          "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
+          "files": 1,
+          "bytes": 344339
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.14/commons-codec-1.14.jar",
+          "verified": true,
+          "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+          "files": 1,
+          "bytes": 347669
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
+          "verified": true,
+          "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+          "files": 1,
+          "bytes": 649950
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+          "verified": true,
+          "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+          "files": 1,
+          "bytes": 682804
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/f6a03a02680dffaf-d1e1aea8/out-1/spec/xxhash_spec.md",
+          "verified": true,
+          "sha256": "61c47af338b2feefcc7621700ef6b941bcf9b1dd33899c503f68cb797e7ef333",
+          "files": 1,
+          "bytes": 35240
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-130619-resolve-dc3926ea3d90-open-prepared-bound",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 20.7,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/transition",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5.001.fb7151"
+    },
+    {
+      "path": "verification/experiments/proof-follow-ups/attempts/lz4-1.8.0/transition/attempt.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5.001.fb7151"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": null,
+      "state": "unknown"
+    },
+    "elapsed": {
+      "seconds": 30.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 9.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 4.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 9.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-14T00:28:27+00:00",
+      "announcedAt": "2026-12-14T00:48:18+00:00",
+      "seenAt": "2026-12-14T00:50:06+00:00",
+      "admittedAt": "2026-12-14T00:59:26+00:00",
+      "startedAt": "2026-12-14T00:59:26+00:00",
+      "runnerAtWorkWhenAnnounced": false,
+      "writtenToAnnounced": {
+        "seconds": 1191.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 108.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 560.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1859.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-14T00:50:09+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T005956Z-079925a083726cd3",
+      "outputs": "20261214T005956Z-123916651708de6e",
+      "diff": "20261214T005956Z-1588662b83aad9b7"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-090000-proof-follow-ups-3-s-transition-lz4-1-8-0-148cf4a5.001.fb7151",
+    "generation": "21b3a98842508069e2cc9f1a70d48cc9",
+    "access": "ordinary",
+    "review": {
+      "members": 35,
+      "bytes": 197453,
+      "allocation": "cf8c2b94c5ac96c0d18c6685c55ed54d",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 303726006272,
+    "peakBytes": 3435655168,
+    "endBytes": 3435655168,
+    "retainedBytes": 3435655168,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3435634688,
+        "bytes": 3435634688,
+        "inodes": 134503
+      }
+    }
+  }
+}

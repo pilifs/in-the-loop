@@ -21,8 +21,17 @@ def load(root, binding, arm):
 
 
 def cost(record):
+    """CPU seconds of the process tree with the elapsed time, and the peak resident memory."""
     c = record["cost"]
-    return f"{c['elapsedSeconds']:.1f} s", f"{c['peakRssBytes'] / 2 ** 20:.0f} MiB"
+    return f"{c['cpuSeconds']:.1f} s ({c['elapsedSeconds']:.1f} s elapsed)", f"{c['peakRssBytes'] / 2 ** 20:.0f} MiB"
+
+
+def baseline(observation):
+    """The checker's own verdict. A record of 2026-12-14 files a counterexample under `open`: see the worker."""
+    if observation.get("verdict") == "violation":
+        found = observation["counterexample"]
+        return f"refuted: `{found['input']}` returns {found['outcome']}"
+    return outcome(observation)
 
 
 def counts(results):
@@ -32,11 +41,12 @@ def counts(results):
 def outcome(observation):
     if observation["status"] != "open":
         return observation["status"]
-    return "open: " + " ".join((observation.get("firstBlocker") or "no reason recorded").split())[:160]
+    reason = " ".join((observation.get("firstBlocker") or "no reason recorded").split())
+    return "open: " + reason.split(". With --gaps assume")[0][:420]
 
 
 def claims(root):
-    yield "| Release | Revision | Claim | Start | Outcome | Selectors | Time | Peak memory |"
+    yield "| Release | Revision | Claim | Start | Outcome | Selectors | CPU time | Peak memory |"
     yield "|---|---|---|---|---|---|---|---|"
     for binding, name in NAMES.items():
         record = load(root, binding, "transition")
@@ -52,7 +62,7 @@ def claims(root):
 
 
 def comparison(root):
-    yield "| Release | Arm | Start of the caller | Outcome | Time | Peak memory |"
+    yield "| Release | Arm | Start of the caller | Outcome | CPU time | Peak memory |"
     yield "|---|---|---|---|---|---|"
     for binding, name in NAMES.items():
         lz4 = binding.startswith("lz4")
@@ -61,7 +71,7 @@ def comparison(root):
             search = (mono["observation"].get("search") or {}).get("native") or {}
             size = f" ({search['variables']:,} variables, {search['clauses']:,} clauses)" if search.get("clauses") else ""
             yield (f"| {name} | baseline checker, one run | classes in their initial state | "
-                   f"{outcome(mono['observation'])}{size} | {cost(mono)[0]} | {cost(mono)[1]} |")
+                   f"{baseline(mono['observation'])}{size} | {cost(mono)[0]} | {cost(mono)[1]} |")
         else:
             yield f"| {name} | baseline checker, one run | classes in their initial state | no record | | |"
         if not trans:
