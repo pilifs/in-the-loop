@@ -1,0 +1,502 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-025623-pr-grpc-java-13083-f-review-36330a8f",
+  "title": "Review https://github.com/grpc/grpc-java/pull/13083 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2m28s, peak 2.5 GiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-025623-pr-grpc-java-13083-f-review-36330a8f.json",
+    "sha256": "2f65d0559af116c1b73f3a2c9d718fd65a85fad929776e0b4ce29f9bece46e3c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-025623-pr-grpc-java-13083-f-review-36330a8f",
+      "title": "Review https://github.com/grpc/grpc-java/pull/13083 on the pinned landed change",
+      "description": "Read whether the production channel terminates after shutdown() when a cancel completed while start waited to register its stream",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-grpc-java-13083-f8a974a530d7",
+      "batch": {
+        "id": "pr-grpc-java-13083-f8a974a530d7-proof",
+        "row": "review",
+        "work": "36330a8fa694dc907675fc6be59efcbb1ea9db976f8670a5728bcb33d4375035"
+      },
+      "submitted": {
+        "at": "2026-12-14T02:56:23.711783+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1 16e0147dff2101bceb1d994596bb58a25cc89f67dc4c0a415022494b5efc77fa",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1",
+        "key": "16e0147dff2101bceb1d994596bb58a25cc89f67dc4c0a415022494b5efc77fa",
+        "inputs": {
+          "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/comparison.json": "59c2208b38029e7c8fefabbe373c86ad90d02a4532b22cf9cb1a444f09f0e058",
+          "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/plan.json": "8f590d1d5eafe4bb3d96bd10a8911509ad636a39dd40491911e1a2e4841fe9e8",
+          "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/handoff.json": "d63f63f9810022c68aad232d3838f96e1ed1057b49e5cfbb0d69cec5f9cf93fa",
+          "llm-dlc/tools/project_worker.py": "38e4b5b4fd14f30c2be266b5d40af0ab4fb752ba6cc440f650641c58b1d475f2",
+          "llm-dlc/tools/project_evidence.py": "8a10db75353f7fc0272584c3f0f7234c3af0e19eb9961e413d3f0eec16851f11",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+          "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "44a5754acceab2940f79d0a70c2a139f8423e7d1381945330c07ada2d0e7c85a",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/public/comparison.json": "6b02381f0a19b9b69f0ed55005a16e3e086ef5092969b740381fa4e996012e91",
+          "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/public/runtime.json": "360f094881663efc09e3dc368e0da8cae0e664b37ce4900f748b7d6db0c5cce4",
+          "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/public/caller/PublicCaller.java": "7a710070a40c3c016fadc95298365a69eb31c78fbe5b2415646221836b58cbab"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "d38a45880881cd2a5e67f5c237736e187de12f74",
+  "runnerRoles": {
+    "source": "d38a45880881cd2a5e67f5c237736e187de12f74",
+    "requiredLevel": 6,
+    "capabilities": [
+      "door.pins",
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "ca7acd941dd98ff581533c750514a388a4300658",
+        "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f",
+          "bundleDigest": "646c48c0d920f448a10290f8d8aef86c9a403ec3f367af13c8738d3696f5653f",
+          "resolvedBy": {
+            "job": "20261203-233346-resolve-82e04fb3505e-grpc-java-13083-bui",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "ca7acd941dd98ff581533c750514a388a4300658",
+        "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-14T03:11:19+00:00",
+  "finishedAt": "2026-12-14T03:14:03+00:00",
+  "wallSeconds": 164.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1975590,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+      "commit": "ca7acd941dd98ff581533c750514a388a4300658",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2699251712,
+    "wallSeconds": 148.5,
+    "cpuSeconds": 327.5,
+    "memoryOfEstimate": 0.42,
+    "durationOfEstimate": 0.25
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1 16e0147dff2101bceb1d994596bb58a25cc89f67dc4c0a415022494b5efc77fa",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 148.528,
+      "cpuSeconds": 327.51,
+      "cpuThrottledSeconds": 22.591,
+      "peakMemoryBytes": 2699251712,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 210,
+        "bytes": 18853,
+        "sha256": "f1b5f0d2153a357dfb675e1681441d0ca557c2bbe11d90b816b0af5141b54905",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :grpc-core:compileTestJava",
+        "> Task :grpc-core:processTestResources",
+        "> Task :grpc-core:testClasses",
+        "> Task :grpc-inprocess:processResources NO-SOURCE",
+        "> Task :grpc-inprocess:classes",
+        "> Task :grpc-inprocess:jar",
+        "> Task :grpc-stub:processResources NO-SOURCE",
+        "> Task :grpc-stub:classes",
+        "> Task :grpc-stub:jar",
+        "> Task :grpc-testing:processResources",
+        "> Task :grpc-testing:classes",
+        "> Task :grpc-testing:jar",
+        "> Task :grpc-util:processResources",
+        "> Task :grpc-util:classes",
+        "> Task :grpc-util:jar",
+        "> Task :grpc-core:test",
+        "> Task :grpc-core:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///tmp/project-proof-m17t6ryp/build/.build-grpc-java-13083-parent-7lq1dmg9/tree/build/reports/problems/problems-report.html",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/8.14.5/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 1m 10s",
+        "29 actionable tasks: 29 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"grpc-java-13083\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.12.8.jar\", \"sha256\": \"18faf4f33893c3e883a3220adfdab25d6ceff9e46b1ad760a5b6f83df9373307\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its",
+        "binding control on grpc-core-1.86.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with io/grpc/internal/RetriableStream$1.class changed it is not bound",
+        "3 jar(s) kept; changed classes found: 41",
+        "Note: /tmp/project-proof-m17t6ryp/public/caller/PublicCaller.java uses or overrides a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "pins parent termination-after-early-cancel {'return': 'channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetri",
+        "pins parent termination-after-ordinary-cancel {'return': 'channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRe",
+        "pins parent termination-without-hold {'return': 'channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start returned; registered=1; listener.onClose CANCELLED \"cancelled by t",
+        "pins fix termination-after-early-cancel {'return': 'channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriabl",
+        "pins fix termination-after-ordinary-cancel {'return': 'channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetri",
+        "pins fix termination-without-hold {'return': 'channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/execution.json",
+      "change": "added",
+      "bytes": 15348,
+      "sha256": "5fe7741912f03eb75c448c298ab7dec98d4a55b1bbb0f4ae18d0df6f34056775",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/fresh-builds.json",
+      "change": "added",
+      "bytes": 13514,
+      "sha256": "4a5cc728dae3ef560ead0b480d046ca2b51b2d2c2667e0507b81cfe33b7664d0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+      "change": "added",
+      "bytes": 17197,
+      "sha256": "99582b107bcb37dedb53002eb4c681f475c516f43a1e885d10c44b43880beee0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/runtime.json",
+      "change": "added",
+      "bytes": 3981,
+      "sha256": "9b637b983ffdf4dfef6d2758f8c1b27c48581d5f19f9e04a3e407325ff84812e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T03:16:46+00:00",
+    "applied": [
+      "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/execution.json",
+      "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/fresh-builds.json",
+      "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/observations.json",
+      "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/runs/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "c793e9bc5fba2bc2dbdba769e55c07ef6cf14e96b70f71b1f796d8104ca84671",
+    "disk": {
+      "resultBytes": 106496,
+      "retainedBytes": 3454513152
+    }
+  },
+  "attempt": {
+    "id": "20261214-025623-pr-grpc-java-13083-f-review-36330a8f.001.f02f3c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/001-f02f3c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "82e04fb3505e8362cec1422f6ce16deea6903683c651dcf8d02c9eaebdbac50f",
+      "view": "/srv/in-the-loop/proof-data/work/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/20261214-025623-pr-grpc-java-13083-f-review-36330a8f.001.f02f3c/readiness/82e04fb3505e8362",
+      "env": "PCR_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/20261214-025623-pr-grpc-java-13083-f-review-36330a8f.001.f02f3c/readiness/82e04fb3505e8362/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/20261214-025623-pr-grpc-java-13083-f-review-36330a8f.001.f02f3c/readiness/82e04fb3505e8362/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261214-025623-pr-grpc-java-13083-f-review-36330a8f/20261214-025623-pr-grpc-java-13083-f-review-36330a8f.001.f02f3c/readiness/82e04fb3505e8362/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "646c48c0d920f448a10290f8d8aef86c9a403ec3f367af13c8738d3696f5653f",
+      "receiptAt": "2026-12-03T23:40:45+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/grpc-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261203-233346-resolve-82e04fb3505e-grpc-java-13083-bui",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 15.1,
+  "declared": [
+    {
+      "path": "verification/projects/grpc/grpc-java/13083/a74c3982e3d547ce6dc481d9f9e6489c1ce61810-b73115867acdc501984e037440702a01498cffaa/assessments/channel-termination-1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261214-025623-pr-grpc-java-13083-f-review-36330a8f.001.f02f3c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 895.3,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 164.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 148.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 327.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 148.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-14T03:09:02+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-14T03:11:18+00:00",
+      "admittedAt": "2026-12-14T03:11:19+00:00",
+      "startedAt": "2026-12-14T03:11:19+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 137.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T031403Z-9563547c3a451bec",
+      "outputs": "20261214T031403Z-997033dc3d3fca5c",
+      "diff": "20261214T031404Z-03080236240171b3"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-025623-pr-grpc-java-13083-f-review-36330a8f.001.f02f3c",
+    "generation": "fad792caeee46e5dcf4a52bbe742f3a0",
+    "access": "ordinary",
+    "review": {
+      "members": 78,
+      "bytes": 2359486,
+      "allocation": "409c1943d3a265320f8734567f65adf6",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 303090171904,
+    "peakBytes": 4328230912,
+    "endBytes": 3454488576,
+    "retainedBytes": 3454488576,
+    "samples": 12,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 28672,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4328210432,
+        "bytes": 3454468096,
+        "inodes": 138141
+      }
+    }
+  }
+}

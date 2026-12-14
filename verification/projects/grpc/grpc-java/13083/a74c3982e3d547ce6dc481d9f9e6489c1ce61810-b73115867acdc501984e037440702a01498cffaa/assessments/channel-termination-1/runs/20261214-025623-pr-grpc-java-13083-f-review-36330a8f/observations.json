@@ -1,0 +1,258 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "6b02381f0a19b9b69f0ed55005a16e3e086ef5092969b740381fa4e996012e91",
+  "runtimeSha256": "9b637b983ffdf4dfef6d2758f8c1b27c48581d5f19f9e04a3e407325ff84812e",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "7a710070a40c3c016fadc95298365a69eb31c78fbe5b2415646221836b58cbab"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1.class": "4dc88740ff7897005f3ec2ce725e64f8be01c21ffb3499ba838c217074c896c5",
+        "PublicCaller$2.class": "857a7901acdede932f8a9d64e24451d36c03e04915dab2035ba057f3fdda7bcc",
+        "PublicCaller$ConnectingTransport.class": "2dcb97d5c4321a292a302244d074bfd9a59dc639015690cfee19ad4b91f247b3",
+        "PublicCaller$Endpoint.class": "953d2324c211f19399ffc9087f5903920e93f0d480eb36a7e143b9c005450f52",
+        "PublicCaller$Transports.class": "0caf528daff5db19faa3b59ced92bfaf3f7682892d7e0a58042bb1bd123a10eb",
+        "PublicCaller.class": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "termination-after-early-cancel",
+          "outcome": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; hold released; start threw java.lang.NullPointerException at io.grpc.internal.RetriableStream.start; registered=1; shutdown returned: isShutdown=true isTerminated=false state=SHUTDOWN; awaitTermination(2s)=false transports=1 streams=0 transportShutDown=false factoryClosed=false registered=1; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=1"
+          },
+          "classBindings": {
+            "io.grpc.internal.RetriableStream": {
+              "entry": "io/grpc/internal/RetriableStream.class",
+              "sha256": "60d42c6a4c4cc40cf4d04e1a50d4364b6590176bb1edad6c82bd42fc40956283",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ManagedChannelImpl": {
+              "entry": "io/grpc/internal/ManagedChannelImpl.class",
+              "sha256": "fcd12b4ea823a055704c8a0a78fccc5aded6e77053cc5f4928463de0db3d2717",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry": {
+              "entry": "io/grpc/internal/ManagedChannelImpl$UncommittedRetriableStreamsRegistry.class",
+              "sha256": "5f4ddf8b11673d55177db236d016d04c9fd9faf983007f560cb954da203428cd",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ClientCallImpl": {
+              "entry": "io/grpc/internal/ClientCallImpl.class",
+              "sha256": "0bc3bc0407dfeb77474c5beb8cee5a289fae4986eecd2d0a07ea636f9494df6d",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "termination-after-ordinary-cancel",
+          "outcome": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; hold released; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          },
+          "classBindings": {
+            "io.grpc.internal.RetriableStream": {
+              "entry": "io/grpc/internal/RetriableStream.class",
+              "sha256": "60d42c6a4c4cc40cf4d04e1a50d4364b6590176bb1edad6c82bd42fc40956283",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ManagedChannelImpl": {
+              "entry": "io/grpc/internal/ManagedChannelImpl.class",
+              "sha256": "fcd12b4ea823a055704c8a0a78fccc5aded6e77053cc5f4928463de0db3d2717",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry": {
+              "entry": "io/grpc/internal/ManagedChannelImpl$UncommittedRetriableStreamsRegistry.class",
+              "sha256": "5f4ddf8b11673d55177db236d016d04c9fd9faf983007f560cb954da203428cd",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ClientCallImpl": {
+              "entry": "io/grpc/internal/ClientCallImpl.class",
+              "sha256": "0bc3bc0407dfeb77474c5beb8cee5a289fae4986eecd2d0a07ea636f9494df6d",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "termination-without-hold",
+          "outcome": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          },
+          "classBindings": {
+            "io.grpc.internal.RetriableStream": {
+              "entry": "io/grpc/internal/RetriableStream.class",
+              "sha256": "60d42c6a4c4cc40cf4d04e1a50d4364b6590176bb1edad6c82bd42fc40956283",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ManagedChannelImpl": {
+              "entry": "io/grpc/internal/ManagedChannelImpl.class",
+              "sha256": "fcd12b4ea823a055704c8a0a78fccc5aded6e77053cc5f4928463de0db3d2717",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry": {
+              "entry": "io/grpc/internal/ManagedChannelImpl$UncommittedRetriableStreamsRegistry.class",
+              "sha256": "5f4ddf8b11673d55177db236d016d04c9fd9faf983007f560cb954da203428cd",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ClientCallImpl": {
+              "entry": "io/grpc/internal/ClientCallImpl.class",
+              "sha256": "0bc3bc0407dfeb77474c5beb8cee5a289fae4986eecd2d0a07ea636f9494df6d",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "termination-after-early-cancel",
+          "outcome": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; hold released; start returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          },
+          "classBindings": {
+            "io.grpc.internal.RetriableStream": {
+              "entry": "io/grpc/internal/RetriableStream.class",
+              "sha256": "1966144c04e6d34cf88b1e2612a8894e52573ac6476132561a8b2b903ef89882",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ManagedChannelImpl": {
+              "entry": "io/grpc/internal/ManagedChannelImpl.class",
+              "sha256": "fcd12b4ea823a055704c8a0a78fccc5aded6e77053cc5f4928463de0db3d2717",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry": {
+              "entry": "io/grpc/internal/ManagedChannelImpl$UncommittedRetriableStreamsRegistry.class",
+              "sha256": "5f4ddf8b11673d55177db236d016d04c9fd9faf983007f560cb954da203428cd",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ClientCallImpl": {
+              "entry": "io/grpc/internal/ClientCallImpl.class",
+              "sha256": "0bc3bc0407dfeb77474c5beb8cee5a289fae4986eecd2d0a07ea636f9494df6d",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "termination-after-ordinary-cancel",
+          "outcome": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start held at io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry.add inside RetriableStream.start; hold released; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          },
+          "classBindings": {
+            "io.grpc.internal.RetriableStream": {
+              "entry": "io/grpc/internal/RetriableStream.class",
+              "sha256": "1966144c04e6d34cf88b1e2612a8894e52573ac6476132561a8b2b903ef89882",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ManagedChannelImpl": {
+              "entry": "io/grpc/internal/ManagedChannelImpl.class",
+              "sha256": "fcd12b4ea823a055704c8a0a78fccc5aded6e77053cc5f4928463de0db3d2717",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry": {
+              "entry": "io/grpc/internal/ManagedChannelImpl$UncommittedRetriableStreamsRegistry.class",
+              "sha256": "5f4ddf8b11673d55177db236d016d04c9fd9faf983007f560cb954da203428cd",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ClientCallImpl": {
+              "entry": "io/grpc/internal/ClientCallImpl.class",
+              "sha256": "0bc3bc0407dfeb77474c5beb8cee5a289fae4986eecd2d0a07ea636f9494df6d",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "termination-without-hold",
+          "outcome": {
+            "return": "channel=io.grpc.internal.ManagedChannelImpl call=io.grpc.internal.ClientCallImpl state=CONNECTING transports=1 streams=0 transportShutDown=false factoryClosed=false registered=0; start returned; registered=1; listener.onClose CANCELLED \"cancelled by the caller\" on main; cancel returned; registered=0; shutdown returned: isShutdown=true isTerminated=true state=SHUTDOWN; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0; shutdownNow returned: isTerminated=true; awaitTermination(2s)=true transports=1 streams=0 transportShutDown=true factoryClosed=true registered=0"
+          },
+          "classBindings": {
+            "io.grpc.internal.RetriableStream": {
+              "entry": "io/grpc/internal/RetriableStream.class",
+              "sha256": "1966144c04e6d34cf88b1e2612a8894e52573ac6476132561a8b2b903ef89882",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ManagedChannelImpl": {
+              "entry": "io/grpc/internal/ManagedChannelImpl.class",
+              "sha256": "fcd12b4ea823a055704c8a0a78fccc5aded6e77053cc5f4928463de0db3d2717",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ManagedChannelImpl$UncommittedRetriableStreamsRegistry": {
+              "entry": "io/grpc/internal/ManagedChannelImpl$UncommittedRetriableStreamsRegistry.class",
+              "sha256": "5f4ddf8b11673d55177db236d016d04c9fd9faf983007f560cb954da203428cd",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "io.grpc.internal.ClientCallImpl": {
+              "entry": "io/grpc/internal/ClientCallImpl.class",
+              "sha256": "0bc3bc0407dfeb77474c5beb8cee5a289fae4986eecd2d0a07ea636f9494df6d",
+              "provider": "grpc-core-1.86.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/grpc-core-1.86.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "254fc27efce74fe3eecb3cdab0309fdfa3243143c5e9e1d5efc5ef91fb58e86d",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
