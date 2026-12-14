@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-14T21:00:10.017Z",
-  "ended": "2026-12-14T22:12:23.607Z",
-  "duration_seconds": 4334,
+  "ended": "2026-12-14T22:42:39.931Z",
+  "duration_seconds": 6150,
   "stats": {
     "turns": 5,
-    "api_calls": 160,
-    "tool_calls": 160,
-    "tool_errors": 1,
+    "api_calls": 175,
+    "tool_calls": 176,
+    "tool_errors": 2,
     "compactions": 1,
-    "peak_context_tokens": 224886,
+    "peak_context_tokens": 246487,
     "usage": {
-      "input_tokens": 324,
-      "output_tokens": 91818,
-      "cache_read_input_tokens": 23251078,
-      "cache_creation_input_tokens": 386473
+      "input_tokens": 354,
+      "output_tokens": 101150,
+      "cache_read_input_tokens": 26764061,
+      "cache_creation_input_tokens": 408074
     }
   },
   "tools": {
-    "Bash": 153,
+    "Bash": 169,
     "Read": 3,
     "Write": 2,
     "Agent": 1,
@@ -57,24 +57,24 @@
     {
       "index": 1,
       "started": "2026-12-14T21:20:48.110Z",
-      "ended": "2026-12-14T22:12:23.607Z",
+      "ended": "2026-12-14T22:42:39.931Z",
       "turns": 4,
-      "api_calls": 93,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 188,
-        "output_tokens": 55238,
-        "cache_read_input_tokens": 14439822,
-        "cache_creation_input_tokens": 213076
+        "input_tokens": 218,
+        "output_tokens": 64570,
+        "cache_read_input_tokens": 17952805,
+        "cache_creation_input_tokens": 234677
       },
-      "peak_context_tokens": 224886
+      "peak_context_tokens": 246487
     }
   ],
   "log": {
-    "sha256": "ae31cd1574ac86524792b42dbf3c2e667b589304a1cd0f2f2144a4879f34ee0a",
-    "bytes": 1038387,
-    "lines": 676,
+    "sha256": "7265bf0509223f66b9ff3131ffe5eb3f0039529d63a62c0b8051b4ae35a3f724",
+    "bytes": 1123130,
+    "lines": 745,
     "gzip_bytes": null,
-    "cutId": "c6e69f492dd7407de904d791a0f2160532515f526b65bb296cbfd434ffba9859",
+    "cutId": "50a53ebe489f61667b9cb53038fb9783954f39c9cfa6a296fff8b37ee11eac4e",
     "generation": 1,
     "stream": "a86fee81-faad-435c-86bf-64f05058f441"
   },
@@ -189,6 +189,14 @@
       "summary": "Propose a Spring Batch build profile from the spring-04-batch setup",
       "body": "verification/setups/spring-04-batch/profile-proposal.json proposes jobs/profiles/spring-projects/spring-batch.json with two JDK rules: JDK 25 where the root pom.xml runs NullAway in JSpecifyMode (it needs JDK 22+; five resolutions stopped on 21), and JDK 8 for the 4.x Gradle builds (Gradle 4.10.3/6.0.1 do not run on 25). Its note also records that 4.x pins need released inputs, since their spring-io and propdeps plugins are only on repo.spring.io/plugins-release (HTTP 401). Validated with setup.py check; a later product change promotes it.",
       "log_sha256": "ae31cd1574ac86524792b42dbf3c2e667b589304a1cd0f2f2144a4879f34ee0a"
+    },
+    {
+      "change_id": "qswvtvowztzyywvxwqsmoqmmrozpzzwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record spring-04-batch's second pass: 7 cases ready at tests-run, J01's rebuild pending, J09/J10 withheld",
+      "body": "setup.py record rewrote the setup record and the page's Setup record section from the new receipts. J02, J03, J06, J07 and J08 are now ready at tests-run on JDK 25 (receipts 37d89595f00d, f76e462322b3, 313ed8806ebf, 954b1325a613, 832b640bc6c5), beside J04 and J05 on 21. J01 waits on its Spring Framework rebuild (operation f2cc2e3d2e25), after which setup.py tasks writes its landed-tests. J09 and J10 stay withheld: their builds cannot be configured, and their four released-input match jobs stopped in under a second, before comparing any candidate, because the runner gives the step an empty HOME and setup.py released opens the mirror through ~ (git exit 128). Judgments J14 and J15 record the accepted snapshot drift of the ready cases and the stop for J09/J10. The page's hand-written part now says what was decided after the first pass and what came back.",
+      "log_sha256": "7265bf0509223f66b9ff3131ffe5eb3f0039529d63a62c0b8051b4ae35a3f724"
     }
   ],
   "logs": {
@@ -288,6 +296,15 @@
       "lines": 676,
       "gzip_bytes": null,
       "cutId": "c6e69f492dd7407de904d791a0f2160532515f526b65bb296cbfd434ffba9859",
+      "stream": "a86fee81-faad-435c-86bf-64f05058f441",
+      "generation": 1
+    },
+    "7265bf0509223f66b9ff3131ffe5eb3f0039529d63a62c0b8051b4ae35a3f724": {
+      "url": null,
+      "bytes": 1123130,
+      "lines": 745,
+      "gzip_bytes": null,
+      "cutId": "50a53ebe489f61667b9cb53038fb9783954f39c9cfa6a296fff8b37ee11eac4e",
       "stream": "a86fee81-faad-435c-86bf-64f05058f441",
       "generation": 1
     }

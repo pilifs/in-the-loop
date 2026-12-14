@@ -89,5 +89,20 @@
     "case": "J04",
     "rely": "may",
     "at": "2026-12-14T22:03:45+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "The ready receipts of J02, J03, J06, J07 and J08 are accepted at tests-run with their Spring snapshots as served at setup time, not rebuilt: J02/J03 got framework 7.0.7-SNAPSHOT 20260416 (before their 2026-05-26 pins), J06 7.0.8-SNAPSHOT 20260608 (10 days after its 2026-05-29 pins), J07/J08 7.1.0-SNAPSHOT 20261113 and micrometer 1.18.0-SNAPSHOT 20261116 (6 to 9 weeks after their 2026-09 pins)",
+    "why": "Each side compiled on JDK 25 and its landed test classes ran and passed offline on that classpath, and every jar is in the receipt by digest. Only J01's snapshot broke the build, so only J01 is rebuilt. A domain agent may rely on these receipts as builds of the pinned Spring Batch sources; where a claim's outcome could depend on Spring Framework or Micrometer behaviour, the results should name the snapshot build actually used, which may differ from what the pin saw.",
+    "rely": "may",
+    "at": "2026-12-14T22:41:16+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J09 and J10 stay withheld: setup stops for them, with released-input candidates named in the request but not matched",
+    "why": "Their builds cannot be configured (spring-io-plugin only on repo.spring.io/plugins-release, HTTP 401). The released-input match jobs (20261214-210208-spring-04-batch-pin-released-j09-cf469892, -j10-4b9b72a6, -j09-parent-6d2289c2, -j10-parent-9c907795) stopped in under a second before comparing any candidate: the runner gives a storage-lease step an empty HOME (/run/itl-home, jobs/sandbox.py empty_effective_home), and setup.py released opens the request's mirror through ~ (git -C /run/itl-home/.cache/in-the-loop/git-mirrors/spring-batch.git diff: exit 128). No request field names a mirror such a step can see, and changing jobs/ is not setup's. Once the matcher reads the mirror again, rerunning the pin (setup.py pin, submit) matches the same candidates with nothing else to change.",
+    "case": "J09",
+    "rely": "may-not",
+    "at": "2026-12-14T22:41:17+00:00"
   }
 ]
