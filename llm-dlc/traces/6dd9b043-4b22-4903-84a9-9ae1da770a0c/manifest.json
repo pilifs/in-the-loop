@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-14T07:56:07.474Z",
-  "ended": "2026-12-14T08:04:04.494Z",
-  "duration_seconds": 477,
+  "ended": "2026-12-14T08:11:53.862Z",
+  "duration_seconds": 946,
   "stats": {
     "turns": 1,
-    "api_calls": 42,
-    "tool_calls": 44,
+    "api_calls": 49,
+    "tool_calls": 51,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 148061,
+    "peak_context_tokens": 154821,
     "usage": {
-      "input_tokens": 84,
-      "output_tokens": 20885,
-      "cache_read_input_tokens": 4736560,
-      "cache_creation_input_tokens": 136249
+      "input_tokens": 98,
+      "output_tokens": 22977,
+      "cache_read_input_tokens": 5787878,
+      "cache_creation_input_tokens": 143009
     }
   },
   "tools": {
-    "Bash": 42,
+    "Bash": 49,
     "Read": 1,
     "Write": 1
   },
@@ -40,24 +40,24 @@
     {
       "index": 0,
       "started": "2026-12-14T07:56:07.474Z",
-      "ended": "2026-12-14T08:04:04.494Z",
+      "ended": "2026-12-14T08:11:53.862Z",
       "turns": 1,
-      "api_calls": 42,
+      "api_calls": 49,
       "usage": {
-        "input_tokens": 84,
-        "output_tokens": 20885,
-        "cache_read_input_tokens": 4736560,
-        "cache_creation_input_tokens": 136249
+        "input_tokens": 98,
+        "output_tokens": 22977,
+        "cache_read_input_tokens": 5787878,
+        "cache_creation_input_tokens": 143009
       },
-      "peak_context_tokens": 148061
+      "peak_context_tokens": 154821
     }
   ],
   "log": {
-    "sha256": "9280f17efe4c6fe5914f360615270738ceec57c1f9ae63da25e96ecdcd1d7273",
-    "bytes": 350928,
-    "lines": 166,
+    "sha256": "8e3501f7da5c6121c8b7b3c17c0fb85c6c99334eb3debd52eca346913a51505f",
+    "bytes": 382420,
+    "lines": 190,
     "gzip_bytes": null,
-    "cutId": "00adc782c2526d0aa038a2d0944724697027e1ec7279a52928548379a50cda6c",
+    "cutId": "0c23814ad36f9e72629a980ccde7931eef5075f7fd54d9bc1f66905e74c10075",
     "generation": 1,
     "stream": "6dd9b043-4b22-4903-84a9-9ae1da770a0c"
   },
@@ -78,6 +78,14 @@
       "summary": "Pin spring-01-core again for C02's Gradle 9.9.3 (verification pending)",
       "body": "The first pin job (20261214-070000-spring-01-core-pin-pin-5625bdd8) passed with 28 entries and no problems, bringing C02's two commits into the mirror. expand then wrote C02's landed-tests task (tests-run, LinkedCaseInsensitiveMapTests) and added the Gradle 9.9.3 distribution its wrapper names, so the request is pinned again by a superseding job in batch spring-01-core-pin.",
       "log_sha256": "9280f17efe4c6fe5914f360615270738ceec57c1f9ae63da25e96ecdcd1d7273"
+    },
+    {
+      "change_id": "xuyvmsvktwomvwkrwlpuvzwwouptuunr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Lock spring-01-core's inputs and ask for its ten tasks (verification pending)",
+      "body": "The second pin job (20261214-070000-spring-01-core-pin-pin-e8d35351) passed; the input lock is pinned with 29 entries and no problems (20 revisions, three Temurin JDKs, Gradle 9.7.1, 9.8.0, 9.8.1, 9.9.2 and 9.9.3). One readiness operation a case (landed-tests, with the runtime closure of spring-core or spring-context) and the batch spring-01-core of ten jobs: C01 and C03 at builds, C02 and C04-C10 at tests-run. Each waits for a resolution the watcher admits.",
+      "log_sha256": "8e3501f7da5c6121c8b7b3c17c0fb85c6c99334eb3debd52eca346913a51505f"
     }
   ],
   "logs": {
@@ -96,6 +104,15 @@
       "lines": 166,
       "gzip_bytes": null,
       "cutId": "00adc782c2526d0aa038a2d0944724697027e1ec7279a52928548379a50cda6c",
+      "stream": "6dd9b043-4b22-4903-84a9-9ae1da770a0c",
+      "generation": 1
+    },
+    "8e3501f7da5c6121c8b7b3c17c0fb85c6c99334eb3debd52eca346913a51505f": {
+      "url": null,
+      "bytes": 382420,
+      "lines": 190,
+      "gzip_bytes": null,
+      "cutId": "0c23814ad36f9e72629a980ccde7931eef5075f7fd54d9bc1f66905e74c10075",
       "stream": "6dd9b043-4b22-4903-84a9-9ae1da770a0c",
       "generation": 1
     }

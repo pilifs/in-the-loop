@@ -4,15 +4,15 @@
   "state": "pinned",
   "request": {
     "path": "verification/setups/spring-01-core/request.json",
-    "inputs": "5ac6208ac03d63fd0bd1d5aa6aa469ae75ddfef2fd435581c96b780fd2925861"
+    "inputs": "d620482069d6d468f59b4836a03f50aedcf0580649c4449093b66b53fd619541"
   },
-  "pinnedAt": "2026-12-14T08:02:11+00:00",
+  "pinnedAt": "2026-12-14T08:07:26+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261214-070000-spring-01-core-pin-pin-5625bdd8",
+      "job": "20261214-070000-spring-01-core-pin-pin-e8d35351",
       "status": "passed",
-      "sha256": "3c6f8ffe7cbd8ca8b3f3c9dd0407f4e150fb732f0c6cf518e6b5fa54d7cae383"
+      "sha256": "28e27f3248fe3fe831e139cd858b3686fefb723561bdad4edd1264c7c5019809"
     }
   ],
   "keys": null,
@@ -23,7 +23,7 @@
       "name": "spring-framework",
       "mirror": "~/.cache/in-the-loop/git-mirrors/spring-projects/spring-framework.git",
       "url": "https://github.com/spring-projects/spring-framework.git",
-      "how": "fetched"
+      "how": "held"
     },
     {
       "id": "revision:spring-framework@ecd5e5ee2e1fd50c57abe1acd762b7db945309bf",
@@ -91,7 +91,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.9.3"
       },
       "signature": {
         "state": "not-checked",
@@ -116,7 +116,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.9.3"
       },
       "signature": {
         "state": "not-checked",
@@ -627,6 +627,23 @@
         "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-pr-links-o01-o20/dl/gradle/gradle-9.7.1-bin.zip.sha256"
       ],
       "as": "downloads/gradle-9.7.1-bin.zip"
+    },
+    {
+      "id": "tool:gradle-9.9.3",
+      "kind": "gradle-distribution",
+      "version": "9.9.3",
+      "wrapperOf": {
+        "source": "spring-framework",
+        "revision": "968d10cb65b8b851b7acfb28886f912749c0a069",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+      "sha256": "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b",
+      "pinnedBy": [
+        "the publisher's checksum at https://services.gradle.org/distributions/gradle-9.9.3-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.9.3-bin.zip"
     }
   ],
   "problems": []

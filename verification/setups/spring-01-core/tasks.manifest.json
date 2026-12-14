@@ -1,0 +1,572 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "spring-01-core",
+  "title": "Setup for spring-01-core: both pins of ten merged Spring Framework pull requests, built with the runtime closure of spring-core (C01-C09) or spring-context (C10), and their landed tests run at the fix and at the parent",
+  "created": "2026-12-14T07:00:00+00:00",
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/spring-01-core.md (Claude Opus 5.5), following the /run-setup skill's steps"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "spring-01-core"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "C01-landed-tests",
+      "override": {
+        "title": "C01: landed-tests on the prepared inputs",
+        "case": "C01",
+        "description": "A task of the setup spring-01-core (request verification/setups/spring-01-core/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/fef6a16acf89fffceb3ab36aba9cde4386e69dbc2d5e1d9f3ee4703a89f8bc41.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "fef6a16acf89fffceb3ab36aba9cde4386e69dbc2d5e1d9f3ee4703a89f8bc41"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C01.json fix verification/setups/spring-01-core/out/C01/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C01.json parent verification/setups/spring-01-core/out/C01/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C01.json transplant verification/setups/spring-01-core/out/C01/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-01-core/out/C01/landed-tests/tests-fix.json",
+          "verification/setups/spring-01-core/out/C01/landed-tests/artifacts-fix.json",
+          "verification/setups/spring-01-core/out/C01/landed-tests/tests-parent.json",
+          "verification/setups/spring-01-core/out/C01/landed-tests/artifacts-parent.json",
+          "verification/setups/spring-01-core/out/C01/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "C02-landed-tests",
+      "override": {
+        "title": "C02: landed-tests on the prepared inputs",
+        "case": "C02",
+        "description": "A task of the setup spring-01-core (request verification/setups/spring-01-core/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/29e42d37360e4ca8a45cde833f6bcf29ab59844ebbea2fec861b5dd55135b3ab.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "29e42d37360e4ca8a45cde833f6bcf29ab59844ebbea2fec861b5dd55135b3ab"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C02.json fix verification/setups/spring-01-core/out/C02/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-01-core/out/C02/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C02.json parent verification/setups/spring-01-core/out/C02/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C02.json transplant verification/setups/spring-01-core/out/C02/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-01-core/out/C02/landed-tests/tests-fix.json",
+          "verification/setups/spring-01-core/out/C02/landed-tests/artifacts-fix.json",
+          "verification/setups/spring-01-core/out/C02/landed-tests/tests-parent.json",
+          "verification/setups/spring-01-core/out/C02/landed-tests/artifacts-parent.json",
+          "verification/setups/spring-01-core/out/C02/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "C03-landed-tests",
+      "override": {
+        "title": "C03: landed-tests on the prepared inputs",
+        "case": "C03",
+        "description": "A task of the setup spring-01-core (request verification/setups/spring-01-core/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/edceeb04a715b937fca2354804e44b1773762cdfe8420babd931a365ed6857f3.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "build",
+        "needs": [
+          {
+            "readiness": "edceeb04a715b937fca2354804e44b1773762cdfe8420babd931a365ed6857f3"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C03.json fix verification/setups/spring-01-core/out/C03/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C03.json parent verification/setups/spring-01-core/out/C03/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C03.json transplant verification/setups/spring-01-core/out/C03/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-01-core/out/C03/landed-tests/tests-fix.json",
+          "verification/setups/spring-01-core/out/C03/landed-tests/artifacts-fix.json",
+          "verification/setups/spring-01-core/out/C03/landed-tests/tests-parent.json",
+          "verification/setups/spring-01-core/out/C03/landed-tests/artifacts-parent.json",
+          "verification/setups/spring-01-core/out/C03/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+      }
+    },
+    {
+      "row": "C04-landed-tests",
+      "override": {
+        "title": "C04: landed-tests on the prepared inputs",
+        "case": "C04",
+        "description": "A task of the setup spring-01-core (request verification/setups/spring-01-core/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c75d851e4dcc7be56f0ecda00725a0aa907d79550c8578c80d57126c640d5d65.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "c75d851e4dcc7be56f0ecda00725a0aa907d79550c8578c80d57126c640d5d65"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C04.json fix verification/setups/spring-01-core/out/C04/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-01-core/out/C04/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C04.json parent verification/setups/spring-01-core/out/C04/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C04.json transplant verification/setups/spring-01-core/out/C04/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-01-core/out/C04/landed-tests/tests-fix.json",
+          "verification/setups/spring-01-core/out/C04/landed-tests/artifacts-fix.json",
+          "verification/setups/spring-01-core/out/C04/landed-tests/tests-parent.json",
+          "verification/setups/spring-01-core/out/C04/landed-tests/artifacts-parent.json",
+          "verification/setups/spring-01-core/out/C04/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "C05-landed-tests",
+      "override": {
+        "title": "C05: landed-tests on the prepared inputs",
+        "case": "C05",
+        "description": "A task of the setup spring-01-core (request verification/setups/spring-01-core/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/385e7dcdb2aaeb29cf55a52799f0f341ec9c5783141c7a3af9c9e6e70811f253.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "385e7dcdb2aaeb29cf55a52799f0f341ec9c5783141c7a3af9c9e6e70811f253"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C05.json fix verification/setups/spring-01-core/out/C05/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-01-core/out/C05/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C05.json parent verification/setups/spring-01-core/out/C05/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C05.json transplant verification/setups/spring-01-core/out/C05/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-01-core/out/C05/landed-tests/tests-fix.json",
+          "verification/setups/spring-01-core/out/C05/landed-tests/artifacts-fix.json",
+          "verification/setups/spring-01-core/out/C05/landed-tests/tests-parent.json",
+          "verification/setups/spring-01-core/out/C05/landed-tests/artifacts-parent.json",
+          "verification/setups/spring-01-core/out/C05/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "C06-landed-tests",
+      "override": {
+        "title": "C06: landed-tests on the prepared inputs",
+        "case": "C06",
+        "description": "A task of the setup spring-01-core (request verification/setups/spring-01-core/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "5db446cd98e404dabb5e69bd0d12be59ccc8446a846cc7fc79539bdcbf6c593e"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C06.json fix verification/setups/spring-01-core/out/C06/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-01-core/out/C06/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C06.json parent verification/setups/spring-01-core/out/C06/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C06.json transplant verification/setups/spring-01-core/out/C06/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-01-core/out/C06/landed-tests/tests-fix.json",
+          "verification/setups/spring-01-core/out/C06/landed-tests/artifacts-fix.json",
+          "verification/setups/spring-01-core/out/C06/landed-tests/tests-parent.json",
+          "verification/setups/spring-01-core/out/C06/landed-tests/artifacts-parent.json",
+          "verification/setups/spring-01-core/out/C06/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "C07-landed-tests",
+      "override": {
+        "title": "C07: landed-tests on the prepared inputs",
+        "case": "C07",
+        "description": "A task of the setup spring-01-core (request verification/setups/spring-01-core/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e1fa600df1408ab49f7f5d97fdf923b49d800d790345bcb3d8cc20034819f829.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "e1fa600df1408ab49f7f5d97fdf923b49d800d790345bcb3d8cc20034819f829"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C07.json fix verification/setups/spring-01-core/out/C07/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-01-core/out/C07/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C07.json parent verification/setups/spring-01-core/out/C07/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C07.json transplant verification/setups/spring-01-core/out/C07/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-01-core/out/C07/landed-tests/tests-fix.json",
+          "verification/setups/spring-01-core/out/C07/landed-tests/artifacts-fix.json",
+          "verification/setups/spring-01-core/out/C07/landed-tests/tests-parent.json",
+          "verification/setups/spring-01-core/out/C07/landed-tests/artifacts-parent.json",
+          "verification/setups/spring-01-core/out/C07/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "C08-landed-tests",
+      "override": {
+        "title": "C08: landed-tests on the prepared inputs",
+        "case": "C08",
+        "description": "A task of the setup spring-01-core (request verification/setups/spring-01-core/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c1d8917cbf18e189a3df5773701d08dc809b55dc52330c859c3c635547ffef19.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "c1d8917cbf18e189a3df5773701d08dc809b55dc52330c859c3c635547ffef19"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C08.json fix verification/setups/spring-01-core/out/C08/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-01-core/out/C08/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C08.json parent verification/setups/spring-01-core/out/C08/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C08.json transplant verification/setups/spring-01-core/out/C08/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-01-core/out/C08/landed-tests/tests-fix.json",
+          "verification/setups/spring-01-core/out/C08/landed-tests/artifacts-fix.json",
+          "verification/setups/spring-01-core/out/C08/landed-tests/tests-parent.json",
+          "verification/setups/spring-01-core/out/C08/landed-tests/artifacts-parent.json",
+          "verification/setups/spring-01-core/out/C08/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "C09-landed-tests",
+      "override": {
+        "title": "C09: landed-tests on the prepared inputs",
+        "case": "C09",
+        "description": "A task of the setup spring-01-core (request verification/setups/spring-01-core/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/acec6919d92817242dabe6ad831057fa06b16226debb5caae9bb7d81076afc62.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "acec6919d92817242dabe6ad831057fa06b16226debb5caae9bb7d81076afc62"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C09.json fix verification/setups/spring-01-core/out/C09/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-01-core/out/C09/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C09.json parent verification/setups/spring-01-core/out/C09/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C09.json transplant verification/setups/spring-01-core/out/C09/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-01-core/out/C09/landed-tests/tests-fix.json",
+          "verification/setups/spring-01-core/out/C09/landed-tests/artifacts-fix.json",
+          "verification/setups/spring-01-core/out/C09/landed-tests/tests-parent.json",
+          "verification/setups/spring-01-core/out/C09/landed-tests/artifacts-parent.json",
+          "verification/setups/spring-01-core/out/C09/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "C10-landed-tests",
+      "override": {
+        "title": "C10: landed-tests on the prepared inputs",
+        "case": "C10",
+        "description": "A task of the setup spring-01-core (request verification/setups/spring-01-core/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7812cce3a7da57fe11e053c2d3035831503e5b33f127a8fd235a7835d8ff3405.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "7812cce3a7da57fe11e053c2d3035831503e5b33f127a8fd235a7835d8ff3405"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C10.json fix verification/setups/spring-01-core/out/C10/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-01-core/out/C10/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C10.json parent verification/setups/spring-01-core/out/C10/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-01-core/cases/C10.json transplant verification/setups/spring-01-core/out/C10/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/spring-01-core/out/C10/landed-tests/tests-fix.json",
+          "verification/setups/spring-01-core/out/C10/landed-tests/artifacts-fix.json",
+          "verification/setups/spring-01-core/out/C10/landed-tests/tests-parent.json",
+          "verification/setups/spring-01-core/out/C10/landed-tests/artifacts-parent.json",
+          "verification/setups/spring-01-core/out/C10/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "60m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}
