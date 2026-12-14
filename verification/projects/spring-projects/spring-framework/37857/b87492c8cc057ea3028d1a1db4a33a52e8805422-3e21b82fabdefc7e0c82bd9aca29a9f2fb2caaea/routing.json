@@ -1,0 +1,121 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37857",
+  "revisions": {
+    "parent": "b87492c8cc057ea3028d1a1db4a33a52e8805422",
+    "fix": "3e21b82fabdefc7e0c82bd9aca29a9f2fb2caaea"
+  },
+  "trees": {
+    "parent": "d525476ba6b19b714a4006d8302481305e6704cb",
+    "fix": "fb577b0dc41b15bcda1bbc234cbe7ab01c08c7da"
+  },
+  "changedFiles": 5,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-web/src/main/java/org/springframework/http/converter/FormHttpMessageConverter.java",
+          "blob": "3eac7a85a69a407d9d956dca347362e8dda4f8b9",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-web/src/main/java/org/springframework/http/converter/FormHttpMessageConverter.java",
+          "blob": "42de262adc1ff746665ff4bd232b6d28259a5942",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "spring-web/src/main/java/org/springframework/http/converter/multipart/MultipartHttpMessageConverter.java",
+          "blob": "5216fb535ca1f0e4706c1fbfd2a22798451d622c",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-web/src/main/java/org/springframework/http/converter/multipart/MultipartHttpMessageConverter.java",
+          "blob": "b49dbe5f91d44ab45553567257718aa5b5d0f516",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-web/src/test/java/org/springframework/http/converter/FormHttpMessageConverterTests.java",
+          "blob": "064c8128b2a89daea986d3fe1550ff568b3977ec",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-web/src/test/java/org/springframework/http/converter/FormHttpMessageConverterTests.java",
+          "blob": "71bb1883ceb783390eb5a4e8e1008cad6aceb13d",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "spring-web/src/test/java/org/springframework/http/converter/multipart/MultipartHttpMessageConverterTests.java",
+          "blob": "4e002a12df2319cf78d817266c23e7aaf27e1d81",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-web/src/test/java/org/springframework/http/converter/multipart/MultipartHttpMessageConverterTests.java",
+          "blob": "6b194b93f54ade8a2a524b0e864cbadc1e1dab4c",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "spring-web/src/test/java/org/springframework/web/client/support/RestClientAdapterTests.java",
+          "blob": "990fe742f9108fef55d984c29f50e5696d2f04de",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-web/src/test/java/org/springframework/web/client/support/RestClientAdapterTests.java",
+          "blob": "eaf493018b5a856963a5741d4868aaef38e969a3",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

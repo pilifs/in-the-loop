@@ -1,0 +1,161 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37412",
+  "revisions": {
+    "parent": "11d2c457e7bc32cc3670dbedc6a47503757fdd6f",
+    "fix": "4397416220525eb7e4dea6e2c4c97f2185bd64f9"
+  },
+  "routingSha256": "e9bb94322606cbbc942527f3b0a6ab4e9744107f67677010b32646b2fefc45f2",
+  "brief": "llm-dlc/loops/spring-02-web.md",
+  "summary": "Spring Framework #37412 · Clear a reactive JDK request deadline with zero",
+  "entry": "On a new `JdkClientHttpConnector`, call `setReadTimeout` as indicated and then `connect(GET, URI.create(\"https://example.invalid/\"), callback)`. The callback obtains `java.net.http.HttpRequest` via `ClientHttpRequest.getNativeRequest()`, records `timeout()` and returns `Mono.empty()`. Record any synchronous failure and callback count. At these pins the callback runs during `connect`. Leave the returned publisher unsubscribed so no send occurs.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-framework/37412/11d2c457e7bc32cc3670dbedc6a47503757fdd6f-4397416220525eb7e4dea6e2c4c97f2185bd64f9/public",
+    "module": "spring-web",
+    "provider": "org.springframework.http.client.reactive.JdkClientHttpConnector",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "126a2560251b1b7bfa7ce286b3c45feea30361039d121f9c1970ca8973ec0361",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium",
+      "task": "landed-tests"
+    },
+    "observation": {
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium",
+      "task": "landed-tests"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-02-web-observations",
+    "row": "w08"
+  },
+  "claims": [
+    {
+      "id": "W08.1",
+      "role": "Intent",
+      "basis": "Zero denotes an infinite timeout here. The JDK request expresses that by omitting a deadline.",
+      "deployment": "pins",
+      "control": "W08.3",
+      "expected": {
+        "parent": {
+          "return": "java.lang.IllegalArgumentException cause=null callbacks=0 timeout=null"
+        },
+        "fix": {
+          "return": "returned callbacks=1 timeout=Optional.empty"
+        }
+      },
+      "domain": "Set `Duration.ZERO` once.",
+      "statement": "`IllegalArgumentException` before callback → one callback with `Optional.empty()`.",
+      "falsifier": "An exception or any positive duration remains on the merge.",
+      "observerChallenge": {
+        "alternative": "An exception or any positive duration remains on the merge.",
+        "observation": "Set `Duration.ZERO` once. `IllegalArgumentException` before callback → one callback with `Optional.empty()`.",
+        "independentControl": "W08.3 — The default connector supplies no explicit request deadline."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "W08.2",
+      "role": "Variation",
+      "basis": "One millisecond is a positive duration and must survive without a unit conversion error.",
+      "deployment": "pins",
+      "control": "W08.3",
+      "expected": {
+        "parent": {
+          "return": "returned callbacks=1 timeout=Optional[PT0.001S]"
+        },
+        "fix": {
+          "return": "returned callbacks=1 timeout=Optional[PT0.001S]"
+        }
+      },
+      "domain": "Change only zero to `Duration.ofMillis(1)`.",
+      "statement": "Both call back once with exactly 1 ms.",
+      "falsifier": "A missing timeout, rounded value or rejection.",
+      "observerChallenge": {
+        "alternative": "A missing timeout, rounded value or rejection.",
+        "observation": "Change only zero to `Duration.ofMillis(1)`. Both call back once with exactly 1 ms.",
+        "independentControl": "W08.3 — The default connector supplies no explicit request deadline."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "W08.3",
+      "role": "Control",
+      "basis": "The default connector supplies no explicit request deadline.",
+      "deployment": "pins",
+      "control": "W08.3",
+      "expected": {
+        "parent": {
+          "return": "returned callbacks=1 timeout=Optional.empty"
+        },
+        "fix": {
+          "return": "returned callbacks=1 timeout=Optional.empty"
+        }
+      },
+      "domain": "Do not set a timeout.",
+      "statement": "Both call back once with an empty timeout.",
+      "falsifier": "A finite duration appears without configuration.",
+      "observerChallenge": {
+        "alternative": "A finite duration appears without configuration.",
+        "observation": "Do not set a timeout. Both call back once with an empty timeout.",
+        "independentControl": "The default connector supplies no explicit request deadline."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "W08.4",
+      "role": "Challenge",
+      "basis": "Omitting an update could leave the previous deadline in effect. Each native request is an independent snapshot.",
+      "deployment": "pins",
+      "control": "W08.3",
+      "expected": {
+        "parent": {
+          "return": "returned callbacks=1 timeout=Optional[PT3S] / java.lang.IllegalArgumentException cause=null callbacks=0 timeout=null / retained=Optional[PT3S]"
+        },
+        "fix": {
+          "return": "returned callbacks=1 timeout=Optional[PT3S] / returned callbacks=1 timeout=Optional.empty / retained=Optional[PT3S]"
+        }
+      },
+      "domain": "Set 3 seconds and observe one request. On the same connector set zero and observe a second. Recheck the first native request.",
+      "statement": "Both first report 3 seconds. The second fails before callback → succeeds with no timeout. The first retains 3 seconds on both.",
+      "falsifier": "The merge inherits 3 seconds on the second request or changes the first.",
+      "observerChallenge": {
+        "alternative": "Ignoring zero instead of clearing the stored deadline would leave three seconds on the second request.",
+        "observation": "Count synchronous callbacks and inspect each native deadline, then reread the first request without subscribing.",
+        "independentControl": "W08.3 — The default connector supplies no explicit request deadline."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "Adapt the zero versus positive timeout distinction from the first-evidence-v1 review of #37234. Its blocking HTTP read is outside this reactive callback history."
+}

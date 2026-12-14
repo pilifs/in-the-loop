@@ -1,0 +1,79 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37806",
+  "revisions": {
+    "parent": "598765ffabfb92a3228f99cacdcec726ee20dba0",
+    "fix": "41da9d6b1dca0936ba71ea60d5ef7512e95703c6"
+  },
+  "trees": {
+    "parent": "5bc2c8f2c14e22640aecf81d0127971f5d939067",
+    "fix": "93b05760d4e7bf1de94a4c22dab0d9af2e79319d"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-webmvc/src/main/java/org/springframework/web/servlet/function/DefaultEntityResponseBuilder.java",
+          "blob": "a06c73c48abe753d20712330a21f479abd337e51",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-webmvc/src/main/java/org/springframework/web/servlet/function/DefaultEntityResponseBuilder.java",
+          "blob": "f923da4a6ad6b394dfa843ae77ed4af983c6b8b5",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-webmvc/src/test/java/org/springframework/web/servlet/function/support/HandlerFunctionAdapterTests.java",
+          "blob": "9e245a4bcda96366904ebbdcf1fffede722d1b01",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-webmvc/src/test/java/org/springframework/web/servlet/function/support/HandlerFunctionAdapterTests.java",
+          "blob": "23db69a8faa5945e474f0aa7e5af4a220f8032d0",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

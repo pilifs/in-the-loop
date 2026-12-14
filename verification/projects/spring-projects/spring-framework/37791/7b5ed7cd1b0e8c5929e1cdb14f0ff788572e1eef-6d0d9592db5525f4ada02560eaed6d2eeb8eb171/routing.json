@@ -1,0 +1,72 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37791",
+  "revisions": {
+    "parent": "7b5ed7cd1b0e8c5929e1cdb14f0ff788572e1eef",
+    "fix": "6d0d9592db5525f4ada02560eaed6d2eeb8eb171"
+  },
+  "trees": {
+    "parent": "0cc8273bfbad39b1cfbb6e4255b4a7a6662aa4b2",
+    "fix": "196d9fa02da06822c74e6a00e6b0ab5db280753f"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-test/src/main/java/org/springframework/test/web/servlet/MockMvc.java",
+          "blob": "31d84278d9cd5be2c52146c119eb80f17c813969",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-test/src/main/java/org/springframework/test/web/servlet/MockMvc.java",
+          "blob": "b9587b3868d33d977f9dc8128202c27ce471b9f3",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "spring-test/src/test/java/org/springframework/test/web/servlet/MockMvcRequestAttributesTests.java",
+          "blob": "d40e889310e0a64f7e67f46be5961530d461e4f4",
+          "mode": "100644",
+          "change": "A"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

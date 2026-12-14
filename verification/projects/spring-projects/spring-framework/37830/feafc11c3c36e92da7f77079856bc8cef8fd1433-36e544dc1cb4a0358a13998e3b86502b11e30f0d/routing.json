@@ -1,0 +1,79 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-framework/pull/37830",
+  "revisions": {
+    "parent": "feafc11c3c36e92da7f77079856bc8cef8fd1433",
+    "fix": "36e544dc1cb4a0358a13998e3b86502b11e30f0d"
+  },
+  "trees": {
+    "parent": "1404b87766ab7a9a57d1bb534e161a22b60a4124",
+    "fix": "4714b2abd4264d049ec9ad240a295bf3a7a65921"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-web/src/main/java/org/springframework/web/bind/support/WebExchangeDataBinder.java",
+          "blob": "09e6751d3224ba3f217eac18e74bec8e68a3802d",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-web/src/main/java/org/springframework/web/bind/support/WebExchangeDataBinder.java",
+          "blob": "e6abc639385ef0f598b3e193c1575fc17f399954",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-web/src/test/java/org/springframework/web/bind/support/WebExchangeDataBinderTests.java",
+          "blob": "915e042074a346afab210baa2aa82be9c03b94f6",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "spring-web/src/test/java/org/springframework/web/bind/support/WebExchangeDataBinderTests.java",
+          "blob": "df82bbcef9eaf466385279e583b3f096e11639bb",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
