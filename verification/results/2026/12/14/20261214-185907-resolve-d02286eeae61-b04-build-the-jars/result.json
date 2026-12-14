@@ -1,0 +1,1089 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-185907-resolve-d02286eeae61-b04-build-the-jars",
+  "title": "Resolve readiness d02286eeae61: B04: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 10m17s, peak 7.3 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-185907-resolve-d02286eeae61-b04-build-the-jars.json",
+    "sha256": "d38138916ad93357e550deeb8c6c048ba2fba8eed3da4cd0fa40cac7a0227279",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-185907-resolve-d02286eeae61-b04-build-the-jars",
+      "title": "Resolve readiness d02286eeae61: B04: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261214-185432-spring-03-boot-b04-landed-tests-e708fc90.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261214-185432-spring-03-boot-b04-landed-tests-e708fc90"
+        ],
+        "paths": [
+          "verification/readiness/d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "B04",
+      "submitted": {
+        "at": "2026-12-14T18:59:07+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the spring-03-boot-setup run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "900133a3b3416493f5ada2dff71b5b47b1d49095"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3.json --receipt verification/readiness/receipts/d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ]
+    }
+  },
+  "sourceCommit": "900133a3b3416493f5ada2dff71b5b47b1d49095",
+  "runnerRoles": {
+    "source": "900133a3b3416493f5ada2dff71b5b47b1d49095",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "ea1824979210325209385afea793ca268159205e",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "ea1824979210325209385afea793ca268159205e",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    }
+  },
+  "startedAt": "2026-12-14T19:45:48+00:00",
+  "finishedAt": "2026-12-14T19:56:29+00:00",
+  "wallSeconds": 641.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 571578,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+      "commit": "ea1824979210325209385afea793ca268159205e",
+      "formatLevel": 8
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 7789998080,
+    "wallSeconds": 617.4,
+    "cpuSeconds": 1325.8,
+    "memoryOfEstimate": 1.21,
+    "durationOfEstimate": 0.17
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3.json --receipt verification/readiness/receipts/d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 617.419,
+      "cpuSeconds": 1325.781,
+      "cpuThrottledSeconds": 180.669,
+      "peakMemoryBytes": 7789998080,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 3,
+        "bytes": 353,
+        "sha256": "7a8373d30ecdc30cd8f931b9dba9b0499189a3d3e3e16fc2b7ac825ed0ec5ca5",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "/home/filip/code/in-the-loop/jobs/archives.py:137: UserWarning: Overlapped entries: 'META-INF/gradle-plugins/com.gradle.develocity.properties' (possible zip bomb)",
+        "  with archive.open(info) as contents:",
+        "readiness d02286eeae61: ready after 1 fetch run(s) and 1 round(s), 1055 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3.json",
+      "change": "added",
+      "bytes": 1684913,
+      "sha256": "e328fdb250e763f4d3de37aaeb3c62039fa7cf3dcdee08649f53666f90508866",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T19:58:13+00:00",
+    "applied": [
+      "verification/readiness/receipts/d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "7ba07011a3aae817afebc649b2cad0c4eecd39a4719d8364de252a4502b6c079",
+    "disk": {
+      "resultBytes": 81920,
+      "retainedBytes": 5849247744
+    }
+  },
+  "attempt": {
+    "id": "20261214-185907-resolve-d02286eeae61-b04-build-the-jars.001.9ec5bd",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-185907-resolve-d02286eeae61-b04-build-the-jars/001-9ec5bd",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 23.2,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-185907-resolve-d02286eeae61-b04-build-the-jars.001.9ec5bd"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2801.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 641.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 23.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 617.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1325.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 617.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-14T18:59:07+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-14T18:59:38+00:00",
+      "admittedAt": "2026-12-14T19:45:48+00:00",
+      "startedAt": "2026-12-14T19:45:48+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2770.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 2801.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared downloads capacity",
+          "at": "2026-12-14T18:59:41+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "d02286eeae612b38b215ce957532abcf5675ba48fb006048d31b43d85b0a18b3",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 1055,
+          "bytes": 467169151,
+          "seconds": 210.828,
+          "reused": 934,
+          "reusedBytes": 448258239,
+          "outside": {
+            "files": 121,
+            "bytes": 18910912
+          },
+          "doorAsked": {
+            "questions": 1568,
+            "outside": 508
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.48/io.spring.javaformat.gradle.plugin-0.0.48.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.48/io.spring.javaformat.gradle.plugin-0.0.48.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-framework-bom/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-framework-bom/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-framework-bom/7.0.11-SNAPSHOT/spring-framework-bom-7.0.11-20261112.162258-46.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-framework-bom/7.0.11-SNAPSHOT/spring-framework-bom-7.0.11-20261112.162258-46.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-framework-bom/7.0.11-SNAPSHOT/spring-framework-bom-7.0.11-20261112.162258-46.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-framework-bom/7.0.11-SNAPSHOT/spring-framework-bom-7.0.11-20261112.162258-46.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-context/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-context/7.0.11-SNAPSHOT/spring-context-7.0.11-20261112.162258-46.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/7.0.11-SNAPSHOT/spring-context-7.0.11-20261112.162258-46.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-context/7.0.11-SNAPSHOT/spring-context-7.0.11-20261112.162258-46.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/7.0.11-SNAPSHOT/spring-context-7.0.11-20261112.162258-46.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-core/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-core/7.0.11-SNAPSHOT/spring-core-7.0.11-20261112.162258-46.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/7.0.11-SNAPSHOT/spring-core-7.0.11-20261112.162258-46.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-core/7.0.11-SNAPSHOT/spring-core-7.0.11-20261112.162258-46.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/7.0.11-SNAPSHOT/spring-core-7.0.11-20261112.162258-46.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-web/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-web/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-web/7.0.11-SNAPSHOT/spring-web-7.0.11-20261112.162258-46.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-web/7.0.11-SNAPSHOT/spring-web-7.0.11-20261112.162258-46.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-web/7.0.11-SNAPSHOT/spring-web-7.0.11-20261112.162258-46.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-web/7.0.11-SNAPSHOT/spring-web-7.0.11-20261112.162258-46.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-beans/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-expression/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-aop/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-beans/7.0.11-SNAPSHOT/spring-beans-7.0.11-20261112.162258-46.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/7.0.11-SNAPSHOT/spring-beans-7.0.11-20261112.162258-46.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-expression/7.0.11-SNAPSHOT/spring-expression-7.0.11-20261112.162258-46.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/7.0.11-SNAPSHOT/spring-expression-7.0.11-20261112.162258-46.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-aop/7.0.11-SNAPSHOT/spring-aop-7.0.11-20261112.162258-46.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/7.0.11-SNAPSHOT/spring-aop-7.0.11-20261112.162258-46.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-beans/7.0.11-SNAPSHOT/spring-beans-7.0.11-20261112.162258-46.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/7.0.11-SNAPSHOT/spring-beans-7.0.11-20261112.162258-46.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-expression/7.0.11-SNAPSHOT/spring-expression-7.0.11-20261112.162258-46.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/7.0.11-SNAPSHOT/spring-expression-7.0.11-20261112.162258-46.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-aop/7.0.11-SNAPSHOT/spring-aop-7.0.11-20261112.162258-46.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/7.0.11-SNAPSHOT/spring-aop-7.0.11-20261112.162258-46.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-context/7.0.11-SNAPSHOT/spring-context-7.0.11-20261112.162258-46.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/7.0.11-SNAPSHOT/spring-context-7.0.11-20261112.162258-46.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-web/7.0.11-SNAPSHOT/spring-web-7.0.11-20261112.162258-46.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-web/7.0.11-SNAPSHOT/spring-web-7.0.11-20261112.162258-46.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-aop/7.0.11-SNAPSHOT/spring-aop-7.0.11-20261112.162258-46.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/7.0.11-SNAPSHOT/spring-aop-7.0.11-20261112.162258-46.jar",
+              "code": 303
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-context/7.0.11-SNAPSHOT/spring-context-7.0.11-20261112.162258-46.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/36/36a0bf9939a21e5af887df5f9daf78edaddb1e36?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-beans/7.0.11-SNAPSHOT/spring-beans-7.0.11-20261112.162258-46.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/7.0.11-SNAPSHOT/spring-beans-7.0.11-20261112.162258-46.jar",
+              "code": 303
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-web/7.0.11-SNAPSHOT/spring-web-7.0.11-20261112.162258-46.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/4a/4a5b013fc68f2de8afa70179fae214e244254387?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-expression/7.0.11-SNAPSHOT/spring-expression-7.0.11-20261112.162258-46.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/7.0.11-SNAPSHOT/spring-expression-7.0.11-20261112.162258-46.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-core/7.0.11-SNAPSHOT/spring-core-7.0.11-20261112.162258-46.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/7.0.11-SNAPSHOT/spring-core-7.0.11-20261112.162258-46.jar",
+              "code": 303
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-aop/7.0.11-SNAPSHOT/spring-aop-7.0.11-20261112.162258-46.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/23/23b71e13085176d5c26733c8ecd9e9234b563118?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-beans/7.0.11-SNAPSHOT/spring-beans-7.0.11-20261112.162258-46.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/70/70b7bd68d9bb2cbc5a0e3ec5c8e257ecb73c04b3?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-expression/7.0.11-SNAPSHOT/spring-expression-7.0.11-20261112.162258-46.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/b0/b0ba11c469c49c43317fda64b241fb81b03db8ff?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-core/7.0.11-SNAPSHOT/spring-core-7.0.11-20261112.162258-46.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/47/478cb00a87413c38e9fc30cd15c4bede7e11810b?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-test/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-test/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-test/7.0.11-SNAPSHOT/spring-test-7.0.11-20261112.162258-46.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-test/7.0.11-SNAPSHOT/spring-test-7.0.11-20261112.162258-46.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-test/7.0.11-SNAPSHOT/spring-test-7.0.11-20261112.162258-46.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-test/7.0.11-SNAPSHOT/spring-test-7.0.11-20261112.162258-46.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-test/7.0.11-SNAPSHOT/spring-test-7.0.11-20261112.162258-46.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-test/7.0.11-SNAPSHOT/spring-test-7.0.11-20261112.162258-46.jar",
+              "code": 303
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-test/7.0.11-SNAPSHOT/spring-test-7.0.11-20261112.162258-46.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/f3/f3c18483618e76b9619b44a67ebceb833c2e0837?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-bom/1.16.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-bom/1.16.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/integration/spring-integration-bom/7.0.8-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/integration/spring-integration-bom/7.0.8-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/session/spring-session-bom/4.0.6-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/session/spring-session-bom/4.0.6-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/restdocs/spring-restdocs-bom/4.0.3-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/restdocs/spring-restdocs-bom/4.0.3-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-bom/2025.1.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-bom/2025.1.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-bom/2025.0.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-bom/2025.0.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/ws/spring-ws-bom/5.0.4-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/ws/spring-ws-bom/5.0.4-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/security/spring-security-bom/7.0.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/security/spring-security-bom/7.0.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/amqp/spring-amqp-bom/4.0.7-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/amqp/spring-amqp-bom/4.0.7-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-bom/1.16.9-SNAPSHOT/micrometer-bom-1.16.9-20261113.010950-9.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-bom/1.16.9-SNAPSHOT/micrometer-bom-1.16.9-20261113.010950-9.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/integration/spring-integration-bom/7.0.8-SNAPSHOT/spring-integration-bom-7.0.8-20261113.211808-31.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/integration/spring-integration-bom/7.0.8-SNAPSHOT/spring-integration-bom-7.0.8-20261113.211808-31.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/session/spring-session-bom/4.0.6-SNAPSHOT/spring-session-bom-4.0.6-20261113.045512-45.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/session/spring-session-bom/4.0.6-SNAPSHOT/spring-session-bom-4.0.6-20261113.045512-45.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/restdocs/spring-restdocs-bom/4.0.3-SNAPSHOT/spring-restdocs-bom-4.0.3-20261113.092247-11.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/restdocs/spring-restdocs-bom/4.0.3-SNAPSHOT/spring-restdocs-bom-4.0.3-20261113.092247-11.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-bom/2025.1.9-SNAPSHOT/spring-data-bom-2025.1.9-20261113.094909-5.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-bom/2025.1.9-SNAPSHOT/spring-data-bom-2025.1.9-20261113.094909-5.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-bom/2025.0.9-SNAPSHOT/reactor-bom-2025.0.9-20261110.074823-10.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-bom/2025.0.9-SNAPSHOT/reactor-bom-2025.0.9-20261110.074823-10.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/ws/spring-ws-bom/5.0.4-SNAPSHOT/spring-ws-bom-5.0.4-20261120.080457-9.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/ws/spring-ws-bom/5.0.4-SNAPSHOT/spring-ws-bom-5.0.4-20261120.080457-9.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/security/spring-security-bom/7.0.9-SNAPSHOT/spring-security-bom-7.0.9-20261113.053915-49.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/security/spring-security-bom/7.0.9-SNAPSHOT/spring-security-bom-7.0.9-20261113.053915-49.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/amqp/spring-amqp-bom/4.0.7-SNAPSHOT/spring-amqp-bom-4.0.7-20261112.175040-19.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/amqp/spring-amqp-bom/4.0.7-SNAPSHOT/spring-amqp-bom-4.0.7-20261112.175040-19.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/integration/spring-integration-bom/7.0.8-SNAPSHOT/spring-integration-bom-7.0.8-20261113.211808-31.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/integration/spring-integration-bom/7.0.8-SNAPSHOT/spring-integration-bom-7.0.8-20261113.211808-31.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/session/spring-session-bom/4.0.6-SNAPSHOT/spring-session-bom-4.0.6-20261113.045512-45.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/session/spring-session-bom/4.0.6-SNAPSHOT/spring-session-bom-4.0.6-20261113.045512-45.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-bom/2025.0.9-SNAPSHOT/reactor-bom-2025.0.9-20261110.074823-10.module",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-bom/2025.0.9-SNAPSHOT/reactor-bom-2025.0.9-20261110.074823-10.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/security/spring-security-bom/7.0.9-SNAPSHOT/spring-security-bom-7.0.9-20261113.053915-49.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/security/spring-security-bom/7.0.9-SNAPSHOT/spring-security-bom-7.0.9-20261113.053915-49.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/amqp/spring-amqp-bom/4.0.7-SNAPSHOT/spring-amqp-bom-4.0.7-20261112.175040-19.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/amqp/spring-amqp-bom/4.0.7-SNAPSHOT/spring-amqp-bom-4.0.7-20261112.175040-19.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-core/3.8.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-core/3.8.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-redis/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-redis/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-core/3.8.9-SNAPSHOT/reactor-core-3.8.9-20261110.081734-21.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-core/3.8.9-SNAPSHOT/reactor-core-3.8.9-20261110.081734-21.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-redis/4.0.9-SNAPSHOT/spring-data-redis-4.0.9-20261113.094856-8.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-redis/4.0.9-SNAPSHOT/spring-data-redis-4.0.9-20261113.094856-8.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-core/3.8.9-SNAPSHOT/reactor-core-3.8.9-20261110.081734-21.module",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-core/3.8.9-SNAPSHOT/reactor-core-3.8.9-20261110.081734-21.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/build/spring-data-parent/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/build/spring-data-parent/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation/1.16.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation/1.16.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/build/spring-data-parent/4.0.9-SNAPSHOT/spring-data-parent-4.0.9-20261113.094848-10.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/build/spring-data-parent/4.0.9-SNAPSHOT/spring-data-parent-4.0.9-20261113.094848-10.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation/1.16.9-SNAPSHOT/micrometer-observation-1.16.9-20261113.010950-9.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation/1.16.9-SNAPSHOT/micrometer-observation-1.16.9-20261113.010950-9.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/build/spring-data-build/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/build/spring-data-build/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-commons/1.16.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-commons/1.16.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/build/spring-data-build/4.0.9-SNAPSHOT/spring-data-build-4.0.9-20261113.094848-10.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/build/spring-data-build/4.0.9-SNAPSHOT/spring-data-build-4.0.9-20261113.094848-10.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-commons/1.16.9-SNAPSHOT/micrometer-commons-1.16.9-20261113.010950-9.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-commons/1.16.9-SNAPSHOT/micrometer-commons-1.16.9-20261113.010950-9.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-tracing-bom/1.6.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-tracing-bom/1.6.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-core/3.8.9-SNAPSHOT/reactor-core-3.8.9-20261110.081734-21.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-core/3.8.9-SNAPSHOT/reactor-core-3.8.9-20261110.081734-21.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation/1.16.9-SNAPSHOT/micrometer-observation-1.16.9-20261113.010950-9.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation/1.16.9-SNAPSHOT/micrometer-observation-1.16.9-20261113.010950-9.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-commons/1.16.9-SNAPSHOT/micrometer-commons-1.16.9-20261113.010950-9.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-commons/1.16.9-SNAPSHOT/micrometer-commons-1.16.9-20261113.010950-9.jar",
+              "code": 303
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/io/projectreactor/reactor-core/3.8.9-SNAPSHOT/reactor-core-3.8.9-20261110.081734-21.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/d0/d0ce491c97a5c5d66c3ba1052577895f3f63b546?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-tracing-bom/1.6.9-SNAPSHOT/micrometer-tracing-bom-1.6.9-20261113.010600-5.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-tracing-bom/1.6.9-SNAPSHOT/micrometer-tracing-bom-1.6.9-20261113.010600-5.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-core-test/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core-test/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-core-test/7.0.11-SNAPSHOT/spring-core-test-7.0.11-20261112.162258-46.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core-test/7.0.11-SNAPSHOT/spring-core-test-7.0.11-20261112.162258-46.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-core-test/7.0.11-SNAPSHOT/spring-core-test-7.0.11-20261112.162258-46.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core-test/7.0.11-SNAPSHOT/spring-core-test-7.0.11-20261112.162258-46.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-tx/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-tx/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-oxm/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-oxm/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-context-support/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context-support/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-tx/7.0.11-SNAPSHOT/spring-tx-7.0.11-20261112.162258-46.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-tx/7.0.11-SNAPSHOT/spring-tx-7.0.11-20261112.162258-46.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-oxm/7.0.11-SNAPSHOT/spring-oxm-7.0.11-20261112.162258-46.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-oxm/7.0.11-SNAPSHOT/spring-oxm-7.0.11-20261112.162258-46.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-context-support/7.0.11-SNAPSHOT/spring-context-support-7.0.11-20261112.162258-46.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context-support/7.0.11-SNAPSHOT/spring-context-support-7.0.11-20261112.162258-46.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-tx/7.0.11-SNAPSHOT/spring-tx-7.0.11-20261112.162258-46.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-tx/7.0.11-SNAPSHOT/spring-tx-7.0.11-20261112.162258-46.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-oxm/7.0.11-SNAPSHOT/spring-oxm-7.0.11-20261112.162258-46.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-oxm/7.0.11-SNAPSHOT/spring-oxm-7.0.11-20261112.162258-46.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-context-support/7.0.11-SNAPSHOT/spring-context-support-7.0.11-20261112.162258-46.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context-support/7.0.11-SNAPSHOT/spring-context-support-7.0.11-20261112.162258-46.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-keyvalue/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-keyvalue/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-keyvalue/4.0.9-SNAPSHOT/spring-data-keyvalue-4.0.9-20261113.094849-4.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-keyvalue/4.0.9-SNAPSHOT/spring-data-keyvalue-4.0.9-20261113.094849-4.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-commons/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-commons/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-commons/4.0.9-SNAPSHOT/spring-data-commons-4.0.9-20261113.094844-11.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-commons/4.0.9-SNAPSHOT/spring-data-commons-4.0.9-20261113.094844-11.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-redis/4.0.9-SNAPSHOT/spring-data-redis-4.0.9-20261113.094856-8.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-redis/4.0.9-SNAPSHOT/spring-data-redis-4.0.9-20261113.094856-8.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-context-support/7.0.11-SNAPSHOT/spring-context-support-7.0.11-20261112.162258-46.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context-support/7.0.11-SNAPSHOT/spring-context-support-7.0.11-20261112.162258-46.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-keyvalue/4.0.9-SNAPSHOT/spring-data-keyvalue-4.0.9-20261113.094849-4.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-keyvalue/4.0.9-SNAPSHOT/spring-data-keyvalue-4.0.9-20261113.094849-4.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-core-test/7.0.11-SNAPSHOT/spring-core-test-7.0.11-20261112.162258-46.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core-test/7.0.11-SNAPSHOT/spring-core-test-7.0.11-20261112.162258-46.jar",
+              "code": 303
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-redis/4.0.9-SNAPSHOT/spring-data-redis-4.0.9-20261113.094856-8.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/a6/a6884819973db485e101e08d2dd14e559463905c?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-tx/7.0.11-SNAPSHOT/spring-tx-7.0.11-20261112.162258-46.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-tx/7.0.11-SNAPSHOT/spring-tx-7.0.11-20261112.162258-46.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-oxm/7.0.11-SNAPSHOT/spring-oxm-7.0.11-20261112.162258-46.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-oxm/7.0.11-SNAPSHOT/spring-oxm-7.0.11-20261112.162258-46.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-commons/4.0.9-SNAPSHOT/spring-data-commons-4.0.9-20261113.094844-11.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-commons/4.0.9-SNAPSHOT/spring-data-commons-4.0.9-20261113.094844-11.jar",
+              "code": 303
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-tx/7.0.11-SNAPSHOT/spring-tx-7.0.11-20261112.162258-46.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/35/35bbf81214bdb4f11038211d74f03687ade028ed?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-commons/4.0.9-SNAPSHOT/spring-data-commons-4.0.9-20261113.094844-11.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/df/dfa904ab247bd7d36fa03c549367f63023268fe9?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-test/3.8.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-test/3.8.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-test/3.8.9-SNAPSHOT/reactor-test-3.8.9-20261110.081734-21.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-test/3.8.9-SNAPSHOT/reactor-test-3.8.9-20261110.081734-21.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-test/3.8.9-SNAPSHOT/reactor-test-3.8.9-20261110.081734-21.module",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-test/3.8.9-SNAPSHOT/reactor-test-3.8.9-20261110.081734-21.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/netty/reactor-netty-http/1.3.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/netty/reactor-netty-http/1.3.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/netty/reactor-netty-http/1.3.9-SNAPSHOT/reactor-netty-http-1.3.9-20261113.130042-44.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/netty/reactor-netty-http/1.3.9-SNAPSHOT/reactor-netty-http-1.3.9-20261113.130042-44.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-r2dbc/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-r2dbc/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-r2dbc/4.0.9-SNAPSHOT/spring-data-r2dbc-4.0.9-20261113.101053-6.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-r2dbc/4.0.9-SNAPSHOT/spring-data-r2dbc-4.0.9-20261113.101053-6.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-relational-parent/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-relational-parent/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-relational-parent/4.0.9-SNAPSHOT/spring-data-relational-parent-4.0.9-20261113.101053-6.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-relational-parent/4.0.9-SNAPSHOT/spring-data-relational-parent-4.0.9-20261113.101053-6.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/netty/reactor-netty-core/1.3.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/netty/reactor-netty-core/1.3.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/netty/reactor-netty-core/1.3.9-SNAPSHOT/reactor-netty-core-1.3.9-20261113.130042-44.pom",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/netty/reactor-netty-core/1.3.9-SNAPSHOT/reactor-netty-core-1.3.9-20261113.130042-44.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-relational/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-relational/4.0.9-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-relational/4.0.9-SNAPSHOT/spring-data-relational-4.0.9-20261113.101053-6.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-relational/4.0.9-SNAPSHOT/spring-data-relational-4.0.9-20261113.101053-6.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-r2dbc/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-r2dbc/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-jdbc/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-jdbc/7.0.11-SNAPSHOT/maven-metadata.xml",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-r2dbc/7.0.11-SNAPSHOT/spring-r2dbc-7.0.11-20261112.162258-46.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-r2dbc/7.0.11-SNAPSHOT/spring-r2dbc-7.0.11-20261112.162258-46.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-jdbc/7.0.11-SNAPSHOT/spring-jdbc-7.0.11-20261112.162258-46.pom",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-jdbc/7.0.11-SNAPSHOT/spring-jdbc-7.0.11-20261112.162258-46.pom",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-r2dbc/7.0.11-SNAPSHOT/spring-r2dbc-7.0.11-20261112.162258-46.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-r2dbc/7.0.11-SNAPSHOT/spring-r2dbc-7.0.11-20261112.162258-46.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-jdbc/7.0.11-SNAPSHOT/spring-jdbc-7.0.11-20261112.162258-46.module",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-jdbc/7.0.11-SNAPSHOT/spring-jdbc-7.0.11-20261112.162258-46.module",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-jdbc/7.0.11-SNAPSHOT/spring-jdbc-7.0.11-20261112.162258-46.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-jdbc/7.0.11-SNAPSHOT/spring-jdbc-7.0.11-20261112.162258-46.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/spring-r2dbc/7.0.11-SNAPSHOT/spring-r2dbc-7.0.11-20261112.162258-46.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-r2dbc/7.0.11-SNAPSHOT/spring-r2dbc-7.0.11-20261112.162258-46.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-r2dbc/4.0.9-SNAPSHOT/spring-data-r2dbc-4.0.9-20261113.101053-6.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-r2dbc/4.0.9-SNAPSHOT/spring-data-r2dbc-4.0.9-20261113.101053-6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-relational/4.0.9-SNAPSHOT/spring-data-relational-4.0.9-20261113.101053-6.jar",
+              "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-relational/4.0.9-SNAPSHOT/spring-data-relational-4.0.9-20261113.101053-6.jar",
+              "code": 303
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-jdbc/7.0.11-SNAPSHOT/spring-jdbc-7.0.11-20261112.162258-46.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/5e/5ee908a432f039f25769563b3d42b3b24815fa21?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-test/3.8.9-SNAPSHOT/reactor-test-3.8.9-20261110.081734-21.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-test/3.8.9-SNAPSHOT/reactor-test-3.8.9-20261110.081734-21.jar",
+              "code": 303
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-r2dbc/4.0.9-SNAPSHOT/spring-data-r2dbc-4.0.9-20261113.101053-6.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/eb/eba369123e0e2c445b0cfe16051dcb44ac9e66bc?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-relational/4.0.9-SNAPSHOT/spring-data-relational-4.0.9-20261113.101053-6.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/db/db99ee393fc77aba22b91c0a7f4fce2273439297?…",
+              "code": 302
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/netty/reactor-netty-http/1.3.9-SNAPSHOT/reactor-netty-http-1.3.9-20261113.130042-44.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/netty/reactor-netty-http/1.3.9-SNAPSHOT/reactor-netty-http-1.3.9-20261113.130042-44.jar",
+              "code": 303
+            },
+            {
+              "from": "https://plugins.gradle.org/m2/io/projectreactor/netty/reactor-netty-core/1.3.9-SNAPSHOT/reactor-netty-core-1.3.9-20261113.130042-44.jar",
+              "to": "https://repo.maven.apache.org/maven2/io/projectreactor/netty/reactor-netty-core/1.3.9-SNAPSHOT/reactor-netty-core-1.3.9-20261113.130042-44.jar",
+              "code": 303
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/io/projectreactor/netty/reactor-netty-http/1.3.9-SNAPSHOT/reactor-netty-http-1.3.9-20261113.130042-44.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/05/05338a0b5e4b165cfa98320655085dd274732916?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/io/projectreactor/netty/reactor-netty-core/1.3.9-SNAPSHOT/reactor-netty-core-1.3.9-20261113.130042-44.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/27/277c00dfd1cfb348dec1e255fc874a14ada4891c?…",
+              "code": 302
+            }
+          ],
+          "downloadWaitSeconds": 0
+        },
+        "reused": false,
+        "bundleDigest": "97bed66bd098a356a65c09fe1c676555ca8ada8b3c06b4c04fd57299be7431be",
+        "downloadWaitSeconds": 0,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T195629Z-6497015e08d05ccb",
+      "outputs": "20261214T195629Z-690991f6a179b53f",
+      "diff": "20261214T195629Z-712065bf645f27f9"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-185907-resolve-d02286eeae61-b04-build-the-jars.001.9ec5bd",
+    "generation": "9e9c21f5c3791ae49415dbac3a633f37",
+    "access": "ordinary",
+    "review": {
+      "members": 31,
+      "bytes": 1728355,
+      "allocation": "104a4881794a2cb00d4f6e3da2ebbde1",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 273432776704,
+    "peakBytes": 6437613568,
+    "endBytes": 5849178112,
+    "retainedBytes": 5849182208,
+    "samples": 27,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 6437597184,
+        "bytes": 5849157632,
+        "inodes": 213998
+      }
+    }
+  }
+}
