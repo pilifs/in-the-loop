@@ -35,6 +35,9 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
                                 move a brief still waiting, or a Proof Workflow entry that has started while none of
                                 its phases is running (its records and steps go with it); it commits its line of the
                                 log, and says why when it cannot move an entry
+  archive --entry NAME OUTCOME REASON [--entry ...] [--dry-run]
+                                retire sealed or policy-held dead letters from the attention list
+  list --archived [--json]      inspect archived entries with their original blockers and decisions
   remove NAME                   take a brief off the queue or out of its dead-letter list (not one whose run is under
                                 way); `--generation G` (and `--run RUN`) withdraws an exact Proof Workflow generation
   reopen NAME --generation G [--dry-run]
@@ -3561,9 +3564,10 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                                   + " (`brief_queue.py rounds`, `brief_queue.py families`)")
                 break
             if entry is None:
-                report["next"] = ("the queue is empty: nothing to start" if not data.get(dead_letter.LIST) else
-                                  f"nothing to start: the queue's {len(data[dead_letter.LIST])} other entr"
-                                  f"{'y is' if len(data[dead_letter.LIST]) == 1 else 'ies are'} in the dead-letter list (`brief_queue.py list`)")
+                count = sum(not e[dead_letter.LIST].get("archive") for e in data.get(dead_letter.LIST, []))
+                report["next"] = ("the queue is empty: nothing to start" if not count else
+                                  f"nothing to start: the queue's {count} other entr"
+                                  f"{'y is' if count == 1 else 'ies are'} in the dead-letter list (`brief_queue.py list`)")
                 break
             if entry.get("project") and data.get("assembly"):
                 if finished and not acknowledge:
@@ -4651,7 +4655,36 @@ def cli_inbox(root: Path, args: argparse.Namespace):
     print(json.dumps({"added": take_inbox(root)}, indent=1))
 
 
+def cli_archive(root: Path, args: argparse.Namespace):
+    home = watcher_root(root)
+    decisions = [(name, outcome, recordable(home, reason)) for name, outcome, reason in args.entry]
+    if args.dry_run:
+        names = dead_letter.archive(read(home), decisions, at=now(), by=who())
+        print(json.dumps({"wouldArchive": names}, indent=1))
+        return
+    person_or_watcher("archiving dead letters")
+    with locked(home) as data:
+        names = dead_letter.archive(data, decisions, at=now(), by=who())
+    if names:
+        commit(home, [LOG], "Archive terminal dead letters",
+               "Record why these entries left the attention list. Keep their blockers, holds and sealed round results.")
+    print(json.dumps({"archived": names}, indent=1))
+
+
 def cli_status(root: Path, args: argparse.Namespace):
+    if args.archived:
+        if args.url or args.revision:
+            raise Problem("--archived lists dead letters and takes no PR URL or revision")
+        home = watcher_root(root)
+        rows = dead_letter.rows(home, read(home), archived=True)
+        if args.json:
+            print(json.dumps(rows, indent=1))
+        else:
+            print(f"Archived dead letters ({len(rows)})")
+            for row in rows:
+                decision = row["archive"]
+                print(f"  {row['name']} [{decision['outcome']}] {decision['reason']}")
+        return
     if args.url:
         return cli_project_report(root, args)
     if args.revision:
@@ -4854,7 +4887,10 @@ def cli_set(root: Path, args: argparse.Namespace):
            + (", and the entry is given back to the queue (generatorRun=none)" if freed else "")
            + ". The line of the queue's log is committed with the command that wrote it, as `add`, `move` and `remove` commit theirs.")
     said = describe(root)
-    print(json.dumps(next(r for r in [*said["queue"], *said.get("deadLetter", [])] if r["name"] == args.name), indent=1))
+    candidates = [*said["queue"], *said["deadLetter"]]
+    if e.get("deadLetter", {}).get("archive"):
+        candidates.extend(dead_letter.rows(root, read(root), archived=True))
+    print(json.dumps(next(r for r in candidates if r["name"] == args.name), indent=1))
 
 
 def cli_defaults(root: Path, args: argparse.Namespace):
@@ -5349,6 +5385,7 @@ COMMAND_HANDLERS = {
     "reassess": cli_reassess,
     "reconcile": cli_reconcile,
     "release": cli_release,
+    "archive": cli_archive,
     "remove": cli_remove,
     "reopen": cli_reopen,
     "report": cli_report,
@@ -5421,6 +5458,11 @@ def queue_parser() -> argparse.ArgumentParser:
         view.add_argument("url", nargs="?")
         view.add_argument("--revision")
         view.add_argument("--json", action="store_true")
+        view.add_argument("--archived", action="store_true", help="show archived dead letters only")
+    archive = sub.add_parser("archive", help="archive sealed or policy-held dead letters in one transaction")
+    archive.add_argument("--entry", action="append", nargs=3, required=True, metavar=("NAME", "OUTCOME", "REASON"),
+                         help="repeat for each entry, choosing from " + ", ".join(dead_letter.OUTCOMES))
+    archive.add_argument("--dry-run", action="store_true")
     m = where(sub.add_parser("move", help="move a brief"))
     m.add_argument("name")
     remove = sub.add_parser("remove", help="take a brief off the queue")

@@ -1302,6 +1302,47 @@ class TheListsCommands(unittest.TestCase):
         self.assertEqual((rows[0]["unblocked"], rows[0]["unblockedBy"]), (True, "the-briefs-own-landing"))
         self.assertIn("unblocked by the-briefs-", self.run_queue("unblocked", "product"))
 
+    def test_archiving_terminal_entries_keeps_the_seal_policy_and_original_blockers(self):
+        import batch_queue
+        import queue_history
+        data = self.data()
+        member, parent, stopped = data["entries"]
+        parent["rounds"] = {"1": {"state": "sealed", "setAside": [member["name"]], "sealSha256": "b" * 64}}
+        member["member"] = {"parent": parent["name"], "round": "1", "slot": "original"}
+        policy = {"kind": "policy", "policy": "provider-filter-stop", "why": "provider stopped",
+                  "given": [{"sha256": "a" * 64}]}
+        dead_letter.put(self.root, data, member, {"kind": "handoff", "why": "old setup"}, commit="a", at="then")
+        dead_letter.put(self.root, data, stopped, policy, hold={"policy": policy["policy"], "reason": "stop"},
+                        commit="a", at="then")
+        self.write(data)
+        args = ("archive", "--entry", member["name"], "recovered", "new assessment",
+                "--entry", stopped["name"], "policy-held", "retire the stop")
+        self.assertEqual(self.run_queue(*args, "--dry-run")["wouldArchive"], ["pr-7-brief", "later"])
+        self.assertEqual(self.data(), data)
+        self.assertIn("not in the dead-letter", self.run_queue(*args, "--entry", "product", "recovered", "bad", status=1))
+        self.assertEqual(self.data(), data)
+        self.assertEqual(self.run_queue(*args)["archived"], ["pr-7-brief", "later"])
+        saved = self.data()
+        self.assertEqual(dead_letter.rows(self.root, saved), [])
+        self.assertEqual(self.run_queue("list", "--json")["deadLetter"], [])
+        rows = self.run_queue("status", "--archived", "--json")
+        self.assertEqual([r["archive"]["outcome"] for r in rows], ["recovered", "policy-held"])
+        self.assertEqual(rows[1]["blocker"], policy)
+        self.assertTrue(all("nextStep" not in row for row in rows))
+        self.assertIn("later", batch_queue.protected_material(saved, {"a" * 64}))
+        self.assertIn("sealed", self.run_queue("release", member["name"], status=1))
+        self.assertIn("not released", self.run_queue("release", stopped["name"], status=1))
+        self.assertEqual(self.run_queue(*args)["archived"], [])
+        self.assertEqual(self.data(), saved)
+        self.assertEqual([r["action"] for r in self.logged()], ["archive-dead-letter"] * 2)
+        self.assertEqual(queue_history.replay(self.logged())["differences"], [])
+
+    def test_an_ordinary_temporary_hold_still_needs_attention(self):
+        self.run_queue("hold", "pr-7-brief", "--reason", "pause")
+        self.assertIn("still actionable", self.run_queue("archive", "--entry", "pr-7-brief",
+                                                        "recovered", "temporary", status=1))
+        self.assertEqual(len(dead_letter.rows(self.root, self.data())), 1)
+
     def test_removing_a_dead_lettered_entry_keeps_its_place_for_a_reopening(self):
         self.run_queue("hold", "pr-7-brief", "--reason", "blocked")
         with mock.patch.object(queue.proof_line, "HostBudget", lambda root: SimpleNamespace(release=lambda run: None)):

@@ -264,7 +264,19 @@
           "type": "string"
         },
         "deadLetter": {
-          "type": "object"
+          "type": "object",
+          "properties": {
+            "archive": {
+              "type": "object",
+              "required": ["at", "by", "reason", "outcome"],
+              "properties": {
+                "at": {"type": "string"},
+                "by": {"type": "string"},
+                "reason": {"type": "string"},
+                "outcome": {"enum": ["recovered", "superseded", "policy-held", "successor-planned"]}
+              }
+            }
+          }
         },
         "disposition": {
           "type": "string"

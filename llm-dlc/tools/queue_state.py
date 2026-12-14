@@ -974,6 +974,16 @@ def audit_rows(before, after, events):
     stamp = audit_time()
     tx = audit_id()
     rows = []
+    # Archive metadata changes neither the phase nor its placement. Journal the decision
+    # through the same durable intent as the snapshot, including on a multi-entry change.
+    archived = {e["name"]: e["deadLetter"].get("archive") for e in before.get("deadLetter", [])}
+    for entry in after.get("deadLetter", []):
+        mark = entry["deadLetter"]
+        decision = mark.get("archive")
+        if decision and decision != archived.get(entry["name"]):
+            rows.append({"action": "archive-dead-letter", "name": entry["name"], "time": decision["at"],
+                         "by": decision["by"], "reason": decision["reason"], "outcome": decision["outcome"],
+                         "blockedAt": mark.get("commit"), "since": mark["since"], "generation": entry.get("generation")})
     for name in dict.fromkeys([*left, *right]):
         a, b = left.get(name), right.get(name)
         if a == b:
@@ -1287,6 +1297,7 @@ def forget_blocker_check(data: QueueRecord):
     data.pop("deadLetterChecked", None)
 
 class BlockerUpdate(TypedDict, total=False):
+    archive: dict
     hold: dict | None
     blocker: dict
     checked: int | None

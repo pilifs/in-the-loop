@@ -33,6 +33,7 @@ from __future__ import annotations
 import queue_state
 
 from queue_state import everywhere, transition
+from queue_settings import Problem
 
 import json
 from pathlib import Path
@@ -178,16 +179,49 @@ def back(data: dict, entry: dict, *, at: str, commit: str | None, why: str) -> d
     return mark
 
 
-def rows(root: Path, data: dict) -> list[dict]:
-    """The list as `list` and `status` show it."""
+OUTCOMES = ("recovered", "superseded", "policy-held", "successor-planned")
+
+
+def archive(data, decisions, *, at, by):
+    """Keep terminal records available to the policy and round readers. Caller holds the queue lock."""
+    changed = []
+    for name, outcome, reason in decisions:
+        found = find(data, name)
+        if not found or found[0] != LIST:
+            raise Problem(f"{name} is not in the dead-letter list")
+        entry = found[1]
+        mark = entry[LIST]
+        if outcome not in OUTCOMES or not reason.strip():
+            raise Problem(f"{name}: give an outcome ({', '.join(OUTCOMES)}) and a reason")
+        if previous := mark.get("archive"):
+            if (previous["outcome"], previous["reason"]) != (outcome, reason.strip()):
+                raise Problem(f"{name} already has a different archive decision")
+            continue
+        policy = mark["blocker"].get("policy") == "provider-filter-stop"
+        if not policy and not closed_with_round(data, entry):
+            raise Problem(f"{name} is still actionable: only a sealed member or policy stop can be archived")
+        if outcome == "policy-held" and not policy:
+            raise Problem(f"{name} has no provider policy stop")
+        decision = {"outcome": outcome, "reason": reason.strip(), "at": at, "by": by}
+        queue_state.update_blocker(entry, archive=decision)
+        history(entry, "archived", **decision)
+        changed.append(name)
+    return changed
+
+
+def rows(root: Path, data: dict, *, archived=False) -> list[dict]:
+    """The active list by default, or the original records with their archive decisions."""
     out = []
     for e in data.get(LIST) or []:
         mark = e[LIST]
+        if bool(mark.get("archive")) != archived:
+            continue
         out.append({"name": e["name"], "state": e["state"], "project": e.get("project"), "generation": e.get("generation"),
                     "blocker": mark["blocker"], "since": mark["since"], "blockedAt": mark.get("commit"),
                     "position": mark.get("position"), "batch": mark.get("batch"),
                     **({"held": hold} if (hold := held(root, e) or closed_with_round(data, e)) else {}),
-                    **({"nextStep": step} if (step := next_step(root, e)) else {}),
+                    **({"nextStep": step} if not archived and (step := next_step(root, e)) else {}),
+                    **({"archive": mark["archive"], "disposition": "archived"} if archived else {}),
                     **({"reassessedBy": e["reassessedBy"]} if e.get("reassessedBy") else {}),
                     "runs": e.get("runs") or {}, "done": e.get("done") or []})
     return out

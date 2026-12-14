@@ -928,12 +928,17 @@ class TestProtocolAndInterop(unittest.TestCase):
             marker = "operator-only-instruction"
             path.write_text(json.dumps({
                 "hold": {"since": "2026-12-09T13:27:31Z", "reason": marker},
+                "deadLetter": [{"name": "retired", "state": "setup", "deadLetter": {"archive": {"reason": marker}}},
+                               {"name": "pending", "state": "setup", "deadLetter": {"blocker": {"why": marker}}}],
                 "entries": [{"name": "example", "state": "domain",
                              "settings": {"first": marker, "reviewContinue": marker,
                                           "domain": {"model": "public-model", "custom": marker}}}],
             }))
             result = readers.read_queue_bundle(None, root)
             self.assertEqual(result["cases"][0][1]["settings"], {"domain.model": "public-model"})
+            cases = dict(result["cases"])
+            self.assertEqual((cases["retired"]["state"], cases["retired"]["deadLetter"]), ("archived", False))
+            self.assertTrue(cases["pending"]["deadLetter"])
             for key in ("cases", "families", "queue"):
                 self.assertNotIn(marker, json.dumps(result[key]))
             rows = synthetic_record_rows()

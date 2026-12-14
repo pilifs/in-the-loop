@@ -191,6 +191,10 @@ watcher's place reads `brief_queue.py status` and carries on.
     again. One kind returns by itself: a refusal the queue can ask again without landing (uncommitted files in
     the run's workspace, a decision no person is recorded as having taken, a conflict with the line, a file the
     phase may not land) is asked after each landing, and returns when it is gone;
+  - To retire a sealed member or a provider stop from the attention list, record its outcome and evidence
+    with `brief_queue.py archive --entry NAME OUTCOME "reason"`. Outcomes are `recovered`, `superseded`,
+    `policy-held` and `successor-planned`. Repeat `--entry` for a batch. Preview with `--dry-run`.
+    Read the original blockers and decisions with `brief_queue.py list --archived --json`. Holds still apply.
   - an entry with a named blocker (a frozen routing that leaves the case open, a setup handoff the domain gate
     refuses, a brief or notes step that fails, a start that fails three times the same way) leaves the queue for the
     **dead-letter list**, with its state, its records and its place, and the queue goes on to what is behind it,
