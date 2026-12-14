@@ -34965,6 +34965,12 @@ change `rkymkulqqnlo` · [log `7ae1653226f1`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261214-210208-spring-04-batch-pin-pin-58372473: passed: 1 passed step(s) in 3.7s, peak 856.8 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
 
+### Record verification results for 2 job(s)
+
+change `wwsulstqqwyp` · [log `7ae1653226f1`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/7ae1653226f136726dbd78244c836852fdef28d9f443736e7ea7419c690a6f87.jsonl.gz)
+
+Outputs applied for 0 of the 2 job(s); 2 declared or produced none. 20261214-210208-spring-04-batch-pin-released-j09-8294d25f: failed: 1 failed step(s) in 0.4s, peak 64.8 MiB (estimated 30m00s, 2.0 GiB); not fulfilled: required output verification/setups/spring-04-batch/released-J09.json is not there (missing) 20261214-210208-spring-04-batch-pin-released-j09-cf469892: failed: 1 failed step(s) in 0.4s, peak 64.8 MiB (estimated 30m00s, 2.0 GiB); not fulfilled: required output verification/setups/spring-04-batch/released-J09.json is not there (missing) Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/7ae1653226f136726dbd78244c836852fdef28d9f443736e7ea7419c690a6f87.jsonl.gz) has every step in between: reasoning, tool calls and their results.
