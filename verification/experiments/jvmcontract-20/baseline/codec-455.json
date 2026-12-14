@@ -1,0 +1,452 @@
+{
+  "schema": "jvmcontract-pr-measure/v1",
+  "case": "codec-455",
+  "job": "20261214-060325-jvmcontract-20-basel-codec-455-7c9ff3a6",
+  "libTree": "c73d9354a3deb5c8482df5874dbc4847d96830cd",
+  "checker": "4215fe8a36c0403e3e0c7359e1597c1bc225c876e14d3260db8aa798f39804a8",
+  "deploymentSha256": "67816ce5152ffe18963031a2ec9c6f2f7dfad80db5707dbe282f03c9974fb0dc",
+  "sides": {
+    "parent": {
+      "jvm": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "claim": {
+        "assume": "index >= 0 && index <= 65792",
+        "assertion": "result",
+        "wall": 11.777,
+        "exit": 1,
+        "status": "exited",
+        "outputSha256": "0788b5b669f2de03d57b45ff825ee45a1c3c75728cd1a0625724d61d0c8d3c87",
+        "cpuSeconds": 11.7659,
+        "peakRssBytes": 257794048,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "unverifiable",
+        "complete": false,
+        "vacuity": null,
+        "phases": {
+          "seconds": 11.747,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 11.665,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.081
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "index >= 0 && index <= 65792",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": null,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 11.665,
+            "ended": "no-verdict",
+            "ending": "unwinding-failure",
+            "phases": {
+              "loading": 0.001,
+              "lowering": 0.0,
+              "symbolic": 0.714,
+              "encoding": 0.768,
+              "solving": 10.181,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 349706,
+              "clauses": 1025136
+            }
+          }
+        ],
+        "firstBlocker": "the unwinding of 1 loop was exhausted at --unwind 32, and that is the first stop: org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> (line 96, pc 38), which goes round 65 times: --unwind 65 covers it. Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation. Run it again with --unwind 65 before closing anything else: with every iteration unwound, what follows may not be reached"
+      },
+      "positive": {
+        "assume": "index == 0",
+        "assertion": "!result",
+        "wall": 0.051,
+        "exit": 0,
+        "status": "exited",
+        "outputSha256": "a388f055f8dacacaab3a3e6df82990db020e7a85ca0e38aa73c3430dea513bf9",
+        "cpuSeconds": 0.0422,
+        "peakRssBytes": 53424128,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "verified",
+        "complete": true,
+        "vacuity": "non-vacuous",
+        "phases": {
+          "seconds": 0.039,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.027,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.011
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "index == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over index: int in 0.0 s; loops unwound 32 times with unwinding assertions; 1 loop beyond the bound covered by an invariant the checker found and proved (org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> at pc 38)",
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.022,
+            "ended": "verified",
+            "ending": "verified",
+            "phases": {
+              "loading": 0.001,
+              "lowering": 0.0,
+              "symbolic": 0.01,
+              "encoding": 0.006,
+              "solving": 0.004,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 9582,
+              "clauses": 27728
+            }
+          },
+          {
+            "checker": "native",
+            "purpose": "probe",
+            "stage": null,
+            "budget_seconds": 59.976,
+            "seconds": 0.005,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.005,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 98,
+              "clauses": 196
+            }
+          }
+        ]
+      },
+      "negative": {
+        "assume": "index == 0",
+        "assertion": "false",
+        "wall": 0.041,
+        "exit": 1,
+        "status": "exited",
+        "outputSha256": "6a7273b27e5c0b618688a6839af304ceb421f42d997881d82833cb734703470e",
+        "cpuSeconds": 0.0319,
+        "peakRssBytes": 53424128,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "unverifiable",
+        "complete": false,
+        "vacuity": null,
+        "phases": {
+          "seconds": 0.029,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.018,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.01
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "index == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": null,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.018,
+            "ended": "no-verdict",
+            "ending": "unwinding-failure",
+            "phases": {
+              "loading": 0.001,
+              "lowering": 0.0,
+              "symbolic": 0.007,
+              "encoding": 0.006,
+              "solving": 0.004,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 9639,
+              "clauses": 27899
+            }
+          }
+        ],
+        "firstBlocker": "the unwinding of 1 loop was exhausted at --unwind 32, and that is the first stop: org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> (line 96, pc 38), which goes round 65 times: --unwind 65 covers it. Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation. Run it again with --unwind 65 before closing anything else: with every iteration unwound, what follows may not be reached"
+      },
+      "controlsPassed": false,
+      "qualified": false
+    },
+    "fix": {
+      "jvm": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "claim": {
+        "assume": "index >= 0 && index <= 65792",
+        "assertion": "result",
+        "wall": 10.531,
+        "exit": 1,
+        "status": "exited",
+        "outputSha256": "47ae130ce309a4686404d933d14a774fe0ed09996a8afe83d808650f75a7d25f",
+        "cpuSeconds": 10.5216,
+        "peakRssBytes": 255324160,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "unverifiable",
+        "complete": false,
+        "vacuity": null,
+        "phases": {
+          "seconds": 10.494,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 10.383,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.111
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "index >= 0 && index <= 65792",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": null,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 10.383,
+            "ended": "no-verdict",
+            "ending": "unwinding-failure",
+            "phases": {
+              "loading": 0.002,
+              "lowering": 0.0,
+              "symbolic": 0.808,
+              "encoding": 0.717,
+              "solving": 8.856,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 368397,
+              "clauses": 1104179
+            }
+          }
+        ],
+        "firstBlocker": "the unwinding of 1 loop was exhausted at --unwind 32, and that is the first stop: org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> (line 96, pc 38), which goes round 65 times: --unwind 65 covers it. Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation. Run it again with --unwind 65 before closing anything else: with every iteration unwound, what follows may not be reached"
+      },
+      "positive": {
+        "assume": "index == 0",
+        "assertion": "result",
+        "wall": 0.061,
+        "exit": 0,
+        "status": "exited",
+        "outputSha256": "0dcb74d5ad05ce80c6163050d7db301a43cfe09e0993402d070e14c28f1b533a",
+        "cpuSeconds": 0.0537,
+        "peakRssBytes": 53424128,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "verified",
+        "complete": true,
+        "vacuity": "non-vacuous",
+        "phases": {
+          "seconds": 0.049,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.033,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.016
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "index == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over index: int in 0.0 s; loops unwound 32 times with unwinding assertions; 1 loop beyond the bound covered by an invariant the checker found and proved (org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> at pc 38)",
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.028,
+            "ended": "verified",
+            "ending": "verified",
+            "phases": {
+              "loading": 0.002,
+              "lowering": 0.0,
+              "symbolic": 0.011,
+              "encoding": 0.01,
+              "solving": 0.005,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 9582,
+              "clauses": 27728
+            }
+          },
+          {
+            "checker": "native",
+            "purpose": "probe",
+            "stage": null,
+            "budget_seconds": 59.969,
+            "seconds": 0.005,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.005,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 98,
+              "clauses": 196
+            }
+          }
+        ]
+      },
+      "negative": {
+        "assume": "index == 0",
+        "assertion": "false",
+        "wall": 0.041,
+        "exit": 1,
+        "status": "exited",
+        "outputSha256": "2109eaa81b73151b00c2d207ec858ad2a5d9b4d2ac713b1937283e4224e087cf",
+        "cpuSeconds": 0.0354,
+        "peakRssBytes": 53424128,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "unverifiable",
+        "complete": false,
+        "vacuity": null,
+        "phases": {
+          "seconds": 0.032,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.02,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.012
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "index == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": null,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.02,
+            "ended": "no-verdict",
+            "ending": "unwinding-failure",
+            "phases": {
+              "loading": 0.001,
+              "lowering": 0.0,
+              "symbolic": 0.008,
+              "encoding": 0.007,
+              "solving": 0.004,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 9639,
+              "clauses": 27899
+            }
+          }
+        ],
+        "firstBlocker": "the unwinding of 1 loop was exhausted at --unwind 32, and that is the first stop: org.apache.commons.codec.net.QuotedPrintableCodec.<clinit> (line 96, pc 38), which goes round 65 times: --unwind 65 covers it. Past the bound the checker goes on from an invariant of the further iterations, under which what the loop writes is any value, and only on such a path a candidate counterexample on a path with a JVM-chosen assertion setting requires an independent JVM observation. Run it again with --unwind 65 before closing anything else: with every iteration unwound, what follows may not be reached"
+      },
+      "controlsPassed": false,
+      "qualified": false
+    }
+  }
+}

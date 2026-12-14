@@ -1,0 +1,556 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005",
+  "title": "Brief 20 baseline on json-1083 and its controls",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.0s, peak 95.7 MiB (estimated 5m00s, 5.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005.json",
+    "sha256": "7586f26ff3b481e3d9fd57d086cdedaa2004d9b83b79f169f5ef62a05e8f07f6",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005",
+      "title": "Brief 20 baseline on json-1083 and its controls",
+      "description": "Bind the frozen caller and artifacts and replay original JVM observations. Record a strict full claim, a positive calibration and a deliberately false assertion per side. Require exact replay of any concrete counterexample and preserve every first blocker.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "public:jvm"
+        ]
+      },
+      "case": "jvmcontract-20",
+      "batch": {
+        "id": "jvmcontract-20-baseline",
+        "row": "json-1083",
+        "work": "a0b4c0059956c39917065cd1cfee6beed126e8672081620223e7e22c11200522"
+      },
+      "submitted": {
+        "at": "2026-12-14T06:03:25+00:00"
+      },
+      "source": {
+        "revision": "1c01a7caa6e279c059ae9a288f8b36b80b2d042e"
+      },
+      "needs": [
+        {
+          "readiness": "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "5G",
+        "duration": "5m",
+        "timeout": "20m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "original caller and controls",
+          "phase": "proof",
+          "run": "python3 verification/experiments/jvmcontract-18/pr_gates.py json-1083 && mkdir -p verification/experiments/jvmcontract-20/baseline && cp verification/experiments/jvmcontract-18/gates/json-1083.json verification/experiments/jvmcontract-20/baseline/json-1083.json"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/jvmcontract-20/baseline/json-1083.json"
+      ]
+    }
+  },
+  "sourceCommit": "1c01a7caa6e279c059ae9a288f8b36b80b2d042e",
+  "runnerRoles": {
+    "source": "1c01a7caa6e279c059ae9a288f8b36b80b2d042e",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "e3f1f884c4b716b6e323ce092f4d3aa1decea613",
+        "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+        "formatLevel": 7
+      },
+      "inputs": [
+        {
+          "key": "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-084347-resolve-947b8166d208-verify-the-original",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "e3f1f884c4b716b6e323ce092f4d3aa1decea613",
+        "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+        "formatLevel": 7
+      }
+    }
+  },
+  "startedAt": "2026-12-14T06:12:56+00:00",
+  "finishedAt": "2026-12-14T06:13:15+00:00",
+  "wallSeconds": 19.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3496560,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "75b9ffcf2367ba7fafd10466ee97b7b0d52a1deb1d882eb492e5849b77f59c09",
+      "commit": "e3f1f884c4b716b6e323ce092f4d3aa1decea613",
+      "formatLevel": 7
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 8053063680,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 5368709120,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 100356096,
+    "wallSeconds": 1.0,
+    "cpuSeconds": 1.2,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "original caller and controls",
+      "run": "python3 verification/experiments/jvmcontract-18/pr_gates.py json-1083 && mkdir -p verification/experiments/jvmcontract-20/baseline && cp verification/experiments/jvmcontract-18/gates/json-1083.json verification/experiments/jvmcontract-20/baseline/json-1083.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 1.021,
+      "cpuSeconds": 1.193,
+      "cpuThrottledSeconds": 0.026,
+      "peakMemoryBytes": 100356096,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-original-caller-and-controls.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/jvmcontract-20/baseline/json-1083.json",
+      "change": "added",
+      "bytes": 14743,
+      "sha256": "fda2c4aa322850c6949a2f652d9752fe6e5c66a56e1adea2e1a762ab8fba8e13",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-14T06:14:56+00:00",
+    "applied": [
+      "verification/experiments/jvmcontract-20/baseline/json-1083.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "aefa2152b23056ceaa84b34b431e7055ff962242665ea93793a445da6f7fc125",
+    "disk": {
+      "resultBytes": 45056,
+      "retainedBytes": 3440611328
+    }
+  },
+  "attempt": {
+    "id": "20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005.001.4cf330",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005/001-4cf330",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90",
+      "view": "/srv/in-the-loop/proof-data/work/20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005/20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005.001.4cf330/readiness/947b8166d20837c0",
+      "env": "JVM_GATE_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005/20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005.001.4cf330/readiness/947b8166d20837c0/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005/20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005.001.4cf330/readiness/947b8166d20837c0/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005/20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005.001.4cf330/readiness/947b8166d20837c0/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T08:46:41+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582/m2/ch/randelshofer/fastdoubleparser/1.0.90/fastdoubleparser-1.0.90.jar",
+          "verified": true,
+          "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f",
+          "files": 1,
+          "bytes": 133767
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/42a687ba234e88312c23d0286d9c0d67fe8f59b19a48313651d6a53f8b9e9ce0/m2/ch/randelshofer/fastdoubleparser/2.0.1/fastdoubleparser-2.0.1.jar",
+          "verified": true,
+          "sha256": "4242e2335299026524d331355a6cd75abdc38c8fed4402f25b5c7ce9d7668cc1",
+          "files": 1,
+          "bytes": 195941
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/e03e03dc5a524a525a222b8846134a7742041903b7649d8c9f639ed52a96df47/m2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
+          "verified": true,
+          "sha256": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
+          "files": 1,
+          "bytes": 422738
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/1945dec9ba36e91d-4484ef5e/out-1/artifacts/fix/jackson-core-2.18.11-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb",
+          "files": 1,
+          "bytes": 594597
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/1945dec9ba36e91d-4484ef5e/out-1/artifacts/parent/jackson-core-2.18.11-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238",
+          "files": 1,
+          "bytes": 594151
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/42a687ba234e8831-e9ba44e2/out-1/artifacts/fix/jackson-core-3.3.0-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "e3331ec48caee74f9589cbaa60bdc201f6e4a8d699bd1cffe52f548c924bd3f1",
+          "files": 1,
+          "bytes": 622698
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/42a687ba234e8831-e9ba44e2/out-1/artifacts/parent/jackson-core-3.3.0-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "2116a53417cf7f4d954e11d28992b96062ecdd5ff6353ab1811412ab8c24de15",
+          "files": 1,
+          "bytes": 622599
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/588d6661a380b17e-44457537/out-1/artifacts/fix/commons-codec-1.23.1-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "b02c753258be11f7d867b26776e5991d8f1e7fc1a691ae5f67d377ea74bae6d5",
+          "files": 1,
+          "bytes": 440924
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/588d6661a380b17e-44457537/out-1/artifacts/parent/commons-codec-1.23.1-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "802054a9fa955f36316bbce6a1f68191f5a8b2fdb5b019940052fd633e11c8a2",
+          "files": 1,
+          "bytes": 440856
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/5899e26373dc17ac-1da9a13b/out-1/artifacts/fix/json-20260814.jar",
+          "verified": true,
+          "sha256": "be8328501a36e9dc3bce5d525d9756864539d0872f079ec60e1961ee7e3b3829",
+          "files": 1,
+          "bytes": 90270
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/5899e26373dc17ac-1da9a13b/out-1/artifacts/parent/json-20260814.jar",
+          "verified": true,
+          "sha256": "16f6bd73c7c256b8e10eca3e7d93be5a0b1f06a22fe9fa199dfcce244d2f6e95",
+          "files": 1,
+          "bytes": 90273
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/6f034b839b32a8d4-44b6b94f/out-1/artifacts/fix/commons-codec-1.22.1-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "53aa87c18c4d3b419b031b85c734a3fd3c76ddaee34d2de7cca5669d3c9dc268",
+          "files": 1,
+          "bytes": 421377
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/6f034b839b32a8d4-44b6b94f/out-1/artifacts/parent/commons-codec-1.22.1-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "555af88c020a630f03fdeecc8935a7cf5cb680305bba65eb5452e286373377f8",
+          "files": 1,
+          "bytes": 420972
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/fix/json-20260814.jar",
+          "verified": true,
+          "sha256": "803eb08367266e1fd2ef9ac558401f1bac725717fb49921b8dc64949638ce40a",
+          "files": 1,
+          "bytes": 90271
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/86c45447e7dd3e6b-c0a8a024/out-1/artifacts/parent/json-20260814.jar",
+          "verified": true,
+          "sha256": "50b00f8b7dcade9c84f9a256e322009e231cbbb5d7e4079f5cb3832b15b801a4",
+          "files": 1,
+          "bytes": 90270
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/fix/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "61c095767bc591b819f8a6c500b5b02ee9ac4d33785ded7e04205f2b9413456a",
+          "files": 1,
+          "bytes": 936337
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/e03e03dc5a524a52-1216d66e/out-1/artifacts/parent/commons-collections4-4.6.1-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "5d27ac7c702de19fb80a7316ddc4fc11db59d5c6b08372c1ee313e961db558d6",
+          "files": 1,
+          "bytes": 936177
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-084347-resolve-947b8166d208-verify-the-original",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "c73d9354a3deb5c8482df5874dbc4847d96830cd",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c73d9354a3deb5c8482df5874dbc4847d96830cd/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 17.7,
+  "declared": [
+    {
+      "path": "verification/experiments/jvmcontract-20/baseline/json-1083.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005.001.4cf330"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 571.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 19.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 1.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-14T06:06:31+00:00",
+      "admittedAt": "2026-12-14T06:12:56+00:00",
+      "startedAt": "2026-12-14T06:12:56+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 385.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-14T06:06:34+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261214T061315Z-4602633cc28cc793",
+      "outputs": "20261214T061315Z-50565043e376250b",
+      "diff": "20261214T061315Z-547291b07f0630d4"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005.001.4cf330",
+    "generation": "29ee6593797f0250cd2035f301e62c68",
+    "access": "ordinary",
+    "review": {
+      "members": 52,
+      "bytes": 703546,
+      "allocation": "c17d30d0ee5788ace270e0e5d048cabe",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 294151172096,
+    "peakBytes": 3440590848,
+    "endBytes": 3440590848,
+    "retainedBytes": 3440590848,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3440570368,
+        "bytes": 3440570368,
+        "inodes": 134890
+      }
+    }
+  }
+}

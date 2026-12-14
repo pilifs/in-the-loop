@@ -1,0 +1,403 @@
+{
+  "schema": "jvmcontract-pr-measure/v1",
+  "case": "json-1083",
+  "job": "20261214-060325-jvmcontract-20-basel-json-1083-a0b4c005",
+  "libTree": "c73d9354a3deb5c8482df5874dbc4847d96830cd",
+  "checker": "4215fe8a36c0403e3e0c7359e1597c1bc225c876e14d3260db8aa798f39804a8",
+  "deploymentSha256": "67816ce5152ffe18963031a2ec9c6f2f7dfad80db5707dbe282f03c9974fb0dc",
+  "sides": {
+    "parent": {
+      "jvm": [
+        false
+      ],
+      "claim": {
+        "assume": "history == 0",
+        "assertion": "result",
+        "wall": 0.052,
+        "exit": 1,
+        "status": "exited",
+        "outputSha256": "0e11cc132db9e45a4947229477ecf6f282d5119b820a04f92b8f02637bca2908",
+        "cpuSeconds": 0.0426,
+        "peakRssBytes": 86388736,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "unverifiable",
+        "complete": false,
+        "vacuity": null,
+        "phases": {
+          "seconds": 0.035,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.005,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.03
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "history == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": null,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.005,
+            "ended": "no-verdict",
+            "ending": "no-verdict",
+            "phases": {
+              "loading": 0.002,
+              "lowering": 0.0,
+              "symbolic": 0.003,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 64,
+              "clauses": 94
+            }
+          }
+        ],
+        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.net.URLEncoder.encode(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;@jdk-1.8.0_512 (java.net.URLEncoder.encode(java.lang.String, java.lang.String) at org.json.JSONPointer.toURIFragment:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+      },
+      "positive": {
+        "assume": "history == 0",
+        "assertion": "!result",
+        "wall": 0.051,
+        "exit": 1,
+        "status": "exited",
+        "outputSha256": "bd6ffe138ccf1eeaf5a6d83120e6dec959c45fbc94133a448197cd5f90c59a79",
+        "cpuSeconds": 0.0502,
+        "peakRssBytes": 86482944,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "unverifiable",
+        "complete": false,
+        "vacuity": null,
+        "phases": {
+          "seconds": 0.041,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.007,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.034
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "history == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": null,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.007,
+            "ended": "no-verdict",
+            "ending": "no-verdict",
+            "phases": {
+              "loading": 0.002,
+              "lowering": 0.0,
+              "symbolic": 0.003,
+              "encoding": 0.001,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 64,
+              "clauses": 94
+            }
+          }
+        ],
+        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.net.URLEncoder.encode(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;@jdk-1.8.0_512 (java.net.URLEncoder.encode(java.lang.String, java.lang.String) at org.json.JSONPointer.toURIFragment:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+      },
+      "negative": {
+        "assume": "history == 0",
+        "assertion": "false",
+        "wall": 0.041,
+        "exit": 1,
+        "status": "exited",
+        "outputSha256": "fba6e5124b24be5bf4c6c1c86b6cdd9d4277c6ababf49191c1cb5d5d77f89484",
+        "cpuSeconds": 0.0354,
+        "peakRssBytes": 86413312,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "unverifiable",
+        "complete": false,
+        "vacuity": null,
+        "phases": {
+          "seconds": 0.03,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.004,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.026
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "history == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": null,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.004,
+            "ended": "no-verdict",
+            "ending": "no-verdict",
+            "phases": {
+              "loading": 0.002,
+              "lowering": 0.0,
+              "symbolic": 0.002,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 64,
+              "clauses": 94
+            }
+          }
+        ],
+        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.net.URLEncoder.encode(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;@jdk-1.8.0_512 (java.net.URLEncoder.encode(java.lang.String, java.lang.String) at org.json.JSONPointer.toURIFragment:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
+      },
+      "controlsPassed": false,
+      "qualified": false
+    },
+    "fix": {
+      "jvm": [
+        true
+      ],
+      "claim": {
+        "assume": "history == 0",
+        "assertion": "result",
+        "wall": 0.051,
+        "exit": 1,
+        "status": "exited",
+        "outputSha256": "adfd5561f041d9910df8ebf917ff0badd8e86700ac1e9d0b64b4e29ca319451c",
+        "cpuSeconds": 0.0419,
+        "peakRssBytes": 86712320,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "unverifiable",
+        "complete": false,
+        "vacuity": null,
+        "phases": {
+          "seconds": 0.035,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.008,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.027
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "history == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": null,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.008,
+            "ended": "no-verdict",
+            "ending": "no-verdict",
+            "phases": {
+              "loading": 0.002,
+              "lowering": 0.0,
+              "symbolic": 0.005,
+              "encoding": 0.001,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 64,
+              "clauses": 94
+            }
+          }
+        ],
+        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;@jdk-1.8.0_512 (java.lang.String.replace(java.lang.CharSequence, java.lang.CharSequence) at org.json.JSONPointer.escape:266). With --gaps assume it assumes instead that java.lang.String.replace(java.lang.CharSequence, java.lang.CharSequence) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+      },
+      "positive": {
+        "assume": "history == 0",
+        "assertion": "result",
+        "wall": 0.051,
+        "exit": 1,
+        "status": "exited",
+        "outputSha256": "adfd5561f041d9910df8ebf917ff0badd8e86700ac1e9d0b64b4e29ca319451c",
+        "cpuSeconds": 0.0419,
+        "peakRssBytes": 86712320,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "unverifiable",
+        "complete": false,
+        "vacuity": null,
+        "phases": {
+          "seconds": 0.035,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.008,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.027
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "history == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": null,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.008,
+            "ended": "no-verdict",
+            "ending": "no-verdict",
+            "phases": {
+              "loading": 0.002,
+              "lowering": 0.0,
+              "symbolic": 0.005,
+              "encoding": 0.001,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 64,
+              "clauses": 94
+            }
+          }
+        ],
+        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;@jdk-1.8.0_512 (java.lang.String.replace(java.lang.CharSequence, java.lang.CharSequence) at org.json.JSONPointer.escape:266). With --gaps assume it assumes instead that java.lang.String.replace(java.lang.CharSequence, java.lang.CharSequence) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption",
+        "sameExecutionAs": "claim"
+      },
+      "negative": {
+        "assume": "history == 0",
+        "assertion": "false",
+        "wall": 0.051,
+        "exit": 1,
+        "status": "exited",
+        "outputSha256": "2a5deab6766d60418f8b8d9299dd7bd88116110bf9e6c1e0bd589bb588636e38",
+        "cpuSeconds": 0.0436,
+        "peakRssBytes": 86429696,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "unverifiable",
+        "complete": false,
+        "vacuity": null,
+        "phases": {
+          "seconds": 0.037,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.005,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.032
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "history == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": null,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.005,
+            "ended": "no-verdict",
+            "ending": "no-verdict",
+            "phases": {
+              "loading": 0.002,
+              "lowering": 0.0,
+              "symbolic": 0.002,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 64,
+              "clauses": 94
+            }
+          }
+        ],
+        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;@jdk-1.8.0_512 (java.lang.String.replace(java.lang.CharSequence, java.lang.CharSequence) at org.json.JSONPointer.escape:266). With --gaps assume it assumes instead that java.lang.String.replace(java.lang.CharSequence, java.lang.CharSequence) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+      },
+      "controlsPassed": false,
+      "qualified": false
+    }
+  }
+}
