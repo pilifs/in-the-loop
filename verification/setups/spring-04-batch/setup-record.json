@@ -200,6 +200,72 @@
   ],
   "ready": [
     {
+      "case": "J01",
+      "task": "rebuilt-inputs",
+      "level": "builds",
+      "key": "26cd9f4dc863d75bbf9c166ceb1812fe962d94982401671594817b4e61ec19af",
+      "operation": "verification/readiness/26cd9f4dc863d75bbf9c166ceb1812fe962d94982401671594817b4e61ec19af.json",
+      "job": {
+        "id": "20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/26cd9f4dc863d75bbf9c166ceb1812fe962d94982401671594817b4e61ec19af.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1413,
+        "bytes": 660105169,
+        "seconds": 346.077,
+        "reused": 996,
+        "reusedBytes": 393840474,
+        "outside": {
+          "files": 391,
+          "bytes": 169872604
+        },
+        "doorAsked": {
+          "questions": 2354,
+          "outside": 932
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.22/io.spring.develocity.conventions.gradle.plugin-0.0.22.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/nullability/io.spring.nullability.gradle.plugin/0.0.6/io.spring.nullability.gradle.plugin-0.0.6.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/net/ltgt/gradle/gradle-errorprone-plugin/4.3.0/gradle-errorprone-plugin-4.3.0.jar",
+            "to": "https://plugins-artifacts.gradle.org/net.ltgt.gradle/gradle-errorprone-plugin/4.3.0/42f89c1f582ecd09459586d3d19c0fa92a332035e4a70b5699a8ec6a81aec32c/gradle-errorprone-plugin-4.3.0.jar",
+            "code": 303
+          }
+        ],
+        "downloadWaitSeconds": 0
+      },
+      "lock": [
+        "revision:spring-framework@830f846766e83209d1c5b256cd9621665fa9d003",
+        "tool:jdk-17.0.21-9",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:jdk-25.0.5-8-LTS",
+        "tool:rebuild-gradle-0e933a95c4f7bcdb"
+      ],
+      "bundle": "016f81be0b1336fd784ca98b6d6dac270462ef0a11df95ccdc337771ce8572fa",
+      "tree": {
+        "sha256": "88bcf96e59ee9452567740b53672222073fd7e1ad7306fa1943ac315fcfdaf1b",
+        "files": 116,
+        "bytes": 25690162,
+        "kept": "~/.cache/in-the-loop/readiness/produced/88bcf96e59ee9452567740b53672222073fd7e1ad7306fa1943ac315fcfdaf1b"
+      }
+    },
+    {
       "case": "J02",
       "task": "landed-tests",
       "level": "tests-run",
@@ -4453,18 +4519,18 @@
   "withheld": [
     {
       "case": "J01",
-      "task": "rebuilt-inputs",
-      "level": "builds",
-      "key": "26cd9f4dc863d75bbf9c166ceb1812fe962d94982401671594817b4e61ec19af",
-      "operation": "verification/readiness/26cd9f4dc863d75bbf9c166ceb1812fe962d94982401671594817b4e61ec19af.json",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "b4d514c2ec193d200522125d6dd316dd67c828e37231de19fe0e52d4426d0c29",
+      "operation": "verification/readiness/b4d514c2ec193d200522125d6dd316dd67c828e37231de19fe0e52d4426d0c29.json",
       "job": {
-        "id": "20261214-210208-spring-04-batch-j01-rebuilt-inputs-ffb06ed6",
+        "id": "20261214-210208-spring-04-batch-j01-landed-tests-5ad346ed",
         "state": "waiting",
         "status": null
       },
       "stage": null,
       "outcome": null,
-      "why": "waiting: resolution job 20261214-225801-resolve-26cd9f4dc863-j01-rebuild-its-unr for readiness 26cd9f4dc863 has not finished"
+      "why": "waiting: resolution job 20261214-231217-resolve-b4d514c2ec19-j01-build-the-jars for readiness b4d514c2ec19 has not finished"
     },
     {
       "case": "J09",
@@ -4495,13 +4561,6 @@
       "stage": "fetch",
       "outcome": "repository-unavailable",
       "why": "io.spring.gradle:spring-io-plugin:0.0.5.RELEASE: file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: no such file; https://repo.maven.apache.org/maven2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://plugins.gradle.org/m2/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/milestone/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/snapshot/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 404; https://repo.spring.io/plugins-release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 401; https://repo.spring.io/release/io/spring/gradle/spring-io-plugin/0.0.5.RELEASE/spring-io-plugin-0.0.5.RELEASE.pom: HTTP 401"
-    },
-    {
-      "case": "J01",
-      "task": "landed-tests",
-      "stage": null,
-      "outcome": null,
-      "why": "its rebuilt inputs are not ready: the task rebuilt-inputs (operation 26cd9f4dc863) is not resolved yet"
     },
     {
       "case": "J09",
@@ -4677,6 +4736,8 @@
   ],
   "rely": {
     "may": [
+      "J01 rebuilt-inputs: ready at `builds` by receipt `26cd9f4dc863`: the task ran through with no network on the base and the bundle the receipt names.",
+      "J01 rebuilt-inputs: its inputs were rebuilt (spring-framework at 830f846766e8, committed 2025-10-28T14:39:02+00:00) and kept as the tree 88bcf96e59ee (116 file(s)), which the case's other tasks read at their door.",
       "J02 landed-tests: ready at `tests-run` by receipt `37d89595f00d`: the task ran through with no network on the base and the bundle the receipt names, and 72 test(s) executed.",
       "J02 landed-tests: at the fix, the runtime closure was kept: spring-batch-core: 32 entries, with the sibling jar(s) spring-batch-infrastructure-6.0.4-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 37d89595f00d --module MODULE`), not by hand.",
       "J02 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
@@ -4738,11 +4799,10 @@
       "J01: J01's door is told what repo.spring.io/plugins-release and /release hold (door.content): the group io.spring.gradle alone, and their HTTP 401 read as not here. Every other path is asked of the S mirror, Maven Central, the Gradle plugin portal and repo.spring.io milestone/snapshot only. (J16 tried to leave the two repositories out of J01's operation; the template keeps the request's resolveFrom for every case, so that change did nothing and is withdrawn.) (setup agent of spring-04-batch (Claude Opus 5.5): The Spring Framework rebuild (readiness f2cc2e3d2e25) was withheld at round-limit after 51 rounds. Both fetch runs (consumer-fetch.log, consumer-fetch-2.log) stopped at the first plugin-marker jar Gradle probes (io.spring.develocity.conventions.gradle.plugin-0.0.22.jar, which no repository holds): plugins-release and release answer HTTP 401 for everything, so the door could not say absent and answered 503, and Gradle disables a repository after a 503. Resolution then went on in offline rounds one parent POM at a time and ran out at the backstop while still in the root project's plugin classpath (round 51: log4j-core 2.25.2 -> oss-parent 68). The two repositories were added (J5) for J09/J10's io.spring.gradle:spring-io-plugin alone; J01's pins and Spring Framework 7.0 take nothing from them. jobs/README.md ('What a repository holds') gives door.content with absent statuses for this shape, as Gradle #39630 needed. The 401 is read as not here only for these two repositories and only in J01's operations; no file is taken from anywhere new.)"
     ],
     "mayNot": [
-      "J01 rebuilt-inputs: no readiness yet (waiting).",
+      "J01 landed-tests: no readiness yet (waiting).",
       "J07 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
       "J09 landed-tests: no readiness at `tests-run` (withheld at the fetch stage, repository-unavailable).",
       "J10 landed-tests: no readiness at `tests-run` (withheld at the fetch stage, repository-unavailable).",
-      "J01 landed-tests: no readiness yet (its rebuilt inputs are not ready: the task rebuilt-inputs (operation 26cd9f4dc863) is not resolved yet).",
       "revision `b848638e5798a19d847798891b586908426487b0` of spring-batch is pinned by its id alone: unsigned (no signature).",
       "revision `c91b8ac7b34b9738b2aba93ebe28b4024062545b` of spring-batch is pinned by its id alone: unsigned (no signature).",
       "revision `899411a7bfc4da01ed8260c7c709c61d1488deac` of spring-batch is pinned by its id alone: unsigned (no signature).",
