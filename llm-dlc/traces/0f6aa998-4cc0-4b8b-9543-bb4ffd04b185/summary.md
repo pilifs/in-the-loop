@@ -131,6 +131,42 @@ change `rlvyynmqxkmx` · [log `f8ee7ec20d7f`](https://terminalvalue.net/raw-trac
 
 The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.
 
+### Lift the park of the family bau
+
+change `mmmuzslvnyxw` · [log `f8ee7ec20d7f`](https://terminalvalue.net/raw-traces/0f6aa998-4cc0-4b8b-9543-bb4ffd04b185/f8ee7ec20d7f68f00d891981a3652effd977618039a11444011318b51da4f347.jsonl.gz)
+
+`brief_queue.py families unpark`: the family bau takes its turns again, in the queue's order. Reason: The original proof-backlog-sweep remains a VF-061 stop. Its successors 13b and 13c accounted for all 14 assignments, including the published gRPC review. Remove this obsolete wait for the original entry.
+
+### Queue the brief spring-01-core
+
+change `ztzwqzmppwlr` · [log `f8ee7ec20d7f`](https://terminalvalue.net/raw-traces/0f6aa998-4cc0-4b8b-9543-bb4ffd04b185/f8ee7ec20d7f68f00d891981a3652effd977618039a11444011318b51da4f347.jsonl.gz)
+
+The brief ~/code/scripts/analysis/spring-01-core.md is copied unchanged to llm-dlc/loops/spring-01-core.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after 20-strict-native-pr-verifier-expansion, with its own settings {"review": "auto"}.
+
+### Queue the brief spring-02-web
+
+change `mxqsmoxoywxk` · [log `f8ee7ec20d7f`](https://terminalvalue.net/raw-traces/0f6aa998-4cc0-4b8b-9543-bb4ffd04b185/f8ee7ec20d7f68f00d891981a3652effd977618039a11444011318b51da4f347.jsonl.gz)
+
+The brief ~/code/scripts/analysis/spring-02-web.md is copied unchanged to llm-dlc/loops/spring-02-web.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after spring-01-core, with its own settings {"review": "auto"}.
+
+### Queue the brief spring-03-boot
+
+change `yxsmozqsxomy` · [log `f8ee7ec20d7f`](https://terminalvalue.net/raw-traces/0f6aa998-4cc0-4b8b-9543-bb4ffd04b185/f8ee7ec20d7f68f00d891981a3652effd977618039a11444011318b51da4f347.jsonl.gz)
+
+The brief ~/code/scripts/analysis/spring-03-boot.md is copied unchanged to llm-dlc/loops/spring-03-boot.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after spring-02-web, with its own settings {"review": "auto"}.
+
+### Queue the brief spring-04-batch
+
+change `otkuknyqlopk` · [log `f8ee7ec20d7f`](https://terminalvalue.net/raw-traces/0f6aa998-4cc0-4b8b-9543-bb4ffd04b185/f8ee7ec20d7f68f00d891981a3652effd977618039a11444011318b51da4f347.jsonl.gz)
+
+The brief ~/code/scripts/analysis/spring-04-batch.md is copied unchanged to llm-dlc/loops/spring-04-batch.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after spring-03-boot, with its own settings {"review": "auto"}.
+
+### Queue the brief spring-05-data
+
+change `rmlxyztutykl` · [log `f8ee7ec20d7f`](https://terminalvalue.net/raw-traces/0f6aa998-4cc0-4b8b-9543-bb4ffd04b185/f8ee7ec20d7f68f00d891981a3652effd977618039a11444011318b51da4f347.jsonl.gz)
+
+The brief ~/code/scripts/analysis/spring-05-data.md is copied unchanged to llm-dlc/loops/spring-05-data.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after spring-04-batch, with its own settings {"review": "auto"}.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/0f6aa998-4cc0-4b8b-9543-bb4ffd04b185/f8ee7ec20d7f68f00d891981a3652effd977618039a11444011318b51da4f347.jsonl.gz) has every step in between: reasoning, tool calls and their results.
