@@ -1,0 +1,6 @@
+codec-1.13 monolith open ✗ Property of streams.Partitions#history(int) violated: `result == 1` where code >= 0 && code < 262144:
+  history(code=32768)
+    outcome: -3
+  (found by jvmcontract's own checker (CaDiCaL) in 54.5 s searching inputs in [-100000:100000] as history(code=65184), shrunk to the input above in 71 interpreter runs, replayed in the interpreter; domain code: int)
+
+The input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throw 57.826
