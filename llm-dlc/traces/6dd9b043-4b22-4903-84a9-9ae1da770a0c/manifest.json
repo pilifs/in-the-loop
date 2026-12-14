@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-14T07:56:07.474Z",
-  "ended": "2026-12-14T08:15:29.228Z",
-  "duration_seconds": 1162,
+  "ended": "2026-12-14T12:44:38.349Z",
+  "duration_seconds": 17311,
   "stats": {
-    "turns": 1,
-    "api_calls": 50,
-    "tool_calls": 53,
+    "turns": 10,
+    "api_calls": 120,
+    "tool_calls": 121,
     "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 156210,
+    "compactions": 2,
+    "peak_context_tokens": 159672,
     "usage": {
-      "input_tokens": 100,
-      "output_tokens": 23876,
-      "cache_read_input_tokens": 5942697,
-      "cache_creation_input_tokens": 144398
+      "input_tokens": 246,
+      "output_tokens": 48687,
+      "cache_read_input_tokens": 12577935,
+      "cache_creation_input_tokens": 402188
     }
   },
   "tools": {
-    "Bash": 50,
-    "Edit": 1,
-    "Read": 1,
+    "Bash": 111,
+    "Read": 6,
+    "Edit": 3,
     "Write": 1
   },
   "files_touched": [
@@ -41,24 +41,52 @@
     {
       "index": 0,
       "started": "2026-12-14T07:56:07.474Z",
-      "ended": "2026-12-14T08:15:29.228Z",
+      "ended": "2026-12-14T08:17:54.300Z",
       "turns": 1,
-      "api_calls": 50,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 23876,
-        "cache_read_input_tokens": 5942697,
-        "cache_creation_input_tokens": 144398
+        "input_tokens": 108,
+        "output_tokens": 25991,
+        "cache_read_input_tokens": 6573852,
+        "cache_creation_input_tokens": 147860
       },
-      "peak_context_tokens": 156210
+      "peak_context_tokens": 159672
+    },
+    {
+      "index": 1,
+      "started": "2026-12-14T08:18:50.172Z",
+      "ended": "2026-12-14T12:32:29.477Z",
+      "turns": 4,
+      "api_calls": 41,
+      "usage": {
+        "input_tokens": 84,
+        "output_tokens": 15760,
+        "cache_read_input_tokens": 4079267,
+        "cache_creation_input_tokens": 174119
+      },
+      "peak_context_tokens": 135247
+    },
+    {
+      "index": 2,
+      "started": "2026-12-14T12:33:14.766Z",
+      "ended": "2026-12-14T12:44:38.349Z",
+      "turns": 5,
+      "api_calls": 25,
+      "usage": {
+        "input_tokens": 54,
+        "output_tokens": 6936,
+        "cache_read_input_tokens": 1924816,
+        "cache_creation_input_tokens": 80209
+      },
+      "peak_context_tokens": 94062
     }
   ],
   "log": {
-    "sha256": "e175a2dcc9f29bf60cd4ec7a2b5134120f9fbb82caa39e5375c8f464a4937c27",
-    "bytes": 391125,
-    "lines": 197,
+    "sha256": "91559a1cd7ad44f57acff8da5aa7681ff57cc85c352adedcc6d3566381333753",
+    "bytes": 856875,
+    "lines": 558,
     "gzip_bytes": null,
-    "cutId": "f17e98c7f328991ce00a015d556b804097ef7dc841db89e4b5a515667461021c",
+    "cutId": "22e632c1fa7fe359e52cc1b8f4dc3251395bbb08a5e2212daee39a859b611670",
     "generation": 1,
     "stream": "6dd9b043-4b22-4903-84a9-9ae1da770a0c"
   },
@@ -95,6 +123,22 @@
       "summary": "Note spring-01-core's pin and task progress on its setup page",
       "body": "The setup page now says what the two pin jobs found (29 locked entries, no problems) and that the ten task resolutions were admitted at 08:14Z; the generated setup record follows once they settle.",
       "log_sha256": "e175a2dcc9f29bf60cd4ec7a2b5134120f9fbb82caa39e5375c8f464a4937c27"
+    },
+    {
+      "change_id": "kszrvzopsusrswzrkznzvpswxuptsrrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask C09 of spring-01-core again with its jar module named (verification pending)",
+      "body": "All ten spring-01-core tasks passed: C01 and C03 at builds, C02 and C04-C10 at tests-run, with no fetch warnings. C09's receipt (acec6919d928), though, kept no jar and no runtime closure: its landing changed only spring-core/src/main/java24/, which the task template does not read as a main module, and the brief needs the actual multi-release spring-core JAR on JDK 25. The case now names jarModules [spring-core] (judgment J5); expand and tasks wrote a new readiness operation 2189b48d6426 and one new job, 20261214-070000-spring-01-core-c09-landed-tests-b67605de, which supersedes the first. The other nine rows kept their jobs. The setup record is regenerated with setup.py record --into llm-dlc/loops/spring-01-core-setup.md (9 ready, C09 pending).",
+      "log_sha256": "29e43069bf3de2c71d5fc0f49d8cf18a44427d7ede6f4d0f31055732ac21c46a"
+    },
+    {
+      "change_id": "rvlyytxplxqnltppnnspkrzsoknquyqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record spring-01-core's setup: all ten cases ready",
+      "body": "C09's second resolution (readiness 2189b48d6426, jarModules spring-core) came back ready at tests-run: 114 landed tests executed with none failed, and spring-core's three archives and 23-entry runtime closure kept at both pins, which the first receipt lacked. setup.py record now gives 10 asked, 10 ready, 0 withheld, 5 judgments. C09's task job 20261214-070000-spring-01-core-c09-landed-tests-b67605de passed in the main checkout's runner; its per-side lines join the record once that collect is on this line.",
+      "log_sha256": "91559a1cd7ad44f57acff8da5aa7681ff57cc85c352adedcc6d3566381333753"
     }
   ],
   "logs": {
@@ -131,6 +175,24 @@
       "lines": 197,
       "gzip_bytes": null,
       "cutId": "f17e98c7f328991ce00a015d556b804097ef7dc841db89e4b5a515667461021c",
+      "stream": "6dd9b043-4b22-4903-84a9-9ae1da770a0c",
+      "generation": 1
+    },
+    "29e43069bf3de2c71d5fc0f49d8cf18a44427d7ede6f4d0f31055732ac21c46a": {
+      "url": null,
+      "bytes": 691869,
+      "lines": 417,
+      "gzip_bytes": null,
+      "cutId": "4a84e155dd6744238514124f32093695f9cc8b43eb6a8d67e523af4debb89f58",
+      "stream": "6dd9b043-4b22-4903-84a9-9ae1da770a0c",
+      "generation": 1
+    },
+    "91559a1cd7ad44f57acff8da5aa7681ff57cc85c352adedcc6d3566381333753": {
+      "url": null,
+      "bytes": 856875,
+      "lines": 558,
+      "gzip_bytes": null,
+      "cutId": "22e632c1fa7fe359e52cc1b8f4dc3251395bbb08a5e2212daee39a859b611670",
       "stream": "6dd9b043-4b22-4903-84a9-9ae1da770a0c",
       "generation": 1
     }
