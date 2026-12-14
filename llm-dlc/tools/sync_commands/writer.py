@@ -199,6 +199,9 @@ def run(services: Services, argv: list[str]) -> int:
     retry.add_argument("event")
     retry.add_argument("consumer")
     retry.add_argument("--include-leased", action="store_true", help="rescue a stranded lease when no delivery worker is active")
+    gc = commands.add_parser("gc", help="retire obsolete private pins at a paused, verified backup")
+    gc.add_argument("--dry-run", action="store_true")
+    gc.add_argument("--keep-days", type=int, help="days since observing eligibility (default 7)")
     prune = commands.add_parser("prune-heads", help="abandon only unpinned empty, undescribed jj heads off the canonical line")
     prune.add_argument("--dry-run", action="store_true", help="list prunable heads without abandoning them")
     backlog = commands.add_parser("reconcile-backlog", help="retire operator work proven redundant by later receipts")
@@ -288,17 +291,20 @@ def run(services: Services, argv: list[str]) -> int:
                     services, writer, args.submission, args.expected, args.rev, paths=args.only, attempt=args.attempt
                 )
             else:
-                request = writer.saved_attempt(args.attempt)
+                request, retired = writer.attempt_data(args.attempt)
                 if request.get("phase"):
                     raise WriterError("resume this scoped phase through the owning watcher's landing")
-                check_owners(writer, request["before"], request["candidate"])
-                def resume_fence(r):
-                    check_owners(writer, r["before"], r["candidate"])
-                    if selected := r.get("selection"):
-                        from writer_workspace import check_selection
-                        return check_selection(writer, selected)
+                if retired:
+                    result = writer.receipt(request["submission"]) or retired
+                else:
+                    check_owners(writer, request["before"], request["candidate"])
+                    def resume_fence(r):
+                        check_owners(writer, r["before"], r["candidate"])
+                        if selected := r.get("selection"):
+                            from writer_workspace import check_selection
+                            return check_selection(writer, selected)
 
-                result = writer.admit(args.attempt, Evidence(writer, services).evaluate, fence=resume_fence)
+                    result = writer.admit(args.attempt, Evidence(writer, services).evaluate, fence=resume_fence)
             if integration and not getattr(args, "dry_run", False) and result.get("state") in ("accepted", "satisfied"):
                 with landing.sync_lock(writer.root):
                     try:
@@ -397,6 +403,11 @@ def run(services: Services, argv: list[str]) -> int:
             import writer_backlog
 
             result = writer_backlog.reconcile(writer, dry_run=args.dry_run)
+        elif args.action == "gc":
+            import writer_gc
+
+            days = writer_gc.KEEP_DAYS if args.keep_days is None else args.keep_days
+            result = writer_gc.collect(writer, services.state.STATE, dry_run=args.dry_run, keep_days=days)
         elif args.action == "prune-heads":
             result = _prune_heads(writer, dry_run=args.dry_run)
         elif args.action == "status" and not writer.ref(LINE):

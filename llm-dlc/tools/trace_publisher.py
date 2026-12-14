@@ -822,6 +822,7 @@ def rendered_again(services: Services, inputs: list[str]) -> tuple[list[str], li
             reasons.append(f"  ({sid}: its manifest is not one this version renders from)")
             continue
         try:
+            m = measured_manifest(services, sid, m, reader=reader)
             data, _ = reader.read(sid, m["log"]["sha256"], m["logs"], "merge rendering")
             entries = services.traces.log_entries(data)
             text = services.traces.session_metrics(sid, m, entries, redact)

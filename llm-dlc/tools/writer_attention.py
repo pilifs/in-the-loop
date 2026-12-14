@@ -3,7 +3,6 @@
 import json
 import hashlib
 from pathlib import Path
-import re
 import sys
 
 from commit_writer import key
@@ -101,11 +100,12 @@ def recalled(authority, since, until):
 def landing(authority, event):
     sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
     import job_attention
+    from promotion_records import layout
 
     revision = event["after"]
     sources = {}
     for path in event.get("evidence", {}).get("changedPaths", []):
-        if not re.fullmatch(r"verification/results/(?:\d{4}/\d{2}/\d{2}/)?[^/]+/result\.json", path):
+        if not (found := layout.result_id_of(path)) or found[1] != "result.json":
             continue
         blob = authority.command("cat-file", "blob", revision + ":" + path)
         if blob.returncode and not authority.call("ls-tree", revision, "--", path):
@@ -113,7 +113,7 @@ def landing(authority, event):
         if blob.returncode:
             raise ValueError("cannot read the landed result at " + path)
         raw = json.loads(blob.stdout)
-        job = Path(path).parent.name
+        job = found[0]
         if raw.get("id") != job:
             raise ValueError("landed result and job key disagree")
         source = hashlib.sha256(blob.stdout).hexdigest()

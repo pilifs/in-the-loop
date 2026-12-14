@@ -4755,7 +4755,8 @@ class TraceReader:
                     if self.archive:
                         dest = paths[-1]
                     else:
-                        self.scratch = self.scratch or tempfile.TemporaryDirectory()
+                        from writer_workspace import scratch
+                        self.scratch = self.scratch or scratch("trace-read-")
                         dest = Path(self.scratch.name) / (sha + ".gz")
                     self.bound.state.atomic_write(dest, gz, private=True)
                     dest.chmod(0o400)

@@ -1467,3 +1467,7 @@ Collection coalesces successful jobs while their batch still runs. It proceeds a
 a finish, when the oldest finish reaches 120 seconds or when the batch settles. Readiness resolutions,
 failures and interrupted admissions proceed on the next look. Staged receipts remain until the matching
 bytes are admitted, even when a newer attempt already owns the current result.
+
+An admitted result pin uses the canonical history. Writer retention preserves the accepted and checked
+refs and the ledger's producer evidence. It does not remove collected output trees or the inputs a live
+delivery needs. [Retention and recovery](../llm-dlc/specification.md#retaining-private-writer-refs)

@@ -62,6 +62,10 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-131: the local commit writer's first live use: every commit's metrics delivery fails, and admission, deliveries and a session's first capture need attention
 
+- **Brief 21, private verification of items 1–6 and retention.** The synthetic warm capture median
+  was 0.320 seconds for 74.3 MB. The [retention drill](../llm-dlc/tools/test_writer_gc.py) reduced
+  28 fixture refs to 23 and restored a verified post-cleanup backup. The [results page](../llm-dlc/loops/21-writer-hardening-results.md)
+  separates private evidence from live follow-up.
 - **Brief 21, private verification of items 8–11.** [Lifecycle and backlog tests](../llm-dlc/tools/test_writer_backlog.py)
   cover 11 terminal deliveries and a 58-delivery, 19-command historical queue. [Review controls](../llm-dlc/tools/test_writer_gates.py)
   exercise rewritten commits, controller identity, a failed checkpoint, a pending journal and finish replay.

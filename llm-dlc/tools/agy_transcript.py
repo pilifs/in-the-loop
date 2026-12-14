@@ -258,22 +258,43 @@ def _generic_is_error(e: dict, text: str) -> bool:
     return False
 
 
-def claude_view(entries: list[dict]) -> list[dict]:
+def _generic_result(e):
+    raw_content = e.get("content") or ""
+    text = raw_content if isinstance(raw_content, str) else json.dumps(raw_content)
+    if e.get("error"):
+        err_str = e["error"] if isinstance(e["error"], str) else json.dumps(e["error"])
+        text = f"{text}\n{err_str}".strip() if text else err_str
+    m_end = COMPLETED_AT_RE.search(text[:300])
+    end_ts = m_end.group(1) if m_end else e.get("created_at")
+    return text, end_ts
+
+
+def claude_view(entries: list[dict], *, cursor=None) -> list[dict]:
     """An Antigravity transcript's entries as Claude Code transcript entries, one per line."""
     out: list[dict] = []
-    pending: deque[tuple[str, str]] = deque()  # (tool_use_id, normalized_tool_name)
+    pending = deque()  # (tool_use_id, source reference)
     asked: str | None = None  # when the model was last handed the turn
+
+    if cursor:
+        if "asked" in cursor.state:
+            last = cursor.read(cursor.state["asked"])
+            asked = _generic_result(last)[1] if last.get("type") == "GENERIC" else last.get("created_at")
+        for ref, idx in cursor.state.get("pending", ()):
+            step = cursor.read(ref).get("step_index", ref[0])
+            pending.append((f"agy-call-{step}-{idx}", (ref, idx)))
 
     for i, e in enumerate(entries):
         kind = e.get("type")
         source = e.get("source")
         ts = e.get("created_at")
-        step = e.get("step_index", i)
+        step = e.get("step_index", cursor.start + i if cursor else i)
         filler = {"type": "agy", "agyType": kind or "UNKNOWN", "timestamp": ts}
 
         if kind == "USER_INPUT" and source == "USER_EXPLICIT":
             pending.clear()
             asked = ts
+            if cursor:
+                cursor.state["asked"] = cursor.reference(i)
             text = _clean_user_prompt(e.get("content") or "")
             out.append({
                 "type": "user",
@@ -285,6 +306,8 @@ def claude_view(entries: list[dict]) -> list[dict]:
         elif kind == "CHECKPOINT":
             pending.clear()
             asked = ts
+            if cursor:
+                cursor.state["asked"] = cursor.reference(i)
             pre = e.get("input_tokens")
             out.append({
                 "type": "system",
@@ -306,7 +329,7 @@ def claude_view(entries: list[dict]) -> list[dict]:
                 raw_name = tc.get("name") or "tool"
                 norm_name, norm_inp = _normalize_tool(raw_name, tc.get("args") or {})
                 cid = f"agy-call-{step}-{idx}"
-                pending.append((cid, norm_name))
+                pending.append((cid, (cursor.reference(i), idx) if cursor else None))
                 blocks.append({"type": "tool_use", "id": cid, "name": norm_name, "input": norm_inp})
             entry = {
                 "type": "assistant",
@@ -326,13 +349,9 @@ def claude_view(entries: list[dict]) -> list[dict]:
             out.append(entry)
         elif kind == "GENERIC" and pending:
             cid, _ = pending.popleft()
-            raw_content = e.get("content") or ""
-            text = raw_content if isinstance(raw_content, str) else json.dumps(raw_content)
-            if e.get("error"):
-                err_str = e["error"] if isinstance(e["error"], str) else json.dumps(e["error"])
-                text = f"{text}\n{err_str}".strip() if text else err_str
-            m_end = COMPLETED_AT_RE.search(text[:300])
-            end_ts = m_end.group(1) if m_end else ts
+            text, end_ts = _generic_result(e)
+            if cursor and end_ts:
+                cursor.state["asked"] = cursor.reference(i)
             asked = end_ts or asked
             out.append({
                 "type": "user",
@@ -350,4 +369,6 @@ def claude_view(entries: list[dict]) -> list[dict]:
             })
         else:
             out.append(filler)
+    if cursor:
+        cursor.state["pending"] = [source for _, source in pending]
     return out

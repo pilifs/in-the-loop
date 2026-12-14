@@ -222,6 +222,44 @@ def archive_retired_ledger(path):
     artifacts.fsync_dir(path.parent)
 
 
+def retire_orphan(path):
+    """An exclusive Linux file lease fails even for a reader holding no SQLite lock."""
+    import signal
+    import stat
+
+    shared = path.with_name(path.name + "-shm")
+    others = [path, path.with_name(path.name + "-wal"), path.with_name(path.name + "-journal")]
+    if not shared.exists() or any(os.path.lexists(other) for other in others):
+        return
+    if not stat.S_ISREG(shared.lstat().st_mode) or not hasattr(fcntl, "F_SETLEASE"):
+        raise WriterError("cannot establish exclusive ownership of SQLite shared memory")
+    fd = os.open(shared, os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        # Block the break notification until the lease is dropped. A conflicting
+        # open must wait and we refuse if the kernel has begun to break the lease.
+        old = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGIO})
+        try:
+            try:
+                fcntl.fcntl(fd, fcntl.F_SETLEASE, fcntl.F_WRLCK)
+            except OSError as exc:
+                raise WriterError("SQLite shared memory is in use or cannot be leased") from exc
+            if (any(os.path.lexists(other) for other in others)
+                    or not os.path.samestat(os.fstat(fd), shared.lstat())
+                    or fcntl.fcntl(fd, fcntl.F_GETLEASE) != fcntl.F_WRLCK):
+                raise WriterError("SQLite files changed during orphan recovery")
+            retired = Path(tempfile.mkdtemp(prefix="retired-", dir=path.parent))
+            shared.rename(retired / shared.name)
+            artifacts.fsync_dir(retired)
+            artifacts.fsync_dir(path.parent)
+        finally:
+            os.close(fd)
+            if signal.SIGIO not in old and signal.SIGIO in signal.sigpending():
+                signal.sigtimedwait({signal.SIGIO}, 0)
+            signal.pthread_sigmask(signal.SIG_SETMASK, old)
+    except OSError as exc:
+        raise WriterError("cannot retire SQLite shared memory safely") from exc
+
+
 def prepare_ledger(authority, base, descriptor):
     """Build the complete baseline before the Git transaction selects the writer."""
     directory = authority.directory
@@ -239,7 +277,9 @@ def prepare_ledger(authority, base, descriptor):
             raise WriterError("refusing a symlink at the writer ledger")
         if path.exists():
             archive_retired_ledger(path)
-        if any(path.with_name(path.name + suffix).exists() for suffix in ("-wal", "-shm", "-journal")):
+        else:
+            retire_orphan(path)
+        if any(os.path.lexists(path.with_name(path.name + suffix)) for suffix in ("-wal", "-shm", "-journal")):
             raise WriterError("existing SQLite side files require writer recovery")
         # A competing file creator must not lose its ledger. The temporary link goes
         # away before the ref transaction makes this installation visible.

@@ -37,7 +37,6 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -197,13 +196,21 @@ def settle(root: Path, files: list[str], kinds=LANDING_KINDS) -> dict[str, str]:
     return {path: how for path, how in tried.items() if path not in left}
 
 
+def _merge_command(args, **options):
+    """Give jj's merge tool and each renderer the same disk scratch policy as the writer."""
+    from writer_workspace import scratch
+
+    with scratch("merge-tool-") as directory:
+        return subprocess.run(args, env={**os.environ, "TMPDIR": directory}, **options)
+
+
 def regenerate(root: Path) -> subprocess.CompletedProcess | None:
     """`sync.py regenerate` in ROOT's own checkout, as sync.py commit would write the generated trace files of the
     merged tree; None where the checkout has no sync.py."""
     sync = root / "llm-dlc" / "tools" / "sync.py"
     if not sync.exists():
         return None
-    return subprocess.run([sys.executable, str(sync), "regenerate"], cwd=root, capture_output=True, text=True,
+    return _merge_command([sys.executable, str(sync), "regenerate"], cwd=root, capture_output=True, text=True,
                           stdin=subprocess.DEVNULL)
 
 
@@ -343,7 +350,7 @@ def _by_tool(root: Path, path: str, how: str) -> tuple[bool, str]:
     """Resolve PATH through jj, which hands this module its two sides and their base."""
     name = "itl-merge-resolution"
     args = [str(HERE), "merge-file", how, "$base", "$left", "$right", "$output"]
-    r = subprocess.run(["jj", "--config", f"merge-tools.{name}.program={json.dumps(sys.executable)}",
+    r = _merge_command(["jj", "--config", f"merge-tools.{name}.program={json.dumps(sys.executable)}",
                         "--config", f"merge-tools.{name}.merge-args={json.dumps(args)}",
                         "resolve", "--tool", name, "--", "root-file:" + json.dumps(path)],
                        cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
@@ -354,13 +361,12 @@ def _rendered_costs(root: Path) -> tuple[bool, str]:
     tool = root / "lib" / "tools" / "test_costs.py"
     if not tool.exists() or not (root / "verification" / "test-costs" / "baseline.json.gz").is_file():
         return False, "this checkout has no cost baseline to render the inventory from"
-    scratch = Path(os.environ.get("TMPDIR") or tempfile.gettempdir())
-    scratch.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=scratch) as folder:
+    from writer_workspace import scratch
+    with scratch("merge-costs-") as folder:
         out = Path(folder) / "costs.json"
         # Written apart first: the inventory in conflict is no previous inventory to read, and the file in the
         # working copy changes only when the render is whole.
-        r = subprocess.run([sys.executable, str(tool), "estimate", "--path", str(out)], cwd=root, capture_output=True,
+        r = _merge_command([sys.executable, str(tool), "estimate", "--path", str(out)], cwd=root, capture_output=True,
                            text=True, stdin=subprocess.DEVNULL)
         if r.returncode or not out.is_file():
             return False, (r.stderr or r.stdout).strip()[-400:]
@@ -375,7 +381,7 @@ def _rendered(root: Path, how: str) -> tuple[bool, str]:
                "candidates": ["llm-dlc/tools/review_candidates.py", "render"]}[how]
     if not (root / command[0]).exists():
         return False, f"this checkout has no {command[0]}"
-    r = subprocess.run([sys.executable, "-B", *command], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    r = _merge_command([sys.executable, "-B", *command], cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
     return r.returncode == 0, (r.stderr or r.stdout).strip()[-400:]
 
 

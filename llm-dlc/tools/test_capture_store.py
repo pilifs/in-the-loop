@@ -79,6 +79,116 @@ class Cuts(unittest.TestCase):
         with self.assertRaisesRegex(WriterError, "altered segment"):
             self.store.restore("fixture", a["sha256"], once["cutId"])
 
+    def compare_full(self, *, policy=None, quiet=False):
+        """Two stores follow the same source history. The oracle always re-parses and re-redacts."""
+        args = self.source, "fixture", "fixture/child", policy or self.policy
+        cut, state, data = CaptureStore(self.store.root).capture(*args, return_plain=not quiet)
+        fresh, oracle, plain = CaptureStore(self.source.parent / "full").capture(*args, full=True)
+        self.assertEqual((cut, state["cutId"]), (fresh, oracle["cutId"]))
+        self.assertEqual(data, b"" if quiet else plain)
+        self.assertEqual(self.store.restore("fixture", cut["sha256"], state["cutId"]), (fresh, plain))
+        self.assertEqual(state["sourceSha256"], hashlib.sha256(self.source.read_bytes()).hexdigest())
+        return state
+
+    @mock.patch("artifacts.os.fsync", lambda fd: None)
+    def test_incremental_capture_rehashes_middle_preserves_generations_and_rechecks_policy(self):
+        chunks = [row({"type": "user", "message": {"role": "user", "content": text}})
+                  for text in ("first", "before", "last", "tail €")]
+        prefix = b"\n".join(chunks[:3]) + row({"type": "file-history-delta"})
+        self.source.write_bytes(prefix + chunks[3][:chunks[3].index("€".encode()) + 1])
+        first = self.compare_full()
+        self.assertGreater(first["pendingSourceBytes"], 0)
+        self.source.write_bytes(prefix + chunks[3])
+        warm = self.compare_full(quiet=True)
+        self.assertEqual((warm["segmentsReused"], warm["recordsNormalized"], warm["generation"]), (3, 1, 1))
+        self.assertEqual(set(warm["seconds"]), {"sourceRead", "sourceHash", "normalize", "redact", "verifyPrefix"})
+        st = self.source.stat()
+        self.source.write_bytes(self.source.read_bytes().replace(b"before", b"Edited"))
+        os.utime(self.source, ns=(st.st_atime_ns, st.st_mtime_ns))
+        edited = self.compare_full()
+        self.assertEqual((edited["generation"], edited["segmentsReused"]), (2, 0))
+        self.assertNotEqual(edited["sha256"], warm["sha256"])
+        self.source.write_bytes(chunks[0])
+        self.assertEqual(self.compare_full()["generation"], 3)
+        other = self.source.with_suffix(".new")
+        other.write_bytes(chunks[0])
+        other.replace(self.source)
+        self.assertEqual(self.compare_full()["generation"], 4)
+        self.source.write_bytes(b"".join(chunks[:2]))
+        changed = self.compare_full(policy=self.rules(literals=[("first", "renamed", 0, "hostname")]))
+        self.assertEqual((changed["generation"], changed["segmentsReused"], changed["recordsRedacted"]), (4, 0, 2))
+        self.assertEqual(self.store.restore("fixture", first["sha256"], first["cutId"])[0]["generation"], 1)
+
+    @mock.patch("artifacts.os.fsync", lambda fd: None)
+    def test_codex_resume_keeps_absolute_ids_pending_items_usage_and_lookahead(self):
+        def event(kind, **payload):
+            return row({"type": kind, "timestamp": "2026-12-12T10:00:00Z", "payload": payload})
+
+        def append(*items):
+            with self.source.open("ab") as f:
+                f.write(b"\n".join(items))
+            return self.compare_full()
+
+        prompt = event("event_msg", type="item_completed", item={"type": "UserMessage", "content": "prompt"})
+        command = event("event_msg", type="item_completed", item={"type": "CommandExecution", "command": ["check"]})
+        answer = event("response_item", type="message", role="assistant", content="response")
+        append(event("session_meta"), event("token_usage_record"))
+        # A later model also prices the earlier compaction.
+        turn = append(event("turn_context", model="model-fixture", effort="high"), prompt, answer)
+        self.assertEqual(turn["segmentsReused"], 0)
+        self.assertEqual(turn["pendingSourceBytes"], len(answer) + 1)
+        completed = append(event("token_usage_record", response_id="receipt-fixture", usage={"output_tokens": 2}))
+        self.assertEqual((completed["recordsNormalized"], completed["segmentsReused"]), (2, 4))
+        resumed = append(command, prompt, event("turn_context", effort="low"), answer,
+                         event("event_msg", type="turn_aborted"))
+        self.assertEqual(resumed["segmentsReused"], 6)
+        self.assertNotIn("receipt-fixture", json.dumps(resumed))
+        self.assertNotIn("model-fixture", json.dumps(resumed))
+        self.assertEqual(append(answer, event("token_usage_record"))["segmentsReused"], 11)
+        self.assertEqual(append(command)["segmentsReused"], 13)
+        # A later token usage row is allowed to supersede the earlier response's usage.
+        replay = append(event("token_usage_record", response_id="receipt-fixture", usage={"output_tokens": 7}))
+        self.assertEqual((replay["segmentsReused"], replay["recordsNormalized"]), (0, 15))
+
+    @mock.patch("artifacts.os.fsync", lambda fd: None)
+    def test_agy_resume_carries_pending_calls_and_request_timestamp_across_dropped_rows(self):
+        def append(*items):
+            with self.source.open("ab") as f:
+                for item in items:
+                    f.write(row(item))
+            return self.compare_full()
+
+        append({"type": "USER_INPUT", "step_index": 0, "source": "USER_EXPLICIT", "content": "first"},
+               {"type": "PLANNER_RESPONSE", "tool_calls": [{"name": "a"}, {"name": "b"}]})
+        with contextlib.redirect_stderr(io.StringIO()):
+            first = append({"type": "new-provider-shape", "body": "private-fixture"},
+                           {"type": "GENERIC", "content": "Completed At: 2026-12-12T10:00:00Z"})
+            second = append({"type": "GENERIC", "content": "second"},
+                            {"type": "PLANNER_RESPONSE", "created_at": "2026-12-12T10:01:00Z"})
+        self.assertEqual((first["segmentsReused"], second["segmentsReused"]), (2, 3))
+        self.assertEqual(second["unknownRecordTypes"], first["unknownRecordTypes"])
+        self.assertNotIn("private-fixture", json.dumps(second))
+
+    def test_checkpoint_damage_forces_reparse_and_segment_damage_blocks_append_even_in_background(self):
+        source = row({"type": "user", "message": {"role": "user", "content": "same"}})
+        self.source.write_bytes(source)
+        self.compare_full()
+        folder = self.store.stream("fixture/child")
+        path = folder / "state.json"
+        state = json.loads(path.read_bytes())
+        state["parser"]["records"] += 42
+        path.write_text(json.dumps(state))
+        self.source.write_bytes(source * 2)
+        self.assertEqual(self.compare_full()["segmentsReused"], 0)
+        with contextlib.closing(sqlite3.connect(folder / "index.sqlite")) as db:
+            db.execute("UPDATE segments SET data=?", (b"edited",))
+            db.commit()
+        before = path.read_bytes()
+        for tail in (b"", row({"type": "system"})):
+            with self.assertRaisesRegex(WriterError, "altered segment"):
+                self.capture(source * 2 + tail, return_plain=False)
+            self.assertEqual(path.read_bytes(), before)
+
     def test_one_batch_for_a_hundred_records_and_two_new_redactions_after_append(self):
         records = [row({"type": "user", "message": {"role": "user", "content": str(i)}}) for i in range(102)]
         with mock.patch.object(artifacts, "write_durably", wraps=artifacts.write_durably) as writes:
@@ -326,6 +436,39 @@ class Cuts(unittest.TestCase):
         for bad in bad_rows:
             with self.subTest(bad=bad), self.assertRaisesRegex(WriterError, "invalid provider"):
                 self.capture(row(bad))
+
+    def test_private_append_keeps_the_bound_digest_and_both_cut_descriptors(self):
+        import writer_commit
+        from writer_checks import Evidence
+
+        first = row({"type": "user", "message": {"role": "user", "content": "stable"}})
+        self.source.write_bytes(first)
+        plain, original = self.store.snapshot(self.source, "fixture", "fixture", self.policy)
+        logs = {}
+        writer_commit.bind_log(logs, original)
+        sha = original["sha256"]
+        logs[sha]["gzip_bytes"] = 75
+        before = {"log": original, "logs": {sha: dict(logs[sha])}}
+        self.source.write_bytes(first + row({"type": "api-request", "body": "fixture-internal"}))
+        data, latest = self.store.snapshot(self.source, "fixture", "fixture", self.policy)
+        self.assertEqual(plain, data)
+        self.assertNotEqual(original["cutId"], latest["cutId"])
+        writer_commit.bind_log(logs, latest)
+        self.assertEqual(logs, before["logs"])
+        self.assertEqual(latest["gzip_bytes"], 75)
+        for cut in (original, latest):
+            self.assertEqual(self.store.restore("fixture", sha, cut["cutId"])[1], plain)
+        evidence = Evidence(mock.Mock(root=self.source.parent), mock.Mock())
+        with (mock.patch.object(evidence, "manifest", side_effect=[before, {"log": latest, "logs": logs}]),
+              mock.patch("checkpoint.messages", return_value=[])):
+            self.assertEqual(evidence.bindings("before", "after", [], ["llm-dlc/traces/fixture/manifest.json"]),
+                             ([], []))
+        with self.assertRaisesRegex(WriterError, "changed trace bytes"):
+            writer_commit.bind_log(logs, {**latest, "bytes": 0})
+        bindings = self.store.root / "bindings" / capture_store.key(["fixture", sha])
+        capture_store.save(bindings / original["cutId"], {"cutId": latest["cutId"], "stream": latest["stream"]})
+        with self.assertRaisesRegex(WriterError, "binding differs"):
+            self.store.restore("fixture", sha, original["cutId"])
 
     def test_approved_correction_only_redacts_affected_records_and_keeps_both_cuts(self):
         value = "198.51." + "100.46"

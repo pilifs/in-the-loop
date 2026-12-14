@@ -380,6 +380,14 @@ receipts. The release operator owns `writer work site` or `writer serve site` se
 receipt, generation and tip under lock. It neither launches controllers nor delivers notifications.
 Leases, ambiguous launches and outstanding reviews remain visible.
 
+[Retention](llm-dlc/tools/writer_gc.py) owns `sync.py writer gc [--dry-run] [--keep-days N]`.
+The integration operator previews a reconciled writer, then pauses it before applying. The writer
+measures age from its first recorded observation of eligibility. It verifies a private backup and
+checks the same barrier, references, aliases and owners under lock before deleting redundant pins
+in one Git transaction. Recovery uses the recorded inventory digest and retained attempt evidence.
+[Migration](llm-dlc/tools/writer_migration.py) retires an orphan SQLite shared-memory file only
+under an exclusive file lease and without a database, rollback journal or WAL.
+
 The capture store seals normalized, redacted records under the archive root. A cut names their order, source
 offsets, stream generation, policy and the uncompressed SHA-256. The private-transfer consumer assembles the
 legacy gzip, uses the existing archive uploader and reports remote verification for the bound occurrence.
@@ -387,7 +395,11 @@ The public publisher still requires authorization of a frozen promotion range. [
 
 Stop hooks record a request and wake a detached capture worker. The producer still seals its own exact cut
 before submitting. Per-stream SQLite batches pack immutable redacted bytes, cache entries and observations.
-Each new descriptor points at its observation chain. Readers reconstruct and verify the original v1 identity
+A mutable stream's full previous byte prefix is hashed again on every capture. The parser
+checkpoint and verified segment chain allow append-only normalization under matching policy,
+decisions and marker identity. Parser dependencies that reach back into earlier records trigger
+a full parse. Timing separates reading, source hashing, prefix verification, normalization and
+redaction. Each new descriptor points at its observation chain. Readers reconstruct and verify the original v1 identity
 and can still read loose segments. [Capture index](llm-dlc/tools/capture_index.py)
 
 The metrics worker compares the last published input with the current admitted tree. It renders changed

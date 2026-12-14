@@ -149,7 +149,23 @@ class Cutover(unittest.TestCase):
         self.assertEqual(cli("status")["mode"]["mode"], "uninitialized")
         self.assertEqual(cli("receipt", "unsubmitted")["state"], "unknown")
         self.assertFalse((host.authority.directory / "events.sqlite").exists())
+        shared = host.authority.directory / "events.sqlite-shm"
+        shared.parent.mkdir(exist_ok=True)
+        shared.write_bytes(b"orphan")
+        wal = shared.with_name("events.sqlite-wal")
+        wal.write_bytes(b"unresolved")
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(sync.run("writer", ["init", "--base", host.base]), 1)
+            self.assertIn("side files", err.getvalue())
+        self.assertEqual((wal.read_bytes(), shared.read_bytes()), (b"unresolved", b"orphan"))
+        wal.rename(host.root.parent / "fixture-wal")
+        with shared.open("rb"), contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(sync.run("writer", ["init", "--base", host.base]), 1)
+            self.assertIn("in use", err.getvalue())
+        self.assertEqual(shared.read_bytes(), b"orphan")
         installed = cli("init", "--base", host.base, "--repository", "cutover-demo")
+        retired, = shared.parent.glob("retired-*/events.sqlite-shm")
+        self.assertEqual(retired.read_bytes(), b"orphan")
         self.assertEqual(installed["mode"]["mode"], "paused")
         self.assertEqual(cli("init", "--base", host.base)["import"], installed["import"])
         self.assertEqual(writer_effects.work(host.authority, "notify", self.fail), [])

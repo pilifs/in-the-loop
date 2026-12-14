@@ -108,6 +108,27 @@ def merge_inputs(authority, checker, parents, active):
     return inputs
 
 
+def bind_log(logs, log):
+    """Bind the digest once. A new private cut can have the same public bytes.
+
+    The stream's current log records its latest cut. The shared inventory keeps the
+    first descriptor for those bytes, even after a rotation or a private-only append.
+    """
+    from trace_publication import CUT_FACTS
+
+    info = logs.setdefault(log["sha256"], {"url": None})
+    for field in ("bytes", "lines"):
+        if info.get(field) is not None and info[field] != log.get(field):
+            raise WriterError("changed trace " + field + " for " + log["sha256"])
+        info[field] = log[field]
+    if info.get("gzip_bytes") is not None:
+        log["gzip_bytes"] = info["gzip_bytes"]
+    else:
+        info["gzip_bytes"] = log.get("gzip_bytes")
+    if not info.get("cutId"):
+        info.update({k: log[k] for k in CUT_FACTS if k in log})
+
+
 def manifests(services, authority, parents, folder, message, change):
     """Only sessions with recent activity in this workspace, plus the identified producer, can add a cut."""
     import sync
@@ -140,10 +161,7 @@ def manifests(services, authority, parents, folder, message, change):
             message += f"LLM-Trace: {sid} sha256:{cut}"
         logs = m["logs"]
         for log in [m["log"], *(agent["log"] for agent in m.get("subagents", []))]:
-            info = logs.setdefault(log["sha256"], {"url": None})
-            info.update(
-                {k: log[k] for k in ("bytes", "lines", "gzip_bytes", "cutId", "stream", "generation") if k in log}
-            )
+            bind_log(logs, log)
         text = services.state.without_home(message)
         row = {
             "change_id": change,
@@ -177,7 +195,8 @@ def prepare(services, authority, snapshot, parents, paths, message):
         candidate = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=True)
         # Pin the completed candidate before forgetting the sparse workspace.
         name = "refs/itl/writer/v1/prepared/" + key([candidate, change])
-        authority.call("update-ref", name, candidate)
+        with authority.lock():
+            authority.call("update-ref", name, candidate)
         return candidate, change, traced
 
 
@@ -260,7 +279,8 @@ def commit(services, authority, only, message, explicit=None):
             if result["state"] not in ("accepted", "satisfied"):
                 if result["state"] == "stale":
                     abandon_candidate(root, candidate)
-                    authority.command("update-ref", "-d", "refs/itl/writer/v1/prepared/" + key([candidate, change]), candidate)
+                    with authority.lock():
+                        authority.command("update-ref", "-d", "refs/itl/writer/v1/prepared/" + key([candidate, change]), candidate)
                     if integration and not explicit and attempt_no + 1 < max_attempts:
                         with landing.sync_lock(root):
                             refresh(authority)

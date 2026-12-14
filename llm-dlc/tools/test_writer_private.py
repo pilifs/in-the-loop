@@ -106,6 +106,24 @@ class Private(unittest.TestCase):
             trace_publisher.render_sessions(sync.services(), {sid})
         errors, *_ = sync.check_sessions(manifests, sync.Redactor(), False, rendered=True)
         self.assertEqual(errors, [])
+        summary = sync.summary_path(sid)
+        original = summary.read_bytes()
+        summary.write_text("pending")
+        self.assertEqual(trace_publisher.rendered_again(sync.services(), [str(summary.relative_to(host.root))]), ([], []))
+        self.assertEqual(summary.read_bytes(), original)
+        self.assertNotIn("compressed size pending", summary.read_text())
+
+    def test_undated_attention_ignores_nested_result_names(self):
+        import writer_attention
+
+        host = mock.MagicMock()
+        host.command.return_value.returncode = 0
+        host.command.return_value.stdout = b'{"id":"fixture","status":"passed"}'
+        root = "verification/results/undated/fixture/"
+        result = writer_attention.landing(host, {"repository": "fixture", "after": "tip",
+            "evidence": {"changedPaths": [root + "result.json", root + "outputs/nested/result.json"]}})
+        self.assertEqual(list(result["jobReceipts"]), ["fixture"])
+        host.command.assert_called_once_with("cat-file", "blob", "tip:" + root + "result.json")
 
     @cost("tool")
     def test_four_rapid_commits_trigger_one_render_and_three_coverage_receipts(self):

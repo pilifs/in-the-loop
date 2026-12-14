@@ -62,12 +62,6 @@ class CaptureIndex:
         row = self.db.execute("SELECT metadata FROM records WHERE id=?", (identity,)).fetchone()
         return json.loads(row[0]) if row else None
 
-    def all_records(self):
-        return {row[0]: json.loads(row[1]) for row in self.db.execute("SELECT id, metadata FROM records")}
-
-    def all_observation_heads(self):
-        return {row[0] for row in self.db.execute("SELECT head FROM observations")}
-
     def read(self, sha):
         if self.db is None:
             return None
