@@ -901,6 +901,13 @@ def _loop(run: Run) -> int:
     if (data.get("queue") or {}).get("openCases"):
         env["ITL_CASE_CONTINUE"] = str(run.continuation(data))
     env["FEATURE_LOOP_LEG"] = str(len(data.get("legs") or []))
+    if env.get("ITL_VIEWER_LIVE_SOCKET") or env.get("ITL_VIEWER_LIVE_SPOOL"):
+        env.update(
+            ITL_VIEWER_LIVE_CAUSE=data.get("launchIntent") or f"local:{run.name}:{len(data.get('legs') or [])}",
+            ITL_VIEWER_LIVE_RUN=run.name,
+            ITL_VIEWER_LIVE_ENTRY=phase_owner.get("entry") or run.name,
+            ITL_VIEWER_LIVE_PHASE=phase_owner.get("phase") or "domain",
+        )
     env.update(LOOP_CONDUCTOR=str(run.dir), FEATURE_LOOP_RECORD_AS=run.loop, FEATURE_LOOP_FIRST=str(run.first),
                FEATURE_LOOP_CONTINUE=str(run.message), FEATURE_LOOP_SESSION=data["session"],
                FEATURE_LOOP_MODEL=data["model"], FEATURE_LOOP_EFFORT=data["effort"],

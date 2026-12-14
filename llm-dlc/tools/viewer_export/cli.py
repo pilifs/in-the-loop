@@ -8,6 +8,8 @@ import os
 import signal
 import sys
 import time
+import threading
+from collections import deque
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -275,6 +277,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p_serve.add_argument("--live-spool-max-age", type=int, default=3600)
     p_serve.add_argument("--live-ready-max-bytes", type=int, default=16 * 1024 * 1024)
     p_serve.add_argument("--live-ready-max-age", type=int, default=3600)
+    p_serve.add_argument("--full-scan-interval", type=float, default=3600,
+                         help="Seconds between records inventory audits (0 for manual only)")
     p_serve.add_argument("--max-ticks", type=int, default=0, help="Stop cleanly after N loop iterations (0=forever)")
 
     sub.add_parser("status", parents=[common], help="Print redacted exporter status across both lanes")
@@ -375,7 +379,7 @@ def _cmd_once(args: argparse.Namespace) -> int:
                     originals_home=args.originals_home,
                     allow_dev_only=args.include_dev_only,
                 )
-                rres = engine.run_once(dry_run=args.dry_run, force_reconcile=args.full_scan)
+                rres = engine.run_once(dry_run=args.dry_run, force_reconcile=getattr(args, "full_scan", False))
                 out["records"] = rres.as_dict()
                 if rres.status == "paused":
                     exit_code = 2
@@ -390,12 +394,14 @@ def _cmd_once(args: argparse.Namespace) -> int:
                 out["live"] = {"status": "dry-run", "activeLegs": 0, "ingestedEvents": 0}
             else:
                 receiver = _live.LiveDgramReceiver(args.live_socket) if (args.live_socket and not args.dry_run) else None
-                if receiver is not None:
-                    receiver.open()
                 try:
                     with _store.LiveStore(
                         args.state_root, args.env, epoch, readonly=args.dry_run, repo_root=args.root
                     ) as ls:
+                        if not args.dry_run:
+                            ob.claim(ls.owner)
+                        if receiver is not None:
+                            receiver.open()
                         pub = _live.LivePublisher(
                             repo_root=args.root,
                             outbox=ob,
@@ -421,137 +427,112 @@ def _cmd_once(args: argparse.Namespace) -> int:
     return exit_code
 
 
-def _cmd_serve(args: argparse.Namespace) -> int:
-    epoch = _require_epoch(args)
-    if args.dry_run:
-        # Dry run produces zero externally visible work.
-        return _cmd_once(args)
+def _serve_lane(args, epoch, lane, stop, errors):
+    """Each worker owns its SQLite connection and wakeups, even when a peer is slow."""
+    import contextlib
 
+    records = lane == "records"
+    store_type = _store.RecordsStore if records else _store.LiveStore
+    interval = max(0.1, args.records_interval if records else args.live_interval)
     ob = _outbox.Outbox(args.outbox, epoch, repo_root=args.root)
-    stop_flag = {"stop": False}
-
-    def _handle_stop(_signum: int, _frame: Any) -> None:
-        stop_flag["stop"] = True
-
-    prev_int = signal.signal(signal.SIGINT, _handle_stop)
-    prev_term = signal.signal(signal.SIGTERM, _handle_stop)
-
-    rec_store: _store.RecordsStore | None = None
-    live_store: _store.LiveStore | None = None
-    receiver: _live.LiveDgramReceiver | None = None
-    ticks = 0
-    errors: list[str] = []
-
-    try:
-        if args.lane in ("records", "both"):
-            rec_store = _store.RecordsStore(args.state_root, args.env, epoch, repo_root=args.root)
-            rec_store.open()
-            if args.destination:
-                rec_store.set_destinations(list(set(rec_store.destinations()) | set(args.destination)))
-            rec_engine = records_engine.RecordsEngine(
-                repo_root=args.root,
-                outbox=ob,
-                records_store=rec_store,
-                watcher_root=args.watcher_root,
-                traces_state_root=args.traces_state_root,
-                originals_home=args.originals_home,
+    with contextlib.ExitStack() as stack:
+        store = stack.enter_context(store_type(args.state_root, args.env, epoch, repo_root=args.root))
+        ob.claim(store.owner)
+        dests = set(args.destination)
+        if records:
+            dests.update(store.destinations())
+            store.set_destinations(sorted(dests))
+            engine = records_engine.RecordsEngine(
+                repo_root=args.root, outbox=ob, records_store=store, watcher_root=args.watcher_root,
+                traces_state_root=args.traces_state_root, originals_home=args.originals_home,
                 allow_dev_only=args.include_dev_only,
             )
         else:
-            rec_engine = None
-
-        if args.lane in ("live", "both"):
-            live_store = _store.LiveStore(args.state_root, args.env, epoch, repo_root=args.root)
-            live_store.open()
+            receiver = None
             if args.live_socket:
                 receiver = _live.LiveDgramReceiver(args.live_socket)
                 receiver.open()
-            live_pub = _live.LivePublisher(
-                repo_root=args.root,
-                outbox=ob,
-                live_store=live_store,
-                watcher_root=args.watcher_root,
-                spool_file=args.live_spool,
-                dgram_receiver=receiver,
+                stack.callback(receiver.close)
+            engine = _live.LivePublisher(
+                repo_root=args.root, outbox=ob, live_store=store, watcher_root=args.watcher_root,
+                spool_file=args.live_spool, dgram_receiver=receiver,
                 text_mode="enrolled" if args.allow_live_text else "disabled",
-                max_spool_bytes=args.live_spool_max_bytes,
-                max_spool_age_seconds=args.live_spool_max_age,
+                max_spool_bytes=args.live_spool_max_bytes, max_spool_age_seconds=args.live_spool_max_age,
                 allow_dev_only=args.include_dev_only,
             )
-        else:
-            live_pub = None
 
-        next_rec = 0.0
-        next_live = 0.0
-        next_reconcile = 0.0
-        dests = sorted(
-            set(args.destination) | (set(rec_store.destinations()) if rec_store else set())
-        )
-
-        while not stop_flag["stop"]:
-            now_mono = time.monotonic()
-            # Each lane is isolated: failure in one lane leaves the other operational!
-            if rec_engine is not None and now_mono >= next_rec:
-                try:
-                    rec_engine.run_once()
-                except Exception as exc:
-                    errors.append(f"records: {exc}")
-                next_rec = now_mono + max(0.1, args.records_interval)
-
-            if live_pub is not None and now_mono >= next_live:
-                try:
-                    live_pub.run_once()
-                except Exception as exc:
-                    errors.append(f"live: {exc}")
-                next_live = now_mono + max(0.1, args.live_interval)
-
-            if now_mono >= next_reconcile:
-                if rec_store is not None and dests:
-                    try:
-                        ob.reconcile_receipts(rec_store, dests)
-                        ob.gc(rec_store, dests, retention_seconds=args.retention_seconds)
-                    except Exception as exc:
-                        errors.append(f"records-gc: {exc}")
-                if live_store is not None:
-                    try:
+        ticks = failures = 0
+        sweep = 0
+        audit = time.monotonic() + args.full_scan_interval
+        while not stop.is_set():
+            start = time.monotonic()
+            try:
+                if start >= sweep:
+                    if dests:
+                        receipt = ob.reconcile_receipts(store, sorted(dests))
+                        if receipt["problems"]:
+                            raise wire.ReceiptError(receipt["problems"][0])
+                    if records:
                         if dests:
-                            ob.reconcile_receipts(live_store, dests)
-                        ob.gc(
-                            live_store,
-                            dests,
-                            retention_seconds=args.retention_seconds,
-                            live_max_age_seconds=args.live_ready_max_age,
-                            live_max_bytes=args.live_ready_max_bytes,
-                        )
-                    except Exception as exc:
-                        errors.append(f"live-gc: {exc}")
-                next_reconcile = now_mono + max(1.0, args.reconcile_interval)
-
+                            ob.gc(store, sorted(dests), retention_seconds=args.retention_seconds)
+                    else:
+                        ob.gc(store, sorted(dests), retention_seconds=args.retention_seconds,
+                              live_max_age_seconds=args.live_ready_max_age, live_max_bytes=args.live_ready_max_bytes)
+                    sweep = start + max(1.0, args.reconcile_interval)
+                if records:
+                    full = args.full_scan_interval > 0 and start >= audit
+                    cycle = engine.run_once(force_reconcile=full)
+                    if full:
+                        audit = time.monotonic() + args.full_scan_interval
+                    if cycle.status == "paused":
+                        raise wire.ExportError(cycle.paused_reason or "records paused")
+                else:
+                    engine.run_once()
+                failures = 0
+            except Exception as exc:
+                errors.append(f"{lane}: {type(exc).__name__}: {exc}")
+                failures = min(failures + 1, 6)
             ticks += 1
-            if args.max_ticks > 0 and ticks >= args.max_ticks:
+            if 0 < args.max_ticks <= ticks:
                 break
-            wake = min(
-                t
-                for t in (
-                    next_rec if rec_engine is not None else float("inf"),
-                    next_live if live_pub is not None else float("inf"),
-                    next_reconcile,
-                )
-            )
-            sleep_s = max(0.05, min(0.5, wake - time.monotonic()))
-            time.sleep(sleep_s)
-    finally:
-        signal.signal(signal.SIGINT, prev_int)
-        signal.signal(signal.SIGTERM, prev_term)
-        if receiver is not None:
-            receiver.close()
-        if live_store is not None:
-            live_store.close()
-        if rec_store is not None:
-            rec_store.close()
+            delay = interval if not failures else max(interval, min(60, 2 ** failures))
+            stop.wait(max(0.05, start + delay - time.monotonic()))
+        return ticks
 
-    _print_result({"status": "stopped", "ticks": ticks, "errors": errors[-20:]}, as_json=args.json)
-    return 0
+
+def _cmd_serve(args: argparse.Namespace) -> int:
+    epoch = _require_epoch(args)
+    if args.dry_run:
+        return _cmd_once(args)
+    stop = threading.Event()
+    errors = deque(maxlen=20)
+    counts = {}
+    failed = threading.Event()
+
+    def worker(lane):
+        try:
+            counts[lane] = _serve_lane(args, epoch, lane, stop, errors)
+        except Exception as exc:
+            failed.set()
+            errors.append(f"{lane}: {type(exc).__name__}: {exc}")
+            print(f"viewer_export: {lane} worker stopped ({type(exc).__name__})", file=sys.stderr)
+
+    lanes = ("records", "live") if args.lane == "both" else (args.lane,)
+    threads = [threading.Thread(target=worker, args=(lane,), name="export-" + lane) for lane in lanes]
+    previous = {sig: signal.signal(sig, lambda *_: stop.set()) for sig in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        for thread in threads:
+            thread.start()
+        while any(thread.is_alive() for thread in threads):
+            for thread in threads:
+                thread.join(timeout=0.2)
+    finally:
+        stop.set()
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
+    result = {"status": "stopped", "ticks": max(counts.values(), default=0), "errors": list(errors)}
+    _print_result(wire.redact_payload(result)[0], as_json=args.json)
+    return int(failed.is_set() or bool(errors))
 
 
 def _cmd_status(args: argparse.Namespace) -> int:
@@ -583,35 +564,33 @@ def _cmd_reconcile(args: argparse.Namespace) -> int:
                 rs.set_destinations(dests)
             rec_out: dict[str, Any] = {}
             if not args.dry_run:
-                rec_out["recovered"] = ob.recover_pending(rs)
-                if args.reanchor:
-                    auth = ledger_reader.read_authority_snapshot(args.root)
-                    if not auth.configured or not auth.repository or not auth.baseline_oid or not auth.journal_oid:
-                        raise wire.ExportError("cannot --reanchor: commit writer authority is not initialized")
-                    rs.reanchor(
-                        repository=auth.repository,
-                        baseline=auth.baseline_oid,
-                        journal=auth.journal_oid,
-                        ledger_seq=auth.latest_seq,
-                        ledger_event_id=auth.latest_event_id,
-                        clear_pause=True,
-                    )
-                    rec_out["reanchored"] = auth.as_dict()
                 rec_out["receipts"] = ob.reconcile_receipts(rs, dests)
                 if rec_out["receipts"]["problems"]:
                     has_problem = True
-                rec_out["gc"] = ob.gc(rs, dests, retention_seconds=args.retention_seconds)
-                if args.full_scan:
-                    eng = records_engine.RecordsEngine(
-                        repo_root=args.root,
-                        outbox=ob,
-                        records_store=rs,
-                        watcher_root=args.watcher_root,
-                        traces_state_root=args.traces_state_root,
-                        originals_home=args.originals_home,
-                        allow_dev_only=args.include_dev_only,
-                    )
-                    rec_out["fullScan"] = eng.run_once(force_reconcile=True).as_dict()
+                else:
+                    if args.reanchor or args.full_scan:
+                        eng = records_engine.RecordsEngine(
+                            repo_root=args.root, outbox=ob, records_store=rs,
+                            watcher_root=args.watcher_root, traces_state_root=args.traces_state_root,
+                            originals_home=args.originals_home, allow_dev_only=args.include_dev_only,
+                        )
+                        cycle = eng.run_once(force_reconcile=True, reanchor=args.reanchor)
+                        rec_out["fullScan"] = cycle.as_dict()
+                        rec_out["recovered"] = cycle.recovered_batches
+                        if cycle.status == "paused":
+                            has_problem = True
+                        elif args.reanchor:
+                            rec_out["reanchored"] = rs.baseline_identity()
+                    else:
+                        engine = records_engine.RecordsEngine(
+                            repo_root=args.root, outbox=ob, records_store=rs, watcher_root=args.watcher_root)
+                        if engine.recovery_allowed():
+                            rec_out["recovered"] = ob.recover_pending(rs)
+                        else:
+                            rec_out["recovered"] = []
+                            has_problem = True
+                    if not has_problem:
+                        rec_out["gc"] = ob.gc(rs, dests, retention_seconds=args.retention_seconds)
             else:
                 rec_out["destinations"] = dests
                 rec_out["wouldReanchor"] = bool(args.reanchor)

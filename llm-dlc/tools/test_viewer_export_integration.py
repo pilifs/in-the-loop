@@ -1,10 +1,11 @@
-"""Tool-tier integration tests: writer ledger, checkpoints, data dependencies, live hook, CLI, and latency."""
+"""Tool-tier integration tests: writer ledger, checkpoints, data dependencies, live hook, CLI, and independent progress."""
 
 from __future__ import annotations
 
 import json
 import os
-import statistics
+import threading
+from unittest.mock import patch
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,8 @@ from viewer_export import (  # noqa: E402
     readers,
     wire,
 )
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -564,6 +567,13 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
 
                 # Confirm ONE DevelopCheckpointPublished covering BOTH c1_sha and c2_sha (subsuming c1)!
                 _emit_checkpoint(authority, base_sha, c2_sha)
+                # Cutting the cycle after the attribution move must leave the old buckets recoverable.
+                with patch.object(rs, "apply_changes", side_effect=RuntimeError("before batch")):
+                    with self.assertRaisesRegex(RuntimeError, "before batch"):
+                        eng.run_once()
+                self.assertEqual(rs.source_pin()["sha"], base_sha)
+                rs.close()
+                rs.open()
                 r_chk = eng.run_once(now="2026-12-10T09:05:00.000Z")
                 self.assertEqual(r_chk.status, "emitted")
                 self.assertEqual(r_chk.source_pin_sha, c2_sha)
@@ -605,6 +615,11 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                 self.assertEqual(rs.coverage()["queue"], "unavailable")
                 self.assertIsNotNone(rs.get_record("queue", "queue"))
                 self.assertIsNotNone(rs.get_record("case", "case-a"))
+                for damaged in ("{}", '{"entries":[{}]}'):
+                    q_path.write_text(damaged)
+                    eng.run_once()
+                    self.assertEqual(rs.coverage()["case"], "unavailable")
+                    self.assertIsNotNone(rs.get_record("case", "case-a"))
                 # Restore queue.json for subsequent parity check.
                 q_path.write_text(q_backup, encoding="utf-8")
 
@@ -627,6 +642,11 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                 # Finish the trailing line + LF -> folds continuation!
                 with landing_file.open("ab") as fh:
                     fh.write((cont_line[30:] + "\n").encode("utf-8"))
+                with patch.object(rs, "apply_changes", side_effect=RuntimeError("after offset")):
+                    with self.assertRaisesRegex(RuntimeError, "after offset"):
+                        eng.run_once()
+                rs.close()
+                rs.open()
                 r_land = eng.run_once(now="2026-12-10T09:14:00.000Z")
                 self.assertEqual(r_land.status, "emitted")
                 self.assertEqual(rs.get_record("landing", "single-case-a#att-1").data["closed"], "2026-12-09T10:59:00Z")
@@ -727,6 +747,29 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                 self.assertEqual(res.status, "paused")
                 self.assertIn("mismatch", res.paused_reason or "")
                 self.assertIsNotNone(rs.paused_reason())
+                # A newer public checkpoint must not disappear behind the restored ledger cursor.
+                nxt = _commit(repo, "Confirmed after recovery")
+                _admit_commit(authority, base_sha, nxt, "after-restore")
+                _emit_checkpoint(authority, base_sha, nxt)
+                saved = rs.ledger_cursor()
+                with patch.object(rs, "apply_changes", side_effect=RuntimeError("rebuild failed")):
+                    with self.assertRaisesRegex(RuntimeError, "rebuild failed"):
+                        eng.run_once(reanchor=True)
+                self.assertEqual(rs.ledger_cursor(), saved)
+                self.assertIsNotNone(rs.paused_reason())
+                eng.run_once(reanchor=True)
+                self.assertEqual(rs.source_pin()["sha"], nxt)
+                self.assertIsNone(rs.paused_reason())
+                self.assertEqual(eng.run_once().status, "noop")
+                # A persistent unrelated fence cannot turn an idle poll into a history scan.
+                fence = originals_home / "publication-fences" / ("0" * 64 + ".withdrawn")
+                fence.parent.mkdir(exist_ok=True)
+                fence.write_text("{}")
+                with patch.object(readers.GitPinned, "read_many", side_effect=AssertionError("read on idle")):
+                    for _ in range(2):
+                        cycle = eng.run_once()
+                        self.assertEqual(cycle.status, "noop")
+                        self.assertEqual(cycle.work["sessionRowsRead"], 0)
 
     @cost("tool")
     def test_preserves_seeded_rows_when_legacy_source_absent_and_pre_admission_clean(self) -> None:
@@ -933,6 +976,7 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                         live_store=ls,
                         watcher_root=repo,
                         dgram_receiver=receiver,
+                        spool_file=root / "fallback",
                         max_spool_bytes=16384,
                     )
                     res1 = pub.run_once(now="2026-12-10T10:00:00.000Z")
@@ -973,7 +1017,8 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                             "LOOP_TURN_CLIENT": "claude",
                             "LOOP_TURN_KIND": "turn",
                             "ITL_VIEWER_LIVE_SOCKET": str(sock_path),
-                            "ITL_VIEWER_LIVE_CAUSE": cause_id,
+                            "ITL_VIEWER_LIVE_SPOOL": str(root / "fallback"),
+                            **({"ITL_VIEWER_LIVE_CAUSE": cause_id} if run_name == "run-alpha" else {}),
                             "ITL_VIEWER_LIVE_RUN": run_name,
                         }
                         proc = subprocess.run(
@@ -989,6 +1034,8 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
 
                     res2 = pub.run_once(now="2026-12-10T10:00:02.000Z")
                     self.assertEqual(res2.status, "emitted")
+                    self.assertFalse((root / "fallback").exists())
+                    self.assertEqual(len(ls.active_legs()), 2)
                     self.assertEqual(res2.ingested_events, 6)  # 3 events per leg (thinking dropped!)
 
                     # Verify independent display positions (1..3 per leg), arg=None, no secrets/thinking!
@@ -1060,8 +1107,8 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                 receiver.close()
 
     @cost("tool")
-    def test_cli_commands_and_dry_run_and_latency_overhead(self) -> None:
-        """Exercise viewer_export.py CLI (init, once, serve, status, reconcile, check) + dry-run + p95 check."""
+    def test_cli_commands_and_independent_lane_progress(self) -> None:
+        """Exercise viewer_export.py CLI (init, once, serve, status, reconcile, check) + dry-run + concurrent progress."""
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             authority, base_sha, traces_state, originals_home = _setup_fixture_repo(root)
@@ -1133,25 +1180,28 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
             )
             self.assertTrue(json.loads(p_chk.stdout)["ok"])
 
-            # 3. Quick local p95 latency comparison: commit admission with export off vs on vs offline.
-            #    Since exporter is read-only and never takes writer.lock, admission latency stays unaffected.
-            def measure_admits(label: str, n: int = 5) -> float:
-                times: list[float] = []
-                cur = authority.ref(commit_writer.LINE)
-                for i in range(n):
-                    (repo / f"probe-{label}-{i}.txt").write_text(f"{label}-{i}\n", encoding="utf-8")
-                    nxt = _commit(repo, f"probe {label} {i}", date=f"2026-12-10T11:0{i}:00Z")
-                    t0 = time.perf_counter()
-                    _admit_commit(authority, cur, nxt, f"probe-{label}-{i}")
-                    times.append((time.perf_counter() - t0) * 1000.0)
-                    cur = nxt
-                times.sort()
-                return times[int(0.95 * (len(times) - 1))]
-
-            p95_off = measure_admits("off")
-            p95_on = measure_admits("on")
-            self.assertGreater(p95_off, 0.0)
-            self.assertGreater(p95_on, 0.0)
+            dry = subprocess.run([*cli, "serve", "--dry-run", *common], text=True,
+                                 capture_output=True, check=True)
+            self.assertEqual(json.loads(dry.stdout)["records"]["status"], "dry-run")
+            # A blocked records read cannot prevent the first live tick.
+            from viewer_export import cli as commands
+            import io
+            import contextlib
+            entered, delivered = threading.Event(), threading.Event()
+            def records_tick(**kw):
+                entered.set()
+                if not delivered.wait(3):
+                    raise AssertionError("live tick waited behind records")
+                return commands.records_engine.RecordsCycleResult(status="noop")
+            def live_tick():
+                if not entered.wait(3):
+                    raise AssertionError("records and live were serialized")
+                delivered.set()
+            with patch.object(RecordsEngine, "run_once", side_effect=records_tick), \
+                    patch.object(LivePublisher, "run_once", side_effect=live_tick), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(commands.main(["serve", "--max-ticks", "1", *common]), 0)
+            self.assertTrue(delivered.is_set())
 
 
 if __name__ == "__main__":

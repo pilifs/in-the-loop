@@ -12,7 +12,10 @@ The exporter owns the durable transfer from local factory facts (commit-writer j
 
 ## Storage layout (outside both repositories)
 
-Keep both the private state root and the outbox root outside the checkout and outside `<git-common-dir>/itl-writer-v1/` (the writer backup tree). Separate directories per environment (`--env`).
+Keep both the private state root and the outbox root outside the checkout and outside `<git-common-dir>/itl-writer-v1/` (the writer backup tree). Choose a dedicated outbox and state directory for each environment. The first sequencer binds the
+outbox epoch to its environment and state directory in a private `.state-owner` marker. Pointing another
+environment at that epoch is an error. Keep the marker when moving or backing up data. Use a new epoch
+for a new history.
 
 - **State store** (`--state-root`, default `$XDG_STATE_HOME/in-the-loop/viewer-export`):
   - `<state-root>/<env>/<epoch>/records.sqlite` + `records.lock`
@@ -92,11 +95,32 @@ python3 llm-dlc/tools/viewer_export.py check \
   --json
 ```
 
+### Publication and recovery
+
+- An incomplete seed stays private. Verify the missing coverage before repeating the same init with
+  `--accept-incomplete`. An offline seed (`resume=null`) still needs a verified anchor.
+  Neither startup nor recovery moves blocked snapshots into `ready`.
+- The exporter only sends selected queue configuration labels. Prompt overrides, arbitrary settings and
+  operator comments stay private. An unreadable queue or one without an explicit inventory leaves the
+  last good rows in place. The archive URL requires a verified public representation, including any reseal.
+- Each worker has a separate thread, connection, lock and retry timer. You can still run either with
+  `--lane records` or `--lane live`. A records failure leaves live progress independent.
+- `once --json` reports the records work counts, including session reads, changed fences and full scans.
+  Unchanged inputs skip extraction. The first records cycle builds the usage and withdrawal indexes.
+  `serve` audits the pinned inventory hourly. Set `--full-scan-interval 0` for manual audits only.
+- On conflicting receipts preserve the batch and both sets of evidence. Resolve the collector's discrepancy
+  before resuming. Collection requires matching receipts for every destination and elapsed retention.
+  Repeating init after collection never recreates the reclaimed bytes.
+- After a ledger restore, verify the selected branch and receipts. Run
+  `reconcile --reanchor --full-scan` with the same root, environment, state directory, outbox and epoch.
+  Recovery requires an active reconciled writer and a confirmed checkpoint covering the old source.
+  A successful rebuild commits the new cursor and source pin together. A failed rebuild leaves the old
+  cursor in place. A divergent history requires investigation before choosing a new seed and epoch.
+
 ### Shutdown and recovery
 
 - `serve` traps `SIGINT` and `SIGTERM`, finishes the current short step, closes the optional Unix datagram socket, releases both lane locks, and exits cleanly.
 - If killed mid-batch between SQLite commit and atomic rename, the next `once`, `serve`, or `reconcile` automatically materializes the exact persisted bytes into `R/ready/<lane>/<batchId>/` (or verifies an already-renamed directory by SHA-256 digest).
-- If the writer authority was restored, reinitialized, or diverged from the stored baseline/journal/ledger anchor, the records lane pauses automatically (`status` reports `pausedReason` and `conflictingIdentities`). After verifying the authority, resume with `reconcile --reanchor --full-scan`.
 
 ## Shared reader interface (for Agent C)
 
@@ -123,3 +147,11 @@ for row in read_pinned_rows(inputs):
 
 - **Default (`text_mode=disabled`)**: emits only allowlisted tool categories (`read`, `search`, `edit`, `shell`, `test`, `proof`, `git`, `web`, `agent`, `task`, `other`), lifecycle markers, and `arg: null`. No free-form agent or user text, no commands, no tool parameters, no stdout, no private reasoning, and no host paths leave the factory.
 - **Enrolled (`--allow-live-text` / `ITL_VIEWER_LIVE_TEXT=enrolled`)**: keep disabled until B's pause-and-purge test passes. Applies factory redaction to complete replies and explicitly approved task text before clipping, and suppresses uncertain text.
+
+The controller supplies the launch identity for each leg, even when sessions are reused. If both
+transports are configured, a successful socket send completes delivery to the relay. Only a failed
+send uses the fallback. Use a dedicated spool file and one live reader per environment. The publisher
+records consumption in the live transaction, then rotates a fully consumed mirror file. A full queue
+or unreachable relay can lose live events. It cannot hold up the producer waiting for disk I/O.
+The mirror filters complete enrolled text with factory rules before clipping and before either
+transport. Keep enrollment off until the viewer's pause and purge exercise passes.

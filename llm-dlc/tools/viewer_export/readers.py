@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import functools
 import json
 import os
 import re
@@ -758,46 +759,51 @@ def read_issues(
 # ---- Domain 3: Traces, sessions, usage-day, trace-archive, commit-day -------
 
 
-def _load_publication_facts(state_root: Path | None) -> tuple[dict[tuple[str, str], dict[str, Any]], dict[tuple[str, str], str]]:
-    """
-    Read publications.jsonl (respecting withdrawal stickiness) and return:
-    - facts[(session_id, "sha256:<hex>")] -> latest sticky fact
-    - resealed[(session_id, orig_sha)] -> successor_sha
-    """
-    facts: dict[tuple[str, str], dict[str, Any]] = {}
-    resealed: dict[tuple[str, str], str] = {}
-    if state_root is None:
-        return facts, resealed
-    pub_path = Path(state_root) / "facts" / "publications.jsonl"
-    if not pub_path.is_file():
-        return facts, resealed
-    rows: list[dict[str, Any]] = []
-    for line in pub_path.read_text("utf-8", errors="replace").splitlines():
-        if not line.strip():
-            continue
-        try:
+@functools.lru_cache(maxsize=2)
+def _release_facts(repo: Path, state: Path, main: str):
+    """Use promotion's verified local tags, without updating its release cache."""
+    import promotion
+    import sync
+
+    services = sync.services()
+    services = dataclasses.replace(services, repo=dataclasses.replace(services.repo, REPO=repo),
+                                   state=dataclasses.replace(services.state, STATE=state))
+    return promotion.released(services, read_only=True)
+
+
+@functools.lru_cache(maxsize=2)
+def _publication_rows(path, stamp):
+    import trace_publication
+
+    rows = []
+    for line in path.read_text("utf-8").splitlines():
+        if line.strip():
             row = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(row, dict):
-            rows.append(row)
-    rows.sort(key=lambda r: str(r.get("at") or ""))
-    for row in rows:
-        sid = row.get("session")
-        digest = row.get("digest") or row.get("sha256")
-        if not isinstance(sid, str) or not isinstance(digest, str):
-            continue
-        key_digest = digest if digest.startswith("sha256:") else f"sha256:{digest}"
-        raw_sha = key_digest.removeprefix("sha256:")
-        k = (sid, key_digest)
-        prior = facts.get(k)
-        # Withdrawal is sticky once recorded.
-        if prior and prior.get("disposition") == "withdrawn" and row.get("disposition") != "withdrawn":
-            continue
-        facts[k] = row
-        if row.get("resealedFrom") and isinstance(row["resealedFrom"], str):
-            resealed[(sid, row["resealedFrom"].removeprefix("sha256:"))] = raw_sha
-    return facts, resealed
+            if row.get("schema") == "itl-publication/v1":
+                rows.append(row)
+    return trace_publication.publication_facts(rows)
+
+
+def _load_publication_facts(state_root: Path | None, repo: Path | None = None):
+    """Apply the same publication and reseal decisions as promotion.published_urls."""
+    import trace_publication
+
+    path = state_root / "facts" / "publications.jsonl" if state_root else None
+    facts = {}
+    if path and path.is_file():
+        st = path.stat()
+        facts = dict(_publication_rows(path, (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)))
+    tagged = {}
+    if repo and state_root and (main := ledger_reader.git_ref(repo, "refs/remotes/origin/main")):
+        tagged = _release_facts(repo, state_root, main)
+    if tagged:
+        import sync
+        urls, successors = trace_publication.public_locations(facts, tagged, sync.log_url)
+        for (sid, sha), decision in tagged.items():
+            facts.setdefault((sid, "sha256:" + sha), {**decision, "url": urls.get((sid, sha))})
+    else:
+        _, successors = trace_publication.public_locations(facts, {}, None)
+    return facts, successors
 
 
 def _is_fenced(originals_home: Path | None, session_id: str, sha: str) -> tuple[bool, dict[str, Any] | None]:
@@ -833,47 +839,32 @@ def _resolve_session_archive_state(
         return "unknown", None
     sha = str(log["sha256"])
     logs_map = manifest.get("logs") if isinstance(manifest.get("logs"), dict) else {}
-    item = logs_map.get(sha) if isinstance(logs_map.get(sha), dict) else {}
     rep = resealed.get((session_id, sha), sha)
-    fact = pub_facts.get((session_id, f"sha256:{sha}")) or pub_facts.get((session_id, f"sha256:{rep}")) or {}
-
-    dest_orig = trace_destination(session_id, sha)
-    dest_rep = trace_destination(session_id, rep)
-    fenced_orig, _ = _is_fenced(originals_home, session_id, sha)
-    fenced_rep, _ = _is_fenced(originals_home, session_id, rep)
-    view_orig = (ledger_views.get(dest_orig) or {}).get("payload") or {}
-    view_rep = (ledger_views.get(dest_rep) or {}).get("payload") or {}
-
-    if (
-        item.get("withdrawn")
-        or fact.get("disposition") in ("withdrawn", "unpublished")
-        or fenced_orig
-        or fenced_rep
-        or view_orig.get("kind") == "TraceWithdrawn"
-        or view_rep.get("kind") == "TraceWithdrawn"
-    ):
-        return "withheld", None
-
-    # Check ledger transfer state: pending/failed transfer with no TracePublished view stays pending.
-    transfer = ledger_transfers.get(dest_orig) or ledger_transfers.get(dest_rep)
-    published_view = (
-        view_orig
-        if view_orig.get("kind") == "TracePublished"
-        else (view_rep if view_rep.get("kind") == "TracePublished" else None)
-    )
-    if transfer is not None and published_view is None:
-        return "pending", None
-
-    # Verified public URL sources (unfenced).
-    if published_view is not None and isinstance(published_view.get("url"), str) and published_view["url"]:
-        return "available", published_view["url"]
-    if fact.get("disposition") == "published" and isinstance(fact.get("url"), str) and fact["url"]:
-        return "available", fact["url"]
-    if isinstance(item.get("url"), str) and item["url"]:
-        return "available", item["url"]
-    if isinstance(log.get("url"), str) and log["url"]:
-        return "available", log["url"]
-
+    target = pub_facts.get((session_id, "sha256:" + rep), {})
+    # Either end of a reseal can be withdrawn independently. Never resurrect an older URL.
+    pending = False
+    verified = None
+    for digest in dict.fromkeys((sha, rep)):
+        dest = trace_destination(session_id, digest)
+        fact = pub_facts.get((session_id, "sha256:" + digest), {})
+        view = (ledger_views.get(dest) or {}).get("payload") or {}
+        if (logs_map.get(digest, {}).get("withdrawn")
+                or fact.get("disposition") in ("withdrawn", "unpublished", "withheld")
+                or _is_fenced(originals_home, session_id, digest)[0]
+                or view.get("kind") == "TraceWithdrawn"):
+            return "withheld", None
+        if view.get("kind") == "TracePublished" and view.get("readback") == "verified":
+            represented = view.get("sha256", digest)
+            if _is_fenced(originals_home, session_id, represented)[0]:
+                return "withheld", None
+            if rep == sha or represented == rep:
+                verified = view.get("url")
+        elif dest in ledger_transfers:
+            pending = True
+    if verified:
+        return "available", verified
+    if not pending and target.get("disposition") == "public" and target.get("url"):
+        return "available", target["url"]
     return "pending", None
 
 
@@ -956,27 +947,34 @@ def read_sessions_bundle(
     Read pinned session manifests/metrics, resolve public archiveState/publicUrl,
     and build session rows, per-session usage contributions, usage-day rows, and trace-archive.
     """
-    trace_paths = [
-        p
-        for p in git.list_paths("llm-dlc/traces")
-        if re.fullmatch(r"llm-dlc/traces/[^/]+/(manifest|metrics)\.json", p)
-    ]
-    all_ids = sorted({p.split("/")[2] for p in trace_paths})
-    selected_ids = (
-        [sid for sid in all_ids if sid in only_session_ids]
-        if only_session_ids is not None
-        else all_ids
-    )
-    selected_paths = [p for p in trace_paths if p.split("/")[2] in set(selected_ids)]
+    if only_session_ids is None:
+        selected_ids = sorted({
+            path.split("/")[2] for path in git.list_paths("llm-dlc/traces")
+            if re.fullmatch(r"llm-dlc/traces/[^/]+/(manifest|metrics)\.json", path)
+        })
+    else:
+        selected_ids = sorted(only_session_ids)
+    selected_paths = [f"llm-dlc/traces/{sid}/{file}.json"
+                      for sid in selected_ids for file in ("manifest", "metrics")]
     blobs = git.read_many(selected_paths)
 
-    pub_facts, resealed = _load_publication_facts(state_root)
-    ledger_views = ledger_reader.read_ledger_views(ledger_path) if ledger_path else {}
-    ledger_transfers = ledger_reader.read_public_transfer_states(ledger_path) if ledger_path else {}
+    pub_facts, resealed = _load_publication_facts(state_root, git.repo_root)
+    locators = set()
+    manifests = {}
+    for sid in selected_ids:
+        raw = blobs.get(f"llm-dlc/traces/{sid}/manifest.json")
+        manifest = json.loads(raw) if raw else {}
+        manifests[sid] = manifest
+        if isinstance(manifest, dict) and (digest := (manifest.get("log") or {}).get("sha256")):
+            locators.add(trace_destination(sid, digest))
+            locators.add(trace_destination(sid, resealed.get((sid, digest), digest)))
+    ledger_views = ledger_reader.read_ledger_views(ledger_path, aggregates=locators)
+    ledger_transfers = ledger_reader.read_public_transfer_states(ledger_path, aggregates=locators)
     q_sessions = queue_sessions or {}
 
     sessions_out: list[tuple[str, dict[str, Any]]] = []
     contributions_by_session: dict[str, list[dict[str, Any]]] = {}
+    destinations: dict[str, list[str]] = {}
     usage_accum: dict[str, dict[str, Any]] = {}
     latest_gzip = 0
     all_gzip = 0
@@ -987,7 +985,7 @@ def read_sessions_bundle(
     for sid in selected_ids:
         m_raw = blobs.get(f"llm-dlc/traces/{sid}/manifest.json")
         met_raw = blobs.get(f"llm-dlc/traces/{sid}/metrics.json")
-        manifest = json.loads(m_raw.decode("utf-8")) if m_raw else None
+        manifest = manifests[sid] if m_raw else None
         metrics = json.loads(met_raw.decode("utf-8")) if met_raw else None
         if not isinstance(manifest, dict) and not isinstance(metrics, dict):
             continue
@@ -1017,6 +1015,13 @@ def read_sessions_bundle(
         if api_calls == 0:
             empty_sessions += 1
 
+        if log and (digest := log.get("sha256")):
+            names = {digest, resealed.get((sid, digest), digest)}
+            for name in list(names):
+                view = (ledger_views.get(trace_destination(sid, name)) or {}).get("payload", {})
+                if view.get("kind") == "TracePublished" and view.get("sha256"):
+                    names.add(view["sha256"])
+            destinations[sid] = [trace_destination(sid, name) for name in names]
         archive_state, public_url = _resolve_session_archive_state(
             session_id=sid,
             manifest=manifest,
@@ -1201,6 +1206,7 @@ def read_sessions_bundle(
     return {
         "sessions": sessions_out,
         "contributions": contributions_by_session,
+        "destinations": destinations,
         "usageDays": usage_out,
         "archive": ("archive", archive_item),
         "coverage": "complete" if only_session_ids is None else "partial",
@@ -1247,7 +1253,7 @@ def _flatten_settings(settings: Any, prefix: str = "") -> dict[str, str]:
         key = f"{prefix}.{k}" if prefix else str(k)
         if isinstance(v, dict):
             out.update(_flatten_settings(v, key))
-        elif v is not None:
+        elif wire.public_setting(key, v):
             out[key] = str(v)
     return out
 
@@ -1321,6 +1327,20 @@ def resolve_watcher_root(repo_root: Path, override: Path | None = None) -> Path:
         return Path(repo_root).resolve()
 
 
+def valid_queue(doc: Any) -> bool:
+    if not isinstance(doc, dict) or "entries" not in doc:
+        return False
+    for field in ("entries", "deadLetter"):
+        entries = doc.get(field, [])
+        if not isinstance(entries, list) or not all(
+            isinstance(e, dict) and isinstance(e.get("name"), str) and e["name"].strip()
+            and isinstance(e.get("state"), str) and e["state"]
+            for e in entries
+        ):
+            return False
+    return all(isinstance(doc.get(field, {}), dict) for field in ("sessions", "families", "kinds"))
+
+
 def read_queue_bundle(
     git: GitPinned | None,
     watcher_root: Path,
@@ -1345,8 +1365,8 @@ def read_queue_bundle(
     try:
         raw_text = q_path.read_text("utf-8")
         q = json.loads(raw_text)
-        if not isinstance(q, dict) or not isinstance(q.get("entries", []), list):
-            raise ValueError("queue.json root is not an object with entries list")
+        if not valid_queue(q):
+            raise ValueError("expected an explicit inventory of named queue entries")
     except (OSError, ValueError) as exc:
         return {
             "available": False,
@@ -1357,22 +1377,9 @@ def read_queue_bundle(
             "notes": [f"queue.json unreadable ({exc}); keeping queue/family/case unavailable"],
         }
 
-    # Load live brief-kinds.json from watcher_root or pinned git if available.
-    kinds_raw: dict[str, Any] = {}
-    kinds_path = Path(watcher_root) / "llm-dlc" / "loops" / "brief-kinds.json"
-    if kinds_path.is_file():
-        try:
-            loaded_kinds = json.loads(kinds_path.read_text("utf-8"))
-            if isinstance(loaded_kinds, dict):
-                kinds_raw = loaded_kinds
-        except (OSError, ValueError):
-            pass
-    if not kinds_raw and git is not None:
-        git_kinds = git.read_json("llm-dlc/loops/brief-kinds.json")
-        if isinstance(git_kinds, dict):
-            kinds_raw = git_kinds
-    if not kinds_raw and isinstance(q.get("kinds"), dict):
-        kinds_raw = q["kinds"]
+    # Only the pinned, public kinds can supply descriptions.
+    kinds = git.read_json("llm-dlc/loops/brief-kinds.json") if git else None
+    kinds_raw = kinds.get("kinds", kinds) if isinstance(kinds, dict) else {}
 
     entries: list[dict[str, Any]] = [e for e in (q.get("entries") or []) if isinstance(e, dict)]
     dead: list[dict[str, Any]] = [e for e in (q.get("deadLetter") or []) if isinstance(e, dict)]
@@ -1397,13 +1404,13 @@ def read_queue_bundle(
         park = parks.get(fname) if isinstance(parks.get(fname), dict) else None
         if fname == active:
             state = "active"
-            why = (fam.get("turn") or {}).get("why") if isinstance(fam.get("turn"), dict) else None
+            why = "active"
             since = fam.get("since")
         elif park is not None:
             state = "parked"
             until_obj = park.get("until") if isinstance(park.get("until"), dict) else {}
             until = until_obj.get("landed") or until_obj.get("done")
-            why = f"parked until {until} is done" if until else str(park.get("reason") or "parked")
+            why = f"parked until {until} is done" if until else "parked"
             since = park.get("at")
         elif unfinished:
             state = "ready"
@@ -1429,7 +1436,7 @@ def read_queue_bundle(
     flagged_by_entry: dict[str, str] = {}
     for fval in flagged_map.values():
         if isinstance(fval, dict) and fval.get("entry"):
-            flagged_by_entry[str(fval["entry"])] = str(fval.get("why") or "flagged")
+            flagged_by_entry[str(fval["entry"])] = "flagged"
 
     cases_out: list[tuple[str, dict[str, Any]]] = []
     seen_cases: set[str] = set()
@@ -1497,7 +1504,7 @@ def read_queue_bundle(
 
     hold_raw = q.get("hold") if isinstance(q.get("hold"), dict) else None
     hold_out = (
-        {"since": str(hold_raw["since"]), "reason": str(hold_raw.get("reason") or "")}
+        {"since": str(hold_raw["since"]), "reason": "held"}
         if hold_raw and hold_raw.get("since")
         else None
     )
@@ -1505,7 +1512,7 @@ def read_queue_bundle(
     turn_obj: dict[str, Any] = {
         "family": active,
         "since": fam.get("since"),
-        "why": (fam.get("turn") or {}).get("why") if isinstance(fam.get("turn"), dict) else None,
+        "why": "active" if active else None,
     }
     if include_dev_only:
         turn_obj["epoch"] = _opt_int(fam.get("epoch"))

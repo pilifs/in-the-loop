@@ -282,6 +282,10 @@ def synthetic_record_rows() -> list[tuple[str, str, dict]]:
     return rows
 
 
+TEST_ANCHOR = {"repository": "demo", "baseline": "a" * 40, "journal": "b" * 40,
+               "eventSeq": 0, "eventId": "e" * 64}
+
+
 def write_seed_dir(
     seed_dir: Path,
     *,
@@ -588,7 +592,7 @@ class TestProtocolAndInterop(unittest.TestCase):
                         },
                     )
                 )
-            seed_dir = write_seed_dir(base / "seed", epoch=epoch, rows=big_rows)
+            seed_dir = write_seed_dir(base / "seed", epoch=epoch, rows=big_rows, resume=TEST_ANCHOR)
             ob = Outbox(base / "outbox", epoch)
             state_root = base / "state"
 
@@ -664,7 +668,7 @@ class TestProtocolAndInterop(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
             epoch = new_epoch()
-            seed_dir = write_seed_dir(base / "seed", epoch=epoch, rows=synthetic_record_rows())
+            seed_dir = write_seed_dir(base / "seed", epoch=epoch, rows=synthetic_record_rows(), resume=TEST_ANCHOR)
             ob = Outbox(base / "outbox", epoch)
             state_root = base / "state"
 
@@ -723,7 +727,7 @@ class TestProtocolAndInterop(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
             epoch = new_epoch()
-            seed_dir = write_seed_dir(base / "seed", epoch=epoch, rows=synthetic_record_rows())
+            seed_dir = write_seed_dir(base / "seed", epoch=epoch, rows=synthetic_record_rows(), resume=TEST_ANCHOR)
             state_root = base / "state"
             with RecordsStore(state_root, "dev", epoch) as rs:
                 rs.adopt_seed(load_seed_dir(seed_dir))
@@ -805,7 +809,7 @@ class TestProtocolAndInterop(unittest.TestCase):
                 load_seed_dir(empty_dir)
 
             # Different seed in initialized epoch -> OutboxConflictError.
-            s1 = write_seed_dir(base / "s1", epoch=epoch, rows=synthetic_record_rows())
+            s1 = write_seed_dir(base / "s1", epoch=epoch, rows=synthetic_record_rows(), resume=TEST_ANCHOR)
             rows2 = list(synthetic_record_rows())
             rows2[3] = ("commit-day", "2026-12-09", {"date": "2026-12-09", "commits": 99, "traced": 1})
             s2 = write_seed_dir(base / "s2", epoch=epoch, rows=rows2)
@@ -814,7 +818,7 @@ class TestProtocolAndInterop(unittest.TestCase):
                 with self.assertRaises(wire.OutboxConflictError):
                     rs.adopt_seed(load_seed_dir(s2))
 
-            # Incomplete seed -> shadowMode=True; resume=null -> paused until re-anchored.
+            # Incomplete seed stays private until accepted. Offline import also needs an anchor.
             cov_inc = wire.default_coverage("complete")
             cov_inc["site-copy"] = "unavailable"
             s_inc = write_seed_dir(
@@ -862,11 +866,145 @@ class TestProtocolAndInterop(unittest.TestCase):
         self.assertEqual(allowlist_tool_category("Read"), "read")
         self.assertEqual(allowlist_tool_category("UnknownCustomTool"), "other")
 
+    def test_offline_and_shadow_snapshots_stay_private_across_recovery(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for resume, incomplete in ((None, False), (TEST_ANCHOR, True)):
+                epoch = new_epoch()
+                cov = wire.default_coverage("complete")
+                if incomplete:
+                    cov["issue"] = "partial"
+                seed = write_seed_dir(root / epoch, epoch=epoch, rows=synthetic_record_rows(),
+                                      coverage=cov, resume=resume)
+                ob = Outbox(root / "out", epoch)
+                with RecordsStore(root / "state", "dev", epoch) as store:
+                    eng = RecordsEngine(repo_root=root, watcher_root=root, outbox=ob, records_store=store)
+                    self.assertFalse(eng.init_from_seed(seed)["materialized"])
+                    self.assertEqual(eng.run_once().status, "paused")
+                with RecordsStore(root / "state", "dev", epoch) as store:
+                    self.assertEqual(ob.recover_pending(store), [])
+                    self.assertFalse(ob.ready_parent("records").exists())
+                    batch, _ = store.adopt_seed(load_seed_dir(seed), accept_incomplete=True)
+                    if incomplete:
+                        self.assertFalse(store.shadow_mode())
+                    else:
+                        with self.assertRaises(wire.OutboxConflictError):
+                            ob.materialize_batch(batch)
+                with RecordsStore(root / "state", "prod", epoch) as other:
+                    with self.assertRaises(wire.OutboxConflictError):
+                        ob.recover_pending(other)
+
+    def test_receipt_conflict_stops_collection_and_reclaimed_seed_retry_is_inert(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for conflict in (False, True):
+                epoch = new_epoch()
+                seed = write_seed_dir(root / epoch, epoch=epoch, rows=synthetic_record_rows(), resume=TEST_ANCHOR)
+                ob = Outbox(root / "out", epoch)
+                with RecordsStore(root / "state", "dev", epoch) as rs:
+                    batch, _ = rs.adopt_seed(load_seed_dir(seed), destinations=["dev"])
+                    ob.materialize_batch(batch)
+                    rs.mark_batch_ready(batch.batch_id)
+                    for second in range(1 + int(conflict)):
+                        write_receipt(ob, destination="dev", lane="records", batch_id=batch.batch_id,
+                                      through=batch.seq_to, accepted_at=f"2026-12-09T14:00:0{second}.000Z")
+                        outcome = ob.reconcile_receipts(rs, ["dev"])
+                    self.assertEqual(bool(outcome["problems"]), conflict)
+                    ob.gc(rs, ["dev"], now="2026-12-10T14:00:00.000Z")
+                    self.assertEqual(bool(rs.paused_reason()), conflict)
+                    eng = RecordsEngine(repo_root=root, watcher_root=root, outbox=ob, records_store=rs)
+                    self.assertFalse(eng.init_from_seed(seed)["materialized"])
+                    self.assertEqual(ob.ready_dir("records", batch.batch_id).exists(), conflict)
+
+    def test_queue_inventory_and_private_text_do_not_become_public_rows(self):
+        from viewer_export import readers
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            path = root / "llm-dlc/loop-summaries/queue.json"
+            path.parent.mkdir(parents=True)
+            for bad in ({}, {"entries": [None]}, {"entries": [{}]}, {"entries": [], "deadLetter": None}):
+                path.write_text(json.dumps(bad))
+                self.assertFalse(readers.read_queue_bundle(None, root)["available"])
+            marker = "operator-only-instruction"
+            path.write_text(json.dumps({
+                "hold": {"since": "2026-12-09T13:27:31Z", "reason": marker},
+                "entries": [{"name": "example", "state": "domain",
+                             "settings": {"first": marker, "reviewContinue": marker,
+                                          "domain": {"model": "public-model", "custom": marker}}}],
+            }))
+            result = readers.read_queue_bundle(None, root)
+            self.assertEqual(result["cases"][0][1]["settings"], {"domain.model": "public-model"})
+            for key in ("cases", "families", "queue"):
+                self.assertNotIn(marker, json.dumps(result[key]))
+            rows = synthetic_record_rows()
+            next(data for t, _, data in rows if t == "case")["settings"]["first"] = marker
+            with self.assertRaises(wire.SeedError):
+                load_seed_dir(write_seed_dir(root / "seed", epoch=new_epoch(), rows=rows))
+
+    def test_trace_resolution_requires_public_evidence_and_follows_reseals(self):
+        from viewer_export import readers
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            path = root / "facts/publications.jsonl"
+            path.parent.mkdir()
+            a, b = "a" * 64, "b" * 64
+            url = "https://example.invalid/trace"
+            manifest = {"log": {"sha256": a}, "logs": {a: {"url": url}}}
+
+            def resolve(*rows):
+                path.write_text("".join(json.dumps(dict(schema="itl-publication/v1", session="sample",
+                                    digest="sha256:" + sha, disposition=status, **extra)) + "\n"
+                                    for sha, status, extra in rows))
+                facts, successors = readers._load_publication_facts(root)
+                return readers._resolve_session_archive_state(
+                    session_id="sample", manifest=manifest, pub_facts=facts, resealed=successors,
+                    originals_home=root, ledger_views={}, ledger_transfers={})
+
+            self.assertEqual(resolve(), ("pending", None))
+            self.assertEqual(resolve((a, "public", {"url": url})), ("available", url))
+            reseal = (a, "resealed", {"as": "sha256:" + b})
+            served = (b, "public", {"url": url})
+            self.assertEqual(resolve(reseal, served), ("available", url))
+            self.assertEqual(resolve(reseal, (b, "withdrawn", {}), served), ("withheld", None))
+            fence = root / "publication-fences" / (readers.trace_destination("sample", b) + ".withdrawn")
+            fence.parent.mkdir()
+            fence.write_text("{}")
+            self.assertEqual(resolve(reseal, served), ("withheld", None))
+
+    def test_fallback_replay_is_atomic_and_text_is_filtered_before_disk(self):
+        from viewer_export.live import send_live_event_nonblocking
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            spool = root / "fallback"
+            epoch = new_epoch()
+            ob = Outbox(root / "out", epoch)
+            with patch.dict(os.environ, {"ITL_VIEWER_LIVE_TEXT": "enrolled"}):
+                self.assertTrue(send_live_event_nonblocking(
+                    {"kind": "reply", "text": "<system-reminder>operator-only", "cause": "one"},
+                    spool_path=spool, socket_path=root / "missing"))
+            self.assertNotIn("operator-only", spool.read_text())
+            with patch("viewer_export.ledger_reader.read_authority_snapshot") as snapshot:
+                snapshot.return_value.ledger_path = None
+                for step in range(3):
+                    with LiveStore(root / "state", "dev", epoch) as live:
+                        pub = LivePublisher(repo_root=root, watcher_root=root, live_store=live,
+                                            outbox=ob, spool_file=spool)
+                        if step == 0:
+                            with patch.object(live, "flush_spool_batch", side_effect=RuntimeError("cut")):
+                                with self.assertRaisesRegex(RuntimeError, "cut"):
+                                    pub.run_once()
+                            self.assertIsNone(live.get_leg_by_cause("one"))
+                        else:
+                            self.assertEqual(pub.run_once().ingested_events, 1 if step == 1 else 0)
+                            self.assertEqual(live.get_leg_by_cause("one")["next_display_seq"], 2)
+                            self.assertEqual(spool.stat().st_size, 0)
+
     def test_multi_destination_receipt_retention_and_live_bounded_gc(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
             epoch = new_epoch()
-            seed_dir = write_seed_dir(base / "seed", epoch=epoch, rows=synthetic_record_rows())
+            seed_dir = write_seed_dir(base / "seed", epoch=epoch, rows=synthetic_record_rows(), resume=TEST_ANCHOR)
             ob = Outbox(base / "outbox", epoch)
             state_root = base / "state"
 

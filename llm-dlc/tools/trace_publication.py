@@ -6,6 +6,33 @@ import re
 import subprocess
 
 
+def publication_facts(rows):
+    """Latest decision per qualified digest, with permanent withdrawal precedence."""
+    out = {}
+    for row in sorted(rows, key=lambda r: str(r.get("at") or "")):
+        key = row["session"], row["digest"]
+        if out.get(key, {}).get("disposition") == "withdrawn" and row["disposition"] != "withdrawn":
+            continue
+        out[key] = row
+    return out
+
+
+def public_locations(facts, tagged, log_url):
+    """Resolve only positive publication receipts. A manifest address is historical metadata."""
+    urls = {pair: log_url(*pair) for pair, row in tagged.items() if row["disposition"] == "public"}
+    successors = {pair: row["as"].split(":", 1)[1] for pair, row in tagged.items() if row["disposition"] == "resealed"}
+    for (sid, digest), fact in facts.items():
+        pair = (sid, digest.split(":", 1)[1])
+        successors.pop(pair, None)
+        if fact["disposition"] == "public" and fact.get("url"):
+            urls[pair] = fact["url"]
+        else:
+            urls.pop(pair, None)
+            if fact["disposition"] == "resealed" and re.fullmatch(r"sha256:[0-9a-f]{64}", str(fact.get("as"))):
+                successors[pair] = fact["as"].split(":", 1)[1]
+    return urls, successors
+
+
 def reconcile(base, left, right, expected_url):
     """A manifest one line froze and acknowledged the publication of (only URLs added to logs the base listed)
     while the other went on: the growing side with the acknowledged addresses. None when that is not what the

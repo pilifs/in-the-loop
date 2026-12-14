@@ -298,14 +298,10 @@ def publications(s: Services) -> dict[tuple[str, str], dict]:
     an `unpublish` with no reason afterwards, does not make it publishable again. The latest is the latest by its
     time, and by its place in the file within one second: a record restored from the archive (`restore_facts`) is
     written after records that are newer than it, and does not stand over them."""
-    out: dict[tuple[str, str], dict] = {}
-    rows = [r for r in _read(s, "publications.jsonl") if r.get("schema") == PUBLICATION_SCHEMA]
-    for r in sorted(rows, key=lambda r: str(r.get("at") or "")):  # a stable sort: the file's order within a second
-        key = (r["session"], r["digest"])
-        if key in out and out[key]["disposition"] == "withdrawn" and r["disposition"] != "withdrawn":
-            continue
-        out[key] = r
-    return out
+    import trace_publication
+    return trace_publication.publication_facts(
+        r for r in _read(s, "publications.jsonl") if r.get("schema") == PUBLICATION_SCHEMA
+    )
 
 
 def bindings(s: Services) -> dict[str, dict]:
@@ -1629,7 +1625,7 @@ def release_tags(s: Services) -> list[dict]:
     return sorted(out, key=lambda row: row["receipt"].get("decided", {}).get("at") or "")
 
 
-def released(s: Services) -> dict[tuple[str, str], dict]:
+def released(s: Services, *, read_only=False) -> dict[tuple[str, str], dict]:
     """What the release tags say of each log, for a reader with nothing but Git: every `LLM-Trace` line of the commits
     a release covered names a log that is public at the address its line gives, unless the receipt lists it as
     withdrawn. (session, log) -> {"tag", "disposition"}. The ranges are read once a tag and kept beside the state
@@ -1665,7 +1661,7 @@ def released(s: Services) -> dict[tuple[str, str], dict]:
                 if out.get((sid, named), {}).get("disposition") != "withdrawn":
                     out[sid, named] = {"tag": row["tag"], "disposition": "resealed", "as": again}
                     out.setdefault((sid, again.split(":", 1)[1]), {"tag": row["tag"], "disposition": "public"})
-    if changed:
+    if changed and not read_only:
         try:
             save(s, path, index)
         except OSError:
@@ -1693,17 +1689,8 @@ def published_urls(s: Services) -> dict[tuple[str, str], str]:
     if kept and kept[0] == stamp:
         return kept[1]
     tagged = kept[2] if kept else released(s)
-    out = {pair: s.traces.log_url(*pair) for pair, row in tagged.items() if row["disposition"] == "public"}
-    again = {pair: row["as"].split(":", 1)[1] for pair, row in tagged.items() if row["disposition"] == "resealed"}
-    for (sid, digest), fact in publications(s).items():
-        pair = (sid, digest.split(":", 1)[1])
-        again.pop(pair, None)
-        if fact["disposition"] == "public" and fact.get("url"):
-            out[pair] = fact["url"]
-        else:  # withdrawn, sealed again under another name, or taken off the CDN: the latest fact stands, over a tag too
-            out.pop(pair, None)
-            if fact["disposition"] == "resealed" and re.fullmatch(r"sha256:[0-9a-f]{64}", str(fact.get("as"))):
-                again[pair] = fact["as"].split(":", 1)[1]
+    import trace_publication
+    out, again = trace_publication.public_locations(publications(s), tagged, s.traces.log_url)
     _PUBLISHED[key] = (stamp, out, tagged, again)
     return out
 

@@ -77,7 +77,29 @@ class Outbox:
             except ValueError:
                 pass
         self.epoch = epoch
+        if "itl-writer-v1" in self.outbox_root.parts:
+            raise wire.ValidationError("outbox must be outside writer backups")
         self.root = self.outbox_root / epoch
+        if self.root.is_symlink():
+            raise wire.OutboxConflictError("outbox epoch cannot be a symlink")
+
+    def claim(self, owner: str) -> None:
+        """Bind the shared epoch to one state directory across both lane processes."""
+        self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        marker = self.root / ".state-owner"
+        if not marker.exists():
+            temp = self.root / (".owner-" + secrets.token_hex(12))
+            _write_synced(temp, (owner + "\n").encode())
+            try:
+                try:
+                    os.link(temp, marker)
+                    _fsync_dir(self.root)
+                except FileExistsError:
+                    pass
+            finally:
+                temp.unlink(missing_ok=True)
+        if marker.is_symlink() or marker.read_text().strip() != owner:
+            raise wire.OutboxConflictError("outbox epoch belongs to another environment or state root")
 
     def ready_parent(self, lane: str) -> Path:
         if lane not in wire.LANES:
@@ -132,6 +154,15 @@ class Outbox:
         Returns True if newly renamed into place, False if an identical directory already existed.
         Raises OutboxConflictError if an existing directory differs in digest or structure.
         """
+        if batch.epoch != self.epoch or batch.blocked:
+            raise wire.OutboxConflictError("batch does not belong to a publishable epoch")
+        if batch.state == "reclaimed":
+            return False
+        if not batch.segments or wire.sha256_hex(batch.manifest_bytes) != batch.batch_id or any(
+            len(seg.content) != seg.bytes or wire.sha256_hex(seg.content) != seg.sha256 for seg in batch.segments
+        ):
+            raise wire.OutboxConflictError(f"invalid retained bytes for {batch.batch_id}")
+        self.claim(batch.owner)
         ready_parent = self.ready_parent(batch.lane)
         staging_parent = self.staging_parent(batch.lane)
         ready_parent.mkdir(parents=True, exist_ok=True)
@@ -199,6 +230,9 @@ class Outbox:
         after_rename_hook: Callable[[Path], None] | None = None,
     ) -> list[str]:
         """Materialize any batches committed in SQLite ('prepared') before a crash."""
+        if isinstance(lane_store, _store.RecordsStore) and lane_store.publication_blocked():
+            return []
+        self.claim(lane_store.owner)
         recovered: list[str] = []
         for batch in lane_store.list_batches(states=("prepared",), load_segments=True):
             self.materialize_batch(
@@ -217,14 +251,12 @@ class Outbox:
         destinations: Sequence[str],
     ) -> dict[str, Any]:
         """Read and validate B's destination receipts under R/receipts/<dest>/<lane>/."""
+        self.claim(lane_store.owner)
         newly_recorded = 0
         already_known = 0
         problems: list[str] = []
         clean_dests = sorted(set(wire.validate_slug(d, label="destination") for d in destinations))
-        known_batches = {
-            b.batch_id: b
-            for b in lane_store.list_batches(load_segments=False)
-        }
+
         for dest in clean_dests:
             rdir = self.receipts_dir(dest, lane_store.lane)
             if not rdir.exists():
@@ -239,12 +271,12 @@ class Outbox:
                     problems.append(f"non-regular receipt rejected: {path}")
                     continue
                 batch_id = path.name[:-5]
-                batch = known_batches.get(batch_id)
+                batch = lane_store.get_batch(batch_id, load_segments=False)
                 if batch is None:
                     problems.append(f"receipt for unknown batch {dest}/{lane_store.lane}/{batch_id}")
                     continue
-                raw = path.read_bytes()
                 try:
+                    raw = path.read_bytes()
                     doc = wire.validate_receipt(
                         raw,
                         expected_epoch=self.epoch,
@@ -265,8 +297,10 @@ class Outbox:
                         newly_recorded += 1
                     else:
                         already_known += 1
-                except wire.ReceiptError as exc:
+                except (wire.ExportError, ValueError, OSError) as exc:
                     problems.append(f"{dest}/{lane_store.lane}/{batch_id}: {exc}")
+        if problems and isinstance(lane_store, _store.RecordsStore):
+            lane_store.set_paused("receipt conflict: " + problems[0])
         return {
             "newlyRecorded": newly_recorded,
             "alreadyKnown": already_known,
@@ -288,6 +322,11 @@ class Outbox:
         Records batches are ONLY reclaimed when every configured destination has acknowledged them
         and the retention period has elapsed.
         """
+        self.claim(lane_store.owner)
+        if isinstance(lane_store, _store.RecordsStore):
+            if lane_store.publication_blocked():
+                return {"reclaimed": [], "expiredUnacked": []}
+            destinations = set(destinations) | set(lane_store.destinations())
         clean_dests = sorted(set(wire.validate_slug(d, label="destination") for d in destinations))
         now_dt = wire.parse_iso_datetime(now or wire.utc_now_ms())
         reclaimed: list[str] = []
@@ -301,11 +340,15 @@ class Outbox:
             for batch in ready_batches:
                 recs = lane_store.receipts_for_batch(batch.batch_id)
                 if not all(d in recs for d in clean_dests):
+                    if lane_store.lane == "records":
+                        break
                     continue
                 latest_ack = max(
                     wire.parse_iso_datetime(recs[d]["accepted_at"]) for d in clean_dests
                 )
                 if (now_dt - latest_ack).total_seconds() < retention_seconds:
+                    if lane_store.lane == "records":
+                        break
                     continue
                 self._remove_ready_batch(batch.lane, batch.batch_id)
                 lane_store.mark_batch_reclaimed(batch.batch_id, at=wire.format_protocol_ts(now_dt))
@@ -534,7 +577,7 @@ class Outbox:
             for sb in store_batches.values():
                 if sb.state == "ready" and sb.batch_id not in by_id:
                     problems.append(f"store marks batch {sb.batch_id} ready but directory is missing")
-                if sb.state == "prepared":
+                if sb.state == "prepared" and not lane_store.publication_blocked():
                     problems.append(f"unmaterialized prepared batch {sb.batch_id} pending recovery")
 
         return {

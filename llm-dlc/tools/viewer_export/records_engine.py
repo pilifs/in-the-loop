@@ -39,6 +39,7 @@ class RecordsCycleResult:
     source_pin_sha: str | None = None
     paused_reason: str | None = None
     notes: list[str] = dataclasses.field(default_factory=list)
+    work: dict[str, int] = dataclasses.field(default_factory=dict)
     planned_upserts: int = 0
     planned_deletions: int = 0
 
@@ -55,6 +56,7 @@ class RecordsCycleResult:
             "plannedUpserts": self.planned_upserts,
             "plannedDeletions": self.planned_deletions,
             "notes": self.notes,
+            "work": self.work,
         }
 
 
@@ -86,6 +88,23 @@ class RecordsEngine:
         self.allow_dev_only = allow_dev_only
         self.home_dir = home_dir
 
+    def recovery_allowed(self):
+        """Check the durable cursor before exposing a retained batch, including on CLI recovery."""
+        if not self.store.is_initialized() or self.store.publication_blocked():
+            return False
+        auth = ledger_reader.read_authority_snapshot(self.repo_root)
+        seq, identity = self.store.ledger_cursor()
+        _, anchor = ledger_reader.read_ledger_batch(auth.ledger_path, after_seq=seq, limit=1)
+        reason = ledger_reader.verify_history_continuity(
+            self.repo_root, auth, stored_baseline=self.store.baseline_identity(),
+            stored_seq=seq, stored_event_id=identity, anchor_event=anchor)
+        if not reason and not ledger_reader.is_ancestor(self.repo_root, self.store.source_pin()["sha"], auth.line_sha):
+            reason = "snapshot is outside the canonical writer line"
+        if reason:
+            self.store.set_paused(reason)
+            return False
+        return auth.mode == "active" and not auth.reconciliation_lag
+
     def init_from_seed(
         self,
         seed_dir: Path,
@@ -109,6 +128,7 @@ class RecordsEngine:
                 "incomplete": seed.incomplete,
                 "resume": seed.resume,
             }
+        self.outbox.claim(self.store.owner)
         stored, newly_adopted = self.store.adopt_seed(
             seed,
             destinations=destinations,
@@ -116,12 +136,11 @@ class RecordsEngine:
             allow_dev_only=self.allow_dev_only,
             now=now,
         )
-        materialized = self.outbox.materialize_batch(
-            stored,
-            before_rename_hook=before_rename_hook,
-            after_rename_hook=after_rename_hook,
-        )
-        self.store.mark_batch_ready(stored.batch_id, at=now)
+        materialized = False
+        if stored.state != "reclaimed" and self.recovery_allowed():
+            materialized = self.outbox.materialize_batch(
+                stored, before_rename_hook=before_rename_hook, after_rename_hook=after_rename_hook)
+            self.store.mark_batch_ready(stored.batch_id, at=now)
         return {
             "status": "adopted" if newly_adopted else "noop",
             "seedId": seed.seed_id,
@@ -139,6 +158,7 @@ class RecordsEngine:
         *,
         dry_run: bool = False,
         force_reconcile: bool = False,
+        reanchor: bool = False,
         scan_limit: int = 500,
         now: str | None = None,
         before_rename_hook: Callable[[Path], None] | None = None,
@@ -152,22 +172,15 @@ class RecordsEngine:
             raise wire.ExportError("records lane not initialized; run init --seed first")
 
         recovered: list[str] = []
-        if not dry_run:
-            recovered = self.outbox.recover_pending(
-                self.store,
-                before_rename_hook=before_rename_hook,
-                after_rename_hook=after_rename_hook,
-            )
-
         paused = self.store.paused_reason()
-        if paused:
+        if self.store.shadow_mode() or (paused and not reanchor):
             return RecordsCycleResult(
-                status="paused",
-                recovered_batches=recovered,
-                source_pin_sha=self.store.source_pin()["sha"],
-                paused_reason=paused,
-                notes=["records lane is paused; run reconcile --reanchor after verifying authority"],
+                status="paused", source_pin_sha=self.store.source_pin()["sha"],
+                paused_reason=paused or "incomplete seed in shadow mode",
+                notes=["Resolve coverage or explicitly accept the seed before publication."],
             )
+        if reanchor:
+            force_reconcile = True
 
         # 1. Short read-only authority & ledger snapshot (closed before any Git/disk work!).
         auth = ledger_reader.read_authority_snapshot(self.repo_root)
@@ -176,6 +189,8 @@ class RecordsEngine:
         events, anchor = ledger_reader.read_ledger_batch(
             auth.ledger_path, after_seq=stored_seq, limit=scan_limit
         )
+
+        events = [event for event in events if event["seq"] <= auth.latest_seq]
 
         # 2. Verify baseline identity, journal ancestry, and cursor event ID on restart.
         pause_reason = ledger_reader.verify_history_continuity(
@@ -186,6 +201,18 @@ class RecordsEngine:
             stored_event_id=stored_event_id,
             anchor_event=anchor,
         )
+        if reanchor:
+            if (not auth.configured or not auth.repository or not auth.baseline_oid or not auth.line_sha
+                    or not auth.journal_oid or not auth.ledger_path or auth.reconciliation_lag
+                    or auth.mode != "active"):
+                raise wire.ExportError("re-anchor requires an active, reconciled writer")
+            checkpoint = ledger_reader.confirmed_checkpoint(auth)
+            if not checkpoint:
+                raise wire.ExportError("no confirmed develop checkpoint for recovery")
+            target = wire.validate_sha40(checkpoint.get("after"))
+            if not ledger_reader.is_ancestor(self.repo_root, target, auth.line_sha):
+                raise wire.ExportError("confirmed checkpoint is outside the canonical line")
+            pause_reason = None
         if pause_reason:
             if not dry_run:
                 self.store.set_paused(pause_reason)
@@ -197,12 +224,25 @@ class RecordsEngine:
                 notes=[pause_reason],
             )
 
+        if auth.mode != "active" or auth.reconciliation_lag:
+            return RecordsCycleResult(status="paused", source_pin_sha=self.store.source_pin()["sha"],
+                                      paused_reason="waiting for active, reconciled writer")
+        if (not reanchor and self.store.get_meta("checked_line") != auth.line_sha
+                and not ledger_reader.is_ancestor(self.repo_root, self.store.source_pin()["sha"], auth.line_sha)):
+            reason = "exported checkpoint is outside the canonical writer line"
+            if not dry_run:
+                self.store.set_paused(reason)
+            return RecordsCycleResult(status="paused", paused_reason=reason)
+        if not dry_run and not reanchor:
+            recovered = self.outbox.recover_pending(
+                self.store, before_rename_hook=before_rename_hook, after_rename_hook=after_rename_hook)
+
         # 3. Coalesce scanned bursts and persist cursor + durable invalidations together.
         new_dirty = ledger_reader.coalesce_ledger_events(events) if events else []
         new_seq = int(events[-1]["seq"]) if events else stored_seq
         new_event_id = str(events[-1]["id"]) if events else stored_event_id
 
-        if events and not dry_run:
+        if events and not dry_run and not reanchor:
             self.store.record_scan_progress(
                 ledger_seq=new_seq,
                 ledger_event_id=new_event_id,
@@ -223,16 +263,24 @@ class RecordsEngine:
         assert prev_pin is not None
 
         checkpoint_dirty = [r for r in dirty_rows if r["kind"] == "checkpoint"]
+        if reanchor:
+            checkpoint_dirty = [{"id": -1, "detail": checkpoint}]
+        elif force_reconcile and new_seq == auth.latest_seq:
+            # Repair a missed invalidation without skipping unscanned ledger positions.
+            latest = ledger_reader.confirmed_checkpoint(auth)
+            if latest and ledger_reader.is_ancestor(self.repo_root, prev_pin, latest.get("after")):
+                checkpoint_dirty.append({"id": -1, "detail": latest})
         target_pin_sha = prev_pin
         checkpoint_advanced = False
-        resolved_dirty_ids: list[int] = []
+        resolved_dirty_ids = [r["id"] for r in dirty_rows] if reanchor else []
 
         if checkpoint_dirty:
             cand = checkpoint_dirty[-1]["detail"].get("after")
             if isinstance(cand, str) and len(cand) == 40:
                 if cand == prev_pin:
                     resolved_dirty_ids.extend(r["id"] for r in checkpoint_dirty if r["id"] > 0)
-                elif ledger_reader.is_ancestor(self.repo_root, prev_pin, cand):
+                elif (ledger_reader.is_ancestor(self.repo_root, prev_pin, cand)
+                      and ledger_reader.is_ancestor(self.repo_root, cand, auth.line_sha)):
                     target_pin_sha = cand
                     checkpoint_advanced = True
                     resolved_dirty_ids.extend(r["id"] for r in checkpoint_dirty if r["id"] > 0)
@@ -257,6 +305,30 @@ class RecordsEngine:
                     )
 
         # 5. Execute data dependencies on pinned Git commit + runtime sources.
+        queue_path = self.watcher_root / "llm-dlc/loop-summaries/queue.json"
+        landing_paths = sorted(queue_path.parent.glob("*/landings.jsonl"))
+        landing_stamp = wire.logical_hash([(p.parent.name, self._stamp(p)) for p in landing_paths])
+        landing_changed = landing_stamp != self.store.get_meta("landing_stamp")
+        queue_stamp = self._stamp(queue_path)
+        queue_changed = queue_stamp != self.store.get_meta("queue_stamp")
+        facts_stamp = self._stamp(self.traces_state_root / "facts" / "publications.jsonl")
+        facts_changed = facts_stamp != self.store.get_meta("facts_stamp")
+        prior_fences = set(self.store.get_meta_json("fences", []))
+        fence_stamp = self._stamp(self.originals_home / "publication-fences")
+        fences = (self._fences() if force_reconcile or self.store.get_meta("fence_stamp") != fence_stamp
+                  else prior_fences)
+        fence_sessions = self.store.sessions_for_destinations(fences ^ prior_fences)
+        prime = self.store.get_meta("usage_index_primed") != "2"
+        work = {"sessionRowsRead": 0, "fullSessionScans": 0, "briefScans": 0, "landingFilesRead": 0,
+                "changedFences": len(fences ^ prior_fences)}
+        if (not (prime or force_reconcile or checkpoint_advanced or queue_changed or landing_changed
+                 or facts_changed or fences != prior_fences or resolved_dirty_ids)
+                and all(r["kind"] == "landed" for r in dirty_rows)):
+            return RecordsCycleResult(status="dry-run" if dry_run else "noop", scanned_events=len(events),
+                                      recovered_batches=recovered, source_pin_sha=prev_pin, work=work)
+        usage = {}
+        destinations = {}
+        reset_index = False
         git = readers.GitPinned(self.repo_root, target_pin_sha)
         pin_commit_at = git.commit_at() if checkpoint_advanced else prev_pin_at
         coverage = dict(self.store.coverage())
@@ -280,8 +352,10 @@ class RecordsEngine:
             )
 
         # 5a. Runtime queue/family/case (read with explicit presence check!).
+        refresh_queue = queue_changed or force_reconcile or "brief" in changed_cats or any(
+            p.startswith("llm-dlc/loops/") for p in diff_paths)
         q_bundle = readers.read_queue_bundle(
-            git,
+            git if refresh_queue else None,
             self.watcher_root,
             include_dev_only=self.allow_dev_only,
             home_dir=self.home_dir,
@@ -290,6 +364,7 @@ class RecordsEngine:
         queue_sessions: dict[str, Any] = {}
         if q_bundle["available"]:
             queue_sessions = q_bundle["sessions"]
+        if refresh_queue and q_bundle["available"]:
             if q_bundle["queue"] is not None:
                 qk, qd = q_bundle["queue"]
                 upserts[("queue", qk)] = (qd, ts)
@@ -305,29 +380,29 @@ class RecordsEngine:
             coverage["case"] = "complete"
             complete_types.add("case")
             allow_seed_prune_types.add("case")
-        else:
+        elif not q_bundle["available"]:
             # Missing/corrupt queue.json: NEVER infer deletions, keep unrelated valid data available!
             coverage["queue"] = "unavailable"
             coverage["family"] = "unavailable"
             coverage["case"] = "unavailable"
 
         # 5b. Briefs (when queue/cases or brief paths changed or force_reconcile).
-        if force_reconcile or checkpoint_advanced or q_bundle["available"] or ("brief" in changed_cats):
-            if q_bundle["available"] or checkpoint_advanced or force_reconcile:
-                br_rows, br_cov, br_notes = readers.read_briefs(
-                    git,
-                    q_bundle["cases"] if q_bundle["available"] else [
-                        (r.key, r.data) for r in self.store.list_records("case")
-                    ],
-                    home_dir=self.home_dir,
-                )
-                notes.extend(br_notes)
-                if br_rows or br_cov == "complete":
-                    coverage["brief"] = br_cov
-                    for bk, bd in br_rows:
-                        upserts[("brief", bk)] = (bd, pin_commit_at)
-                    if br_cov == "complete":
-                        complete_types.add("brief")
+        if refresh_queue and (q_bundle["available"] or checkpoint_advanced or force_reconcile):
+            work["briefScans"] += 1
+            br_rows, br_cov, br_notes = readers.read_briefs(
+                git,
+                q_bundle["cases"] if q_bundle["available"] else [
+                    (r.key, r.data) for r in self.store.list_records("case")
+                ],
+                home_dir=self.home_dir,
+            )
+            notes.extend(br_notes)
+            if br_rows or br_cov == "complete":
+                coverage["brief"] = br_cov
+                for bk, bd in br_rows:
+                    upserts[("brief", bk)] = (bd, pin_commit_at)
+                if br_cov == "complete":
+                    complete_types.add("brief")
 
         # 5c. Verified changes (rebuilds whole affected change across assessments & examples).
         if force_reconcile or ("change" in changed_cats):
@@ -383,8 +458,13 @@ class RecordsEngine:
 
         # 5e. Sessions, usage-day attribution, trace-archive & withdrawal fences!
         # Also detect newly created withdrawal fences on disk even if no Git commit or ledger event ran!
-        fenced_sessions = self._detect_newly_fenced_sessions()
-        changed_session_ids: set[str] = set(fenced_sessions)
+        changed_session_ids: set[str] = set(fence_sessions)
+        queue_hashes = self.store.get_meta_json("queue_sessions", {})
+        if q_bundle["available"] and (queue_changed or force_reconcile):
+            latest = {sid: wire.logical_hash(row) for sid, row in queue_sessions.items()}
+            changed_session_ids.update(sid for sid in queue_hashes.keys() | latest.keys()
+                                       if latest.get(sid) != queue_hashes.get(sid))
+            queue_hashes = latest
         for p in diff_paths:
             if p.startswith("llm-dlc/traces/") and p.endswith(("/manifest.json", "/metrics.json")):
                 parts = p.split("/")
@@ -394,19 +474,16 @@ class RecordsEngine:
             sid = td["detail"].get("session")
             if isinstance(sid, str) and sid:
                 changed_session_ids.add(sid)
-        # Dependent session.queue join updates: check sessions whose queue.worked changed.
-        if q_bundle["available"]:
-            for sid in queue_sessions.keys():
-                rec = self.store.get_record("session", sid)
-                if rec is not None:
-                    changed_session_ids.add(sid)
+        for view in view_dirty:
+            if (view["target"] == "projection/metrics" and
+                    (not view["detail"].get("revision") or ledger_reader.is_ancestor(
+                        self.repo_root, view["detail"]["revision"], target_pin_sha))):
+                for path in view["detail"].get("files", []):
+                    if path.startswith("llm-dlc/traces/") and path.endswith("/metrics.json"):
+                        changed_session_ids.add(path.split("/")[2])
 
-        if force_reconcile or changed_session_ids or trace_dirty or any(
-            v["target"] == "projection/metrics" for v in view_dirty
-        ):
-            full_sess_scan = force_reconcile or (
-                not changed_session_ids and any(v["target"] == "projection/metrics" for v in view_dirty)
-            )
+        full_sess_scan = force_reconcile or prime or facts_changed
+        if full_sess_scan or changed_session_ids:
             sb = readers.read_sessions_bundle(
                 git,
                 queue_sessions=queue_sessions,
@@ -417,6 +494,8 @@ class RecordsEngine:
                 include_dev_only=self.allow_dev_only,
                 home_dir=self.home_dir,
             )
+            work["sessionRowsRead"] = len(sb["sessions"])
+            work["fullSessionScans"] = int(full_sess_scan)
             if full_sess_scan:
                 for sk, sd in sb["sessions"]:
                     upserts[("session", sk)] = (sd, pin_commit_at if checkpoint_advanced else ts)
@@ -428,43 +507,21 @@ class RecordsEngine:
                 coverage["usage-day"] = "complete"
                 coverage["trace-archive"] = "complete"
                 complete_types.update(("session", "usage-day", "trace-archive"))
-                if not dry_run:
-                    for sid, contribs in sb["contributions"].items():
-                        self.store.replace_session_usage(sid, contribs)
-                    with self.store.transaction() as db:
-                        self.store._set_meta(db, "usage_index_primed", "1")
+                reset_index = True
             else:
-                # Incremental session update: update changed sessions, recompute old + new usage-day buckets,
-                # and recompute trace-archive from the indexed session table!
-                affected_buckets: set[str] = set()
-                # Ensure session_usage table is primed from existing sessions if empty and we are updating usage.
-                if not dry_run:
-                    self._ensure_usage_index_primed(prev_pin if checkpoint_advanced else target_pin_sha)
-                    for sid, contribs in sb["contributions"].items():
-                        affected_buckets.update(self.store.replace_session_usage(sid, contribs))
-                    # Also handle deleted sessions (absent at new_pin).
-                    found_sids = {sk for sk, _sd in sb["sessions"]}
-                    for sid in sorted(changed_session_ids - found_sids):
-                        rec = self.store.get_record("session", sid)
-                        if rec is not None and rec.origin != "seed" and coverage.get("session") == "complete":
-                            explicit_deletions[("session", sid)] = pin_commit_at
-                            affected_buckets.update(self.store.replace_session_usage(sid, []))
-
+                found_sids = {sk for sk, _sd in sb["sessions"]}
+                for sid in sorted(changed_session_ids - found_sids):
+                    rec = self.store.get_record("session", sid)
+                    if rec is not None and rec.origin != "seed" and coverage.get("session") == "complete":
+                        explicit_deletions[("session", sid)] = pin_commit_at
+                        usage[sid] = []
+                        destinations[sid] = []
                 for sk, sd in sb["sessions"]:
                     item_at = pin_commit_at if checkpoint_advanced else ts
                     upserts[("session", sk)] = (sd, item_at)
 
-                if affected_buckets and not dry_run:
-                    agg = self.store.aggregate_usage_buckets(sorted(affected_buckets))
-                    for bk, val in agg.items():
-                        if val is None:
-                            if coverage.get("usage-day") == "complete":
-                                explicit_deletions[("usage-day", bk)] = pin_commit_at if checkpoint_advanced else ts
-                        else:
-                            upserts[("usage-day", bk)] = (val, pin_commit_at if checkpoint_advanced else ts)
-
                 # Recompute trace-archive from existing indexed sessions merged with updated sessions.
-                if sb["sessions"]:
+                if sb["sessions"] or destinations:
                     archive_data = self._recompute_trace_archive(
                         updated_sessions=dict(sb["sessions"]),
                         deleted_sessions={k for t, k in explicit_deletions if t == "session"},
@@ -474,6 +531,9 @@ class RecordsEngine:
                         archive_data,
                         pin_commit_at if checkpoint_advanced else ts,
                     )
+
+            usage.update(sb["contributions"])
+            destinations.update(sb["destinations"])
 
         # 5f. Commit-day (strictly counted once per unique commit on confirmed public checkpoint!).
         if force_reconcile:
@@ -514,37 +574,27 @@ class RecordsEngine:
                     upserts[("job", jk)] = (jd, pin_commit_at)
 
         # 5h. Incremental landings (truncation/rotation aware, complete lines, continuation folding).
-        existing_cursors: dict[str, dict[str, Any]] = {}
-        if not force_reconcile:
-            base_dir = self.watcher_root / "llm-dlc" / "loop-summaries"
-            if base_dir.is_dir():
-                for child in sorted(base_dir.iterdir()):
-                    lp = child / "landings.jsonl"
-                    if lp.is_file():
-                        rel = lp.relative_to(self.watcher_root).as_posix()
-                        cur = self.store.get_file_cursor(rel)
-                        if cur is not None:
-                            existing_cursors[rel] = cur
-        l_rows, new_cursors, l_cov, l_notes = readers.read_landings(
-            self.watcher_root,
-            file_cursors=existing_cursors,
-            include_dev_only=self.allow_dev_only,
-            home_dir=self.home_dir,
-        )
-        notes.extend(l_notes)
-        if l_cov == "complete":
-            coverage["landing"] = "complete"
-            for lk, ld in l_rows:
-                upserts[("landing", lk)] = (ld, ts)
-            if not dry_run:
-                for rel, cinfo in new_cursors.items():
-                    self.store.set_file_cursor(
-                        rel,
-                        inode=cinfo["inode"],
-                        size=cinfo["size"],
-                        offset=cinfo["offset"],
-                        state=cinfo["state"],
-                    )
+        new_cursors = {}
+        if landing_changed or force_reconcile:
+            existing_cursors = {}
+            if not force_reconcile:
+                for path in landing_paths:
+                    rel = path.relative_to(self.watcher_root).as_posix()
+                    cursor = self.store.get_file_cursor(rel)
+                    if cursor:
+                        existing_cursors[rel] = cursor
+            l_rows, new_cursors, l_cov, l_notes = readers.read_landings(
+                self.watcher_root, file_cursors=existing_cursors,
+                include_dev_only=self.allow_dev_only, home_dir=self.home_dir,
+            )
+            notes.extend(l_notes)
+            work["landingFilesRead"] = len(new_cursors)
+            if l_cov == "complete":
+                coverage["landing"] = "complete"
+                for lk, ld in l_rows:
+                    upserts[("landing", lk)] = (ld, ts)
+            else:
+                new_cursors = {}
 
         # 5i. Site copy (pinned llm-dlc/site/copy.json when present; never silently delete seed).
         if force_reconcile or ("site-copy" in changed_cats):
@@ -588,40 +638,64 @@ class RecordsEngine:
                 source_pin_sha=target_pin_sha,
                 planned_upserts=changed_u,
                 planned_deletions=len(del_list),
-                notes=notes,
+                notes=notes, work=work,
             )
 
         batch_source = {
             "sha": target_pin_sha,
             "at": pin_commit_at if checkpoint_advanced else ts,
         }
-        stored_batch = self.store.apply_changes(
-            source=batch_source,
-            coverage=coverage,
-            upserts=upsert_list,
-            complete_types=sorted(complete_types),
-            allow_seed_prune_types=sorted(allow_seed_prune_types),
-            explicit_deletions=del_list,
-            clear_dirty_ids=sorted(set(resolved_dirty_ids)),
-            update_source_pin=checkpoint_advanced,
-            allow_dev_only=self.allow_dev_only,
-            now=ts,
-        )
+        # All source reads are complete. Only private SQLite work happens in this transaction.
+        with self.store.transaction() as db:
+            if reanchor:
+                self.store.reanchor(repository=auth.repository, baseline=auth.baseline_oid,
+                                    journal=auth.journal_oid, ledger_seq=auth.latest_seq,
+                                    ledger_event_id=auth.latest_event_id, clear_pause=True)
+            if reset_index:
+                db.execute("DELETE FROM session_usage")
+                self.store._set_meta(db, "usage_index_primed", "2")
+            affected = set()
+            for sid, contributions in usage.items():
+                affected.update(self.store.replace_session_usage(sid, contributions))
+            self.store.replace_destinations(destinations, reset=reset_index)
+            if not reset_index:
+                for key, row in self.store.aggregate_usage_buckets(sorted(affected)).items():
+                    if row is not None:
+                        upsert_list.append(("usage-day", key, row, batch_source["at"]))
+                    elif coverage.get("usage-day") == "complete":
+                        del_list.append(("usage-day", key, batch_source["at"]))
+            for rel, cursor in new_cursors.items():
+                self.store.set_file_cursor(rel, **cursor)
+            self.store._set_meta(db, "checked_line", auth.line_sha)
+            self.store._set_meta(db, "landing_stamp", landing_stamp)
+            self.store._set_meta(db, "queue_stamp", queue_stamp)
+            self.store._set_meta(db, "facts_stamp", facts_stamp)
+            if queue_changed or force_reconcile:
+                self.store._set_meta_json(db, "queue_sessions", queue_hashes)
+            self.store._set_meta_json(db, "fences", sorted(fences))
+            self.store._set_meta(db, "fence_stamp", fence_stamp)
+            stored_batch = self.store.apply_changes(
+                source=batch_source, coverage=coverage, upserts=upsert_list,
+                complete_types=sorted(complete_types), allow_seed_prune_types=sorted(allow_seed_prune_types),
+                explicit_deletions=del_list, clear_dirty_ids=sorted(set(resolved_dirty_ids)),
+                update_source_pin=checkpoint_advanced, allow_dev_only=self.allow_dev_only, now=ts,
+            )
+        if reanchor:
+            recovered = self.outbox.recover_pending(self.store, before_rename_hook=before_rename_hook,
+                                                    after_rename_hook=after_rename_hook)
         if stored_batch is None:
             return RecordsCycleResult(
                 status="noop",
                 scanned_events=len(events),
                 recovered_batches=recovered,
                 source_pin_sha=target_pin_sha,
-                notes=notes,
+                notes=notes, work=work,
             )
 
-        self.outbox.materialize_batch(
-            stored_batch,
-            before_rename_hook=before_rename_hook,
-            after_rename_hook=after_rename_hook,
-        )
-        self.store.mark_batch_ready(stored_batch.batch_id, at=ts)
+        if not reanchor:
+            self.outbox.materialize_batch(
+                stored_batch, before_rename_hook=before_rename_hook, after_rename_hook=after_rename_hook)
+            self.store.mark_batch_ready(stored_batch.batch_id, at=ts)
         return RecordsCycleResult(
             status="emitted",
             batch_id=stored_batch.batch_id,
@@ -632,65 +706,20 @@ class RecordsEngine:
             source_pin_sha=target_pin_sha,
             planned_upserts=len(upsert_list),
             planned_deletions=len(del_list),
-            notes=notes,
+            notes=notes, work=work,
         )
 
-    def _ensure_usage_index_primed(self, base_sha: str) -> None:
-        """Prime session_usage from base_sha once so incremental attribution changes update both old and new buckets."""
-        if self.store.get_meta("usage_index_primed") == "1":
-            return
-        base_git = readers.GitPinned(self.repo_root, base_sha)
-        sb = readers.read_sessions_bundle(
-            base_git,
-            queue_sessions={},
-            state_root=self.traces_state_root,
-            originals_home=self.originals_home,
-            include_dev_only=self.allow_dev_only,
-            home_dir=self.home_dir,
-        )
-        for sid, contribs in sb["contributions"].items():
-            self.store.replace_session_usage(sid, contribs)
-        with self.store.transaction() as db:
-            self.store._set_meta(db, "usage_index_primed", "1")
+    @staticmethod
+    def _stamp(path):
+        try:
+            st = path.stat()
+        except FileNotFoundError:
+            return "absent"
+        return f"{st.st_dev}/{st.st_ino}/{st.st_size}/{st.st_mtime_ns}/{st.st_ctime_ns}"
 
-    def _detect_newly_fenced_sessions(self) -> set[str]:
-        """Scan publication-fences/*.withdrawn against indexed sessions not yet withheld."""
-        fdir = self.originals_home / "publication-fences"
-        if not fdir.is_dir():
-            return set()
-        fence_stems = {
-            p.name[: -len(".withdrawn")]
-            for p in fdir.iterdir()
-            if p.is_file() and p.name.endswith(".withdrawn")
-        }
-        if not fence_stems:
-            return set()
-        affected: set[str] = set()
-        # Check every indexed session whose archiveState is not already withheld.
-        pub_facts, resealed = readers._load_publication_facts(self.traces_state_root)
-        git_pin = self.store.source_pin()["sha"]
-        git = readers.GitPinned(self.repo_root, git_pin) if git_pin else None
-        for rec in self.store.list_records("session"):
-            if rec.data.get("archiveState") == "withheld":
-                continue
-            sid = rec.key
-            sha = None
-            log_obj = rec.data.get("log")
-            if isinstance(log_obj, dict) and log_obj.get("sha256"):
-                sha = str(log_obj["sha256"])
-            elif git is not None:
-                m = git.read_json(f"llm-dlc/traces/{sid}/manifest.json")
-                if isinstance(m, dict) and isinstance(m.get("log"), dict) and m["log"].get("sha256"):
-                    sha = str(m["log"]["sha256"])
-            if not sha:
-                continue
-            rep = resealed.get((sid, sha), sha)
-            if (
-                readers.trace_destination(sid, sha) in fence_stems
-                or readers.trace_destination(sid, rep) in fence_stems
-            ):
-                affected.add(sid)
-        return affected
+    def _fences(self):
+        folder = self.originals_home / "publication-fences"
+        return {p.stem for p in folder.glob("*.withdrawn")} if folder.is_dir() else set()
 
     def _recompute_trace_archive(
         self,
@@ -705,19 +734,24 @@ class RecordsEngine:
             if existing_archive
             else default_base
         )
-        all_sessions: dict[str, dict[str, Any]] = {
-            r.key: r.data for r in self.store.list_records("session")
-        }
-        for k in deleted_sessions:
-            all_sessions.pop(k, None)
-        all_sessions.update(updated_sessions)
-        latest_gzip = sum(
-            int((s.get("log") or {}).get("gzipBytes") or 0)
-            for s in all_sessions.values()
-            if isinstance(s.get("log"), dict)
-        )
-        return {
-            "sessions": len(all_sessions),
-            "latestGzipBytes": latest_gzip,
-            "publicBase": base,
-        }
+        def size(session):
+            return int((session.get("log") or {}).get("gzipBytes") or 0)
+
+        if existing_archive is None:
+            prior = {r.key: r.data for r in self.store.list_records("session")}
+            prior.update(updated_sessions)
+            for sid in deleted_sessions:
+                prior.pop(sid, None)
+            count, latest_gzip = len(prior), sum(map(size, prior.values()))
+        else:
+            count = existing_archive.data["sessions"]
+            latest_gzip = existing_archive.data["latestGzipBytes"]
+            for sid in updated_sessions.keys() | deleted_sessions:
+                old = self.store.get_record("session", sid)
+                if old:
+                    count -= 1
+                    latest_gzip -= size(old.data)
+                if sid in updated_sessions:
+                    count += 1
+                    latest_gzip += size(updated_sessions[sid])
+        return {"sessions": count, "latestGzipBytes": latest_gzip, "publicBase": base}

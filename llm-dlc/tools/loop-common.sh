@@ -7,7 +7,7 @@ log() { printf '[%s] %s\n' "$(date '+%F %T')" "$*"; }
 # until it ends, which can be hours. This only displays, so it must outlive any
 # line it cannot read, or a closed pipe would kill claude.
 show_progress() {
-  python3 -u -c '
+  ITL_PROGRESS_SCRIPT="${BASH_SOURCE[0]}" python3 -u -c '
 import datetime, json, os, signal, socket, subprocess, sys, threading, time
 
 def say(text):
@@ -26,89 +26,15 @@ conductor_wait = int(os.environ.get("FEATURE_LOOP_CONDUCTOR_WAIT") or 900)
 over = threading.Event()  # the turn has ended by itself
 waiter = None
 
-# Optional nonblocking local channel for continuous viewer export.
-# Mirrors normalized events before console formatting; a missing, slow, or full relay can never stall the loop.
-live_sock_path = os.environ.get("ITL_VIEWER_LIVE_SOCKET") or ""
-live_spool_path = os.environ.get("ITL_VIEWER_LIVE_SPOOL") or ""
-live_text_enrolled = os.environ.get("ITL_VIEWER_LIVE_TEXT") == "enrolled"
-try:
-    live_max_spool = int(os.environ.get("ITL_VIEWER_LIVE_MAX_SPOOL_BYTES") or 2097152)
-except ValueError:
-    live_max_spool = 2097152
-live_sock = None
-if live_sock_path:
+# The relay is optional. Neither module loading nor a slow fallback file belongs on the turn path.
+mirror = None
+if os.environ.get("ITL_VIEWER_LIVE_SOCKET") or os.environ.get("ITL_VIEWER_LIVE_SPOOL"):
     try:
-        live_sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
-        live_sock.setblocking(False)
-    except OSError:
-        live_sock = None
-
-def _send_live(record):
-    if not live_sock_path and not live_spool_path:
-        return
-    try:
-        raw = (json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+        sys.path.insert(0, os.path.dirname(os.path.realpath(os.environ["ITL_PROGRESS_SCRIPT"])))
+        from viewer_export.live import LoopMirror
+        mirror = LoopMirror()
     except Exception:
-        return
-    if live_sock is not None and live_sock_path:
-        try:
-            live_sock.sendto(raw[:65000], live_sock_path)
-        except OSError:
-            pass
-    if live_spool_path:
-        try:
-            fd = os.open(live_spool_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NONBLOCK, 0o600)
-            try:
-                if os.fstat(fd).st_size + len(raw) <= live_max_spool:
-                    os.write(fd, raw)
-            finally:
-                os.close(fd)
-        except OSError:
-            pass
-
-def mirror_live(e):
-    if not live_sock_path and not live_spool_path:
-        return
-    now_dt = datetime.datetime.now(datetime.timezone.utc)
-    at = now_dt.strftime("%Y-%m-%dT%H:%M:%S") + f".{now_dt.microsecond // 1000:03d}Z"
-    meta = {
-        "at": at,
-        "session": os.environ.get("LOOP_TURN_SESSION") or None,
-        "client": os.environ.get("LOOP_TURN_CLIENT") or None,
-        "step": os.environ.get("ITL_VIEWER_LIVE_PHASE") or os.environ.get("LOOP_TURN_KIND") or None,
-        "run": os.environ.get("ITL_VIEWER_LIVE_RUN") or (os.path.basename(conductor_dir) if conductor_dir else None),
-        "entry": os.environ.get("ITL_VIEWER_LIVE_ENTRY") or None,
-        "cause": os.environ.get("ITL_VIEWER_LIVE_CAUSE") or None,
-        "headless": True,
-    }
-    etype = e.get("type")
-    if etype == "assistant":
-        who = "subagent" if e.get("parent_tool_use_id") else "agent"
-        msg = e.get("message") or {}
-        content = msg.get("content") or []
-        for block in content:
-            if not isinstance(block, dict):
-                continue
-            btype = block.get("type")
-            if btype == "tool_use":
-                _send_live({**meta, "kind": "tool", "who": who, "tool_name": str(block.get("name") or "other")})
-            elif btype == "text":
-                txt = block.get("text") or ""
-                if isinstance(txt, str) and txt.strip():
-                    _send_live({**meta, "kind": "reply", "who": who, "text": txt if live_text_enrolled else ""})
-    elif etype == "user":
-        msg = e.get("message") or {}
-        content = msg.get("content") or []
-        if isinstance(content, list):
-            for block in content:
-                if isinstance(block, dict) and block.get("type") == "tool_result" and block.get("is_error"):
-                    _send_live({**meta, "kind": "error", "who": "agent", "text": ""})
-    elif etype == "system" and e.get("subtype") == "compact_boundary":
-        _send_live({**meta, "kind": "compaction", "who": "system", "text": "Context compacted"})
-    elif etype == "system" and e.get("subtype") == "task_notification":
-        _send_live({**meta, "kind": "tool", "who": "system", "tool_name": "background-task"})
-    elif etype == "result":
-        _send_live({**meta, "kind": "lifecycle", "who": "agent", "subtype": e.get("subtype"), "is_error": bool(e.get("is_error"))})
+        pass
 
 # What the turn cost (llm-dlc/tools/session_costs.py): the two clients mean different things by the cost a turn ends
 # with, so every turn is recorded there once, as the cost of the turn alone with the total of its session beside it,
@@ -318,7 +244,8 @@ try:
             except Exception:
                 pass
         try:
-            mirror_live(read)  # before console formatting: optional nonblocking mirror
+            if mirror is not None:
+                mirror.accept(read)
         except Exception:
             pass
         try:
@@ -337,6 +264,8 @@ if not results and costs is not None and conductor_dir and os.environ.get("LOOP_
         pass
 # A question still open when the turn ends is settled before the loop reads what came of it.
 over.set()
+if mirror is not None:
+    mirror.close()
 if waiter is not None:
     waiter.join(10)
 '

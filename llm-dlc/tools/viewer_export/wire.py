@@ -380,6 +380,19 @@ def derive_record_key(row_type: str, data: dict[str, Any], *, attempt: str | Non
     return key
 
 
+def public_setting(key: str, value: Any) -> bool:
+    """Only named configuration labels cross the queue boundary, even in a seed."""
+    parts = key.split(".")
+    if len(parts) > 2 or (len(parts) == 2 and parts[0] not in {"generate", "setup", "domain", "review"}):
+        return False
+    if parts[-1] not in {
+        "client", "model", "effort", "cycles", "proofMode", "kind", "setup", "setupEffort",
+        "generate", "generateClient", "generateEffort", "review", "reviewClient", "reviewEffort", "reviewCycles",
+    }:
+        return False
+    return isinstance(value, (str, int)) and bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,79}", str(value)))
+
+
 def validate_record_key(row_type: str, key: str, data: dict[str, Any] | None = None) -> None:
     """Validate that a record key conforms to the contract and matches data when given."""
     if not isinstance(key, str) or not (1 <= len(key) <= 512):
@@ -1048,6 +1061,10 @@ def load_seed_dir(seed_dir: Path, *, allow_dev_only: bool = False) -> SeedData:
             raise SeedError(f"rows.ndjson line {idx}: data must be an object")
         validate_record_key(row_type, key, data)
         v.validate_element(row_type, data, forbid_dev_only=not allow_dev_only)
+        sources = [data] if row_type == "case" else data.get("kinds", {}).values() if row_type == "queue" else ()
+        for src in sources:
+            if any(not public_setting(k, val) for k, val in src.get("settings", {}).items()):
+                raise SeedError(f"rows.ndjson line {idx}: non-public queue setting")
         assert_no_secrets(data, label=f"seed row {idx} ({row_type}/{key})")
         sort_k = utf8_row_sort_key(row_type, key)
         if prev_sort is not None:

@@ -108,6 +108,8 @@ class StoredBatch:
     materialized_at: str | None
     reclaimed_at: str | None
     segments: tuple[wire.PreparedSegment, ...]
+    owner: str
+    blocked: bool
 
 
 class _BaseLaneStore:
@@ -129,6 +131,7 @@ class _BaseLaneStore:
         self.epoch = epoch
         self.readonly = readonly
         self.dir = self.state_root / environment / epoch
+        self.owner = wire.sha256_hex(str(self.dir).encode())
         self.db_path = self.dir / f"{self.lane}.sqlite"
         self._lock = _LaneLock(self.dir / f"{self.lane}.lock")
         self.db: sqlite3.Connection | None = None
@@ -169,6 +172,10 @@ class _BaseLaneStore:
         if self.readonly:
             raise wire.ExportError(f"{self.lane} store opened read-only")
         assert self.db is not None
+        if self.db.in_transaction:
+            # Operations on the same lane join the enclosing unit of work.
+            yield self.db
+            return
         self.db.execute("BEGIN IMMEDIATE")
         try:
             yield self.db
@@ -293,6 +300,8 @@ class _BaseLaneStore:
             materialized_at=row["materialized_at"],
             reclaimed_at=row["reclaimed_at"],
             segments=tuple(segs),
+            owner=self.owner,
+            blocked=bool(load_segments and self.lane == "records" and self.publication_blocked()),
         )
 
     def get_batch(self, batch_id: str, *, load_segments: bool = True) -> StoredBatch | None:
@@ -516,6 +525,10 @@ class RecordsStore(_BaseLaneStore):
                 recorded_at TEXT NOT NULL,
                 PRIMARY KEY(destination, batch_id)
             );
+            CREATE TABLE IF NOT EXISTS trace_destinations(
+                destination TEXT PRIMARY KEY, session_id TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS destinations_by_session ON trace_destinations(session_id);
             CREATE TABLE IF NOT EXISTS session_usage(
                 session_id TEXT NOT NULL,
                 bucket_key TEXT NOT NULL,
@@ -566,6 +579,9 @@ class RecordsStore(_BaseLaneStore):
     def set_paused(self, reason: str | None) -> None:
         with self.transaction() as db:
             self._set_meta(db, "paused_reason", reason)
+
+    def publication_blocked(self) -> bool:
+        return bool(self.shadow_mode() or self.paused_reason() or self.get_meta("needs_reanchor") == "1")
 
     def shadow_mode(self) -> bool:
         return self.get_meta("shadow_mode", "0") == "1"
@@ -628,6 +644,8 @@ class RecordsStore(_BaseLaneStore):
                         f"epoch {self.epoch} is already initialized with seed {existing_seed_id}, "
                         f"cannot adopt different seed {seed.seed_id}"
                     )
+                if accept_incomplete:
+                    self._set_meta(db, "shadow_mode", "0")
                 if clean_dests:
                     merged = sorted(set(self.destinations()) | set(clean_dests))
                     self._set_meta_json(db, "destinations_json", merged)
@@ -635,7 +653,7 @@ class RecordsStore(_BaseLaneStore):
                 assert snap_id is not None
                 row = db.execute("SELECT * FROM batches WHERE batch_id=?", (snap_id,)).fetchone()
                 assert row is not None
-                return self._row_to_batch(row, load_segments=True), False
+                return self._row_to_batch(row, load_segments=row["state"] != "reclaimed"), False
 
             items = [
                 wire.BatchItem(
@@ -903,20 +921,19 @@ class RecordsStore(_BaseLaneStore):
                 )
 
         with self.transaction() as db:
-            # Load existing hashes and origins for touched types.
-            touched_types = (
-                {t for t, _k, _d, _at in upserts}
-                | complete_set
-                | {t for t, _k, _at in explicit_deletions}
-            )
+            # Only a complete inventory needs every key of a type. A targeted session
+            # correction should not read unrelated history.
             existing: dict[tuple[str, str], tuple[str, str]] = {}
-            if touched_types:
-                placeholders = ",".join("?" for _ in touched_types)
-                for row in db.execute(
-                    f"SELECT type, key, logical_hash, origin FROM records WHERE type IN ({placeholders})",
-                    tuple(sorted(touched_types)),
-                ).fetchall():
-                    existing[(row["type"], row["key"])] = (row["logical_hash"], row["origin"])
+            for kind in complete_set:
+                for row in db.execute("SELECT key,logical_hash,origin FROM records WHERE type=?", (kind,)):
+                    existing[(kind, row["key"])] = (row["logical_hash"], row["origin"])
+            targeted = upsert_keys | {(t, k) for t, k, _at in explicit_deletions}
+            for kind, key in targeted:
+                if kind not in complete_set:
+                    previous = db.execute("SELECT logical_hash,origin FROM records WHERE type=? AND key=?",
+                                          (kind, key)).fetchone()
+                    if previous:
+                        existing[(kind, key)] = (previous["logical_hash"], previous["origin"])
 
             batch_items: list[wire.BatchItem] = []
             record_writes: list[tuple[str, str, dict[str, Any], str, str]] = []
@@ -1028,6 +1045,19 @@ class RecordsStore(_BaseLaneStore):
         return stored
 
     # ---- Usage-day session contribution index & file cursors ----------------
+
+    def replace_destinations(self, entries: dict[str, list[str]], *, reset=False):
+        with self.transaction() as db:
+            if reset:
+                db.execute("DELETE FROM trace_destinations")
+            for sid, names in entries.items():
+                db.execute("DELETE FROM trace_destinations WHERE session_id=?", (sid,))
+                db.executemany("INSERT INTO trace_destinations VALUES (?,?)", ((n, sid) for n in set(names)))
+
+    def sessions_for_destinations(self, names):
+        assert self.db is not None
+        return {row[0] for name in names for row in self.db.execute(
+            "SELECT session_id FROM trace_destinations WHERE destination=?", (name,))}
 
     def replace_session_usage(
         self, session_id: str, buckets: Sequence[dict[str, Any]]
@@ -1360,6 +1390,9 @@ class LiveStore(_BaseLaneStore):
         assert self.db is not None
         row = self.db.execute("SELECT * FROM legs WHERE stream_id=?", (stream_id,)).fetchone()
         return dict(row) if row is not None else None
+
+    def has_run(self, name: str) -> bool:
+        return self.db.execute("SELECT 1 FROM legs WHERE run_name=? LIMIT 1", (name,)).fetchone() is not None
 
     def active_legs(self) -> list[dict[str, Any]]:
         assert self.db is not None

@@ -167,6 +167,7 @@ def read_authority_snapshot(repo_root: Path) -> AuthoritySnapshot:
     latest_event_id: str | None = None
     if ledger_path.exists():
         with writer_ledger.Ledger(ledger_path, readonly=True) as ledger:
+            ledger.db.execute("BEGIN")
             ledger_cursor = ledger.cursor()
             last = ledger.last_event()
             if last is not None:
@@ -205,26 +206,48 @@ def read_ledger_batch(
     if ledger_path is None or not ledger_path.exists():
         return [], None
     with writer_ledger.Ledger(ledger_path, readonly=True) as ledger:
+        ledger.db.execute("BEGIN")
         anchor = ledger.event_at(after_seq) if after_seq > 0 else None
         events = ledger.scan_events(after_seq=after_seq, limit=limit)
     return events, anchor
+
+
+def confirmed_checkpoint(snapshot: AuthoritySnapshot) -> dict | None:
+    """Look up the last confirmed transition at or before the captured event boundary."""
+    if not snapshot.ledger_path:
+        return None
+    with writer_ledger.Ledger(snapshot.ledger_path, readonly=True) as ledger:
+        row = ledger.db.execute(
+            "SELECT payload FROM events WHERE seq<=? AND kind='DevelopCheckpointPublished' ORDER BY seq DESC LIMIT 1",
+            (snapshot.latest_seq,),
+        ).fetchone()
+    return json.loads(row["payload"]) if row else None
 
 
 def read_ledger_views(
     ledger_path: Path | None,
     *,
     prefix: str | None = None,
+    aggregates: set[str] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Short read-only snapshot of materialized views in events.sqlite."""
     if ledger_path is None or not ledger_path.exists():
         return {}
     with writer_ledger.Ledger(ledger_path, readonly=True) as ledger:
-        return ledger.views_snapshot(prefix=prefix)
+        if aggregates is None:
+            return ledger.views_snapshot(prefix=prefix)
+        rows = ledger.db.execute(
+            "SELECT aggregate,seq,payload FROM views WHERE aggregate IN (SELECT value FROM json_each(?))",
+            (json.dumps(sorted(aggregates)),),
+        )
+        return {r["aggregate"]: {"seq": r["seq"], "payload": json.loads(r["payload"])} for r in rows}
 
 
-def read_public_transfer_states(ledger_path: Path | None) -> dict[str, dict[str, Any]]:
+def read_public_transfer_states(ledger_path: Path | None, *, aggregates: set[str] | None = None) -> dict[str, dict[str, Any]]:
     """Short read-only snapshot of latest PublicTransferRequested delivery per destination aggregate."""
     if ledger_path is None or not ledger_path.exists():
+        return {}
+    if aggregates is not None and not aggregates:
         return {}
     out: dict[str, dict[str, Any]] = {}
     conn = sqlite3.connect(
@@ -239,8 +262,9 @@ def read_public_transfer_states(ledger_path: Path | None) -> dict[str, dict[str,
             FROM events e
             JOIN deliveries d ON d.event = e.id
             WHERE e.kind = 'PublicTransferRequested'
+              AND (? IS NULL OR json_extract(e.payload,'$.aggregate') IN (SELECT value FROM json_each(?)))
             ORDER BY e.seq
-            """
+            """, (None, None) if aggregates is None else (1, json.dumps(sorted(aggregates)))
         ).fetchall()
         for r in rows:
             payload = json.loads(r["payload"])
@@ -284,6 +308,8 @@ def verify_history_continuity(
             f"to {snapshot.baseline_oid!r} (restored or reinitialized authority)"
         )
     stored_journal = stored_baseline.get("journal")
+    if not snapshot.journal_oid or not snapshot.line_sha or not snapshot.ledger_path:
+        return "writer journal, canonical line or ledger unavailable"
     if stored_journal and snapshot.journal_oid:
         if not is_ancestor(repo_root, stored_journal, snapshot.journal_oid):
             return (
