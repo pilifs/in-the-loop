@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-released-match-empty-home: `setup.py released` looks for the git mirror under the job's empty home, so a released-inputs fallback cannot run
+### VF-133: `setup.py released` looks for the git mirror under the job's empty home, so a released-inputs fallback cannot run
 
 - **Status**: open. For main:2 or main:4: a fix in `jobs/` (the job sandbox or `setup.py released`), then rerun spring-04-batch's J09 and J10 pins unchanged.
 - **Raised**: 2026-12-14 by the watcher, from the spring-04-batch setup.
