@@ -20,6 +20,12 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-132: two qualified release reviews wait for a landing to be published, and a run on the writer line cannot publish or reuse one itself
 
+- **Brief 21, private verification of items 1–4.** [Staging tests](../llm-dlc/tools/test_writer_staging.py)
+  publish two synthetic cases through maintenance after a private model reuse, and reconstruct five
+  conflicting outputs without replacing local edits. [Private checks](../llm-dlc/tools/test_writer_private.py)
+  cover custody, projection lag and collection timing. A delayed-setup test also exposed a
+  runner releasing a claim during the view. The [reader](../jobs/pipeline.py) now continues
+  to the completed-result spool when that individual claim disappears. The original cases still require watcher readback.
 - **Brief 21, private verification of item 2.** Maintenance parks intake until registration lands.
   [Review tests](../llm-dlc/tools/test_writer_review.py) check reawakening and publication.
 

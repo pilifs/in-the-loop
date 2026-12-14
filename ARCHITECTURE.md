@@ -403,13 +403,29 @@ An operator can inspect a command, its individual deliveries or the trace at one
 
 The keeper retains the staged result until the writer line holds the same receipt bytes. A restart
 can finish the release after admission. Before starting a runner the watcher checks the jobs still
-listed as runnable against the spool to catch results that arrived during the view. The pipeline caches result IDs by immutable head and resolves
+listed as runnable against the spool to catch results that arrived during the view. The pipeline reads claims before the spool so a claim released during the listing can yield its finished result. It caches result IDs by immutable head and resolves
 write-once job paths together. Paths changed more than once use their own Git history, including merge
 resolutions. A result held by another head awaits
 collection. The review worker retains the registration, plan, original receipts and renderer version. It verifies
 every generated file and installs the complete review through one scoped writer transaction. Its logical submission
 recovers an acknowledgement lost after that transaction. Independent consumers render the candidate register,
 test costs, script inventory and metrics from committed inputs. [Review publication](llm-dlc/tools/writer_reviews.py) · [Generated files](llm-dlc/tools/writer_projections.py)
+
+A private producer can request a collected result with `submit --use-result JOB`.
+[Result inputs](jobs/result_inputs.py) pins the admitted revision and collector digest, then reconstructs
+and verifies the output tree inside the downstream export. A separate receipt distinguishes applied,
+retained, empty and reconstructed outputs. [Staged reviews](llm-dlc/tools/writer_staging.py) bind
+`project-publish --stage` to the prepared case and the canonical collector. An application that reuses a
+staged Lean model must share the producer and descend from that preparation. Both job export and
+publication requalify the original kernel receipt. Maintenance publishes the landed review independently.
+
+The revision-bound `check --trace-inputs --json` checks inputs independently of summary and metrics
+projections. Its cached verdicts are scoped to that check. A private check verifies the producer's
+pinned segments and scans their bytes. A missing projection
+for that preparation is pending. The inventory test allows the private line's own script changes.
+The collector can wait for a recent batch to settle, with a 45-second quiet period and a 120-second
+age limit. Failed results, readiness resolutions and interrupted collections bypass the delay.
+New metrics deliveries use the same quiet period and deadline. [Job inputs](jobs/README.md#collected-inputs-in-a-private-workspace)
 
 The queue owns the approved brief, prerequisites and operator hold. The run controller owns the selected
 parent, per-leg reservation and launcher receipt. A worker with a lost spawn acknowledgement waits for evidence

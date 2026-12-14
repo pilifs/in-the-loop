@@ -373,6 +373,11 @@ def code_files(root=None):
     found = [p for folder, pattern in (("jobs", "*.py"), ("jobs/workloads", "*.py"), ("jobs/schema", "*.json"), ("verification", "pipeline.py"),
                                        ("verification", "layout.py"), ("verification", "capture.py"), ("verification/schema", "*.json"))
              for p in sorted((root / folder).glob(pattern)) if not p.name.startswith("test_")]
+    # The export reader also requalifies private model selections before exposing them to a job.
+    for name in ("writer_staging.py", "writer_reviews.py", "review_preparation.py", "project_lean.py"):
+        path = root / "llm-dlc/tools" / name
+        if path.is_file():
+            found.append(path)
     return sorted(set(found))
 
 
@@ -1059,6 +1064,10 @@ def project_problems(job, source):
                 if header.split()[0] not in (b"100644", b"100755"):
                     raise ValueError(f"project input is not a regular file: {os.fsdecode(name)}")
                 yield os.fsdecode(name)
+    if job.get("resultInputs"):
+        import result_inputs
+        if errors := result_inputs.admission(ROOT, job["resultInputs"]):
+            return errors
     return project_inputs.admission(job, source, show_many, list_files)
 
 
@@ -2306,6 +2315,10 @@ class Runner:
         if archive.returncode != 0:
             raise RuntimeError(f"git archive {source}: {archive.stderr.decode().strip()}")
         subprocess.run(["tar", "-x", "-C", str(work)], input=archive.stdout, check=True)
+        if job.get("resultInputs"):
+            import result_inputs
+            entry["stage"] = "prepare collected result inputs"
+            result_inputs.export(ROOT, source, work, job["resultInputs"])
         for link in self.runner["link"]:
             src, dst = ROOT / link, work / link
             if src.exists() and not dst.exists():
@@ -3843,6 +3856,23 @@ def result_view(result, where, path=None):
             "collection": result.get("collected")}
 
 
+def live_claims(directory):
+    """Read the claim listing before the spool. A runner can finish between those reads."""
+    claims = {}
+    if directory.exists():
+        for path in directory.iterdir():
+            try:
+                claims[path.name] = json.loads(path.read_text() or "{}")
+            except FileNotFoundError:
+                # A released claim disappears after its result becomes visible.
+                # Still report a missing state directory or a broken link.
+                if not directory.is_dir() or path.is_symlink():
+                    raise
+            except ValueError:
+                claims[path.name] = {}
+    return claims
+
+
 def lifecycle_view(config, revs, full=()):
     """The one view of every job: its admission, its scheduling state with the reason, its claim, its attempts,
     its result and what was collected of it (`itl-job-lifecycle/v1`). `status`, `wait` and the keepers render or
@@ -3853,12 +3883,7 @@ def lifecycle_view(config, revs, full=()):
     diagnostics, available = [], {"queue": "available", "live": "available", "collected": "available", "otherHeads": "available"}
     claims, staged, has_attempts = {}, {}, set()
     try:
-        if (state / "claims").exists():
-            for path in (state / "claims").iterdir():
-                try:
-                    claims[path.name] = json.loads(path.read_text() or "{}")
-                except ValueError:
-                    claims[path.name] = {}
+        claims = live_claims(state / "claims")
         if (state / "results").exists():
             for path in sorted((state / "results").iterdir()):
                 try:
@@ -5831,6 +5856,12 @@ def cmd_submit(args):
             sys.exit(f"--link {link!r}: use KIND:VALUE, such as example:104 or path:lib/src/tla.rs")
         links.setdefault(key + "s" if not key.endswith("s") else key, []).append(value)
     job["submitted"] = submitted_by(args, at, job.get("submitted"))
+    if getattr(args, "use_result", None):
+        import result_inputs
+        try:
+            job.setdefault("resultInputs", []).extend(result_inputs.pins(ROOT, args.use_result))
+        except ValueError as exc:
+            sys.exit(str(exc))
     if args.revision and v2:
         job["source"] = {"revision": args.revision}
     elif args.revision:
@@ -6276,6 +6307,8 @@ def main(argv=None):
     p.add_argument("--cwd", help="the steps' directory, relative to the repo root")
     p.add_argument("--expect-exit", type=int, help="the exit code that counts as a pass (default 0)")
     p.add_argument("--output", action="append", help="a file or directory the job writes that should come back; repeatable")
+    p.add_argument("--use-result", action="append", metavar="JOB",
+                   help="pin this canonical receipt and export its result tree to the job, repeatable")
     p.add_argument("--requires", action="append", help="java javac jbmc tlc cargo jvmcontract gradle maven, or any command; repeatable")
     p.add_argument("--priority", type=int, help="higher runs first (default 0)")
     p.add_argument("--revision", help="run at this commit instead of the one that commits the job file")

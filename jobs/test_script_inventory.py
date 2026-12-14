@@ -9,6 +9,7 @@ audit.py and qualify.py by putting their folder on the import path.
 """
 
 import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -20,14 +21,59 @@ import script_inventory as inventory  # noqa: E402
 
 sys.path.append(str(ROOT / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+
+def pending_scripts(root):
+    """The worker's own script changes await the post-admission projection."""
+    sys.path.append(str(ROOT / "llm-dlc/tools"))
+    import queue_state
+    from writer_workspace import LINE, configured
+    import run_common
+
+    authority = configured(root)
+    if not authority or authority.mode()["mode"] != "active" or queue_state.watcher_root(root) == root.resolve():
+        return set()
+    parents = run_common.working_parents(root)
+    if len(parents) != 1:
+        return set()
+    base = authority.call("merge-base", authority.ref(LINE), parents[0]).decode().strip()
+    return set(authority.changes(base, parents[0]))
 
 
 class TheInventoryAsCommitted(unittest.TestCase):
     def test_every_script_under_verification_has_a_row_and_no_row_is_of_a_script_that_is_gone(self):
         listed = {row["script"] for row in json.loads((ROOT / "verification/scripts.json").read_text())["scripts"]}
         there = set(inventory.scripts(inventory.tracked(ROOT)))
-        self.assertEqual(there, listed, "a script was added or removed under verification/: run `python3 jobs/script_inventory.py --write`, "
+        pending = pending_scripts(ROOT) if there != listed else set()
+        self.assertEqual(there - pending, listed - pending, "a script was added or removed under verification/: run `python3 jobs/script_inventory.py --write`, "
                                         "read its row, and commit verification/scripts.md and verification/scripts.json with the change")
+
+    @cost("tool")
+    def test_only_the_private_addition_can_await_the_writer_projection(self):
+        sys.path.append(str(ROOT / "llm-dlc/tools"))
+        import test_commit_writer
+        from unittest import mock
+
+        f = test_commit_writer.Writer()
+        f.setUp()
+        self.addCleanup(f.tearDown)
+        self.addCleanup(f.doCleanups)
+        private = f.root.parent / "private"
+        f.jj("workspace", "add", "--colocate", "--name", "private", "-r", f.base, str(private))
+        folder = private / "verification"
+        folder.mkdir()
+        (folder / "new.py").write_text("print(1)")
+        (folder / "scripts.json").write_text('{"scripts": []}')
+        subprocess.run(["jj", "commit", "-m", "Add a script"], cwd=private, check=True, capture_output=True)
+        self.assertIn("verification/new.py", inventory.scripts(inventory.tracked(private)))
+        self.assertFalse(pending_scripts(f.root))
+        with mock.patch.object(sys.modules[__name__], "ROOT", private):
+            self.test_every_script_under_verification_has_a_row_and_no_row_is_of_a_script_that_is_gone()
+            (folder / "scripts.json").write_text('{"scripts": [{"script": "verification/unrelated.py"}]}')
+            with self.assertRaises(AssertionError):
+                self.test_every_script_under_verification_has_a_row_and_no_row_is_of_a_script_that_is_gone()
 
     def test_every_row_has_one_of_the_classes_and_the_totals_add_up(self):
         document = json.loads((ROOT / "verification/scripts.json").read_text())

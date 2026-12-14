@@ -29,6 +29,22 @@ del test_formats   # its tests are its own: only the helper is used here
 
 
 class CollectorAncestry(unittest.TestCase):
+    def test_released_claim_does_not_hide_a_finished_job_or_mask_a_broken_state_directory(self):
+        import pipeline
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            gone, held = directory / "finished", directory / "running"
+            held.write_text('{"pid": 42}')
+            with mock.patch.object(Path, "iterdir", return_value=iter([gone, held])):
+                self.assertEqual(pipeline.live_claims(directory), {"running": {"pid": 42}})
+            with mock.patch.object(Path, "read_text", side_effect=PermissionError("unreadable")):
+                with self.assertRaises(PermissionError):
+                    pipeline.live_claims(directory)
+            gone.symlink_to(directory / "missing")
+            with self.assertRaises(FileNotFoundError):
+                pipeline.live_claims(directory)
+
+
     def test_reversing_scratch_heads_cannot_replace_the_admitted_receipt(self):
         import pipeline
         job = "20261209-010203-fixture"

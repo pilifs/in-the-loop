@@ -31,7 +31,10 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def collect_inputs(authority, revision, pair, view, root):
+def collect_inputs(authority, revision, pair, view, root, *, collected_at=None):
+    from promotion_records import layout
+
+    receipts_at = collected_at or revision
     case = project_pr.folder(pair)
     writer_outputs.materialize(authority, revision, [case], root)
     plan_path = root / case / "plan.json"
@@ -42,15 +45,25 @@ def collect_inputs(authority, revision, pair, view, root):
         if pair.get(field) != registered.get(field):
             raise WriterError("review registration changed at " + field)
     plan = read(plan_path)
-    inputs = [plan, registered, *preparation.qualification_inputs(root,plan)]
+    launches = [r["launch"]["path"] for r in plan.get("firstEvidence", {}).get("rules", []) if r.get("launch")]
+    writer_outputs.materialize(authority, revision, launches, root)
+    inputs = [plan, registered, *preparation.qualification_inputs(root, plan)]
     if (root / case / "handoff.json").is_file():
         inputs.append(read(root / case / "handoff.json"))
     selected = plan.get("verificationBatch") or {"name": pair["entry"] + "-proof", "row": "review"}
     batch = Path("verification/batches") / (selected["name"] + ".json")
     references = set(preparation.input_paths(inputs))
-    writer_outputs.materialize(authority, revision, [batch, *references], root)
-    referenced = set(JOB.findall(json.dumps(inputs)))
+    results = {p for p in references if p.is_relative_to("verification/results")}
+    writer_outputs.materialize(authority, revision, [batch, *(references - results)], root)
+    writer_outputs.materialize(authority, receipts_at, results, root)
+    referenced = preparation.referenced_jobs(json.dumps(inputs))
     jobs = {row["id"] for row in view.get("jobs", []) if row["id"] in referenced}
+    # Private staging and automatic intake have no complete queue view. Include each named collector
+    # already present at the selected revision, independently of which delivery woke this review.
+    for job in referenced - jobs:
+        names = [layout.result_rel(job, shape) + "/result.json" for shape in ("flat", "shards")]
+        if authority.call("--literal-pathspecs", "ls-tree", "-z", receipts_at, "--", *names):
+            jobs.add(job)
     for rule in plan.get("firstEvidence",{}).get("rules",[]):
         jobs.add(rule["collector"]["job"])
         jobs.update(r["job"] for r in rule.get("nativeRechecks",{}).values())
@@ -64,9 +77,12 @@ def collect_inputs(authority, revision, pair, view, root):
     for job in sorted(jobs):
         if not re.fullmatch(r"[A-Za-z0-9._-]+", job):
             raise WriterError("invalid registered proof job")
-        names = [Path("verification/results") / job[:4] / job[4:6] / job[6:8] / job, Path("verification/results") / job]
-        writer_outputs.materialize(authority, revision, names, root)
-        receipt = next((root / rel / "result.json" for rel in names if (root / rel / "result.json").is_file()), None)
+        names = [layout.result_rel(job, shape) for shape in ("flat", "shards")]
+        writer_outputs.materialize(authority, receipts_at, names, root)
+        found = [root / rel / "result.json" for rel in names if (root / rel / "result.json").is_file()]
+        if len(found) > 1 and preparation.sha(found[0]) != preparation.sha(found[1]):
+            raise WriterError("conflicting copies of collector receipt " + job)
+        receipt = found[0] if found else None
         prior = rows.get(job, {"id": job, "state": "queued"})
         if receipt:
             result = read(receipt)
@@ -76,11 +92,12 @@ def collect_inputs(authority, revision, pair, view, root):
             if claimed and claimed != preparation.sha(receipt):
                 raise WriterError("collector receipt differs from the canonical result")
             rows[job] = {**prior, "state": "collected", "result": {"where": "collected", "status": result["status"]}}
-            extra = [item["path"] for item in result.get("outputs", []) if Path(item["path"]) in references
-                     or plan.get("retainedAttempt", {}).get("job") == job
-                     and preparation.delivered_run_member(pair, plan, job, Path(item["path"]))]
-            writer_outputs.materialize(authority, revision, extra, root)
-        elif prior.get("result"):
+            extra = [item["path"] for item in result.get("outputs", [])
+                     if (Path(item["path"]) in references
+                         or preparation.delivered_run_member(pair, plan, job, Path(item["path"])))
+                     and not (root / item["path"]).exists()]
+            writer_outputs.materialize(authority, receipts_at, extra, root)
+        elif collected_at or prior.get("result"):
             raise WriterError("awaiting canonical collection of " + job)
     return {"jobs": list(rows.values())}
 

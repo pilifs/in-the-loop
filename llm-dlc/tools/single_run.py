@@ -1846,9 +1846,11 @@ def jobs_next(run: Run, batch, came, flagged) -> str:
     if queue.get("phase") == "review" or data.get("review"):
         return f"{ready}. Continue the review with `single_run.py review {run.name}`."
     note = f"{ready}. `single_run.py start {run.name}` continues the run"
-    if came and workspace and not (queue.get("watcherLanding") or workspace.startswith("proof-line-")):
+    if came and workspace:
         from writer_workspace import configured
-        if not configured(run.root):
+        if configured(run.root):
+            note += ". A later job can read a collected result with `jobs/pipeline.py submit --use-result JOB`."
+        elif not (queue.get("watcherLanding") or workspace.startswith("proof-line-")):
             note += (f". Its results are committed on this line, outside {workspace}. "
                      f"Use `single_run.py land {run.name}` first so start can bring the workspace up to date.")
     return note

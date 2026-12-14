@@ -4632,6 +4632,9 @@ def cli_project_publish(root: Path, args: argparse.Namespace):
     import project_review
     pair = project_pr.lookup(root, args.url, args.revision, args.assessment)
     try:
+        if getattr(args, "stage", False):
+            import writer_staging
+            return print(json.dumps(writer_staging.stage(root, pair), indent=2))
         review = project_review.publish(root, pair, project_evidence.job_setup.queue_view())
     except (KeyError, ValueError, OSError, project_evidence.job_setup.Problem) as exc:
         raise Problem(f"cannot publish the project review: {exc}") from None
@@ -5511,6 +5514,8 @@ def queue_parser() -> argparse.ArgumentParser:
     publication = sub.add_parser("project-publish", help="render the review from the registered plan and collected receipts")
     publication.add_argument("url")
     publication.add_argument("--revision")
+    publication.add_argument("--stage", action="store_true",
+                             help="qualify this private prepared case against canonical collector receipts")
     sub.add_parser("inbox", help="add the inbox's new briefs")
     for c in ("list", "status"):
         view = sub.add_parser(c, help="the queue or a submitted PR")

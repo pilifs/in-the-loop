@@ -1,7 +1,7 @@
 """Pinned original assessment evidence and its outcome rules."""
 import json
 import re
-import subprocess
+import git_objects
 
 import project_pr
 from project_evidence import digest
@@ -11,8 +11,7 @@ def original_bytes(root, revision, path):
     from review_preparation import git_root
     if not re.fullmatch("[a-f0-9]{40}", revision):
         raise project_pr.Problem("evidence reuse needs the full immutable repository commit")
-    source = subprocess.run(["git", "-C", str(git_root(root)), "cat-file", "blob", revision + ":" + path.as_posix()],
-                            capture_output=True)
+    source = git_objects.git(git_root(root), "--no-replace-objects", "cat-file", "blob", revision + ":" + path.as_posix())
     if source.returncode:
         raise project_pr.Problem(f"prior evidence is unavailable at {revision[:12]} in {path}")
     return source.stdout

@@ -98,6 +98,29 @@ def release_staged(root, jobs):
         raise Problem("staged result release needs attention: " + (result.stderr or result.stdout).strip()[-600:])
 
 
+def batch_settling(status, *, now=None):
+    """One look's grace for a burst, at most two minutes from the oldest finish."""
+    from datetime import datetime, timezone
+
+    now = now or datetime.now(timezone.utc)
+    batches = {(row.get("batch") or {}).get("id") for row in status["jobs"] if row["state"] == "running"}
+    batches.discard(None)
+    finished = [row for row in status["jobs"] if row["state"] == "finished"]
+    if not batches or not finished:
+        return False
+    ages = []
+    for row in finished:
+        result = row.get("result") or {}
+        if ((row.get("batch") or {}).get("id") not in batches or row.get("workload") == "resolution"
+                or row.get("purpose") == "resolve" or result.get("status") != "passed"):
+            return False
+        try:
+            ages.append((now - datetime.fromisoformat(result.get("finishedAt"))).total_seconds())
+        except (TypeError, ValueError):
+            return False
+    return 0 <= min(ages) < 45 and max(ages) < 120
+
+
 def collect(run: Run) -> dict | None:
     """Collect the results that are back (jobs/pipeline.py collect --json) and commit them with the paths a commit
     of results holds and nothing else (`sync.py commit --only $(pipeline.py commit-paths)`), as the verification
@@ -113,6 +136,9 @@ def collect(run: Run) -> dict | None:
         interrupted = staging.is_dir() and next(staging.glob("*/*/result.json"), None) is not None
         if not status or not (in_state(status, "finished") or status.get("collectedNotCommitted")
                               or status.get("stagedForRelease") or interrupted):
+            return project_deliveries(run)
+        if (not interrupted and not status.get("collectedNotCommitted") and not status.get("stagedForRelease")
+                and batch_settling(status)):
             return project_deliveries(run)
         r = pipeline(root, "collect", "--json", "--keep-staged")
         try:

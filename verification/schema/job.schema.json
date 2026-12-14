@@ -96,6 +96,19 @@
         }
       }
     },
+    "resultInputs": {
+      "description": "Immutable canonical receipts to materialize under verification/results in the job export.",
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {
+        "type": "object", "required": ["job", "canonicalCommit", "receiptSha256"], "additionalProperties": false,
+        "properties": {
+          "job": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"},
+          "canonicalCommit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+          "receiptSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "review": {"type": "object", "description": "The staged model selection to requalify from its immutable inputs."}
+        }
+      }
+    },
     "projectWork": {
       "description": "The frozen project files and ordered work key checked before a generated project job may start.",
       "type": "object", "required": ["directory", "key", "inputs"], "additionalProperties": false,

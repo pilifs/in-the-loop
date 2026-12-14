@@ -112,6 +112,12 @@ def schedule(authority, event):
                 {"revision": revision, "handler": consumer},
                 [consumer],
             )
+        if "metrics" in consumers:
+            # Debounce only unclaimed work. A retry retains its own backoff and a
+            # lease remains solely its worker's. Bound postponement per request.
+            ledger.db.execute("""UPDATE deliveries SET due=min(created+120, (
+                SELECT max(created)+45 FROM deliveries WHERE consumer='metrics' AND state='pending'
+            )) WHERE consumer='metrics' AND state='pending' AND tries=0""")
     return {"reviews": reviews, "projections": sorted(consumers)}
 
 
