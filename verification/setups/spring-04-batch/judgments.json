@@ -43,5 +43,12 @@
     "what": "Signatures are checked against the keys the S01-S50 Spring Boot setup retained (Mahmoud Ben Hassine's key and GitHub's web-flow key among them); no key was looked up",
     "why": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys is the folder a setup retained that holds the Spring Batch lead's key (fmbenhassine.gpg, which verified S24's Spring Batch revision) and web-flow.gpg.",
     "at": "2026-12-14T21:06:23+00:00"
+  },
+  {
+    "by": "setup agent of spring-04-batch (Claude Opus 5.5)",
+    "what": "J01's Maven 3.8.6 distribution (its pins' wrapper) is pinned by the SHA-512 that Apache publishes at https://archive.apache.org/dist/maven/maven-3/3.8.6/binaries/apache-maven-3.8.6-bin.zip.sha512, written into the request",
+    "why": "The second pin job found no checksum beside the wrapper's distribution URL on Maven Central (.sha256 HTTP 404, no .sha512), so nothing pinned it. The skill's remedy for a blocked tool is a digest from the publisher's own page: the Apache Maven project's archive states this SHA-512 for the same file name. The resolution fetches the zip from Central and holds it to that digest, so a wrong value would show as a digest mismatch, not pass silently.",
+    "case": "J01",
+    "at": "2026-12-14T21:10:52+00:00"
   }
 ]
