@@ -1,0 +1,32 @@
+[
+  {
+    "by": "setup agent of spring-01-core (Claude Opus 5.5)",
+    "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan",
+    "why": "The brief is queued as a Brief Workflow entry (kind pull-requests), copied unchanged from ~/code/scripts/analysis/spring-01-core.md; it has no .routing.json sibling and no file in the repository or the analysis folder holds its decision digests. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares the pins and tasks by case label (C01-C10) and leaves any registration to the domain run.",
+    "rely": "may",
+    "at": "2026-12-14T07:59:09+00:00"
+  },
+  {
+    "by": "setup agent of spring-01-core (Claude Opus 5.5)",
+    "what": "Every case uses the task template with the runtime closure kept: spring-core for C01-C09, spring-context for C10",
+    "why": "The brief asks for the original module on each side with an independently compiled caller and an ordered classpath (spring-core for the first nine cases, matching spring-context dependencies for the last). The runtime closure gives each side's module jar, its sibling jars at the same pin and the resolved runtime scope by digest, so the domain agent writes its classpath with jobs/classpath.py rather than by hand.",
+    "rely": "may",
+    "at": "2026-12-14T07:59:09+00:00"
+  },
+  {
+    "by": "setup agent of spring-01-core (Claude Opus 5.5)",
+    "what": "C01 and C03 are ready at the level builds, with no test named",
+    "why": "Neither landing changed a test class (C01: LinkedCaseInsensitiveMap.java only; C03: AnnotationAttributes.java only, the maintainer's tests came later in cd219151, outside the comparison). The brief names no regression to see run for them; its claims are the domain agent's JVM observations on the built jars, which builds supports.",
+    "case": "C01",
+    "rely": "may",
+    "at": "2026-12-14T07:59:09+00:00"
+  },
+  {
+    "by": "setup agent of spring-01-core (Claude Opus 5.5)",
+    "what": "C09 runs its landed abstract test through its concrete subclasses, with no case option",
+    "why": "The landing changed AbstractMethodMetadataTests (abstract); the template runs an abstract landed class through its concrete subclasses in the same test tree (DefaultMethodMetadataTests, which reads via MetadataReaderFactory and so the class-file reader on JDK 25, and StandardMethodMetadataTests). The build runs on JDK 25, the brief's common JDK for C09.",
+    "case": "C09",
+    "rely": "may",
+    "at": "2026-12-14T07:59:10+00:00"
+  }
+]
