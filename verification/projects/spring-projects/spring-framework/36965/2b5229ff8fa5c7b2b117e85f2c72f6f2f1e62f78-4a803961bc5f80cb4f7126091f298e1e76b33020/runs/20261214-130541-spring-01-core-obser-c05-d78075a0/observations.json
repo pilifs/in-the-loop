@@ -1,0 +1,87 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "261544f4c62808634f99f27e81df5906700175a6b94813ebe2ea1c8d8224e4d3",
+  "runtimeSha256": "1d045b1dcd42230cf59c197195c894687177065c0500162a330be693a7b78a37",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "f087f780ade6641d7562d2d58dfd3501ee1ee0fd6ca911fb8a0a3961535d1a79"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Expression.class": "395f2e5d74b3c8798e0ae947b14d9807f5d8557407ab4cbba2dd743eee7da560",
+        "PublicCaller$Output$1.class": "9664a0a4672fa29a608939bd7570c7e3effdded24c8605c05c753d1bd55173e6",
+        "PublicCaller$Output$2.class": "fee0631bcdca2d6a2ea5150d4c5ec8104e36fdc2c78d0d32d9b762f380db7355",
+        "PublicCaller$Output.class": "69b93303d6e0835c645c3ddd602f4852f58ca622d0d6cd0a21dce121458cd2ac",
+        "PublicCaller.class": "de237af1199efe7d1595d46a46a498d4f30dfa5954ad5f0d34afb1792963fa9a",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "C05.1",
+          "outcome": {
+            "return": "expression=[InfinityF] compiled=false errors=[compiler.err.cant.resolve.location]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C05.2",
+          "outcome": {
+            "return": "expression=[-InfinityF] compiled=false errors=[compiler.err.cant.resolve.location]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C05.3",
+          "outcome": {
+            "return": "expression=[0.5F] compiled=true type=java.lang.Float value=0.5 nan=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "C05.4",
+          "outcome": {
+            "return": "expression=[(double) NaN] compiled=false errors=[compiler.err.cant.resolve.location] / expression=[NaNF] compiled=false errors=[compiler.err.cant.resolve.location]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C05.1",
+          "outcome": {
+            "return": "expression=[java.lang.Float.POSITIVE_INFINITY] compiled=true type=java.lang.Float value=Infinity nan=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C05.2",
+          "outcome": {
+            "return": "expression=[java.lang.Float.NEGATIVE_INFINITY] compiled=true type=java.lang.Float value=-Infinity nan=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C05.3",
+          "outcome": {
+            "return": "expression=[0.5F] compiled=true type=java.lang.Float value=0.5 nan=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "C05.4",
+          "outcome": {
+            "return": "expression=[java.lang.Double.NaN] compiled=true type=java.lang.Double value=NaN nan=true / expression=[java.lang.Float.NaN] compiled=true type=java.lang.Float value=NaN nan=true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
