@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-062027-brief-20-cli-443-on-original-jars-and-ob-8b2772f8bc20",
+  "title": "Brief 20 CLI 443 on original jars and observable output",
+  "description": "Check the exact two original dependency-free jar digests and caller bytecode, replay padding 3 through 8 on the JVM and exercise the registered predicate with explicit System.out scope. Compare default refusal, explicitly ignored writes and observable stream state. Keep all first blockers and exact JVM counterexamples.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "jvmcontract-20",
+  "submitted": {
+    "at": "2026-12-14T06:20:27+00:00",
+    "session": "01a270d9-06b8-7942-b0df-e9be2af39019",
+    "run": "single-20-strict-native-pr-verifier-expansion"
+  },
+  "needs": [
+    {
+      "readiness": "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d"
+    }
+  ],
+  "requires": [
+    "git",
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "4G",
+    "duration": "4m",
+    "timeout": "18m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check formatter calls and output boundaries",
+      "run": "python3 verification/experiments/jvmcontract-20/cli.py",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-20/commons-cli.json"
+  ]
+}

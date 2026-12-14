@@ -1,0 +1,69 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "jvmcontract-20-dispatch",
+  "title": "Brief 20 dispatch strict native PR gates",
+  "created": "2026-12-14T06:24:09+00:00",
+  "template": {
+    "title": "Brief 20 dispatch on {row} and its controls",
+    "description": "Bind the frozen caller and artifacts and replay original JVM observations. Record a strict full claim, a positive calibration and a deliberately false assertion per side. Require exact replay of any concrete counterexample and preserve every first blocker.",
+    "purpose": "verify",
+    "workload": "verification",
+    "case": "jvmcontract-20",
+    "labels": {
+      "capability": [
+        "jvmcontract:prove",
+        "public:jvm"
+      ]
+    },
+    "environment": {
+      "network": "none"
+    },
+    "needs": [
+      {
+        "readiness": "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90"
+      }
+    ],
+    "requires": [
+      "java",
+      "javac",
+      "jvmcontract"
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "5G",
+      "duration": "5m",
+      "timeout": "20m",
+      "disk": "3G"
+    },
+    "steps": [
+      {
+        "name": "original caller and controls",
+        "phase": "proof",
+        "run": "python3 verification/experiments/jvmcontract-18/pr_gates.py {row} && mkdir -p verification/experiments/jvmcontract-20/dispatch && cp verification/experiments/jvmcontract-18/gates/{row}.json verification/experiments/jvmcontract-20/dispatch/{row}.json"
+      }
+    ],
+    "outputs": [
+      "verification/experiments/jvmcontract-20/dispatch/{row}.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "collections-731"
+    },
+    {
+      "row": "json-1078"
+    },
+    {
+      "row": "json-1083"
+    },
+    {
+      "row": "json-1083-fragment"
+    },
+    {
+      "row": "codec-434"
+    },
+    {
+      "row": "jackson-1772"
+    }
+  ]
+}

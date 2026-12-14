@@ -5686,6 +5686,12 @@ impl<'a> Engine<'a> {
                 return self.call(path, crate::gap_contracts::CLASS, &method, &stub, args);
             }
         }
+        if self.gap_mode == GapMode::Strict && !member.interface
+            && crate::legacy_text::form_method(&member.owner, &member.name, &member.descriptor)
+            && self.cp.legacy_text()
+        {
+            if let Some(step) = self.form_text(path, &args, member.name == "encode") { return step; }
+        }
         if member.owner == "java/util/Base64" {
             let singleton = match (member.name.as_str(), member.descriptor.as_str()) {
                 ("getDecoder", "()Ljava/util/Base64$Decoder;") => Some((Literal::BasicBase64Decoder, "java/util/Base64$Decoder")),

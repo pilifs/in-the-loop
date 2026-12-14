@@ -424,6 +424,7 @@ pub struct ClassPath {
     pub(crate) initializer_runs: RefCell<HashMap<String, bool>>,
     plain_buffer_formatter: std::cell::OnceCell<bool>,
     string_unit_replacement: std::cell::OnceCell<bool>,
+    legacy_text: std::cell::OnceCell<bool>,
     reflection_copies: std::cell::OnceCell<bool>,
     thread_local_keys: std::cell::OnceCell<bool>,
     class_table_image: std::cell::OnceCell<bool>,
@@ -466,7 +467,7 @@ impl ClassPath {
     /// An empty class path with no JDK. Add entries with [`add`](Self::add) and a JDK with
     /// [`with_default_jdk`](Self::with_default_jdk).
     pub fn new() -> ClassPath {
-        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, hierarchy: Default::default(), methods: Default::default(), fields: Default::default(), models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
+        ClassPath { entries: Vec::new(), previous: None, jar_release: configured_jar_release(), observations: configured_observations(), jdk: None, legacy_boot: None, hierarchy: Default::default(), methods: Default::default(), fields: Default::default(), models: true, cache: RefCell::new(HashMap::new()), classes: RefCell::new(None), initializer_runs: Default::default(), plain_buffer_formatter: Default::default(), string_unit_replacement: Default::default(), legacy_text: Default::default(), reflection_copies: Default::default(), thread_local_keys: Default::default(), class_table_image: Default::default(), jar_resource_image: Default::default(), properties_reader_image: Default::default(), system_properties_image: Default::default(), linked_map_image: Default::default(), soft_queue_image: Default::default(), generic_interface_image: Default::default(), byte_array_view_image: Default::default(), reference_array_handle_image: Default::default(), wildcard_type_image: Default::default(), method_return_image: Default::default(), explicit_utc: Default::default(), string_buffer_layout: Default::default(), basic_base64: Default::default(), heap_buffer_copy: Default::default(), concurrent_table_layout: Default::default(), decimal_tables_image: Default::default(), observed_initializers: Default::default(), requested_models: Default::default(), loading: Default::default(), refusals: Default::default(), jdk_packages: Default::default() }
     }
 
     pub(crate) fn with_previous(mut self, previous: Option<std::sync::Arc<crate::relocate::Previous>>) -> Self {
@@ -619,6 +620,7 @@ impl ClassPath {
     fn reset_runtime_caches(&mut self) {
         self.plain_buffer_formatter.take();
         self.string_unit_replacement.take();
+        self.legacy_text.take();
         self.reflection_copies.take();
         self.thread_local_keys.take();
         self.class_table_image.take();
@@ -1704,6 +1706,15 @@ impl ClassPath {
               "jdk/internal/misc/ScopedMemoryAccess", "jdk/internal/misc/Unsafe", "java/lang/ref/Reference"],
             &["d522b4c7f2635ce9ab76083fee6c98a92c47d9943ad6bd3c10b92d1ecc3ea897", // Temurin 21.0.13
               "73b5d438d5329a71d1e3c835d847bdc88e6c8a44d0d424ce18dcc598471a9940"])) // Temurin 25.0.5
+    }
+
+    /// Temurin 8u512 uses a literal Pattern and quotes the replacement. It
+    /// returns the receiver on a miss even when a changed result could be empty.
+    pub(crate) fn legacy_text(&self) -> bool {
+        self.legacy_boot.is_some() && *self.legacy_text.get_or_init(|| self.matches_jdk_classes(
+            &["java/lang/String", "java/util/regex/Pattern", "java/util/regex/Matcher", "java/lang/StringBuffer",
+              "java/net/URLEncoder", "java/net/URLDecoder", "sun/nio/cs/UTF_8"],
+            &["8a858de091ebc0de2fbcb5c31ee3c3d5a94b689561173116cf65cdec800b9b4f"]))
     }
 
     /// Both compact-string paths return the receiver on a miss, the canonical empty

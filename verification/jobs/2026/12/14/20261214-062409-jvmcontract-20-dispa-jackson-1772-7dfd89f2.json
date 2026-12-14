@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261214-062409-jvmcontract-20-dispa-jackson-1772-7dfd89f2",
+  "title": "Brief 20 dispatch on jackson-1772 and its controls",
+  "description": "Bind the frozen caller and artifacts and replay original JVM observations. Record a strict full claim, a positive calibration and a deliberately false assertion per side. Require exact replay of any concrete counterexample and preserve every first blocker.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "jvmcontract-20",
+  "batch": {
+    "id": "jvmcontract-20-dispatch",
+    "row": "jackson-1772",
+    "work": "7dfd89f2e2a1e4f7ab1c2901f4cff9ee40b1c42fe8171c2d9eb83829d333d93a"
+  },
+  "submitted": {
+    "at": "2026-12-14T06:24:09+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "20m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "original caller and controls",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/pr_gates.py jackson-1772 && mkdir -p verification/experiments/jvmcontract-20/dispatch && cp verification/experiments/jvmcontract-18/gates/jackson-1772.json verification/experiments/jvmcontract-20/dispatch/jackson-1772.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/jvmcontract-20/dispatch/jackson-1772.json"
+  ]
+}

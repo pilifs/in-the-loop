@@ -98,11 +98,40 @@ impl Engine<'_> {
                 .is_some_and(|(cf, m)| self.cp.checker_runs(&cf.name) && m.code.is_some())
     }
 
+    fn held_text(&self, path: &Path, index: usize) -> Option<String> {
+        let o = &path.objects[index];
+        if o.unknown || o.assumed || o.class != STRING { return None; }
+        String::from_utf16(&self.constant_units(path, index)?).ok()
+    }
+
+    fn legacy_result(&mut self, path: &mut Path, original: usize, result: crate::legacy_text::Text) -> Step {
+        let object = match result {
+            crate::legacy_text::Text::Same => original,
+            crate::legacy_text::Text::New(text) if text.len() <= MAX_STRING_CONTENT =>
+                self.string(path, &text.encode_utf16().collect::<Vec<_>>()),
+            _ => return unsupported("legacy String result exceeds the checker's text bound"),
+        };
+        self.push(path, Val::R(Some(object)));
+        self.advance(path);
+        Ok(None)
+    }
+
+    pub(super) fn form_text(&mut self, path: &mut Path, args: &[Val], encode: bool) -> Option<Step> {
+        let [Val::R(Some(source)), Val::R(Some(charset))] = args else { return None };
+        let text = crate::legacy_text::form(&self.held_text(path, *source)?, &self.held_text(path, *charset)?, encode)?;
+        Some(self.legacy_result(path, *source, text))
+    }
+
     /// Single-unit literal targets cannot overlap. Walk the bounded UTF-16 units
     /// backwards. Each live match prefixes the replacement to the suffix built so far.
     /// Non-String CharSequences may run arbitrary toString callbacks and keep their gap.
     pub(super) fn replace_string_unit(&mut self, path: &mut Path, o: usize, args: &[Val]) -> Option<Step> {
         let [Val::R(Some(target)), Val::R(Some(replacement))] = args else { return None };
+        if self.cp.legacy_text() {
+            let text = crate::legacy_text::replace(&self.held_text(path, o)?, &self.held_text(path, *target)?,
+                &self.held_text(path, *replacement)?)?;
+            return Some(self.legacy_result(path, o, text));
+        }
         if path.objects[*target].class != STRING || path.objects[*replacement].class != STRING { return None; }
         let target = self.constant_units(path, *target)?;
         let [target] = target.as_slice() else { return None };

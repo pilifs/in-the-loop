@@ -973,6 +973,18 @@ pub fn invoke_native_virtual(m: &mut Machine, r: Ref, _owner: &str, name: &str, 
     }
     match native {
         Native::String(s) => {
+            if (name, descriptor) == ("replace", "(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;")
+                && m.cp.legacy_text() {
+                if let (Some(source), Some(target), Some(replacement)) = (s.text(),
+                    m.units_of(args[0]).and_then(|s| s.text()), m.units_of(args[1]).and_then(|s| s.text())) {
+                    if let Some(result) = crate::legacy_text::replace(&source, &target, &replacement) {
+                        return Ok(Some(match result {
+                            crate::legacy_text::Text::Same => Value::Ref(r),
+                            crate::legacy_text::Text::New(text) => m.new_string(text),
+                        }));
+                    }
+                }
+            }
             if (name, descriptor) == ("getChars", "(II[CI)V") {
                 let (begin, end, offset) = (args[0].as_int(), args[1].as_int(), args[3].as_int());
                 if begin < 0 || end < begin || end as usize > s.units().len() { return unsupported("String.getChars source range is not proven valid"); }
@@ -2319,6 +2331,17 @@ fn record_method(m: &mut Machine, class: &ClassFile, bootstrap_args: &[Bootstrap
 
 pub fn invoke_static_jdk(m: &mut Machine, owner: &str, name: &str, descriptor: &str, args: Vec<Value>) -> Exec<Option<Value>> {
     let a = &args;
+    if crate::legacy_text::form_method(owner, name, descriptor) && m.cp.legacy_text() {
+        if let (Some(source), Some(encoding)) = (m.units_of(a[0]).and_then(|s| s.text()), m.units_of(a[1]).and_then(|s| s.text())) {
+            if let Some(result) = crate::legacy_text::form(&source, &encoding, name == "encode") {
+                return Ok(Some(match result {
+                    crate::legacy_text::Text::Same => a[0],
+                    crate::legacy_text::Text::New(text) => m.new_string(text),
+                }));
+            }
+        }
+        return unsupported("form conversion requires concrete ASCII and UTF-8");
+    }
     let result: Value = match owner {
         "java/lang/Math" | "java/lang/StrictMath" => math(m, name, descriptor, a)?,
         "java/lang/Integer" | "java/lang/Long" | "java/lang/Short" | "java/lang/Byte" => integral(m, owner, name, descriptor, a)?,

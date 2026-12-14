@@ -74,6 +74,7 @@ pub mod jbmc_contracts;
 pub mod jbmc_gaps;
 pub mod jdk_facts;
 pub mod jimage;
+mod legacy_text;
 pub mod jvm_witness;
 pub mod models;
 pub mod phases;
