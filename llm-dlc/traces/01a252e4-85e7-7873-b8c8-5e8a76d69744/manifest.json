@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-14T14:03:29.179Z",
-  "duration_seconds": 569910,
+  "ended": "2026-12-14T14:10:25.651Z",
+  "duration_seconds": 570327,
   "stats": {
     "turns": 54,
-    "api_calls": 2044,
-    "tool_calls": 4322,
+    "api_calls": 2091,
+    "tool_calls": 4409,
     "tool_errors": 77,
     "compactions": 6,
     "peak_context_tokens": 550056,
     "usage": {
-      "input_tokens": 5396077,
-      "output_tokens": 805733,
-      "cache_read_input_tokens": 617172864,
+      "input_tokens": 5426956,
+      "output_tokens": 817111,
+      "cache_read_input_tokens": 639034880,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2304,
-    "exec": 1917,
+    "Bash": 2344,
+    "exec": 1964,
     "apply_patch": 54,
     "wait": 19,
     "send_message": 13,
@@ -188,24 +188,24 @@
     {
       "index": 6,
       "started": "2026-12-14T05:40:12.315Z",
-      "ended": "2026-12-14T14:03:29.179Z",
+      "ended": "2026-12-14T14:10:25.651Z",
       "turns": 5,
-      "api_calls": 388,
+      "api_calls": 435,
       "usage": {
-        "input_tokens": 389677,
-        "output_tokens": 108261,
-        "cache_read_input_tokens": 107030912,
+        "input_tokens": 420556,
+        "output_tokens": 119639,
+        "cache_read_input_tokens": 128892928,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 452861
+      "peak_context_tokens": 486901
     }
   ],
   "log": {
-    "sha256": "a9c5fe959a5609095b156f12916395924af85a70f50c42af69966281b4970a20",
-    "bytes": 26624826,
-    "lines": 16475,
+    "sha256": "f7e2bc0931b27320f4a3acd207d4a37ff95ca1de030c399d05d408c1b671f240",
+    "bytes": 26979656,
+    "lines": 16845,
     "gzip_bytes": null,
-    "cutId": "78c115c5a669ebac715cea9d71ae097f943007e11b0d7b6b934ba16b740912fb",
+    "cutId": "9642bc53bb85ab9ca5417eb36145044bfbfb83f8f41c6e1e8c3bd409ce9f13b5",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2178,6 +2178,14 @@
       "summary": "Reconcile collected jobs before their producer workspaces land",
       "body": "Fourteen collected Spring results arrived before their standalone specifications. Accept the embedded v2 specification only with matching receipt identity, spec digest, indexed result path and source commit. The snapshot and streaming readers now use the same join and never use an index alone to assign a status. Keep proof verdicts independent.\n\nAll 43 affected tests passed. Verified the 14 embedded specifications against their source revisions and rechecked 1,121 December 9 flat results.",
       "log_sha256": "a9c5fe959a5609095b156f12916395924af85a70f50c42af69966281b4970a20"
+    },
+    {
+      "change_id": "muzoqvxktuvtsmltzmpmlllmptounwzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold viewer collection when a destination falls behind its receipt",
+      "body": "A stopped collector cannot stop the independent exporter. Respect a durable per-destination recovery hold during reconciliation and again before reclaiming acknowledged batches. Expose recovery and oldest open dependency in status and prevent recovery from bypassing an expired dev authorization.\n\nAll 43 tests in the affected suites passed. A tiny outbox regression confirms a previously receipted batch survives retention expiry while the destination requires recovery.",
+      "log_sha256": "f7e2bc0931b27320f4a3acd207d4a37ff95ca1de030c399d05d408c1b671f240"
     }
   ],
   "logs": {
@@ -3060,6 +3068,15 @@
       "lines": 16475,
       "gzip_bytes": null,
       "cutId": "78c115c5a669ebac715cea9d71ae097f943007e11b0d7b6b934ba16b740912fb",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "f7e2bc0931b27320f4a3acd207d4a37ff95ca1de030c399d05d408c1b671f240": {
+      "url": null,
+      "bytes": 26979656,
+      "lines": 16845,
+      "gzip_bytes": null,
+      "cutId": "9642bc53bb85ab9ca5417eb36145044bfbfb83f8f41c6e1e8c3bd409ce9f13b5",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }

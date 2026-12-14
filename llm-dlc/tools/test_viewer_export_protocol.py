@@ -933,6 +933,13 @@ class TestProtocolAndInterop(unittest.TestCase):
                                       through=batch.seq_to, accepted_at=f"2026-12-09T14:00:0{second}.000Z")
                         outcome = ob.reconcile_receipts(rs, ["dev"])
                     self.assertEqual(bool(outcome["problems"]), conflict)
+                    if not conflict:
+                        hold = ob.receipts_dir("dev", "records") / ".recovery-required"
+                        hold.touch()
+                        with self.assertRaisesRegex(wire.ReceiptError, "recovery"):
+                            ob.gc(rs, ["dev"], now="2026-12-10T14:00:00.000Z")
+                        self.assertTrue(ob.ready_dir("records", batch.batch_id).exists())
+                        hold.unlink()
                     ob.gc(rs, ["dev"], now="2026-12-10T14:00:00.000Z")
                     self.assertEqual(bool(rs.paused_reason()), conflict)
                     eng = RecordsEngine(repo_root=root, watcher_root=root, outbox=ob, records_store=rs)

@@ -264,6 +264,9 @@ class Outbox:
             if rdir.is_symlink() or not rdir.is_dir():
                 problems.append(f"receipts directory is invalid: {rdir}")
                 continue
+            if (rdir / ".recovery-required").exists():
+                problems.append(f"{dest}/{lane_store.lane}: destination recovery required")
+                continue
             for path in sorted(rdir.iterdir()):
                 if not path.name.endswith(".json"):
                     continue
@@ -328,6 +331,8 @@ class Outbox:
                 return {"reclaimed": [], "expiredUnacked": []}
             destinations = set(destinations) | set(lane_store.destinations())
         clean_dests = sorted(set(wire.validate_slug(d, label="destination") for d in destinations))
+        if any((self.receipts_dir(d, lane_store.lane) / ".recovery-required").exists() for d in clean_dests):
+            raise wire.ReceiptError(f"{lane_store.lane}: destination recovery required before GC")
         now_dt = wire.parse_iso_datetime(now or wire.utc_now_ms())
         reclaimed: list[str] = []
         expired_unacked: list[str] = []
@@ -350,6 +355,8 @@ class Outbox:
                     if lane_store.lane == "records":
                         break
                     continue
+                if any((self.receipts_dir(d, batch.lane) / ".recovery-required").exists() for d in clean_dests):
+                    raise wire.ReceiptError(f"{batch.lane}: destination recovery required before GC")
                 self._remove_ready_batch(batch.lane, batch.batch_id)
                 lane_store.mark_batch_reclaimed(batch.batch_id, at=wire.format_protocol_ts(now_dt))
                 reclaimed.append(batch.batch_id)
