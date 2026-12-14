@@ -13,26 +13,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-14T12:20:37.619Z",
-  "duration_seconds": 563739,
+  "ended": "2026-12-14T12:56:09.994Z",
+  "duration_seconds": 565871,
   "stats": {
-    "turns": 52,
-    "api_calls": 1867,
-    "tool_calls": 4026,
-    "tool_errors": 73,
+    "turns": 53,
+    "api_calls": 1883,
+    "tool_calls": 4054,
+    "tool_errors": 74,
     "compactions": 6,
     "peak_context_tokens": 550056,
     "usage": {
-      "input_tokens": 5234857,
-      "output_tokens": 754501,
-      "cache_read_input_tokens": 549900544,
+      "input_tokens": 5248597,
+      "output_tokens": 760815,
+      "cache_read_input_tokens": 554405376,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2172,
-    "exec": 1770,
-    "apply_patch": 53,
+    "Bash": 2183,
+    "exec": 1786,
+    "apply_patch": 54,
     "wait": 19,
     "send_message_to_user_async": 5,
     "request_user_input_async": 3,
@@ -40,8 +40,7 @@
     "followup_task": 1
   },
   "files_touched": [
-    "llm-dlc/loops/in-the-loop-run-operations-recovery-brief.md",
-    "llm-dlc/loops/in-the-loop-trace-byte-cache-brief.md",
+    "llm-dlc/tools/test_viewer_export_protocol.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/brief_queue.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/single_run.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/test_review_phase.py",
@@ -96,6 +95,8 @@
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_reviews.py",
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_shadow.py",
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_workspace.py",
+    "~/code/in-the-loop/llm-dlc/loops/in-the-loop-run-operations-recovery-brief.md",
+    "~/code/in-the-loop/llm-dlc/loops/in-the-loop-trace-byte-cache-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-two-drives-revised-brief.md"
   ],
   "context_windows": [
@@ -186,24 +187,24 @@
     {
       "index": 6,
       "started": "2026-12-14T05:40:12.315Z",
-      "ended": "2026-12-14T12:20:37.619Z",
-      "turns": 3,
-      "api_calls": 211,
+      "ended": "2026-12-14T12:56:09.994Z",
+      "turns": 4,
+      "api_calls": 227,
       "usage": {
-        "input_tokens": 228457,
-        "output_tokens": 57029,
-        "cache_read_input_tokens": 39758592,
+        "input_tokens": 242197,
+        "output_tokens": 63343,
+        "cache_read_input_tokens": 44263424,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 271398
+      "peak_context_tokens": 288414
     }
   ],
   "log": {
-    "sha256": "bf733f6c00ebde106aedb16352941011fc8a5813d5f35e19b93ef55b466ba4f8",
-    "bytes": 24863581,
-    "lines": 15131,
+    "sha256": "daa23a0b2f55e68c4b4e0687cd3d1593582f703f71d5d81b644d0ba39b474dc6",
+    "bytes": 24990079,
+    "lines": 15260,
     "gzip_bytes": null,
-    "cutId": "9d8834c13712097408e238b7638082e72bc1feec1742a4a3898f20ab6b40204b",
+    "cutId": "40392bd1ba0c1d4c7dea32a61cb8e53d2cfd02f19461262e4ca460e83b2c5f5c",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2152,6 +2153,14 @@
       "summary": "Queue the brief 14-transfer-10-round-3-handoff",
       "body": "The brief ~/code/in-the-loop/llm-dlc/loops/14-transfer-10-round-3-handoff.md is copied unchanged to llm-dlc/loops/14-transfer-10-round-3-handoff.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after spring-05-data, with its own settings {\"kind\": \"product\", \"client\": \"codex\", \"model\": \"gpt-6.3-astra\", \"effort\": \"max\", \"session\": \"previous\", \"proofMode\": \"as-briefed\", \"setup\": \"none\", \"generate\": \"none\"}.",
       "log_sha256": "bf733f6c00ebde106aedb16352941011fc8a5813d5f35e19b93ef55b466ba4f8"
+    },
+    {
+      "change_id": "qnlpzyqvtmxlmlqtowyznnuvmpxpunyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the viewer v2 schema bundle and interoperability vector",
+      "body": "Record the consumer's digest inventory and 222-byte commit-day vector beside the producer schemas. Check every schema and the sorted bundle hash offline, and compare the emitted segment with the exact vector bytes. The 17 schema files and exporter behavior are unchanged.\n\nAll 14 affected protocol tests and the cost inventory lint passed. A disposable copy rejected a same-length schema edit, a rehashed schema with a stale bundle digest, and a vector missing its final newline.",
+      "log_sha256": "daa23a0b2f55e68c4b4e0687cd3d1593582f703f71d5d81b644d0ba39b474dc6"
     }
   ],
   "logs": {
@@ -3007,6 +3016,15 @@
       "lines": 15131,
       "gzip_bytes": null,
       "cutId": "9d8834c13712097408e238b7638082e72bc1feec1742a4a3898f20ab6b40204b",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "daa23a0b2f55e68c4b4e0687cd3d1593582f703f71d5d81b644d0ba39b474dc6": {
+      "url": null,
+      "bytes": 24990079,
+      "lines": 15260,
+      "gzip_bytes": null,
+      "cutId": "40392bd1ba0c1d4c7dea32a61cb8e53d2cfd02f19461262e4ca460e83b2c5f5c",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }

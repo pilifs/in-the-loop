@@ -344,7 +344,28 @@ def write_receipt(
     return p
 
 
+V2_BUNDLE_SHA256 = "de4fa49767aadfd7c97570052edbafcbfa2a2366c86f3248b1c8264708478e26"
+INTEROP_SHA256 = "5506dd795ff5d592b0c5eb0236399be8a8f3fae476a95fd2fc43c72b87640874"
+
+
 class TestProtocolAndInterop(unittest.TestCase):
+    def test_pinned_v2_schema_bundle(self) -> None:
+        # The viewer hashes a sorted sha256sum listing of the schemas and index.
+        root = wire.SCHEMA_DIR
+        pin = json.loads((root / "digests.json").read_bytes())
+        self.assertEqual(pin["bundleSha256"], V2_BUNDLE_SHA256)
+        self.assertEqual((pin["v"], pin["stream"], pin["schema"], pin["envelopeVersion"]),
+                         (1, wire.STREAM, wire.SCHEMA, wire.ENVELOPE_VERSION))
+        schemas = sorted(p for p in root.glob("*.json") if p.name != "digests.json")
+        self.assertEqual([p.name for p in schemas], sorted(pin["files"]))
+        listing = hashlib.sha256()
+        for path in schemas:
+            data = path.read_bytes()
+            digest = hashlib.sha256(data).hexdigest()
+            self.assertEqual(pin["files"][path.name], {"bytes": len(data), "sha256": digest}, path.name)
+            listing.update(f"{digest}  {path.name}\n".encode("utf-8"))
+        self.assertEqual(listing.hexdigest(), V2_BUNDLE_SHA256)
+
     def test_common_interop_vector_exact_bytes_and_sha256(self) -> None:
         env = {
             "v": 1,
@@ -358,10 +379,14 @@ class TestProtocolAndInterop(unittest.TestCase):
         }
         raw = wire.canonical_bytes(env)
         self.assertEqual(len(raw), 222)
-        self.assertEqual(
-            wire.sha256_hex(raw),
-            "5506dd795ff5d592b0c5eb0236399be8a8f3fae476a95fd2fc43c72b87640874",
-        )
+        self.assertEqual(wire.sha256_hex(raw), INTEROP_SHA256)
+        vectors = wire.SCHEMA_DIR / "vectors"
+        self.assertEqual(raw, (vectors / "commit-day-interop.ndjson").read_bytes())
+        self.assertEqual(json.loads((vectors / "README.json").read_bytes()), {
+            "schema": wire.SCHEMA,
+            "bundleSha256": V2_BUNDLE_SHA256,
+            "interopRecordLine": {"file": "commit-day-interop.ndjson", "bytes": len(raw), "sha256": INTEROP_SHA256},
+        })
         self.assertEqual(wire.validator().check_envelope(env, lane="records", forbid_dev_only=True), [])
 
     def test_shared_interoperability_scenario_end_to_end(self) -> None:
@@ -402,10 +427,8 @@ class TestProtocolAndInterop(unittest.TestCase):
                 # Verify interop vector appears at seq 4 (brief=1, case=2, change=3, commit-day=4)!
                 cd_seg = next(s for s in snap.segments if s.type == "commit-day")
                 self.assertEqual(cd_seg.seq_from, 4)
-                self.assertEqual(
-                    cd_seg.sha256,
-                    "5506dd795ff5d592b0c5eb0236399be8a8f3fae476a95fd2fc43c72b87640874",
-                )
+                self.assertEqual(cd_seg.sha256, INTEROP_SHA256)
+                self.assertEqual(cd_seg.content, (wire.SCHEMA_DIR / "vectors/commit-day-interop.ndjson").read_bytes())
 
                 # Retry adopt_seed with same seed+epoch -> idempotent no-op.
                 snap2, adopted2 = rs.adopt_seed(seed, destinations=["dev-r2"])
