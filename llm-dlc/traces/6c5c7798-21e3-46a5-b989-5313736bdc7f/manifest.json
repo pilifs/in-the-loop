@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-14T09:23:56.068Z",
-  "duration_seconds": 2476589,
+  "ended": "2026-12-14T09:24:18.403Z",
+  "duration_seconds": 2476612,
   "stats": {
     "turns": 4081,
-    "api_calls": 18324,
+    "api_calls": 18325,
     "tool_calls": 15944,
     "tool_errors": 161,
     "compactions": 43,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 45338,
-      "output_tokens": 7511449,
-      "cache_read_input_tokens": 5807800802,
-      "cache_creation_input_tokens": 26515384
+      "input_tokens": 45340,
+      "output_tokens": 7511702,
+      "cache_read_input_tokens": 5808233264,
+      "cache_creation_input_tokens": 26517280
     }
   },
   "tools": {
@@ -717,24 +717,24 @@
     {
       "index": 43,
       "started": "2026-12-13T21:15:53.704Z",
-      "ended": "2026-12-14T09:23:56.068Z",
+      "ended": "2026-12-14T09:24:18.403Z",
       "turns": 61,
-      "api_calls": 332,
+      "api_calls": 333,
       "usage": {
-        "input_tokens": 788,
-        "output_tokens": 148153,
-        "cache_read_input_tokens": 97795457,
-        "cache_creation_input_tokens": 871688
+        "input_tokens": 790,
+        "output_tokens": 148406,
+        "cache_read_input_tokens": 98227919,
+        "cache_creation_input_tokens": 873584
       },
-      "peak_context_tokens": 432464
+      "peak_context_tokens": 434360
     }
   ],
   "log": {
-    "sha256": "504933c7d7c3fa74b6aac605f2b2be6ea05e64b41d9b859d3a9429b2d5a07a21",
-    "bytes": 69041051,
-    "lines": 90221,
+    "sha256": "df9a8f30e72e792fe297bb55d5b60ed3b7ad821b69685384cc4931ad5328f003",
+    "bytes": 69043895,
+    "lines": 90229,
     "gzip_bytes": null,
-    "cutId": "14229dcb4b637db1a14e8214317d664f84cf40e4c5945bf0357c159bc3384b76",
+    "cutId": "d9d65d0c77891016571f46b70b63a2b8bc58f8fe7b571228d9be98d6e1615412",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -51689,6 +51689,14 @@
       "summary": "Record in VF-131 that finished runs keep their shared-budget reservations",
       "body": "Six Brief Workflow runs that had ended and landed still held their 8 GiB session reservations in the runner's shared budget, so spring-01-core's setup builds waited an hour for memory the host had. The watcher released them and started a runner; VF-131 item 11 records the leak and what the release path needs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
       "log_sha256": "504933c7d7c3fa74b6aac605f2b2be6ea05e64b41d9b859d3a9429b2d5a07a21"
+    },
+    {
+      "change_id": "wtztownvpyorwvkxmywzzmykvzrtoxou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 2 job(s)",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261214-081407-resolve-29e42d37360e-c02-build-the-jars: passed: 1 passed step(s) in 8m11s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261214-081407-resolve-385e7dcdb2aa-c05-build-the-jars: passed: 1 passed step(s) in 7m43s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-01-core-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "df9a8f30e72e792fe297bb55d5b60ed3b7ad821b69685384cc4931ad5328f003"
     }
   ],
   "logs": {
@@ -72095,6 +72103,15 @@
       "lines": 90221,
       "gzip_bytes": null,
       "cutId": "14229dcb4b637db1a14e8214317d664f84cf40e4c5945bf0357c159bc3384b76",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "df9a8f30e72e792fe297bb55d5b60ed3b7ad821b69685384cc4931ad5328f003": {
+      "url": null,
+      "bytes": 69043895,
+      "lines": 90229,
+      "gzip_bytes": null,
+      "cutId": "d9d65d0c77891016571f46b70b63a2b8bc58f8fe7b571228d9be98d6e1615412",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
