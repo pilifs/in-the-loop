@@ -6,13 +6,13 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**138 candidates** from 76 reviews of 69 pull requests: 35 regression candidate(s) on a merged revision, 82 more to classify, 8 classified, 9 in the register, 4 registered prediction(s) that nothing observed.
+**141 candidates** from 78 reviews of 71 pull requests: 36 regression candidate(s) on a merged revision, 83 more to classify, 8 classified, 10 in the register, 4 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (35)
+### Changed by the merge, not yet classified (36)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -146,6 +146,10 @@ The merge changed each of these. One classified a regression is ready to be conf
   Parent should give once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true. Landed should give once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true.
   Parent `158b64c235ec` returned `once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true`. Merge `cec580d01b3f` returned `once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true`.
   [Review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/review.md#remaining-defect--q7) · [Evidence](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/observations.json) · not in the [newest review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/assessments/first-evidence-v1/review.md) of this pair of revisions
+- <a id="rc-7fec332c3a"></a>**`RC-7fec332c3a`** · [spring-projects/spring-boot #52282](https://github.com/spring-projects/spring-boot/pull/52282) · `B08.5` (Remaining defect) · registered as a defect; the two revisions differ
+  The lazy owner changes from text/html to text/x-demo. Expect the view to return null then text/x-demo on the parent, and text/html twice on the landing. Under live view semantics each revision misses one read.
+  Parent `6e3602f4a3d2` returned `view=null -> text/x-demo / owner=text/html -> text/x-demo / previous=text/html original=text/html`. Merge `aaca41eb4262` returned `view=text/html -> text/html / owner=text/html -> text/x-demo / previous=text/html original=text/html`.
+  [Review](projects/spring-projects/spring-boot/52282/6e3602f4a3d208d15e48e250d28653c85d324d76-aaca41eb4262b0570d610d97e30857fb3cb17089/review.md#remaining-defect--b085) · [Evidence](projects/spring-projects/spring-boot/52282/6e3602f4a3d208d15e48e250d28653c85d324d76-aaca41eb4262b0570d610d97e30857fb3cb17089/runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json)
 - <a id="rc-5a79621490"></a>**`RC-5a79621490`** · [spring-projects/spring-framework #37865](https://github.com/spring-projects/spring-framework/pull/37865) · `C02.5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent should return true with `[]`. At this landing expect `ConcurrentModificationException` with `[Keep]` on a fail-fast OpenJDK iterator. Desired result is true with `[]` on both.
   Parent `968d10cb65b8` returned `return=true keys=[] present=false size=0 KEY=null KEEP=null`. Merge `6f5ec3a05eef` returned `throws=java.util.ConcurrentModificationException cause=none keys=[Keep] present=false size=1 KEY=null KEEP=y`.
@@ -415,7 +419,7 @@ Nobody has decided what these are.
   Parent `340b50c30ef3` violated the property at `3`, `4`, `6`, `7`, `8`. Submitted revision `b263d66d990f` violated the property at `6`, `7`, `8`.
   [Review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md#formal-obligation--all-padding) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-fix.json) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-parent.json) · not in the [newest review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/review.md) of this pair of revisions
 
-### Questions for the maintainers (21)
+### Questions for the maintainers (22)
 
 - <a id="rc-025dfb9d52"></a>**`RC-025dfb9d52`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · a question for the maintainers
   Should the String API state that a custom table with non-UTF-8 wire symbols can lose information even when the byte API is invertible?
@@ -477,6 +481,9 @@ Nobody has decided what these are.
 - <a id="rc-01a1cc5d0e"></a>**`RC-01a1cc5d0e`** · [resilience4j/resilience4j #2507](https://github.com/resilience4j/resilience4j/pull/2507) · a question for the maintainers
   Is repeated build() on a configured ThreadPoolBulkheadConfig.Builder supported? Its Javadoc gives no reuse guarantee.
   [Review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/assessments/first-evidence-v1/review.md)
+- <a id="rc-2edfbeb071"></a>**`RC-2edfbeb071`** · [spring-projects/spring-boot #52282](https://github.com/spring-projects/spring-boot/pull/52282) · a question for the maintainers
+  Should unmodifiableMappings(lazyCopy(DEFAULT)) reflect the lazy owner’s first write, or is it intended to keep the mappings visible at construction? This decides whether the second HTML lookup in B08.5 is a defect.
+  [Review](projects/spring-projects/spring-boot/52282/6e3602f4a3d208d15e48e250d28653c85d324d76-aaca41eb4262b0570d610d97e30857fb3cb17089/review.md)
 - <a id="rc-e1b6b375c1"></a>**`RC-e1b6b375c1`** · [stleary/json-java #1083](https://github.com/stleary/json-java/pull/1083) · a question for the maintainers
   Does the isolated predicate receive an independently qualified strict verdict on the exact registered deployment?
   [Review](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/review.md)
@@ -590,6 +597,11 @@ VF-065 holds these already.
   Parent `0bbc66d7d41a` returned `decorate,read,catch(A),close=0,pool=0`. Merge `67f2d5fea86c` returned `decorate,read,catch(A),close=0,pool=0`.
   [Review](projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/review.md#remaining-defect--q10) · [Evidence](projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/runs/20261203-223929-pr-jackson-core-1693-review-b5e939ed/observations.json) · not in the [newest review](projects/fasterxml/jackson-core/1693/0bbc66d7d41a0f92f59316b4367fce3b94dca398-67f2d5fea86c02ef951f1513e29c1c579419de46/assessments/first-evidence-v1/review.md) of this pair of revisions
   In the register: [VF-065](findings.md), entry 32.
+- <a id="rc-6faa6ff922"></a>**`RC-6faa6ff922`** · [spring-projects/spring-boot #52528](https://github.com/spring-projects/spring-boot/pull/52528) · `B06.5` (Remaining defect) · registered as a defect; the two revisions differ
+  The escaped colon is part of the key. Expect the parent to return au003Ab instead of a:b and the landing to throw JsonParseException caused by IllegalStateException. Neither supplies the requested value.
+  Parent `26538599508a` returned `keys=[au003Ab] / size=1 / a:b=null / au003Ab=String(1)=v`. Merge `a8113be3b9b1` threw `org.springframework.boot.json.JsonParseException`.
+  [Review](projects/spring-projects/spring-boot/52528/26538599508a0a95c00c41298f8f2356a5a0436b-a8113be3b9b1263fbebafcf50c6c17d9341c68e6/review.md#remaining-defect--b065) · [Evidence](projects/spring-projects/spring-boot/52528/26538599508a0a95c00c41298f8f2356a5a0436b-a8113be3b9b1263fbebafcf50c6c17d9341c68e6/runs/20261214-201315-spring-03-boot-obser-b06-2e0bd02b/observations.json)
+  In the register: [VF-065](findings.md), entry 33.
 
 ## Registered predictions that nothing observed
 
