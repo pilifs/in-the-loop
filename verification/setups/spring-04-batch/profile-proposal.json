@@ -1,0 +1,22 @@
+[
+ {
+  "schema": "itl-build-profile/v1",
+  "repository": "spring-projects/spring-batch",
+  "note": "Proposed by the spring-04-batch setup (2026-12-14). Two JDK rules, each seen in a withheld resolution. (1) From 6.0 the root pom.xml configures Error Prone's NullAway with JSpecifyMode, which stops the compiler on JDK 21 with 'Running NullAway in JSpecify mode requires either JDK 22+ or passing the flag -XDaddTypeAnnotationsToSymbol=true' (readinesses 8ffb1296d5e1, 2dd95bd913bf, 98eaedeed176, 1e02fc9061c0, 9e392ec71d52, at c91b8ac7, 5ef9af37, 28b7509e, 2c02bb78, abb16b8b; judgment J9 of spring-04-batch): JDK 25, the LTS above that bound; java.version stays 17, so the classes still target 17. Pins without JSpecifyMode (673cfe30/c329b9fd, 114f0f31/63c970d4) built and ran their landed tests on the template's Maven default of 21. (2) The 4.x line builds with Gradle 4.10.3 or 6.0.1, which do not run on the template's Gradle default of 25: JDK 8 (judgment J5, pins 0ecc0521/b9fa9c37 and 5ee6699c/e5855c7e). Those builds also apply io.spring.gradle:spring-io-plugin:0.0.5.RELEASE and propdeps-plugin 0.0.7, which only repo.spring.io/plugins-release served and which answers HTTP 401 since (readinesses f496324f03d6, 490f15a0c683), so a 4.x pin is set up from released inputs, under the user's decision of 2026-11-26.",
+  "settings": [],
+  "jdkRules": [
+   {
+    "when": {
+     "pomMatches": "JSpecifyMode"
+    },
+    "jdk": 25
+   },
+   {
+    "when": {
+     "gradleMatches": "(?m)^version=4\\."
+    },
+    "jdk": 8
+   }
+  ]
+ }
+]
