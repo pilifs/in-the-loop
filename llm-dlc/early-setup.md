@@ -64,7 +64,9 @@ Use `python3 llm-dlc/tools/brief_queue.py preparation` with these options.
 | `--preview` | Inspect the proposed policy and selection without saving or launching. |
 
 Changing the brief to `earlySetup=no` revokes its early job permit. Work already executing
-may need to finish before a new attempt. An interrupted reservation with no confirmed
+may need to finish before a new attempt. A failed job-queue read keeps the preparation active
+with its permit and slot intact and retries on the next poll instead of blocking it. An
+interrupted reservation with no confirmed
 controller requires inspection. Reconcile an ambiguous launch with the writer before retrying.
 Never launch a replacement by hand. A blocked handoff waits for the watcher when it reaches
 the front. A stale or cancelled handoff falls back to ordinary setup once drained.

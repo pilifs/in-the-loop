@@ -851,12 +851,15 @@ def git(*args, check=True, binary=False):
     return proc
 
 
+JJ_ROOT_COMMIT = "0" * 40
+
+
 def default_rev():
     """The latest commit: jj's @- in a jj repo (@ is the change being edited, and not committed), else HEAD."""
     if (ROOT / ".jj").exists() and shutil.which("jj"):
-        proc = run_quiet(["jj", "log", "--no-graph", "--ignore-working-copy", "-r", "@-", "-T", 'commit_id ++ "\\n"'],
+        proc = run_quiet(["jj", "log", "--no-graph", "--ignore-working-copy", "-r", "@- ~ root()", "-T", 'commit_id ++ "\\n"'],
                          cwd=ROOT)
-        ids = proc.stdout.split()
+        ids = [rev for rev in proc.stdout.split() if rev != JJ_ROOT_COMMIT]
         if proc.returncode == 0 and len(ids) == 1:
             return ids[0]
     return git("rev-parse", "HEAD").stdout.strip()
@@ -868,10 +871,10 @@ def queue_revs():
     feature loop run in parallel, say) runs too, at its own commit. Outside jj, just HEAD."""
     revs = [default_rev()]
     if (ROOT / ".jj").exists() and shutil.which("jj"):
-        proc = run_quiet(["jj", "log", "--no-graph", "--ignore-working-copy", "-r", "parents(working_copies())",
+        proc = run_quiet(["jj", "log", "--no-graph", "--ignore-working-copy", "-r", "parents(working_copies()) ~ root()",
                           "-T", 'commit_id ++ "\\n"'], cwd=ROOT)
         if proc.returncode == 0:
-            revs += [rev for rev in proc.stdout.split() if rev not in revs]
+            revs += [rev for rev in proc.stdout.split() if rev != JJ_ROOT_COMMIT and rev not in revs]
     return revs
 
 
@@ -926,7 +929,7 @@ def recorded_on_heads():
     two sessions shared left the commit recording a passed job as a side head, and the runner, seeing no result
     here, ran the job a second time). Such a job is done, and its result is one merge away."""
     if (ROOT / ".jj").exists() and shutil.which("jj"):
-        proc = run_quiet(["jj", "log", "--no-graph", "--ignore-working-copy", "-r", "visible_heads()", "-T",
+        proc = run_quiet(["jj", "log", "--no-graph", "--ignore-working-copy", "-r", "visible_heads() ~ root()", "-T",
                           'commit_id ++ " " ++ change_id.short() ++ "\n"'], cwd=ROOT)
     else:
         proc = run_quiet(["git", "for-each-ref", "--format=%(objectname)", "refs/heads"], cwd=ROOT)
@@ -939,7 +942,7 @@ def recorded_on_heads():
     dirty_cache = False
     for line in lines:
         head, _, change = line.strip().partition(" ")
-        if not head:
+        if not head or head == JJ_ROOT_COMMIT:
             continue
         if change:
             _CHANGE_OF[head] = change

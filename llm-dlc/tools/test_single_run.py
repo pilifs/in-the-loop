@@ -1655,6 +1655,35 @@ class BriefNamed(unittest.TestCase):
                 # An ordinary file genuinely outside the checkout is still allowed.
                 self.assertEqual(single_run.brief_named(run, str(outside), "worker"), str(outside.resolve()))
 
+    def test_workspace_folder_refuses_root_commit_and_cleans_up_invalid_new_workspace(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base / "repo"
+            root.mkdir()
+            run = mock.Mock(root=root)
+            with self.assertRaisesRegex(single_run.Problem, "empty root commit"):
+                single_run.workspace_folder(run, "early-setup-deadbeef", single_run.run_common.JJ_ROOT_COMMIT)
+
+            calls = []
+
+            def fake_jj(where, *args, snapshot=True):
+                calls.append((where, args))
+                if args[:2] == ("workspace", "add"):
+                    Path(args[-1]).mkdir(parents=True, exist_ok=True)
+                    return subprocess.CompletedProcess(args, 0, "", "")
+                if args[:2] == ("workspace", "forget"):
+                    return subprocess.CompletedProcess(args, 0, "", "")
+                if args[:2] == ("log", "--no-graph"):
+                    return subprocess.CompletedProcess(args, 0, single_run.run_common.JJ_ROOT_COMMIT + "\n", "")
+                raise AssertionError(f"unexpected jj call {args}")
+
+            with mock.patch.object(single_run.run_common, "workspaces", return_value={"default": root}), \
+                    mock.patch.object(single_run.run_common, "jj", side_effect=fake_jj):
+                with self.assertRaisesRegex(single_run.Problem, "empty root commit"):
+                    single_run.workspace_folder(run, "early-setup-deadbeef", "a" * 40)
+            self.assertFalse((base / "repo-early-setup-deadbeef").exists())
+            self.assertTrue(any(args[:2] == ("workspace", "forget") for _, args in calls))
+
 
 if __name__ == "__main__":
     unittest.main()

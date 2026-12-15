@@ -25,6 +25,13 @@ from queue_settings import Problem, effective, resolved
 ERRORS = (Problem, OSError, ValueError, run_record.Problem, run_common.Problem)
 
 
+class _QueueReadFailure:
+    """A failed queue read is retried on the next poll without blocking or dropping the permit."""
+
+    def __init__(self, error):
+        self.error = error
+
+
 def _entry(data, name):
     return next((e for e in store.everywhere(data) if e["name"] == name), None)
 
@@ -83,6 +90,8 @@ def _receipt(api, root, entry, p, budget):
         raise Problem(owed["owed"]["why"])
     folder = record.folder
     heads = api._review_parents(folder)
+    if not heads or heads[0] == run_common.JJ_ROOT_COMMIT:
+        raise Problem("the private setup workspace has no valid parent commit")
     setup = info.get("setup") or {}
     page = setup.get("record")
     if not page or page != api.single_run.setup_record(entry["copy"]):
@@ -90,8 +99,13 @@ def _receipt(api, root, entry, p, budget):
     raw = api.landed_bytes(folder, page, heads[0])
     if not raw or raw != (folder / page).read_bytes() or run_record.record_state(raw.decode())[0] != "written":
         raise Problem("the private setup record must be complete and committed")
-    jobs = budget.jobs(run, end["ended"])
-    if jobs is None or jobs.get("outstanding"):
+    try:
+        jobs = budget.jobs(run, end["ended"])
+    except ERRORS as exc:
+        raise proof_line.QueueReadError(str(exc)) from None
+    if jobs is None:
+        raise proof_line.QueueReadError("job observations unavailable")
+    if jobs.get("outstanding"):
         raise Problem("setup still has outstanding jobs or unavailable receipts")
     if jobs.get("stuck"):
         raise Problem(f"resolve the blocked setup jobs first: {jobs['stuck'][:3]}")
@@ -146,7 +160,7 @@ def _observed(api, root, entry, budget, observations=None, *, data=None):
                             kind=s["kind"], entry=entry["name"], phase="setup", run=run,
                             at=p["started"], workspace=p["workspace"])
     if state == "running":
-        early.change(entry, "running", jobs=[], attention=None)
+        early.change(entry, "running", jobs=[], attention=None, queueReadRetry=None)
         return
     end = api.run_end(root, run)
     if end.get("status") is None or not end.get("ended"):
@@ -159,25 +173,33 @@ def _observed(api, root, entry, budget, observations=None, *, data=None):
     if end.get("signIn") or end.get("stopAsked") or end["status"]:
         raise Problem(end.get("signIn") or "setup stopped. Inspect the run before retrying")
     if observations is None:
-        jobs = budget.jobs(run, end["ended"])
+        try:
+            jobs = budget.jobs(run, end["ended"])
+        except ERRORS as exc:
+            jobs = _QueueReadFailure(exc)
+        else:
+            if jobs is None:
+                jobs = _QueueReadFailure("job observations unavailable")
     else:
         key = (run, end["ended"])
         if key not in observations:
             return  # The leg ended during the look. Observe it outside the lock next time.
         jobs = observations[key]
-        if isinstance(jobs, Exception):
-            raise jobs
-    if jobs is None:
-        raise Problem("job observations unavailable")
+    if isinstance(jobs, _QueueReadFailure):
+        keep = p["state"] if p["state"] in ("waiting", "stopped") else "waiting"
+        why = run_common.portable(str(jobs.error), root)[:300]
+        early.change(entry, keep, jobs=list(p.get("jobs") or []),
+                     attention=f"retrying job queue read: {why}", queueReadRetry=True)
+        return
     if jobs.get("stuck"):
         early.change(entry, "waiting", jobs=jobs.get("outstanding", []),
-                     attention=f"inspect held or blocked jobs: {jobs['stuck'][:3]}")
+                     attention=f"inspect held or blocked jobs: {jobs['stuck'][:3]}", queueReadRetry=None)
     elif jobs.get("outstanding"):
-        early.change(entry, "waiting", jobs=jobs["outstanding"], attention=None)
+        early.change(entry, "waiting", jobs=jobs["outstanding"], attention=None, queueReadRetry=None)
     else:
         more = jobs.get("returnedSince") or api.single_run.unfinished_setup(api.single_run.Run(root, run))
         attention = f"single_run.py start {run}" if more else f"brief_queue.py next --finished {run}"
-        early.change(entry, "stopped", jobs=[], attention=attention, legs=end["legs"])
+        early.change(entry, "stopped", jobs=[], attention=attention, legs=end["legs"], queueReadRetry=None)
 
 
 def _run_name(name, generation):
@@ -199,7 +221,9 @@ def _reserve(api, root, data, e, budget):
     try:
         input_digest = early.inputs(root, data, e)
         revision = api.line(root)
-        if not revision or api.landed_bytes(root, e["copy"], revision) != (root / e["copy"]).read_bytes():
+        if (not revision or revision == run_common.JJ_ROOT_COMMIT
+                or not re.fullmatch(r"[0-9a-f]{40}", revision)
+                or api.landed_bytes(root, e["copy"], revision) != (root / e["copy"]).read_bytes()):
             return "wait for the committed brief"
     except (OSError, ValueError, Problem):
         return "wait for the committed brief"
@@ -233,7 +257,8 @@ def _reserve(api, root, data, e, budget):
 
 
 def _block(entry, reason):
-    early.change(entry, "blocked", reason=str(reason)[:500], blockedAt=store.audit_time(), attention=None)
+    early.change(entry, "blocked", reason=str(reason)[:500], blockedAt=store.audit_time(),
+                 attention=None, queueReadRetry=None)
 
 
 def _close(data, run, budget):
@@ -263,9 +288,11 @@ def _observe_jobs(api, root, snapshot, budget):
         run = p["run"]
         if ended := api.run_end(root, run).get("ended"):
             try:
-                by_end[run, ended] = budget.jobs(run, ended)
+                jobs = budget.jobs(run, ended)
             except ERRORS as exc:
-                by_end[run, ended] = exc
+                by_end[run, ended] = _QueueReadFailure(exc)
+            else:
+                by_end[run, ended] = _QueueReadFailure("job observations unavailable") if jobs is None else jobs
     return by_end
 
 
@@ -413,7 +440,7 @@ def accept(api, root, name):
         current = _entry(fresh, e["name"])
         if current != e or early.barrier(fresh, current):
             raise Problem("the setup owner or turn changed. Review the current record")
-        early.change(current, "ready", readyAt=api.now(), receipt=proof, jobs=[], attention=None)
+        early.change(current, "ready", readyAt=api.now(), receipt=proof, jobs=[], attention=None, queueReadRetry=None)
         _close(fresh, name, budget)
     budget.release(name)
     api.commit(root, [api.LOG], "Accept a private setup handoff", f"The watcher accepted {name} for its brief's ordinary turn.")
@@ -438,6 +465,8 @@ def take(api, root, data, e):
         receipt = _receipt(api, root, e, p, proof_line.HostBudget(root))
         if receipt != p["receipt"]:
             raise Problem("setup evidence changed after preparation")
+    except proof_line.QueueReadError as exc:
+        return {"waitingFor": p["run"], "next": f"{exc}. Retry once the job queue is readable"}
     except ERRORS as exc:
         _block(e, exc)
         return {"waitingFor": p["run"], "next": f"{exc}. Inspect preparation before retrying or skipping it"}
@@ -513,7 +542,11 @@ def configure(api, root, data, args):
                 if phase:
                     phase["open"] = True
                     store.assembly_ledger(data)["charges"][p["run"]] = proof_line.charge_of(phase)
-                early.change(e, "stopped", reason=None, attention=f"single_run.py start {p['run']}")
+                if p.get("jobs"):
+                    early.change(e, "waiting", reason=None, blockedAt=None, queueReadRetry=None, attention=None)
+                else:
+                    early.change(e, "stopped", reason=None, blockedAt=None, queueReadRetry=None,
+                                 attention=f"single_run.py start {p['run']}")
             else:
                 early.change(e, p["state"], retry=True)
     return early.plan(data)

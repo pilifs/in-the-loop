@@ -68,6 +68,42 @@ class CollectorAncestry(unittest.TestCase):
             raw[sibling]=json.dumps({"id":"different","status":"passed"}).encode()
             self.assertIn("does not identify",pipeline.corroborate_result(job,sibling,admitted)["problem"])
 
+    def test_jj_root_commit_is_never_returned_as_default_queue_or_recorded_head(self):
+        import pipeline
+        valid, sibling = "a" * 40, "b" * 40
+        zero = pipeline.JJ_ROOT_COMMIT
+        seen_revsets = []
+
+        def fake_jj(cmd, cwd=None):
+            revset = cmd[cmd.index("-r") + 1]
+            seen_revsets.append(revset)
+            if revset.startswith("@-"):
+                return subprocess.CompletedProcess(cmd, 0, zero + "\n", "")
+            if revset.startswith("parents(working_copies())"):
+                return subprocess.CompletedProcess(cmd, 0, f"{zero}\n{sibling}\n{valid}\n", "")
+            if revset.startswith("visible_heads()"):
+                return subprocess.CompletedProcess(cmd, 0, f"{zero} zzzzzzzz\n{sibling} bbbbbbbb\n", "")
+            raise AssertionError(f"unexpected revset {revset}")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".jj").mkdir()
+            with mock.patch.object(pipeline, "ROOT", root), \
+                    mock.patch.object(pipeline.shutil, "which", return_value="/usr/bin/jj"), \
+                    mock.patch.object(pipeline, "run_quiet", side_effect=fake_jj), \
+                    mock.patch.object(pipeline, "git", return_value=subprocess.CompletedProcess([], 0, valid + "\n", "")), \
+                    mock.patch.object(pipeline, "canonical_result_tip", return_value=None), \
+                    mock.patch.dict(pipeline._RECORDED, {sibling: {"20261215-000000-a"}}, clear=True):
+                self.assertEqual(pipeline.default_rev(), valid)
+                self.assertEqual(pipeline.queue_revs(), [valid, sibling])
+                self.assertEqual(pipeline.recorded_on_heads(), {"20261215-000000-a": sibling})
+        self.assertEqual(seen_revsets, [
+            "@- ~ root()",
+            "@- ~ root()",
+            "parents(working_copies()) ~ root()",
+            "visible_heads() ~ root()",
+        ])
+
 
 class View(unittest.TestCase):
     def repo(self, **runner):
@@ -910,6 +946,27 @@ class ARunnersCode(View):
             self.assertEqual({j["id"]: src for j, _, src in jobs}[j1], merge)
             for _, rel, source in jobs:
                 self.assertEqual(source, repo.git("log", "-1", "--format=%H", merge, "--", rel))
+
+    @cost("tool")
+    def test_view_ignores_a_sibling_jj_workspace_parented_on_the_empty_root_commit(self):
+        if not shutil.which("jj"):
+            self.skipTest("jj not installed")
+        repo = self.repo()
+        job = repo.submit2("Survives a workspace on jj root", "build", "--run", "true")
+        repo.commit("job")
+        subprocess.run(["jj", "git", "init", "--colocate", str(repo.dir)], check=True, capture_output=True)
+        side = repo.dir.parent / f"{repo.dir.name}-side-root"
+        self.addCleanup(shutil.rmtree, side, True)
+        subprocess.run(["jj", "workspace", "add", "--name", "side-root", "-r", "root()", str(side)],
+                       cwd=repo.dir, check=True, capture_output=True)
+        # Confirm the sibling workspace actually puts jj's empty root commit in parents(working_copies()).
+        raw = subprocess.run(["jj", "log", "--no-graph", "--ignore-working-copy", "-r", "parents(working_copies())",
+                              "-T", 'commit_id ++ "\\n"'], cwd=repo.dir, check=True, capture_output=True, text=True)
+        self.assertIn("0" * 40, raw.stdout.split())
+        view = json.loads(repo.pipeline("view").stdout)
+        self.assertEqual(view["snapshot"]["views"]["queue"], "available")
+        self.assertNotIn("0" * 40, view["snapshot"]["queueHeads"])
+        self.assertEqual({row["id"]: row["state"] for row in view["jobs"]}[job], "queued")
 
 
 if __name__ == "__main__":

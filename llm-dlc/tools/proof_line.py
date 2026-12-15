@@ -1425,6 +1425,10 @@ def run_spent(root, run):
     return None
 
 
+class QueueReadError(ValueError):
+    """Reading the verification job queue or a workspace head failed transiently."""
+
+
 class HostBudget:
     def __init__(self, root):
         import sys
@@ -1472,23 +1476,30 @@ class HostBudget:
         cached = getattr(self, "_view", None)
         if cached is None or cached[0] <= (since or 0) + 1 or time.time() - cached[0] > 20:
             taken = time.time()
-            ran = subprocess.run([sys.executable, str(self.root / "jobs/pipeline.py"), "view"], cwd=self.root,
-                                 capture_output=True, text=True)
+            try:
+                ran = subprocess.run([sys.executable, str(self.root / "jobs/pipeline.py"), "view"], cwd=self.root,
+                                     capture_output=True, text=True)
+            except OSError as exc:
+                raise QueueReadError(f"the job queue could not be read (python3 jobs/pipeline.py view): {exc}") from None
             try:
                 view = json.loads(ran.stdout)
             except ValueError:
-                raise ValueError(f"the job queue could not be read (python3 jobs/pipeline.py view): {ran.stderr.strip()[-300:]}") from None
+                raise QueueReadError(f"the job queue could not be read (python3 jobs/pipeline.py view): {ran.stderr.strip()[-300:]}") from None
+            # "None of its jobs is outstanding" must be the queue's answer, not the look of a queue that was not read:
+            # a view that says its queue is unavailable, or that lacks the line the run's workspace is on (where a
+            # phase commits its jobs), answers nothing about the run. Never cache an unavailable view.
+            snapshot = view.get("snapshot") or {}
+            said = str((snapshot.get("views") or {}).get("queue") or "")
+            if said.startswith("unavailable") or "jobs" not in view:
+                raise QueueReadError(f"the job queue could not be read (python3 jobs/pipeline.py view): {said or 'no jobs in the view'}")
             cached = self._view = (taken, view)
-        # "None of its jobs is outstanding" must be the queue's answer, not the look of a queue that was not read:
-        # a view that says its queue is unavailable, or that lacks the line the run's workspace is on (where a
-        # phase commits its jobs), answers nothing about the run.
         snapshot = cached[1].get("snapshot") or {}
         said = str((snapshot.get("views") or {}).get("queue") or "")
         if said.startswith("unavailable") or "jobs" not in cached[1]:
-            raise ValueError(f"the job queue could not be read (python3 jobs/pipeline.py view): {said or 'no jobs in the view'}")
+            raise QueueReadError(f"the job queue could not be read (python3 jobs/pipeline.py view): {said or 'no jobs in the view'}")
         if (head := self.workspace_head(run)) and head not in (snapshot.get("queueHeads") or []):
-            raise ValueError(f"the view of the job queue does not hold the line of {run}'s workspace ({head[:12]}): its jobs "
-                             f"cannot be told from none")
+            raise QueueReadError(f"the view of the job queue does not hold the line of {run}'s workspace ({head[:12]}): its jobs "
+                                 f"cannot be told from none")
         mine = [j for j in cached[1].get("jobs") or [] if (j.get("labels") or {}).get("proof-producer") == [run]]
         result = jobs_of(mine, since, self.OUTSTANDING)
         running = {row["id"]:row["attempts"] for row in mine if row.get("attempts") and not row.get("supersededBy")}
@@ -1503,17 +1514,26 @@ class HostBudget:
         workspace = run_record.Run(self.root, run).read().get("workspace")
         if not workspace or not (self.root / ".jj").exists():
             return None
-        known = subprocess.run(["jj", "--ignore-working-copy", "workspace", "list", "-T", 'name ++ "\n"'], cwd=self.root,
-                               capture_output=True, text=True)
+        try:
+            known = subprocess.run(["jj", "--ignore-working-copy", "workspace", "list", "-T", 'name ++ "\n"'], cwd=self.root,
+                                   capture_output=True, text=True)
+        except OSError as exc:
+            raise QueueReadError(f"jj could not list the workspaces: {exc}") from None
         if known.returncode != 0:
-            raise ValueError(f"jj could not list the workspaces: {known.stderr.strip()[-200:]}")
+            raise QueueReadError(f"jj could not list the workspaces: {known.stderr.strip()[-200:]}")
         if workspace not in known.stdout.split():
             return None
-        asked = subprocess.run(["jj", "--ignore-working-copy", "log", "--no-graph", "-r", f"{workspace}@-", "-T", 'commit_id ++ "\n"'],
-                               cwd=self.root, capture_output=True, text=True)
+        try:
+            asked = subprocess.run(["jj", "--ignore-working-copy", "log", "--no-graph", "-r", f"{workspace}@-", "-T", 'commit_id ++ "\n"'],
+                                   cwd=self.root, capture_output=True, text=True)
+        except OSError as exc:
+            raise QueueReadError(f"jj could not say where the workspace {workspace} stands: {exc}") from None
         if asked.returncode != 0 or not asked.stdout.split():
-            raise ValueError(f"jj could not say where the workspace {workspace} stands: {asked.stderr.strip()[-200:]}")
-        return asked.stdout.split()[0]
+            raise QueueReadError(f"jj could not say where the workspace {workspace} stands: {asked.stderr.strip()[-200:]}")
+        head = asked.stdout.split()[0]
+        if head == run_common.JJ_ROOT_COMMIT:
+            raise QueueReadError(f"jj resolved workspace {workspace} to the empty root commit")
+        return head
 
     def ready(self, key):
         receipt = self.store.receipt(key)
