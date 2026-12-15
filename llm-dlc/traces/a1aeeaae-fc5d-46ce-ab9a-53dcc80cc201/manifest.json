@@ -12,25 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-15T07:38:11.597Z",
-  "ended": "2026-12-15T09:08:28.812Z",
-  "duration_seconds": 5417,
+  "ended": "2026-12-15T09:13:49.111Z",
+  "duration_seconds": 5738,
   "stats": {
-    "turns": 11,
-    "api_calls": 226,
-    "tool_calls": 230,
+    "turns": 12,
+    "api_calls": 227,
+    "tool_calls": 231,
     "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 464897,
     "usage": {
-      "input_tokens": 464,
-      "output_tokens": 189925,
-      "cache_read_input_tokens": 59645684,
-      "cache_creation_input_tokens": 629618
+      "input_tokens": 468,
+      "output_tokens": 193160,
+      "cache_read_input_tokens": 59852180,
+      "cache_creation_input_tokens": 631018
     }
   },
   "tools": {
     "Bash": 216,
     "Edit": 12,
+    "AskUserQuestion": 1,
     "TaskStop": 1,
     "ToolSearch": 1
   },
@@ -62,24 +63,24 @@
     {
       "index": 1,
       "started": "2026-12-15T08:48:06.852Z",
-      "ended": "2026-12-15T09:08:28.812Z",
-      "turns": 1,
-      "api_calls": 55,
+      "ended": "2026-12-15T09:13:49.111Z",
+      "turns": 2,
+      "api_calls": 56,
       "usage": {
-        "input_tokens": 112,
-        "output_tokens": 47963,
-        "cache_read_input_tokens": 9332172,
-        "cache_creation_input_tokens": 185233
+        "input_tokens": 116,
+        "output_tokens": 51198,
+        "cache_read_input_tokens": 9538668,
+        "cache_creation_input_tokens": 186633
       },
-      "peak_context_tokens": 206498
+      "peak_context_tokens": 207900
     }
   ],
   "log": {
-    "sha256": "bb15e9805d3b25b0688825f51adbb16569f4024a7c18f5c05bf3ec074c65437a",
-    "bytes": 1560608,
-    "lines": 1114,
+    "sha256": "99b67a4c46738acc8dbf96c1581ab62bd448aad3ddaec6b2fa0425b4221cb141",
+    "bytes": 1566781,
+    "lines": 1120,
     "gzip_bytes": null,
-    "cutId": "15356d05dc8ee6b1c47166ddad1b8f7c8b7ebcb6d48d56b2d3cab0d0ff553790",
+    "cutId": "7381b79a4e220898da9bb01cc3cad5ecaa66caf99fd79fac1ade202b9ed005ad",
     "generation": 1,
     "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201"
   },
@@ -204,6 +205,14 @@
       "summary": "Record the reviewed brief registered-schedule-checks",
       "body": "Admit revision 1 of registered-schedule-checks with its frozen plan and queue decision.",
       "log_sha256": "bb15e9805d3b25b0688825f51adbb16569f4024a7c18f5c05bf3ec074c65437a"
+    },
+    {
+      "change_id": "omqwmxqnozrnvyzutttpzlztvzvrvksl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold boot-u01-u05-archives in the dead-letter list",
+      "body": "boot-u01-u05-archives stays in the brief queue's dead-letter list whatever the line does: Codex refused domain cycle 1 at 09:13Z in session c3caedf3 (flagged for possible cybersecurity risk) while the agent checked ZIP archive fixtures for U01-U05; no commits. Held under VF-061: not retried or rerouted.. `brief_queue.py release boot-u01-u05-archives` ends the hold.",
+      "log_sha256": "99b67a4c46738acc8dbf96c1581ab62bd448aad3ddaec6b2fa0425b4221cb141"
     }
   ],
   "logs": {
@@ -258,6 +267,15 @@
       "lines": 1114,
       "gzip_bytes": null,
       "cutId": "15356d05dc8ee6b1c47166ddad1b8f7c8b7ebcb6d48d56b2d3cab0d0ff553790",
+      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
+      "generation": 1
+    },
+    "99b67a4c46738acc8dbf96c1581ab62bd448aad3ddaec6b2fa0425b4221cb141": {
+      "url": null,
+      "bytes": 1566781,
+      "lines": 1120,
+      "gzip_bytes": null,
+      "cutId": "7381b79a4e220898da9bb01cc3cad5ecaa66caf99fd79fac1ade202b9ed005ad",
       "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
       "generation": 1
     }
