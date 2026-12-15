@@ -81,3 +81,14 @@ The secondary claims cover the marked window, retained endpoints and duration pa
 The four legal Agrona copies are preservation checks. Every original comparison remains in place.
 An ordinary public review covers its point histories. The strict results require the separate
 registered predicates, independent controls and model replay. The pilot has no earned score yet.
+
+The [collator](../../verification/experiments/proof-backlog-stages-2-3/collate_backlog23.py)
+prints a refreshed roster using the committed batch maps and authoritative collector receipts.
+It preserves pending positions and rejects a changed receipt or two competing measurements of one card.
+The [wave A](../../verification/experiments/proof-backlog-stages-2-3/wave-a.manifest.json)
+and [wave B](../../verification/experiments/proof-backlog-stages-2-3/wave-b.manifest.json)
+manifests describe the six strict jobs per wave. Each project has its own generated public job.
+S11 uses the predecessor's [resolution adapter](../../verification/experiments/proof-backlog-stages-2-3/retained-public.manifest.json)
+with its current project work key and retained archive inventory. Running the standard rebuild on
+this position would lose the required UnsafeApi identity. Point and strict evidence are graded separately.
+A manifest can be written before the job is submitted. Use the source commit in the roster to order starts.
