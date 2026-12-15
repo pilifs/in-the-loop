@@ -1,0 +1,314 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-u16-u20-logging",
+  "title": "Setup for boot-u16-u20-logging: both pins of five merged Spring Boot pull requests to core/spring-boot's logging systems (JUL bridge cleanup, JUL root lookup, Log4j2 root levels, JUL Unicode log path, Logback colour converter), built with the runtime closure of core/spring-boot, and their landed tests run at the fix and at the parent",
+  "created": "2026-12-15T17:31:56+00:00",
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u16-u20-logging.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "run": "prep-boot-u16-u20-logging-3ac20591b10b",
+    "phase": "setup"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "boot-u16-u20-logging"
+      ],
+      "proof-producer": [
+        "prep-boot-u16-u20-logging-3ac20591b10b"
+      ],
+      "proof-family": [
+        "boot-u16-u20-logging"
+      ],
+      "early-setup": [
+        "3ac20591b10b4fd289d956cd3b5baf07"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "U16-landed-tests",
+      "override": {
+        "title": "U16: landed-tests on the prepared inputs",
+        "case": "U16",
+        "description": "A task of the setup boot-u16-u20-logging (request verification/setups/boot-u16-u20-logging/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d5a1e525ea6e297ee8faf08a332116533832599f3a526c30a5a9e668b76994e3.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "d5a1e525ea6e297ee8faf08a332116533832599f3a526c30a5a9e668b76994e3"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U16.json fix verification/setups/boot-u16-u20-logging/out/U16/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u16-u20-logging/out/U16/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U16.json parent verification/setups/boot-u16-u20-logging/out/U16/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U16.json transplant verification/setups/boot-u16-u20-logging/out/U16/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u16-u20-logging/out/U16/landed-tests/tests-fix.json",
+          "verification/setups/boot-u16-u20-logging/out/U16/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u16-u20-logging/out/U16/landed-tests/tests-parent.json",
+          "verification/setups/boot-u16-u20-logging/out/U16/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u16-u20-logging/out/U16/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U17-landed-tests",
+      "override": {
+        "title": "U17: landed-tests on the prepared inputs",
+        "case": "U17",
+        "description": "A task of the setup boot-u16-u20-logging (request verification/setups/boot-u16-u20-logging/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9bc6671892fa69dc7c0b8b92de7935ace23dceb2453e651532b87631964310ea.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "9bc6671892fa69dc7c0b8b92de7935ace23dceb2453e651532b87631964310ea"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U17.json fix verification/setups/boot-u16-u20-logging/out/U17/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u16-u20-logging/out/U17/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U17.json parent verification/setups/boot-u16-u20-logging/out/U17/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U17.json transplant verification/setups/boot-u16-u20-logging/out/U17/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u16-u20-logging/out/U17/landed-tests/tests-fix.json",
+          "verification/setups/boot-u16-u20-logging/out/U17/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u16-u20-logging/out/U17/landed-tests/tests-parent.json",
+          "verification/setups/boot-u16-u20-logging/out/U17/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u16-u20-logging/out/U17/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U18-landed-tests",
+      "override": {
+        "title": "U18: landed-tests on the prepared inputs",
+        "case": "U18",
+        "description": "A task of the setup boot-u16-u20-logging (request verification/setups/boot-u16-u20-logging/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/46a2faa5000836334a0892da89ad8d44eee3f1342d9f5f9e1e5d976027232e41.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "46a2faa5000836334a0892da89ad8d44eee3f1342d9f5f9e1e5d976027232e41"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U18.json fix verification/setups/boot-u16-u20-logging/out/U18/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u16-u20-logging/out/U18/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U18.json parent verification/setups/boot-u16-u20-logging/out/U18/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U18.json transplant verification/setups/boot-u16-u20-logging/out/U18/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u16-u20-logging/out/U18/landed-tests/tests-fix.json",
+          "verification/setups/boot-u16-u20-logging/out/U18/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u16-u20-logging/out/U18/landed-tests/tests-parent.json",
+          "verification/setups/boot-u16-u20-logging/out/U18/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u16-u20-logging/out/U18/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U19-landed-tests",
+      "override": {
+        "title": "U19: landed-tests on the prepared inputs",
+        "case": "U19",
+        "description": "A task of the setup boot-u16-u20-logging (request verification/setups/boot-u16-u20-logging/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6bdf15d08c8dcc35cfd808b36b005120db04fdff013beac4064c00b1e1088a43.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "6bdf15d08c8dcc35cfd808b36b005120db04fdff013beac4064c00b1e1088a43"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U19.json fix verification/setups/boot-u16-u20-logging/out/U19/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U19.json parent verification/setups/boot-u16-u20-logging/out/U19/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U19.json transplant verification/setups/boot-u16-u20-logging/out/U19/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-fix.json",
+          "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-parent.json",
+          "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U20-landed-tests",
+      "override": {
+        "title": "U20: landed-tests on the prepared inputs",
+        "case": "U20",
+        "description": "A task of the setup boot-u16-u20-logging (request verification/setups/boot-u16-u20-logging/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/d2ec156261c7fd538cc80db4910c13f097d4b9ca8b397e5041f42bfc775ce74f.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "d2ec156261c7fd538cc80db4910c13f097d4b9ca8b397e5041f42bfc775ce74f"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U20.json fix verification/setups/boot-u16-u20-logging/out/U20/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u16-u20-logging/out/U20/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U20.json parent verification/setups/boot-u16-u20-logging/out/U20/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U20.json transplant verification/setups/boot-u16-u20-logging/out/U20/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u16-u20-logging/out/U20/landed-tests/tests-fix.json",
+          "verification/setups/boot-u16-u20-logging/out/U20/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u16-u20-logging/out/U20/landed-tests/tests-parent.json",
+          "verification/setups/boot-u16-u20-logging/out/U20/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u16-u20-logging/out/U20/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}
