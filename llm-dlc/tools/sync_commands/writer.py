@@ -176,7 +176,10 @@ def run(services: Services, argv: list[str]) -> int:
     land = commands.add_parser("land-candidate", help="merge and admit an unscoped producer from integration")
     land.add_argument("target", metavar="WORKSPACE|REV")
     land.add_argument("--message", "-m", action="append")
-    land.add_argument("--dry-run", action="store_true")
+    action = land.add_mutually_exclusive_group()
+    action.add_argument("--dry-run", action="store_true", help="preview the selection only, without trying the merge")
+    action.add_argument("--prepare-on-conflict", action="store_true",
+                        help="land clean merges, keeping source conflicts in a separate watcher workspace for resolution")
     send = commands.add_parser("submit", help="pin and evaluate a committed candidate")
     send.add_argument("--submission", required=True)
     send.add_argument("--attempt")
@@ -289,7 +292,8 @@ def run(services: Services, argv: list[str]) -> int:
             if args.action == "land-candidate":
                 from writer_workspace import land_candidate
 
-                result = land_candidate(services, writer, args.target, args.message, dry_run=args.dry_run)
+                result = land_candidate(services, writer, args.target, args.message, dry_run=args.dry_run,
+                                        prepare_on_conflict=args.prepare_on_conflict)
             elif args.action == "submit":
                 result = submit(
                     services, writer, args.submission, args.expected, args.rev, paths=args.only, attempt=args.attempt
@@ -460,7 +464,7 @@ def run(services: Services, argv: list[str]) -> int:
                             args.submission
                         )
         print(json.dumps(result, sort_keys=True))
-        return 1 if result.get("state") in {"blocked", "stale"} else 0
+        return 1 if result.get("state") in {"blocked", "stale", "needs-resolution", "needs-admission"} else 0
     except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:
         print(f"writer: {exc}", file=sys.stderr)
         return 1

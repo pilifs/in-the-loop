@@ -9,7 +9,7 @@ from pathlib import Path
 import uuid
 
 import change_log
-from commit_writer import LINE, WriterError, key
+from commit_writer import Authority, LINE, WriterError, key
 from writer_workspace import abandon_candidate, jj, private_phase, refresh, scratch
 
 
@@ -288,12 +288,26 @@ def update_view(root, candidate, snapshot, other_parents):
     import run_common
 
     destinations = [candidate, *other_parents]
-    if run_common.working_parents(root) == destinations:
+    parents = run_common.working_parents(root)
+    if parents == destinations:
         return
     # A producer can edit again while preparation runs. Keep that edit on disk in its original workspace.
     current = jj(root, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=True)
     if snapshot != current:
         raise WriterError("the working copy changed during preparation. The pinned commit and later edits are retained")
+    if len(parents) > 1 and not other_parents:
+        # The candidate already contains every resolution. Rebasing the merge delta onto it can
+        # recreate three-sided conflicts. Select the sibling only while @ is still our snapshot,
+        # including jj's last snapshot in this command. An empty selection leaves later edits alone.
+        jj(root, "new", f"{candidate} & children(parents(@ & {snapshot}))", snapshot=True)
+        # A nonempty merge would otherwise remain visible as a second anonymous head.
+        # Keep anything named, shared, pinned or different outside the generated manifests.
+        from trace_publication import MANIFEST
+        with contextlib.suppress(WriterError):
+            if (not jj(root, "log", "-r", snapshot, "--no-graph", "-T", "description")
+                    and all(MANIFEST.fullmatch(p) for p in Authority(root).changes(snapshot, candidate))):
+                abandon_candidate(root, snapshot, failed=True)
+        return
     jj(root, "rebase", "-r", "@", *(arg for dest in destinations for arg in ("-d", dest)), snapshot=True)
 
 

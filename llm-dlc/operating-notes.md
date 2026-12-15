@@ -733,33 +733,47 @@ readbacks again for a change to the adapter alone.
 conflict, `next` still recorded its handover commit into the conflicted merge. Settle the conflict as below, then
 run `next` again.
 
-`single_run.py land NAME` (and the brief queue's handover, which calls the same code in `landing.py`) takes back a
-merge that conflicts in real work and says in which files. What needs no judgment it settles first, and names in the
-merge's words (since 2026-12-07): the generated trace files, and also the frozen queue log, the entries of
-`verification/findings.md` and `lib/tests/costs.json` (`merge_resolution.py`, `settledByRule` in its result). Two ways on:
+### Ad hoc work on a writer line
 
-- **Have the session that wrote the work rebuild on the line as it is now.** This is the default: it knows what
-  both sides meant. Its run is continued (`single_run.py start NAME`), it brings its own line onto the default
-  line's last commit and settles what meets, and the run is landed again.
-- **Resolve it by hand**, when the conflict is small and you can see how both sides meet. In the default
-  workspace, with nothing uncommitted there:
-  1. make the merge of the line's last commit and the workspace's:
-     `jj rebase -r @ -d @- -d WORKSPACE@-` (the working-copy change becomes the merge; the words for making a new
-     change would set off the commit hook, see below);
-  2. run `python3 llm-dlc/tools/merge_resolution.py resolve`, which settles every conflict that needs no judgment
-     (`--dry-run` says what it would do): the generated trace files by `sync.py regenerate` (a session's manifest
-     becomes the union of both sides), `lib/tests/costs.json` rendered again, the frozen queue log's lines from both
-     sides in time order, both sides' entries of `verification/findings.md`, and the script inventory and the
-     review candidates rendered again. It lists what is left, with the commit of each side that last changed it;
-  3. resolve what it lists, and nothing else;
-  4. run the tests of what came in (`python3 lib/tools/test_costs.py run --changed`);
-  5. commit the merge with `sync.py commit`, saying what met and how it was settled;
-  6. run `single_run.py land NAME` again: it finds the line has the work and records the landing.
+The watcher owns routine integration work once asked to land a change.
+Preserve both sides when their intent is clear, including independent documentation edits, adjacent code changes and adaptations to a moved interface.
+Read the changes and run the relevant tests before deciding.
+Ask the producer or user about incompatible requirements or an unclear choice of behavior.
+Stop on contradictory trace records, uncertain ownership, or a decision reserved for a person.
+Leave the producer checkout and the integration working copy alone.
 
-  A merge that does not come out clean is taken back and reported to the user. Take it back as `landing.py` does:
-  rebase the merge's change onto the line's last commit alone (`jj rebase -r @ -d LINE`), then restore from the
-  line the trace files the regeneration wrote. Don't `jj abandon` it: the merge is the working copy, and whatever
-  another session has uncommitted there would leave the disk with it.
+1. From integration, run `python3 llm-dlc/tools/sync.py writer land-candidate WORKSPACE_OR_REV --prepare-on-conflict`.
+   Use the handed-off commit ID if the producer has moved on.
+   This lands clean work immediately. Use `--dry-run` alone to preview the selection.
+2. On `needs-resolution` (exit 1), open the reported `folder`.
+   The writer has pinned the integration commit first and the incoming commit second.
+   Read `conflicts` for the paths and both sides' changes, and `settledByRule` for the work already done.
+   Resolve the source conflicts there.
+   If `pendingGenerated` lists paths, rerun `python3 llm-dlc/tools/merge_resolution.py resolve` there after the source parses.
+   Stop if a generated file still cannot be reconciled. Never edit a manifest, cost inventory or generated page to get past a refusal.
+3. Check `jj status` and `jj diff --stat` in that folder, then run `python3 lib/tools/test_costs.py run --changed`.
+   Commit the entire merge with `python3 llm-dlc/tools/sync.py commit -m "Merge …" -m "…"`, recording both intents and the verification.
+   Omit `--only` to keep the two parents.
+4. From integration, use `python3 llm-dlc/tools/sync.py writer land-candidate WATCHER_WORKSPACE --prepare-on-conflict` with the returned workspace name.
+   The writer retries unrelated line advances using the committed resolution.
+   A fresh overlap gets its own workspace based on that resolution.
+   Confirm the accepted or satisfied receipt and check `workspaceView` before reporting success.
+   `resolutionWorkspace: retired` means jj released the clean checkout's tracked files.
+   Its registration and ignored files remain for receipt replay and normal checked workspace pruning.
+   On `retained`, check the folder for later edits. The admission still stands.
+
+After interruption, repeat step 1 with the exact `incoming` SHA to find the workspace and any edits left there.
+If it reports `needs-admission` (exit 1), inspect the prepared commit and continue at step 4.
+A lost acknowledgment is recovered by retrying the same submission.
+`writer resume` checks an immutable attempt against its original base, so use `land-candidate` for a moving line.
+
+### Managed runs
+
+Keep the run's own landing through `single_run.py land NAME` or the queue's handover.
+Proof work, reviewed domains and advance setup must retain their original scope, generation and completion receipts.
+Use that workflow's recovery procedure for an unresolved conflict and report the outstanding decision.
+Do not submit a side merge of scoped work through the ad hoc command.
+A checkout without an installed writer uses the legacy landing in `landing.py`, which takes back a conflicted merge and reports the files.
 
 A review that the line holds only as a submission's own record is not such a conflict any more either (since
 2026-12-04). A run that calls `prove` from inside itself has the submission recorded on the watcher's line while it

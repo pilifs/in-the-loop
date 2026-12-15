@@ -50,6 +50,15 @@ to find it. Don't start one, and don't look for its commands.
   message reads, **end it**: answer `stop`, say why, and the user decides what comes next. Ending the loop is
   almost always better than a run that goes on under a message that no longer fits.
 - **Never write into the agent's session**, and leave the files of the folder it works in alone while it runs.
+- **Own routine conflicts on ad hoc landings.** When asked to land a handoff, run
+  `python3 llm-dlc/tools/sync.py writer land-candidate WORKSPACE_OR_REV --prepare-on-conflict` from integration.
+  Use the exact revision when the producer is already working on something else.
+  On `needs-resolution`, read both changes in the returned watcher workspace.
+  Keep both intents when you can explain and test the result, including straightforward adaptations to a refactor.
+  Resolve, test, commit and land the private merge yourself without asking the user or restarting the producer.
+  [Follow the recovery steps](../../../llm-dlc/operating-notes.md#a-landing-that-conflicts).
+  Ask for judgment when the intended behavior is ambiguous or incompatible.
+  Stop on disputed trace bindings or human decisions. Proof phases, early setup and reviewed briefs keep their scoped landing.
 - Check `sync.py writer status` for a separate `public` selection. In a protected rehearsal, report the private line and public receipt separately. For every checkpoint instruction below, use `--rev public` against the isolated destination. A disclosure wait never delays the next job or cycle. Leave human decisions to the private worklist. [Procedure](../../../llm-dlc/publication-guard.md)
 - **`main` is not pushed** unless the user asks. Checkpoints to `develop` are yours to make, without asking
   (`python3 llm-dlc/tools/sync.py checkpoint --rev REV`, from the default workspace): after a cycle whose commits
@@ -246,10 +255,9 @@ When the run has ended:
   (a quota that has come back, say), at the user's word. **Status 4 is a sign-in**: the client's login no
   longer works, the end's `needs` says so with the command, and only a person ends it (above).
 - Collect what is back (`single_run.py collect NAME`) and triage it as above.
-- A run in a workspace: `python3 llm-dlc/tools/single_run.py land NAME` brings its commits to this line, moved
-  forward when the line has not moved, else by a merge with the generated trace files regenerated. A merge that
-  conflicts in real work is taken back and says where: resolve it as "A landing that conflicts" in
-  `llm-dlc/operating-notes.md` shows, or leave it and tell the user. A line that changes what only a person decides (an
+- Use `python3 llm-dlc/tools/single_run.py land NAME` for a run in a workspace and the queue's own step for a queued phase.
+  Follow [A landing that conflicts](../../../llm-dlc/operating-notes.md#a-landing-that-conflicts) if it stops.
+  Keep the run's landing receipt and ownership checks in that workflow. A line that changes what only a person decides (an
   approval in the allow list or an accepted finding that no person is recorded as having taken) is not landed
   at all: tell the user what `land` printed, and change neither file yourself. After the land, checkpoint the
   line (`python3 llm-dlc/tools/sync.py checkpoint --rev @-`) and report its receipt: the commit on `develop`,

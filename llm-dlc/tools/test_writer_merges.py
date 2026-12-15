@@ -1,5 +1,7 @@
 """Producer admission rehearsals against disposable jj and writer authorities."""
+import contextlib
 import hashlib
+import io
 import json
 import subprocess
 from pathlib import Path
@@ -117,6 +119,97 @@ class Merges(unittest.TestCase):
         self.assertEqual(run_common.working_parents(f.root), [fast])
 
     @cost("tool")
+    def test_watcher_keeps_both_sentences_while_line_and_producer_move_independently(self):
+        f = self.set_writer()
+        page = "ARCHITECTURE.md"
+        costs = merge_resolution.COSTS
+        base = f.commit("Setup", {page: "Pin. Retry.\n", costs: "old\n",
+            "verification/test-costs/baseline.json.gz": "fixture",
+            "lib/tools/test_costs.py": "from pathlib import Path\nimport sys\nPath(sys.argv[-1]).write_text('both')\n"})
+        line = f.commit("Rebuild", {page: "Rebuild. Retry.\n", costs: "left\n"})
+        f.send("line", line)
+        side = f.root.parent / "producer"
+        f.jj("workspace", "add", "--name", "producer", "-r", base, str(side))
+        (side / page).write_text("Pin. Retry timeouts.\n")
+        (side / costs).write_text("right\n")
+        writer_workspace.jj(side, "commit", "-m", "Timeout", snapshot=True)
+        incoming, = run_common.working_parents(side)
+        flag = "--prepare-on-conflict"
+        result = f.cli("land-candidate", "producer", flag, status=1)
+        self.assertEqual((result["state"], result["before"], result["incoming"]), ("needs-resolution", line, incoming))
+        self.assertEqual(result["settledByRule"], [costs])
+        self.assertEqual(result["pendingGenerated"], [])
+        self.assertEqual([row.split()[-1] for row in result["conflicts"][page]], ["Rebuild", "Timeout"])
+        folder = Path(result["folder"])
+        self.assertEqual((folder / costs).read_text(), "both")
+        self.assertEqual(run_common.working_parents(folder), [line, incoming])
+        self.assertEqual(f.authority.ref(commit_writer.LINE), line)
+        self.assertEqual((f.root / page).read_text(), "Rebuild. Retry.\n")
+
+        (side / "next").write_text("future work")
+        writer_workspace.jj(side, "commit", "-m", "Later work", snapshot=True)
+        (folder / page).write_text("Rebuild. Retry timeouts.\n")
+        later = f.commit("Projection", {"metrics": "rendered"})
+        f.send("projection", later, expected=line)
+        retry = f.cli("land-candidate", incoming, flag, status=1)
+        self.assertEqual((retry["folder"], retry["conflicts"]), (str(folder), {}))
+        self.assertEqual((folder / page).read_text(), "Rebuild. Retry timeouts.\n")
+        original = writer_workspace.jj(folder, "log", "-r", "@", "--no-graph", "-T", "commit_id", snapshot=True)
+        with (mock.patch("capture_store.active_sources", return_value={}),
+              mock.patch.object(sync, "running_session", return_value="watcher"),
+              contextlib.redirect_stdout(io.StringIO()) as out):
+            self.assertEqual(writer_commit.commit(sync.services(), commit_writer.Authority(folder), None, "Keep both"), 0)
+        candidate = json.loads(out.getvalue().splitlines()[-1])["candidate"]
+        self.assertEqual(run_common.working_parents(folder), [candidate])
+        self.assertFalse(f.jj("log", "--no-graph", "-r", "visible_heads() & " + original, "-T", "commit_id"))
+        self.assertFalse(writer_workspace.jj(folder, "diff", "--name-only", snapshot=True))
+        prepared = f.cli("land-candidate", incoming, flag, status=1)
+        self.assertEqual((prepared["state"], prepared["candidate"]), ("needs-admission", candidate))
+        (folder / page).write_text("later edit\n")
+        landed = f.cli("land-candidate", result["workspace"], flag)
+        self.assertEqual(landed["parents"], [later, candidate])
+        self.assertEqual(landed["evidence"]["integrity"]["errors"], 0)
+        self.assertEqual(landed["resolutionWorkspace"], "retained")
+        self.assertEqual((folder / page).read_text(), "later edit\n")
+        self.assertEqual((f.root / page).read_text(), "Rebuild. Retry timeouts.\n")
+        self.assertTrue((side / "next").is_file())
+        self.assertFalse((f.root / "next").exists())
+        (folder / page).write_text("Rebuild. Retry timeouts.\n")
+        replay = f.cli("land-candidate", result["workspace"], flag)
+        self.assertEqual(replay["descriptor"], landed["descriptor"])
+        self.assertEqual(replay["resolutionWorkspace"], "retired")
+        self.assertFalse((folder / page).exists())
+
+    @cost("tool")
+    def test_new_overlap_preserves_the_first_resolution_and_requires_fresh_judgment(self):
+        f = self.set_writer()
+        page = "lib/a.txt"
+        line = f.commit("First", {page: "first\n"})
+        f.jj("new", f.base)
+        producer = f.commit("Second", {page: "second\n"})
+        f.jj("new", line, producer)
+        resolved = f.commit("Resolved", {page: "both\n"})
+        f.jj("new", line)
+        later = f.commit("New decision", {page: "third\n"})
+        f.send("later", later)
+        with self.assertRaisesRegex(commit_writer.WriterError, "--prepare-on-conflict"):
+            writer_workspace.land_candidate(sync.services(), f.authority, resolved)
+        result = f.cli("land-candidate", resolved, "--prepare-on-conflict", status=1)
+        self.assertEqual(result["state"], "needs-resolution")
+        self.assertEqual(run_common.working_parents(Path(result["folder"])), [later, resolved])
+        self.assertEqual(f.authority.ref(commit_writer.LINE), later)
+        self.assertEqual(f.authority.call("show", resolved + ":" + page), b"both\n")
+        self.assertIn("Resolved", result["conflicts"][page][1])
+        # A restart with an edited working copy must neither select a new head nor erase the edit.
+        folder = Path(result["folder"])
+        (folder / page).write_text("third with both\n")
+        snapshot = writer_workspace.jj(folder, "log", "-r", "@", "--no-graph", "-T", "commit_id", snapshot=True)
+        (folder / page).write_text("work after the snapshot\n")
+        with self.assertRaisesRegex(commit_writer.WriterError, "changed during preparation"):
+            writer_commit.update_view(folder, resolved, snapshot, [])
+        self.assertEqual((folder / page).read_text(), "work after the snapshot\n")
+
+    @cost("tool")
     def test_private_merge_resolves_each_heading_and_refuses_competing_edits(self):
         f = self.set_writer()
         page = merge_resolution.FINDINGS
@@ -145,7 +238,7 @@ class Merges(unittest.TestCase):
         writer_workspace.jj(folder, "commit", "-m", "Producer", snapshot=True)
         with mock.patch.object(writer_workspace, "review_owner", return_value={"domain": "active"}):
             with self.assertRaisesRegex(commit_writer.WriterError, "scoped landing"):
-                writer_workspace.land_candidate(sync.services(), f.authority, "producer")
+                writer_workspace.land_candidate(sync.services(), f.authority, "producer", prepare_on_conflict=True)
         f.jj("workspace", "add", "--name", "proof-line-x", "-r", f.base, str(f.root.parent / "proof"))
         with self.assertRaisesRegex(commit_writer.WriterError, "scoped landing"):
             writer_workspace.land_candidate(sync.services(), f.authority, "proof-line-x")
@@ -159,7 +252,7 @@ class Merges(unittest.TestCase):
         with self.assertRaisesRegex(commit_writer.WriterError, "scoped landing"):
             writer_workspace.land_candidate(sync.services(), f.authority, generated)
         with self.assertRaisesRegex(commit_writer.WriterError, "scoped landing"):
-            writer_workspace.land_candidate(sync.services(), f.authority, gen_head)
+            writer_workspace.land_candidate(sync.services(), f.authority, gen_head, prepare_on_conflict=True)
         adhoc = "early-setup-queue-read-fix"
         adhoc_dir = f.root.parent / "early-adhoc"
         f.jj("workspace", "add", "--name", adhoc, "-r", f.base, str(adhoc_dir))
@@ -213,11 +306,18 @@ assert sys.argv[1:] == ['regenerate']
 p = Path('llm-dlc/traces/worker_1/manifest.json')
 Path('llm-dlc/index.json').write_text(json.dumps(sorted(json.loads(p.read_text())['logs'])))
 """
-        left = f.commit("Left", {path: manifest(1), "llm-dlc/index.json": "[]", "llm-dlc/tools/sync.py": tool})
+        left = f.commit("Left", {path: manifest(1), "llm-dlc/index.json": "[]", "llm-dlc/tools/sync.py": tool,
+                                 "lib/a.txt": "line"})
         f.jj("new", f.base)
         right = f.commit("Right", {path: manifest(3), "llm-dlc/index.json": "{}", "llm-dlc/tools/sync.py": tool})
+        mixed = f.commit("Source overlap", {"lib/a.txt": "work"})
         f.jj("new", f.base)
         f.send("left", left)
+        pending = f.cli("land-candidate", mixed, "--prepare-on-conflict", status=1)
+        self.assertEqual(set(pending["settledByRule"]), {path, "llm-dlc/index.json"})
+        self.assertEqual(list(pending["conflicts"]), ["lib/a.txt"])
+        self.assertEqual(json.loads((Path(pending["folder"]) / "llm-dlc/index.json").read_text()), sorted(digests))
+        self.assertEqual(f.authority.ref(commit_writer.LINE), left)
         result = f.cli("land-candidate", right)
         self.assertEqual(result["evidence"]["integrity"]["errors"], 0)
         self.assertEqual(sorted(json.loads((f.root / path).read_text())["logs"]), sorted(digests))
