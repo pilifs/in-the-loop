@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-093430-backlog-23-stage2-r05-89846966",
+  "title": "R05 · backlog-r05-v1 on the unchanged registration",
+  "description": "Check the original second EOF predicate before considering the separate-decoder residual. Record original controls, receipts and the first blocker for each unchanged task. eof-separate",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-stage2",
+    "row": "R05",
+    "work": "8984696653c9ee3e3b0e342fb5452185c9228418aaf4b7c2249e4150a4656228"
+  },
+  "submitted": {
+    "at": "2026-12-15T09:34:30Z"
+  },
+  "needs": [
+    {
+      "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "26m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Original controls and frozen strict tasks",
+      "phase": "proof",
+      "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/stage2.py R05"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/runs/R05"
+  ]
+}

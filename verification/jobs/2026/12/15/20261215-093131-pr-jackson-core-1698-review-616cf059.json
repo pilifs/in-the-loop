@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-093131-pr-jackson-core-1698-review-616cf059",
+  "title": "Review https://github.com/fasterxml/jackson-core/pull/1698 on the pinned landed change",
+  "description": "R01 original public JVM controls for the unchanged strict experiment",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-jackson-core-1698-76658e57023b",
+  "batch": {
+    "id": "pr-jackson-core-1698-76658e57023b-proof",
+    "row": "review",
+    "work": "616cf0593c844fdd3e839ef141b3c903dd4728e05b93e48f2544558749c430bd"
+  },
+  "submitted": {
+    "at": "2026-12-15T09:31:31.496676+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/assessments/backlog-r01-v1 9ecaf0350688220f0cd78f7fb03ba70bc180e17896fa57fa7227737be3133973",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/assessments/backlog-r01-v1/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/assessments/backlog-r01-v1",
+    "key": "9ecaf0350688220f0cd78f7fb03ba70bc180e17896fa57fa7227737be3133973",
+    "inputs": {
+      "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/assessments/backlog-r01-v1/comparison.json": "ccff43ecb6dcb228cc6206c0fb9bf6241455f011bcc5462f6eb88e2c228cc14b",
+      "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/assessments/backlog-r01-v1/plan.json": "ea7d32dea90029f84714433dc8eb5e28e919c9d1524d750828fe256db9f95b4e",
+      "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/assessments/backlog-r01-v1/handoff.json": "01945a1e741de570338f1bb8cd28736092862f99e815fc96fd9780f581c6e018",
+      "llm-dlc/tools/project_worker.py": "ae5849d10b432395d61b6adaf830adca369898430bea67259f8600330864adb4",
+      "llm-dlc/tools/project_evidence.py": "2550d339e2d303bf0fe770a4b62f48906800622489686cbe36452dbd2aa7b1a3",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/assessments/backlog-r01-v1/public/comparison.json": "77ca38c0b37e408cffc950898f2e94c11a6e9f9fb1e170e697d9c8bea36b26fd",
+      "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/assessments/backlog-r01-v1/public/runtime.json": "91fec01fbe7c6464c34e432dbc03a82132b0a10cd5684abca52b9f1b4197700f",
+      "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/assessments/backlog-r01-v1/public/caller/PublicCaller.java": "abde57a40d16c58320246f260f2fe331316c8ec0dcf0c2dca87157214df37bfa"
+    }
+  },
+  "format": 6
+}
