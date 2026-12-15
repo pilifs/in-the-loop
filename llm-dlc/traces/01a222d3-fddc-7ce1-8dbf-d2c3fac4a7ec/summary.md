@@ -6012,6 +6012,12 @@ OpenAI's filter stopped pr-rxjava-8405-aaa43262486a-generate (Codex Astra 6.3 ul
 
 Co-Authored-By: Claude Opus 5.5 &lt;noreply@anthropic.com>
 
+### Park the family 14-transfer-10-round-3-handoff
+
+change `mluovlzkloqx` · [log `885e060be5d9`](https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/885e060be5d9b6f32990a93d2a0ade7ecff905506e0a6107f441ef32aa19c92a.jsonl.gz)
+
+`brief_queue.py families park`: the family 14-transfer-10-round-3-handoff is given no turn until `families unpark` says so. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user asked to stop the entire brief (2026-12-15 ~04:25Z): it was queued with the wrong settings. Its round 1 members' generate runs (Commons Pool #452, JUnit #6261) were interrupted; RxJava #8405 is held by filter-stop policy. Parked, not abandoned, until the user says how to redo it.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/885e060be5d9b6f32990a93d2a0ade7ecff905506e0a6107f441ef32aa19c92a.jsonl.gz) has every step in between: reasoning, tool calls and their results.
