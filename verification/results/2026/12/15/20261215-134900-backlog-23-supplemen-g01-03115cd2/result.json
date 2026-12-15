@@ -1,0 +1,1065 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-134900-backlog-23-supplemen-g01-03115cd2",
+  "title": "G01 · Reopen the pinned Maven pair and check the confined change with the regression and both fix properties.",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m47s, peak 950.0 MiB (estimated 8m00s, 6.0 GiB); 74 output file(s) changed",
+  "attention": [
+    "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): rerun the job on the newer commit"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-134900-backlog-23-supplemen-g01-03115cd2.json",
+    "sha256": "d8491ef984eb9c256b15cb8c6621c3a25329897ceda114ebdac2fe3538d387a2",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-134900-backlog-23-supplemen-g01-03115cd2",
+      "title": "G01 · Reopen the pinned Maven pair and check the confined change with the regression and both fix properties.",
+      "description": "No checker ran in 20261215-100400-backlog-23-mirrors-g01-8e74b915. Supply the missing Maven Central artifacts through the closed setup door for both pinned builds. Keep the same strict target registrations, JDKs and controls.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "public:jvm"
+        ]
+      },
+      "case": "proof-backlog-stages-2-3",
+      "batch": {
+        "id": "backlog-23-supplement",
+        "row": "G01",
+        "work": "03115cd266b9f6f54de2f7b8d142f903d6337a8ae9f066714de8f75ec2f779fd"
+      },
+      "submitted": {
+        "at": "2026-12-15T13:49:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "42ac06bf21b4da268f4c910e26d27b2edd48437af451c57c890c6f28eb0a0b2e"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract",
+        "git",
+        "maven"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "6G",
+        "duration": "8m",
+        "timeout": "55m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Original controls and frozen strict tasks",
+          "phase": "proof",
+          "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/numbered.py G01 --prepared-central"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-backlog-stages-2-3/runs/G01"
+      ]
+    }
+  },
+  "sourceCommit": "84a91ed8bfb3f1bf5767d12f7d71a96605037164",
+  "runnerRoles": {
+    "source": "84a91ed8bfb3f1bf5767d12f7d71a96605037164",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "5b40411cfd42aadff864afa1190ba7178bbeb3c2",
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "formatLevel": 9
+      },
+      "inputs": [
+        {
+          "key": "42ac06bf21b4da268f4c910e26d27b2edd48437af451c57c890c6f28eb0a0b2e",
+          "bundleDigest": "b0b326d77f3f89dd495e63d16769080737368f34296558116cd665982e6a0b5c",
+          "resolvedBy": {
+            "job": "20261215-135502-resolve-42ac06bf21b4-g01-core-build-buil",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "5b40411cfd42aadff864afa1190ba7178bbeb3c2",
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "formatLevel": 9
+      }
+    }
+  },
+  "startedAt": "2026-12-15T14:04:28+00:00",
+  "finishedAt": "2026-12-15T14:06:41+00:00",
+  "wallSeconds": 133.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2407626,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+      "commit": "5b40411cfd42aadff864afa1190ba7178bbeb3c2",
+      "formatLevel": 9
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 3300.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 480.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 996167680,
+    "wallSeconds": 107.7,
+    "cpuSeconds": 97.0,
+    "memoryOfEstimate": 0.15,
+    "durationOfEstimate": 0.22
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Original controls and frozen strict tasks",
+      "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/numbered.py G01 --prepared-central",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3300.0,
+      "cancelled": false,
+      "wallSeconds": 107.693,
+      "cpuSeconds": 97.007,
+      "cpuThrottledSeconds": 7.017,
+      "peakMemoryBytes": 996167680,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-original-controls-and-frozen-s.log",
+        "lines": 1,
+        "bytes": 195,
+        "sha256": "59f66602069c5ac21414bfe89ed17d59b6dc9da098af7b1c4546fae473ab6e2f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "G01 https://github.com/apache/commons-numbers via the setup mirror commons-numbers.git {'before': 'e7c172d2f4c7d171fed9060e77b5f91a20c36c91', 'after': '8cfc04e8719d00bde40b3faba19180cc92e20f9e'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "d484cce89877923b5fa2936261167e6e0ed971a99f6708f8d605118ee332f79d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/plan.json",
+      "change": "added",
+      "bytes": 11530,
+      "sha256": "221e2a43f7354478a79a65ddb315e4670b5f359124da90e5fdaaa33de382bfdc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-after-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-after-jdk21.stdout",
+      "change": "added",
+      "bytes": 4430,
+      "sha256": "0c8cb0a1c3d12c8b95be543ffffc84730ea91616340aed8009b6229b5f25ae99",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-after-jdk25.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-after-jdk25.stdout",
+      "change": "added",
+      "bytes": 4430,
+      "sha256": "0c8cb0a1c3d12c8b95be543ffffc84730ea91616340aed8009b6229b5f25ae99",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-before-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-before-jdk21.stdout",
+      "change": "added",
+      "bytes": 4451,
+      "sha256": "6a03c12fa4059c9ada83acdc7b800ac2f65d637f97d47f4925e44fc4a05c8f25",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-before-jdk25.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-before-jdk25.stdout",
+      "change": "added",
+      "bytes": 4451,
+      "sha256": "6a03c12fa4059c9ada83acdc7b800ac2f65d637f97d47f4925e44fc4a05c8f25",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/controls.json",
+      "change": "added",
+      "bytes": 56905,
+      "sha256": "b5a0b4efb15fd8c4523b072f070c9736e6ef06b8b54519874f47a955acc5482c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/execution.json",
+      "change": "added",
+      "bytes": 68461,
+      "sha256": "b25047dd4bcad025bf7d3c2524f08272f98865b6400f1f1e5d7bc5b3f1173093",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/streams.json",
+      "change": "added",
+      "bytes": 4033,
+      "sha256": "be68b1f4fc218d207246c57595113dd1a7936c2169db4b39db008ed0a6f9378b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/verifier.json",
+      "change": "added",
+      "bytes": 11400,
+      "sha256": "1b9c31dd1118bf9d2830325e2c09bc1f77fe6bc2cc1f1503ac5e09b6f13bedb2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/verifier.stderr",
+      "change": "added",
+      "bytes": 43,
+      "sha256": "6e59fba7154363ac246f3a73bb5883cce7017357ac3f3de6a4305fa7542783dd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/verifier.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/result.json",
+      "change": "added",
+      "bytes": 12348,
+      "sha256": "af7c6551dbd880564afc0247703eb26614615a257bd18a01b49c0dd0cc8c5576",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/executions/20261215T140453Z-823449f5/attempt.json",
+      "change": "added",
+      "bytes": 15322,
+      "sha256": "ae5d8e96d50946483ed9534be82d6ae6e370514137592dcd6a8b1c1d5c517722",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/executions/20261215T140453Z-823449f5/checker.json",
+      "change": "added",
+      "bytes": 1109,
+      "sha256": "baa45710b49c96d4fd870920a0b0a85d4fd9680c762ac49f96688183834607da",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "765e6671a10a0236c3f11897db83e1f7e2573b91de06290a5d5544d654ba16d7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/plan.json",
+      "change": "added",
+      "bytes": 9871,
+      "sha256": "ada63c955a27fad3b5844d3a21c096abbed4ad333bf79da8e3f6b1148e7cf8ef",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/control-after-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/control-after-jdk21.stdout",
+      "change": "added",
+      "bytes": 4430,
+      "sha256": "0c8cb0a1c3d12c8b95be543ffffc84730ea91616340aed8009b6229b5f25ae99",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/control-after-jdk25.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/control-after-jdk25.stdout",
+      "change": "added",
+      "bytes": 4430,
+      "sha256": "0c8cb0a1c3d12c8b95be543ffffc84730ea91616340aed8009b6229b5f25ae99",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/controls.json",
+      "change": "added",
+      "bytes": 28450,
+      "sha256": "f9c36a8c76da3c4d6d78d94c33c09f127322b30284807b9217bdbdb889277836",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/execution.json",
+      "change": "added",
+      "bytes": 44291,
+      "sha256": "546a624cf0a794ce55fc602b17eadef61f465ff899341aaf271101c08494454b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/streams.json",
+      "change": "added",
+      "bytes": 2649,
+      "sha256": "8f04a78bcd5d106b678b1ba578fbc2b1534d2ecc6e9ba6ad4f419a4a8fa8c3bf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 362,
+      "sha256": "3633502f3c0cff179a66e976b39e85b8fa21efa1bb139f0410032e4b274106d6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/verifier.json",
+      "change": "added",
+      "bytes": 15226,
+      "sha256": "e6f0ab0d7644769696aa34bc04d9e672c46000ef25234a40d15285b0399e76d5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5578,
+      "sha256": "faaf95972dfae88945e67621d1659f46ae2370d46d11774c962f6c498730de5f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/result.json",
+      "change": "added",
+      "bytes": 18910,
+      "sha256": "99c5f609c7126bc4dbcdc9f5e37393e46735b58f00cb028d41b1018bee599fe7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/executions/20261215T140636Z-29b7de98/attempt.json",
+      "change": "added",
+      "bytes": 11365,
+      "sha256": "6635db1190d7b6a881608ba7f36e7bb6dffdb845d4c4251abc2184ba113fdc10",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/executions/20261215T140636Z-29b7de98/checker.json",
+      "change": "added",
+      "bytes": 6945,
+      "sha256": "c0012cb5b429fa0e0f36c32f4a1cffb1842800806dc0fa9fba8a87edcf7be840",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "6f85b7bc9b376608ccaaeea50c2c690a7d22f3f53c5cd365dfbbb70948e49c80",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/plan.json",
+      "change": "added",
+      "bytes": 10198,
+      "sha256": "e6cbb15aa6a45561db53ba7329ce0404636f4add4a518dd21c736e28a6ba68c0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/control-before-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/control-before-jdk21.stdout",
+      "change": "added",
+      "bytes": 4451,
+      "sha256": "6a03c12fa4059c9ada83acdc7b800ac2f65d637f97d47f4925e44fc4a05c8f25",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/control-before-jdk25.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/control-before-jdk25.stdout",
+      "change": "added",
+      "bytes": 4451,
+      "sha256": "6a03c12fa4059c9ada83acdc7b800ac2f65d637f97d47f4925e44fc4a05c8f25",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/controls.json",
+      "change": "added",
+      "bytes": 28507,
+      "sha256": "6830b23c3733b93206e37fa5ea99b0658dd4e209ce7c8fcebcac74b702f781b5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/execution.json",
+      "change": "added",
+      "bytes": 47525,
+      "sha256": "f7093a0fc44066a2194f8bf758ea697c7f933ef12ed8553ad992713e4b8768a7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/streams.json",
+      "change": "added",
+      "bytes": 2663,
+      "sha256": "4be9d5756c56d495412f42c95173446bc104d325c77c8ed8c1fa19788919f170",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 644,
+      "sha256": "5bd6d1782cb390c9e112fb4ce29133b73859775729d20dc8b478812021db136b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/verifier.json",
+      "change": "added",
+      "bytes": 16284,
+      "sha256": "59c029835be6624af00cf7d0d3b19fdddb94d475fc7e304e321f40e7914f518c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/verifier.stdout",
+      "change": "added",
+      "bytes": 6519,
+      "sha256": "b0685f36df3651f388031d6e5e114600ee2047fe76bb41869754928338f56298",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/result.json",
+      "change": "added",
+      "bytes": 20742,
+      "sha256": "aef0a40fb62ebe1639b460e379e2f70e16541b926b9e3063b6213514abcab010",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/executions/20261215T140631Z-97fad5aa/attempt.json",
+      "change": "added",
+      "bytes": 11510,
+      "sha256": "941129324ea611b0f99508dfe593706f5b2416944f999de4b2090c692b144b42",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/executions/20261215T140631Z-97fad5aa/checker.json",
+      "change": "added",
+      "bytes": 7937,
+      "sha256": "85c5d61ed6148562d09eb75c86ab59c8d8656f5eae56d09fbab281910eaf0112",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/executions/20261215T140631Z-97fad5aa/replay.json",
+      "change": "added",
+      "bytes": 1688,
+      "sha256": "c9f71afdfe6b0ac0725f7be4d42b560fc8e24e4bfe1b3b4113e9d052f806645d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "2461c0e62ecc1cdb35faacfe3de43ceff8f3eb87709438758f0c33225b36824f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/plan.json",
+      "change": "added",
+      "bytes": 11469,
+      "sha256": "bec3300ffe7d5636bd9a9ae1d19aa7aea2993befb8b2b56bd281f66f6c1991d6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-after-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-after-jdk21.stdout",
+      "change": "added",
+      "bytes": 4430,
+      "sha256": "0c8cb0a1c3d12c8b95be543ffffc84730ea91616340aed8009b6229b5f25ae99",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-after-jdk25.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-after-jdk25.stdout",
+      "change": "added",
+      "bytes": 4430,
+      "sha256": "0c8cb0a1c3d12c8b95be543ffffc84730ea91616340aed8009b6229b5f25ae99",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-before-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-before-jdk21.stdout",
+      "change": "added",
+      "bytes": 4451,
+      "sha256": "6a03c12fa4059c9ada83acdc7b800ac2f65d637f97d47f4925e44fc4a05c8f25",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-before-jdk25.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-before-jdk25.stdout",
+      "change": "added",
+      "bytes": 4451,
+      "sha256": "6a03c12fa4059c9ada83acdc7b800ac2f65d637f97d47f4925e44fc4a05c8f25",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/controls.json",
+      "change": "added",
+      "bytes": 56900,
+      "sha256": "bde802f2c9a341bba4a1eee1cdd57ede427c0ab7f2111830ba3a3432aa60c95a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/execution.json",
+      "change": "added",
+      "bytes": 68239,
+      "sha256": "ac9b4f7c2072589b357f141bd9298d382c4bb96413671bdbd9a4ee82e5b44f66",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/streams.json",
+      "change": "added",
+      "bytes": 4033,
+      "sha256": "f2bd1a51f0f5871b1e2d6ebd2ce2f0646305474788a489c262a985d8ab75cb55",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/verifier.json",
+      "change": "added",
+      "bytes": 11192,
+      "sha256": "f92ce5eab0a7a97cbc519359ecd575e9f56615ab84dd508b8be06ad59f7ba60e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/verifier.stderr",
+      "change": "added",
+      "bytes": 43,
+      "sha256": "6e59fba7154363ac246f3a73bb5883cce7017357ac3f3de6a4305fa7542783dd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/verifier.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/result.json",
+      "change": "added",
+      "bytes": 12241,
+      "sha256": "3fd6ecda61ed27cd165c5f557f996aa79b4c2bbf9f594dbf3e415356c9929ff5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/executions/20261215T140631Z-0313ff51/attempt.json",
+      "change": "added",
+      "bytes": 15117,
+      "sha256": "25144096742283adc25a8655a85502f934590a4a7fef193671c1307e9be4ea38",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/executions/20261215T140631Z-0313ff51/checker.json",
+      "change": "added",
+      "bytes": 1057,
+      "sha256": "43ee76289af0688dd095677369431acb4d8dc453732d96e87434805cc41f1d7a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01/summary.json",
+      "change": "added",
+      "bytes": 3032,
+      "sha256": "d780cd7b3648e6de00ad088c21581f21f8fa11c5eb8434a3091eddce87e71173",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-15T14:07:38+00:00",
+    "applied": [
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/completion.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/plan.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-after-jdk21.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-after-jdk21.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-after-jdk25.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-after-jdk25.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-before-jdk21.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-before-jdk21.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-before-jdk25.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/control-before-jdk25.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/controls.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/execution.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/streams.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/verifier-output.txt",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/verifier.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/verifier.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/verifier.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/result.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/executions/20261215T140453Z-823449f5/attempt.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/executions/20261215T140453Z-823449f5/checker.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/completion.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/plan.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/control-after-jdk21.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/control-after-jdk21.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/control-after-jdk25.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/control-after-jdk25.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/controls.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/execution.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/streams.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/verifier-output.txt",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/verifier.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/verifier.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/verifier.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/result.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/executions/20261215T140636Z-29b7de98/attempt.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/executions/20261215T140636Z-29b7de98/checker.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/completion.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/plan.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/control-before-jdk21.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/control-before-jdk21.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/control-before-jdk25.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/control-before-jdk25.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/controls.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/execution.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/streams.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/verifier-output.txt",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/verifier.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/verifier.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/verifier.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/result.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/executions/20261215T140631Z-97fad5aa/attempt.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/executions/20261215T140631Z-97fad5aa/checker.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/executions/20261215T140631Z-97fad5aa/replay.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/completion.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/plan.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-after-jdk21.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-after-jdk21.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-after-jdk25.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-after-jdk25.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-before-jdk21.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-before-jdk21.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-before-jdk25.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/control-before-jdk25.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/controls.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/execution.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/streams.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/verifier-output.txt",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/verifier.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/verifier.stderr",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/verifier.stdout",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/result.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/executions/20261215T140631Z-0313ff51/attempt.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/executions/20261215T140631Z-0313ff51/checker.json"
+    ],
+    "conflicts": [
+      "verification/experiments/proof-backlog-stages-2-3/runs/G01/summary.json"
+    ],
+    "kept": [],
+    "why": null,
+    "staged": "7a3ef96c296f9a8187098a45cb3ac481a2afdef05d55119887116fe85309b02f",
+    "disk": {
+      "resultBytes": 843776,
+      "retainedBytes": 3793653760
+    }
+  },
+  "attempt": {
+    "id": "20261215-134900-backlog-23-supplemen-g01-03115cd2.001.0ad45a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-134900-backlog-23-supplemen-g01-03115cd2/001-0ad45a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "42ac06bf21b4da268f4c910e26d27b2edd48437af451c57c890c6f28eb0a0b2e",
+      "view": "/srv/in-the-loop/proof-data/work/20261215-134900-backlog-23-supplemen-g01-03115cd2/20261215-134900-backlog-23-supplemen-g01-03115cd2.001.0ad45a/readiness/42ac06bf21b4da26",
+      "env": "BACKLOG_23_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261215-134900-backlog-23-supplemen-g01-03115cd2/20261215-134900-backlog-23-supplemen-g01-03115cd2.001.0ad45a/readiness/42ac06bf21b4da26/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261215-134900-backlog-23-supplemen-g01-03115cd2/20261215-134900-backlog-23-supplemen-g01-03115cd2.001.0ad45a/readiness/42ac06bf21b4da26/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261215-134900-backlog-23-supplemen-g01-03115cd2/20261215-134900-backlog-23-supplemen-g01-03115cd2.001.0ad45a/readiness/42ac06bf21b4da26/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "b0b326d77f3f89dd495e63d16769080737368f34296558116cd665982e6a0b5c",
+      "receiptAt": "2026-12-15T14:04:09+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261215-135502-resolve-42ac06bf21b4-g01-core-build-buil",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0.0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "c547288867c13e395b351e6b2923b36570cfc359",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 24.5,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/G01",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 74
+      },
+      "producer": "20261215-134900-backlog-23-supplemen-g01-03115cd2.001.0ad45a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 928.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 133.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 24.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 107.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 97.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 107.7
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-15T13:55:03+00:00",
+      "admittedAt": "2026-12-15T14:04:28+00:00",
+      "startedAt": "2026-12-15T14:04:28+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 565.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 42ac06bf21b4 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-15T13:55:16+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T140641Z-15744967f58db792",
+      "outputs": "20261215T140641Z-2219647f0e343093",
+      "diff": "20261215T140641Z-269916148a32eab3"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-134900-backlog-23-supplemen-g01-03115cd2.001.0ad45a",
+    "generation": "7f318bde5d3647754d82eca170d13aa0",
+    "access": "ordinary",
+    "review": {
+      "members": 233,
+      "bytes": 3696237,
+      "allocation": "de4dcd18a21bd4ea83a9b12051a2d673",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 197526671360,
+    "peakBytes": 4084076544,
+    "endBytes": 3793612800,
+    "retainedBytes": 3793612800,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4084060160,
+        "bytes": 3793592320,
+        "inodes": 149747
+      }
+    }
+  }
+}

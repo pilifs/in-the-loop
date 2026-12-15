@@ -1,0 +1,616 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "0f8cf6e1da9b1018",
+    "format": 1,
+    "example": "105",
+    "statement": {
+      "approach": "target",
+      "task": "fix-property-before",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+      "revisions": [
+        "before"
+      ],
+      "expected": "refuted",
+      "gaps": "strict",
+      "claim": {
+        "task": "fix-property-before",
+        "kind": "prove",
+        "relation": "calibration",
+        "target": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+        "file": "claims/pow-minus-two.json",
+        "sha256": "32dcc9f1290aebf8c259d3b6be75d73d251701e5a688def39b5fcf659d1ae355",
+        "property": "pow-int-minus-two-exact",
+        "claimKind": "property",
+        "statement": "For k == -2 and every e from 0 to 31, ArithmeticUtils.pow(int k, int e) returns (-2)^e: 1, -2, 4, ..., 2^30, and -2^31 (Integer.MIN_VALUE) at e = 31, all representable as an int, so the Javadoc's '@return k^e' applies and its '@throws ArithmeticException if the result would overflow' does not. Shared by the fix commit 8cfc04e8 (expected established) and its parent e7c172d2 (expected refuted at e = 31, where it throws ArithmeticException: the overflow report NUMBERS-218 fixed). The result and the exception are observed: with no throws clause, a revision that throws anywhere in the domain fails the property.",
+        "assume": "k == -2 && e >= 0 && e <= 31",
+        "assert": "result == ((e & 1) == 0 ? 1 << e : -(1 << e))",
+        "throws": [],
+        "nullable": [],
+        "mayAlias": [],
+        "observations": [
+          "result",
+          "exception"
+        ],
+        "assumptions": [
+          {
+            "text": "The assertion is evaluated in Java int arithmetic, and states (-2)^e exactly on the whole domain: 1 << e is 2^e for e <= 30, and at e = 31 both 1 << 31 and its negation are Integer.MIN_VALUE, which is -2^31 = (-2)^31.",
+            "basis": "JLS 15.19 (a shift uses the low five bits of e, here e itself) and 15.15.4 (negating Integer.MIN_VALUE gives Integer.MIN_VALUE). controls/oracle.py computes (-2)^e with unbounded integers instead, and the replay checks every point of the domain against it."
+          },
+          {
+            "text": "unwind 16 completes the method's only loop on this domain: the square-and-multiply loop runs once per bit of e, at most 5 times for e <= 31.",
+            "basis": "Read from pow(int,int)'s bytecode at both revisions (exp >>= 1 until exp == 0; records/pow-gaps.json lists the classes read). A bound the check can't complete leaves the attempt unresolved, never established."
+          }
+        ],
+        "allowedChange": null,
+        "bounds": {
+          "unwind": 16,
+          "maxArrayLength": 8
+        },
+        "explicitBounds": {
+          "unwind": 16
+        },
+        "defaultBounds": [
+          "maxArrayLength"
+        ],
+        "models": [],
+        "plan": null,
+        "contracts": null,
+        "gaps": "strict",
+        "parent": null,
+        "controls": [
+          {
+            "id": "javadoc-oracle",
+            "kind": "oracle",
+            "path": "controls/oracle.py",
+            "sha256": "3a291b7ad7a1feeaf340d89075ed7175bcf907d9a8cf4605b4cafb53c2718797"
+          },
+          {
+            "id": "pow-driver",
+            "kind": "driver",
+            "path": "replay/driver/inloop/p105/PowDriver.java",
+            "sha256": "ae5aa68dc88d18eea88caab071eb0bf8388c0556a099a2e7571a640bf6cb0cf3"
+          },
+          {
+            "id": "pow-probes",
+            "kind": "probe",
+            "path": "replay/probes.json",
+            "sha256": "5fba83e57e346e4a9f8681b8363522161a3a7420b9f6f8a1f804a464112fee1c"
+          },
+          {
+            "id": "pow-witness",
+            "kind": "trigger",
+            "path": "replay/probes.json",
+            "sha256": "5fba83e57e346e4a9f8681b8363522161a3a7420b9f6f8a1f804a464112fee1c"
+          }
+        ],
+        "key": "8a4071f6a417d239"
+      }
+    },
+    "scope": {
+      "maxArrayLength": 8
+    },
+    "inputs": {
+      "patch": null,
+      "before": null,
+      "after": null,
+      "dependencies": "pinned in target.dependencies"
+    },
+    "target": {
+      "task": "fix-property-before",
+      "sidecar": "537e7d3940f36917997f689e1ab025552c6b37472aca8f4d681818d70e125def",
+      "revisions": {
+        "before": "e7c172d2f4c7d171fed9060e77b5f91a20c36c91"
+      },
+      "dependencies": [
+        {
+          "revision": "before",
+          "position": 0,
+          "role": "driver",
+          "sha256": "369ee0485f1f717e2309103649e4a04ece29f8a00ce85b1f15297fcde9a33833"
+        },
+        {
+          "revision": "before",
+          "position": 1,
+          "role": "original",
+          "sha256": "e3a1b00d529d504cf8fdff8c3fb2d2150df154c98687b204aac49a35d33f9bcc"
+        }
+      ],
+      "jdks": [
+        "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "openjdk version \"25.0.5\" 2026-10-20 LTS"
+      ],
+      "files": {
+        "claims/pow-minus-two.json": "32dcc9f1290aebf8c259d3b6be75d73d251701e5a688def39b5fcf659d1ae355",
+        "controls/oracle.py": "3a291b7ad7a1feeaf340d89075ed7175bcf907d9a8cf4605b4cafb53c2718797",
+        "replay/driver/inloop/p105/PowDriver.java": "ae5aa68dc88d18eea88caab071eb0bf8388c0556a099a2e7571a640bf6cb0cf3",
+        "replay/probes.json": "5fba83e57e346e4a9f8681b8363522161a3a7420b9f6f8a1f804a464112fee1c"
+      },
+      "claimKey": "8a4071f6a417d239"
+    }
+  },
+  "attempt": {
+    "id": "20261215T140631Z-97fad5aa",
+    "claim": "0f8cf6e1da9b1018",
+    "startedAt": "2026-12-15T14:06:31+00:00",
+    "seconds": 3.9,
+    "engine": "native",
+    "options": [
+      "prove",
+      "org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int)",
+      "--classes",
+      "prepare/before/built/commons-numbers-core-1.4-SNAPSHOT.jar",
+      "--assume",
+      "k == -2 && e >= 0 && e <= 31",
+      "--assert",
+      "result == ((e & 1) == 0 ? 1 << e : -(1 << e))",
+      "--engine",
+      "native",
+      "--gaps",
+      "strict",
+      "--unwind",
+      "16",
+      "--max-array-length",
+      "8",
+      "--timeout",
+      "600",
+      "--work",
+      "verifier/work",
+      "--report",
+      "verifier/report",
+      "--json"
+    ],
+    "tools": {
+      "java": "openjdk version \"21.0.13\" 2026-10-20 LTS; openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "jvmcontract": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e"
+    },
+    "bytecode": {
+      "before": null,
+      "after": {
+        "sha256": "7334896cbdae5368813bac5f5d99aa23f5571d46ce6893d68d78fd4228e0434f",
+        "files": 1
+      }
+    },
+    "pipeline": {
+      "jobId": "20261215-134900-backlog-23-supplemen-g01-03115cd2",
+      "sourceCommit": "84a91ed8bfb3f1bf5767d12f7d71a96605037164",
+      "workdir": "/srv/in-the-loop/proof-data/work/20261215-134900-backlog-23-supplemen-g01-03115cd2/20261215-134900-backlog-23-supplemen-g01-03115cd2.001.0ad45a/work"
+    },
+    "execution": {
+      "status": "completed",
+      "exitCode": 1,
+      "reason": null
+    },
+    "stages": [
+      {
+        "name": "jvm-control before on JDK 21",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.064,
+        "stdout": "records/control-before-jdk21.stdout",
+        "stderr": "records/control-before-jdk21.stderr"
+      },
+      {
+        "name": "jvm-control before on JDK 25",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.064,
+        "stdout": "records/control-before-jdk25.stdout",
+        "stderr": "records/control-before-jdk25.stderr"
+      },
+      {
+        "name": "verifier before on JDK 25",
+        "status": "exited",
+        "exitCode": 1,
+        "seconds": 3.757,
+        "stdout": "records/verifier.stdout",
+        "stderr": "records/verifier.stderr"
+      }
+    ],
+    "workspace": null,
+    "exploration": {
+      "unwind": 16,
+      "maxArrayLength": 8,
+      "complete": false
+    }
+  },
+  "conclusion": {
+    "claim": "0f8cf6e1da9b1018",
+    "attempt": "20261215T140631Z-97fad5aa",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+      {
+        "kind": "property",
+        "name": "property-1",
+        "statement": "result == ((e & 1) == 0 ? 1 << e : -(1 << e))",
+        "status": "refuted",
+        "evidence": {
+          "harness": null,
+          "assert": "result == ((e & 1) == 0 ? 1 << e : -(1 << e))",
+          "assume": "k == -2 && e >= 0 && e <= 31",
+          "verdict": "violation",
+          "domain": "k: int × e: int",
+          "proof": "found by jvmcontract's own checker (CaDiCaL) in 3.7 s searching inputs in [-100000:100000], replayed in the interpreter; domain k: int × e: int",
+          "problem": null,
+          "vacuous": null,
+          "counterexample": {
+            "input": "pow(k=-2, e=31)",
+            "contract": "result == ((e & 1) == 0 ? 1 << e : -(1 << e))",
+            "actual": "throws ArithmeticException(\"integer overflow\")",
+            "shrinkRuns": 8,
+            "witness": {
+              "inputs": [
+                {
+                  "name": "k",
+                  "type": "int",
+                  "value": -2
+                },
+                {
+                  "name": "e",
+                  "type": "int",
+                  "value": 31
+                }
+              ],
+              "call": {
+                "class": "org.apache.commons.numbers.core.ArithmeticUtils",
+                "classFile": "org/apache/commons/numbers/core/ArithmeticUtils.class",
+                "classFileSha256": null,
+                "classes": "after",
+                "method": "pow",
+                "descriptor": "(II)I",
+                "static": true,
+                "arguments": [
+                  {
+                    "name": "k",
+                    "type": "int",
+                    "value": -2,
+                    "from": "k"
+                  },
+                  {
+                    "name": "e",
+                    "type": "int",
+                    "value": 31,
+                    "from": "e"
+                  }
+                ],
+                "revision": "before"
+              }
+            }
+          },
+          "statement": null,
+          "search": {
+            "engine": "native",
+            "checker": "jvmcontract's own checker (CaDiCaL)",
+            "seconds": 3.722,
+            "properties": 1,
+            "unwind": 16,
+            "maxArrayLength": 8,
+            "stage": "[-100000:100000]",
+            "deadlineSeconds": 600.0,
+            "runs": [
+              {
+                "checker": "native",
+                "purpose": "proof",
+                "stage": null,
+                "budgetSeconds": 600.0,
+                "seconds": 3.662,
+                "ended": "violation",
+                "ending": "counterexample",
+                "phases": {
+                  "loading": 0.0,
+                  "lowering": 0.0,
+                  "symbolic": 0.03,
+                  "encoding": 0.342,
+                  "solving": 3.289,
+                  "trace": 0.0,
+                  "other": 0.0
+                },
+                "formula": {
+                  "variables": 276000,
+                  "clauses": 931680
+                }
+              }
+            ],
+            "native": {
+              "paths": 35,
+              "merges": 0,
+              "solverCalls": 170,
+              "solvingSeconds": 3.289201992,
+              "gatesEvaluated": 680494,
+              "evaluatingSeconds": 0.014335486,
+              "divisions": 0,
+              "divisionsBuilt": 0,
+              "multiplications": 0,
+              "multiplicationsBuilt": 0,
+              "variables": 276000,
+              "clauses": 931680,
+              "seconds": 3.661981135,
+              "loadingSeconds": 0.000343944,
+              "decodingSeconds": 6.1746e-05,
+              "encodingSeconds": 0.34235191,
+              "witnessSeconds": 0.00044413
+            },
+            "gapMode": "strict"
+          },
+          "replay": {
+            "by": "interpreter",
+            "reproduced": true
+          },
+          "stated": {
+            "kind": "property",
+            "domain": {
+              "parameters": [
+                {
+                  "name": "k",
+                  "type": "int",
+                  "kind": "primitive",
+                  "null": false
+                },
+                {
+                  "name": "e",
+                  "type": "int",
+                  "kind": "primitive",
+                  "null": false
+                }
+              ],
+              "sharedArrays": false,
+              "text": "k: int × e: int"
+            },
+            "assumptions": [
+              {
+                "kind": "precondition",
+                "text": "k == -2 && e >= 0 && e <= 31",
+                "basis": "stated"
+              },
+              {
+                "kind": "initialization",
+                "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                "basis": "engine"
+              }
+            ],
+            "observations": {
+              "result": "the result and the parameters, against result == ((e & 1) == 0 ? 1 << e : -(1 << e))",
+              "exceptions": "none may be thrown"
+            },
+            "bounds": {
+              "unwind": 16,
+              "maxArrayLength": null,
+              "complete": false
+            },
+            "models": {
+              "used": true,
+              "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+              "classes": 40,
+              "jdk": "25.0.5"
+            },
+            "checker": {
+              "engine": "native",
+              "name": "jvmcontract's own checker (CaDiCaL)",
+              "solver": "CaDiCaL 1.9.5 (bundled)",
+              "fallback": null,
+              "sat": {
+                "solver": "CaDiCaL",
+                "version": "1.9.5",
+                "source": "bundled by the Rust crate cadical 0.1.16",
+                "configuration": [
+                  "CaDiCaL's default options",
+                  "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                  "the run's deadline through CaDiCaL's terminate callback",
+                  "native per-call conflict limits, with deterministic termination polls for scheduling"
+                ]
+              }
+            },
+            "gapMode": "strict",
+            "confirmation": null
+          }
+        }
+      }
+    ],
+    "label": "✗ Violation",
+    "obligationKeys": {
+      "property": "properties"
+    }
+  },
+  "evidence": {
+    "existingTests": null,
+    "before": null,
+    "after": {
+      "file": "target.json",
+      "startLine": 14,
+      "code": "\"before\": {"
+    },
+    "casesTotal": null,
+    "purityViolations": [],
+    "trustedCalls": [],
+    "sarif": null,
+    "output": "records/verifier-output.txt",
+    "statement": null,
+    "counterexamples": [
+      {
+        "input": "pow(k=-2, e=31)",
+        "contract": "result == ((e & 1) == 0 ? 1 << e : -(1 << e))",
+        "actual": "throws ArithmeticException(\"integer overflow\")",
+        "shrinkRuns": 8,
+        "witness": {
+          "inputs": [
+            {
+              "name": "k",
+              "type": "int",
+              "value": -2
+            },
+            {
+              "name": "e",
+              "type": "int",
+              "value": 31
+            }
+          ],
+          "call": {
+            "class": "org.apache.commons.numbers.core.ArithmeticUtils",
+            "classFile": "org/apache/commons/numbers/core/ArithmeticUtils.class",
+            "classFileSha256": null,
+            "classes": "after",
+            "method": "pow",
+            "descriptor": "(II)I",
+            "static": true,
+            "arguments": [
+              {
+                "name": "k",
+                "type": "int",
+                "value": -2,
+                "from": "k"
+              },
+              {
+                "name": "e",
+                "type": "int",
+                "value": 31,
+                "from": "e"
+              }
+            ],
+            "revision": "before"
+          }
+        }
+      }
+    ],
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 3.7 s searching inputs in [-100000:100000], replayed in the interpreter; domain k: int × e: int",
+    "problem": null,
+    "domain": "k: int × e: int",
+    "replay": {
+      "by": "jvm",
+      "reproduced": true
+    },
+    "property": {
+      "assert": "result == ((e & 1) == 0 ? 1 << e : -(1 << e))",
+      "assume": "k == -2 && e >= 0 && e <= 31"
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "k",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "e",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "sharedArrays": false,
+        "text": "k: int × e: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "k == -2 && e >= 0 && e <= 31",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result == ((e & 1) == 0 ? 1 << e : -(1 << e))",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "25.0.5"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gapMode": "strict",
+      "confirmation": null
+    }
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "records/execution.json",
+        "sha256": "f7093a0fc44066a2194f8bf758ea697c7f933ef12ed8553ad992713e4b8768a7",
+        "bytes": 47525
+      },
+      {
+        "path": "records/verifier-output.txt",
+        "sha256": "5bd6d1782cb390c9e112fb4ce29133b73859775729d20dc8b478812021db136b",
+        "bytes": 644
+      },
+      {
+        "path": "records/streams.json",
+        "sha256": "4be9d5756c56d495412f42c95173446bc104d325c77c8ed8c1fa19788919f170",
+        "bytes": 2663
+      },
+      {
+        "path": "records/control-before-jdk21.stdout",
+        "sha256": "6a03c12fa4059c9ada83acdc7b800ac2f65d637f97d47f4925e44fc4a05c8f25",
+        "bytes": 4451
+      },
+      {
+        "path": "records/control-before-jdk21.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/controls.json",
+        "sha256": "6830b23c3733b93206e37fa5ea99b0658dd4e209ce7c8fcebcac74b702f781b5",
+        "bytes": 28507
+      },
+      {
+        "path": "records/control-before-jdk25.stdout",
+        "sha256": "6a03c12fa4059c9ada83acdc7b800ac2f65d637f97d47f4925e44fc4a05c8f25",
+        "bytes": 4451
+      },
+      {
+        "path": "records/control-before-jdk25.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/verifier.stdout",
+        "sha256": "b0685f36df3651f388031d6e5e114600ee2047fe76bb41869754928338f56298",
+        "bytes": 6519
+      },
+      {
+        "path": "records/verifier.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/verifier.json",
+        "sha256": "59c029835be6624af00cf7d0d3b19fdddb94d475fc7e304e321f40e7914f518c",
+        "bytes": 16284
+      }
+    ]
+  }
+}

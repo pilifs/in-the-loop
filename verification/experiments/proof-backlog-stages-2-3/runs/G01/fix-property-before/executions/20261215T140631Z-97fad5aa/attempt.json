@@ -1,0 +1,318 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261215T140631Z-97fad5aa",
+  "task": "fix-property-before",
+  "claimKey": "8a4071f6a417d239",
+  "revisions": [
+    "before"
+  ],
+  "startedAt": "2026-12-15T14:06:31.622509+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 600
+  },
+  "strategy": {
+    "engine": "native",
+    "gaps": "strict"
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261215-134900-backlog-23-supplemen-g01-03115cd2",
+  "sourceCommit": "84a91ed8bfb3f1bf5767d12f7d71a96605037164",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "stage": "artifacts-ready",
+      "elapsedSeconds": 0.0013
+    },
+    {
+      "stage": "controls-returned",
+      "elapsedSeconds": 0.1822
+    },
+    {
+      "stage": "invocation-bound",
+      "elapsedSeconds": 0.2267
+    },
+    {
+      "stage": "candidate-recorded",
+      "elapsedSeconds": 3.9856
+    },
+    {
+      "stage": "witness-qualification",
+      "elapsedSeconds": 4.4405
+    },
+    {
+      "stage": "receipt-published",
+      "elapsedSeconds": 4.544
+    }
+  ],
+  "status": "completed",
+  "lastCompletedStage": "receipt-published",
+  "bindings": {
+    "before": {
+      "revision": "e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
+      "target": {
+        "class": "org.apache.commons.numbers.core.ArithmeticUtils",
+        "method": "pow",
+        "descriptor": "(II)I",
+        "loadedFrom": "built/commons-numbers-core-1.4-SNAPSHOT.jar",
+        "classSha256": "a3d2ff2c371ff3d4b7d10cdfe7be41409128e54fc34b86a44d4883006061e341"
+      },
+      "jdk": {
+        "feature": "21",
+        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "369ee0485f1f717e2309103649e4a04ece29f8a00ce85b1f15297fcde9a33833",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from replay/driver"
+        },
+        {
+          "path": "built/commons-numbers-core-1.4-SNAPSHOT.jar",
+          "sha256": "e3a1b00d529d504cf8fdff8c3fb2d2150df154c98687b204aac49a35d33f9bcc",
+          "role": "original",
+          "coordinates": null,
+          "origin": "built by maven from https://github.com/apache/commons-numbers at e7c172d2f4c7d171fed9060e77b5f91a20c36c91: commons-numbers-core/target/commons-numbers-core-1.4-SNAPSHOT.jar"
+        }
+      ]
+    }
+  },
+  "bindingId": "43d24fdc8cfe0c9ff394c54bd4837c1f4dc0ee7aa2290eb0a029c492d42fd937",
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+    "prove",
+    "org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int)",
+    "--classes",
+    "prepare/before/built/commons-numbers-core-1.4-SNAPSHOT.jar",
+    "--assume",
+    "k == -2 && e >= 0 && e <= 31",
+    "--assert",
+    "result == ((e & 1) == 0 ? 1 << e : -(1 << e))",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--unwind",
+    "16",
+    "--max-array-length",
+    "8",
+    "--timeout",
+    "600",
+    "--work",
+    "verifier/work",
+    "--report",
+    "verifier/report",
+    "--json"
+  ],
+  "checker": {
+    "jvmcontract": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e",
+    "commit": "84a91ed8bfb3f1bf5767d12f7d71a96605037164",
+    "libTree": "c547288867c13e395b351e6b2923b36570cfc359",
+    "command": "prove",
+    "jdk": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+    "jdkFeature": "25",
+    "jdkHome": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "jdkRelease": {
+      "JAVA_VERSION": "25.0.5",
+      "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+      "OS_ARCH": "x86_64"
+    },
+    "engine": "native",
+    "gaps": "strict",
+    "bounds": {
+      "unwind": 16,
+      "maxArrayLength": 8
+    },
+    "timeout": 600,
+    "scope": {
+      "label": "original-bytecode",
+      "meaning": "the selected method's original bytecode, as published or built from the pinned source, called directly; the adapter and driver are not on the verifier's classpath",
+      "method": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+      "revisions": {
+        "before": {
+          "commit": "e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
+          "loadedFrom": "built/commons-numbers-core-1.4-SNAPSHOT.jar",
+          "classSha256": "a3d2ff2c371ff3d4b7d10cdfe7be41409128e54fc34b86a44d4883006061e341",
+          "origin": "built by maven from https://github.com/apache/commons-numbers at e7c172d2f4c7d171fed9060e77b5f91a20c36c91: commons-numbers-core/target/commons-numbers-core-1.4-SNAPSHOT.jar",
+          "parameters": {
+            "names": [
+              "k",
+              "e"
+            ],
+            "recordedIn": "LocalVariableTable"
+          }
+        }
+      },
+      "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
+      "models": [],
+      "assumptions": [
+        {
+          "text": "The assertion is evaluated in Java int arithmetic, and states (-2)^e exactly on the whole domain: 1 << e is 2^e for e <= 30, and at e = 31 both 1 << 31 and its negation are Integer.MIN_VALUE, which is -2^31 = (-2)^31.",
+          "basis": "JLS 15.19 (a shift uses the low five bits of e, here e itself) and 15.15.4 (negating Integer.MIN_VALUE gives Integer.MIN_VALUE). controls/oracle.py computes (-2)^e with unbounded integers instead, and the replay checks every point of the domain against it."
+        },
+        {
+          "text": "unwind 16 completes the method's only loop on this domain: the square-and-multiply loop runs once per bit of e, at most 5 times for e <= 31.",
+          "basis": "Read from pow(int,int)'s bytecode at both revisions (exp >>= 1 until exp == 0; records/pow-gaps.json lists the classes read). A bound the check can't complete leaves the attempt unresolved, never established."
+        }
+      ]
+    },
+    "classpath": {
+      "before": [
+        {
+          "path": "built/commons-numbers-core-1.4-SNAPSHOT.jar",
+          "sha256": "e3a1b00d529d504cf8fdff8c3fb2d2150df154c98687b204aac49a35d33f9bcc",
+          "role": "original"
+        }
+      ]
+    },
+    "checkedEntry": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+    "entryBindings": {
+      "before": {
+        "entry": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+        "classSha256": "a3d2ff2c371ff3d4b7d10cdfe7be41409128e54fc34b86a44d4883006061e341",
+        "loadedFrom": "built/commons-numbers-core-1.4-SNAPSHOT.jar",
+        "subject": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+        "subjectClassSha256": "a3d2ff2c371ff3d4b7d10cdfe7be41409128e54fc34b86a44d4883006061e341"
+      }
+    },
+    "recipe": {
+      "kind": "direct-method",
+      "command": "prove",
+      "subject": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+      "checkedEntry": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+      "arguments": [
+        {
+          "field": "assume",
+          "flag": "--assume",
+          "value": "k == -2 && e >= 0 && e <= 31"
+        },
+        {
+          "field": "assert",
+          "flag": "--assert",
+          "value": "result == ((e & 1) == 0 ? 1 << e : -(1 << e))"
+        },
+        {
+          "field": "engine",
+          "flag": "--engine",
+          "value": "native"
+        },
+        {
+          "field": "gaps",
+          "flag": "--gaps",
+          "value": "strict"
+        },
+        {
+          "field": "bounds.unwind",
+          "flag": "--unwind",
+          "value": "16"
+        },
+        {
+          "field": "bounds.maxArrayLength",
+          "flag": "--max-array-length",
+          "value": "8"
+        }
+      ],
+      "checkerDefaults": {
+        "observations": {
+          "values": [
+            "result",
+            "exception"
+          ],
+          "evidence": "stated.observations"
+        },
+        "nullable": {
+          "values": [],
+          "evidence": "stated.domain"
+        },
+        "mayAlias": {
+          "values": [],
+          "evidence": "stated.domain"
+        },
+        "authoredQualifications": [
+          {
+            "text": "The assertion is evaluated in Java int arithmetic, and states (-2)^e exactly on the whole domain: 1 << e is 2^e for e <= 30, and at e = 31 both 1 << 31 and its negation are Integer.MIN_VALUE, which is -2^31 = (-2)^31.",
+            "basis": "JLS 15.19 (a shift uses the low five bits of e, here e itself) and 15.15.4 (negating Integer.MIN_VALUE gives Integer.MIN_VALUE). controls/oracle.py computes (-2)^e with unbounded integers instead, and the replay checks every point of the domain against it."
+          },
+          {
+            "text": "unwind 16 completes the method's only loop on this domain: the square-and-multiply loop runs once per bit of e, at most 5 times for e <= 31.",
+            "basis": "Read from pow(int,int)'s bytecode at both revisions (exp >>= 1 until exp == 0; records/pow-gaps.json lists the classes read). A bound the check can't complete leaves the attempt unresolved, never established."
+          }
+        ]
+      },
+      "preparation": "Bind each original class and the ordered classpath of its revision by digest."
+    },
+    "commits": {
+      "before": "e7c172d2f4c7d171fed9060e77b5f91a20c36c91"
+    },
+    "environment": {
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "TZ": "UTC",
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "JVMCONTRACT_JBMC_MEMORY_MB": "8704",
+      "JVMCONTRACT_JAVA_OPTS": "-Xmx5529m",
+      "JVMCONTRACT_JAR_RELEASE": "25"
+    },
+    "cwd": "the attempt directory",
+    "probe": {
+      "before": {
+        "argv": [
+          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+          "gaps",
+          "--target",
+          "org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int)",
+          "--classes",
+          "prepare/before/built/commons-numbers-core-1.4-SNAPSHOT.jar",
+          "--json"
+        ],
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.016,
+        "stdout": "verifier/probe-before.stdout",
+        "stderr": "verifier/probe-before.stderr",
+        "gaps": []
+      }
+    },
+    "usage": {
+      "cpuSeconds": 3.7516,
+      "peakRssBytes": 228089856,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    }
+  },
+  "budgetExhausted": false,
+  "usage": {
+    "cpuSeconds": 3.7516,
+    "peakRssBytes": 228089856,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+  },
+  "checkerEvidence": "checker.json",
+  "checkerStatus": "exited",
+  "checkerSeconds": 3.757,
+  "missing": [],
+  "replayEvidence": "replay.json",
+  "receipt": "receipts/fix-property-before/20261215T140631Z-97fad5aa/result.json",
+  "preparedClaim": "0f8cf6e1da9b1018",
+  "firstBlocker": null,
+  "endedAt": "2026-12-15T14:06:36.166592+00:00"
+}

@@ -1,0 +1,359 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "2ac6a0990b391424",
+    "format": 1,
+    "example": "105",
+    "statement": {
+      "approach": "target",
+      "task": "regression",
+      "kind": "equivalence",
+      "relation": "preservation",
+      "target": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+      "revisions": [
+        "before",
+        "after"
+      ],
+      "expected": "refuted",
+      "gaps": "strict",
+      "claim": {
+        "task": "regression",
+        "kind": "equivalence",
+        "relation": "preservation",
+        "target": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+        "file": "claims/pow-preservation.json",
+        "sha256": "ff57cd78c3fe2bc8a4550cda4180783882e085133e3b8c10167fc64844b8dd6c",
+        "property": "pow-int-preserved",
+        "claimKind": "preservation",
+        "statement": "Preservation of ArithmeticUtils.pow(int k, int e) between e7c172d2 and 8cfc04e8: on every (k, e) outside the task's allowedChange, both revisions return the same int or throw the same exception class. Two tasks share it. regression has no allowedChange and is expected refuted, at k = -2, e = 31, the change the pull request intends (the historical report's first row). confined-change has allowedChange 'k == -2 && e == 31', the pull request's stated intent, and is expected established on the other 2^64 - 1 inputs (the report's second row). The exception's message is not observed.",
+        "assume": null,
+        "assert": null,
+        "throws": [],
+        "nullable": [],
+        "mayAlias": [],
+        "observations": [
+          "result",
+          "exception"
+        ],
+        "assumptions": [
+          {
+            "text": "unwind 16 completes the loop on every input: it runs at most once per bit of e, so at most 5 times: with |k| >= 2, e >= 31 at before and e > 31 at after throw before it, and k in {-1, 0, 1} returns before it.",
+            "basis": "Read from pow(int,int)'s bytecode at both revisions; the comparisons e >= 31 and e > 31 are the only difference (records/pow-gaps.json, and the masked javap diff noted in example.json)."
+          },
+          {
+            "text": "The exception is observed by class only.",
+            "basis": "The IllegalArgumentException's message contains e, and the ArithmeticException's is 'integer overflow' at both revisions from pow's own throw, and from Math.multiplyExact when the loop overflows; callers can observe the class through the Javadoc's @throws clauses, which name classes only."
+          }
+        ],
+        "allowedChange": null,
+        "bounds": {
+          "unwind": 16,
+          "maxArrayLength": 8
+        },
+        "explicitBounds": {
+          "unwind": 16
+        },
+        "defaultBounds": [
+          "maxArrayLength"
+        ],
+        "models": [],
+        "plan": null,
+        "contracts": null,
+        "gaps": "strict",
+        "parent": null,
+        "controls": [
+          {
+            "id": "javadoc-oracle",
+            "kind": "oracle",
+            "path": "controls/oracle.py",
+            "sha256": "3a291b7ad7a1feeaf340d89075ed7175bcf907d9a8cf4605b4cafb53c2718797"
+          },
+          {
+            "id": "pow-driver",
+            "kind": "driver",
+            "path": "replay/driver/inloop/p105/PowDriver.java",
+            "sha256": "ae5aa68dc88d18eea88caab071eb0bf8388c0556a099a2e7571a640bf6cb0cf3"
+          },
+          {
+            "id": "pow-probes",
+            "kind": "probe",
+            "path": "replay/probes.json",
+            "sha256": "5fba83e57e346e4a9f8681b8363522161a3a7420b9f6f8a1f804a464112fee1c"
+          }
+        ],
+        "key": "1d76c0d0c405f392"
+      }
+    },
+    "scope": {
+      "maxArrayLength": 8,
+      "intendedInputs": null
+    },
+    "inputs": {
+      "patch": null,
+      "before": null,
+      "after": null,
+      "dependencies": "pinned in target.dependencies"
+    },
+    "target": {
+      "task": "regression",
+      "sidecar": "537e7d3940f36917997f689e1ab025552c6b37472aca8f4d681818d70e125def",
+      "revisions": {
+        "before": "e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
+        "after": "8cfc04e8719d00bde40b3faba19180cc92e20f9e"
+      },
+      "dependencies": [
+        {
+          "revision": "before",
+          "position": 0,
+          "role": "driver",
+          "sha256": "369ee0485f1f717e2309103649e4a04ece29f8a00ce85b1f15297fcde9a33833"
+        },
+        {
+          "revision": "before",
+          "position": 1,
+          "role": "original",
+          "sha256": "e3a1b00d529d504cf8fdff8c3fb2d2150df154c98687b204aac49a35d33f9bcc"
+        },
+        {
+          "revision": "after",
+          "position": 0,
+          "role": "driver",
+          "sha256": "369ee0485f1f717e2309103649e4a04ece29f8a00ce85b1f15297fcde9a33833"
+        },
+        {
+          "revision": "after",
+          "position": 1,
+          "role": "original",
+          "sha256": "103dfca4c06862e6269a123940e73baeccac58ce75e71af60adacd9d69f014b7"
+        }
+      ],
+      "jdks": [
+        "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "openjdk version \"25.0.5\" 2026-10-20 LTS"
+      ],
+      "files": {
+        "claims/pow-preservation.json": "ff57cd78c3fe2bc8a4550cda4180783882e085133e3b8c10167fc64844b8dd6c",
+        "controls/oracle.py": "3a291b7ad7a1feeaf340d89075ed7175bcf907d9a8cf4605b4cafb53c2718797",
+        "replay/driver/inloop/p105/PowDriver.java": "ae5aa68dc88d18eea88caab071eb0bf8388c0556a099a2e7571a640bf6cb0cf3",
+        "replay/probes.json": "5fba83e57e346e4a9f8681b8363522161a3a7420b9f6f8a1f804a464112fee1c"
+      },
+      "claimKey": "1d76c0d0c405f392"
+    }
+  },
+  "attempt": {
+    "id": "20261215T140631Z-0313ff51",
+    "claim": "2ac6a0990b391424",
+    "startedAt": "2026-12-15T14:06:31+00:00",
+    "seconds": 0.3,
+    "engine": "native",
+    "options": [
+      "equivalence",
+      "--before",
+      "prepare/before/built/commons-numbers-core-1.4-SNAPSHOT.jar",
+      "--after",
+      "prepare/after/built/commons-numbers-core-1.4-SNAPSHOT.jar",
+      "--target",
+      "org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int)",
+      "--engine",
+      "native",
+      "--gaps",
+      "strict",
+      "--unwind",
+      "16",
+      "--max-array-length",
+      "8",
+      "--timeout",
+      "600",
+      "--work",
+      "verifier/work",
+      "--report",
+      "verifier/report",
+      "--json"
+    ],
+    "tools": {
+      "java": "openjdk version \"21.0.13\" 2026-10-20 LTS; openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "jvmcontract": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e"
+    },
+    "bytecode": {
+      "before": {
+        "sha256": "7334896cbdae5368813bac5f5d99aa23f5571d46ce6893d68d78fd4228e0434f",
+        "files": 1
+      },
+      "after": {
+        "sha256": "271368dc574a59644b8bca149f2a519e9288aa9f78edb6649ecfe53cecff7de7",
+        "files": 1
+      }
+    },
+    "pipeline": {
+      "jobId": "20261215-134900-backlog-23-supplemen-g01-03115cd2",
+      "sourceCommit": "84a91ed8bfb3f1bf5767d12f7d71a96605037164",
+      "workdir": "/srv/in-the-loop/proof-data/work/20261215-134900-backlog-23-supplemen-g01-03115cd2/20261215-134900-backlog-23-supplemen-g01-03115cd2.001.0ad45a/work"
+    },
+    "execution": {
+      "status": "tool-error",
+      "exitCode": 2,
+      "reason": "the verifier failed with exit code 2, printing nothing"
+    },
+    "stages": [
+      {
+        "name": "jvm-control before on JDK 21",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.114,
+        "stdout": "records/control-before-jdk21.stdout",
+        "stderr": "records/control-before-jdk21.stderr"
+      },
+      {
+        "name": "jvm-control before on JDK 25",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.064,
+        "stdout": "records/control-before-jdk25.stdout",
+        "stderr": "records/control-before-jdk25.stderr"
+      },
+      {
+        "name": "jvm-control after on JDK 21",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.064,
+        "stdout": "records/control-after-jdk21.stdout",
+        "stderr": "records/control-after-jdk21.stderr"
+      },
+      {
+        "name": "jvm-control after on JDK 25",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.064,
+        "stdout": "records/control-after-jdk25.stdout",
+        "stderr": "records/control-after-jdk25.stderr"
+      },
+      {
+        "name": "verifier after on JDK 25",
+        "status": "exited",
+        "exitCode": 2,
+        "seconds": 0.021,
+        "stdout": "records/verifier.stdout",
+        "stderr": "records/verifier.stderr"
+      }
+    ],
+    "workspace": null,
+    "exploration": {
+      "unwind": null,
+      "maxArrayLength": null,
+      "complete": null
+    }
+  },
+  "conclusion": {
+    "claim": "2ac6a0990b391424",
+    "attempt": "20261215T140631Z-0313ff51",
+    "status": null,
+    "vacuous": false,
+    "expectation": "not-evaluable",
+    "obligations": [],
+    "label": "⚠ No verdict: the verifier failed with exit code 2, printing nothing",
+    "obligationKeys": {}
+  },
+  "evidence": {
+    "existingTests": null,
+    "before": {
+      "file": "target.json",
+      "startLine": 14,
+      "code": "\"before\": {"
+    },
+    "after": {
+      "file": "target.json",
+      "startLine": 18,
+      "code": "\"after\": {"
+    },
+    "casesTotal": null,
+    "purityViolations": [],
+    "trustedCalls": [],
+    "sarif": null,
+    "output": "records/verifier-output.txt",
+    "statement": null,
+    "counterexamples": [],
+    "proof": null,
+    "problem": "the verifier failed with exit code 2, printing nothing",
+    "domain": null,
+    "replay": null
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "records/execution.json",
+        "sha256": "ac9b4f7c2072589b357f141bd9298d382c4bb96413671bdbd9a4ee82e5b44f66",
+        "bytes": 68239
+      },
+      {
+        "path": "records/verifier-output.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/streams.json",
+        "sha256": "f2bd1a51f0f5871b1e2d6ebd2ce2f0646305474788a489c262a985d8ab75cb55",
+        "bytes": 4033
+      },
+      {
+        "path": "records/control-before-jdk21.stdout",
+        "sha256": "6a03c12fa4059c9ada83acdc7b800ac2f65d637f97d47f4925e44fc4a05c8f25",
+        "bytes": 4451
+      },
+      {
+        "path": "records/control-before-jdk21.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/controls.json",
+        "sha256": "bde802f2c9a341bba4a1eee1cdd57ede427c0ab7f2111830ba3a3432aa60c95a",
+        "bytes": 56900
+      },
+      {
+        "path": "records/control-before-jdk25.stdout",
+        "sha256": "6a03c12fa4059c9ada83acdc7b800ac2f65d637f97d47f4925e44fc4a05c8f25",
+        "bytes": 4451
+      },
+      {
+        "path": "records/control-before-jdk25.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/control-after-jdk21.stdout",
+        "sha256": "0c8cb0a1c3d12c8b95be543ffffc84730ea91616340aed8009b6229b5f25ae99",
+        "bytes": 4430
+      },
+      {
+        "path": "records/control-after-jdk21.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/control-after-jdk25.stdout",
+        "sha256": "0c8cb0a1c3d12c8b95be543ffffc84730ea91616340aed8009b6229b5f25ae99",
+        "bytes": 4430
+      },
+      {
+        "path": "records/control-after-jdk25.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/verifier.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/verifier.stderr",
+        "sha256": "6e59fba7154363ac246f3a73bb5883cce7017357ac3f3de6a4305fa7542783dd",
+        "bytes": 43
+      },
+      {
+        "path": "records/verifier.json",
+        "sha256": "f92ce5eab0a7a97cbc519359ecd575e9f56615ab84dd508b8be06ad59f7ba60e",
+        "bytes": 11192
+      }
+    ]
+  }
+}

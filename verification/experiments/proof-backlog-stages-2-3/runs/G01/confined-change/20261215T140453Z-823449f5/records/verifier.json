@@ -1,0 +1,281 @@
+{
+  "task": "confined-change",
+  "record": {
+    "kind": "verifier",
+    "revision": "after",
+    "argv": [
+      "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+      "equivalence",
+      "--before",
+      "prepare/before/built/commons-numbers-core-1.4-SNAPSHOT.jar",
+      "--after",
+      "prepare/after/built/commons-numbers-core-1.4-SNAPSHOT.jar",
+      "--target",
+      "org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int)",
+      "--unchanged-unless",
+      "k == -2 && e == 31",
+      "--engine",
+      "native",
+      "--gaps",
+      "strict",
+      "--unwind",
+      "16",
+      "--max-array-length",
+      "8",
+      "--timeout",
+      "600",
+      "--work",
+      "verifier/work",
+      "--report",
+      "verifier/report",
+      "--json"
+    ],
+    "status": "exited",
+    "exitCode": 2,
+    "seconds": 0.022,
+    "stdout": "verifier/verifier.stdout",
+    "stderr": "verifier/verifier.stderr",
+    "identities": {
+      "jvmcontract": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e",
+      "commit": "84a91ed8bfb3f1bf5767d12f7d71a96605037164",
+      "libTree": "c547288867c13e395b351e6b2923b36570cfc359",
+      "command": "equivalence",
+      "jdk": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "jdkFeature": "25",
+      "jdkHome": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "jdkRelease": {
+        "JAVA_VERSION": "25.0.5",
+        "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+        "OS_ARCH": "x86_64"
+      },
+      "engine": "native",
+      "gaps": "strict",
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": 8
+      },
+      "timeout": 600,
+      "scope": {
+        "label": "original-bytecode",
+        "meaning": "the selected method's original bytecode, as published or built from the pinned source, called directly; the adapter and driver are not on the verifier's classpath",
+        "method": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+        "revisions": {
+          "before": {
+            "commit": "e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
+            "loadedFrom": "built/commons-numbers-core-1.4-SNAPSHOT.jar",
+            "classSha256": "a3d2ff2c371ff3d4b7d10cdfe7be41409128e54fc34b86a44d4883006061e341",
+            "origin": "built by maven from https://github.com/apache/commons-numbers at e7c172d2f4c7d171fed9060e77b5f91a20c36c91: commons-numbers-core/target/commons-numbers-core-1.4-SNAPSHOT.jar",
+            "parameters": {
+              "names": [
+                "k",
+                "e"
+              ],
+              "recordedIn": "LocalVariableTable"
+            }
+          },
+          "after": {
+            "commit": "8cfc04e8719d00bde40b3faba19180cc92e20f9e",
+            "loadedFrom": "built/commons-numbers-core-1.4-SNAPSHOT.jar",
+            "classSha256": "f78b4e644833192cba93144152879eb26e0caedf0c610d0f757df8b8d3a84f54",
+            "origin": "built by maven from https://github.com/apache/commons-numbers at 8cfc04e8719d00bde40b3faba19180cc92e20f9e: commons-numbers-core/target/commons-numbers-core-1.4-SNAPSHOT.jar",
+            "parameters": {
+              "names": [
+                "k",
+                "e"
+              ],
+              "recordedIn": "LocalVariableTable"
+            }
+          }
+        },
+        "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
+        "models": [],
+        "assumptions": [
+          {
+            "text": "unwind 16 completes the loop on every input: it runs at most once per bit of e, so at most 5 times: with |k| >= 2, e >= 31 at before and e > 31 at after throw before it, and k in {-1, 0, 1} returns before it.",
+            "basis": "Read from pow(int,int)'s bytecode at both revisions; the comparisons e >= 31 and e > 31 are the only difference (records/pow-gaps.json, and the masked javap diff noted in example.json)."
+          },
+          {
+            "text": "The exception is observed by class only.",
+            "basis": "The IllegalArgumentException's message contains e, and the ArithmeticException's is 'integer overflow' at both revisions from pow's own throw, and from Math.multiplyExact when the loop overflows; callers can observe the class through the Javadoc's @throws clauses, which name classes only."
+          }
+        ]
+      },
+      "classpath": {
+        "before": [
+          {
+            "path": "built/commons-numbers-core-1.4-SNAPSHOT.jar",
+            "sha256": "e3a1b00d529d504cf8fdff8c3fb2d2150df154c98687b204aac49a35d33f9bcc",
+            "role": "original"
+          }
+        ],
+        "after": [
+          {
+            "path": "built/commons-numbers-core-1.4-SNAPSHOT.jar",
+            "sha256": "103dfca4c06862e6269a123940e73baeccac58ce75e71af60adacd9d69f014b7",
+            "role": "original"
+          }
+        ]
+      },
+      "checkedEntry": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+      "entryBindings": {
+        "before": {
+          "entry": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+          "classSha256": "a3d2ff2c371ff3d4b7d10cdfe7be41409128e54fc34b86a44d4883006061e341",
+          "loadedFrom": "built/commons-numbers-core-1.4-SNAPSHOT.jar",
+          "subject": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+          "subjectClassSha256": "a3d2ff2c371ff3d4b7d10cdfe7be41409128e54fc34b86a44d4883006061e341"
+        },
+        "after": {
+          "entry": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+          "classSha256": "f78b4e644833192cba93144152879eb26e0caedf0c610d0f757df8b8d3a84f54",
+          "loadedFrom": "built/commons-numbers-core-1.4-SNAPSHOT.jar",
+          "subject": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+          "subjectClassSha256": "f78b4e644833192cba93144152879eb26e0caedf0c610d0f757df8b8d3a84f54"
+        }
+      },
+      "recipe": {
+        "kind": "direct-method",
+        "command": "equivalence",
+        "subject": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+        "checkedEntry": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+        "arguments": [
+          {
+            "field": "allowedChange",
+            "flag": "--unchanged-unless",
+            "value": "k == -2 && e == 31"
+          },
+          {
+            "field": "engine",
+            "flag": "--engine",
+            "value": "native"
+          },
+          {
+            "field": "gaps",
+            "flag": "--gaps",
+            "value": "strict"
+          },
+          {
+            "field": "bounds.unwind",
+            "flag": "--unwind",
+            "value": "16"
+          },
+          {
+            "field": "bounds.maxArrayLength",
+            "flag": "--max-array-length",
+            "value": "8"
+          }
+        ],
+        "checkerDefaults": {
+          "observations": {
+            "values": [
+              "result",
+              "exception"
+            ],
+            "evidence": "stated.observations"
+          },
+          "nullable": {
+            "values": [],
+            "evidence": "stated.domain"
+          },
+          "mayAlias": {
+            "values": [],
+            "evidence": "stated.domain"
+          },
+          "assume": {
+            "value": true,
+            "evidence": "absence of a precondition in stated.assumptions"
+          },
+          "authoredQualifications": [
+            {
+              "text": "unwind 16 completes the loop on every input: it runs at most once per bit of e, so at most 5 times: with |k| >= 2, e >= 31 at before and e > 31 at after throw before it, and k in {-1, 0, 1} returns before it.",
+              "basis": "Read from pow(int,int)'s bytecode at both revisions; the comparisons e >= 31 and e > 31 are the only difference (records/pow-gaps.json, and the masked javap diff noted in example.json)."
+            },
+            {
+              "text": "The exception is observed by class only.",
+              "basis": "The IllegalArgumentException's message contains e, and the ArithmeticException's is 'integer overflow' at both revisions from pow's own throw, and from Math.multiplyExact when the loop overflows; callers can observe the class through the Javadoc's @throws clauses, which name classes only."
+            }
+          ]
+        },
+        "preparation": "Bind each original class and the ordered classpath of its revision by digest."
+      },
+      "commits": {
+        "before": "e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
+        "after": "8cfc04e8719d00bde40b3faba19180cc92e20f9e"
+      },
+      "environment": {
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "TZ": "UTC",
+        "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "JVMCONTRACT_JBMC_MEMORY_MB": "8704",
+        "JVMCONTRACT_JAVA_OPTS": "-Xmx5529m",
+        "JVMCONTRACT_JAR_RELEASE": "25"
+      },
+      "cwd": "the attempt directory",
+      "classes": {
+        "before": {
+          "jar": "prepare/before/built/commons-numbers-core-1.4-SNAPSHOT.jar",
+          "sha256": "e3a1b00d529d504cf8fdff8c3fb2d2150df154c98687b204aac49a35d33f9bcc",
+          "entries": 25
+        },
+        "after": {
+          "jar": "prepare/after/built/commons-numbers-core-1.4-SNAPSHOT.jar",
+          "sha256": "103dfca4c06862e6269a123940e73baeccac58ce75e71af60adacd9d69f014b7",
+          "entries": 25
+        }
+      },
+      "probe": {
+        "before": {
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+            "gaps",
+            "--target",
+            "org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int)",
+            "--classes",
+            "prepare/before/built/commons-numbers-core-1.4-SNAPSHOT.jar",
+            "--json"
+          ],
+          "status": "exited",
+          "exitCode": 0,
+          "seconds": 0.016,
+          "stdout": "verifier/probe-before.stdout",
+          "stderr": "verifier/probe-before.stderr",
+          "gaps": []
+        },
+        "after": {
+          "argv": [
+            "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+            "gaps",
+            "--target",
+            "org.apache.commons.numbers.core.ArithmeticUtils#pow(int, int)",
+            "--classes",
+            "prepare/after/built/commons-numbers-core-1.4-SNAPSHOT.jar",
+            "--json"
+          ],
+          "status": "exited",
+          "exitCode": 0,
+          "seconds": 0.032,
+          "stdout": "verifier/probe-after.stdout",
+          "stderr": "verifier/probe-after.stderr",
+          "gaps": []
+        }
+      },
+      "usage": {
+        "cpuSeconds": 0.0156,
+        "peakRssBytes": 72437760,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+      }
+    },
+    "observations": null,
+    "control": null,
+    "directory": "/tmp/tmptt8n7r4l/20261215T140453Z-823449f5",
+    "record": "verifier/verifier.json",
+    "reason": null
+  },
+  "log": {
+    "cwd": "/tmp/tmptt8n7r4l/20261215T140453Z-823449f5",
+    "problem": "the verifier's standard output is not JSON: Expecting value: line 1 column 1 (char 0)"
+  }
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "claimKey": "8a4071f6a417d239",
+    "entry": "org.apache.commons.numbers.core.ArithmeticUtils#pow(II)I",
+    "inputs": [
+      {
+        "name": "k",
+        "type": "int",
+        "value": -2
+      },
+      {
+        "name": "e",
+        "type": "int",
+        "value": 31
+      }
+    ],
+    "observations": [
+      "result",
+      "exception"
+    ],
+    "by": "jvm",
+    "reproduced": true,
+    "sides": {
+      "before": {
+        "entryClassSha256": "a3d2ff2c371ff3d4b7d10cdfe7be41409128e54fc34b86a44d4883006061e341",
+        "classpath": [
+          "e3a1b00d529d504cf8fdff8c3fb2d2150df154c98687b204aac49a35d33f9bcc"
+        ],
+        "program": "class CandidateReplay { public static void main(String[] args) {\nint k = -2;\nint e = 31;\nif (!(k == -2 && e >= 0 && e <= 31)) { System.out.println(\"outside\"); return; }\nint result = 0;\nThrowable failure = null;\ntry { result = org.apache.commons.numbers.core.ArithmeticUtils.pow(k, e); } catch (Throwable t) { failure = t; }\nSystem.out.println(\"admitted\");\nSystem.out.println(failure == null && (result == ((e & 1) == 0 ? 1 << e : -(1 << e))));\nSystem.out.println(failure == null ? Long.toString(result) : \"null\");\nSystem.out.println(failure == null ? \"null\" : ((char)34 + failure.getClass().getName() + (char)34));\n} }\n",
+        "admitted": true,
+        "values": [
+          null,
+          "java.lang.ArithmeticException"
+        ],
+        "satisfies": false
+      }
+    },
+    "jdkRelease": {
+      "JAVA_VERSION": "25.0.5",
+      "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+      "OS_ARCH": "x86_64"
+    }
+  }
+]
