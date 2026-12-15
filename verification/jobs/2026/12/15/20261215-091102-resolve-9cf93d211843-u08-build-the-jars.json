@@ -1,0 +1,70 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-091102-resolve-9cf93d211843-u08-build-the-jars",
+  "title": "Resolve readiness 9cf93d211843: U08: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/9cf93d2118431a138402a2cba549c69ed19248596a7fe6443e6616cbe1cf5d7c.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261215-061451-boot-u06-u10-json-co-u08-landed-tests-cc0d77b3.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "9cf93d2118431a138402a2cba549c69ed19248596a7fe6443e6616cbe1cf5d7c"
+    ],
+    "download-admission": [
+      "on-miss"
+    ],
+    "proof-producer": [
+      "prep-boot-u06-u10-json-conversion-9a885ba00aa1"
+    ],
+    "proof-family": [
+      "boot-u06-u10-json-conversion"
+    ],
+    "early-setup": [
+      "9a885ba00aa14af796d29a9aedd22b50"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261215-061451-boot-u06-u10-json-co-u08-landed-tests-cc0d77b3"
+    ],
+    "paths": [
+      "verification/readiness/9cf93d2118431a138402a2cba549c69ed19248596a7fe6443e6616cbe1cf5d7c.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "U08",
+  "submitted": {
+    "at": "2026-12-15T09:11:02+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "c22785bc1f5a273b5f5bb3b35bf2f40a98102d33"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/9cf93d2118431a138402a2cba549c69ed19248596a7fe6443e6616cbe1cf5d7c.json --receipt verification/readiness/receipts/9cf93d2118431a138402a2cba549c69ed19248596a7fe6443e6616cbe1cf5d7c.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/9cf93d2118431a138402a2cba549c69ed19248596a7fe6443e6616cbe1cf5d7c.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ],
+  "format": 9
+}
