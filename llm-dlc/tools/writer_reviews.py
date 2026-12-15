@@ -14,6 +14,7 @@ from commit_writer import LINE, WriterError, key
 import project_pr
 import review_preparation as preparation
 import review_history
+import change_log
 import writer_effects
 import writer_outputs
 from writer_workspace import scratch
@@ -22,7 +23,7 @@ from writer_workspace import scratch
 HANDLER = key(
     [
         hashlib.sha256((Path(__file__).parent / name).read_bytes()).hexdigest()
-        for name in ("project_review.py", "review_preparation.py", "project_observations.py", "writer_reviews.py", "review_history.py")
+        for name in ("project_review.py", "review_preparation.py", "project_observations.py", "writer_reviews.py", "review_history.py", "change_log.py")
     ]
 )
 JOB = re.compile(r'"(\d{8}-\d{6}-[A-Za-z0-9._-]+)"')
@@ -259,6 +260,10 @@ def apply(services, authority, event):
             previous = (json.loads(authority.call("cat-file", "blob", before + ":" + path))
                         if authority.call("--literal-pathspecs", "ls-tree", before, "--", path) else None)
             attestation = {**manifest, "handler": HANDLER, "case": case.as_posix()}
+            notes = change_log.reviews(authority.call, before, cmd["payload"]["source"], {path: files[path]})
+            if notes:
+                files.update(notes)
+                attestation["changes"] = {p: change_log.digest(raw) for p, raw in notes.items()}
             identity = key(attestation)
             artifacts.write_durably(
                 archive / ("manifest-" + identity + ".json"),
@@ -271,7 +276,7 @@ def apply(services, authority, event):
                 publication,
                 before,
                 files,
-                review_history.subject(review, previous),
+                review_history.subject(review, previous) + "\n\nReview " + path + "\n" + "\n".join(notes),
                 fence=fence,
                 manifest=identity,
             )
@@ -287,7 +292,12 @@ def accepted(ledger, authority, event, cmd, receipt, manifest):
         raw = authority.call("cat-file", "blob", f"{receipt['after']}:{manifest['case']}/{name}")
         if hashlib.sha256(raw).hexdigest() != sha:
             raise WriterError("the published generation differs from its frozen manifest")
+    for path, sha in manifest.get("changes", {}).items():
+        raw = change_log.blob(authority.call, receipt["after"], path)
+        if raw is None or change_log.digest(raw) != sha:
+            raise WriterError("the published change note differs from its frozen manifest")
     fields = {
+        **({"changes": manifest["changes"]} if "changes" in manifest else {}),
         "revision": receipt["after"],
         "submission": receipt["submission"],
         "input": manifest["inputSha256"],

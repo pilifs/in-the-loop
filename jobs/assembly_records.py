@@ -362,6 +362,25 @@ class _Phase:
         return self._numbers
 
 
+def _assessment_note(phase, path):
+    # The admission check validates Markdown, digests and history at each producing commit.
+    # At landing the phase can have multiple revisions, even of the same review.
+    if not path.startswith("itl/changes/"):
+        return False
+    if phase.origin(path) is not None or (phase.current and phase.current(path) is not None):
+        raise ValueError("cannot replace a prior change note " + path)
+    raw = (phase.root / path).read_bytes()
+    doc = json.loads(raw.decode().partition("\n\n```json\n")[2].removesuffix("\n```\n"))
+    own = doc.get("comparison", {})
+    files = doc.get("evidence") or {}
+    if (doc.get("schema") != "itl-change/v1" or doc.get("kind") != "assessment" or own.get("case") != phase.project
+            or own.get("parent") != phase.pair["before"] or own.get("fix") != phase.pair["after"]
+            or not files or any(not p.startswith(phase.project + "/") or ".." in PurePosixPath(p).parts for p in files)
+            or not (path in phase.verified_notes if phase.verified_notes is not None else phase.changed.intersection(files))):
+        raise ValueError("a phase needs its own changed assessment evidence for " + path)
+    return True
+
+
 def _published(phase, path):
     # A plan's revisions are successors kept beside the frozen plan (llm-dlc/tools/project_plan.py): added, never changed.
     if not path.startswith((phase.project + "/runs/", phase.project + "/assembly/", phase.project + "/plan-revisions/",
@@ -481,6 +500,7 @@ def _own_readiness(phase, path):
 # of it (None: the tools write it, and the agent is not told), and the rule: whether it settles PATH as allowed.
 # A rule raises ValueError to refuse a path that is its own to judge.
 PHASE_RULES = (
+    ("assessment-note", "new itl/changes/ notes for this pinned assessment with its changed evidence", _assessment_note),
     ("published", "records already published under `{project}/runs/` and `{project}/assembly/`, and the measured test "
                   "costs under `verification/test-costs/observations/`, may be added to and are never changed", _published),
     ("case", "anything else under the comparison's own folder, `{project}/`", lambda phase, path: path.startswith(phase.project + "/")),
@@ -510,12 +530,15 @@ PHASE_RULES = (
 )
 
 
-def phase_outputs(root, scope, origin, changed, current=None):
+def phase_outputs(root, scope, origin, changed, current=None, *, verified_notes=None):
     """Validate a model phase's proposed writes before the integration writer moves the development line: each
     changed path is settled by one of PHASE_RULES, or the landing is refused. ORIGIN gives a path's bytes where the
     phase began, CURRENT its bytes on the line now (for a declared write's base, `_declared`); every path is judged
     before anything lands, so a refusal applies nothing."""
     phase = _Phase(root, scope, origin, current)
+    changed = list(changed)
+    phase.changed = set(changed)
+    phase.verified_notes = verified_notes
     for path in changed:
         if not any(rule(phase, path) for _, _, rule in PHASE_RULES):
             raise ValueError(f"{phase.producer} cannot land {path} directly; keep the source patch and base in {phase.project}/proposals/")

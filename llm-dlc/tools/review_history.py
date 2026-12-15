@@ -27,6 +27,15 @@ def outcome(review):
             return "Paired proof within registered bounds"
         if all(q.get("evidenceClass") == "finite original JVM" for q in questions):
             return "Prediction matched in finite JVM observations"
+    if grade is None:
+        # Legacy assessments recorded a pair of sides on each claim instead of qualifiedQuestions.
+        intents = [c.get("sides", {}) for c in review.get("claims", []) if c.get("role", "").lower() == "intent"]
+        kinds = {side.get("kind") for sides in intents for side in sides.values()}
+        if intents and all(set(sides) == {"parent", "fix"} for sides in intents):
+            if kinds == {"finite original JVM"}:
+                return "Finite JVM observations recorded"
+            if kinds == {"open"}:
+                return "Review remains open"
     return "Assessment reported"
 
 
@@ -34,7 +43,9 @@ def material(review):
     """Changes to the collector location and elapsed time alone do not change an assessment."""
     if not review or review.get("state") != "reported":
         return None
+    metrics = {k: v for k, v in review.get("metrics", {}).items() if not k.endswith("Seconds")}
     return {k: v for k, v in review.items() if k not in ("attempts", "metrics", "previousReport")} | {
+        "metrics": metrics,
         "attempts": [{k: v for k, v in row.items() if k not in ("state", "wallSeconds", "finishedAt")}
                      for row in review.get("attempts", [])]
     }

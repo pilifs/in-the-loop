@@ -421,7 +421,11 @@ resolutions. A result held by another head awaits
 collection. The review worker retains the registration, plan, original receipts and renderer version. It verifies
 every generated file and installs the complete review through one scoped writer transaction. Its logical submission
 recovers an acknowledgement lost after that transaction. Independent consumers render the candidate register,
-test costs, script inventory and metrics from committed inputs. The collector describes job execution in the batch subject.
+test costs, script inventory and metrics from committed inputs. [Change notes](llm-dlc/history.md) live in the original producer's commits.
+[The builder and reader](llm-dlc/tools/change_log.py) bind a public identity, previous revision and evidence hashes.
+The producer prepares selected reviews before freezing the candidate. The independent review writer binds its
+new note in the same attestation as the prepared files. Admission checks each introduction and both parents.
+A scoped phase can add evidence for its own pinned case only. The collector describes job execution in the batch subject.
 [Review subjects](llm-dlc/tools/review_history.py) use the existing assessment grades and identify
 record updates that leave the evidence and conclusions unchanged.
 [Review publication](llm-dlc/tools/writer_reviews.py) · [Generated files](llm-dlc/tools/writer_projections.py)

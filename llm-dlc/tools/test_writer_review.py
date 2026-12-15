@@ -328,6 +328,12 @@ class PublishedReviews(unittest.TestCase):
         )
         self.assertEqual(settled["state"], "done", settled)
         self.assertEqual(parent := settled["result"]["revision"], admitted)
+        self.assertEqual(len(settled["result"]["changes"]), 1)
+        for note, digest in settled["result"]["changes"].items():
+            raw_note = run.authority.call("cat-file", "blob", admitted + ":" + note)
+            self.assertEqual(hashlib.sha256(raw_note).hexdigest(), digest)
+            self.assertIn((case + "/review.json").encode(), raw_note)
+        self.assertEqual(run.authority.call("ls-tree", previous, "--", "itl/changes"), b"")
         report = json.loads(member(parent, "review.json"))
         self.assertEqual(report["attempts"][0]["receiptSha256"], hashlib.sha256(raw).hexdigest())
         self.assertEqual(run.authority.ref(LINE), admitted)

@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import contextlib
+import sys
 import json
 from pathlib import Path
 import uuid
 
+import change_log
 from commit_writer import LINE, WriterError, key
 from writer_workspace import abandon_candidate, jj, private_phase, refresh, scratch
 
@@ -182,13 +184,55 @@ def manifests(services, authority, parents, folder, message, change):
     return message, targets
 
 
-def prepare(services, authority, snapshot, parents, paths, message):
+def companions(authority, snapshot, parents, paths, folder, only):
+    """Never take additional files from the producer checkout, even with a partial selection."""
+    if len(parents) != 1:
+        return []
+    authored = [p for p in paths if p.startswith(change_log.ROOT)]
+    covered = set()
+    for path in authored:
+        raw = change_log.blob(authority.call, snapshot, path)
+        if raw is None or change_log.blob(authority.call, parents[0], path) is not None:
+            raise WriterError("change notes are append-only: " + path)
+        doc = change_log.parse(path, raw)
+        if doc["kind"] == "assessment":
+            covered.update(doc["evidence"])
+        if not set(paths).intersection(doc["evidence"]) and doc["kind"] != "correction":
+            raise WriterError("select the evidence in this change as well: " + path)
+    reviews = {path: change_log.blob(authority.call, snapshot, path) for path in paths
+               if path not in covered and path.startswith("verification/projects/") and path.endswith("/review.json")}
+    if not authored and any(p == "verification/findings.md" or p.endswith("/cache-review.json") for p in paths):
+        print("Consider a change note for a substantive outcome (change_log.py note).", file=sys.stderr)
+    if not reviews:
+        return []
+    notes = change_log.reviews(authority.call, parents[0], snapshot, reviews)
+    extra = []
+    for name, raw in notes.items():
+        if only is not None:
+            evidence = next(iter(change_log.parse(name, raw)["evidence"]))
+            print(f"Change note omitted by --only: {name}. Preview with change_log.py review {evidence}.", file=sys.stderr)
+            continue
+        print("Adding assessment change " + name, file=sys.stderr)
+        jj(folder, "sparse", "set", "--add", name, snapshot=True)
+        path = folder / name
+        if path.resolve() != path.absolute():
+            raise WriterError("change note leaves its private candidate")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as output:
+            output.write(raw)
+        extra.append(name)
+    return extra
+
+
+def prepare(services, authority, snapshot, parents, paths, message, *, only=None):
     with preparation(authority.root, parents) as folder:
         for i in range(0, len(paths), 150):
             names = ["root-file:" + json.dumps(p) for p in paths[i : i + 150]]
             jj(folder, "restore", "--from", snapshot, "--into", "@", "--", *names, snapshot=True)
         change = jj(folder, "log", "--no-graph", "-r", "@", "-T", "change_id", snapshot=True)
+        extra = companions(authority, snapshot, parents, paths, folder, only)
         description, traced = manifests(services, authority, parents, folder, message, change)
+        traced.extend(extra)
         jj(folder, "describe", "-m", description, snapshot=True)
         if len(parents) > 1 and jj(folder, "log", "--no-graph", "-r", "@", "-T", "conflict") == "true":
             raise WriterError("private merge still has unresolved conflicts")
@@ -269,7 +313,7 @@ def commit(services, authority, only, message, explicit=None):
         own = selected(changed, only)
         if only is not None and not own:
             raise WriterError("no path named after --only has a change that a commit could take")
-        candidate, change, traced = prepare(services, authority, snapshot, parents[:1] if only else parents, own, message)
+        candidate, change, traced = prepare(services, authority, snapshot, parents[:1] if only else parents, own, message, only=only)
         services.operations.note_commit_made(change, services.state.running_session())
         submission = explicit["submission"] if explicit else "commit/" + key([snapshot, own, message])
         # jj diff on a merge shows resolutions alone. Validate the entire incoming change from parent one.

@@ -577,6 +577,22 @@ Redaction and scan entries sit under a fingerprint of everything besides the con
 A cold pass, when these caches are empty or do not apply (an edit to the rules or `redactor.py`, `stamp`, `--full`, a new machine, a new session's first transcript), is split across processes, one per CPU (`LLM_TRACES_PROCESSES`; 1 keeps it in one process). Redaction and scanning work line by line, so each worker builds the same rules from the same literals and returns what one process would: a redacted line, or a line's findings, which go into the redactor's per-line memo as if it had scanned the line itself. A worker whose rules or `redactor.py` differ from what the command read when it started (an edit in between) takes no work, and the command does it itself. The workers start only for at least 4 M characters not yet done, so a commit's new lines never start them; once started, they also take texts of 250 k characters or more. They read and write no file.
 
 Within a process, the rules skip what cannot match. Each rule that has one carries a gate in `GATES`: words, one of which every match of the rule holds (compared as `re.I` compares, for a case-insensitive rule), or an assertion-free pattern that matches inside every match, or both. A gate is tested once per line, on the line's JSON strings joined by `\0`, and a rule whose gate fails is skipped on every string of that line; a rule also skips any string shorter than its shortest match. Redaction applies the rules one after another, so a gate there holds for a string only until a rule changes it; after that, every later rule runs. The results are those of the rules without gates, which `stamp --equivalent` checked on every stored line when the gates went in. That comparison runs in one process per CPU too, each loading both versions of the rules from their source text; it stamps only if the rules file still holds the text it compared.
+## Change records
+
+Each optional [change record](history.md) is canonical Markdown with one fenced `itl-change/v1` JSON object.
+It lives at `itl/changes/YYYY/MM/ID-REVISION.md`. The revision is the first 16 hexadecimal digits of the
+file's SHA-256. The public ID and predecessor form a chain across months. Evidence digests are full SHA-256.
+The date comes from UTC at authorship or the frozen input commit. The producing commit supplies the
+evidence tree. Its own Git ID is resolved later. New records are append-only, including across merges.
+The finding number renderer preserves them. Ordinary changes can omit a note.
+
+A scoped producer may add only records for its pinned assessment and changed evidence. The writer checks
+all new note paths in the incoming history and rejects incompatible successors. It validates the exact
+review, pair and grade for automatic records. An independent review publication binds any root-relative note
+digests under `changes` beside its case-relative `files`. Recovery verifies both groups. Old attestations
+have no change records and keep their original identity. The collector and review subject lines confer
+no permission or proof status. Job execution, review grade and checker scope remain separate.
+
 ## Local commit writer
 
 Each registered producer in a release rehearsal uses its owning checkout's rehearsal identity. A linked Git worktree must have a matching repository-side pointer back to its own working directory. A non-colocated jj workspace must appear at its actual path in the owning repository's registry. Commands require the corresponding named rehearsal and private state.

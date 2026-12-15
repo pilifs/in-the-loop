@@ -211,6 +211,7 @@ class RevisionPath:
 def phase_checks(authority, scope, incoming, expected):
     sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
     from assembly_records import phase_outputs
+    import change_log
 
     base = authority.call("merge-base", incoming, expected).decode().strip()
 
@@ -218,12 +219,17 @@ def phase_checks(authority, scope, incoming, expected):
         member = RevisionPath(authority, rev) / path
         return member.read_bytes() if member.is_file() else None
 
+    changed = authority.changes(base, incoming)
+    # The evidence may return to its initial bytes across several private assessments.
+    notes = (change_log.validate(authority.call, base, incoming)
+             if any(p.startswith(change_log.ROOT) for p in changed) else set())
     phase_outputs(
         RevisionPath(authority, incoming),
         scope,
         lambda p: content(base, p),
-        authority.changes(base, incoming),
+        changed,
         lambda p: content(expected, p),
+        verified_notes=notes,
     )
 
 

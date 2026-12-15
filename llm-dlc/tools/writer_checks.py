@@ -10,6 +10,7 @@ import sqlite3
 
 import artifacts
 import checkpoint
+import change_log
 from commit_writer import BASE, WriterError, key
 from repo_context import LEGACY_TRACES
 from trace_publication import MANIFEST, CUT_FACTS
@@ -200,6 +201,10 @@ class Evidence:
         if outside:
             raise WriterError("outside submitted scope: " + ", ".join(outside[:8]))
         commits, blobs = checkpoint.outgoing(self.s, new, [old])
+        try:
+            change_log.validate(self.authority.call, old, new)
+        except (ValueError, TypeError, KeyError) as error:
+            raise WriterError(f"candidate refused: invalid change record ({error})") from error
         redact = self.s.state.Redactor(at=new)
         problems, stats = checkpoint.scan(self.s, redact, commits, blobs, new, [old])
         problems.extend(self.s.decisions.decision_problems(new))
