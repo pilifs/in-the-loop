@@ -39,4 +39,16 @@ There is one request for the five cases ([`request.json`](../../verification/set
 
 ## What was decided
 
-The record below holds the judgment calls and their reasons.
+The record below holds the judgment calls and their reasons. In short:
+
+- **J1:** no routing index and no registered comparison. The cases go by the brief's labels.
+- **J2:** every case uses the task template at `tests-run`, with the runtime closure of `core/spring-boot`.
+- **J3:** the first pin job (`…-pin-d108a336`) passed, but `setup.py lock` refused its output. The runner's newer
+  `setup.py` (change `ouzystkp`, not on develop) recorded the mirror it unshallowed as `how: unshallowed`, which
+  `jobs/schema/input-lock.schema.json` does not list. Setup changes nothing under `jobs/` and did not write the lock
+  by hand; the defect is reported. After that job the mirror held all ten pins and was no longer shallow, so the
+  second pin (`…-pin-3b3cd063`), which `expand`'s tools needed anyway, recorded it as `held`, and its lock was
+  written: pinned, 15 entries.
+
+`expand` read JDK 25.0.5 from the profile and each pin's Gradle wrapper: 9.8.1 for U06 and U07, 9.9.2 for U08, and
+9.7.0 for U09 and U10. It set the profile's `skip-buildsrc-tests` for every case.
