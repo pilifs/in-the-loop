@@ -727,6 +727,12 @@ change `wkknwymtyzxn` · [log `c5becb2375d6`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 2 of the 2 job(s). 20261215-000650-resolve-c443740407d0-j09-compile-pinned: passed: 1 passed step(s) in 41.4s, peak 1.2 GiB (estimated 3m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-000650-resolve-cedb4c674e17-j10-compile-pinned: passed: 1 passed step(s) in 34.9s, peak 1.1 GiB (estimated 3m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-04-batch run, which keeps the queue while the run is under way.
 
+### Record verification results for 2 job(s)
+
+change `tsyrpvoqokzt` · [log `c5becb2375d6`](https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/c5becb2375d67fde274dd0372d3ca0e81add73aa67f3bc52bff993fc239113b5.jsonl.gz)
+
+Outputs applied for 2 of the 2 job(s). 20261214-210208-spring-04-batch-j09-reader-sources-db608960: passed: 2 passed step(s) in 15.0s, peak 810.0 MiB (estimated 3m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261214-210208-spring-04-batch-j10-reader-sources-172f8e5b: passed: 2 passed step(s) in 12.0s, peak 762.1 MiB (estimated 3m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the spring-04-batch run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/c5becb2375d67fde274dd0372d3ca0e81add73aa67f3bc52bff993fc239113b5.jsonl.gz) has every step in between: reasoning, tool calls and their results.
