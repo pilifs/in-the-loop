@@ -12,6 +12,45 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## One session across eight reviews
+
+A proposed 400,000-token threshold changes the [first handover](../tools/loop_review/sessions.md) at event 2099.
+The watcher continued the review of `merged-pr-effort-and-live-evaluation-2` at 443,240 tokens, below its 450,000-token threshold.
+The proposed rule requests compaction before that turn.
+The next review of `18-jvmcontract-enhancements` recorded only 224,468 tokens, but its input now depends on that compaction.
+The same applies to six more reviews and the final pass for `maintenance-operations` on another session.
+The independent reviews at 2108 and 2374 retain their original decisions.
+
+| Review threshold | Preserved | Intended | Unexpected | Dependent starts | Unknown | First change |
+|---|---:|---:|---:|---:|---:|---|
+| Recorded | 74 | 0 | 0 | 0 | 105 | None |
+| 400,000 | 66 | 1 | 0 | 8 | 104 | 2099 |
+| 550,000 | 70 | 1 | 0 | 4 | 104 | 2238 |
+
+Of 179 starts in 2,511 events at `73efcaff`, the rule reproduced 60 choices with a token count, 13 after compaction and one with no measurement.
+Twenty-five handovers had no explicit phase, so the proposal leaves them alone.
+The final pass accounts for the shift from 105 unknowns to 104.
+It has no handover of its own and now has a known dependency.
+The rule only changes in the replay.
+
+Reviewing the start records uncovered a live recovery gap.
+An interruption after starting a reviewer could leave a journal event without a session or handover, losing the evidence needed for this comparison and the session index for the next review.
+The controller now saves the handover with the launch.
+A [stand-in review through the real queue](../tools/test_review_phase.py) interrupted the second reviewer’s acknowledgement after launch.
+Recovery preserved its previous session, phase and handover in one journal event without another launch or measurement.
+
+The December 11 baseline through event 1733 resumed on the December 15 history and forked at event 2099.
+The resulting decisions and state matched full replay.
+So did 362 restarts at eligible starts across the baseline and three proposals.
+The reader rejected a snapshot with its outstanding dependencies removed even after both checksums were recomputed.
+Chromium opened all eight choices at widths of 390 and 1,280 pixels without network requests.
+Each displayed reproduction command checked its own report digest.
+
+Across seven fresh Python 3.14 processes per comparison on this host with warm files, the portable reader took a median 64.0 ms from scratch and 69.5 ms when restarting from the pinned 16,897-byte snapshot at event 2099.
+The latter checked the prefix and applied 41 more starts.
+Both measurements include startup, reading the 248,888-byte history, verification and terminal output, excluding capture and HTML.
+A restart demonstrated continuity and gave no speed advantage here.
+
 ## A changed instruction in a proof run
 
 [Reproduce the comparison](../tools/loop_review/phases.md) for JSON-java #1083.

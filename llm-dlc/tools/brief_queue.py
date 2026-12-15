@@ -227,6 +227,7 @@ from queue_settings import (AGENTS, BY_KIND, DEFAULTS, FORKING_CLIENTS, HANDOVER
                             KIND_PROMPT, LOOPS, PHASE_KEYS, PROMPT_TEMPLATE, PROOF_KINDS, Problem, SETTINGS_BY, name_for, placed,
                             TEXT_KEYS, TEXT_MAX, agents_of, brief_kinds, checked, checked_agents, checked_kind,
                             effective, kind_of, kind_settings, load_kinds, resolved, settings)
+from handover_policy import handover_decision
 from phase_rules import run_end, setup_owes, without_homes
 import queue_dispatch
 import queue_lock as locks
@@ -1776,22 +1777,12 @@ def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
     return paths
 
 
-def handover_decision(setting: str, context: int | None, threshold: int, compacted: bool = False) -> tuple[str, str]:
-    """What a domain start does with the session it is to continue, and why: `compact-first` (the run's first cycle
-    begins with a compaction), `new-session`, or `nothing`. CONTEXT is the session's context now, in tokens, or None
-    when it cannot be known, and then nothing is done: a session is not compacted or left behind on a guess."""
-    if setting == "off":
-        return "nothing", "handover=off: nothing is measured"
-    if compacted:
-        return "nothing", "the session was compacted after its last model call"
-    if context is None:
-        return "nothing", "the session's context is unknown"
-    if context < threshold:
-        return "nothing", f"{context:,} tokens of context, under the {threshold:,} of handoverCompactAt"
-    near = f"{context:,} tokens of context, at or over the {threshold:,} of handoverCompactAt"
-    if setting == "new":
-        return "new-session", f"{near}: the run starts a new session, and this one is left as it is (handover=new)"
-    return "compact-first", f"{near}: the run's first cycle begins with a compaction, before its first text (handover=compact)"
+def _handover_record(session: str, setting: str, threshold: int, measured: dict) -> dict:
+    context = measured.get("contextTokens")
+    compacted = bool(measured.get("compactedSince"))
+    did, why = handover_decision(setting, context, threshold, compacted)
+    return {"session": session, "contextTokens": context, "compactedSince": compacted, "threshold": threshold,
+            "setting": setting, "did": did, "why": why, **({"basis": measured["basis"]} if measured.get("basis") else {})}
 
 
 def handover(root: Path, s: dict, session: str) -> dict:
@@ -1805,9 +1796,7 @@ def handover(root: Path, s: dict, session: str) -> dict:
     if s["handover"] != "off":
         folder = run_common.workspaces(root).get(s["workspace"]) if s.get("workspace") else root
         measured = single_run.session_context(folder or root, s["client"], session)
-    did, why = handover_decision(s["handover"], measured.get("contextTokens"), threshold, bool(measured.get("compactedSince")))
-    return {"session": session, "contextTokens": measured.get("contextTokens"), "threshold": threshold,
-            "setting": s["handover"], "did": did, "why": why, **({"basis": measured["basis"]} if measured.get("basis") else {})}
+    return _handover_record(session, s["handover"], threshold, measured)
 
 
 def review_handover(root: Path, s: dict, folder: Path, session: str) -> dict:
@@ -1819,9 +1808,7 @@ def review_handover(root: Path, s: dict, folder: Path, session: str) -> dict:
     measured = {"contextTokens": None}
     if s["reviewHandover"] != "off":
         measured = single_run.session_context(folder, s["reviewClient"], session)
-    did, why = handover_decision(s["reviewHandover"], measured.get("contextTokens"), threshold, bool(measured.get("compactedSince")))
-    return {"session": session, "contextTokens": measured.get("contextTokens"), "threshold": threshold,
-            "setting": s["reviewHandover"], "did": did, "why": why, **({"basis": measured["basis"]} if measured.get("basis") else {})}
+    return _handover_record(session, s["reviewHandover"], threshold, measured)
 
 
 def proving_parent(root: Path, data: dict, entry: dict) -> dict | None:
@@ -2256,15 +2243,31 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
         return pending("review launch is unconfirmed", reconcile=True)
     if run_state(root, run) != "none":  # started by an earlier `next` cut off before saving the queue
         prior = single_run.Run(root, run).read()
-        if ((prior.get("review") or {}).get("domainRun") != domain_run
-                or authority and (prior.get("memberGeneration") != (entry.get("generation") or 0)
-                                  or review_launch_state(authority, run, prior) not in ("started", "completed"))):
+        ran = dict(prior.get("queue") or {})
+        handed = ran.pop("launchHandover", None)
+        domain = single_run.Run(root, domain_run).read()
+        workspace = domain.get("workspace") or s.get("workspace")
+        settings = ran.get("settings") or {}
+        loop = prior.get("loop") or {}
+        leg = (prior.get("legs") or [{}])[-1]
+        # The controller writes its session before it tries to detach. With a
+        # writer require its selected receipt. Otherwise require the spawn PID.
+        acknowledged = (review_launch_state(authority, run, prior) in ("started", "completed") if authority else
+                        not prior.get("launchIntent") and type(loop.get("pid")) is int and loop["pid"] > 0
+                        and loop.get("started") == leg.get("started"))
+        if (not acknowledged or not leg.get("started") or not workspace or prior.get("workspace") != workspace
+                or prior.get("name") != run or (prior.get("review") or {}).get("domainRun") != domain_run
+                or (authority and prior.get("memberGeneration") != (entry.get("generation") or 0))
+                or ran.get("entry") != entry["name"] or ran.get("phase") != "review" or not ran.get("kind")
+                or ran.get("definitionSha256") != (entry.get("durableBrief") or {}).get("definitionSha256")
+                or not settings.get("reviewClient") or settings["reviewClient"] != prior.get("client")
+                or not prior.get("session") or not prior.get("model")):
             return pending("existing review has no matching launch acknowledgement", reconcile=True)
-        queue_state.bind_run(entry, "review", run)
-        if entry["state"] != "review":
-            queue_state.transition(entry, "phase-start", "queue", "recovered review run", phase="review")
-        return {"started": run, "phase": "review", "recovered": True,
-                "next": f"watch it (`single_run.py wait {run}` as a background task); when it has finished, `brief_queue.py next --finished`"}
+        out = {k: prior[k] for k in ("session", "model")}
+        result = _accept_review(root, data, entry, run, workspace, ran, out, handed, at=leg["started"])
+        return dict(result, recovered=True)
+    if state in ("started", "completed"):
+        return pending("selected review has no local controller record", reconcile=True)
 
     def skip(reason: str, head=None) -> None:
         queue_state.update_entry(entry, reviewNote={"status": "skipped", "reason": reason, "at": now(),
@@ -2350,8 +2353,9 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
                 prompt_dir.mkdir(parents=True, exist_ok=True)
                 (prompt_dir / f"{entry['name']}-{key}.txt").write_text(rev_s[key] + "\n")
                 own += [flag, str(prompt_dir / f"{entry['name']}-{key}.txt")]
+        launch = dict(ran, launchHandover=handed) if handed else ran
         common = ["--workspace", workspace, "--memory", rev_s["memory"], "--cycles", rev_s["reviewCycles"],
-                  "--queue-record", json.dumps(ran, sort_keys=True)]
+                  "--queue-record", json.dumps(launch, sort_keys=True)]
         out = launch_review(root, authority, run, "--brief", entry["copy"], "--domain-run", domain_run,
                        "--client", rev_s["reviewClient"], "--model", rev_s["review"], "--effort", rev_s["reviewEffort"],
                        *common, *own, *(["--session", session] if session else []), *first_compact)
@@ -2363,15 +2367,22 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
         reserved = review_launch_state(authority, run) in ("launching", "launch_unknown", "started", "completed")
         return pending(f"review agent could not start ({why})", reconcile=reserved)
 
-    began = out.get("session") or session
+    return _accept_review(root, data, entry, run, workspace, ran, dict(out, session=out.get("session") or session), handed)
+
+
+def _accept_review(root, data, entry, run, workspace, ran, out, handed, *, at=None):
+    """The original reply and a recovered acknowledgement bind the same session and decision."""
+    began = out["session"]
+    rev_s = ran["settings"]
     if not entry.get("agent"):
         record_review_session(data, rev_s, began)
     if handed:
         queue_state.update_entry(entry, reviewHandover=handed)
     session_record.note(data, began, client=rev_s["reviewClient"], kind=ran["kind"], entry=entry["name"], phase="review",
-                        run=run, at=now(), workspace=workspace)
+                        run=run, at=at or now(), workspace=workspace)
     queue_state.bind_run(entry, "review", run)
-    queue_state.transition(entry, "phase-start", "queue", "controller returned a run", phase="review")
+    if entry["state"] != "review":
+        queue_state.transition(entry, "phase-start", "queue", "controller returned a run", phase="review")
     queue_state.run_settings(entry, "review", ran)
     queue_state.discard_field(entry, "reviewNote", None)
     with contextlib.suppress(durable_brief.Problem, OSError):

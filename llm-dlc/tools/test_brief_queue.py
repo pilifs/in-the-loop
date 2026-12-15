@@ -1169,6 +1169,10 @@ class TheHandoverOfASession(unittest.TestCase):
             report, args, data, logged, _ = self.start(measured)
             self.assertEqual((args[args.index("--session") + 1], "--compact-first" in args, report["handover"]["did"]), (SESSION, False, "nothing"))
             self.assertIn(why, logged["handover"]["why"])
+            self.assertIs(logged["handover"]["compactedSince"], measured.get("compactedSince", False))
+            with mock.patch.object(brief_queue.single_run, "session_context", return_value=measured):
+                settings = dict(reviewCompactAt="450k", reviewHandover="compact", reviewClient="claude")
+                self.assertEqual(brief_queue.review_handover(TOOLS, settings, TOOLS, SESSION), logged["handover"])
         report, args, _, _, _ = self.start({"contextTokens": 300_000}, handoverCompactAt="250k")
         self.assertEqual(("--compact-first" in args, report["handover"]["threshold"]), (True, 250_000))
 

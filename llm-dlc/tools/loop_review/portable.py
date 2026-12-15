@@ -4,12 +4,14 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from . import ROOT
 
-MODULES = ("__init__", "bundle", "delivery", "edits", "engine", "files", "observation", "page", "projection", "recheck")
+MODULES = ("__init__", "bundle", "delivery", "edits", "engine", "files", "observation", "page",
+           "projection", "recheck", "session_page", "session_replay", "sessions")
 
 
 def reader():
     tools = ROOT / "llm-dlc/tools"
     inputs = {"__main__.py": tools / "loop.py", "inbox_policy.py": tools / "inbox_policy.py",
+              "handover_policy.py": tools / "handover_policy.py",
               "timeout_policy.py": ROOT / "jobs/timeout_policy.py", "LICENSE": ROOT / "LICENSE",
               "LICENSE-CC-BY-4.0": ROOT / "LICENSE-CC-BY-4.0"}
     for name in MODULES:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Review the factory's time rules and phase decisions without dispatching work."""
+"""Review factory budgets, phase launches and session handovers without dispatching work."""
 import argparse
 import json
 import re
@@ -43,6 +43,24 @@ def parser():
         pack.add_argument("package", type=Path)
         pack.add_argument("--private", type=Path, required=True, help="separate, private file for later openings")
         pack.add_argument("--promotion", help="compare against the local promotion tag at this exact commit")
+    sessions = commands.add_parser("sessions", help="replay and fork the watcher's session handovers", allow_abbrev=False)
+    sessions.add_argument("history", type=Path, nargs="?" if not PORTABLE else None)
+    if not PORTABLE:
+        sessions.add_argument("--rev", help="import the queue journal from an exact commit")
+        sessions.add_argument("--save", type=Path, help="save the private history imported with --rev")
+    sessions.add_argument("--threshold", type=int, help="proposed compaction threshold in tokens")
+    sessions.add_argument("--phase", choices=("review", "domain", "all"), help="which labelled starts to change (default review)")
+    sessions.add_argument("--at", type=int, help="first start to apply the change at, by journal position")
+    sessions.add_argument("--allow", choices=("review", "domain", "all"), help="which changed handovers are intended")
+    sessions.add_argument("--through", type=int, help="last journal event to process, inclusive")
+    sessions.add_argument("--snapshot", type=Path, help="save replay state through the last processed event")
+    sessions.add_argument("--resume", type=Path, help="continue a compatible snapshot")
+    sessions.add_argument("--pin", metavar="SHA256", help="trusted snapshot digest for --resume")
+    sessions.add_argument("--audit", action="store_true", help="also replay from the beginning and compare")
+    sessions.add_argument("--expect", metavar="SHA256", help="require this digest of the complete report")
+    sessions.add_argument("--html", type=Path, help="open the branch and alternative thresholds offline")
+    sessions.add_argument("--json", action="store_true", help="show decisions and their dependencies")
+    sessions.add_argument("--check", action="store_true", help="fail on unexpected differences")
     disclose = commands.add_parser("disclose", help="open one numbered job in a separate local file", allow_abbrev=False)
     disclose.add_argument("package", type=Path)
     disclose.add_argument("history", type=Path)
@@ -327,6 +345,9 @@ def main():
         sha = files.save(args.history, history)
         print(f"Captured {len(history['jobs']):,} jobs at {history['revision']} · SHA-256 {sha}")
         return 0
+    if args.command == "sessions":
+        from loop_review import sessions
+        return sessions.run(args, offline)
     if args.command == "phases":
         from loop_review import phases
         return phases.run(args, offline)

@@ -5,6 +5,7 @@ import unittest
 from unittest import mock
 
 from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
+from loop_review import session_replay as sessions
 from test_viewer_snapshot_jobs import fixture
 
 
@@ -28,6 +29,35 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_restart_follows_a_changed_session_into_a_different_brief_and_final(self):
+        shared, other = "a" * 64, "b" * 64
+
+        def start(n, brief, session, tokens):
+            h = dict(session=session, contextTokens=tokens, compactedSince=False,
+                     setting="compact", threshold=450000, did="nothing") if tokens is not None else None
+            return dict(brief=brief, run=f"run-{n}", phase="review" if h else "final", session=session, handover=h,
+                        time="2026-12-15T00:00:00Z", sequence=n, sha256=f"{n:064x}", locator=f"queue.jsonl:{n}")
+
+        starts = [start(1, "a", shared, 400000), start(2, "b", other, 300000),
+                  start(3, "c", shared, 5), start(4, "c", other, None)]
+        history = dict(schema=sessions.HISTORY, revision="c" * 40, starts=starts, eventSha256=[s["sha256"] for s in starts])
+        sessions.validate(history)
+        policy = dict(sessions.BASE, threshold=400000, allow=["review"])
+        first = sessions.replay(history, policy, 1)
+        resumed = sessions.replay(history, policy, 4, first)
+        self.assertEqual(encode(resumed), encode(sessions.replay(history, policy, 4)))
+        rows = sessions.report(history, "pin", resumed)["rows"]
+        self.assertEqual([r["outcome"] for r in rows], ["intended", "preserved", "dependent", "dependent"])
+        self.assertEqual((rows[3]["blockedBy"], rows[3]["via"], rows[2]["proposed"]), (1, 3, None))
+        with self.assertRaisesRegex(ValueError, "behind"):
+            sessions.replay(history, dict(policy, threshold=500000), 4, first)
+        starts[0]["handover"]["contextTokens"] += 1
+        with self.assertRaisesRegex(ValueError, "prefix"):
+            sessions.replay(history, policy, 4, first)
+        starts[2]["handover"]["did"] = "compact-first"
+        with self.assertRaisesRegex(ValueError, "differs at event 3"):
+            sessions.replay(history, policy, 4)
+
     def test_changed_phase_never_inherits_the_finish_or_later_launch(self):
         request = dict(client="codex", model="gpt-example", effort="high")
         inputs = [dict(generation=g, stage=s, run=g + s, finish="done", invocation=request,

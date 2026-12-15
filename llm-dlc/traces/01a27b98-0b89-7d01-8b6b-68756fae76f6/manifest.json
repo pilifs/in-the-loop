@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-15T22:56:53.841Z",
-  "duration_seconds": 5521,
+  "ended": "2026-12-15T23:16:34.462Z",
+  "duration_seconds": 6702,
   "stats": {
-    "turns": 5,
-    "api_calls": 438,
-    "tool_calls": 742,
-    "tool_errors": 15,
-    "compactions": 2,
-    "peak_context_tokens": 387813,
+    "turns": 6,
+    "api_calls": 542,
+    "tool_calls": 917,
+    "tool_errors": 16,
+    "compactions": 3,
+    "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 880991,
-      "output_tokens": 170363,
-      "cache_read_input_tokens": 86183644,
+      "input_tokens": 1130540,
+      "output_tokens": 211457,
+      "cache_read_input_tokens": 103260295,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 375,
-    "Bash": 333,
-    "spawn_agent": 12,
-    "send_message": 9,
-    "followup_task": 8,
+    "exec": 465,
+    "Bash": 412,
+    "spawn_agent": 15,
+    "followup_task": 10,
+    "send_message": 10,
     "list_agents": 3,
     "apply_patch": 2
   },
@@ -73,24 +73,38 @@
     {
       "index": 2,
       "started": "2026-12-15T22:23:40.419Z",
-      "ended": "2026-12-15T22:56:53.841Z",
+      "ended": "2026-12-15T22:59:05.992Z",
       "turns": 1,
-      "api_calls": 178,
+      "api_calls": 181,
       "usage": {
-        "input_tokens": 389410,
-        "output_tokens": 68417,
-        "cache_read_input_tokens": 44357829,
+        "input_tokens": 391036,
+        "output_tokens": 72037,
+        "cache_read_input_tokens": 45523192,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 387813
+      "peak_context_tokens": 389388
+    },
+    {
+      "index": 3,
+      "started": "2026-12-15T22:59:05.998Z",
+      "ended": "2026-12-15T23:16:34.462Z",
+      "turns": 1,
+      "api_calls": 101,
+      "usage": {
+        "input_tokens": 247923,
+        "output_tokens": 37474,
+        "cache_read_input_tokens": 15911288,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 252541
     }
   ],
   "log": {
-    "sha256": "2981b7b573af3f67058fa0b645a7b5d0762cb0d859b5be2a2970d2a0d42d54e5",
-    "bytes": 7202278,
-    "lines": 3470,
+    "sha256": "8dc27bc06cbe61dd78e6448a1eee6d87fcfcdfc62f810fdfb7bf6a697875566d",
+    "bytes": 9229138,
+    "lines": 4280,
     "gzip_bytes": null,
-    "cutId": "d5470eff4dbcf6b7cd1112a2183ab371a3195d1e28fcca8fb2f19e3ce06c4ac4",
+    "cutId": "4b3a63f1d9a118c445a08b3363dc670ee23e5de9e3d60647b90ecf268cc4501a",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -167,6 +181,14 @@
       "summary": "Trace a proof phase fork in an offline browser",
       "body": "Open the review on the changed launch and follow its dependent stages, task receipts and recovered plans. The page includes all phase decisions, displays only the precomputed comparison and makes no network requests.\n\nAll four example reports reproduced byte for byte with the new view enabled. Chromium checked search, stage selection, filtering and source evidence at 390 and 1,280 pixels offline. Individually changing effort at each of 52 launches left unrelated decisions intact. All 271 selected tests passed.",
       "log_sha256": "2981b7b573af3f67058fa0b645a7b5d0762cb0d859b5be2a2970d2a0d42d54e5"
+    },
+    {
+      "change_id": "ntwvqzuppsptyuoqowslzmomuzxtmxts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay session handovers and recover interrupted review starts",
+      "body": "Use one compaction rule in the watcher and offline reader. Restore the session and its launch measurement after a lost queue write. A stand-in reviewer in a real queue recovered exactly one start without a new launch or measurement.\n\nReplay 179 starts at 73efcaff. A 400,000-token review threshold first changes event 2099 and leaves seven later reviews and their final pass unresolved. All 362 restart comparisons matched full replay. The December 11 snapshot also matched on the December 15 journal. Chromium reproduced eight comparisons offline at phone and desktop widths.\n\nThe initial selection passed but its tree changed during execution. The stable selection passed all 2,728 tests across 154 files. Cost lint passed.",
+      "log_sha256": "8dc27bc06cbe61dd78e6448a1eee6d87fcfcdfc62f810fdfb7bf6a697875566d"
     }
   ],
   "logs": {
@@ -248,6 +270,15 @@
       "lines": 3470,
       "gzip_bytes": null,
       "cutId": "d5470eff4dbcf6b7cd1112a2183ab371a3195d1e28fcca8fb2f19e3ce06c4ac4",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "8dc27bc06cbe61dd78e6448a1eee6d87fcfcdfc62f810fdfb7bf6a697875566d": {
+      "url": null,
+      "bytes": 9229138,
+      "lines": 4280,
+      "gzip_bytes": null,
+      "cutId": "4b3a63f1d9a118c445a08b3363dc670ee23e5de9e3d60647b90ecf268cc4501a",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

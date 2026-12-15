@@ -296,6 +296,11 @@ It joins the two cohorts by job ID, refuses to transfer exceptions to changed oc
 [The phase reader](llm-dlc/tools/loop_review/phases.py) uses the client’s invocation planner and resolves launch plans, handoffs and task receipts by digest before comparing a change.
 A changed frozen brief or effort setting stops reuse of phase finishes within that generation.
 The [offline phase view](llm-dlc/tools/loop_review/phase_page.py) presents those decisions in order alongside the original evidence.
+[Session review](llm-dlc/tools/loop_review/sessions.md) uses the watcher’s [handover rule](llm-dlc/tools/handover_policy.py) at recorded queue starts.
+New handover records distinguish an already compacted session from an unavailable count with an explicit flag.
+[The importer](llm-dlc/tools/loop_review/session_capture.py) hashes session identifiers and preserves the order of the committed journal without reading conversation files.
+[The replay](llm-dlc/tools/loop_review/session_replay.py) follows changed contexts through shared sessions and briefs, and resumes from a compatible snapshot with a separate pin or full comparison.
+The snapshot belongs to this read-only analysis and grants no permission to restore the live queue.
 [Sharing procedure and authority](llm-dlc/tools/loop_review/sharing.md)
 [Tests](llm-dlc/tools/test_loop_review.py) cover the evidence boundary, independent gaps and edited copies.
 
@@ -615,6 +620,9 @@ identifies its reservation so a delayed process cannot claim a later attempt. Th
 The queue retries a known transient failure once before a launch reservation. An unconfirmed reservation
 needs reconciliation. A failed start leaves the brief at `review-start` until the watcher retries or
 records a reason with `brief_queue.py waive-review RUN --reason TEXT`. A started review remains advisory.
+The controller keeps the handover measurement with the review’s launch settings.
+After an interrupted queue save, the watcher uses the selected writer acknowledgement or the local controller’s spawn record to restore the session, settings and start event without measuring again.
+An unconfirmed launch stays pending.
 [Review procedure](.claude/skills/orchestrate-run/review.md)
 
 When a producer prepares a two-parent merge, the writer joins shared session manifests before extending
