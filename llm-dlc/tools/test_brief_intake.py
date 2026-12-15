@@ -215,12 +215,90 @@ class Intake(unittest.TestCase):
         self.assertFalse(q.read(self.root)["entries"][0]["durableBrief"]["artifacts"]["enabled"])
         self.approve(self.args("--artifacts", "yes", "--reason", "restore", operation="update"))
         self.assertTrue(q.read(self.root)["entries"][0]["durableBrief"]["artifacts"]["enabled"])
-        # A single scoped snapshot must include files larger than jj's usual 1 MiB.
+        # A single scoped snapshot must include files larger than jj's usual 1 MiB,
+        # including when updating an existing durable brief stored under llm-dlc/loops/.
         files = [e["copy"], ran["artifacts"]["router"]]
         with patch.object(q.run_common, "jj", return_value=SimpleNamespace(returncode=0, stdout="\n".join(files))) as jj:
             self.assertEqual(q.changed(self.root, files), files)
             self.assertIn("snapshot.max-new-file-size=16MiB", jj.call_args.args)
             jj.assert_called_once()
+        legacy_files = ["llm-dlc/loops/legacy.md", ran["artifacts"]["router"]]
+        with patch.object(q.run_common, "jj", return_value=SimpleNamespace(returncode=0, stdout="\n".join(legacy_files))) as jj:
+            self.assertEqual(q.changed(self.root, legacy_files), legacy_files)
+            self.assertIn("snapshot.max-new-file-size=16MiB", jj.call_args.args)
+            jj.assert_called_once()
+        # Re-enabling after inbox cleanup reuses committed artifacts; diverging inbox fails clearly.
+        self.approve(self.args("--artifacts", "no", "--reason", "disable again", operation="update"))
+        import shutil
+        shutil.rmtree(folder)
+        self.approve(self.args("--artifacts", "yes", "--reason", "reuse committed", operation="update"))
+        self.assertTrue(q.read(self.root)["entries"][0]["durableBrief"]["artifacts"]["enabled"])
+        self.approve(self.args("--artifacts", "no", "--reason", "disable third", operation="update"))
+        folder.mkdir()
+        (folder / "inputs.txt").write_text("changed")
+        with self.assertRaisesRegex(q.Problem, "successor submission"):
+            self.preview(self.args("--artifacts", "yes", "--reason", "diverged", operation="update"))
+
+    def test_pending_intake_blocks_remove_and_hold_and_cleans_staging(self):
+        args = self.args()
+        self.commit.side_effect = RuntimeError("cut")
+        with self.assertRaisesRegex(RuntimeError, "cut"):
+            self.approve(args)
+        data = q.read(self.root)
+        req = data["entries"][0]["intake"]["request"]
+        self.assertTrue(delivery.stored(self.root, req).is_file())
+        # Inventory keeps admission pending visible even inside the settling window.
+        rows = inbox.inventory(self.root, data)
+        self.assertEqual(rows[0]["status"], "admission pending")
+        self.assertTrue(q.describe(self.root)["queue"][0]["pendingAdmission"])
+        with self.assertRaisesRegex(q.Problem, "pending intake"):
+            q.cli_remove(self.root, self.parser.parse_args(["remove", "sample"]))
+        with self.assertRaisesRegex(q.Problem, "pending intake"):
+            q.cmd_hold_entry(self.root, "sample", None, "wait")
+        self.commit.side_effect = None
+        delivery.finish(q, self.root, "sample")
+        self.assertFalse(delivery.stored(self.root, req).exists())
+
+    def test_authored_crlf_front_matter_utf8_warnings_and_review_auto_origins(self):
+        self.file.write_bytes(b"--- \r\nqueue.kind : product\r\n\r\n---\r\n# Title\r\n\r\n## Stopping point\r\nDone.\r\n")
+        view = self.preview(self.args("--set", "review=auto"))
+        self.assertEqual(view["origins"]["review"], "opposing family (review override)")
+        self.assertNotIn("queue.kind", db.strip_for_body(self.approve(self.args())["copy"] and (self.root / view["copy"]).read_text()))
+        self.assertFalse((self.root / view["copy"]).read_text().split("---\n", 2)[2].lstrip().startswith("---"))
+        # Replacement body with CRLF queue.* front matter must be rejected, not leaked into prose.
+        bad_body = self.root / "bad.md"
+        bad_body.write_bytes(b"---\r\nqueue.cycles: 5\r\n---\r\n# Body\r\n")
+        with self.assertRaisesRegex(q.Problem, "change settings with --set"):
+            self.preview(self.args("--body", str(bad_body), "--reason", "replace", operation="update"))
+        # Invalid UTF-8 raises Problem cleanly.
+        bad_utf8 = self.root / "bad-utf8.md"
+        bad_utf8.write_bytes(b"\xff\xfe# broken")
+        with self.assertRaisesRegex(q.Problem, "UTF-8"):
+            self.preview(self.args("--body", str(bad_utf8), "--reason", "bad encoding", operation="update"))
+        # Replacing body updates self-commissioning warnings and review=auto keeps opposing family origin.
+        warn_body = self.root / "warn.md"
+        warn_body.write_text("# Run\nRun `brief_queue.py add foo.md` now.\n\n## Stopping point\nDone.\n")
+        warn_view = self.preview(self.args("--body", str(warn_body), "--reason", "add warning", operation="update"))
+        self.assertTrue(any("queue or start" in w for w in warn_view["warnings"]))
+        self.approve(self.args("--set", "review=none", "--reason", "skip review", operation="update"))
+        self.approve(self.args("--set", "review=auto", "--reason", "restore opposing", operation="update"))
+        data = q.read(self.root)
+        _, origins = q.resolved(data, data["entries"][0])
+        self.assertTrue(origins["review"].startswith("opposing family"))
+        # Changing generateKind on a generating brief is a workflow change and must be rejected.
+        gen = self.file.with_name("gen.md")
+        gen.write_text("# Plan\nPlan the next steps.\n")
+        self.approve(self.args("--set", "generateKind=product-planning", "--set", "generate=gpt-6.3-astra", name="gen"))
+        with self.assertRaisesRegex(q.Problem, "workflow"):
+            self.preview(self.args("--set", "generateKind=pull-requests", "--reason", "switch", name="gen", operation="update"))
+        # Generated child preserves opposing-family review raw settings.
+        gdata = q.read(self.root)
+        parent = next(e for e in gdata["entries"] if e["name"] == "gen")
+        (self.root / parent["brief"]).write_text("# Child\n")
+        q.written_brief(self.root, gdata, parent)
+        child = next(e for e in gdata["entries"] if e["name"] == "gen-brief")
+        child_doc = db.read_admitted(self.root / child["copy"], child["durableBrief"]["definitionSha256"])
+        self.assertEqual(child_doc["definition"]["settings"]["phases"]["review"]["raw"]["model"], "auto")
 
 
 if __name__ == "__main__":

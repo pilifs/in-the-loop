@@ -47,8 +47,20 @@ def read(path):
 
 
 def safe_dir(root, path):
-    if path.resolve() != path or not path.is_relative_to(root):
-        raise Problem(f"intake folders must be inside the checkout without links: {path.name}")
+    base = Path(root).resolve()
+    target = Path(path)
+    if not target.is_absolute():
+        target = base / target
+    elif target.is_relative_to(root):
+        target = base / target.relative_to(root)
+    if ".." in target.parts:
+        raise Problem(f"intake folders must be inside the checkout without links: {target.name}")
+    try:
+        resolved = target.resolve()
+    except (OSError, RuntimeError):
+        raise Problem(f"intake folders must be inside the checkout without links: {target.name}") from None
+    if resolved != target or not resolved.is_relative_to(base):
+        raise Problem(f"intake folders must be inside the checkout without links: {target.name}")
 
 
 def paths(root):
@@ -112,12 +124,15 @@ def inventory(root, data):
                         raise Problem("artifact links are unsupported")
                     if not child.is_dir():
                         st = regular(child)
-                        info.append((str(child.relative_to(folder)), st.st_size, st.st_mtime_ns))
+                        info.append((str(child.relative_to(folder)), st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_ino))
             files = [path] + ([path.with_suffix(".intake.md")] if note is not None else [])
-            latest = max([regular(p).st_ctime_ns for p in files] + [r[2] for r in info])
+            latest = max(
+                [max(st.st_mtime_ns, st.st_ctime_ns) for p in files for st in (regular(p),)]
+                + [max(r[2], r[3]) for r in info]
+            )
             row.update(hasNote=note is not None, attachments=len(info),
                        fingerprint=queue_state.digest([sha, hashlib.sha256(note or b"").hexdigest(), info]))
-            if time.time_ns() - latest < QUIET_SECONDS * 10**9:
+            if row["status"] in ("needs user review", "needs watcher assessment") and time.time_ns() - latest < QUIET_SECONDS * 10**9:
                 row["status"] = "settling"
         except (OSError, ValueError, Problem) as exc:
             row.update(status="needs attention", problem=str(exc))

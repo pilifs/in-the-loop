@@ -442,9 +442,11 @@ class RecordsEngine:
             data = q_bundle["raw"]
             for entry in data["entries"] + data.get("deadLetter", []):
                 name = entry["name"]
-                if name in dirty_cases and (old := self.store.get_record("case", name)):
+                if name not in dirty_cases:
+                    continue
+                facts, _ = wire.redact_payload(history.case(entry), home=self.home_dir)
+                if old := self.store.get_record("case", name):
                     # Preserve pinned flags, rounds and labels, unavailable on a Git-free turn.
-                    facts, _ = wire.redact_payload(history.case(entry), home=self.home_dir)
                     upserts[("case", name)] = ({**old.data, "lifecycle": facts}, ts)
             if queue_stamp != self._stamp(queue_path):
                 raise wire.ExportError("queue moved during lifecycle projection, retry this cycle")

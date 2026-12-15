@@ -100,6 +100,10 @@ class Lifecycle(unittest.TestCase):
         brief = readers.parse_brief("case-a", path, text)
         self.assertNotIn("private", json.dumps(brief))
         self.assertIn("Public paragraph", json.dumps(brief))
+        # A brief mentioning the artifact marker in prose must not crash export.
+        prose = f"# Note\nDiscusses `{brief_artifacts.START}` in prose.\n"
+        parsed_prose = readers.parse_brief("case-b", path, prose)
+        self.assertEqual(parsed_prose["title"], "Note")
 
     def test_only_changed_evidence_reopens_and_dry_runs_do_not_consume_it(self):
         index = life.History(self.root)

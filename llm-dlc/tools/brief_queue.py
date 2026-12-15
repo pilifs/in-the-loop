@@ -351,8 +351,9 @@ def log(root: Path, action: str, name: str | None, **fields) -> None:
 
 def changed(root: Path, paths: list[str]) -> list[str]:
     """Which of these files the working copy has changed."""
-    if paths and paths[0].startswith("briefs/accepted/") and all(
-            p.startswith(("briefs/accepted/", "briefs/artifacts/", queue_state.JOURNAL_DIR + "/")) for p in paths):
+    if (paths and any(p.startswith(("briefs/accepted/", "briefs/artifacts/")) for p in paths)
+            and all(p.startswith(("briefs/accepted/", "briefs/artifacts/", LOOPS + "/", queue_state.JOURNAL_DIR + "/"))
+                    and p != queue_state.JOURNAL_DIR for p in paths)):
         # Intake names files only. A single snapshot includes all reviewed blobs up to the checkpoint limit.
         from checkpoint import MAX_BLOB
         query = run_common.jj(root, "--config", f"snapshot.max-new-file-size={MAX_BLOB // (1 << 20)}MiB",
@@ -1668,6 +1669,10 @@ def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
     template = root / PROMPT_TEMPLATE.format(s["prompt"])
     if durable := entry.get("durableBrief"):
         admitted = durable_brief.read_admitted(root / entry["copy"], durable["definitionSha256"])
+        attached = admitted["definition"]["settings"].get("artifacts")
+        queued_att = durable.get("artifacts")
+        if ((attached or {}).get("enabled") or (queued_att or {}).get("enabled")) and queued_att != attached:
+            raise Problem("brief artifacts do not match the admitted queue record")
         dom_p = admitted["definition"].get("prompts", {}).get("domain", {})
         if not dom_p.get("first") or not dom_p.get("continue"):
             raise Problem("prompts.domain: the admitted brief is missing its first or continue text")
@@ -3980,7 +3985,9 @@ def describe(root: Path) -> dict:
                      **({"costs": costs} if costs else {}),
                      **({"problem": e["problem"]} if e.get("problem") else {}),
                      **({"disposition": e["disposition"]} if e.get("disposition") else {}),
-                     **({"waitingFor": awaited} if (awaited := generator_wait(root, e)) else {}),
+                     **({"waitingFor": awaited} if (awaited := generator_wait(root, e)) else
+                        ({"waitingFor": f"pending intake: brief_queue.py intake resume {e['name']}", "pendingAdmission": True}
+                         if (e.get("intake") or {}).get("pending") else {})),
                      # A phase with no agent at work: it waits on its own jobs, or it stopped in a way that takes judgment.
                      **({"jobCheckpoint": e["jobCheckpoint"]} if e.get("jobCheckpoint") else {}),
                      **({"waitingOnJobs": e["waiting"]} if e.get("waiting") else {}),
@@ -4228,6 +4235,8 @@ def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str,
         if found is None:
             raise Problem(f"no brief {name} on the queue or in its dead-letter list")
         where, e = found
+        if e.get("intake", {}).get("pending"):
+            raise Problem("resume the pending intake before holding this entry")
         # What the stopped session was given, by digest and by what the wording checks name in it (case_material.py):
         # the one thing a later reader may compare between the cases that were stopped and those that were not.
         given = {"given": session_given(root, e)} if policy else {}
@@ -4874,6 +4883,8 @@ def cli_remove(root: Path, args: argparse.Namespace):
         if found is None:
             raise Problem(f"no brief {args.name} on the queue or in its dead-letter list")
         e = found[1]
+        if e.get("intake", {}).get("pending"):
+            raise Problem("resume the pending intake before removing this entry")
         if any(run_state(root, r) == "running" for r in e.get("runs", {}).values()):
             raise Problem(f"a run of {args.name} is under way: stop it first (`single_run.py stop`)")
         if e.get("project") and data.get("assembly"):

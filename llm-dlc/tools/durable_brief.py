@@ -1582,6 +1582,9 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
             flat["client"],
             flat["model"],
         )
+        for rk, fk in (("client", "reviewClient"), ("model", "review"), ("effort", "reviewEffort")):
+            if rev_raw.get(rk) == run_record.REVIEW_AUTO and not str(origins.get(fk, "")).startswith("opposing family"):
+                origins[fk] = f"opposing family ({origins.get(fk, origin_label)})"
     else:
         rc, rm, reff = flat["reviewClient"], flat["review"], flat["reviewEffort"]
     phases["review"].update({

@@ -8,6 +8,7 @@ from __future__ import annotations
 import contextlib
 import copy
 from pathlib import Path
+import shutil
 
 import brief_artifacts as artifacts
 import brief_inbox as inbox
@@ -24,7 +25,7 @@ def owner(api, root):
 
 
 def find(data, name):
-    entry = next((e for e in data["entries"] if e["name"] == name and e.get("intake")), None)
+    entry = next((e for e in data["entries"] if e["name"] == name and e.get("state") != "removed" and e.get("intake")), None)
     if not entry:
         raise Problem(f"no reviewed admission for {name}")
     return entry
@@ -95,15 +96,15 @@ def _apply(api, root, args, prepare):
         current, entry, _, _ = prepare(api, root, data, args)
         if current["preview"] != expected:
             raise Problem("the reviewed plan changed before reservation. Preview it again")
-        marker = entry["intake"]
-        marker["documentSha256"] = db.sha256_bytes(doc["raw"].encode())
+        marker = {**entry["intake"], "documentSha256": db.sha256_bytes(doc["raw"].encode())}
+        state.update_entry(entry, intake=marker)
         with contextlib.ExitStack() as stack:
             if authority := writer_workspace.configured(root):
                 import writer_runs
                 selected = writer_runs.freeze_entry(authority, root, entry, staged)
                 stack.enter_context(writer_runs.intake_reservation(authority, entry))
                 state.update_entry(entry, approvedBrief=selected)
-            state.write(root, data, before=before, intake=marker, records=journal(api, args, entry, view))
+            state.write(root, data, before=before, intake=entry["intake"], records=journal(api, args, entry, current))
     return _finish(api, root, entry["name"])
 
 
@@ -152,9 +153,7 @@ def _finish(api, root, name):
         inbox.safe_dir(root, target)
         if not target.exists():
             staged = inbox.private(root) / marker["request"]
-            artifacts.check(staged, meta)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            (staged / directory).rename(target)
+            artifacts.install(staged, root, meta)
     artifacts.check(root, meta)
     paths = [entry["copy"], *marker["journal"]]
     extra = [str(Path(meta["router"]).parent / p) for p in meta["pins"]] if meta and meta["enabled"] else []
@@ -169,5 +168,9 @@ def _finish(api, root, name):
             import writer_runs
             writer_runs.confirm_intake(authority, root, current)
         state.update_entry(current, intake={**marker, "pending": False, "commit": rev})
+    with contextlib.suppress(OSError):
+        stored(root, marker["request"]).unlink(missing_ok=True)
+    with contextlib.suppress(OSError):
+        shutil.rmtree(inbox.private(root) / marker["request"], ignore_errors=True)
     return {"name": name, "copy": entry["copy"], "admitted": True, "commit": rev,
             "definitionSha256": doc["definitionSha256"], "starts": 0}

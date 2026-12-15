@@ -162,6 +162,7 @@ def _git_files(root, revision, folder):
     listing = git_objects.git(root, "--no-replace-objects", "ls-tree", "-rzl", revision, "--", folder)
     if listing.returncode:
         raise Problem("cannot list brief artifacts at selected revision")
+    prefix = folder + "/"
     names, objects = [], []
     for line in filter(None, listing.stdout.split(b"\0")):
         attr, path = line.split(b"\t", 1)
@@ -170,7 +171,10 @@ def _git_files(root, revision, folder):
             raise Problem("brief artifact tree contains a link or non-file")
         if int(size) > MAX_BLOB:
             raise Problem("brief artifact exceeds the checkpoint limit")
-        names.append(_path(path.decode().removeprefix(folder + "/")))
+        rel = path.decode()
+        if not rel.startswith(prefix):
+            raise Problem("brief artifact tree path escapes its folder")
+        names.append(_path(rel.removeprefix(prefix)))
         objects.append((oid.decode(), int(size)))
     if objects:
         for name, (_, _, data) in zip(names, git_objects.blobs(root, objects), strict=True):
@@ -193,11 +197,7 @@ def check(root: Path, metadata: dict | None, *, revision: str | None = None) -> 
         raise Problem(f"brief artifacts differ from the admitted inventory in {folder}")
 
 
-def stage(root: Path, source: Path, metadata: dict) -> list[str]:
-    """Install the reviewed files once. Retrying cannot overwrite an existing folder."""
-    validate(metadata)
-    if not metadata["enabled"]:
-        return []
+def _install_files(files, root: Path, metadata: dict) -> list[str]:
     folder = Path(metadata["router"]).parent
     target = root / folder
     if target.resolve() != target.absolute():
@@ -208,7 +208,7 @@ def stage(root: Path, source: Path, metadata: dict) -> list[str]:
         target.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix=".pending-", dir=target.parent) as tmp:
             prepared = Path(tmp) / "files"
-            for name, data in _files(_source(source), generate=True):
+            for name, data in files:
                 dest = prepared / name
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(data)
@@ -222,3 +222,32 @@ def stage(root: Path, source: Path, metadata: dict) -> list[str]:
                 # A concurrent retry won. Check the winner's exact inventory.
     check(root, metadata)
     return [(folder / name).as_posix() for name in sorted(metadata["pins"])]
+
+
+def stage(root: Path, source: Path, metadata: dict) -> list[str]:
+    """Install the reviewed files once. Retrying cannot overwrite an existing folder."""
+    validate(metadata)
+    if not metadata["enabled"]:
+        return []
+    return _install_files(_files(_source(source), generate=True), root, metadata)
+
+
+def install(staged: Path, root: Path, metadata: dict) -> list[str]:
+    """Install previously staged, verified artifacts into ROOT, even across filesystems."""
+    validate(metadata)
+    if not metadata["enabled"]:
+        return []
+    folder = Path(metadata["router"]).parent
+    check(staged, metadata)
+    return _install_files(_files(staged / folder), root, metadata)
+
+
+def reuse_existing(root: Path, name: str, text: str = "") -> dict:
+    """Re-pin an already-committed artifact directory under briefs/artifacts/NAME."""
+    if not NAME.fullmatch(name):
+        raise Problem("invalid brief artifact owner")
+    folder = root / BASE / name
+    meta = {"enabled": True, "router": f"{BASE}/{name}/README.md", "text": text,
+            "pins": _digest(_files(folder, generate=False))}
+    validate(meta)
+    return meta

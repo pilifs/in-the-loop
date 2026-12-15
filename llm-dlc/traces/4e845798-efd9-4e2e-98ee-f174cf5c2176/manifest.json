@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "Review recent work executed in this repository (read-only!) Where do you see opportunities to improve product and process? Low hanging fruit would be ideal. Check upcoming briefs as well to ensure tha",
   "client": {
@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-12T23:32:03Z",
-  "duration_seconds": 261294,
+  "ended": "2026-12-15T00:53:42Z",
+  "duration_seconds": 438993,
   "stats": {
-    "turns": 20,
-    "api_calls": 763,
-    "tool_calls": 1388,
-    "tool_errors": 90,
-    "compactions": 5,
+    "turns": 25,
+    "api_calls": 842,
+    "tool_calls": 1572,
+    "tool_errors": 97,
+    "compactions": 6,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 5230043,
-      "output_tokens": 814213,
-      "cache_read_input_tokens": 212497091,
+      "input_tokens": 6153155,
+      "output_tokens": 935940,
+      "cache_read_input_tokens": 238189939,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 571,
-    "Read": 535,
-    "Edit": 165,
-    "manage_task": 47,
-    "update_steps": 47,
+    "Bash": 642,
+    "Read": 618,
+    "Edit": 184,
+    "manage_task": 54,
+    "update_steps": 51,
     "Write": 9,
     "Agent": 6,
     "schedule": 4,
@@ -41,6 +41,22 @@
     "send_message": 1
   },
   "files_touched": [
+    ".claude/skills/orchestrate-run/SKILL.md",
+    "llm-dlc/tools/brief_artifacts.py",
+    "llm-dlc/tools/brief_inbox.py",
+    "llm-dlc/tools/brief_intake.py",
+    "llm-dlc/tools/brief_lifecycle.py",
+    "llm-dlc/tools/brief_queue.py",
+    "llm-dlc/tools/durable_brief.py",
+    "llm-dlc/tools/intake_delivery.py",
+    "llm-dlc/tools/single_run.py",
+    "llm-dlc/tools/test_architecture.py",
+    "llm-dlc/tools/test_brief_artifacts.py",
+    "llm-dlc/tools/test_brief_intake.py",
+    "llm-dlc/tools/test_brief_lifecycle.py",
+    "llm-dlc/tools/viewer_export/readers.py",
+    "llm-dlc/tools/viewer_export/records_engine.py",
+    "llm-dlc/tools/writer_runs.py",
     "~/.cache/in-the-loop/migrate-cache-bind-mounts.sh",
     "~/.cargo/bin/rustc-cached",
     "~/.cargo/config.toml.pending",
@@ -220,24 +236,40 @@
     {
       "index": 5,
       "started": "2026-12-12T23:07:31Z",
-      "ended": "2026-12-12T23:32:03Z",
-      "turns": 1,
-      "api_calls": 81,
+      "ended": "2026-12-15T00:23:24Z",
+      "turns": 4,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 362698,
-        "output_tokens": 90932,
-        "cache_read_input_tokens": 15976244,
+        "input_tokens": 739989,
+        "output_tokens": 113863,
+        "cache_read_input_tokens": 20438480,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 298339
+      "peak_context_tokens": 373055
+    },
+    {
+      "index": 6,
+      "started": "2026-12-15T00:23:26Z",
+      "ended": "2026-12-15T00:53:42Z",
+      "turns": 2,
+      "api_calls": 65,
+      "usage": {
+        "input_tokens": 545821,
+        "output_tokens": 98796,
+        "cache_read_input_tokens": 21230612,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 506142
     }
   ],
   "log": {
-    "sha256": "04905aa91b180661da96188d0217de68e48db1b636340bc385186c7dfe01f61b",
-    "bytes": 8261351,
-    "lines": 2286,
-    "gzip_bytes": 2226025,
-    "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/04905aa91b180661da96188d0217de68e48db1b636340bc385186c7dfe01f61b.jsonl.gz"
+    "sha256": "50392516bf01d83ff3d30750feb0db6437e3ca93b68e2b025b3b238a9a1cd130",
+    "bytes": 9343352,
+    "lines": 2567,
+    "gzip_bytes": null,
+    "cutId": "e421771d5220da4878a3b0b28c21c7d07d4229a46f9ad6b3367882e07b475616",
+    "generation": 1,
+    "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
   "subagents": [
     {
@@ -260,11 +292,13 @@
         }
       },
       "log": {
-        "sha256": "9026fac610947ec0ad3ceefb751953d29106ce4dbea5e7340fb693b926205931",
-        "bytes": 832096,
+        "sha256": "edbc9a8a6e1ebfa2feb2835f215435ecdf0724df1f7eb927a91a0602d2a6d3e6",
+        "bytes": 872191,
         "lines": 101,
-        "gzip_bytes": 256244,
-        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/9026fac610947ec0ad3ceefb751953d29106ce4dbea5e7340fb693b926205931.jsonl.gz"
+        "gzip_bytes": null,
+        "cutId": "f1c805fe227f7f19d8386c0760e841f12f691fc283173c43b8bca60d6dc435a7",
+        "generation": 1,
+        "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/f05cc590-c8ff-46b0-9146-788a4c76815c"
       }
     },
     {
@@ -287,11 +321,13 @@
         }
       },
       "log": {
-        "sha256": "e567cc4b4bde6d087920178471b4720e509eb2c2fc5786c76f49e181311633a8",
-        "bytes": 919483,
+        "sha256": "fc0a37ff5438e434fcc536b6774eac8135d14760c2b62154d64b64064952307a",
+        "bytes": 934086,
         "lines": 92,
-        "gzip_bytes": 261326,
-        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/e567cc4b4bde6d087920178471b4720e509eb2c2fc5786c76f49e181311633a8.jsonl.gz"
+        "gzip_bytes": null,
+        "cutId": "ae8648956f0af998a44a1b6714fb7a5a01a2ae19cc249ed877b1f42f475a2f33",
+        "generation": 1,
+        "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/c130c022-258d-42fb-af03-3ee40eb95c73"
       }
     },
     {
@@ -314,11 +350,13 @@
         }
       },
       "log": {
-        "sha256": "9b1ddbda2be9a6494d8de8470552ebb038ef94beafa2ac8658c5d76481e31acb",
-        "bytes": 1465807,
-        "lines": 191,
-        "gzip_bytes": 431656,
-        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/9b1ddbda2be9a6494d8de8470552ebb038ef94beafa2ac8658c5d76481e31acb.jsonl.gz"
+        "sha256": "70cdb98a059355049d7ed33b18292d74bb43c8d447a6b39547f0f49b745a69e9",
+        "bytes": 1489499,
+        "lines": 193,
+        "gzip_bytes": null,
+        "cutId": "b001b31356381b3ea252c00b266585558bff85ed441c7445618d82fe068df16f",
+        "generation": 1,
+        "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/094173f1-5bdc-4765-b9ad-71728ddfe352"
       }
     },
     {
@@ -341,11 +379,13 @@
         }
       },
       "log": {
-        "sha256": "6434a5dcc20e2020e27953547ba9e3bf4afdd0b3d0ee890c00f9e7afcfc22076",
-        "bytes": 1086670,
+        "sha256": "66d3a3ecbf0230114d94575af2f3c02210ec1a027db112b2f5ea1769284f0940",
+        "bytes": 1079402,
         "lines": 148,
-        "gzip_bytes": 336094,
-        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/6434a5dcc20e2020e27953547ba9e3bf4afdd0b3d0ee890c00f9e7afcfc22076.jsonl.gz"
+        "gzip_bytes": null,
+        "cutId": "09696180649c556a1ac56e7d90110d243db295734e5a357afd607947a72c5b7b",
+        "generation": 1,
+        "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/4460074c-6514-4bbe-bfe2-346f8849bfff"
       }
     },
     {
@@ -368,11 +408,13 @@
         }
       },
       "log": {
-        "sha256": "7f3d11e51800b98a653f05c25ade8cd064e67f952e1babfbcc3aa90939111b88",
-        "bytes": 886536,
+        "sha256": "90cfd93e73db6bb032808b7a24713f6d65eeb91369f41a30e8deee62986ffc29",
+        "bytes": 843771,
         "lines": 142,
-        "gzip_bytes": 252917,
-        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/7f3d11e51800b98a653f05c25ade8cd064e67f952e1babfbcc3aa90939111b88.jsonl.gz"
+        "gzip_bytes": null,
+        "cutId": "6802645637b97c1fb03aadee5d3665e8c00c9b53e13b05bdcdd60c9fa6046929",
+        "generation": 1,
+        "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/1422a6ea-cfbd-4cbe-ac68-a9e29c6b6525"
       }
     },
     {
@@ -395,11 +437,13 @@
         }
       },
       "log": {
-        "sha256": "ef134bedb03dd54e4d78168241a445bde84912e9e183f5d943548f4df961b432",
-        "bytes": 1237166,
+        "sha256": "674940e9ec01d42f36383dc6650da7dfe02154e1bc3d148d65879c5e079453b6",
+        "bytes": 1249382,
         "lines": 152,
-        "gzip_bytes": 362253,
-        "path": "llm-dlc/traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/logs/ef134bedb03dd54e4d78168241a445bde84912e9e183f5d943548f4df961b432.jsonl.gz"
+        "gzip_bytes": null,
+        "cutId": "ce0c10fc8d52b0b53f938f77482dbacf75d99e12ec7c2ec3eadd121acc184d62",
+        "generation": 1,
+        "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/efaafa0e-1e14-4996-9184-e5ec4e50b357"
       }
     }
   ],
@@ -1267,6 +1311,14 @@
       "summary": "Replace deprecated unsandboxed() agy permission rules with command()",
       "body": "Antigravity CLI rejects unsandboxed(...) permission rules as invalid, ignores them, and emits a startup warning recommending command(...) instead. Updated llm-dlc/tools/agy_client.py:agy_settings() to emit command(...) allow rules for sync.py (commit, check, sync, allow propose) and jobs/pipeline.py (submit, status, wait) in headless agy sessions, and added assertions in llm-dlc/tools/test_agy.py verifying that writable agy_settings emits those command(...) rules, read-only omits them, and no deprecated unsandboxed(...) rules are emitted. Also updated the host's ~/.gemini/antigravity-cli/settings.json in the same way so interactive agy sessions start without the warning.\n\nVerified with python3 -B llm-dlc/tools/test_agy.py (15/15), python3 -B llm-dlc/tools/test_architecture.py (6/6), python3 lib/tools/test_costs.py lint (agreed), python3 llm-dlc/tools/agent_client.py instructions --client agy (0 problems), and python3 lib/tools/test_costs.py run --changed (85/88 targets, 1,564 tests passed in sandbox; the 3 bwrap/loopback targets jobs/test_view.py, llm-dlc/tools/test_artifacts.py, and verification/test_workflow_replay.py passed outside the sandbox for 88/88 total).",
       "log_sha256": "04905aa91b180661da96188d0217de68e48db1b636340bc385186c7dfe01f61b"
+    },
+    {
+      "change_id": "moxvmvvpqqtpmxoonkuprzrpvvusooow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden brief intake custody, state guards and viewer resilience",
+      "body": "Review follow-ups on top of brief-intake (pkuvoplz): refuse remove and hold on pending intake entries so valid_queue cannot be permanently bricked or stranded, surface pendingAdmission in queue status, extend the 16 MiB scoped snapshot path to intake updates on existing durable briefs under llm-dlc/loops/, harden front-matter parsing (CRLF --body, trailing whitespace, blank residual blocks, UTF-8 errors, self-commissioning warning recomputation), preserve opposing-family raw_review across updates, legacy imports and generated child handoffs, reject generateKind changes during intake update, handle cross-filesystem artifact installation and post-admission staging cleanup, reuse committed artifacts when re-enabling after inbox removal, close symmetric artifact custody checks across prompt_files, phase_template and _git_files, keep admission pending/duplicate visible inside QUIET_SECONDS, harden parse_brief against prose artifact-marker mentions and dirty_cases against missing store records, enforce queue-store ownership on brief_intake and intake_delivery in test_architecture.py, and document the intake wait event in orchestrate-run/SKILL.md.\n\nVerified with test_brief_artifacts, test_brief_intake, test_brief_lifecycle, test_architecture, test_retired, test_viewer_snapshot (with cache TMPDIR), test_costs.py lint, agent_client instruction parity checks for codex and agy, and test_costs.py run --changed --tier unit (142/143 clean in run plus test_viewer_snapshot 5/5 passing with cache TMPDIR).",
+      "log_sha256": "50392516bf01d83ff3d30750feb0db6437e3ca93b68e2b025b3b238a9a1cd130"
     }
   ],
   "logs": {
@@ -1743,6 +1795,69 @@
       "lines": 587,
       "gzip_bytes": 748631,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd.jsonl.gz"
+    },
+    "50392516bf01d83ff3d30750feb0db6437e3ca93b68e2b025b3b238a9a1cd130": {
+      "url": null,
+      "bytes": 9343352,
+      "lines": 2567,
+      "gzip_bytes": null,
+      "cutId": "e421771d5220da4878a3b0b28c21c7d07d4229a46f9ad6b3367882e07b475616",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "edbc9a8a6e1ebfa2feb2835f215435ecdf0724df1f7eb927a91a0602d2a6d3e6": {
+      "url": null,
+      "bytes": 872191,
+      "lines": 101,
+      "gzip_bytes": null,
+      "cutId": "f1c805fe227f7f19d8386c0760e841f12f691fc283173c43b8bca60d6dc435a7",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/f05cc590-c8ff-46b0-9146-788a4c76815c",
+      "generation": 1
+    },
+    "fc0a37ff5438e434fcc536b6774eac8135d14760c2b62154d64b64064952307a": {
+      "url": null,
+      "bytes": 934086,
+      "lines": 92,
+      "gzip_bytes": null,
+      "cutId": "ae8648956f0af998a44a1b6714fb7a5a01a2ae19cc249ed877b1f42f475a2f33",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/c130c022-258d-42fb-af03-3ee40eb95c73",
+      "generation": 1
+    },
+    "70cdb98a059355049d7ed33b18292d74bb43c8d447a6b39547f0f49b745a69e9": {
+      "url": null,
+      "bytes": 1489499,
+      "lines": 193,
+      "gzip_bytes": null,
+      "cutId": "b001b31356381b3ea252c00b266585558bff85ed441c7445618d82fe068df16f",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/094173f1-5bdc-4765-b9ad-71728ddfe352",
+      "generation": 1
+    },
+    "66d3a3ecbf0230114d94575af2f3c02210ec1a027db112b2f5ea1769284f0940": {
+      "url": null,
+      "bytes": 1079402,
+      "lines": 148,
+      "gzip_bytes": null,
+      "cutId": "09696180649c556a1ac56e7d90110d243db295734e5a357afd607947a72c5b7b",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/4460074c-6514-4bbe-bfe2-346f8849bfff",
+      "generation": 1
+    },
+    "90cfd93e73db6bb032808b7a24713f6d65eeb91369f41a30e8deee62986ffc29": {
+      "url": null,
+      "bytes": 843771,
+      "lines": 142,
+      "gzip_bytes": null,
+      "cutId": "6802645637b97c1fb03aadee5d3665e8c00c9b53e13b05bdcdd60c9fa6046929",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/1422a6ea-cfbd-4cbe-ac68-a9e29c6b6525",
+      "generation": 1
+    },
+    "674940e9ec01d42f36383dc6650da7dfe02154e1bc3d148d65879c5e079453b6": {
+      "url": null,
+      "bytes": 1249382,
+      "lines": 152,
+      "gzip_bytes": null,
+      "cutId": "ce0c10fc8d52b0b53f938f77482dbacf75d99e12ec7c2ec3eadd121acc184d62",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/efaafa0e-1e14-4996-9184-e5ec4e50b357",
+      "generation": 1
     }
   },
   "redaction_policy": 11,

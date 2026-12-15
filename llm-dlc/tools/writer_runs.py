@@ -1172,7 +1172,7 @@ def intake_reservation(authority, entry):
             prior = ledger.command(selected["command"])["payload"]["digest"]
             if prior != (entry.get("approvedBrief") or {}).get("digest"):
                 raise queue_state.Problem("writer selection changed since the preview")
-        entry["intake"]["selection"] = selected["generation"]
+        queue_state.update_entry(entry, intake={**entry["intake"], "selection": selected["generation"]})
         yield
 
 

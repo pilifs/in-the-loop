@@ -385,7 +385,7 @@ def claim_start_scope(run, folder, workspace, data, new, extra, prompt, given):
                 tree = json.loads(given_view)
                 narrowed = ({"enforced": False, "why": tree["unresolved"], "view": tree.get("view")} if tree.get("unresolved")
                             else worker_view.materialize(run.root, folder, tree))
-                if not narrowed["enforced"] and any((folder / "briefs" / kind).exists()
+                if not narrowed["enforced"] and any((folder / "briefs" / kind).exists() or (folder / "briefs" / kind).is_symlink()
                                                     for kind in ("accepted", "artifacts")):
                     raise Problem("cannot isolate brief inputs in this worker's narrowed checkout")
             if new:
@@ -1940,7 +1940,7 @@ def phase_template(run: Run, args: argparse.Namespace, phase: str, path: str) ->
     try:
         doc = durable_brief.read_admitted(run.root / source, queued["definitionSha256"])
         attached = doc["definition"]["settings"].get("artifacts")
-        if (attached or {}).get("enabled") and queued.get("artifacts") != attached:
+        if ((attached or {}).get("enabled") or (queued.get("artifacts") or {}).get("enabled")) and queued.get("artifacts") != attached:
             raise Problem("brief artifacts do not match the admitted launch record")
         brief_artifacts.check(run.root, attached)
         texts = doc["definition"]["prompts"].get(phase) or {}

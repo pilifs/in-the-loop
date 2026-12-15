@@ -1638,7 +1638,17 @@ def _strip_durable_envelope(text: str) -> str:
 
 def parse_brief(name: str, path: str, text: str) -> dict[str, Any]:
     import brief_artifacts
-    body = brief_artifacts.strip_section(_strip_durable_envelope(text))
+    stripped = _strip_durable_envelope(text)
+    try:
+        body = brief_artifacts.strip_section(stripped)
+    except brief_artifacts.Problem:
+        # Prose discussing brief_artifacts markers must not abort export of all briefs.
+        body = re.sub(
+            re.escape(brief_artifacts.START) + r".*?" + re.escape(brief_artifacts.END),
+            "",
+            stripped,
+            flags=re.DOTALL,
+        )
     lines = body.split("\n")
     title_line = next((ln for ln in lines if re.match(r"^#\s", ln)), f"# {name}")
     title = _strip_md(re.sub(r"^#\s+", "", title_line).strip())

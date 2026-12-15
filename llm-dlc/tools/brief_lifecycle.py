@@ -334,7 +334,7 @@ class History:
             try:
                 st = path.lstat()
                 stamps.append((st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns))
-            except FileNotFoundError:
+            except OSError:
                 stamps.append(None)
         return stamps
 

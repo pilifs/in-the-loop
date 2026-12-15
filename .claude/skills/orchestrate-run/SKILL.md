@@ -191,6 +191,8 @@ again, until it returns `ended`.
 - **`verification`**: jobs waited and no runner was at work, and one was started. Say so in a line, and go on.
   You keep the queue only when `start` said so (`verificationQueue: on`): not when another run's watcher keeps
   it, and not from a checkout that is not the default workspace.
+- **`intake`**: a new or updated submission appeared in `briefs/inbox/`. Surface manual drops to the user and assess
+  only explicit `briefs/inbox/auto/` drops per [`queue.md`](queue.md) and `/intake-brief`; handle due landings first.
 - **`ended`**: go to stage 3.
 
 **The continue message is the user's to change, in their own terminal.** They may steer the run between two

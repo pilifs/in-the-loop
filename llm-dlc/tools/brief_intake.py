@@ -76,6 +76,13 @@ def summary(api, data, entry):
             "artifacts": entry.get("durableBrief", {}).get("artifacts", {"enabled": False})}
 
 
+def _decode_utf8(raw: bytes, label: str) -> str:
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        raise Problem(f"{label} must be valid UTF-8") from None
+
+
 def show(api, root, data, args):
     import brief_lifecycle
     entry = next((e for e in state.everywhere(data) if e["name"] == args.target), None)
@@ -95,7 +102,7 @@ def show(api, root, data, args):
     if args.content:
         source = root / entry["copy"]
         inbox.safe_dir(root, source)
-        obj["body"] = db.strip_for_body(inbox.read(source).decode())
+        obj["body"] = db.strip_for_body(_decode_utf8(inbox.read(source), entry["copy"]))
     return obj
 
 
@@ -110,10 +117,11 @@ def placement(data, entry):
 
 def authored(api, text):
     """Consume queue directives only. Preserve unrelated front matter."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     if db.is_durable_text(text):
         raise Problem("for a portable durable record use brief import-preview and add, preserving its identity")
     over = api.front_matter(text)
-    if text.startswith("---\n"):
+    if re.match(r"---[ \t]*\n", text):
         front = re.match(r"---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)", text, re.S)
         if not front:
             raise Problem("incomplete front matter")
@@ -122,18 +130,18 @@ def authored(api, text):
             if not line.lstrip().startswith("queue."):
                 kept.append(line)
                 continue
-            key = line.strip().split(":", 1)[0][6:]
+            key = line.strip().split(":", 1)[0][6:].strip()
             if key not in over or key in keys:
                 raise Problem(f"duplicate or malformed setting {key}")
             keys.append(key)
-        text = ("---\n" + "\n".join(kept) + "\n---\n" if kept else "") + text[front.end():]
+        text = ("---\n" + "\n".join(kept) + "\n---\n" if any(l.strip() for l in kept) else "") + text[front.end():]
     if not text.strip() or "\0" in text:
         raise Problem("provide nonempty Markdown instructions without null bytes")
     return text, over
 
 
 def new_document(api, root, data, args, source, name, raw, placement_info, overrides):
-    body, own = authored(api, raw.decode().replace("\r\n", "\n"))
+    body, own = authored(api, _decode_utf8(raw, source.name))
     declared = own.pop("artifacts", "no")
     attach = args.artifacts or declared
     if attach not in ("yes", "no", "true", "false"):
@@ -156,8 +164,12 @@ def new_document(api, root, data, args, source, name, raw, placement_info, overr
     if flat["proofMode"] == "whole-brief" or api.batch_rollout.ordinary(api, root, source, own):
         raise Problem("whole-brief requires its existing roster review and batch admission")
     for key in own:
-        if key not in inferred and origins.get(key) == "entry":
-            origins[key] = "review override" if key in overrides else "front matter"
+        if key not in inferred:
+            label = "review override" if key in overrides else "front matter"
+            if origins.get(key) == "entry":
+                origins[key] = label
+            elif origins.get(key) == "opposing family (entry)":
+                origins[key] = f"opposing family ({label})"
     if own.get("kind", "auto") == "auto":
         origins["kind"] = "inferred from content"
     review = {name: ("auto" if origins[k].startswith("opposing family") else flat[k])
@@ -198,12 +210,16 @@ def amend(api, root, data, args, entry, position, overrides):
     if meta := entry.get("durableBrief"):
         doc = db.read_admitted(path, meta["definitionSha256"])
     else:
-        body, _ = authored(api, raw.decode().replace("\r\n", "\n"))
+        body, _ = authored(api, _decode_utf8(raw, path.name))
         effective, origins = settings.resolved(data, entry)
+        review = {rk: ("auto" if origins[k].startswith("opposing family") else effective[k])
+                  for rk, k in (("model", "review"), ("client", "reviewClient"), ("effort", "reviewEffort"))}
         doc = db.build(brief_id=entry["name"], body=body, flat_settings=effective, origins=origins,
-                       root=root, family=entry.get("family"), lineage={"kind": "legacy-import", "copyPath": entry["copy"]},
+                       raw_review=review, root=root, family=entry.get("family"),
+                       lineage={"kind": "legacy-import", "copyPath": entry["copy"]},
                        actor=api.who(), reason="Record the previous settings before the reviewed update")
-    replacement = inbox.read(args.body).decode() if args.body else None
+    body_path = args.body.expanduser() if args.body else None
+    replacement = _decode_utf8(inbox.read(body_path), body_path.name) if body_path else None
     if replacement is not None:
         replacement, extra = authored(api, replacement)
         if extra:
@@ -215,7 +231,20 @@ def amend(api, root, data, args, entry, position, overrides):
         meta = {"enabled": False}
     if args.artifacts == "yes" and not meta["enabled"]:
         source = attachment_source(root, entry)
-        meta = brief_artifacts.plan(source, entry["name"], True)
+        committed_dir = root / brief_artifacts.BASE / entry["name"]
+        inbox_dir = source.with_suffix(".artifacts")
+        if committed_dir.exists() and not inbox_dir.exists():
+            meta = brief_artifacts.reuse_existing(root, entry["name"])
+        else:
+            meta = brief_artifacts.plan(source, entry["name"], True)
+            if committed_dir.exists():
+                try:
+                    brief_artifacts.check(root, meta)
+                except Problem:
+                    raise Problem(
+                        f"{brief_artifacts.BASE}/{entry['name']} is already committed with different files; "
+                        "a different file set needs a successor submission"
+                    ) from None
     if args.artifact_note is not None:
         if not meta["enabled"]:
             raise Problem("public guidance requires enabled attachments")
@@ -225,7 +254,8 @@ def amend(api, root, data, args, entry, position, overrides):
                        body=replacement, settings_updates=overrides, placement_update=position,
                        root=root, check_plan=True)
     flat = db.extract_flat_settings(amended["definition"])
-    if flat["proofMode"] == "whole-brief" or (flat["generate"] != "none") != bool(entry.get("brief")):
+    if (flat["proofMode"] == "whole-brief" or (flat["generate"] != "none") != bool(entry.get("brief"))
+            or (bool(entry.get("brief")) and (flat["generateKind"] != "pull-requests") != api.planned(entry))):
         raise Problem("a change of workflow needs a new submission")
     return amended, raw
 
@@ -257,20 +287,36 @@ def prepare(api, root, data, args):
         meta = db.queue_metadata(doc, copy_path=dest)
         state.update_entry(entry, copy=dest, source=api.shown(root / dest), settingsBy="durable",
                            durableBrief=meta, settings=meta["pinnedSettings"], kind=meta["pinnedSettings"]["kind"])
+        if args.body:
+            recomputed = [
+                f"the brief tells whoever reads it to queue or start it ({where_}): an agent never queues its own brief, so say "
+                f"that to the person, outside the brief" for where_ in api.self_commissioning(doc["raw"])
+            ]
+            if recomputed:
+                state.update_entry(entry, warnings=recomputed)
+            else:
+                state.discard_field(entry, "warnings", None)
     else:
         mode, source = inbox.locate(root, args.target)
         raw, note = inbox.inputs(source)
         name = args.name or settings.name_for(source, set())
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
             raise Problem("use a lowercase queue name with letters, digits and dashes")
+        accepted_target = (root / f"briefs/accepted/{name}.md").resolve()
         for existing in state.everywhere(data):
             meta = existing.get("intake") or {}
             if meta.get("sourceSha256") == db.sha256_bytes(raw):
                 raise Problem(f"this submission already belongs to {existing['name']}")
-            if existing.get("beside") and Path(existing["beside"]).expanduser() == root / f"briefs/accepted/{name}.md":
-                raise Problem("that path is reserved by a pending generator")
-            if meta.get("file") == source.name or existing["name"] == name:
+            if existing.get("beside"):
+                beside_path = Path(existing["beside"]).expanduser()
+                if not beside_path.is_absolute():
+                    beside_path = root / beside_path
+                if beside_path.resolve() == accepted_target:
+                    raise Problem("that path is reserved by a pending generator")
+            if existing["name"] == name:
                 raise Problem(f"{name} already exists. Use intake update for an amendment")
+            if meta.get("file") == source.name:
+                raise Problem(f"submission file {source.name} already belongs to {existing['name']}. Rename it for a new submission or use intake update {existing['name']}")
         doc = new_document(api, root, data, args, source, name, raw, position, changes)
         dest, previous, prior = f"briefs/accepted/{name}.md", None, {}
         inbox.safe_dir(root, root / dest)
@@ -320,7 +366,7 @@ def prepare(api, root, data, args):
     if args.content:
         view["body"] = body
         if note is not None:
-            view["privateNote"] = note.decode()
+            view["privateNote"] = _decode_utf8(note, source.with_suffix(".intake.md").name)
     received = datetime.fromtimestamp(source.stat().st_ctime, timezone.utc).isoformat()
     intake = {"mode": prior.get("mode", mode), "sourceSha256": prior.get("sourceSha256", fingerprint),
               "file": prior.get("file", source.name), "request": request,
@@ -341,6 +387,7 @@ def generated(root, entry, body):
     doc = db.build(brief_id=entry["name"] + "-brief", body=body, flat_settings=flat,
                    origins={**definition["settings"]["origins"], "generate": "workflow"},
                    prompts={k: v for k, v in definition["prompts"].items() if k != "generate"},
+                   raw_review=definition["settings"]["phases"]["review"].get("raw"),
                    family=definition["identity"]["family"], root=root,
                    artifacts=definition["settings"].get("artifacts"),
                    defaults_snapshot=definition["settings"]["defaultsSnapshot"],

@@ -130,6 +130,11 @@ class Attachments(unittest.TestCase):
             listing.stdout = listing.stdout.replace(b"100644", b"120000")
             with self.assertRaises(ba.Problem):
                 ba.check(self.root, pin, revision=revision)
+            # A blob directly at the folder path itself must be rejected.
+            folder_path = pin["router"].rsplit("/", 1)[0]
+            listing.stdout = f"100644 blob {oid} 8\t{folder_path}\0".encode()
+            with self.assertRaisesRegex(ba.Problem, "escapes"):
+                ba.check(self.root, pin, revision=revision)
 
     def test_phase_requires_exact_inputs_before_work(self):
         (self.incoming / "README.md").write_text("Input")
@@ -144,6 +149,28 @@ class Attachments(unittest.TestCase):
         (self.dest / "README.md").write_text("Drift")
         with self.assertRaisesRegex(single_run.Problem, "differ"):
             single_run.phase_template(run, args, "setup", "unused")
+        # Stale enabled launch record must be refused when admitted brief disabled attachments.
+        self.source.write_text("# Assignment\n")
+        disabled_doc = self.document({"enabled": False})
+        self.source.write_text(disabled_doc["raw"])
+        bad_record = {"definitionSha256": disabled_doc["definitionSha256"], "artifacts": meta}
+        args_bad = SimpleNamespace(brief=self.source, queue_record=json.dumps(bad_record))
+        with self.assertRaisesRegex(single_run.Problem, "match the admitted"):
+            single_run.phase_template(run, args_bad, "setup", "unused")
+        import brief_queue
+        bad_entry = {"name": "sample", "copy": str(self.source.relative_to(self.root)),
+                     "source": str(self.source), "durableBrief": {
+                         "definitionSha256": disabled_doc["definitionSha256"], "artifacts": meta}}
+        with self.assertRaisesRegex(brief_queue.Problem, "match the admitted"):
+            brief_queue.prompt_files(self.root, bad_entry, {"prompt": "aspirational-product"})
+        # Cross-filesystem-safe install copies from staged tree and leaves staged tree intact.
+        staging_root = self.root / "staged"
+        target_root = self.root / "installed"
+        (self.dest / "README.md").write_text("Input")
+        ba.stage(staging_root, self.source, meta)
+        self.assertEqual(ba.install(staging_root, target_root, meta), ["briefs/artifacts/sample/README.md"])
+        self.assertTrue((staging_root / meta["router"]).is_file())
+        self.assertTrue((target_root / meta["router"]).is_file())
 
     def test_narrowed_worker_sees_only_explicit_assets(self):
         entry = {"name": "tiny", "project": "verification/projects/acme/demo/4/aa-bb",
