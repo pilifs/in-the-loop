@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-15T04:15:50.730Z",
-  "duration_seconds": 2389087,
+  "ended": "2026-12-15T04:16:14.831Z",
+  "duration_seconds": 2389112,
   "stats": {
     "turns": 871,
-    "api_calls": 10227,
-    "tool_calls": 8831,
+    "api_calls": 10229,
+    "tool_calls": 8832,
     "tool_errors": 85,
     "compactions": 37,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 124061,
-      "output_tokens": 6864657,
-      "cache_read_input_tokens": 3252099403,
-      "cache_creation_input_tokens": 19520257
+      "input_tokens": 124065,
+      "output_tokens": 6867246,
+      "cache_read_input_tokens": 3252558851,
+      "cache_creation_input_tokens": 19524739
     }
   },
   "tools": {
-    "Bash": 7992,
+    "Bash": 7993,
     "SendMessage": 290,
     "Edit": 133,
     "Read": 113,
@@ -713,24 +713,24 @@
     {
       "index": 37,
       "started": "2026-12-14T23:11:32.084Z",
-      "ended": "2026-12-15T04:15:50.730Z",
+      "ended": "2026-12-15T04:16:14.831Z",
       "turns": 12,
-      "api_calls": 88,
+      "api_calls": 90,
       "usage": {
-        "input_tokens": 208,
-        "output_tokens": 62598,
-        "cache_read_input_tokens": 13581399,
-        "cache_creation_input_tokens": 200874
+        "input_tokens": 212,
+        "output_tokens": 65187,
+        "cache_read_input_tokens": 14040847,
+        "cache_creation_input_tokens": 205356
       },
-      "peak_context_tokens": 228376
+      "peak_context_tokens": 232858
     }
   ],
   "log": {
-    "sha256": "3e4dfdd5efe3489442a78734ddfcef62ebeda511fcaa5e17e5b75ea1ccfc8414",
-    "bytes": 47542344,
-    "lines": 46482,
+    "sha256": "255ac3f16897033f38c537793b78cdaa70fc6450ffbe32a3f4db69f9d8c1b265",
+    "bytes": 47550713,
+    "lines": 46491,
     "gzip_bytes": null,
-    "cutId": "6a1c12107f3dcdbaae8ad865eee76257d3ee4eabf2c1d3b9d4a1ce7866c02d04",
+    "cutId": "72a362a86b8081afb3d68b408223e867eb5bfbf9b4a657c6ec8df79ea02297b7",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -43456,6 +43456,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "3e4dfdd5efe3489442a78734ddfcef62ebeda511fcaa5e17e5b75ea1ccfc8414"
+    },
+    {
+      "change_id": "mxwsnrplktkxowwozqzournypukynlws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold pr-rxjava-8405-aaa43262486a in the dead-letter list",
+      "body": "pr-rxjava-8405-aaa43262486a stays in the brief queue's dead-letter list whatever the line does: OpenAI's filter stopped the brief-generation phase (pr-rxjava-8405-aaa43262486a-generate, Codex gpt-6.3-astra ultra, fresh session b2910c01) at 2026-12-15 04:16:21 UTC, about 2 minutes in (.21), with 'flagged for possible cybersecurity risk'. It was writing the schedule-cover-2 brief for RxJava #8405, round 1 of 14-transfer-10-round-3-handoff. Neither retried nor rerouted (VF-061).. `brief_queue.py release pr-rxjava-8405-aaa43262486a` ends the hold.",
+      "log_sha256": "255ac3f16897033f38c537793b78cdaa70fc6450ffbe32a3f4db69f9d8c1b265"
     }
   ],
   "logs": {
@@ -54037,6 +54045,15 @@
       "lines": 46482,
       "gzip_bytes": null,
       "cutId": "6a1c12107f3dcdbaae8ad865eee76257d3ee4eabf2c1d3b9d4a1ce7866c02d04",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "255ac3f16897033f38c537793b78cdaa70fc6450ffbe32a3f4db69f9d8c1b265": {
+      "url": null,
+      "bytes": 47550713,
+      "lines": 46491,
+      "gzip_bytes": null,
+      "cutId": "72a362a86b8081afb3d68b408223e867eb5bfbf9b4a657c6ec8df79ea02297b7",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

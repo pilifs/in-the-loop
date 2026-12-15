@@ -13,33 +13,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-15T02:16:52.115Z",
-  "duration_seconds": 613913,
+  "ended": "2026-12-15T04:17:25.126Z",
+  "duration_seconds": 621146,
   "stats": {
-    "turns": 64,
-    "api_calls": 2525,
-    "tool_calls": 5143,
-    "tool_errors": 89,
-    "compactions": 7,
-    "peak_context_tokens": 550056,
+    "turns": 65,
+    "api_calls": 2857,
+    "tool_calls": 5773,
+    "tool_errors": 101,
+    "compactions": 8,
+    "peak_context_tokens": 550152,
     "usage": {
-      "input_tokens": 5969834,
-      "output_tokens": 940716,
-      "cache_read_input_tokens": 784181843,
+      "input_tokens": 6391945,
+      "output_tokens": 1039858,
+      "cache_read_input_tokens": 867712556,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2679,
-    "exec": 2329,
+    "Bash": 2995,
+    "exec": 2629,
     "apply_patch": 54,
-    "send_message": 30,
+    "send_message": 38,
+    "followup_task": 21,
     "wait": 19,
-    "followup_task": 16,
     "spawn_agent": 6,
     "send_message_to_user_async": 5,
     "request_user_input_async": 4,
-    "list_agents": 1
+    "list_agents": 2
   },
   "files_touched": [
     "llm-dlc/loops/in-the-loop-run-operations-recovery-brief.md",
@@ -203,24 +203,38 @@
     {
       "index": 7,
       "started": "2026-12-14T23:13:06.591Z",
-      "ended": "2026-12-15T02:16:52.115Z",
+      "ended": "2026-12-15T02:28:45.348Z",
       "turns": 10,
-      "api_calls": 368,
+      "api_calls": 423,
       "usage": {
-        "input_tokens": 514173,
-        "output_tokens": 105278,
-        "cache_read_input_tokens": 112016979,
+        "input_tokens": 576111,
+        "output_tokens": 131806,
+        "cache_read_input_tokens": 140892765,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 497508
+      "peak_context_tokens": 550152
+    },
+    {
+      "index": 8,
+      "started": "2026-12-15T02:28:45.358Z",
+      "ended": "2026-12-15T04:17:25.126Z",
+      "turns": 1,
+      "api_calls": 277,
+      "usage": {
+        "input_tokens": 360173,
+        "output_tokens": 72614,
+        "cache_read_input_tokens": 54654927,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 306309
     }
   ],
   "log": {
-    "sha256": "7ebcb76c4839344645173838a89c7f3823ab4be031af5c360965c396870d7ff0",
-    "bytes": 32095169,
-    "lines": 20119,
+    "sha256": "24666615d1f7ac8063cb60cbc2215bf5ced3a7a8ce3e47fee72f3add3e91586a",
+    "bytes": 35487372,
+    "lines": 22688,
     "gzip_bytes": null,
-    "cutId": "421a957ab5020f34e1d06b19a49f8f4a10d9ea6b7c7f8f203dd33f5c3b782ec1",
+    "cutId": "c5c4b8241e9a7f4bedf015320be32a98a35a91fdf6e810036a63dbba93693737",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2265,6 +2279,14 @@
       "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
       "body": "Jobs: 20261215-021720-resolve-066e27bc0141-d08-build-the-jars, 20261215-021720-resolve-34e04c0cfb5f-d04-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: 066e27bc0141 for 20261215-005647-spring-05-data-d08-landed-tests-dd240def; 34e04c0cfb5f for 20261215-005647-spring-05-data-d04-landed-tests-b29db469. Admitted by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "7ebcb76c4839344645173838a89c7f3823ab4be031af5c360965c396870d7ff0"
+    },
+    {
+      "change_id": "mxwsnrplktkxowwozqzournypukynlws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold pr-rxjava-8405-aaa43262486a in the dead-letter list",
+      "body": "pr-rxjava-8405-aaa43262486a stays in the brief queue's dead-letter list whatever the line does: OpenAI's filter stopped the brief-generation phase (pr-rxjava-8405-aaa43262486a-generate, Codex gpt-6.3-astra ultra, fresh session b2910c01) at 2026-12-15 04:16:21 UTC, about 2 minutes in (.21), with 'flagged for possible cybersecurity risk'. It was writing the schedule-cover-2 brief for RxJava #8405, round 1 of 14-transfer-10-round-3-handoff. Neither retried nor rerouted (VF-061).. `brief_queue.py release pr-rxjava-8405-aaa43262486a` ends the hold.",
+      "log_sha256": "24666615d1f7ac8063cb60cbc2215bf5ced3a7a8ce3e47fee72f3add3e91586a"
     }
   ],
   "logs": {
@@ -3228,6 +3250,15 @@
       "lines": 20119,
       "gzip_bytes": null,
       "cutId": "421a957ab5020f34e1d06b19a49f8f4a10d9ea6b7c7f8f203dd33f5c3b782ec1",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "24666615d1f7ac8063cb60cbc2215bf5ced3a7a8ce3e47fee72f3add3e91586a": {
+      "url": null,
+      "bytes": 35487372,
+      "lines": 22688,
+      "gzip_bytes": null,
+      "cutId": "c5c4b8241e9a7f4bedf015320be32a98a35a91fdf6e810036a63dbba93693737",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }

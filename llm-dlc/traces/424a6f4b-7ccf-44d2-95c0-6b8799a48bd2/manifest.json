@@ -337,6 +337,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "3d94ac43e43f2fe2a50492ad633fba93ac493ef0c539b72f8202d8812495608d"
+    },
+    {
+      "change_id": "mxwsnrplktkxowwozqzournypukynlws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold pr-rxjava-8405-aaa43262486a in the dead-letter list",
+      "body": "pr-rxjava-8405-aaa43262486a stays in the brief queue's dead-letter list whatever the line does: OpenAI's filter stopped the brief-generation phase (pr-rxjava-8405-aaa43262486a-generate, Codex gpt-6.3-astra ultra, fresh session b2910c01) at 2026-12-15 04:16:21 UTC, about 2 minutes in (.21), with 'flagged for possible cybersecurity risk'. It was writing the schedule-cover-2 brief for RxJava #8405, round 1 of 14-transfer-10-round-3-handoff. Neither retried nor rerouted (VF-061).. `brief_queue.py release pr-rxjava-8405-aaa43262486a` ends the hold.",
+      "log_sha256": "3d94ac43e43f2fe2a50492ad633fba93ac493ef0c539b72f8202d8812495608d"
     }
   ],
   "logs": {
