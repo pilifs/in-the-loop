@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-100843-backlog-23-wave-b-s08-5ac8633e",
+  "title": "S08 · Check four signed-zero extrema and all 84 sequences",
+  "description": "Bind both pinned deployments. Reproduce the registered public histories, independent positive and false controls, and check the full strict native predicates. Retain raw outputs and every integer counterexample for exact cross-replay. Selectors 0–3, 4–19 and 20–83 have one, two and three little-endian base-four digits. Rank minus one, negative zero, positive zero, one.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-wave-b",
+    "row": "S08",
+    "work": "5ac8633e4c4650171a555b647b6652d0db1fba8ab9e39e8ab52260ca4ded9b21"
+  },
+  "submitted": {
+    "at": "2026-12-15T10:08:43+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "26m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Public controls then strict claims and model replay",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S08"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/runs/S08"
+  ]
+}
