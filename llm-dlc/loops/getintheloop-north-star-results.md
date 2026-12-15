@@ -12,6 +12,21 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## A runner interrupted while claiming a job
+
+The shared machine budget charges every file in the claims directory.
+An exit after creating a file and before writing the claim could leave a job permanently claimed and other jobs waiting for the budget.
+An interrupted download update could leave a second file in the same ledger.
+The [runner](../../jobs/pipeline.py) now publishes [complete records](../../jobs/assembly_capacity.py) from a separate staging directory.
+
+The [recovery test](../../jobs/test_family_gate.py) exits a child process immediately before and after publishing the claim, then repeats both cuts on the first download charge.
+Before the initial link there was no charge.
+The other three exits left exactly one complete claim, with a download charged only after the update.
+A competing claim failed each time a claim existed.
+Recovery cleared all four interruptions and retained a live replacement.
+This covers local process exits.
+It leaves unreadable claims from older runners unresolved and gives no guarantee about a power failure or an external action already in flight.
+
 ## How an earlier brief changes what a worker receipt can tell us
 
 [Follow the session into the storage job](../tools/loop_review/sessions.md#follow-the-fork-into-a-worker-decision).

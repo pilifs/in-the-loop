@@ -1860,20 +1860,23 @@ class Runner:
 
     # Claims keep two runners on the same state directory from taking the same job.
     def claim(self, job_id, resources=None):
-        path = self.state / "claims" / job_id
-        try:
-            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            return False
-        os.write(fd, json.dumps({"pid": os.getpid(), "host": socket.gethostname(), "at": iso(now()), "generation": uuid.uuid4().hex,
-                                 **({"resources": resources} if resources else {})}).encode())
-        os.close(fd)
-        return True
+        claim = dict(pid=os.getpid(), host=socket.gethostname(), at=iso(now()), generation=uuid.uuid4().hex)
+        if resources:
+            claim["resources"] = resources
+        return assembly_capacity.publish_claim(self.state, job_id, claim, create=True)
 
     def release(self, job_id):
-        (self.state / "claims" / job_id).unlink(missing_ok=True)
+        with assembly_capacity.locked(self.state):
+            (self.state / "claims" / job_id).unlink(missing_ok=True)
 
     def clear_stale_claims(self):
+        # A surviving resolution process may still be updating its download slot.
+        with assembly_capacity.locked(self.state):
+            for path in (self.state / "claim-staging").glob("pending-*"):
+                path.unlink(missing_ok=True)
+            self._release_dead_owners()
+
+    def _release_dead_owners(self):
         for path in (self.state / "claims").iterdir():
             try:
                 claim = json.loads(path.read_text())

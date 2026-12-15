@@ -285,6 +285,9 @@ The run controller, worker view and admission workflow read the same [run record
 [The portable observation](llm-dlc/tools/loop_review/observation.py) binds a separate attempt to a changed request and leaves the original outcome open.
 The reader can verify the attachment offline against a pin or reimport both histories from Git.
 Only the runner acts on live jobs.
+[Worker claims](jobs/assembly_capacity.py) stage outside the active ledger before an exclusive link or a download charge update.
+Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on restart clears interrupted writes and dead local owners.
+[Process exit tests](jobs/test_family_gate.py) cover both sides of each publication.
 The [assembly inbox rule](llm-dlc/tools/inbox_policy.py) decides which deliveries the watcher flags and also applies to [reconciled notifications](llm-dlc/tools/loop_review/delivery.py) in a policy review.
 The [package writer](llm-dlc/tools/loop_review/bundle.py) signs a numbered import with individual commitments to the original evidence.
 A [local promotion comparison](llm-dlc/tools/loop_review/published.py) can link the job and its queue history to an annotated tag’s tree.
