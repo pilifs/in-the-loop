@@ -642,6 +642,7 @@ class HeldWork(View):
         waited = repo.pipeline("wait", "--batch", "replays", "--rev", "HEAD", "--timeout", "0", env=env, check=False)
         self.assertEqual(waited.returncode, 3, waited.stdout)
         self.assertIn("batch replays: timeout: 1 finished; not settled: pin", waited.stdout)
+        self.assertTrue((Path(env["VERIFY_REPO_STORE"]) / "verification-collect-through").is_file())
         self.assertIn(f"  pin: {pin} has finished and is not collected yet (staged in {root})", waited.stdout)
         self.assertIn("not collected yet: its outputs are in no commit", repo.pipeline("batch", "replays", "--rev", "HEAD", env=env).stdout)
         # Staged in this workspace's own state, its outputs can be read here, and the batch is settled.

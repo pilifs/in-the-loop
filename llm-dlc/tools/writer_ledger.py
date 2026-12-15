@@ -239,7 +239,7 @@ class Ledger:
         now = time.time() if now is None else now
         if seconds <= 0:
             raise ValueError("a delivery lease must have a positive duration")
-        with self.transaction():
+        with contextlib.nullcontext() if self.db.in_transaction else self.transaction():
             row = self.db.execute(
                 """SELECT d.event,d.tries,d.detail,e.payload FROM deliveries d JOIN events e ON d.event=e.id
                 WHERE consumer=? AND ((state IN ('pending','retry') AND due<=?) OR (state='leased' AND expiry<=?))
@@ -248,20 +248,40 @@ class Ledger:
             ).fetchone()
             if not row:
                 return None
-            token = uuid.uuid4().hex
-            self.db.execute(
-                """UPDATE deliveries SET state='leased',token=?,expiry=?,tries=tries+1
-                WHERE event=? AND consumer=?""",
-                (token, now + seconds, row["event"], consumer),
-            )
-            return {
-                "event": json.loads(row["payload"]),
-                "consumer": consumer,
-                "token": token,
-                "try": row["tries"] + 1,
-                "previous": json.loads(row["detail"]) if row["detail"] else {},
-                "expiry": now + seconds,
-            }
+            return self._lease(consumer, row, now, seconds)
+
+    def _lease(self, consumer, row, now, seconds):
+        token = uuid.uuid4().hex
+        self.db.execute(
+            """UPDATE deliveries SET state='leased',token=?,expiry=?,tries=tries+1
+            WHERE event=? AND consumer=?""",
+            (token, now + seconds, row["event"], consumer),
+        )
+        return {
+            "event": json.loads(row["payload"]),
+            "consumer": consumer,
+            "token": token,
+            "try": row["tries"] + 1,
+            "previous": json.loads(row["detail"]) if row["detail"] else {},
+            "expiry": now + seconds,
+        }
+
+    def claim_reviews(self, seconds, *, now=None):
+        """Lease one ready brief atomically. Pre-batching and unscoped commands stand alone."""
+        now = time.time() if now is None else now
+        with self.transaction():
+            first = self.claim("review", seconds=seconds, now=now)
+            if not first:
+                return []
+            brief = first["event"]["payload"].get("brief")
+            if not brief:
+                return [first]
+            others = self.db.execute("""
+                SELECT d.event,d.tries,d.detail,e.payload FROM deliveries d JOIN events e ON e.id=d.event
+                WHERE d.consumer='review' AND json_extract(e.payload,'$.payload.brief')=?
+                  AND ((d.state IN ('pending','retry') AND d.due<=?) OR (d.state='leased' AND d.expiry<=?))
+                ORDER BY e.seq""", (brief, now, now)).fetchall()
+            return [first, *(self._lease("review", row, now, seconds) for row in others)]
 
     def renew(self, lease, seconds, *, now=None):
         """Only a live token can renew. Never reclaim an expired or reassigned delivery."""

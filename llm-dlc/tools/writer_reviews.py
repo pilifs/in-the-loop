@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import fcntl
 import hashlib
 import json
@@ -108,6 +109,15 @@ def collect_inputs(authority, revision, pair, view, root, *, collected_at=None):
     return {"jobs": list(rows.values())}
 
 
+def brief_path(plan):
+    """Only a repository brief explicitly identified by the pinned plan can join other cases."""
+    path = plan.get("brief")
+    if (isinstance(path, str) and re.fullmatch(r"llm-dlc/loops/[A-Za-z0-9_./-]+\.md", path)
+            and ".." not in Path(path).parts and str(Path(path)) == path):
+        return path
+    return None
+
+
 def register(authority, pair, view, *, revision=None):
     generation = authority.mode()
     revision = revision or authority.ref(LINE)
@@ -189,6 +199,7 @@ def register(authority, pair, view, *, revision=None):
             "registration": snap["registration"],
             "receipts": sorted(snap["receipts"]),
             "handler": HANDLER,
+            "brief": brief_path(plan),
         }
         return ledger.issue(
             repo, logical, "PrepareReview", aggregate, payload, ["review"], expected=current["generation"]
@@ -217,107 +228,176 @@ def _recover_runtime(authority, revision, snap, plan, destination):
     return destination
 
 
-def apply(services, authority, event):
+@dataclass
+class Prepared:
+    event: dict
+    cmd: dict
+    files: dict
+    manifest: dict
+    subject: str
+    body: str
+
+
+def _prepare(authority, ledger, event, before):
+    cmd = ledger.command(event["command"])
+    if cmd["state"] in ("completed", "cancelled"):
+        return cmd["answer"]
+    archive = authority.directory / "prepared-reviews" / cmd["payload"]["input"]
+    publication = "review/" + cmd["id"]
+    already = authority.receipt(publication)
+    if already:
+        identity = already["evidence"]["preparedManifest"]
+        return accepted(ledger, authority, event, cmd, already, read(archive / ("manifest-" + identity + ".json")))
+    if ledger.selected(cmd["aggregate"])["command"] != cmd["id"]:
+        with authority.lock(), ledger.transaction():
+            next_command = ledger.selected(cmd["aggregate"])["command"]
+            if next_command == cmd["id"] or authority.receipt(publication):
+                raise WriterError("stale review selection, reconcile the published receipt")
+            detail = {"state": "superseded", "command": cmd["id"], "successor": next_command}
+            return ledger.answer(cmd["id"], "cancelled", detail)["answer"]
+    frozen = archive / "input"
+    snap = read(frozen / "input.json")
+    if snap["inputSha256"] != cmd["payload"]["digest"]:
+        raise WriterError("frozen review inputs differ from the authorized command")
+    case = project_pr.folder(snap["pair"])
+    for name, expected in (("plan.json", snap["plan"]), ("comparison.json", snap["registration"])):
+        raw = authority.call("cat-file", "blob", f"{before}:{case}/{name}")
+        if expected and hashlib.sha256(raw).hexdigest() != expected:
+            raise WriterError(f"stale assessment {name} at {before}")
+    with scratch("writer-review-") as tmp:
+        stage = Path(tmp) / "prepared"
+        plan = read(frozen / "tree" / case / "plan.json")
+        if cmd["payload"].get("brief") and brief_path(plan) != cmd["payload"]["brief"]:
+            raise WriterError("frozen plan identifies a different brief")
+        runtime = _recover_runtime(authority, cmd["payload"]["source"], snap, plan, Path(tmp) / "runtime")
+        if Path(snap["root"]) != (archive / "source").resolve():
+            # A restored frozen tree's source links belonged to another host. Recreate them solely
+            # from the backed-up inputs, then verify the very same registered input identity.
+            frozen = Path(tmp) / "relocated"
+            preparation.freeze(archive / "source", snap["pair"], snap["view"], frozen,
+                               legacy_runtime=runtime is not None)
+            if read(frozen / "input.json")["inputSha256"] != snap["inputSha256"]:
+                raise WriterError("restored proof inputs differ from the authorized review")
+        options = {"runtime_root": runtime} if runtime is not None else {}
+        if plan.get("firstEvidence") or plan.get("finiteDomains") or plan.get("route", {}).get("kind") == "lean-kernel":
+            options["repository"] = authority.root
+        review, manifest = preparation.prepare(frozen, stage, **options)
+        files = {}
+        for name, sha in manifest["files"].items():
+            path = stage / case / name
+            data = path.read_bytes()
+            if hashlib.sha256(data).hexdigest() != sha:
+                raise WriterError("prepared file changed before visibility")
+            files[str(case / name)] = data
+
+        if review.get("evidenceKind") == "lean-kernel/v1":
+            # A validated model can be reopened while this generation's application is pending.
+            import immutable
+            for attempt in review["attempts"]:
+                ref = attempt.get("receipts", {}).get("model")
+                if ref:
+                    raw = files.get(str(case / ref["path"]))
+                    if raw is None:
+                        raw = (stage / case / ref["path"]).read_bytes()
+                    if immutable.digest(raw) != ref["sha256"]:
+                        raise WriterError("validated model differs before durable registration")
+                    immutable.publish(authority.directory / "proof-receipts" / "models" / (ref["sha256"] + ".json"), raw)
+
+        path = str(case / "review.json")
+        prior_raw = change_log.blob(authority.call, before, path)
+        previous = json.loads(prior_raw) if prior_raw is not None else None
+        attestation = {**manifest, "handler": HANDLER, "case": case.as_posix()}
+        notes = change_log.reviews(authority.call, before, cmd["payload"]["source"], {path: files[path]})
+        if notes:
+            files.update(notes)
+            attestation["changes"] = {p: change_log.digest(raw) for p, raw in notes.items()}
+        identity = key(attestation)
+        artifacts.write_durably(
+            archive / ("manifest-" + identity + ".json"),
+            json.dumps(attestation, sort_keys=True).encode(),
+            replace=False,
+        )
+        body = "Review " + path + ("\n" + "\n".join(sorted(notes)) if notes else "")
+        return Prepared(event, cmd, files, attestation, review_history.subject(review, previous), body)
+
+
+def _publish(services, authority, ledger, before, ready):
+    def fence(_):
+        if any(ledger.selected(row.cmd["aggregate"])["command"] != row.cmd["id"] for row in ready):
+            return "stale review generation during publication"
+
+    first = ready[0]
+    if len(ready) == 1:
+        return writer_outputs.publish(
+            authority, services, "review/" + first.cmd["id"], before, first.files,
+            first.subject + "\n\n" + first.body, fence=fence, manifest=key(first.manifest))
+
+    brief = first.cmd["payload"].get("brief")
+    files, reviews = {}, {}
+    for row in ready:
+        if not brief or row.cmd["payload"].get("brief") != brief:
+            raise WriterError("cannot combine reviews from different briefs")
+        if files.keys() & row.files.keys():
+            raise WriterError("overlapping prepared review outputs")
+        files.update(row.files)
+        reviews["review/" + row.cmd["id"]] = key(row.manifest)
+    message = f"Publish {len(ready)} reviews for {Path(brief).stem}\n\n" + brief + "\n\n" + "\n\n".join(
+        row.subject + "\n" + row.body for row in ready)
+    return writer_outputs.publish(
+        authority, services, "review-batch/" + key(sorted(reviews)), before, files, message,
+        fence=fence, reviews=reviews)
+
+
+def apply_batch(services, authority, events):
+    """Prepare independently, admit once, then acknowledge each command against its own attestation."""
+    answers, ready = {}, []
+    before = authority.ref(LINE)
     with authority.ledger() as ledger:
-        cmd = ledger.command(event["command"])
-        if cmd["state"] in ("completed", "cancelled"):
-            return cmd["answer"]
-        archive = authority.directory / "prepared-reviews" / cmd["payload"]["input"]
-        publication = "review/" + cmd["id"]
-        already = authority.receipt(publication)
-        if already:
-            identity = already["evidence"]["preparedManifest"]
-            return accepted(ledger, authority, event, cmd, already, read(archive / ("manifest-" + identity + ".json")))
-        if ledger.selected(cmd["aggregate"])["command"] != cmd["id"]:
-            with authority.lock(), ledger.transaction():
-                next_command = ledger.selected(cmd["aggregate"])["command"]
-                if next_command == cmd["id"] or authority.receipt(publication):
-                    raise WriterError("stale review selection, reconcile the published receipt")
-                detail = {"state": "superseded", "command": cmd["id"], "successor": next_command}
-                return ledger.answer(cmd["id"], "cancelled", detail)["answer"]
-        frozen = archive / "input"
-        snap = read(frozen / "input.json")
-        if snap["inputSha256"] != cmd["payload"]["digest"]:
-            raise WriterError("frozen review inputs differ from the authorized command")
-        case = project_pr.folder(snap["pair"])
-        before = authority.ref(LINE)
-        for name, expected in (("plan.json", snap["plan"]), ("comparison.json", snap["registration"])):
-            raw = authority.call("cat-file", "blob", f"{before}:{case}/{name}")
-            if expected and hashlib.sha256(raw).hexdigest() != expected:
-                raise WriterError(f"stale assessment {name} at {before}")
-        with scratch("writer-review-") as tmp:
-            stage = Path(tmp) / "prepared"
-            plan = read(frozen / "tree" / case / "plan.json")
-            runtime = _recover_runtime(authority, cmd["payload"]["source"], snap, plan, Path(tmp) / "runtime")
-            if Path(snap["root"]) != (archive / "source").resolve():
-                # A restored frozen tree's source links belonged to another host. Recreate them solely
-                # from the backed-up inputs, then verify the very same registered input identity.
-                frozen = Path(tmp) / "relocated"
-                preparation.freeze(archive / "source", snap["pair"], snap["view"], frozen,
-                                   legacy_runtime=runtime is not None)
-                if read(frozen / "input.json")["inputSha256"] != snap["inputSha256"]:
-                    raise WriterError("restored proof inputs differ from the authorized review")
-            options = {"runtime_root": runtime} if runtime is not None else {}
-            if plan.get("firstEvidence") or plan.get("finiteDomains") or plan.get("route", {}).get("kind") == "lean-kernel":
-                options["repository"] = authority.root
-            review, manifest = preparation.prepare(frozen, stage, **options)
-            files = {}
-            for name, sha in manifest["files"].items():
-                path = stage / case / name
-                data = path.read_bytes()
-                if hashlib.sha256(data).hexdigest() != sha:
-                    raise WriterError("prepared file changed before visibility")
-                files[str(case / name)] = data
+        for event in events:
+            try:
+                row = _prepare(authority, ledger, event, before)
+                if isinstance(row, Prepared):
+                    ready.append(row)
+                else:
+                    answers[event["id"]] = row
+            except Exception as exc:
+                answers[event["id"]] = exc
+        if not ready:
+            return answers
+        try:
+            _publish(services, authority, ledger, before, ready)
+        except Exception as exc:
+            answers.update((row.event["id"], exc) for row in ready)
+            return answers
+        for row in ready:
+            # Use the permanent lookup even here. A concurrent publisher may
+            # have won the same submission with a different parent.
+            try:
+                receipt = authority.receipt("review/" + row.cmd["id"])
+                if not receipt:
+                    raise WriterError("missing accepted receipt for review/" + row.cmd["id"])
+                identity = receipt["evidence"]["preparedManifest"]
+                manifest = row.manifest
+                if key(manifest) != identity:
+                    archive = authority.directory / "prepared-reviews" / row.cmd["payload"]["input"]
+                    manifest = read(archive / ("manifest-" + identity + ".json"))
+                answers[row.event["id"]] = accepted(ledger, authority, row.event, row.cmd, receipt, manifest)
+            except Exception as exc:
+                answers[row.event["id"]] = exc
+    return answers
 
-            if review.get("evidenceKind") == "lean-kernel/v1":
-                # A validated model can be reopened while this generation's application is pending.
-                import immutable
-                for attempt in review["attempts"]:
-                    ref = attempt.get("receipts", {}).get("model")
-                    if ref:
-                        raw = files.get(str(case / ref["path"]))
-                        if raw is None:
-                            raw = (stage / case / ref["path"]).read_bytes()
-                        if immutable.digest(raw) != ref["sha256"]:
-                            raise WriterError("validated model differs before durable registration")
-                        immutable.publish(authority.directory / "proof-receipts" / "models" / (ref["sha256"] + ".json"), raw)
 
-            def fence(_):
-                if ledger.selected(cmd["aggregate"])["command"] != cmd["id"]:
-                    return "a newer review generation owns publication"
-
-            path = str(case / "review.json")
-            prior_raw = change_log.blob(authority.call, before, path)
-            previous = json.loads(prior_raw) if prior_raw is not None else None
-            attestation = {**manifest, "handler": HANDLER, "case": case.as_posix()}
-            notes = change_log.reviews(authority.call, before, cmd["payload"]["source"], {path: files[path]})
-            if notes:
-                files.update(notes)
-                attestation["changes"] = {p: change_log.digest(raw) for p, raw in notes.items()}
-            identity = key(attestation)
-            artifacts.write_durably(
-                archive / ("manifest-" + identity + ".json"),
-                json.dumps(attestation, sort_keys=True).encode(),
-                replace=False,
-            )
-            body = "Review " + path + ("\n" + "\n".join(sorted(notes)) if notes else "")
-            result = writer_outputs.publish(
-                authority,
-                services,
-                publication,
-                before,
-                files,
-                review_history.subject(review, previous) + "\n\n" + body,
-                fence=fence,
-                manifest=identity,
-            )
-            if result["evidence"]["preparedManifest"] != identity:
-                attestation = read(archive / ("manifest-" + result["evidence"]["preparedManifest"] + ".json"))
-        return accepted(ledger, authority, event, cmd, result, attestation)
+def apply(services, authority, event):
+    result = apply_batch(services, authority, [event])[event["id"]]
+    if isinstance(result, Exception):
+        raise result
+    return result
 
 
 def accepted(ledger, authority, event, cmd, receipt, manifest):
-    if key(manifest) != receipt["evidence"]["preparedManifest"]:
+    if (key(manifest) != receipt["evidence"]["preparedManifest"]
+            or cmd["aggregate"] != "review/" + manifest["case"]
+            or cmd["payload"]["digest"] != manifest["inputSha256"]):
         raise WriterError("the prepared manifest differs from its accepted receipt")
     advisory = {}
     for name, sha in manifest["files"].items():

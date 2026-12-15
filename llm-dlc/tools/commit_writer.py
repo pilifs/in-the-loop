@@ -40,6 +40,19 @@ def identifier(value):
     return value
 
 
+def review_aliases(submission, evidence):
+    """Each case keeps its own durable lookup into a single admitted descriptor."""
+    reviews = evidence.get("preparedReviews")
+    if not submission.startswith("review-batch/") and reviews is None:
+        return {}
+    if (not isinstance(reviews, dict) or len(reviews) < 2 or submission != "review-batch/" + key(sorted(reviews))
+            or any(not re.fullmatch(r"review/[0-9a-f]{64}", name)
+                   or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                   for name, digest in reviews.items())):
+        raise WriterError("a review batch requires its exact per-case attestations")
+    return reviews
+
+
 def path_scope(paths):
     if any(
         not p
@@ -364,7 +377,14 @@ class Authority:
     def receipt(self, submission):
         oid = self.ref(PREFIX + "accepted/" + key(identifier(submission)))
         if oid:
-            return {**self.read(oid)[0], "descriptor": oid}
+            doc = self.read(oid)[0]
+            if doc["submission"] != submission:
+                identity = review_aliases(doc["submission"], doc["evidence"]).get(submission)
+                if not identity:
+                    raise WriterError("receipt does not include this submission")
+                # Expose only this member's manifest to existing single-case readers.
+                doc["evidence"]["preparedManifest"] = identity
+            return {**doc, "descriptor": oid}
         return None
 
     def ancestor(self, old, new):
@@ -392,6 +412,7 @@ class Authority:
             return self.pending(request, "blocked", reason="candidate lacks the expected parent")
         try:
             evidence = evaluate(request, satisfied)
+            aliases = review_aliases(submission, evidence)
         except (OSError, ValueError, RuntimeError) as exc:
             return self.pending(request, "blocked", reason=str(exc))
         accepted_ref = PREFIX + "accepted/" + key(submission)
@@ -405,6 +426,10 @@ class Authority:
                 return self.pending(request, "blocked", reason="writer generation changed during preparation")
             if fence and (reason := fence(request)):
                 return self.pending(request, "blocked", reason=reason)
+            if already := [name for name in sorted(aliases) if self.ref(PREFIX + "accepted/" + key(name))]:
+                return self.pending(
+                    request, "blocked", reason="stale review batch member already published: " + ", ".join(already)
+                )
             previous = self.ref(JOURNAL)
             prior, _ = self.read(previous)
             if prior["after"] != old:
@@ -434,7 +459,10 @@ class Authority:
             line = f"verify {LINE} {old}" if satisfied else f"update {LINE} {new} {old}"
             checked = PREFIX + "checked/" + new
             pin = [] if satisfied or self.ref(checked) else [f"create {checked} {oid}"]
-            self.transaction([line, f"create {accepted_ref} {oid}", f"update {JOURNAL} {oid} {previous}", *pin])
+            # Admission, lost-ack recovery and replay must agree even across a crash
+            # between advancing the line and answering the first or last review.
+            members = [f"create {PREFIX}accepted/{key(name)} {oid}" for name in sorted(aliases)]
+            self.transaction([line, f"create {accepted_ref} {oid}", *members, f"update {JOURNAL} {oid} {previous}", *pin])
         return {**doc, "descriptor": oid}
 
     def pending(self, request, state, **detail):

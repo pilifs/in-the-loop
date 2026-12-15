@@ -414,6 +414,14 @@
       "log_sha256": "3d94ac43e43f2fe2a50492ad633fba93ac493ef0c539b72f8202d8812495608d"
     },
     {
+      "change_id": "lqpxqxxrxxzptvvmnlytmyzuxvkvpxqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden writer batching edge cases across review admission and job collection",
+      "body": "Check review-batch member receipt refs under admission_lock before ref creation so concurrent no-op publications return a transient stale block instead of failing git update-ref, and guard missing member receipts in apply_batch. Preserve explicit event targeting when group_reviews=True and move lease settlement outside _renew_while_active in writer_effects.work. Exclude staged-elsewhere results from local collection_due, batch_settling, and closing_phase, re-check collection_due inside tend_watch's writer lock, restrict batch_settling dependency checks to active non-superseded jobs, handle None collectionRequestedAt safely, and re-touch verification-collect-through when wait_for_batch sees a new awaitsCollect job set. Verified with test_writer_private, test_writer_review, test_queue_keeping, test_writer_gc, test_writer_unblock (40 tests), test_commit_writer, test_writer_metrics_report (14 tests), jobs/test_view.py -k staged_where_nobody (1 test), and lib/tools/test_costs.py lint.",
+      "log_sha256": "29c54a9bc23447a085ade95c3af59d29a3bc5d666dfa97ea57f2941412c1956a"
+    },
+    {
       "change_id": "rtqxuqmwulvppuzmyvpxknnqyowzloqz",
       "commit_id": null,
       "immutable": false,
@@ -520,6 +528,15 @@
       "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
       "generation": 1
     },
+    "14d98c8017be100e73e7f91a06ee2e3c317b80d31e40610d23b71dbf8a6025b2": {
+      "bytes": 6134514,
+      "lines": 1095,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c10f72ee93c520e30dd69736787775c64d5927caf886a85ab5b653c5def565f5",
+      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
+      "generation": 1
+    },
     "1ec6c6ff313851a7cea28aa40d9dfecf2175ef24dce11cd8d4dc8d2a349504da": {
       "bytes": 2354939,
       "lines": 464,
@@ -529,12 +546,30 @@
       "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
       "generation": 1
     },
+    "202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d": {
+      "bytes": 6935983,
+      "lines": 1233,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fc4095851ac73d28ca108449dda6ff41f3aaa273cbb2193761465a26db63a1c4",
+      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
+      "generation": 1
+    },
     "2594ba3fb171b829f33152ace97fe56377afad0a490754f08e3cc0de97a88188": {
       "bytes": 3651003,
       "lines": 705,
       "gzip_bytes": null,
       "url": null,
       "cutId": "2fca15aaeee732109da8d5d7603e8be1462aa8e4ff368ac3afa963a5861cac14",
+      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
+      "generation": 1
+    },
+    "29c54a9bc23447a085ade95c3af59d29a3bc5d666dfa97ea57f2941412c1956a": {
+      "bytes": 6928493,
+      "lines": 1228,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a69aea79292e248cc653bcc720bea0a6fc94a7f5258a13785371266f47d54da3",
       "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
       "generation": 1
     },
@@ -574,6 +609,15 @@
       "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
       "generation": 1
     },
+    "c8420f1493de62b4f27486d1d096cfe39d67430e2ead6e30ce1459af3b68723e": {
+      "bytes": 6121252,
+      "lines": 1085,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b2c662b68eab9185ad70f6367abf853edb8e48473209c78b382ebf31b7fafdea",
+      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
+      "generation": 1
+    },
     "cddfef12120ee4ef4671a2917baa99a39ec96f16f1362f8028c9e94aef483b94": {
       "bytes": 2335069,
       "lines": 454,
@@ -584,38 +628,11 @@
       "generation": 1
     },
     "d9304a97f35f9421386d18cc3860d6a420e80102d2cac77d025dc82fa5b74a51": {
-      "url": null,
       "bytes": 6024652,
       "lines": 1039,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "6c184c87a957649b80c38486796729ed011b13b2308f5bfb1f926d79013cd20f",
-      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
-      "generation": 1
-    },
-    "c8420f1493de62b4f27486d1d096cfe39d67430e2ead6e30ce1459af3b68723e": {
-      "url": null,
-      "bytes": 6121252,
-      "lines": 1085,
-      "gzip_bytes": null,
-      "cutId": "b2c662b68eab9185ad70f6367abf853edb8e48473209c78b382ebf31b7fafdea",
-      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
-      "generation": 1
-    },
-    "14d98c8017be100e73e7f91a06ee2e3c317b80d31e40610d23b71dbf8a6025b2": {
-      "url": null,
-      "bytes": 6134514,
-      "lines": 1095,
-      "gzip_bytes": null,
-      "cutId": "c10f72ee93c520e30dd69736787775c64d5927caf886a85ab5b653c5def565f5",
-      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
-      "generation": 1
-    },
-    "202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d": {
-      "url": null,
-      "bytes": 6935983,
-      "lines": 1233,
-      "gzip_bytes": null,
-      "cutId": "fc4095851ac73d28ca108449dda6ff41f3aaa273cbb2193761465a26db63a1c4",
       "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
       "generation": 1
     }

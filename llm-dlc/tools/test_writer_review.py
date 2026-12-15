@@ -84,6 +84,110 @@ class PublishedReviews(unittest.TestCase):
         self.assertEqual(out["state"], "not-applicable")
         self.assertEqual(seen_results, [top1, top2])
 
+    def test_leases_group_only_due_cases_of_one_brief_and_isolate_legacy_commands(self):
+        import tempfile
+        from writer_ledger import Ledger
+        with tempfile.TemporaryDirectory() as tmp, Ledger(Path(tmp) / "events") as ledger:
+            for n, brief in enumerate(["a", "b", "a", None, "a", None]):
+                ledger.issue("repo", str(n), "PrepareReview", "review/" + str(n),
+                             {"brief": brief} if brief else {}, ["review"])
+            held = ledger.claim("review", event=ledger.lookup(command="4")[0]["id"], now=100)
+            def group(now=100):
+                return [lease["event"]["command"] for lease in ledger.claim_reviews(300, now=now)]
+            self.assertEqual(group(), ["0", "2"])
+            self.assertEqual(group(), ["1"])
+            self.assertEqual(group(), ["3"])
+            self.assertEqual(group(), ["5"])
+            self.assertEqual(group(), [])
+            self.assertTrue(ledger.settle(held, "retry", {}, delay=10, now=101))
+            self.assertEqual(group(110), [])
+            self.assertEqual(group(111), ["4"])
+            # Explicit event targeting must still lease only that event even when group_reviews=True.
+            first_ev = ledger.issue("repo", "6", "PrepareReview", "review/6", {"brief": "c"}, ["review"])
+            second_ev = ledger.issue("repo", "7", "PrepareReview", "review/7", {"brief": "c"}, ["review"])
+            target = ledger.lookup(command=second_ev["id"])[0]["id"]
+            host = mock.Mock()
+            host.effect_lock.side_effect = lambda: contextlib.nullcontext()
+            host.ledger.side_effect = lambda: contextlib.nullcontext(ledger)
+            host.mode.return_value = {"mode": "active", "generation": 1}
+            seen = []
+            def handle_one(events):
+                seen.append([e["command"] for e in events])
+                return {e["id"]: {"ok": True} for e in events}
+            done = writer_effects.work(host, "review", handle_one, limit=1, event=target, group_reviews=True)
+            self.assertEqual(seen, [[second_ev["id"]]])
+            self.assertEqual([r["state"] for r in done], ["done"])
+            self.assertEqual(group(200), [first_ev["id"]])
+
+    @cost("tool")
+    def test_review_batch_recovers_each_receipt_after_lost_ack_and_keeps_failures_separate(self):
+        import writer_gc
+        import writer_recovery
+        files, pairs = {}, []
+        for i in (1, 2, 3):
+            pair = {"url": f"https://github.com/fixture/project/pull/{i}", "before": "a" * 40,
+                    "after": "b" * 40, "entry": f"case-{i}", "kind": "submitted", "compare": "fixture",
+                    "submittedHead": "b" * 40, "targetTip": "a" * 40, "submittedAt": "2026-12-07T00:00:00Z"}
+            pairs.append(pair)
+            case = str(project_pr.folder(pair))
+            plan = {"schema": "project-review-plan/v1", "url": pair["url"], "summary": "One claim",
+                    "brief": "llm-dlc/loops/one-brief.md", "revisions": {"parent": "a" * 40, "fix": "b" * 40},
+                    "claims": [{"id": "Q", "role": "Control", "statement": "Observe the fixture",
+                                "basis": "Receipt", "domain": "one sample"}]}
+            files[case + "/plan.json"] = json.dumps(plan)
+            files[case + "/comparison.json"] = json.dumps(pair)
+        host = Outage(self, baseline_files=files, checkpoint_baseline=False)
+        writer = host.authority
+        commands = [writer_reviews.register(writer, pair, {}) for pair in pairs]
+        original, publish = writer_reviews._prepare, writer_outputs.publish
+
+        def one_bad_case(authority, ledger, event, before):
+            if event["command"] == commands[-1]["id"]:
+                raise ValueError("fixture preparation failed")
+            return original(authority, ledger, event, before)
+
+        def interrupted(*args, **kwargs):
+            publish(*args, **kwargs)
+            raise RuntimeError("lost batch acknowledgement")
+
+        with (mock.patch.object(writer_reviews, "_prepare", side_effect=one_bad_case),
+              mock.patch.object(writer_outputs, "publish", side_effect=interrupted) as calls):
+            results = writer_effects.consume(sync.services(), writer, "review", 1)
+        self.assertEqual([r["result"]["reason"] for r in results],
+                         ["lost batch acknowledgement"] * 2 + ["fixture preparation failed"])
+        calls.assert_called_once()
+        tip = writer.ref(LINE)
+        count = subprocess.check_output(["git", "rev-list", "--count", host.base + ".." + tip], cwd=host.root)
+        self.assertEqual(count.strip(), b"1")
+        self.assertIn(b"Publish 2 reviews for one-brief", writer.call("log", "-1", "--format=%s", tip))
+        receipts = [writer.receipt("review/" + cmd["id"]) for cmd in commands]
+        self.assertIsNone(receipts[-1])
+        self.assertEqual(receipts[0]["descriptor"], receipts[1]["descriptor"])
+        self.assertNotEqual(receipts[0]["evidence"]["preparedManifest"], receipts[1]["evidence"]["preparedManifest"])
+        writer_gc.descriptors(writer, writer_recovery.refs(writer))
+        with writer.ledger() as ledger:
+            for row in results[:2]:
+                ledger.retry(row["event"], "review")
+        with mock.patch.object(writer_outputs, "publish", side_effect=AssertionError("duplicate commit")):
+            replies = writer_effects.consume(sync.services(), writer, "review", 1)
+        self.assertEqual([r["state"] for r in replies], ["done", "done"], replies)
+        with writer.ledger() as ledger:
+            for cmd, pair in zip(commands, pairs[:2]):
+                answer = ledger.command(cmd["id"])["answer"]
+                self.assertEqual(answer["revision"], tip)
+                raw = writer.call("cat-file", "blob", f"{tip}:{project_pr.folder(pair)}/review.json")
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), answer["files"]["review.json"])
+        # Admitting a batch containing a member whose individual receipt already exists blocks cleanly as stale.
+        from commit_writer import key as writer_key
+        overlap = {
+            "review/" + commands[0]["id"]: receipts[0]["evidence"]["preparedManifest"],
+            "review/" + commands[2]["id"]: "f" * 64,
+        }
+        collision = writer.request("review-batch/" + writer_key(sorted(overlap)), tip, tip, paths=[])
+        blocked = writer.admit(collision["attempt"], lambda _req, _sat: {"preparedReviews": overlap})
+        self.assertEqual(blocked["state"], "blocked")
+        self.assertIn("stale review batch member already published", blocked["reason"])
+
     @cost("tool")
     def test_receipt_before_registration_waits_and_a_late_assessment_preserves_the_newer_review(self):
         host = Outage(self)

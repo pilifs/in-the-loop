@@ -604,7 +604,7 @@ visible. Labels are descriptive. No permission, publication, test coverage or vi
 
 The [schedule report](metrics-schedules.md) reads a consistent local ledger snapshot and optionally
 checks the corresponding Git objects. The `itl-writer-metrics-report/v1` JSON contains aggregate
-measurements only. It models a 30-minute deadline alongside the current scheduler. No timer, pin,
+measurements only. It compares the active 30-minute deadline with the previous 45-second quiet period and 120-second cap. No timer, pin,
 lease or receipt is changed by observation. An estimated opportunity confers no coverage.
 
 ## Local commit writer
@@ -680,8 +680,8 @@ archive verifies the requested occurrences off host. A public link still needs s
 An operator can run `python3 llm-dlc/tools/sync.py writer serve maintenance` in the integration checkout
 independently of dispatch. It services private transfer, notification, projection scheduling, finding numbers,
 review intake, review publication, test costs, script inventory, candidate pages and metrics.
-The release operator runs the separate `site` consumer. Pending metrics requests wait for 45
-seconds of quiet, bounded by 120 seconds per request. Use `--once` for one pass and inspect delivery states
+The release operator runs the separate `site` consumer. The oldest uncovered metrics request becomes
+due after 30 minutes. A newer request cannot extend its deadline. Use `--once` for one pass and inspect delivery states
 with `writer status`. Existing individual workers use the same leases. Restart the worker after landing changes
 to the writer. Launch, polling and public delivery retain their own controls.
 Temporary writer workspaces and renderers use the worker's disk scratch. When `TMPDIR` is absent or points
@@ -721,6 +721,19 @@ A missing registration parks intake until a landing supplies it. Manual publicat
 matching unclaimed intake with a verified review receipt. The review command freezes those inputs on private storage. Its renderer checks the JSON, Markdown and sidecars
 as one generation. The writer validates the selection again at publication. An interrupted or superseded
 delivery leaves the previous complete review readable. Retrying uses the retained original job receipts.
+
+Maintenance takes a snapshot of due intake before publishing. One review work unit leases the ready
+commands for the same repository brief named in the frozen plan. Commands without a recognized brief,
+legacy commands and direct publication can still run individually. A case that fails preparation keeps
+its own retry. For the ready cases the writer validates all selections against one parent and publishes
+their disjoint files and change notes together. An overlapping output or stale parent stops that publication.
+New evidence arriving later can cause a later update. No future work has to complete before publication.
+
+A grouped submission records a map of per-command manifest digests in the admitted descriptor. The
+same Git transaction installs the ordinary `review/COMMAND` receipt lookup for every member. Each
+command verifies its own files, records its own view and retains its own disclosure decision. Recovery
+can acknowledge a single member even after other members have completed. For `writer work review`
+the limit counts groups and the response lists individual deliveries.
 
 `sync.py writer serve CONSUMER` runs one class of deliveries across watcher turns. Use `--once` for a single
 iteration. `writer work CONSUMER --limit N` drains a bounded number. Separate consumers own private transfer,

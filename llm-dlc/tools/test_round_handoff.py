@@ -1478,7 +1478,7 @@ class OneFamilyAtATime(Campaign):
         watched = single_run.Run(self.root, "pr-up-12-generate")
         watched.update(workspace="proof-line-made-up", verification="on")
         self.end("pr-up-11-generate")   # one phase ends by itself while the watcher waits on the other
-        with mock.patch.object(queue_keeping, "collect", lambda run: None), mock.patch.object(queue_keeping, "queue", lambda root: None), \
+        with mock.patch.object(queue_keeping, "collect", return_value=None), mock.patch.object(queue_keeping, "queue", lambda root: None), \
                 mock.patch.object(queue_keeping, "transfer_cases", lambda run: None):
             said = queue_keeping.tend(watched)
         self.assertIn(("pr-up-11", "generate-land"), self.case_steps, "the look landed it")

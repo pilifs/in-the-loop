@@ -13,7 +13,7 @@ import time
 import uuid
 
 import artifacts
-from commit_writer import BASE, CONTROL, FORMAT, JOURNAL, LINE, PREFIX, WriterError, key
+from commit_writer import BASE, CONTROL, FORMAT, JOURNAL, LINE, PREFIX, WriterError, key, review_aliases
 import git_objects
 from writer_ledger import snapshot
 import writer_recovery
@@ -51,6 +51,7 @@ def descriptors(authority, refs):
             requests[attempt] = (doc, oid, aliases)
         elif doc.get("kind") in ("CommitLanded", "SubmissionSatisfied"):
             aliases = [ACCEPTED + key(doc["submission"])]
+            aliases.extend(ACCEPTED + key(name) for name in review_aliases(doc["submission"], doc["evidence"]))
             if not isinstance(doc.get("after"), str) or not isinstance(doc.get("previous"), str):
                 raise WriterError("invalid writer receipt")
             if doc["kind"] == "CommitLanded":

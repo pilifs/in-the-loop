@@ -1909,7 +1909,7 @@ def cmd_jobs(run: Run, timeout: float) -> int:
     reconcile_capacity(run)
     until, came = time.monotonic() + timeout, []
     while True:
-        thing = queue_keeping.tend(run) if keeps_queue(run) else None
+        thing = queue_keeping.tend(run, drain=True) if keeps_queue(run) else None
         if thing is not None and thing["kind"] in ("results", "attention"):
             came.append({k: v for k, v in thing.items() if k != "note"})
         status = queue_keeping.queue(run.root)

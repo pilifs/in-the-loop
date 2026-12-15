@@ -1312,6 +1312,19 @@ would have. A hook after a collect has an outcome of its own: the results are co
 with, and a hook that failed is kept (`.state/last-collect.json`) and named by `status` and `view` until a later
 collect runs it again.
 
+The run watcher and queue watcher combine ordinary successful results in one commit at the first
+poll 30 minutes after the oldest finish. A restart keeps that clock. Failed jobs, attention, resolution
+jobs, dependencies, a drain, invalid finish times and interrupted collection trigger an immediate pass
+for everything available. The last results of a stopped phase also trigger collection so the
+dispatcher can decide on landing or continuation at the same poll. An explicit `single_run.py collect RUN`,
+`single_run.py jobs RUN` with verification enabled, or `pipeline.py collect` acts immediately. Until collection, a finished job still has its staged result. A step requiring an admitted
+receipt must wait for collection.
+
+When a `pipeline.py wait --batch NAME` can finish or report held work once another workspace
+collects, it touches `verification-collect-through` in the shared jj store. The keeper sees its time as
+`collectionRequestedAt` in the job view. A pending result finished by that time wakes the collector
+on its next poll. This hint grants no access to the other workspace’s files.
+
 The watcher uses `collect --json --keep-staged`. The report lists `stagedKept` and the view lists
 `stagedForRelease`, even after a stop just after admission. A later plain collect respects the hold.
 After committing, the keeper runs `collect --json --release-staged JOB...`. It compares the collected

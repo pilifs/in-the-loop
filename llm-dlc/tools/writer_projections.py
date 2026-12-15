@@ -13,6 +13,7 @@ from promotion_records import layout
 from writer_workspace import scratch
 
 
+METRICS_WINDOW = 30 * 60
 SESSION_INPUT = re.compile(
     r"llm-dlc/(?:traces/([A-Za-z0-9_-]+)/(?:manifest\.json|runs/[^/]+\.md)|session-notes/([A-Za-z0-9_-]+)\.md)$"
 )
@@ -123,7 +124,7 @@ def schedule(authority, event):
                 ("review/" + record["case"],),
             )
         for consumer in sorted(consumers):
-            ledger.fact(
+            request = ledger.fact(
                 event["repository"],
                 "ProjectionRequested",
                 consumer,
@@ -131,12 +132,12 @@ def schedule(authority, event):
                 {"revision": revision, "handler": consumer},
                 [consumer],
             )
-        if "metrics" in consumers:
-            # Debounce only unclaimed work. A retry retains its own backoff and a
-            # lease remains solely its worker's. Bound postponement per request.
-            ledger.db.execute("""UPDATE deliveries SET due=min(created+120, (
-                SELECT max(created)+45 FROM deliveries WHERE consumer='metrics' AND state='pending'
-            )) WHERE consumer='metrics' AND state='pending' AND tries=0""")
+            if consumer == "metrics":
+                # The oldest request triggers the render. Later arrivals cannot move its
+                # deadline, and replay cannot reset a retry, a lease or an operator's wake.
+                ledger.db.execute("""UPDATE deliveries SET due=created+?
+                    WHERE event=? AND consumer='metrics' AND state='pending' AND tries=0 AND due=0""",
+                    (METRICS_WINDOW, request["id"]))
     return {"reviews": reviews, "projections": sorted(consumers)}
 
 
@@ -427,8 +428,18 @@ def render(services, authority, event):
             "handler": name,
             "files": {p: hashlib.sha256(v).hexdigest() for p, v in files.items()},
         }
+        covered = []
+        if name == "metrics":
+            # Include only unclaimed requests whose inputs this exact render contains.
+            # Scheduling may have continued while rendering. Keep Git reads outside SQLite writes.
+            pending = ledger.db.execute("""SELECT d.event,json_extract(e.payload,'$.revision')
+                FROM deliveries d JOIN events e ON e.id=d.event
+                WHERE d.consumer='metrics' AND d.state='pending' AND d.tries=0""").fetchall()
+            covered = [identity for identity, revision in pending if authority.ancestor(revision, before)]
         with ledger.transaction():
             ledger.fact(event["repository"], "ViewPublished", "projection/" + name, submission, payload)
+            for identity in covered:
+                ledger.cover(identity, name, {"state": "covered", "revision": before})
         return payload
 
 
