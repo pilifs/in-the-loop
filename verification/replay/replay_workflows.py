@@ -16,6 +16,8 @@ import unittest
 import uuid
 from unittest.mock import patch
 
+import interrupted_start
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -29,7 +31,7 @@ def invoke(program, argv, call):
     return {"argv": argv, "status": status, "stdout": out.getvalue(), "stderr": err.getvalue()}
 
 
-def worker():
+def worker(recovery):
     root = Path("/case")
     sys.path.insert(0, str(root / "llm-dlc/tools"))
     import brief_queue as queue
@@ -41,6 +43,16 @@ def worker():
         queue.queue_state.audit_time = lambda: "2026-12-01T00:00:00Z"
 
     corpus = json.loads((HERE / "workflow-corpus.json").read_text())
+    started = corpus["start"]["event"]
+
+    def setup_cases():
+        return {"setup-start-" + outcome: interrupted_start.replay(
+            queue, corpus["addedSetupBrief"]["event"], started, invoke, outcome)
+            for outcome in interrupted_start.CASES}
+
+    if recovery:
+        print(json.dumps(setup_cases(), sort_keys=True))
+        return
     result = {}
     for case in corpus["queue"]:
         # Separate stores for independent cases. A sequence keeps its on-disk state across commands.
@@ -81,10 +93,7 @@ def worker():
 
     # Launch and restart the run named by the original admission. The process launcher is the boundary.
     import single_run
-    started = corpus["start"]["event"]
-    import interrupted_start
-    for outcome in ("uninterrupted", "running", "stopped"):
-        result["setup-start-" + outcome] = interrupted_start.replay(queue, corpus["addedSetupBrief"]["event"], started, invoke, outcome)
+    result.update(setup_cases())
     name = started["run"]
     launches = []
     def detach(argv, folder, logfile):
@@ -178,7 +187,7 @@ def worker():
     print(json.dumps(result, sort_keys=True))
 
 
-def replay(checkout):
+def replay(checkout, recovery=False):
     # Only source folders enter the namespace. In particular there is no host checkout, .git, home, queue,
     # credential store, socket or remote. Python, git and jj see the same absolute paths on every replay.
     cmd = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--ro-bind", "/usr", "/usr",
@@ -195,6 +204,8 @@ def replay(checkout):
         raise SystemExit("workflow replay requires jj on PATH")
     cmd += ["--ro-bind", jj, "/tools/jj"]
     cmd += ["--ro-bind", str(HERE), "/replay", "--chdir", "/case", "--", "/usr/bin/python3", "-B", "/replay/replay_workflows.py", "--worker"]
+    if recovery:
+        cmd.append("--recovery")
     ran = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
     if ran.returncode:
         raise SystemExit(ran.stderr or f"replay worker exited {ran.returncode}")
@@ -232,18 +243,19 @@ def verify_sources(checkout):
 
 
 def main():
-    if sys.argv[1:] == ["--worker"] and HERE == Path("/replay"):
-        worker()
+    if sys.argv[1:] in (["--worker"], ["--worker", "--recovery"]) and HERE == Path("/replay"):
+        worker("--recovery" in sys.argv)
         return 0
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkout", type=Path, default=HERE.parents[1], help="source checkout to exercise")
+    parser.add_argument("--recovery", action="store_true", help="compare interrupted setup launches to an uninterrupted launch")
     parser.add_argument("--observed", action="store_true", help="print observations for manual comparison with a historical baseline")
     parser.add_argument("--verify-sources", action="store_true", help="verify the recorded projections against git history")
     args = parser.parse_args()
     if args.verify_sources:
         verify_sources(args.checkout)
         return 0
-    actual = replay(args.checkout.resolve())
+    actual = replay(args.checkout.resolve(), args.recovery)
     if args.observed:
         print(json.dumps(actual, indent=2, sort_keys=True))
         return 0
@@ -256,6 +268,17 @@ def main():
             for key in change["path"][:-1]:
                 parent = parent[key]
             parent[change["path"][-1]] = change["value"]
+    # The old interrupted cases document a defect. Check the new cuts against the uninterrupted
+    # control and keep that control pinned to the recorded projection.
+    count = len(actual)
+    cases = {k: actual.pop(k) for k in list(actual) if k.startswith("setup-start-")}
+    prior = {k: expected.pop(k) for k in list(expected) if k.startswith("setup-start-")}
+    failures = interrupted_start.assess(cases, prior, show=args.recovery)
+    for failure in failures:
+        print(failure, file=sys.stderr)
+    if args.recovery:
+        return int(bool(failures))
+
     if actual != expected:
         for name in sorted(actual.keys() | expected.keys()):
             if name not in actual or name not in expected:
@@ -265,7 +288,9 @@ def main():
                 after = json.dumps(actual[name], indent=2, sort_keys=True).splitlines()
                 print("\n".join(difflib.unified_diff(before, after, f"recorded/{name}", f"replayed/{name}", lineterm="")))
         return 1
-    print(f"{len(actual)} workflow cases matched")
+    if failures:
+        return 1
+    print(f"{count} workflow cases matched")
     return 0
 
 

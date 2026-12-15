@@ -12,6 +12,33 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## One setup launch across a watcher restart
+
+A [recovery experiment](../../verification/replay/README.md) found a change to make in the factory itself.
+After launching a setup and losing the queue write, the watcher would remember the run name and mark the start step complete.
+It left the brief queued without its session, settings or start event.
+That let someone move a started brief past another once the controller stopped.
+A second failure window after the queue write lost the start event alone.
+
+The watcher now saves the start in the same recovery intent as the phase and session.
+If the queue write never happened, a matching controller acknowledgement lets the next watcher apply the original start.
+A session alone leaves the launch uncertain and prevents a second start or a move.
+The recovery check uses the actual queue and local controller records with a stand-in launcher, a recorded setup identity and injected process exits.
+The original baseline remains available.
+
+| Exit point | Next two polls | Launch requests | Start events | Move after stop |
+|---|---|---:|---:|---|
+| No exit | Started, running | 1 | 1 | Refused |
+| Before queue save, loop alive | Recovered, running | 1 | 1 | Refused |
+| Before queue save, loop stopped | Recovered, stopped | 1 | 1 | Refused |
+| After queue save, before journal delivery | Running twice | 1 | 1 | Refused |
+| Launcher received request, no PID returned | Unresolved twice | 1 | 0 | Refused |
+
+The three acknowledged recoveries agree with the uninterrupted control on the session index, phase, settings, completed step, run and start record.
+Production writer selection has a separate test with constructed receipts.
+These observations cover local process recovery for ordinary setup.
+They do not exercise cluster failover or establish a model response.
+
 ## Two rules that looked equivalent
 
 Both exceptions left three passing jobs newly over the proposed threshold in the December 11 promotion.

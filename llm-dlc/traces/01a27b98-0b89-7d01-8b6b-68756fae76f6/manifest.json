@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-15T22:31:45.901Z",
-  "duration_seconds": 4014,
+  "ended": "2026-12-15T22:40:48.681Z",
+  "duration_seconds": 4556,
   "stats": {
     "turns": 5,
-    "api_calls": 322,
-    "tool_calls": 528,
-    "tool_errors": 10,
+    "api_calls": 370,
+    "tool_calls": 618,
+    "tool_errors": 13,
     "compactions": 2,
-    "peak_context_tokens": 264564,
+    "peak_context_tokens": 298259,
     "usage": {
-      "input_tokens": 697013,
-      "output_tokens": 116143,
-      "cache_read_input_tokens": 50068978,
+      "input_tokens": 789054,
+      "output_tokens": 135892,
+      "cache_read_input_tokens": 62269899,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 265,
-    "Bash": 233,
+    "exec": 310,
+    "Bash": 276,
     "spawn_agent": 12,
-    "send_message": 7,
+    "send_message": 9,
     "followup_task": 6,
     "list_agents": 3,
     "apply_patch": 2
@@ -73,24 +73,24 @@
     {
       "index": 2,
       "started": "2026-12-15T22:23:40.419Z",
-      "ended": "2026-12-15T22:31:45.901Z",
+      "ended": "2026-12-15T22:40:48.681Z",
       "turns": 1,
-      "api_calls": 62,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 205432,
-        "output_tokens": 14197,
-        "cache_read_input_tokens": 8243163,
+        "input_tokens": 297473,
+        "output_tokens": 33946,
+        "cache_read_input_tokens": 20444084,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 207444
+      "peak_context_tokens": 298259
     }
   ],
   "log": {
-    "sha256": "dfb94084dfbcc493401242ce2d2f9d2393b08c39adf107fcde8821dd29f7f1b1",
-    "bytes": 5691865,
-    "lines": 2521,
+    "sha256": "b5673f83ac0a90651a0e1f252631b1e2e58a28332102b072c6397282db6c543c",
+    "bytes": 6468213,
+    "lines": 2913,
     "gzip_bytes": null,
-    "cutId": "d8734f0aea38725361f630f304460c8258de5acc44669bde3acd0b11cb9c1032",
+    "cutId": "3773e963396f68fd6fe833aa8e1a6160c02aa5ec657312999b8f2811de78ed70",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -135,6 +135,14 @@
       "summary": "Branch one reviewed worker request (verification pending)",
       "body": "Rebuild the complete review from Git before drafting a separately submitted test job. Keep the original source and script, require tests to run without external networking and export no file patch. A checked job pins the report, history and selected worker request.\n\nThe 12-second sampling experiment changes 476 test requests across 4,031 jobs. Job 20261215-222714-loop-test-3987b37db0c948beb66b exercises one historical JVM schedule test at its original source. The dry run and submitted job reproduced the draft. All 270 selected tests and cost lint passed.",
       "log_sha256": "dfb94084dfbcc493401242ce2d2f9d2393b08c39adf107fcde8821dd29f7f1b1"
+    },
+    {
+      "change_id": "ywlrwozposzmtnyttxuopzmlmzozokqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover an acknowledged queue start after watcher interruption",
+      "body": "A watcher could remember a setup run while leaving its brief queued, losing its session, start event and ordering protection. Reapply a matching first-leg acknowledgement through the ordinary launch path, and deliver the start with the queue transition. A launch with no matching acknowledgement stays unresolved.\n\nAll 27 isolated workflow cases passed, including four process exits and a control using the recorded setup identity. Verified the corpus against 85ea1051ae3a. The selected tests passed in 153 files and exposed an inconsistent handover record in the last file. After keeping it consistent, all 21 queue kinds tests and 12 queue rule tests passed.",
+      "log_sha256": "b5673f83ac0a90651a0e1f252631b1e2e58a28332102b072c6397282db6c543c"
     }
   ],
   "logs": {
@@ -180,6 +188,15 @@
       "lines": 2521,
       "gzip_bytes": null,
       "cutId": "d8734f0aea38725361f630f304460c8258de5acc44669bde3acd0b11cb9c1032",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "b5673f83ac0a90651a0e1f252631b1e2e58a28332102b072c6397282db6c543c": {
+      "url": null,
+      "bytes": 6468213,
+      "lines": 2913,
+      "gzip_bytes": null,
+      "cutId": "3773e963396f68fd6fe833aa8e1a6160c02aa5ec657312999b8f2811de78ed70",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

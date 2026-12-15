@@ -293,7 +293,13 @@ It joins the two cohorts by job ID, refuses to transfer exceptions to changed oc
 [Sharing procedure and authority](llm-dlc/tools/loop_review/sharing.md)
 [Tests](llm-dlc/tools/test_loop_review.py) cover the evidence boundary, independent gaps and edited copies.
 
+The ordinary queue saves each start event in the same recovery intent as its phase, settings and session.
+If the watcher exits before that save, [dispatch](llm-dlc/tools/queue_dispatch.py) checks the first controller leg against the selected entry and its settings.
+Where a writer owns the launch, recovery also needs the matching started or completed command.
+[The queue](llm-dlc/tools/brief_queue.py) applies a recovered acknowledgement through the ordinary start path and keeps an uncertain launch in place for reconciliation.
+
 The [workflow replay](verification/replay/README.md) checks command behavior across changes to the queue, run controller and trace tools using recorded inputs and a disposable store.
+Its `--recovery` experiment compares interrupted watcher launches with the uninterrupted setup, including a lost acknowledgement and a crash between the queue write and journal delivery.
 
 ## Who owns what
 
