@@ -1,0 +1,349 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-060922-boot-u01-u05-archive-pin-c9f3e62b",
+  "title": "Pin the inputs of the setup boot-u01-u05-archives",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.2s, peak 76.1 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-060922-boot-u01-u05-archive-pin-c9f3e62b.json",
+    "sha256": "10207e827d4729d039232a49761a6c1cc673324e77cbc0d7a36b563bda4aa1db",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-060922-boot-u01-u05-archive-pin-c9f3e62b",
+      "title": "Pin the inputs of the setup boot-u01-u05-archives",
+      "description": "The pin job of the setup request verification/setups/boot-u01-u05-archives/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "boot-u01-u05-archives"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "boot-u01-u05-archives-pin",
+        "row": "pin",
+        "work": "c9f3e62b0798339826262996ee7d0d8faf53b3a80f89f1e99e18e62f58bbca5a"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/boot-u01-u05-archives.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-15T06:09:22+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "fetch",
+          "run": "python3 jobs/setup.py pin verification/setups/boot-u01-u05-archives/request.json --run --out verification/setups/boot-u01-u05-archives/pins.json --inputs b04a19973076219fea4e155dc5a49dc0a6ff9e1f042b219f5141868f1cb6deb5"
+        }
+      ],
+      "outputs": [
+        "verification/setups/boot-u01-u05-archives/pins.json",
+        "verification/setups/boot-u01-u05-archives/pin-snapshots/b04a19973076219fea4e155dc5a49dc0a6ff9e1f042b219f5141868f1cb6deb5"
+      ]
+    }
+  },
+  "sourceCommit": "49908a785399b8009da1a1692bc4896715f2b96d",
+  "runnerRoles": {
+    "source": "49908a785399b8009da1a1692bc4896715f2b96d",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "4bdc6a2e3d3f8a328f84e721be1c08dc42c5da70",
+        "digest": "935448918c045616014c9eedffde7f0911df05c251a53fd9c56791d61577ea6a",
+        "formatLevel": 9
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "4bdc6a2e3d3f8a328f84e721be1c08dc42c5da70",
+        "digest": "935448918c045616014c9eedffde7f0911df05c251a53fd9c56791d61577ea6a",
+        "formatLevel": 9
+      }
+    }
+  },
+  "startedAt": "2026-12-15T06:10:25+00:00",
+  "finishedAt": "2026-12-15T06:10:43+00:00",
+  "wallSeconds": 18.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1707291,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "935448918c045616014c9eedffde7f0911df05c251a53fd9c56791d61577ea6a",
+      "commit": "4bdc6a2e3d3f8a328f84e721be1c08dc42c5da70",
+      "formatLevel": 9
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 79765504,
+    "wallSeconds": 1.2,
+    "cpuSeconds": 0.7,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/boot-u01-u05-archives/request.json --run --out verification/setups/boot-u01-u05-archives/pins.json --inputs b04a19973076219fea4e155dc5a49dc0a6ff9e1f042b219f5141868f1cb6deb5",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 1.203,
+      "cpuSeconds": 0.684,
+      "cpuThrottledSeconds": 0.064,
+      "peakMemoryBytes": 79765504,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 18,
+        "sha256": "15276c673d0a52b19c0d61deece44bcc5a95fe65fba389b00fba4deb4c5b9283",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 9 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "fetch",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/boot-u01-u05-archives/pins.json",
+      "change": "added",
+      "bytes": 5721,
+      "sha256": "c4811bc261685a274aa4dd6895a592fbd29ba4163002bc53b2d5205ac74403a8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/boot-u01-u05-archives/pin-snapshots/b04a19973076219fea4e155dc5a49dc0a6ff9e1f042b219f5141868f1cb6deb5/pins-20261215-060922-boot-u01-u05-archive-pin-c9f3e62b.json",
+      "change": "added",
+      "bytes": 5721,
+      "sha256": "c4811bc261685a274aa4dd6895a592fbd29ba4163002bc53b2d5205ac74403a8",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-15T06:11:38+00:00",
+    "applied": [
+      "verification/setups/boot-u01-u05-archives/pins.json",
+      "verification/setups/boot-u01-u05-archives/pin-snapshots/b04a19973076219fea4e155dc5a49dc0a6ff9e1f042b219f5141868f1cb6deb5/pins-20261215-060922-boot-u01-u05-archive-pin-c9f3e62b.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "4b369728681107876603e5bcb36a0c75f262d2823a510c46c838118cfff4cb1c",
+    "disk": {
+      "resultBytes": 36864,
+      "retainedBytes": 3720208384
+    }
+  },
+  "attempt": {
+    "id": "20261215-060922-boot-u01-u05-archive-pin-c9f3e62b.001.062785",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-060922-boot-u01-u05-archive-pin-c9f3e62b/001-062785",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.6,
+  "declared": [
+    {
+      "path": "verification/setups/boot-u01-u05-archives/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-060922-boot-u01-u05-archive-pin-c9f3e62b.001.062785"
+    },
+    {
+      "path": "verification/setups/boot-u01-u05-archives/pin-snapshots/b04a19973076219fea4e155dc5a49dc0a6ff9e1f042b219f5141868f1cb6deb5",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-060922-boot-u01-u05-archive-pin-c9f3e62b.001.062785"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 63.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 18.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "fetch": 1.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-15T06:09:29+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-15T06:10:23+00:00",
+      "admittedAt": "2026-12-15T06:10:25+00:00",
+      "startedAt": "2026-12-15T06:10:25+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 56.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T061043Z-403360e1101d293e",
+      "outputs": "20261215T061043Z-46117797ba00b644",
+      "diff": "20261215T061043Z-496132e984212982"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-060922-boot-u01-u05-archive-pin-c9f3e62b.001.062785",
+    "generation": "37b000f9110c7a5ae2fe48c39a36f08f",
+    "access": "ordinary",
+    "review": {
+      "members": 35,
+      "bytes": 13171,
+      "allocation": "6cb623c3d35f05ad5c48cfd0de5dfaef",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 223436042240,
+    "peakBytes": 3720196096,
+    "endBytes": 3720196096,
+    "retainedBytes": 3720196096,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3720175616,
+        "bytes": 3720175616,
+        "inodes": 138924
+      }
+    }
+  }
+}

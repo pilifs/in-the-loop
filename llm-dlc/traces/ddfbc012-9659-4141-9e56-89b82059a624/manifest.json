@@ -1,0 +1,112 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "ddfbc012-9659-4141-9e56-89b82059a624",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Analyze recent past runs to surace opportunities to improve setup, then create a plan to address them. Note: here are suggestions from another agent: ~/.cache/in-the-loop/advisor/setup-improvements-20",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-15T05:19:32Z",
+  "ended": "2026-12-15T06:12:01Z",
+  "duration_seconds": 3149,
+  "stats": {
+    "turns": 2,
+    "api_calls": 84,
+    "tool_calls": 201,
+    "tool_errors": 8,
+    "compactions": 1,
+    "peak_context_tokens": 510673,
+    "usage": {
+      "input_tokens": 1422591,
+      "output_tokens": 98100,
+      "cache_read_input_tokens": 16712711,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Read": 106,
+    "Bash": 72,
+    "manage_task": 11,
+    "Edit": 8,
+    "update_steps": 2,
+    "AskUserQuestion": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "ARCHITECTURE.md",
+    "jobs/pipeline.py",
+    "jobs/setup.py",
+    "jobs/storage.md",
+    "jobs/test_setup.py",
+    "~/.gemini/antigravity-cli/brain/ddfbc012-9659-4141-9e56-89b82059a624/setup-improvements-plan.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-15T05:19:32Z",
+      "ended": "2026-12-15T06:03:41Z",
+      "turns": 2,
+      "api_calls": 32,
+      "usage": {
+        "input_tokens": 1020533,
+        "output_tokens": 69448,
+        "cache_read_input_tokens": 9896987,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 510673
+    },
+    {
+      "index": 1,
+      "started": "2026-12-15T06:03:41Z",
+      "ended": "2026-12-15T06:12:01Z",
+      "turns": 0,
+      "api_calls": 52,
+      "usage": {
+        "input_tokens": 402058,
+        "output_tokens": 28652,
+        "cache_read_input_tokens": 6815724,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 203905
+    }
+  ],
+  "log": {
+    "sha256": "14b7600c38f4afc5b37f31610cf91287f61b63765aa4df3b3af22d7d61d7578e",
+    "bytes": 1977416,
+    "lines": 295,
+    "gzip_bytes": null,
+    "cutId": "865b44ac54a7d3eba6a35c2d7255ce6fc2433af09b4d6a1edbb7dd36fe695bb7",
+    "generation": 1,
+    "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qtwkrnvtvwpuyrqwptuslklxzqosyzzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "boot-u01-u05-archives-pin pin · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261215-060922-boot-u01-u05-archive-pin-c9f3e62b: passed: 1 passed step(s) in 1.2s, peak 76.1 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the boot-u01-u05-archives-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "14b7600c38f4afc5b37f31610cf91287f61b63765aa4df3b3af22d7d61d7578e"
+    }
+  ],
+  "logs": {
+    "14b7600c38f4afc5b37f31610cf91287f61b63765aa4df3b3af22d7d61d7578e": {
+      "url": null,
+      "bytes": 1977416,
+      "lines": 295,
+      "gzip_bytes": null,
+      "cutId": "865b44ac54a7d3eba6a35c2d7255ce6fc2433af09b4d6a1edbb7dd36fe695bb7",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}
