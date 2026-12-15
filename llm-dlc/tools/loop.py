@@ -20,6 +20,12 @@ def parser():
         capture = commands.add_parser("capture", help="import committed specifications and collector receipts")
         capture.add_argument("history", type=Path)
         capture.add_argument("--rev", help="commit or branch (defaults to the committed workspace parent)")
+        branch = commands.add_parser("branch", help="draft or check a fresh test at one changed request", allow_abbrev=False)
+        branch.add_argument("receipt", type=Path, help="original review to verify against Git")
+        branch.add_argument("--job", required=True, help="historical job ID")
+        target = branch.add_mutually_exclusive_group(required=True)
+        target.add_argument("--out", type=Path, help="draft one submission outside the checkout")
+        target.add_argument("--check-job", type=Path, help="compare a draft or job declaration with the reviewed request")
         pack = commands.add_parser("pack", help="sign a review with job identities withheld", allow_abbrev=False)
         pack.add_argument("history", type=Path)
         pack.add_argument("receipt", type=Path)
@@ -278,6 +284,9 @@ def main():
         sha = files.save(args.history, history)
         print(f"Captured {len(history['jobs']):,} jobs at {history['revision']} · SHA-256 {sha}")
         return 0
+    if args.command == "branch":
+        from loop_review import branch
+        return branch.run(args)
     if args.command == "pack":
         pack(args)
         return 0

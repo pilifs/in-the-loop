@@ -27,6 +27,9 @@ The list is in job ID order for reproducibility.
 It makes no claim about the order in which concurrent runners acted.
 Each job includes the available queue history, limits, recorded observations and evidence locators.
 
+[Run one fresh test on a branch](branch.md) when the historical observation cannot answer a changed request.
+You can inspect the example job without running anything.
+
 ## Change a rule
 
 Capture once and reuse the history.

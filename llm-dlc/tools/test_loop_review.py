@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from loop_review import bundle, capture, digest, edits, encode, engine, files, recheck, rules
+from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, recheck, rules
 from test_viewer_snapshot_jobs import fixture
 
 
@@ -28,6 +28,25 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_fresh_branch_keeps_the_command_and_has_no_output_patch(self):
+        h = history()
+        job, = h["jobs"]
+        job.update(sourceCommit="a" * 40, purpose="test")
+        report = files.review(h, digest(encode(h)), dict(engine.DEFAULT, multiplier=1, allow=["test"]))
+        saved, row = files.receipt(report), report["rows"][0]
+        original = dict(schema="itl-job/v2", title="Check once", purpose="test", steps=[dict(run="test command")],
+                        resources=dict(cpus=1, memory="1G", duration="100s"), outputs=["report"])
+        proposal = branch.draft(saved, row, original, "20261215-000000")
+        self.assertEqual(proposal["steps"][0]["run"], original["steps"][0]["run"])
+        self.assertEqual(proposal["resources"]["timeout"], "300.0s")
+        self.assertFalse({"outputs", "supersedes", "submitted"} & proposal.keys())
+        branch.check(proposal, saved, row, original)
+        for change in (dict(outputs=["report"]), dict(environment=dict(network="host")), dict(steps=original["steps"])):
+            with self.assertRaisesRegex(ValueError, "differs"):
+                branch.check(dict(proposal, **change), saved, row, original)
+        with self.assertRaisesRegex(ValueError, "independent"):
+            branch.draft(saved, row, dict(original, needs=[dict(job="other")]), "20261215-000000")
+
     def test_recheck_joins_by_identity_and_refuses_a_replaced_exception(self):
         old = history()
         job, = old["jobs"]

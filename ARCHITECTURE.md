@@ -280,6 +280,8 @@ The run controller, worker view and admission workflow read the same [run record
 [Capture](llm-dlc/tools/loop_review/capture.py) consumes the viewer’s reconciled jobs before rendering and joins explicit run identities to the queue journal.
 [The engine](llm-dlc/tools/loop_review/engine.py) checks the baseline, compares a proposed budget or duration warning and leaves changed worker requests unanswered.
 [The local CLI](llm-dlc/tools/loop.py) can capture, replay, diff and verify a review, including its preceding proposal.
+[Branching a changed request](llm-dlc/tools/loop_review/branch.md) rebuilds a review from Git and drafts one independently submitted test with its original script, pinned source, proposed threshold and a new job ID.
+[The branch reader](llm-dlc/tools/loop_review/branch.py) checks the job against that selection.
 Only the runner acts on live jobs.
 The [assembly inbox rule](llm-dlc/tools/inbox_policy.py) decides which deliveries the watcher flags and also applies to [reconciled notifications](llm-dlc/tools/loop_review/delivery.py) in a policy review.
 The [package writer](llm-dlc/tools/loop_review/bundle.py) signs a numbered import with individual commitments to the original evidence.
@@ -737,7 +739,7 @@ The system timer uses the existing ordinary archive reader to supply a release p
 
 [Factory policy review](llm-dlc/loops/getintheloop-north-star-results.md) covers time decisions on individually admitted jobs.
 Replaying admission and dependent queue effects needs a complete ordered record of the scheduler’s inputs.
-Branch execution, independent witness receipts and replicated recovery remain open.
+General branch execution beyond independent tests, independent witness receipts and replicated recovery remain open.
 
 Publishing guarded evidence to production still needs separate long-lived key custody, an isolated release service and protected collector destinations. The local rehearsal uses ephemeral keys. Unsupported private material stays in the writer's outstanding coverage until it has its own producer binding. [Activation and rollback](llm-dlc/publication-guard.md#activation-and-rollback)
 
