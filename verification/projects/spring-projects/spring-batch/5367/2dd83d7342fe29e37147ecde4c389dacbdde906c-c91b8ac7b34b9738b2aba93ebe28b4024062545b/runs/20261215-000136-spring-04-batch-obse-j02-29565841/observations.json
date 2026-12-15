@@ -1,0 +1,115 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "e7bc2cd527af4cb2030c7ce3de2df1bde940207da53051e9a35898e52571b275",
+  "runtimeSha256": "6d181e95d70abc4f1051bc5b40f9b67b97451b63e83ee49a0495ad0a3b422515",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "933e061fdbe61fb707fcd1b297c673cdd441a3cf5eff69badc7039a44e357dd3"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "f3ef4c849bf900e15ac914399481397ae003c0e7fbf59867e50f825ffcaff7a3",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "J02.1",
+          "outcome": {
+            "return": "FAILED(d,e) / a=FAILED(d,e) / b=FAILED(d,e)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J02.2",
+          "outcome": {
+            "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J02.3",
+          "outcome": {
+            "return": "FAILED(d,null), same=true / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J02.4",
+          "outcome": {
+            "return": "first=FAILED(d,e) then FAILED(d,f), second=FAILED(d,f) / a=FAILED(d,f) / b=FAILED(d,e)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J02.5",
+          "outcome": {
+            "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J02.6",
+          "outcome": {
+            "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J02.1",
+          "outcome": {
+            "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J02.2",
+          "outcome": {
+            "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J02.3",
+          "outcome": {
+            "return": "FAILED(d,null), same=true / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J02.4",
+          "outcome": {
+            "return": "first=FAILED(d,e) then FAILED(d,e), second=FAILED(d,f) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J02.5",
+          "outcome": {
+            "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J02.6",
+          "outcome": {
+            "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
