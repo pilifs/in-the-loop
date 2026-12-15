@@ -31,6 +31,7 @@ $VERIFY_MACHINE_CONFIG; read by every checkout and workspace on the machine), th
 
 import argparse
 from collections import Counter
+from contextlib import contextmanager
 import datetime as dt
 import difflib
 import fcntl
@@ -2126,6 +2127,15 @@ class Runner:
             self.gate_seen = (stamp, family_gate_now(self.state) if stamp else None)
         return self.gate_seen[1]
 
+    @contextmanager
+    def family_claim(self, job, snapshot):
+        """Keep a family park or permit change from racing the last check and claim."""
+        if not family_gate.tagged(job) and family_gate.family_of(job) is None:
+            yield True
+            return
+        with family_gate.locked(family_gate_file(self.state)):
+            yield self.family_gate() == snapshot
+
     # The machine's memory comes first: a job goes before an agent, a watcher or a terminal.
 
     def relieve(self, available):
@@ -3604,6 +3614,10 @@ def cmd_resolve(args):
             "steps": [{"name": "resolve", "phase": "resolve",
                        "run": f"python3 jobs/readiness.py resolve {readiness.FOLDER}/{key}.json --receipt {readiness.FOLDER}/receipts/{key}.json"}],
             "outputs": [{"path": f"{readiness.FOLDER}/receipts/{key}.json", "required": False, "consumer": "the record of the resolution"}]})
+        if marked:
+            # A parked proof cannot own the only resolver for an active
+            # requester. Keep the original owners if everyone is waiting.
+            consumers = [j for j in consumers if not family_gate.held(gate, j)] or consumers
         normal_only = marked and not family_gate.tagged(consumers[0])
         for consumer in consumers:
             if marked:
@@ -3924,18 +3938,14 @@ def cmd_run(args):
                 blocked = why
                 started = False
                 if why is None:
-                    if family_gate.tagged(job):
-                        # Under the shared lock no newer pause or promotion can race the claim.
-                        with family_gate.locked(family_gate_file(runner.state)):
-                            if (runner.family_gate() != gate or runner.draining()
-                                    or nudge_time(runner.state) != nudged):
-                                decisions[job_id] = {"state": "deferred", "why": "queue changed before setup claim",
-                                                     "earlyReason": "refresh"}
-                                stuck.append(job_id)
-                                continue
-                            started = runner.start(job, path, source, job_plan, memory, look, early=early)
-                    else:
-                        started = runner.start(job, path, source, job_plan, memory, look)
+                    with runner.family_claim(job, gate) as current:
+                        if not current or (family_gate.tagged(job) and
+                                           (runner.draining() or nudge_time(runner.state) != nudged)):
+                            decisions[job_id] = {"state": "deferred", "why": "queue changed before family job claim",
+                                                 **({"earlyReason": "refresh"} if family_gate.tagged(job) else {})}
+                            stuck.append(job_id)
+                            continue
+                        started = runner.start(job, path, source, job_plan, memory, look, early=early)
                 if started:
                     last_look = False
                     if look and look["held"]:

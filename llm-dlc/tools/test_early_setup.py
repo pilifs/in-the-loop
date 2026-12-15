@@ -135,11 +135,18 @@ class Advance(unittest.TestCase):
         self.assertFalse(queue_history.replay(queue_state.journal_rows(self.root), q.read(self.root))["differences"])
 
     def test_waiting_keeps_one_owner_and_a_return_does_not_restart_it(self):
-        run = self.prepare()
+        # Recover a paid launch whose acknowledgement was lost and whose
+        # first leg already ended by the next poll.
+        with patch.object(early_dispatch.session_record, "note"):
+            run = self.prepare()
+        with q.locked(self.root) as data:
+            early_setup.change(data["entries"][1], "reserved")
         self.ended(run)
         self.budget.jobs_by_run[run] = {"outstanding": ["job"]}
         self.poll()
         self.assertEqual(self.entry("one")["preparation"]["state"], "waiting")
+        worked = q.read(self.root)["sessions"]["fixture-" + run]["worked"]
+        self.assertEqual([row["run"] for row in worked], [run])
         self.assertFalse(self.budget.active)
         self.budget.jobs_by_run[run] = {"outstanding": [], "returnedSince": ["job"]}
         self.poll()
@@ -318,10 +325,15 @@ class Advance(unittest.TestCase):
         with q.locked(self.root) as data:
             queue_state.set_preparation_policy(data, {**early_setup.DEFAULTS, "paused": True})
         self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [])
-        # Simulate the active brief finishing in memory during next_steps before WORK.save().
-        data = q.read(self.root)
+        # A crash before the selected turn is saved cannot grant foreground priority.
+        work = q.Working(self.root)
+        data = work.data
         queue_state.transition(data["entries"][0], "remove", "person", "active finished")
         q.turn(self.root, data, {})
+        gate = json.loads((self.root / "families.json").read_text())
+        self.assertEqual(gate["foreground"], [])
+        self.assertEqual(gate["early"], [])
+        work.save()
         gate = json.loads((self.root / "families.json").read_text())
         self.assertEqual(gate["active"], "one")
         self.assertEqual(gate["foreground"], [permit])
@@ -391,5 +403,18 @@ class Advance(unittest.TestCase):
         with patch.object(q, "landed_bytes", uncommitted_two):
             started = self.prepare("three")
         self.assertRegex(started, run_record.NAME)
+        # At the usual limit of one setup, a set-aside waiting controller
+        # must free the same slot in the scheduler as it does in the status view.
+        self.ended(started)
+        self.budget.jobs_by_run[started] = {"outstanding": ["held-job"]}
+        self.poll()
+        with q.locked(self.root) as data:
+            queue_state.set_queue_fields(data, assembly={**data["assembly"], "setup": 1})
+            later = next(e for e in data["entries"] if e["name"] == "three")
+            self.assertEqual(later["preparation"]["state"], "waiting")
+            q.dead_letter.put(self.root, data, later, {"kind": "person", "why": "hold"},
+                              commit="a" * 40, at=q.now())
+        self.assertEqual(early_setup.summary(q.read(self.root))["active"], [])
+        self.prepare("two")
         # Legacy names with underscores or uppercase still produce schema-valid run names.
         self.assertRegex(early_dispatch._run_name("My_Legacy.Brief--", "c" * 32), run_record.NAME)

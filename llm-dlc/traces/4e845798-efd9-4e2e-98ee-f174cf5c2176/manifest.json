@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-15T03:42:12Z",
-  "duration_seconds": 449103,
+  "ended": "2026-12-15T03:42:54Z",
+  "duration_seconds": 449145,
   "stats": {
     "turns": 27,
-    "api_calls": 907,
-    "tool_calls": 1728,
+    "api_calls": 909,
+    "tool_calls": 1730,
     "tool_errors": 105,
     "compactions": 7,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 6725959,
-      "output_tokens": 1023779,
-      "cache_read_input_tokens": 260240490,
+      "input_tokens": 6731472,
+      "output_tokens": 1027276,
+      "cache_read_input_tokens": 261219875,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 711,
-    "Bash": 679,
+    "Bash": 680,
     "Edit": 204,
-    "update_steps": 56,
+    "update_steps": 57,
     "manage_task": 55,
     "Write": 9,
     "Agent": 6,
@@ -279,24 +279,24 @@
     {
       "index": 7,
       "started": "2026-12-15T02:40:32Z",
-      "ended": "2026-12-15T03:42:12Z",
+      "ended": "2026-12-15T03:42:54Z",
       "turns": 1,
-      "api_calls": 62,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 564950,
-        "output_tokens": 84228,
-        "cache_read_input_tokens": 20535843,
+        "input_tokens": 570463,
+        "output_tokens": 87725,
+        "cache_read_input_tokens": 21515228,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 491294
+      "peak_context_tokens": 492709
     }
   ],
   "log": {
-    "sha256": "e3692d8a5f593079eadb97db57e1b385b7692c3fe43419ad743c35b836156551",
-    "bytes": 10689662,
-    "lines": 2799,
+    "sha256": "1925d7691ea30edf4beb2f9151156970f622b6fe3b0851de3d7fc40a45aef723",
+    "bytes": 10702728,
+    "lines": 2804,
     "gzip_bytes": null,
-    "cutId": "f21d144cfa22684a2548d3036d50557fde660f8c5999522e19c67ee514cc592c",
+    "cutId": "316ffdc6ee023deccb221a63a48052a942c36277ea7d14ab3a6e18600ac41e18",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -1444,6 +1444,14 @@
       "summary": "Harden early-setup permit handover, recovery, resolution and export",
       "body": "Fix permit revocation during foreground family turn handover by allowing on-disk enabled preparations to promote across lanes in turn() and refreshing the family gate after Working.save(). Allow next --finished RUN to fall through to setup-land after adoption instead of short-circuiting as alreadyFinished, settle open ledger phases and host budget on preparation --skip, and verify controller ownership and non-dead-letter status on preparation --retry.\n\nExclude quiescent dead-lettered preparations from occupying maxEarlySetups and maxPreparedAhead slots, skip past uncommitted briefs during candidate scans, sanitize generated prep run names, exclude deleted setup-record.json files (--diff-filter=ACMR) and symlinks in _ready_files() and early_setup.inputs(), guard early-setup-* workspaces in writer_workspace.land_candidate() and check_selection(), and strip earlySetup in legacy generated_settings().\n\nIn jobs/pipeline.py, reject malformed early-setup consumers without downgrading them to untagged resolutions, preserve assembly_records scopes across mixed normal consumers, catch empty readiness label lists in foreground_resolutions(), and apply a consistent gate snapshot and earlyReason labels in the runner loop. Keep draining early setups visible in viewer_export/live.py, check dead-letter entries for default queue.earlySetup limits in readers.py, show early-setup status in brief_queue.py list/status, and add llm-dlc/early-setup.md to test_architecture.py PAGES.\n\nVerified 149/149 changed unit test files (2,076 tests executed, 0 failures), 105/105 focused early-setup/gate/lifecycle/intake/architecture tests, 12/12 writer tool-tier tests, test_costs.py lint, retired.py check, and codex/agy instruction parity.",
       "log_sha256": "e3692d8a5f593079eadb97db57e1b385b7692c3fe43419ad743c35b836156551"
+    },
+    {
+      "change_id": "szvtsxktrywtwrsnpsulxkksnmpotzmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck setup and family ownership when claiming work",
+      "body": "Publish foreground priority after the queue saves its turn. Recheck family permissions under the runner lock and keep a parked consumer from owning an active job's shared readiness resolution. Count the same set-aside controllers in scheduling and status. Recover a session even when its first leg has already ended and keep draining setups visible in the Viewer.\n\nAll 2,647 affected tests passed across 149 Python files. Extended in-process regressions cover a late park, mixed readiness owners, an interrupted turn and a set-aside controller. The isolated writer rehearsal continued a private setup, retried an interrupted landing by name and delivered its notes once.",
+      "log_sha256": "1925d7691ea30edf4beb2f9151156970f622b6fe3b0851de3d7fc40a45aef723"
     }
   ],
   "logs": {
@@ -2053,6 +2061,15 @@
       "lines": 2799,
       "gzip_bytes": null,
       "cutId": "f21d144cfa22684a2548d3036d50557fde660f8c5999522e19c67ee514cc592c",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "1925d7691ea30edf4beb2f9151156970f622b6fe3b0851de3d7fc40a45aef723": {
+      "url": null,
+      "bytes": 10702728,
+      "lines": 2804,
+      "gzip_bytes": null,
+      "cutId": "316ffdc6ee023deccb221a63a48052a942c36277ea7d14ab3a6e18600ac41e18",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

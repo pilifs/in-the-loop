@@ -213,6 +213,13 @@ class AdvanceSetup(unittest.TestCase):
         self.assertEqual(len(written), 1)
         self.assertFalse(family_gate.tagged(written[0]))
         self.assertEqual(assembly_records.identity(written[0]), scope)
+        # A parked scoped request must not capture a plain foreground request's resolver.
+        parked = dict(id="parked", state="waiting", needs=plain_normal["needs"])
+        assembly_records.attach(parked, {**scope, "family": "later"})
+        for rows in ([good_early, parked, plain_normal], [plain_normal, parked, good_early]):
+            resolution, = run_resolve(rows)
+            self.assertIsNone(assembly_records.identity(resolution))
+            self.assertIsNone(family_gate.held(self.gate, resolution))
         # Malformed resolution with empty readiness label list does not crash foreground_resolutions.
         bad_res = dict(self.job("badres"), workload="resolution", environment={"network": "fetch"},
                        steps=[{"name": "resolve", "run": "python3 jobs/readiness.py resolve x"}],
@@ -282,19 +289,27 @@ class ARunnerAtWork(unittest.TestCase):
         """A runner that watches reads the gate at every admission, from the file when it changed: a family parked
         after the runner began is held, and one that became active is not held any more."""
         import pipeline
-        from types import SimpleNamespace
         from unittest import mock
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"VERIFY_REPO_STORE": ""}), \
                 mock.patch.object(pipeline, "repo_store", lambda root=None: None):
-            runner = SimpleNamespace(state=Path(tmp), gate_seen=(None, None))
-            gate = lambda: pipeline.Runner.family_gate(runner)
+            runner = pipeline.Runner.__new__(pipeline.Runner)
+            runner.state, runner.gate_seen = Path(tmp), (None, None)
+            gate = runner.family_gate
             job = {"id": "j", "labels": {family_gate.LABEL: ["kafka-affinity"]}}
             self.assertIsNone(gate())
             path = pipeline.family_gate_file(runner.state)
             family_gate.write(path, active="bau", parked=["kafka-affinity"], epoch=3)
             self.assertIn("is parked", family_gate.held(gate(), job))
             family_gate.write(path, active="kafka-affinity", parked=["bau"], epoch=4)
-            self.assertIsNone(family_gate.held(gate(), job), "the same runner, a moment later")
+            scan = gate()
+            self.assertIsNone(family_gate.held(scan, job), "the same runner, a moment later")
+            with runner.family_claim(job, scan) as current:
+                self.assertTrue(current)
+            family_gate.write(path, active="bau", parked=["kafka-affinity"], epoch=5)
+            with runner.family_claim(job, scan) as current:
+                self.assertFalse(current, "a park during validation wins before an ordinary job starts")
+            with runner.family_claim({"id": "unscoped"}, scan) as current:
+                self.assertTrue(current)
             path.unlink()
             self.assertIsNone(gate())
 

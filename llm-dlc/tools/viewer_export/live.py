@@ -646,7 +646,10 @@ class LivePublisher:
         q_doc = self._read_queue_lightweight()
         if not readers.valid_queue(q_doc):
             return False
-        entries = [e for e in (q_doc.get("entries") or []) if isinstance(e, dict)]
+        entries = list(q_doc["entries"])
+        # A set-aside preparation may still be running or draining. Do not
+        # synthesize ordinary phases from other set-aside entries.
+        entries.extend(e for e in q_doc.get("deadLetter", []) if e["state"] == "queued" and e.get("preparation"))
         q_sessions = q_doc.get("sessions") if isinstance(q_doc.get("sessions"), dict) else {}
         active_queue: dict[tuple[str, str], str | None] = {}
         changed = False

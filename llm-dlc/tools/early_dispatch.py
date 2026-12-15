@@ -139,12 +139,13 @@ def _observed(api, root, entry, budget, observations=None, *, data=None):
     if ((info.get("queue") or {}).get("earlySetup") != early.permit(p)
             or info.get("workspace") != p["workspace"]):
         raise Problem("different setup owner at the reserved run name")
+    if p["state"] == "reserved" and data is not None and info.get("session"):
+        # The first leg may already have ended while the watcher was down.
+        s = effective(data, entry)
+        session_record.note(data, info["session"], client=s.get("setupClient", api.single_run.SETUP_CLIENT),
+                            kind=s["kind"], entry=entry["name"], phase="setup", run=run,
+                            at=p["started"], workspace=p["workspace"])
     if state == "running":
-        if p["state"] == "reserved" and data is not None and info.get("session"):
-            s = effective(data, entry)
-            session_record.note(data, info["session"], client=s.get("setupClient", api.single_run.SETUP_CLIENT),
-                                kind=s["kind"], entry=entry["name"], phase="setup", run=run,
-                                at=p["started"], workspace=p["workspace"])
         early.change(entry, "running", jobs=[], attention=None)
         return
     end = api.run_end(root, run)
@@ -190,8 +191,7 @@ def _reserve(api, root, data, e, budget):
     policy = proof_line.configured(data.get("assembly") or {})
     live = batch_queue.phase_activity(api, root, data)
     for owner in store.everywhere(data):
-        p = owner.get("preparation") or {}
-        if p.get("state") in early.BUSY and not owner["runs"].get("setup"):
+        if early.occupies_slot(owner) and not owner["runs"].get("setup"):
             live.append({"stage": "setup", "case": "early/" + owner["name"], "active": True})
     spare = not any(r["stage"] == "domain" for r in live)
     if policy["mode"] != "pipeline" or len(live) >= policy["sessions"] - int(spare):

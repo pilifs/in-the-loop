@@ -47,6 +47,14 @@ def head(data):
     return next(iter(families.scope(data)), None)
 
 
+def occupies_slot(entry):
+    """A set-aside brief releases its slot once its controller stops."""
+    p = entry.get("preparation") or {}
+    if p.get("draining") or p.get("state") in ("reserved", "running"):
+        return True
+    return not entry.get("deadLetter") and p.get("state") in BUSY
+
+
 def summary(data):
     current = head(data)
     active, ahead = [], []
@@ -54,12 +62,10 @@ def summary(data):
         p = e.get("preparation") or {}
         if e is current or "setup-start" in e.get("done", ()):
             continue
-        live = p.get("state") in ("reserved", "running") or p.get("draining")
-        if e.get("deadLetter") and not live:
-            continue
-        if p.get("state") in BUSY or p.get("draining"):
+        if occupies_slot(e):
             active.append(e["name"])
-        if p.get("state") in BUSY | {"ready"} or p.get("draining"):
+            ahead.append(e["name"])
+        elif p.get("state") == "ready" and not e.get("deadLetter"):
             ahead.append(e["name"])
     return {**policy(data), "active": active, "ahead": ahead, "foreground": current and current["name"]}
 

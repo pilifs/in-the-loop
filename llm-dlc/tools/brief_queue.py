@@ -1575,25 +1575,6 @@ def refresh_gate_after_save(root, before, after):
         write_gate(root, after)
 
 
-def _turn_allowed_permits(on_disk: dict, planned: dict) -> tuple[list[dict], list[dict]]:
-    """Keep concurrent revocations and pauses from disk while allowing a foreground promotion."""
-    disk_early, disk_fg = early_setup.permits(on_disk)
-    promoted = []
-    current = early_setup.head(planned)
-    if current is not None:
-        live = next((e for e in on_disk.get("entries", ()) if e["name"] == current["name"]), None)
-        p = (live or {}).get("preparation") or {}
-        if (live and p.get("state") in early_setup.BUSY and early_setup.enabled(live)
-                and p.get("family") == families.key_of(live)
-                and not on_disk.get("hold") and not live.get("deadLetter")
-                and live.get("state") not in ("done", "removed")
-                and not live.get("intake", {}).get("pending")
-                and p["family"] not in families.parks(on_disk)
-                and not families.excluded(on_disk, p["family"])):
-            promoted.append(early_setup.permit(p))
-    return disk_early, [*disk_fg, *[t for t in promoted if t not in disk_fg]]
-
-
 def write_gate(root: Path, data: dict, *, allowed=None) -> None:
     """Tell the runner the selection: written when it differs from what is on file, so a look that changes nothing
     writes nothing."""
@@ -1629,9 +1610,10 @@ def turn(root: Path, data: dict, report: dict, last: dict | None = None) -> dict
         report.setdefault("families", []).append(changed_)
     try:
         if early_setup.relevant(data):
-            # A concurrent edit can revoke a ticket during an ordinary turn.
+            # A planned turn may still be interrupted or reordered. Keep
+            # promotions private until refresh_gate_after_save sees the durable turn.
             with queue_lock(root, "checking the setup permits for this turn"):
-                write_gate(root, data, allowed=_turn_allowed_permits(read(root), data))
+                write_gate(root, data, allowed=early_setup.permits(read(root)))
         else:
             write_gate(root, data)
     except OSError as exc:
