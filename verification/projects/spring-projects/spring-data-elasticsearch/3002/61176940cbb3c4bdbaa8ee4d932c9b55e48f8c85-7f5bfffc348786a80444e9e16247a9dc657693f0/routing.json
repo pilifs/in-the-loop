@@ -1,0 +1,62 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3002",
+  "revisions": {
+    "parent": "61176940cbb3c4bdbaa8ee4d932c9b55e48f8c85",
+    "fix": "7f5bfffc348786a80444e9e16247a9dc657693f0"
+  },
+  "trees": {
+    "parent": "b485aa5d03f3bbb51eabfa5661c5a2214c1f3c26",
+    "fix": "f25048d1b01908f3fa42e8981200dbaec3565e41"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-15b69ce20579",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/springframework/data/elasticsearch/utils/geohash/Geohash.java",
+          "blob": "410f0677823bdd6f502537c8690a7bd101d9a4a8",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-data-elasticsearch",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "bee20b1be47a21251f2f9398aca20a1f9c58703e"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/springframework/data/elasticsearch/utils/geohash/Geohash.java",
+          "blob": "cc1f74e10dea32e53b807059ba6b13a53d202003",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-data-elasticsearch",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "bee20b1be47a21251f2f9398aca20a1f9c58703e"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

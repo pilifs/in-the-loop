@@ -30,6 +30,8 @@ class Intake(unittest.TestCase):
         self.file.parent.mkdir(parents=True)
         self.file.write_text("# Example\n\n## Stopping point\nA passing test.\n")
         self.commit = self.enterContext(patch.object(q, "commit"))
+        # This temporary queue models its watcher even when the suite runs in a feature loop.
+        self.loop = self.enterContext(patch.object(q.run_common, "enclosing_loop", return_value=None))
         self.verify = self.enterContext(patch.object(delivery, "verify", return_value="a"*40))
         self.parser = q.queue_parser()
 
@@ -52,6 +54,11 @@ class Intake(unittest.TestCase):
         self.assertNotIn("private advice", str(view))
         self.assertFalse((self.root / q.QUEUE).exists())
         self.assertFalse((self.root / view["copy"]).exists())
+        self.loop.return_value = "feature-loop-intake-test"
+        with patch.dict("os.environ", {q.run_common.NESTED_RUN_OK: ""}), self.assertRaisesRegex(q.Problem, "VF-045"):
+            delivery.apply(q, self.root, args, intake.prepare)
+        self.commit.assert_not_called()
+        self.loop.return_value = None
         args.automatic = view["preview"]
         with self.assertRaisesRegex(q.Problem, "automatic"):
             delivery.apply(q, self.root, args, intake.prepare)

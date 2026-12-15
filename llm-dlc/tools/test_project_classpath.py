@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "jobs"))
 import archives  # noqa: E402
+import project_environment  # noqa: E402
 import project_evidence  # noqa: E402
 import project_review  # noqa: E402
 import project_worker  # noqa: E402
@@ -176,6 +177,51 @@ class ACallersRuntime(unittest.TestCase):
         task["receiptKey"] = "another"
         with self.assertRaisesRegex(project_worker.Problem, "another readiness receipt"):
             project_evidence.ordered_inputs(self.root, {"url": "pr"}, plan, handoff)
+
+    def test_routed_scope_survives_isolation_and_is_rechecked_against_the_original(self):
+        import classpath
+        import readiness
+        path = self.root / self.task["receipt"]
+        full = json.loads(path.read_bytes())
+        operation = {"level": "builds", "task": {"steps": []}}
+        key = readiness.key(operation)
+        full.update(operation=operation, key=key, level="builds", rounds=[{"result": "passed", "log": "private"}])
+        raw = json.dumps(full).encode()
+        private = self.root / "receipt.json"
+        private.write_bytes(raw)
+        summary = {"key": key, "level": "builds", "state": "ready", "bundle": {"digest": full["bundle"]["digest"]},
+                   "metadata": {"receiptDigest": sha(raw), "access": "ordinary", "key": sha(b"metadata")}}
+        path.write_text(json.dumps(summary))
+        task = {**self.task, "task": "caller", "receiptKey": key, "jobStatus": "passed", "jobReceiptSha256": sha(b"job"),
+                "workerReceipt": project_evidence.worker_receipt(summary, full)}
+        facts = task["workerReceipt"]
+        self.assertNotIn("private", json.dumps(facts))
+        self.assertEqual(len(facts["bundle"]["files"]), 1)  # exclude the unused released core
+        plan = {"route": {"kind": "public-comparison", "module": "jcache", "setupTask": "caller"}}
+        handoff = {"tasks": [task]}
+        runtime = {"sha256": {}, "deployments": {"pins": {"classpath": {"receipt": {"module": "jcache"}}}}}
+        with unittest.mock.patch("storage.configured", side_effect=AssertionError("isolated job accessed private storage")):
+            project_environment.served(self.root, plan, handoff, "route", "caller", worker=True)
+            executed = project_worker.scoped(runtime, task, self.jars)
+            with self.assertRaisesRegex(project_worker.Problem, "refresh"):
+                project_worker.scoped(runtime, {**task, "workerReceipt": {}}, self.jars)
+            with self.assertRaisesRegex(project_worker.Problem, "refresh"):
+                project_worker.scoped(runtime, {**task, "workerReceipt": {**facts, "receiptDigest": sha(b"stale")}}, self.jars)
+        with unittest.mock.patch("storage.configured") as configured, unittest.mock.patch("assembly_records.worker", return_value=None):
+            configured.return_value.confined.return_value = self.root
+            self.assertEqual(classpath.receipt_at(str(path)), full)
+            project_environment.served(self.root, plan, handoff, "route", "caller")
+            self.assertEqual(executed, project_evidence.scoped_runtime(self.root, runtime, task, self.jars))
+            facts["offline"]["outputs"][0]["runtime"]["jcache"]["entries"].reverse()
+            with self.assertRaisesRegex(project_worker.Problem, "inventory differs"):
+                project_environment.served(self.root, plan, handoff, "route", "caller")
+            path.write_text(json.dumps({**summary, "bundle": {"digest": sha(b"other")}}))
+            with self.assertRaisesRegex(classpath.Problem, "summary differs"):
+                classpath.receipt_at(str(path))
+            path.write_text(json.dumps(summary))
+            private.write_bytes(raw + b" ")
+            with self.assertRaisesRegex(project_worker.Problem, "Git digest"):
+                project_evidence.task_receipt(self.root, task)
 
     def test_caller_target_requires_the_measured_order_and_collector_bound_dependencies(self):
         from project_caller_qualification import check_original_classpath

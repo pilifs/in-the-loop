@@ -1,0 +1,74 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-023957-spring-05-data-obser-d10-2714da52",
+  "title": "Spring Data Elasticsearch #3023 · Read a scripted field through its declared alias",
+  "description": "Compile one caller against the landing. Run 5 registered D10 histories in isolated JVMs on both original modules. Read a fresh empty-source document with single-valued fields. D10.5 isolates a Java-name decoy without the alias. No script evaluation or network request. Commons 3.5.0-20250516.105206-276 from setup.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-spring-data-ela-3023-bfc103a0ed4a",
+  "batch": {
+    "id": "spring-05-data-observations",
+    "row": "d10",
+    "work": "2714da521c30a5c4fde6c84c418d96c50a97b05556e00f96177957739e4a44d8"
+  },
+  "submitted": {
+    "at": "2026-12-15T02:39:57Z"
+  },
+  "needs": [
+    {
+      "readiness": "4bde3ec916a071d02a66e677bfff5281d4d1b14c7c011d6df0cdd9a48cd312b2"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "5G",
+    "duration": "7m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f 432ece84fcbdb420371ad5bb94cea33df1bde2f98c10aa03fd449a0d63341aef",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f",
+    "key": "432ece84fcbdb420371ad5bb94cea33df1bde2f98c10aa03fd449a0d63341aef",
+    "inputs": {
+      "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/comparison.json": "3a4b19db82e39cb079821abfc3b55b59db4cbca8ac903e8bf501c93c4c920df5",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/plan.json": "51febb00ddd2404e11430b715e8333351b06cdbf5585294e483622ae21b60698",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/handoff.json": "307a747f95c9f0b42387f318bfcd0cc5e6621e23057617e623e05f7086043d54",
+      "llm-dlc/tools/project_worker.py": "d03fb1cb6724d517f3c88c0b238eadafb8d595b98b1bd56c7c3da79ccbf648d0",
+      "llm-dlc/tools/project_evidence.py": "2550d339e2d303bf0fe770a4b62f48906800622489686cbe36452dbd2aa7b1a3",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/public/comparison.json": "ba03d9c912a1b8f2f82acf88259ac876429990f6517ce67665f15a90f56931d8",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/public/runtime.json": "04e4e719129380fb512d5745c5b5d1a002548ef48216294bcb4148406ff29b70",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/public/caller/MappingFixture.java": "b10638bcc8b42329423173dfa08aceb0ce6e2b3628ff4d3e4b6c059bcabb1382",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/public/caller/PublicCaller.java": "fa398a04ce0c6162f2688bbd41bc7a4a29cbe1802ab62eb4e39435c145f9511e"
+    }
+  },
+  "format": 6
+}

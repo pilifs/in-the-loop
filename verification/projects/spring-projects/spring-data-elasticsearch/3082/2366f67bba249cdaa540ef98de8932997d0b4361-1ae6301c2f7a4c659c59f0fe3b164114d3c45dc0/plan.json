@@ -1,0 +1,224 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3082",
+  "revisions": {
+    "parent": "2366f67bba249cdaa540ef98de8932997d0b4361",
+    "fix": "1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0"
+  },
+  "routingSha256": "cd39facc004fea8f774fd0ef1220655b70eea772c041cc7048d9af04be95af25",
+  "brief": "llm-dlc/loops/spring-05-data.md",
+  "summary": "Spring Data Elasticsearch #3082 · Preserve an index-only suffix on a mapped sort",
+  "entry": "Initialize a `SimpleElasticsearchMappingContext` and a `MappingElasticsearchConverter` over it, calling `afterPropertiesSet()` on each. Map `Book.sortAuthor` to object field `sort_author` and `Author.sortName` to keyword `sort_name`. Include plain String `title`. On a fresh `Query.findAll()` add the ordered keys with `addSort(Sort.by(...))`, call `converter.updateQuery(query,Book.class)`, then iterate `query.getSort()` reading property and direction. Treat `raw` as an index-only subfield with no Java member. Book and Author metadata only. Treat additional index segments as opaque after leaving the Java model. D06.5–6 probe a scalar and an unmapped object. No server-side sorting. Commons 3.5.0-20250516.105206-276 from setup.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/public",
+    "module": ".",
+    "provider": "org.springframework.data.elasticsearch.core.convert.MappingElasticsearchConverter",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "3ca70346a83686b20f97e45d034a567a483f8dece778291f5b589fa1657ee075",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-05-data-observations",
+    "row": "d06"
+  },
+  "claims": [
+    {
+      "id": "D06.1",
+      "role": "Intent",
+      "basis": "The first two segments have explicit aliases. The third names an index subfield outside the Java model.",
+      "deployment": "pins",
+      "control": "D06.3",
+      "expected": {
+        "parent": {
+          "return": "[sort_author.sort_name ASC, title DESC]"
+        },
+        "fix": {
+          "return": "[sort_author.sort_name.raw ASC, title DESC]"
+        }
+      },
+      "domain": "Sort by `[sortAuthor.sortName.raw ASC, title DESC]`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "`[sort_author.sort_name ASC, title DESC]` → `[sort_author.sort_name.raw ASC, title DESC]`.",
+      "falsifier": "An unconverted prefix, a missing suffix or altered precedence.",
+      "observerChallenge": {
+        "alternative": "An unconverted prefix, a missing suffix or altered precedence.",
+        "observation": "Sort by `[sortAuthor.sortName.raw ASC, title DESC]`. `[sort_author.sort_name ASC, title DESC]` → `[sort_author.sort_name.raw ASC, title DESC]`.",
+        "independentControl": "D06.3 · Omit `.raw` from the intent sort. The #3074 behavior for completely mapped paths remains necessary."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D06.2",
+      "role": "Variation",
+      "basis": "The subfield belongs to the same order regardless of priority.",
+      "deployment": "pins",
+      "control": "D06.3",
+      "expected": {
+        "parent": {
+          "return": "[title DESC, sort_author.sort_name ASC]"
+        },
+        "fix": {
+          "return": "[title DESC, sort_author.sort_name.raw ASC]"
+        }
+      },
+      "domain": "Reverse only the two orders. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "`[title DESC, sort_author.sort_name ASC]` → `[title DESC, sort_author.sort_name.raw ASC]`.",
+      "falsifier": "The suffix survives only in primary position or direction follows position.",
+      "observerChallenge": {
+        "alternative": "The suffix survives only in primary position or direction follows position.",
+        "observation": "Reverse only the two orders. `[title DESC, sort_author.sort_name ASC]` → `[title DESC, sort_author.sort_name.raw ASC]`.",
+        "independentControl": "D06.3 · Omit `.raw` from the intent sort. The #3074 behavior for completely mapped paths remains necessary."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D06.3",
+      "role": "Control",
+      "basis": "The #3074 behavior for completely mapped paths remains necessary.",
+      "deployment": "pins",
+      "control": "D06.3",
+      "expected": {
+        "parent": {
+          "return": "[sort_author.sort_name ASC, title DESC]"
+        },
+        "fix": {
+          "return": "[sort_author.sort_name ASC, title DESC]"
+        }
+      },
+      "domain": "Omit `.raw` from the intent sort. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "Both give `[sort_author.sort_name ASC, title DESC]`.",
+      "falsifier": "A mapped segment disappears or the converter adds a suffix.",
+      "observerChallenge": {
+        "alternative": "A mapped segment disappears or the converter adds a suffix.",
+        "observation": "Omit `.raw` from the intent sort. Both give `[sort_author.sort_name ASC, title DESC]`.",
+        "independentControl": "D06.3 · Omit `.raw` from the intent sort. The #3074 behavior for completely mapped paths remains necessary."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D06.4",
+      "role": "Challenge",
+      "basis": "Two index-only names must remain distinct under one shared prefix.",
+      "deployment": "pins",
+      "control": "D06.3",
+      "expected": {
+        "parent": {
+          "return": "[sort_author.sort_name DESC, sort_author.sort_name ASC]"
+        },
+        "fix": {
+          "return": "[sort_author.sort_name.folded DESC, sort_author.sort_name.raw ASC]"
+        }
+      },
+      "domain": "Use two distinct subfields on the same leaf. Sort by `[sortAuthor.sortName.folded DESC, sortAuthor.sortName.raw ASC]`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "Parent gives `[sort_author.sort_name DESC, sort_author.sort_name ASC]`. Merge gives `[sort_author.sort_name.folded DESC, sort_author.sort_name.raw ASC]`.",
+      "falsifier": "The merged path is correct for one key but both keys collapse or exchange suffixes.",
+      "observerChallenge": {
+        "alternative": "The merged path is correct for one key but both keys collapse or exchange suffixes.",
+        "observation": "Use two distinct subfields on the same leaf. Sort by `[sortAuthor.sortName.folded DESC, sortAuthor.sortName.raw ASC]`. Parent gives `[sort_author.sort_name DESC, sort_author.sort_name ASC]`. Merge gives `[sort_author.sort_name.folded DESC, sort_author.sort_name.raw ASC]`.",
+        "independentControl": "D06.3 · Omit `.raw` from the intent sort. The #3074 behavior for completely mapped paths remains necessary."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D06.5",
+      "role": "Variation",
+      "basis": "There is no Java entity beneath title. The final raw segment has no alias and must stay in the key.",
+      "deployment": "pins",
+      "control": "D06.3",
+      "expected": {
+        "parent": {
+          "return": "[title ASC]"
+        },
+        "fix": {
+          "return": "[title.raw ASC]"
+        }
+      },
+      "domain": "Use only title.raw ASC, with a keyword subfield defined in the index below the scalar title. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "Expect title ASC on the parent and title.raw ASC on the landing.",
+      "falsifier": "The converter still truncates a scalar suffix or changes direction.",
+      "observerChallenge": {
+        "alternative": "The converter still truncates a scalar suffix or changes direction.",
+        "observation": "Use only title.raw ASC, with a keyword subfield defined in the index below the scalar title. Expect title ASC on the parent and title.raw ASC on the landing.",
+        "independentControl": "D06.3 · Omit `.raw` from the intent sort. The #3074 behavior for completely mapped paths remains necessary."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D06.6",
+      "role": "Remaining defect",
+      "basis": "The nested field belongs to variant. After an unknown segment the loop keeps Author as its current entity, so it may apply the alias of an unrelated sibling.",
+      "deployment": "pins",
+      "control": "D06.3",
+      "expected": {
+        "parent": {
+          "return": "[sort_author.variant ASC]"
+        },
+        "fix": {
+          "return": "[sort_author.variant.sort_name ASC]"
+        }
+      },
+      "domain": "Map sortAuthor.variant.sortName ASC. Under sort_author the index alone defines object variant with literal leaf sortName. Author has no variant property. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "The desired key is sort_author.variant.sortName. Predict truncation to sort_author.variant on the parent and an incorrect alias sort_author.variant.sort_name on the landing.",
+      "falsifier": "The landing keeps the literal sortName after variant, or the converter stops elsewhere.",
+      "observerChallenge": {
+        "alternative": "The landing keeps the literal sortName after variant, or the converter stops elsewhere.",
+        "observation": "Map sortAuthor.variant.sortName ASC. Under sort_author the index alone defines object variant with literal leaf sortName. Author has no variant property. The desired key is sort_author.variant.sortName. Predict truncation to sort_author.variant on the parent and an incorrect alias sort_author.variant.sort_name on the landing.",
+        "independentControl": "D06.3 · Omit `.raw` from the intent sort. The #3074 behavior for completely mapped paths remains necessary."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [
+    "For an index-only object below a mapped property, must the converter preserve every remaining path segment literally once Java metadata runs out? D06.6 distinguishes that contract from continuing alias lookup in the last known Java entity."
+  ],
+  "priorWork": "Fresh caller inputs. No prior comparison or result reused. Setup from verification/setups/spring-05-data at 7c86cd3e. Shared PublicCaller.java and MappingFixture.java from verification/projects/spring-projects/spring-data-elasticsearch/3074/35e7b45f1a988133c7b70a968ca673fc7ac233b0-42383624eadc79cdee0f564ad30c89d3eb486ae2/public/caller in the same registration, compiled separately.",
+  "limitations": [
+    "Book and Author metadata only. Treat additional index segments as opaque after leaving the Java model. D06.5–6 probe a scalar and an unmapped object. No server-side sorting. Commons 3.5.0-20250516.105206-276 from setup. No server execution or later revision is covered."
+  ]
+}

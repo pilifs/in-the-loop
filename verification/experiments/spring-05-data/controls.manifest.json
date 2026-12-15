@@ -1,0 +1,168 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "spring-05-data-controls",
+  "created": "2026-12-15T03:26:03Z",
+  "title": "Check both selector proofs and isolate the D10 fields-map fallback",
+  "template": {},
+  "rows": [
+    {
+      "row": "d01",
+      "override": {
+        "title": "D01 · Independently check FieldLaw#reciprocal(int) and its false control",
+        "description": "Rebuild both original Spring Data Elasticsearch modules under the selected setup. Verify all JAR entries and the original predicate classes. For each selector also retrieve a fresh descriptor from a real map. Self lookup must succeed, self equality must hold and comparison with null must fail. Record JVM readbacks and both strict native outcomes for the complete guard.",
+        "case": "pr-spring-data-ela-2859-51964a14ce2b",
+        "purpose": "verify",
+        "workload": "verification",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance",
+            "jvmcontract:prove"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3",
+          "jvmcontract"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "2129c07961180caaff7a017ff7d7458bbc5fa44f39470a028c2b3b8f7b61eddf"
+          }
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "7G",
+          "duration": "9m"
+        },
+        "steps": [
+          {
+            "name": "Check the selector property and independent controls",
+            "phase": "other",
+            "run": "python3 verification/experiments/spring-05-data/execute.py verification/experiments/spring-05-data/checks/d01/task.json bf89ca4b298f8231f9b86283a8428e7c1849827f9531d9263736d2dc70fc526f"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/selector-controls/runs"
+        ],
+        "expected": "Both revisions must record the caller census and native runs, including the deliberately false postcondition. The first-evidence qualifier decides the grades."
+      }
+    },
+    {
+      "row": "d07",
+      "override": {
+        "title": "D07 · Independently check StoredAction#named(int) and its false control",
+        "description": "Rebuild both original Spring Data Elasticsearch modules under the selected setup. Verify all JAR entries and the original predicate classes. Independently inspect ScriptData.scriptName() and script(). The id-only builder must reject the missing action on both revisions. Record JVM readbacks and both strict native outcomes for the complete guard.",
+        "case": "pr-spring-data-ela-3206-bc458932dfa3",
+        "purpose": "verify",
+        "workload": "verification",
+        "labels": {
+          "capability": [
+            "original-jvm",
+            "source:provenance",
+            "jvmcontract:prove"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "python3",
+          "jvmcontract"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "c256ac187dfed9625cbc1c59b1f7c48ff936efb9f4b3ea57780d2aa026d93f35"
+          }
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "7G",
+          "duration": "9m"
+        },
+        "steps": [
+          {
+            "name": "Check the selector property and independent controls",
+            "phase": "other",
+            "run": "python3 verification/experiments/spring-05-data/execute.py verification/experiments/spring-05-data/checks/d07/task.json 9e6ec49e98bc5c6fcd350ddac5d2e83167537800e802d155226a741d9b7a19cc"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/selector-controls/runs"
+        ],
+        "expected": "Both revisions must record the caller census and native runs, including the deliberately false postcondition. The first-evidence qualifier decides the grades."
+      }
+    },
+    {
+      "row": "d10",
+      "override": {
+        "title": "Spring Data Elasticsearch #3023 · Trace the Java-name fallback when the script alias is missing",
+        "description": "Reassess the D10.5 discrepancy with distinct, fresh documents for direct lookup, ordinary bean mapping and the annotated bean. Each has plain=[ok]. Compare source membership and get(\"score\") before converter readback.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-spring-data-ela-3023-1e48296ea161",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "4bde3ec916a071d02a66e677bfff5281d4d1b14c7c011d6df0cdd9a48cd312b2"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/assessments/alias-fallback",
+          "key": "36ab488cf4f12fd1e0488955858bf243cdec2794a801093c642949c9fd377bf7",
+          "inputs": {
+            "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/assessments/alias-fallback/comparison.json": "91b7b7e85ed5f0b65a1baa9ed5d073aaa867095aae2dc55b4c6aa4af590aa7e4",
+            "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/assessments/alias-fallback/plan.json": "4086e431edf79e529dc8ce59868c08e32eadaf1cc962c71cf9d13507fdebd430",
+            "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/assessments/alias-fallback/handoff.json": "307a747f95c9f0b42387f318bfcd0cc5e6621e23057617e623e05f7086043d54",
+            "llm-dlc/tools/project_worker.py": "d03fb1cb6724d517f3c88c0b238eadafb8d595b98b1bd56c7c3da79ccbf648d0",
+            "llm-dlc/tools/project_evidence.py": "2550d339e2d303bf0fe770a4b62f48906800622489686cbe36452dbd2aa7b1a3",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/assessments/alias-fallback/public/comparison.json": "3e99dc8abc51b6808ebbc3cbcc97417142043b6e3b756d22dd0f20c84f000c57",
+            "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/assessments/alias-fallback/public/runtime.json": "04e4e719129380fb512d5745c5b5d1a002548ef48216294bcb4148406ff29b70",
+            "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/assessments/alias-fallback/public/caller/MappingFixture.java": "b10638bcc8b42329423173dfa08aceb0ce6e2b3628ff4d3e4b6c059bcabb1382",
+            "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/assessments/alias-fallback/public/caller/PublicCaller.java": "2813165f150dd840df4963a50ac153e1c3e9257fd92ebd6aa2a42a4efc2b3390"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/assessments/alias-fallback 36ab488cf4f12fd1e0488955858bf243cdec2794a801093c642949c9fd377bf7",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/assessments/alias-fallback/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

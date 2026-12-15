@@ -45,7 +45,7 @@ def rebuilt_jar(path, setup, actual, fresh):
 
 
 def scoped(runtime, task, jars, result=None, *, dependencies=None):
-    return scoped_runtime(ROOT, runtime, task, jars, result, dependencies=dependencies)
+    return scoped_runtime(ROOT, runtime, task, jars, result, dependencies=dependencies, worker=True)
 
 
 def held_trees(task):
@@ -411,7 +411,7 @@ def main(directory):
         case_helpers.refuse_ambiguous(ROOT, directory)
         if pair.get("routingSha256"):
             from project_environment import admission
-            gate = admission(ROOT, pair, plan, handoff)
+            gate = admission(ROOT, pair, plan, handoff, worker=True)
             result["roleAdmission"] = gate
             if not gate["eligible"]:
                 raise Problem(next(iter(gate["blocked"].values()), "all registered questions are blocked"))

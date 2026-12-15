@@ -1,0 +1,160 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3172",
+  "revisions": {
+    "parent": "9aa65560cc9e4c865c6f5ddc4d11170424917a8f",
+    "fix": "c0dd082f4e28a2cf13ee656f11036946e9d5c8bc"
+  },
+  "entry": "org.springframework.data.elasticsearch.core.query.Criteria",
+  "questions": [
+    {
+      "id": "D04.1",
+      "role": "Intent",
+      "basis": "The caller-supplied field observes repeated evaluation directly. Reuse should avoid re-reading it.",
+      "deployment": "pins",
+      "control": "D04.3",
+      "expected": {
+        "parent": {
+          "return": "reads=2, fieldCalls=2, stable=true"
+        },
+        "fix": {
+          "return": "reads=2, fieldCalls=0, stable=true"
+        }
+      },
+      "args": [
+        "reads",
+        "2"
+      ],
+      "history": "Call `hashCode()` twice on one untouched criterion after resetting the counter. Reconstructed Spring Data 4.0.0-SNAPSHOT parent e357e6ada5b8 and Commons 44f0f3188be2.",
+      "prediction": "Two field hash calls → zero. Both return the same criterion hash on both reads within each run.",
+      "refutation": "A field invocation on a merged read, or changing hash for an unchanged criterion."
+    },
+    {
+      "id": "D04.2",
+      "role": "Variation",
+      "basis": "Repeated lookups require no intervening writes.",
+      "deployment": "pins",
+      "control": "D04.3",
+      "expected": {
+        "parent": {
+          "return": "reads=5, fieldCalls=5, stable=true"
+        },
+        "fix": {
+          "return": "reads=5, fieldCalls=0, stable=true"
+        }
+      },
+      "args": [
+        "reads",
+        "5"
+      ],
+      "history": "Change only the number of reads from two to five. Reconstructed Spring Data 4.0.0-SNAPSHOT parent e357e6ada5b8 and Commons 44f0f3188be2.",
+      "prediction": "Five field calls → zero, with one stable result per run.",
+      "refutation": "Field work grows on the merge or one result changes."
+    },
+    {
+      "id": "D04.3",
+      "role": "Control",
+      "basis": "Same logical keys must remain interchangeable. No claim about hash collisions for unequal objects.",
+      "deployment": "pins",
+      "control": "D04.3",
+      "expected": {
+        "parent": {
+          "return": "equals=true/true, equalHash=true, other=false"
+        },
+        "fix": {
+          "return": "equals=true/true, equalHash=true, other=false"
+        }
+      },
+      "args": [
+        "keys"
+      ],
+      "history": "Build two ordinary `new Criteria(\"a\")` instances and a third for `b`. Reconstructed Spring Data 4.0.0-SNAPSHOT parent e357e6ada5b8 and Commons 44f0f3188be2.",
+      "prediction": "Both revisions give equal hashes and equality for the pair, inequality to the third.",
+      "refutation": "An equal pair with unequal hashes or an ignored field name."
+    },
+    {
+      "id": "D04.4",
+      "role": "Challenge",
+      "basis": "Negation changes the query. A matching, independently made key should retrieve it.",
+      "deployment": "pins",
+      "control": "D04.3",
+      "expected": {
+        "parent": {
+          "return": "negated=7, plain=null"
+        },
+        "fix": {
+          "return": "negated=7, plain=null"
+        }
+      },
+      "args": [
+        "not"
+      ],
+      "history": "Call `.not()` on one newly built `Criteria(\"a\")`, then store it in a fresh map with value 7. Look up with a separate `new Criteria(\"a\").not()` and an unnegated key. Reconstructed Spring Data 4.0.0-SNAPSHOT parent e357e6ada5b8 and Commons 44f0f3188be2.",
+      "prediction": "Both yield `[7,null]`.",
+      "refutation": "A miss with the negated key or hit with the unnegated one."
+    },
+    {
+      "id": "D04.5",
+      "role": "Remaining defect",
+      "basis": "Criteria retains the mutable field. Equality reads its current name, but a cached hash has no notification of the external rename.",
+      "deployment": "pins",
+      "control": "D04.3",
+      "expected": {
+        "parent": {
+          "return": "field=b, equals=true/true, equalHash=true, self=7, fresh=7"
+        },
+        "fix": {
+          "return": "field=b, equals=true/true, equalHash=false, self=7, fresh=null"
+        }
+      },
+      "args": [
+        "rename"
+      ],
+      "history": "Construct `k = new Criteria(field)` with `field = new SimpleField(\"a\")`. Call `field.setName(\"b\")` before inserting `(k,7)` in a new map. Compare and look up with fresh `new Criteria(\"b\")`. Reconstructed Spring Data 4.0.0-SNAPSHOT parent e357e6ada5b8 and Commons 44f0f3188be2.",
+      "prediction": "Predict equal keys on both, with equal hashes and hit 7 → unequal hashes and miss. No key changes after insertion.",
+      "refutation": "If both equal keys still hash equally and retrieve 7 on the merge, the predicted divergence is absent."
+    },
+    {
+      "id": "D04.6",
+      "role": "Remaining defect",
+      "basis": "The chain keeps a reference. Negation recomputes the child hash on the landing without notifying its owner. All writes finish before insertion.",
+      "deployment": "pins",
+      "control": "D04.7",
+      "expected": {
+        "parent": {
+          "return": "negated=true, equals=true/true, equalHash=true, self=7, fresh=7"
+        },
+        "fix": {
+          "return": "negated=true, equals=true/true, equalHash=false, self=7, fresh=null"
+        }
+      },
+      "args": [
+        "late-child"
+      ],
+      "history": "Attach b to a with and(Criteria), then negate b before inserting a. Compare with freshly composed a and already negated b. Reconstructed Spring Data 4.0.0-SNAPSHOT parent e357e6ada5b8 and Commons 44f0f3188be2.",
+      "prediction": "Both keys should compare equal both ways. Predict equal hashes and lookup 7 on the parent, differing hashes and a miss on the landing.",
+      "refutation": "An unchanged child, unequal keys or a landing that still gives equal hashes and a hit."
+    },
+    {
+      "id": "D04.7",
+      "role": "Control",
+      "basis": "Attachment can see the final state of the child. No later edits need to propagate.",
+      "deployment": "pins",
+      "control": "D04.7",
+      "expected": {
+        "parent": {
+          "return": "negated=true, equals=true/true, equalHash=true, self=7, fresh=7"
+        },
+        "fix": {
+          "return": "negated=true, equals=true/true, equalHash=true, self=7, fresh=7"
+        }
+      },
+      "args": [
+        "early-child"
+      ],
+      "history": "Negate b before attaching it to a. Insert only the finished chain, then probe with a separately constructed identical chain. Reconstructed Spring Data 4.0.0-SNAPSHOT parent e357e6ada5b8 and Commons 44f0f3188be2.",
+      "prediction": "Both show a negated child, symmetric equality, equal hashes and hits for the original and rebuilt key.",
+      "refutation": "An absent negation, unequal keys or failure to retrieve 7."
+    }
+  ]
+}

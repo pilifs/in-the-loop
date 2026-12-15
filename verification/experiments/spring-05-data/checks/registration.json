@@ -1,0 +1,208 @@
+[
+  {
+    "position": 1,
+    "parent": "7a8a9a15f12a43ebf28a40f2ec389cb6350ad401",
+    "merge": "205d74b6dbdfc640c212d3421ef31bf47e278401",
+    "comparison": "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401",
+    "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/2859",
+    "class": "FieldControl",
+    "source_sha256": "3c1fa26a9d4bd022550ec34de674708b8267cc6eab8177672a2efc356a9fdc2b",
+    "sourceJob": "20261215-023957-spring-05-data-obser-d01-d3bef6c1",
+    "sourceCommit": "a24b4abf16cbe45faa0f2d659fe17f8ef3fe0bb4",
+    "sourceReceiptSha256": "2aa657258791fd1ce83efec2ceff7e293a60956ee9ebff31caca9c254258522e",
+    "firstNative": {
+      "parent": "12f9a9d0adb13b140ad7086fc7b38e5a9021f2dc4df41abdc9302066fdd8a1ae",
+      "fix": "8f3d87cfe4139496399b03a2d7b103494d872ed429974fef906a015135ae90a9"
+    },
+    "predicateClasses": {
+      "FieldLaw.class": "4b250487f3a57154e735298bd757ece64a8d1a2b9ba31d4c45d79a1a5f62d0d8",
+      "Fields.class": "bc987b23b6b267f662148ba091276a24cc819e60cd31f692182b9c63ce562f42",
+      "PublicCaller.class": "806b8bd4387d9d2c0169b250eca06e6d37e82254982f5d376aa06ad6f5a85ec4"
+    },
+    "attempt": {
+      "claim": "D01.law",
+      "entry": "FieldLaw#reciprocal(int)",
+      "assume": "choice >= 0 && choice <= 1",
+      "assert": "result",
+      "replay": {
+        "main": "FieldLaw",
+        "inputs": [
+          [
+            "0"
+          ],
+          [
+            "1"
+          ]
+        ]
+      }
+    },
+    "guard": "choice >= 0 && choice <= 1",
+    "property": {
+      "parameters": [
+        {
+          "name": "choice",
+          "type": "int"
+        }
+      ],
+      "statement": "Two new keyword fields named name must compare symmetrically, be equal exactly for matching paths and share a hash whenever equal."
+    },
+    "domain": "Choice 0 selects authors twice and 1 selects authors and editors. Expect [false,true] on the parent and [true,true] on the landing. Strict native check at unwind 32 and maximum array length 96. Commons 3.3.0-20240516.231221-283 from setup.",
+    "replay_inputs": [
+      [
+        0
+      ],
+      [
+        1
+      ]
+    ],
+    "replay_expected_from_source": {
+      "parent": [
+        false,
+        true
+      ],
+      "merge": [
+        true,
+        true
+      ]
+    },
+    "control": "For each selector also retrieve a fresh descriptor from a real map. Self lookup must succeed, self equality must hold and comparison with null must fail.",
+    "primaryControl": "D01.3",
+    "challenge": "Compare with an independent public observation at every selector. Run false after the same call, under the same guard and bounds. Require a concrete admitted witness.",
+    "falsifier": "Any admitted selector returning false refutes the property on that revision.",
+    "bounds": {
+      "unwind": 32,
+      "maxArrayLength": 96,
+      "seconds": 60
+    },
+    "assertions": [
+      "result",
+      "false"
+    ],
+    "providers": {
+      "org.springframework.data.elasticsearch.core.query.SimpleField": 0,
+      "org.springframework.data.elasticsearch.annotations.FieldType": 0
+    },
+    "inputs": {
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/plan.json": "5688b9fceb85a6c8b33923a95b28d7d0603e07766238fcbcd3b1fd9218d10826",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/handoff.json": "c0ea789aa2a1d176b77ecd2e7f253eda8aa721708ed9eb76ee5b6b60060ec4df",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/comparison.json": "9a261926117e2bb3f9da04032290e99e71f87ad9e7b414a2294cccfc2e8a9acc",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/routing.json": "2f253b4f501b6cbe53122e352b7285b9c6a12ad3b21c56e3d2d14111f96e29e2",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/public/runtime.json": "7d6860d7bf17572cc77eb46881ef3b55388316e902429a5e8f39195c3af3f884",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/public/comparison.json": "d7c2a7b75da822ad6954c281e9f964f76a6de88b928a410368ea65e21f7406ee",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/original-deployment.json": "79e8276fd20bfe546fb4513f4496983af69ad24031031a51313a3eea3ec490d7",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/public/caller/FieldLaw.java": "1faf09072fba5816d4f9486e23af9b8075fcd2797da9bc24d914ddcd64abf2b8",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/public/caller/Fields.java": "27a5b43fd69d30fb9f368bf33cd3b963638f706aa06a17982ad976261bd59e21",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/public/caller/PublicCaller.java": "5b4211594a8d3e79384a4fbc37441d2faa850ce7dcc60473da6b57ae2b1ab332",
+      "verification/experiments/spring-05-data/checks/d01/FieldControl.java": "3c1fa26a9d4bd022550ec34de674708b8267cc6eab8177672a2efc356a9fdc2b",
+      "verification/experiments/spring-05-data/execute.py": "e0446444a4f222477f11667346a9a592778d3f03b36878611534eb1f59bcfa7b",
+      "verification/setups/spring-05-data/input-lock.json": "18ac53ad4f215e626c866ef4bf059d2065bbbf3e858e5b9fca89bde21b89ce50",
+      "verification/readiness/receipts/2129c07961180caaff7a017ff7d7458bbc5fa44f39470a028c2b3b8f7b61eddf.json": "9032106ba56a40af11e02a6b5f758da98531503e4268901698d0373431538dbf"
+    }
+  },
+  {
+    "position": 7,
+    "parent": "e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f",
+    "merge": "69746441e1341434d0a795b568ff205c25f652f1",
+    "comparison": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1",
+    "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3206",
+    "class": "ScriptControl",
+    "source_sha256": "ffed9f8d2ed5ff5e3ca8d685f7b067091895669695d397edd6df5e3ea8257cd3",
+    "sourceJob": "20261215-023957-spring-05-data-obser-d07-05c30e63",
+    "sourceCommit": "a24b4abf16cbe45faa0f2d659fe17f8ef3fe0bb4",
+    "sourceReceiptSha256": "6c203bd68fe0191235d0390416f5903fd94169cb591aebb3644d4304082eabb3",
+    "firstNative": {
+      "parent": "94c08fe27abb486c83bb8ecc5b91dfb56df8685cd13271143ad4d7239f62f20b",
+      "fix": "3403c31d7fe15b4b95693cd84549ee0d27862692f47b6c9311ef706060d9e0f4"
+    },
+    "predicateClasses": {
+      "PublicCaller.class": "6f8d2756d9ddebe0fdde7b6a7ca780d3555e9a2a35f0120ac0c7cec09a08d64e",
+      "StoredAction.class": "15d96dbaf9e2535929700560b4e53a7bfc3fd90b4786f8e69b40b02c5dad0ee2"
+    },
+    "attempt": {
+      "claim": "D07.law",
+      "entry": "StoredAction#named(int)",
+      "assume": "choice >= 0 && choice <= 2",
+      "assert": "result",
+      "replay": {
+        "main": "StoredAction",
+        "inputs": [
+          [
+            "0"
+          ],
+          [
+            "1"
+          ],
+          [
+            "2"
+          ]
+        ]
+      }
+    },
+    "guard": "choice >= 0 && choice <= 2",
+    "property": {
+      "parameters": [
+        {
+          "name": "choice",
+          "type": "int"
+        }
+      ],
+      "statement": "The builder must reject an id alone and preserve the id and either stored name without inline source or a document."
+    },
+    "domain": "Choice 0 supplies only doc-7. Choices 1 and 2 add inc and decrement respectively. Expect [true,false,false] on the parent and [true,true,true] on the landing. Strict native check at unwind 32 and maximum array length 96. Commons 4.1.0-20260609.081930-180 from setup.",
+    "replay_inputs": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2
+      ]
+    ],
+    "replay_expected_from_source": {
+      "parent": [
+        true,
+        false,
+        false
+      ],
+      "merge": [
+        true,
+        true,
+        true
+      ]
+    },
+    "control": "Independently inspect ScriptData.scriptName() and script(). The id-only builder must reject the missing action on both revisions.",
+    "primaryControl": "D07.3",
+    "challenge": "Compare with an independent public observation at every selector. Run false after the same call, under the same guard and bounds. Require a concrete admitted witness.",
+    "falsifier": "Any admitted selector returning false refutes the property on that revision.",
+    "bounds": {
+      "unwind": 32,
+      "maxArrayLength": 96,
+      "seconds": 60
+    },
+    "assertions": [
+      "result",
+      "false"
+    ],
+    "providers": {
+      "org.springframework.data.elasticsearch.core.query.UpdateQuery": 0,
+      "org.springframework.data.elasticsearch.core.query.UpdateQuery$Builder": 0
+    },
+    "inputs": {
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/plan.json": "967b87cdca816886ad3dde5f8f98b6b1a5485fbd12322f7d5a7a95548edb0921",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/handoff.json": "92087765e75ae76964379ecab904b4ed0ccd5a487df743aec8137fff96bfabbf",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/comparison.json": "c9c0b5aa95c167c309536f10ed1d11a2b79ca289f2ae99ffdd41c353540ae60f",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/routing.json": "6f979fc21d0de09cc797b56f2b0762e2ec36af50ebdd839348e7195a2d312162",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/public/runtime.json": "cc9210aa3ae4c61c63a47b07d13c9eda91d681aec8d313c5375f1b0e77fea5c3",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/public/comparison.json": "93bb99b29073345208610cb14f22e061c7590eb4ca87fd6278b905f446d9955b",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/original-deployment.json": "03acb22b792b22bcb51d5560ee452554f5ff3dac94af51ec2c2ed46b05e871db",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/public/caller/PublicCaller.java": "5a71ee0e00fa99131a2dd111d07d34933705e8b320154014946c37d0e741910e",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/public/caller/StoredAction.java": "f9183397813f915a4514f768b1689a764d04176690ea92b2e2db2f4dccdb1c58",
+      "verification/experiments/spring-05-data/checks/d07/ScriptControl.java": "ffed9f8d2ed5ff5e3ca8d685f7b067091895669695d397edd6df5e3ea8257cd3",
+      "verification/experiments/spring-05-data/execute.py": "e0446444a4f222477f11667346a9a592778d3f03b36878611534eb1f59bcfa7b",
+      "verification/setups/spring-05-data/input-lock.json": "18ac53ad4f215e626c866ef4bf059d2065bbbf3e858e5b9fca89bde21b89ce50",
+      "verification/readiness/receipts/c256ac187dfed9625cbc1c59b1f7c48ff936efb9f4b3ea57780d2aa026d93f35.json": "30fd659f24755720d52aed67a2798242a754e57460f04b72bb232496fec247eb"
+    }
+  }
+]

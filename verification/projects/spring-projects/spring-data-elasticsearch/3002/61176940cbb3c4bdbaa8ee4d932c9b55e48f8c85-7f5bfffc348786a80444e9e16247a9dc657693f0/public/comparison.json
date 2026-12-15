@@ -1,0 +1,103 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3002",
+  "revisions": {
+    "parent": "61176940cbb3c4bdbaa8ee4d932c9b55e48f8c85",
+    "fix": "7f5bfffc348786a80444e9e16247a9dc657693f0"
+  },
+  "entry": "org.springframework.data.elasticsearch.utils.geohash.Geohash",
+  "questions": [
+    {
+      "id": "D02.1",
+      "role": "Intent",
+      "basis": "In the single-character grid, `z` selects the last longitude and latitude bins. Their lower edges are 135° and 45°. The public order is latitude first.",
+      "deployment": "pins",
+      "control": "D02.3",
+      "expected": {
+        "parent": {
+          "return": "45,000000,135,000000 | tokens=4, rejected, restored=true"
+        },
+        "fix": {
+          "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+        }
+      },
+      "args": [
+        "DE",
+        "z",
+        "parse"
+      ],
+      "history": "German formatting locale and `z`. Commons 3.4.0-20241115.090322-277 from setup.",
+      "prediction": "`45,000000,135,000000` → `45.000000,135.000000`.",
+      "refutation": "Multiple separators, switched axes or different component values on the merge."
+    },
+    {
+      "id": "D02.2",
+      "role": "Variation",
+      "basis": "This cell has the same latitude bin and the first longitude bin. Its west edge is −180°.",
+      "deployment": "pins",
+      "control": "D02.3",
+      "expected": {
+        "parent": {
+          "return": "45,000000,-180,000000 | tokens=4, rejected, restored=true"
+        },
+        "fix": {
+          "return": "45.000000,-180.000000 | tokens=2, parsed=[45.0, -180.0], restored=true"
+        }
+      },
+      "args": [
+        "DE",
+        "b",
+        "parse"
+      ],
+      "history": "Change only the hash to `b`. Commons 3.4.0-20241115.090322-277 from setup.",
+      "prediction": "`45,000000,-180,000000` → `45.000000,-180.000000`.",
+      "refutation": "A missing sign, changed latitude or locale-sensitive merged output."
+    },
+    {
+      "id": "D02.3",
+      "role": "Control",
+      "basis": "The existing decimal-point convention stays interoperable.",
+      "deployment": "pins",
+      "control": "D02.3",
+      "expected": {
+        "parent": {
+          "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+        },
+        "fix": {
+          "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+        }
+      },
+      "args": [
+        "US",
+        "z",
+        "parse"
+      ],
+      "history": "Change only the formatting locale from German to US for `z`. Commons 3.4.0-20241115.090322-277 from setup.",
+      "prediction": "Both yield `45.000000,135.000000`.",
+      "refutation": "The US representation changes on either side."
+    },
+    {
+      "id": "D02.4",
+      "role": "Challenge",
+      "basis": "The consumer validates arity and numeric meaning independently of display formatting.",
+      "deployment": "pins",
+      "control": "D02.3",
+      "expected": {
+        "parent": {
+          "return": "45,000000,135,000000 | tokens=4, rejected, restored=true"
+        },
+        "fix": {
+          "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], matchesPoint=true, restored=true"
+        }
+      },
+      "args": [
+        "DE",
+        "z",
+        "point"
+      ],
+      "history": "Feed the German `z` result to a consumer requiring exactly two numeric tokens, then compare values in order with `toPoint(\"z\")`. Commons 3.4.0-20241115.090322-277 from setup.",
+      "prediction": "Four tokens rejected → two accepted, equal to `[getLat(),getLon()]` or `[45,135]`.",
+      "refutation": "The merged string has two tokens but cannot reconstruct the same ordered point."
+    }
+  ]
+}
