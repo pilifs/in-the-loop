@@ -185,6 +185,19 @@ OpenAI's filter stopped pr-rxjava-8405-aaa43262486a-generate (Codex Astra 6.3 ul
 
 Co-Authored-By: Claude Opus 5.5 &lt;noreply@anthropic.com>
 
+### Harden final-review edge cases, recovery, and agy resume parity
+
+change `yonqozspsnyx` · [log `c8420f1493de`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/c8420f1493de62b4f27486d1d096cfe39d67430e2ead6e30ce1459af3b68723e.jsonl.gz)
+
+Review follow-ups on the pre-landing final-review workflow:
+- final_review.py: ignore fenced headings in _outside_notes and stop before durable-brief markers; never skip unamended edits to durable briefs; pass Landed.named() to jj file show, normalize brief path, handle non-UTF-8 reads/diffs, and cleanly format prompt warnings.
+- brief_queue.py & queue_state.py: combine status/dirty warnings in _finish_final and make retries after failed landing idempotent without losing the saved diff path/snapshot SHA or duplicating final-warning journal rows; ensure non-empty why in _final_note/pending paths; map review/final to domain-land in session_holder; align cmd_reopen and queue_state reopen across skipped review, active review, and final; forward compactAt in _launch_final; harden storage_record packing.
+- round_handoff.py, brief_lifecycle.py, brief_records.py: handle review/final landing under domain-land and accurate stopped/running run resolution in unlanded/ended_unlanded.
+- single_run.py & writer_runs.py: recover stale working copy via unstale before dropping finalHead/finalDirty; eliminate wait race between watch.json update and ended event append; close legs[-1] and compare resolved folders in _recover_final_exit.
+- agy_client.py, agent_client.py, feature-loop.sh: support --require-thread for agy sessions under FEATURE_LOOP_REQUIRE_RESUME / FEATURE_LOOP_SINGLE_PARENT.
+
+Verified with 458 tests across 22 affected suites (all OK), test_costs.py lint, retired.py check, queue_history.py replay (0 differences), and bash -n llm-dlc/tools/feature-loop.sh.
+
 ### Harden writer batching edge cases across review admission and job collection
 
 change `lqpxqxxrxxzp` · [log `29c54a9bc234`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/29c54a9bc23447a085ade95c3af59d29a3bc5d666dfa97ea57f2941412c1956a.jsonl.gz)
