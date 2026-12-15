@@ -414,6 +414,14 @@
       "log_sha256": "3d94ac43e43f2fe2a50492ad633fba93ac493ef0c539b72f8202d8812495608d"
     },
     {
+      "change_id": "yonqozspsnyxlwokzxuvvrylpzxvoymv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden final-review edge cases, recovery, and agy resume parity",
+      "body": "Review follow-ups on the pre-landing final-review workflow:\n- final_review.py: ignore fenced headings in _outside_notes and stop before durable-brief markers; never skip unamended edits to durable briefs; pass Landed.named() to jj file show, normalize brief path, handle non-UTF-8 reads/diffs, and cleanly format prompt warnings.\n- brief_queue.py & queue_state.py: combine status/dirty warnings in _finish_final and make retries after failed landing idempotent without losing the saved diff path/snapshot SHA or duplicating final-warning journal rows; ensure non-empty why in _final_note/pending paths; map review/final to domain-land in session_holder; align cmd_reopen and queue_state reopen across skipped review, active review, and final; forward compactAt in _launch_final; harden storage_record packing.\n- round_handoff.py, brief_lifecycle.py, brief_records.py: handle review/final landing under domain-land and accurate stopped/running run resolution in unlanded/ended_unlanded.\n- single_run.py & writer_runs.py: recover stale working copy via unstale before dropping finalHead/finalDirty; eliminate wait race between watch.json update and ended event append; close legs[-1] and compare resolved folders in _recover_final_exit.\n- agy_client.py, agent_client.py, feature-loop.sh: support --require-thread for agy sessions under FEATURE_LOOP_REQUIRE_RESUME / FEATURE_LOOP_SINGLE_PARENT.\n\nVerified with 458 tests across 22 affected suites (all OK), test_costs.py lint, retired.py check, queue_history.py replay (0 differences), and bash -n llm-dlc/tools/feature-loop.sh.",
+      "log_sha256": "c8420f1493de62b4f27486d1d096cfe39d67430e2ead6e30ce1459af3b68723e"
+    },
+    {
       "change_id": "rtqxuqmwulvppuzmyvpxknnqyowzloqz",
       "commit_id": null,
       "immutable": false,
@@ -520,12 +528,30 @@
       "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
       "generation": 1
     },
+    "14d98c8017be100e73e7f91a06ee2e3c317b80d31e40610d23b71dbf8a6025b2": {
+      "bytes": 6134514,
+      "lines": 1095,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c10f72ee93c520e30dd69736787775c64d5927caf886a85ab5b653c5def565f5",
+      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
+      "generation": 1
+    },
     "1ec6c6ff313851a7cea28aa40d9dfecf2175ef24dce11cd8d4dc8d2a349504da": {
       "bytes": 2354939,
       "lines": 464,
       "gzip_bytes": null,
       "url": null,
       "cutId": "4c41c64b69a1ea4b98c2250af2346b340f7cf42f9aeddb853fa042b03359b30f",
+      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
+      "generation": 1
+    },
+    "202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d": {
+      "bytes": 6935983,
+      "lines": 1233,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fc4095851ac73d28ca108449dda6ff41f3aaa273cbb2193761465a26db63a1c4",
       "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
       "generation": 1
     },
@@ -574,6 +600,15 @@
       "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
       "generation": 1
     },
+    "c8420f1493de62b4f27486d1d096cfe39d67430e2ead6e30ce1459af3b68723e": {
+      "bytes": 6121252,
+      "lines": 1085,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b2c662b68eab9185ad70f6367abf853edb8e48473209c78b382ebf31b7fafdea",
+      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
+      "generation": 1
+    },
     "cddfef12120ee4ef4671a2917baa99a39ec96f16f1362f8028c9e94aef483b94": {
       "bytes": 2335069,
       "lines": 454,
@@ -584,38 +619,11 @@
       "generation": 1
     },
     "d9304a97f35f9421386d18cc3860d6a420e80102d2cac77d025dc82fa5b74a51": {
-      "url": null,
       "bytes": 6024652,
       "lines": 1039,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "6c184c87a957649b80c38486796729ed011b13b2308f5bfb1f926d79013cd20f",
-      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
-      "generation": 1
-    },
-    "c8420f1493de62b4f27486d1d096cfe39d67430e2ead6e30ce1459af3b68723e": {
-      "url": null,
-      "bytes": 6121252,
-      "lines": 1085,
-      "gzip_bytes": null,
-      "cutId": "b2c662b68eab9185ad70f6367abf853edb8e48473209c78b382ebf31b7fafdea",
-      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
-      "generation": 1
-    },
-    "14d98c8017be100e73e7f91a06ee2e3c317b80d31e40610d23b71dbf8a6025b2": {
-      "url": null,
-      "bytes": 6134514,
-      "lines": 1095,
-      "gzip_bytes": null,
-      "cutId": "c10f72ee93c520e30dd69736787775c64d5927caf886a85ab5b653c5def565f5",
-      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
-      "generation": 1
-    },
-    "202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d": {
-      "url": null,
-      "bytes": 6935983,
-      "lines": 1233,
-      "gzip_bytes": null,
-      "cutId": "fc4095851ac73d28ca108449dda6ff41f3aaa273cbb2193761465a26db63a1c4",
       "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
       "generation": 1
     }

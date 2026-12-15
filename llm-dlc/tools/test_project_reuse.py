@@ -389,7 +389,7 @@ class TheWorkersOwnPath(unittest.TestCase):
         handoff = w.handoff()
         with unittest.mock.patch.object(project_worker, "ROOT", w.root), \
                 unittest.mock.patch.object(project_worker, "original_jars", lambda handoff, task: json.loads(json.dumps(w.jars))), \
-                unittest.mock.patch.object(project_worker, "rebuilt", lambda handoff, task, work, fresh=False: (kept, json.loads(json.dumps(w.jars)), [])), \
+                unittest.mock.patch.object(project_worker, "rebuilt", autospec=True, return_value=(kept, json.loads(json.dumps(w.jars)), [])), \
                 unittest.mock.patch.object(project_worker.public_comparison, "replay", self.replay), \
                 unittest.mock.patch.dict(project_worker.os.environ, {reuse.FRESH: ""}):
             with contextlib.redirect_stdout(io.StringIO()):

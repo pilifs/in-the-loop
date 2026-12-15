@@ -1500,9 +1500,17 @@ def status(q, root: Path, data: dict) -> list[dict]:
 def ended_unlanded(q, root: Path, entry: dict, due: str | None) -> dict | None:
     """A phase whose run has ended and that is not landed: the run, when it ended, for how many minutes it has
     waited, and what it waits for where the dispatcher has said (its own jobs, a person). None for any other entry."""
-    if not due or not due.endswith("-land"):
+    if not due or (not due.endswith("-land") and due not in ("review-start", "final-start")):
         return None
-    run = (entry.get("runs") or {}).get(due.split("-")[0])
+    runs = entry.get("runs") or {}
+    if due == "review-start":
+        run = runs.get("domain")
+    elif due == "final-start":
+        run = runs.get("review")
+    elif due == "domain-land" and runs.get("review"):
+        run = runs.get("final") or runs.get("review")
+    else:
+        run = runs.get(due.split("-")[0])
     if not run or q.run_state(root, run) != "stopped":
         return None
     at = q.run_end(root, run).get("ended")
@@ -1517,7 +1525,9 @@ def unlanded(q, root: Path, data: dict) -> list[dict]:
     for entry in data.get("entries") or []:
         if entry.get("state") in ("done", "removed"):
             continue
-        due = next((n for n in q.steps_of(q.effective(data, entry)) if n not in entry.get("done", [])), None)
+        settings = q.effective(data, entry)
+        steps = q._entry_steps(root, entry, settings) if hasattr(q, "_entry_steps") else q.steps_of(settings)
+        due = next((n for n in steps if n not in entry.get("done", [])), None)
         if ended := ended_unlanded(q, root, entry, due):
             rows.append({"entry": entry["name"], "family": families.key_of(entry), "stage": due, **ended})
     return rows

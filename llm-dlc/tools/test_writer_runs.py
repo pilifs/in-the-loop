@@ -224,6 +224,99 @@ class Runs(unittest.TestCase):
             writer_runs.ended(host.authority, run, active["id"], 0)
 
     @cost("tool")
+    def test_final_controller_binds_both_receipts_and_only_its_exact_workspace_head(self):
+        script = "llm-dlc/tools/feature-loop.sh"
+        template = "llm-dlc/loops/review-agent-template.md"
+        host = Outage(self, baseline_files={
+            script: '#!/bin/sh\n# single-agent)\ntest "$FEATURE_LOOP_REQUIRE_RESUME" = bound && test "$2" = 1\n',
+            template: (Path(__file__).resolve().parents[2] / template).read_bytes(), "brief.md": "Build a tool\n",
+        })
+        auth, root = host.authority, host.root
+        domain, review, final = (single_run.Run(root, "sample" + name) for name in ("", "-review", "-final"))
+        entry = {"name": domain.name, "copy": "brief.md", "state": "domain", "runs": {"domain": domain.name},
+                 "done": ["domain-start"]}
+        self.enterContext(mock.patch.object(queue_state, "read", return_value={"entries": [entry]}))
+        self.enterContext(mock.patch.object(run_common, "nested_run_refusal", return_value=None))
+        self.enterContext(mock.patch.object(run_common, "loops_in", return_value=[]))
+        self.enterContext(mock.patch.object(run_common, "detached", return_value=99999999))
+        self.enterContext(mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"}, None)))
+        self.enterContext(mock.patch.object(single_run.signal, "signal"))
+        binding = self.enterContext(mock.patch.object(single_run, "has_session", return_value=True))
+
+        def launch(*args, error=None):
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(single_run.main(list(args), root=root), int(bool(error)), err.getvalue())
+                if error:
+                    self.assertIn(error, err.getvalue())
+
+        def queue(phase, **fields):
+            return ["--queue-record", json.dumps({"entry": domain.name, "phase": phase, "watcherLanding": True, **fields}),
+                    "--memory", "1G", "--workspace", "work"]
+
+        def commit(name):
+            (domain.folder / name).write_text(name)
+            subprocess.run(["jj", "commit", "-m", name], cwd=domain.folder, check=True, capture_output=True)
+            return run_common.working_parents(domain.folder)[0]
+
+        launch("start", domain.name, "--prompt", "Implement", *queue("domain"))
+        (domain.folder / script).chmod(0o755)
+        base = commit("implementation")
+        owner = domain.read()
+        writer_runs.ended(auth, domain, owner["launchIntent"], 0)
+        launch("review", review.name, "--brief", "brief.md", "--domain-run", domain.name, *queue("review"))
+        entry.update(state="review")
+        entry["runs"]["review"] = review.name
+        entry["done"].append("review-start")
+        head = commit("fix")
+        with self.assertRaisesRegex(ValueError, "completed reviewer"):
+            writer_runs.check_finished_review(auth, root, entry)
+        receipt = writer_runs.ended(auth, review, review.read()["launchIntent"], 1)
+        self.assertEqual(writer_runs.check_finished_review(auth, root, entry), base)
+        handover = dict(domainRun=domain.name, reviewRun=review.name, base=base, head=head)
+        args = ["start", final.name, *queue("final", finalReview=handover), "--cycles", "1", "--model", owner["model"],
+                "--effort", owner["effort"], "--prompt", "Inspect fixes", "--continue", "Finish the inspection", "--session"]
+        launch(*args, review.read()["session"], error="original domain session")
+        binding.return_value = False
+        launch(*args, owner["session"], error="original stopped domain session")
+        self.assertTrue(writer_runs.cancel_pending_final(auth, final, entry))
+        binding.return_value = True
+        with writer_runs._finish_lock(auth):
+            launch("review", review.name, error="handover is in progress")
+            launch("start", domain.name, error="handover is in progress")
+            launch(*args, owner["session"])
+        self.assertFalse(writer_runs.cancel_pending_final(auth, final, entry))
+        self.assertEqual(run_common.working_parents(domain.folder), [head])
+        self.assertEqual(final.read()["session"], owner["session"])
+        with auth.ledger() as ledger:
+            payload = ledger.command(final.read()["launchIntent"])["payload"]
+        self.assertEqual((payload["parent"], payload["dependency"]), (host.base, receipt["id"]))
+        # Even a lost queue save cannot let a late domain restart select another receipt.
+        launch("start", domain.name, error="already owns")
+        entry.update(state="final")
+        entry["runs"]["final"] = final.name
+        entry["done"].append("final-start")
+        launch("review", review.name, error="already owns")
+        seen = writer_runs.finish(auth, root, review.name, None, self.fail)
+        self.assertEqual(seen["receipt"]["stage"], "review")
+        accepted = commit("adjustment")
+        scratch = final.folder / "unfinished"
+        scratch.write_text("partial")
+        self.assertEqual(single_run._loop(final), 0)
+        first = writer_runs.ended(auth, final, final.read()["launchIntent"], 1)
+        self.assertEqual(first["finalDirty"], writer_workspace.jj(final.folder, "log", "-r", "@", "--no-graph", "-T", "commit_id"))
+        scratch.unlink()
+        with self.assertRaisesRegex(ValueError, "cleanly"):
+            writer_runs.final_completion(auth, final, entry)
+        self.assertEqual(writer_runs.final_completion(auth, final, entry, allow_failure=True), accepted)
+        launch("start", final.name, error="already completed")
+        for status in ("ok", "warning", "skipped"):
+            with mock.patch.dict(entry, finalNote={"status": status}):
+                launch("start", final.name, error="active review")
+        commit("unreviewed")
+        with self.assertRaisesRegex(ValueError, "workspace changed"):
+            writer_runs.final_completion(auth, final, entry, allow_failure=True)
+
+    @cost("tool")
     def test_jackson_worker_originates_the_ordinary_poll_and_watcher_only_wakes_once(self):
         host = Outage(self)
         wave = Wave(self, generate=1, setup=1, sessions=1)

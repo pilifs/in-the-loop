@@ -61,13 +61,13 @@ def review_owner(root, workspace):
     data = queue_state.read(watcher)
     for entry in data.get("entries", ()):
         domain = (entry.get("runs") or {}).get("domain")
-        if (not domain or entry.get("state") not in ("domain", "review")
+        if (not domain or entry.get("state") not in ("domain", "review", "final")
                 or "domain-land" in entry.get("done", ()) or entry.get("project")):
             continue
         record = Run(watcher, domain).read()
         if record.get("workspace") != workspace or record.get("landed"):
             continue
-        if (not (record.get("queue") or {}).get("watcherLanding")
+        if (not entry["runs"].get("review") and not (record.get("queue") or {}).get("watcherLanding")
                 and queue_state.effective(data, entry).get("review", "none") == "none"):
             continue
         generation = entry.get("generation") or 0
@@ -90,10 +90,14 @@ _REVIEW_LANDING = ContextVar("review_landing", default=None)
 def queue_landing(root, entry):
     """Only the domain-land step can authorize a review-owned submission."""
     domain = entry["runs"]["domain"]
-    note = entry.get("reviewNote") or {}
     owner = (root.resolve(), entry["name"], entry.get("generation") or 0, domain)
-    authorized = entry["runs"].get("review") or note.get("status") in ("skipped", "waived")
-    ticket = (owner, note.get("head") if note.get("status") in ("waived", "skipped") else None) if authorized else None
+    if entry["runs"].get("review"):
+        note = entry.get("finalNote") or {}
+        authorized = note.get("status") in ("ok", "warning", "skipped") and bool(note.get("head"))
+    else:
+        note = entry.get("reviewNote") or {}
+        authorized = note.get("status") in ("skipped", "waived")
+    ticket = (owner, note.get("head")) if authorized else None
     token = _REVIEW_LANDING.set(ticket)
     try:
         yield
@@ -419,7 +423,7 @@ def land(run, workspace, message, authority, *, attempts=1):
                         or owner != (root.resolve(), scope["entry"], scope["generation"], name)):
                     raise WriterError("the watcher lands reviewed work through the queue's domain-land step")
                 if waived is not None and waived != [incoming]:
-                    raise WriterError("review waiver or skip no longer matches the incoming workspace")
+                    raise WriterError("review waiver, skip or final pass no longer matches the incoming workspace")
             import queue_state as _qs
             if _qs.watcher_root(root).resolve() == root.resolve():
                 with landing.sync_lock(root), suppress(WriterError):

@@ -72,11 +72,14 @@ def summary(api, data, entry):
     # Show the per-brief permission beside setup during review. Older run
     # records and the ordinary phase settings keep their existing fields.
     review_keys = {**settings.PHASE_KEYS, "setup": (*settings.PHASE_KEYS["setup"], "earlySetup")}
+    phases = {phase: {k: plan[k] for k in keys} if phase + "-start" in (*steps, *follow) else None
+              for phase, keys in review_keys.items()}
+    if phases.get("final") is not None:
+        phases["final"].update(session="original domain session", cycles="1")
     return {"name": entry["name"], "copy": entry["copy"], "steps": list(steps),
             "settings": plan, "origins": origins,
             "afterGeneration": list(follow),
-            "phases": {phase: {k: plan[k] for k in keys} if phase + "-start" in (*steps, *follow) else None
-                       for phase, keys in review_keys.items()},
+            "phases": phases,
             "settingsBy": entry.get("settingsBy", "legacy"), "activeFamily": data.get("families", {}).get("active"),
             "queueHeld": bool(data.get("hold")), "family": (entry.get("family") or {}).get("key") or entry["name"],
             "artifacts": entry.get("durableBrief", {}).get("artifacts", {"enabled": False})}
@@ -96,7 +99,7 @@ def show(api, root, data, args):
         raise Problem("brief not found, use intake list --all")
     rows = state.journal_rows(root)
     obj = summary(api, data, entry)
-    obj.update({k: entry[k] for k in ("state", "done", "runs", "ranWith", "reviewNote", "added", "ended",
+    obj.update({k: entry[k] for k in ("state", "done", "runs", "ranWith", "reviewNote", "finalNote", "added", "ended",
                                       "deadLetter", "problem", "jobCheckpoint", "waiting", "attention", "landed",
                                       "checkpoint", "awaiting", "generatedBy", "queued", "approvedBrief") if k in entry})
     obj["preparation"] = early_setup.status(entry)

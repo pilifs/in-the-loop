@@ -533,6 +533,28 @@ def prepare_leg_files(run, new, prompt, given, owes):
     return owed
 
 
+def _final_session(run, queued, folder, workspace, new, data, a, client, session, prompt, given):
+    """The single final pass belongs to the original domain conversation."""
+    handover = queued.get("finalReview") or {}
+    owner = Run(run.root, handover.get("domainRun") or "")
+    reviewer = Run(run.root, handover.get("reviewRun") or "")
+    domain = owner.read()
+    if (owner.running() or reviewer.running() or run.name in (owner.name, reviewer.name)
+            or domain.get("landed") or not workspace or domain.get("workspace") != workspace
+            or session != domain.get("session") or not queued.get("watcherLanding") or a.fork
+            or any((getattr(a, field) or data.get(field)) != domain.get(field) for field in ("model", "effort"))
+            or (a.cycles if a.cycles is not None else data.get("cycles")) != 1
+            or client != domain.get("client") or not has_session(folder, client, session)):
+        raise Problem("final review requires one cycle in the original stopped domain session and workspace")
+    if not new or not prompt or not given:
+        raise Problem("a final review starts once with its own first and continuation messages")
+    if client in ("codex", "agy"):
+        thread = (agent_client.binding(session, folder) or {}).get("thread")
+        if not thread or thread_named(domain) not in (None, thread):
+            raise Problem("the binding no longer identifies the original domain conversation")
+        return thread
+
+
 def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int:
     from writer_workspace import configured
     if authority := configured(run.root):
@@ -573,7 +595,11 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
                       f"a run of another name works elsewhere")
     brief = brief_named(run, a.brief, workspace) if a.brief else data.get("brief")
     workspace_began = time.time()
-    is_review = bool((extra or {}).get("review") or data.get("review"))
+    queued_as = start_queue_record(a, data)
+    final = (queued_as or {}).get("phase") == "final"
+    if (data.get("queue") or {}).get("phase") == "final" and not final:
+        raise Problem("a final review cannot resume as a different phase")
+    is_review = bool(final or (extra or {}).get("review") or data.get("review"))
     selected_parent = ticket[1]["payload"]["parent"] if ticket else getattr(a, "start_revision", None)
     private_head = ticket[1]["payload"].get("privateHead") if ticket else None
     folder, made = ((workspace_folder(run, workspace, None if (is_review or private_head) else selected_parent)
@@ -598,7 +624,6 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
             raise Problem("the opened workspace does not have the authorized parent")
     # The writer can retain the approved Markdown outside this checkout. Check
     # the inputs in the actual leg's workspace just before reserving the leg.
-    queued_as = start_queue_record(a, data)
     import early_setup
     if (workspace or "").startswith(early_setup.PREFIX) or (queued_as or {}).get("earlySetup"):
         if not queued_as or queued_as.get("phase") != "setup" or not ((extra or {}).get("setup") or data.get("setup")):
@@ -616,6 +641,8 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
         raise Problem(str(exc)) from None
     client, resolved, fork_folder = start_client(run, a, data, new, folder)
     session = data.get("session") or a.session or str(uuid.uuid4())
+    if final:
+        final_thread = _final_session(run, queued_as, folder, workspace, new, data, a, client, session, prompt, given)
     # A session that is continued near its compaction point is compacted before the leg's first text, not in the
     # middle of its first cycle (the brief queue asks for it at a handover: handover, handoverCompactAt). It is this
     # leg's alone: a later `start` compacts first only when it is asked again.
@@ -729,6 +756,7 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
                    landed=None, changePlan=getattr(a, "change_plan", None) or data.get("changePlan"),
                    compactFirst=compact_first,
                    **({"queue": queued_as} if queued_as else {}),
+                   **({"finalThread": final_thread} if final else {}),
                    **({"compactAt": compact_at} if compact_at else {}),
                    **({"interval": a.summary_interval} if a.summary_interval else {}), **(extra or {}))
         # Join to the existing cycle-start event by leg. Measurements do not change
@@ -908,21 +936,28 @@ def cmd_loop(run: Run, launch_intent=None) -> int:
         if answer.get("kind")=="AgentLegEnded":
             return int(answer["status"])
         code = _loop(run)
-        writer_runs.ended(authority,run,identity,code)
+        try:
+            writer_runs.ended(authority, run, identity, code)
+        except writer_runs.WriterError as exc:
+            raise Problem(str(exc)) from exc
         return code
     return _loop(run)
 
 
 def _loop(run: Run) -> int:
     """The detached process of a run: the loop itself, and afterwards the record of how it ended."""
+    with (run.dir / "lock").open("w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            print(f"single_run.py: the run {run.name} is already under way ({run.dir / 'lock'} is held)", flush=True)
+            return 1
+        return _locked_loop(run)
+
+
+def _locked_loop(run: Run) -> int:
     data = run.read()
     folder = Path(data["folder"])
-    lock = open(run.dir / "lock", "w")
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        print(f"single_run.py: the run {run.name} is already under way ({run.dir / 'lock'} is held)", flush=True)
-        return 1
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("FEATURE_LOOP_", "RUN_STREAMS_", "LOOP_WATCH_")) and k not in ("TMUX", "TMUX_PANE")}
     for key in ("FEATURE_LOOP_UNCAPPED", "FEATURE_LOOP_AUTOCOMPACT", "FEATURE_LOOP_UNWATCHED", "FEATURE_LOOP_CONDUCTOR_WAIT"):
@@ -939,6 +974,8 @@ def _loop(run: Run) -> int:
                                             "phase": phase_owner["phase"], "entry": phase_owner["entry"], "run": run.name})
     if routing_index := (data.get("setup") or {}).get("routingIndex"):
         env["ITL_SETUP_ROUTING_INDEX"] = json.dumps(routing_index)
+    if phase_owner.get("phase") == "final":
+        env["FEATURE_LOOP_REQUIRE_RESUME"] = data.get("finalThread") or "bound"
     guidance = proof_guidance(phase_owner)
     if phase_owner.get("watcherLanding"):
         guidance = (guidance + "\n\nCommit normally with sync.py commit. Use prepared revisions for jobs and "
@@ -1002,6 +1039,19 @@ def _loop(run: Run) -> int:
     settle_fork(run)
     loop = {**(run.read().get("loop") or {}), "ended": conductor.now(), "status": status, "record": record,
             **({"needs": needs} if needs else {})}
+    if phase_owner.get("phase") == "final":
+        # One snapshot pins the committed head and any unfinished work for a delayed handover.
+        with contextlib.suppress(OSError):
+            template = 'if(empty, "-", commit_id) ++ " " ++ parents.map(|p| p.commit_id()).join(" ")'
+            cut = run_common.jj(folder, "log", "--no-graph", "-r", "@", "-T", template)
+            if cut.returncode and "working copy is stale" in (cut.stderr or ""):
+                import unstale
+                if unstale.recover(folder)[0] == 0:
+                    cut = run_common.jj(folder, "log", "--no-graph", "-r", "@", "-T", template)
+            if not cut.returncode and len(cut.stdout.split()) == 2:
+                dirty, loop["finalHead"] = cut.stdout.split()
+                if dirty != "-":
+                    loop["finalDirty"] = dirty
     legs = list(run.read().get("legs") or [])
     if legs:
         legs[-1] = {**legs[-1], "ended": loop["ended"], "status": status, "record": record, **({"needs": needs["kind"]} if needs else {})}
@@ -1026,6 +1076,10 @@ def sign_in_needed(run: Run, data: dict) -> dict:
     client = said.get("client") or data.get("client") or "claude"
     command = agent_client.SIGN_IN_COMMANDS.get(client, f"the {client} client's sign-in")
     reason = said.get("reason") or "the client's login no longer works"
+    if (data.get("queue") or {}).get("phase") == "final":
+        handover = f"After this final pass use `brief_queue.py next --finished {run.name}` to land the committed work."
+        return {"kind": "sign-in", "client": client, "reason": reason, "during": said.get("when"), "since": conductor.now(),
+                "next": handover, "say": f"{SIGN_IN} for {client} with `{command}` before its next task. {handover}"}
     then = f"python3 llm-dlc/tools/single_run.py start {run.name}"
     return {"kind": "sign-in", "client": client, "reason": reason, "during": said.get("when"), "since": conductor.now(),
             "next": f"at a terminal, `{command}`; then `{then}` continues the run in its session",
@@ -1400,17 +1454,29 @@ def next_thing(run: Run, interval: float) -> dict | None:
         run.update(told=told + [key])
         return True
 
+    def final_recovery() -> dict:
+        if (data.get("queue") or {}).get("phase") != "final" or not data.get("launchIntent"):
+            return {}
+        if (run.read().get("loop") or {}).get("finalHead"):
+            return {}
+        return {"next": f"The final review lacks its exit snapshot. Confirm the controller is gone, preserve "
+                        f"any later edits and use single_run.py stop {run.name} to reconcile the clean reviewed head. "
+                        f"Then run brief_queue.py next --finished {run.name}."}
+
+    def ended_reply(event: dict) -> dict:
+        (run.dir / "ended.seen").write_text(conductor.now() + "\n")
+        needs = event.get("needs") if isinstance(event.get("needs"), dict) else None
+        return {"kind": "ended",
+                # First, and in words for the user: a watcher that reads this tells them at once, and judges
+                # nothing else of the run until they have signed in.
+                **({"needs": needs["say"], "tellTheUser": "now, before anything else: the run cannot go on, and "
+                    "your own session stops at its next turn if it shares this login"} if needs else {}),
+                "event": event, "state": state(run), **final_recovery()}
+
     event = conductor.pending(run.dir)
     if event is not None:
         if event.get("type") == "ended":
-            (run.dir / "ended.seen").write_text(conductor.now() + "\n")
-            needs = event.get("needs") if isinstance(event.get("needs"), dict) else None
-            return {"kind": "ended",
-                    # First, and in words for the user: a watcher that reads this tells them at once, and judges
-                    # nothing else of the run until they have signed in.
-                    **({"needs": needs["say"], "tellTheUser": "now, before anything else: the run cannot go on, and "
-                        "your own session stops at its next turn if it shares this login"} if needs else {}),
-                    "event": event, "state": state(run)}
+            return ended_reply(event)
         out = {"kind": "question", "event": {**event, "secondsLeft": int(event["deadline"] - time.time())},
                "answer": f"python3 llm-dlc/tools/single_run.py answer {run.name} {'|'.join(conductor.answers(event))} "
                          f"--reason TEXT [--confidence medium]"}
@@ -1423,7 +1489,13 @@ def next_thing(run: Run, interval: float) -> dict | None:
     if not loop.get("started"):
         return {"kind": "not-running", "note": f"the run {run.name} has not started a loop"}
     if not run.running():
+        if (event := conductor.pending(run.dir)) is not None and event.get("type") == "ended":
+            return ended_reply(event)
         ended = any(e.get("type") == "ended" for e in conductor.read_events(run.dir))
+        if not ended and loop.get("ended") and loop.get("pid") and run_common.alive(loop["pid"]):
+            return None
+        if recovery := final_recovery():
+            return {"kind": "ended", "state": state(run), **recovery}
         if not ended and once(f"gone:{loop['started']}"):
             return {"kind": "ended", "state": state(run),
                     "note": "the loop's process is gone and recorded no end: read the end of its output (`output`), "
@@ -1616,6 +1688,8 @@ def cmd_cycles(run: Run, line: str) -> int:
         raise Problem(f"cycles takes +N, -N, =N or inf, as the loop's terminal does: {line!r}")
     if not run.running():
         raise Problem(f"the run {run.name} is not under way: `start --cycles N` sets its count")
+    if (run.read().get("queue") or {}).get("phase") == "final" and line.replace(" ", "") not in ("0", "=0"):
+        raise Problem("the final review has one cycle")
     if line.replace(" ", "") in ("0", "=0"):
         # No cycle more: a stop, by another name, and recorded as one (cmd_stop says why the state keeps it).
         run.update(stopAsked={"at": conductor.now(), "now": False, "leg": len(run.read().get("legs") or []), "by": "cycles 0"})
@@ -1629,7 +1703,10 @@ def cmd_stop(run: Run, now: bool) -> int:
     reconciled = None
     if authority := configured(run.root):
         import writer_runs
-        reconciled = writer_runs.stop(authority, run)
+        try:
+            reconciled = writer_runs.stop(authority, run)
+        except writer_runs.WriterError as exc:
+            raise Problem(str(exc)) from exc
     loop = run.read().get("loop") or {}
     if not run.running():
         if reconciled == "cancelled":
@@ -1889,6 +1966,8 @@ def jobs_next(run: Run, batch, came, flagged) -> str:
         return (f"{ready}. From the integration checkout, run `single_run.py start {run.name}` to resume setup. "
                 "Keep its private commits there until the setup record is complete. "
                 "The setup tools can read collected receipts from the line.")
+    if queue.get("phase") == "final":
+        return f"{ready}. After the final pass use `brief_queue.py next --finished {run.name}`."
     if queue.get("phase") == "review" or data.get("review"):
         return f"{ready}. Continue the review with `single_run.py review {run.name}`."
     note = f"{ready}. `single_run.py start {run.name}` continues the run"
@@ -2146,13 +2225,24 @@ def cmd_review(run: Run, a: argparse.Namespace) -> int:
     a.prompt, a.prompt_file = own(given[0]) if given[0] else first, None
     setattr(a, "continue", own(given[1]) if given[1] else cont)
     a.continue_file = None
+    # Older admitted prompts also ask the fixer to append a Markdown section. A durable brief
+    # binds that body to its digest, so deliver notes through the annotation writer instead.
+    if (start_queue_record(a, {}) or {}).get("definitionSha256"):
+        import shlex
+        guide = (f"\nThis is a durable brief. For the notes step, leave the authored body and settings intact. "
+                 f"Pipe the single {REVIEW_SECTION} Markdown section to "
+                 f"`python3 llm-dlc/tools/brief_records.py review-notes {shlex.quote(brief)} --run {run.name}` "
+                 "on standard input and commit the updated file. This supersedes any instruction to edit the body.\n")
+        a.prompt += guide
+        setattr(a, "continue", getattr(a, "continue") + guide)
     a.client, a.model, a.effort = resolve_review(
         a.client, a.model, a.effort, domain_data.get("client"), domain_data.get("model"))
     if a.cycles is None:
         a.cycles = int(REVIEW_CYCLES)
     review_meta = {"brief": brief, "base": base_id, "head": head_id, "domainRun": domain_run, "section": REVIEW_SECTION}
-    return cmd_start(run, a, extra={"review": review_meta,
-                                    "afterReview": f"when {run.name} finishes, land {domain_run}'s workspace (never block landing on review findings)"})
+    after = (f"when {run.name} finishes, use brief_queue.py next --finished {run.name} for the domain agent's final pass"
+             if a.queue_record else f"when {run.name} finishes, land {domain_run}'s workspace")
+    return cmd_start(run, a, extra={"review": review_meta, "afterReview": after})
 
 
 def cmd_notes(run: Run, targets: list[str]) -> int:

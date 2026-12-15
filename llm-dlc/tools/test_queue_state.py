@@ -101,6 +101,30 @@ class Lifecycle(unittest.TestCase):
 
 
 class DurableQueue(unittest.TestCase):
+    def test_private_v1_workspaces_can_still_read_the_owner_through_a_final_handover(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = {"version": 1, "entries": [], "defaults": {}}
+            q.write(root, data)
+            entry = q.new_entry("demo")
+            entry.update(state="final", runs={"domain": "demo", "review": "fixer", "final": "author"},
+                         done=["domain-start", "review-start", "final-start"], reviewNote={"status": "ok"})
+            data["entries"].append(entry)
+            for phase in ("final", "done"):
+                if phase == "done":
+                    entry.update(state="done", finalNote={"status": "ok", "head": ["a"*40]})
+                    entry["done"].extend(["domain-land", "checkpoint", "cleanup"])
+                with q.locked(root) as live:
+                    live["entries"] = copy.deepcopy(data["entries"])
+                raw = json.loads((root / q.QUEUE).read_bytes())["entries"][0]
+                self.assertEqual(raw["state"], "review" if phase == "final" else "done")
+                self.assertEqual(raw["runs"], {"domain": "demo", "review": "fixer"})
+                self.assertNotIn("final-start", raw["done"])
+                self.assertNotIn("finalNote", raw)
+                self.assertEqual(q.read(root), data)
+                self.assertFalse(q.intent(root).exists())
+            self.assertIn("finalPass", q.storage_record({"entries": [{**entry, "reviewNote": None}]})["entries"][0]["reviewNote"])
+
     def test_cuts_before_state_after_state_and_after_append_recover_exactly_once(self):
         sys.path.insert(0, str(Path(q.__file__).resolve().parents[2] / "jobs"))
         import attempts
