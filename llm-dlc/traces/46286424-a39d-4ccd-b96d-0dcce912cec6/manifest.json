@@ -12,53 +12,68 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-15T04:01:35Z",
-  "duration_seconds": 1066,
+  "ended": "2026-12-15T04:09:52Z",
+  "duration_seconds": 1563,
   "stats": {
     "turns": 1,
-    "api_calls": 59,
-    "tool_calls": 104,
-    "tool_errors": 5,
-    "compactions": 0,
-    "peak_context_tokens": 496404,
+    "api_calls": 92,
+    "tool_calls": 146,
+    "tool_errors": 6,
+    "compactions": 1,
+    "peak_context_tokens": 511825,
     "usage": {
-      "input_tokens": 535410,
-      "output_tokens": 61081,
-      "cache_read_input_tokens": 19268965,
+      "input_tokens": 702030,
+      "output_tokens": 77511,
+      "cache_read_input_tokens": 24115995,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 54,
-    "Bash": 44,
-    "manage_task": 5,
-    "Write": 1
+    "Read": 82,
+    "Bash": 48,
+    "manage_task": 14,
+    "Write": 2
   },
   "files_touched": [
-    "~/code/in-the-loop-foundation-domain-streams/verification/experiments/concurrency-transfer-10/turn-14-handoff.md"
+    "llm-dlc/loops/14-transfer-10-round-3-handoff-results.md",
+    "verification/experiments/concurrency-transfer-10/turn-14-handoff.md"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-15T03:43:49Z",
-      "ended": "2026-12-15T04:01:35Z",
+      "ended": "2026-12-15T04:04:55Z",
       "turns": 1,
-      "api_calls": 59,
+      "api_calls": 65,
       "usage": {
-        "input_tokens": 535410,
-        "output_tokens": 61081,
-        "cache_read_input_tokens": 19268965,
+        "input_tokens": 559031,
+        "output_tokens": 69334,
+        "cache_read_input_tokens": 22282686,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 496404
+      "peak_context_tokens": 511825
+    },
+    {
+      "index": 1,
+      "started": "2026-12-15T04:04:55Z",
+      "ended": "2026-12-15T04:09:52Z",
+      "turns": 0,
+      "api_calls": 27,
+      "usage": {
+        "input_tokens": 142999,
+        "output_tokens": 8177,
+        "cache_read_input_tokens": 1833309,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 122480
     }
   ],
   "log": {
-    "sha256": "0e3c67261fdf9f0738050c42ab1e7f3b64400784bd2bddf35166ee12b9f16bd2",
-    "bytes": 1484188,
-    "lines": 166,
+    "sha256": "db6c12470960cf3672d85c953e1639e6f169c68ca68d3f3f28443396d115a96b",
+    "bytes": 1852663,
+    "lines": 244,
     "gzip_bytes": null,
-    "cutId": "5b6e93d8fbe412c7e9c94c332171ae11280de00317b7faa1152b9d68c30a1cf6",
+    "cutId": "95d0298b6c44425a772681509b150cca090b4a016a43a503b264054f828e52b4",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -71,20 +86,37 @@
       "summary": "Stage round 1 of 14-transfer-10-round-3-handoff",
       "body": "The brief 14-transfer-10-round-3-handoff declared its round 1 (3 position(s), 3 membership(s), plan bcc7d3f550e6). It is staged: nothing of it is released until the brief's phase has landed with the declaration.",
       "log_sha256": "0e3c67261fdf9f0738050c42ab1e7f3b64400784bd2bddf35166ee12b9f16bd2"
+    },
+    {
+      "change_id": "mtosqttmwoqntuwqxslswqwlmwwtwvwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage Turn 14 schedule-cover-2 round and verify setup closures",
+      "body": "Record the supported-resume blocker on closed parent in-the-loop-concurrency-transfer-10 (done after Round 2 seal b0d62ee5062f; Round 3 298cc7e38f50 withdrawn), verify all three existing readiness closures (9eac4bba0977 with Temurin 26.0.2.1+1, 26fb5522f53f, 1a72b5b98efb), assessor-v3 explorer digests at daca331e46, and all 21 original asset digests, and stage Round 1 (plan bcc7d3f550e6) with fresh Codex Astra 6.3 max schedule-cover-2 assessments for RxJava #8405, Commons Pool #452, and JUnit #6261. Verified with rounds.py check, case_material.py check, and test_costs.py run --changed (27/27 suites, 556 tests passed).",
+      "log_sha256": "db6c12470960cf3672d85c953e1639e6f169c68ca68d3f3f28443396d115a96b"
     }
   ],
   "logs": {
     "0e3c67261fdf9f0738050c42ab1e7f3b64400784bd2bddf35166ee12b9f16bd2": {
-      "url": null,
       "bytes": 1484188,
       "lines": 166,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "5b6e93d8fbe412c7e9c94c332171ae11280de00317b7faa1152b9d68c30a1cf6",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "db6c12470960cf3672d85c953e1639e6f169c68ca68d3f3f28443396d115a96b": {
+      "bytes": 1852663,
+      "lines": 244,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "95d0298b6c44425a772681509b150cca090b4a016a43a503b264054f828e52b4",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
   },
   "redaction_policy": 11,
   "generator": "llm-dlc/tools/sync.py",
-  "workspace": "~/code/in-the-loop"
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
 }
