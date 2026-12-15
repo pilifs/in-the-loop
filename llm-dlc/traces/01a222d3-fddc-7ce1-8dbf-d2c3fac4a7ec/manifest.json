@@ -13,33 +13,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-14T23:37:51.872Z",
-  "duration_seconds": 1410722,
+  "ended": "2026-12-15T00:50:20.805Z",
+  "duration_seconds": 1415071,
   "stats": {
-    "turns": 96,
-    "api_calls": 4415,
-    "tool_calls": 8870,
-    "tool_errors": 211,
+    "turns": 97,
+    "api_calls": 4673,
+    "tool_calls": 9341,
+    "tool_errors": 219,
     "compactions": 11,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 10888647,
-      "output_tokens": 1825388,
-      "cache_read_input_tokens": 1312183133,
+      "input_tokens": 11189559,
+      "output_tokens": 1893296,
+      "cache_read_input_tokens": 1371569779,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4521,
-    "exec": 4103,
+    "Bash": 4739,
+    "exec": 4351,
     "wait": 164,
     "apply_patch": 49,
     "sleep": 10,
+    "followup_task": 8,
     "send_message_to_user_async": 8,
     "request_user_input_async": 6,
-    "followup_task": 4,
     "spawn_agent": 4,
-    "send_message": 1
+    "send_message": 2
   },
   "files_touched": [
     "llm-dlc/tools/redaction_rules.py",
@@ -239,24 +239,24 @@
     {
       "index": 11,
       "started": "2026-12-14T23:13:23.450Z",
-      "ended": "2026-12-14T23:37:51.872Z",
-      "turns": 3,
-      "api_calls": 38,
+      "ended": "2026-12-15T00:50:20.805Z",
+      "turns": 4,
+      "api_calls": 296,
       "usage": {
-        "input_tokens": 119847,
-        "output_tokens": 15810,
-        "cache_read_input_tokens": 3417949,
+        "input_tokens": 420759,
+        "output_tokens": 83718,
+        "cache_read_input_tokens": 62804595,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 126824
+      "peak_context_tokens": 303242
     }
   ],
   "log": {
-    "sha256": "647e758166ec8a81f9c684d5ec812e171a1273c3a52d41e8e7aee0b45d3c3eee",
-    "bytes": 49107345,
-    "lines": 33381,
+    "sha256": "877249765bf468fbe61ebc90b99a6af59903120422bb5d1546293589ca2cab72",
+    "bytes": 50921735,
+    "lines": 35441,
     "gzip_bytes": null,
-    "cutId": "ed46855d295d1a2fdded9166998e2e27d2d73cae5bc09abf2888cc25fe9ed508",
+    "cutId": "14d322bf8b2f634cd37306174ac5e95e10a05c3d81fe8abdabcdc1e05c872a9d",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7357,6 +7357,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261214-233422-resolve-344771adb2ff-j01-build-the-jars: passed: 1 passed step(s) in 6m52s, peak 3.8 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "647e758166ec8a81f9c684d5ec812e171a1273c3a52d41e8e7aee0b45d3c3eee"
+    },
+    {
+      "change_id": "ymtmrnlrvnlslzsxkonkwmmpxluzutpz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for spring-04-batch",
+      "body": "Record the watcher’s progress on the single-agent run spring-04-batch before landing its work.",
+      "log_sha256": "877249765bf468fbe61ebc90b99a6af59903120422bb5d1546293589ca2cab72"
     }
   ],
   "logs": {
@@ -9640,6 +9648,15 @@
       "lines": 33381,
       "gzip_bytes": null,
       "cutId": "ed46855d295d1a2fdded9166998e2e27d2d73cae5bc09abf2888cc25fe9ed508",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "877249765bf468fbe61ebc90b99a6af59903120422bb5d1546293589ca2cab72": {
+      "url": null,
+      "bytes": 50921735,
+      "lines": 35441,
+      "gzip_bytes": null,
+      "cutId": "14d322bf8b2f634cd37306174ac5e95e10a05c3d81fe8abdabcdc1e05c872a9d",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }

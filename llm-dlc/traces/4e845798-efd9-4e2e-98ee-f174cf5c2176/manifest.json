@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-15T00:26:53Z",
-  "duration_seconds": 437384,
+  "ended": "2026-12-15T00:54:10Z",
+  "duration_seconds": 439021,
   "stats": {
     "turns": 25,
-    "api_calls": 788,
-    "tool_calls": 1449,
-    "tool_errors": 94,
+    "api_calls": 842,
+    "tool_calls": 1572,
+    "tool_errors": 97,
     "compactions": 6,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 5671845,
-      "output_tokens": 842598,
-      "cache_read_input_tokens": 217328391,
+      "input_tokens": 6153155,
+      "output_tokens": 935940,
+      "cache_read_input_tokens": 238189939,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 618,
-    "Read": 541,
-    "Edit": 165,
+    "Bash": 642,
+    "Read": 618,
+    "Edit": 184,
     "manage_task": 54,
-    "update_steps": 48,
+    "update_steps": 51,
     "Write": 9,
     "Agent": 6,
     "schedule": 4,
@@ -45,6 +45,22 @@
     "~/.cargo/bin/rustc-cached",
     "~/.cargo/config.toml.pending",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/scratch/clean_findings.py",
+    "~/code/in-the-loop-brief-intake/.claude/skills/orchestrate-run/SKILL.md",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/brief_artifacts.py",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/brief_inbox.py",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/brief_intake.py",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/brief_lifecycle.py",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/brief_queue.py",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/durable_brief.py",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/intake_delivery.py",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/single_run.py",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/test_architecture.py",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/test_brief_artifacts.py",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/test_brief_intake.py",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/test_brief_lifecycle.py",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/viewer_export/readers.py",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/viewer_export/records_engine.py",
+    "~/code/in-the-loop-brief-intake/llm-dlc/tools/writer_runs.py",
     "~/code/in-the-loop-low-hanging-fixes/.claude/settings.json",
     "~/code/in-the-loop-low-hanging-fixes/.codex/rules/llm-dlc.rules",
     "~/code/in-the-loop-low-hanging-fixes/ARCHITECTURE.md",
@@ -234,24 +250,24 @@
     {
       "index": 6,
       "started": "2026-12-15T00:23:26Z",
-      "ended": "2026-12-15T00:26:53Z",
+      "ended": "2026-12-15T00:54:10Z",
       "turns": 2,
-      "api_calls": 11,
+      "api_calls": 65,
       "usage": {
-        "input_tokens": 64511,
-        "output_tokens": 5454,
-        "cache_read_input_tokens": 369064,
+        "input_tokens": 545821,
+        "output_tokens": 98796,
+        "cache_read_input_tokens": 21230612,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 56306
+      "peak_context_tokens": 506142
     }
   ],
   "log": {
-    "sha256": "8a45e4cab359afa03cd239557fa3c74ce226506954718c0d03d9cbc69c6aa7f9",
-    "bytes": 8100735,
-    "lines": 2382,
+    "sha256": "6a39e7fb713d8d2a53d706c1689b887f7c38b451629136065561687e7546dc73",
+    "bytes": 9344076,
+    "lines": 2568,
     "gzip_bytes": null,
-    "cutId": "27cea2a3bb6330d0486404023ad917296229624e9cf4692bc0dc8f11db5ab534",
+    "cutId": "e68bfb3798cde96d1416e4b97c7f3f090d89bbd576e3e038db4be72a65ba686e",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -1343,6 +1359,14 @@
       "summary": "Record verification results for 2 job(s)",
       "body": "Outputs applied for 2 of the 2 job(s). 20261215-000136-spring-04-batch-obse-j09-7b410e43: passed: 1 passed step(s) in 21.6s, peak 863.8 MiB (estimated 3m00s, 3.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261215-000136-spring-04-batch-obse-j10-8cdb6be1: passed: 1 passed step(s) in 13.9s, peak 723.8 MiB (estimated 3m00s, 3.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the spring-04-batch run, which keeps the queue while the run is under way.",
       "log_sha256": "8a45e4cab359afa03cd239557fa3c74ce226506954718c0d03d9cbc69c6aa7f9"
+    },
+    {
+      "change_id": "ymtmrnlrvnlslzsxkonkwmmpxluzutpz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for spring-04-batch",
+      "body": "Record the watcher’s progress on the single-agent run spring-04-batch before landing its work.",
+      "log_sha256": "6a39e7fb713d8d2a53d706c1689b887f7c38b451629136065561687e7546dc73"
     }
   ],
   "logs": {
@@ -1916,6 +1940,15 @@
       "lines": 2382,
       "gzip_bytes": null,
       "cutId": "27cea2a3bb6330d0486404023ad917296229624e9cf4692bc0dc8f11db5ab534",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "6a39e7fb713d8d2a53d706c1689b887f7c38b451629136065561687e7546dc73": {
+      "url": null,
+      "bytes": 9344076,
+      "lines": 2568,
+      "gzip_bytes": null,
+      "cutId": "e68bfb3798cde96d1416e4b97c7f3f090d89bbd576e3e038db4be72a65ba686e",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }
