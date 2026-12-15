@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-14T23:55:09.688Z",
-  "duration_seconds": 2528863,
+  "ended": "2026-12-14T23:56:06.233Z",
+  "duration_seconds": 2528920,
   "stats": {
     "turns": 4181,
-    "api_calls": 18766,
-    "tool_calls": 16327,
+    "api_calls": 18768,
+    "tool_calls": 16329,
     "tool_errors": 164,
     "compactions": 44,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 46426,
-      "output_tokens": 7708992,
-      "cache_read_input_tokens": 5945378367,
-      "cache_creation_input_tokens": 27427011
+      "input_tokens": 46430,
+      "output_tokens": 7709481,
+      "cache_read_input_tokens": 5946290364,
+      "cache_creation_input_tokens": 27428284
     }
   },
   "tools": {
-    "Bash": 15690,
+    "Bash": 15692,
     "SendMessage": 305,
     "Edit": 99,
     "ToolSearch": 52,
@@ -733,24 +733,24 @@
     {
       "index": 44,
       "started": "2026-12-14T12:24:35.192Z",
-      "ended": "2026-12-14T23:55:09.688Z",
+      "ended": "2026-12-14T23:56:06.233Z",
       "turns": 95,
-      "api_calls": 394,
+      "api_calls": 396,
       "usage": {
-        "input_tokens": 982,
-        "output_tokens": 176644,
-        "cache_read_input_tokens": 116450496,
-        "cache_creation_input_tokens": 437521
+        "input_tokens": 986,
+        "output_tokens": 177133,
+        "cache_read_input_tokens": 117362493,
+        "cache_creation_input_tokens": 438794
       },
-      "peak_context_tokens": 455659
+      "peak_context_tokens": 456932
     }
   ],
   "log": {
-    "sha256": "5f834db132d114139e611dd1962eb9be086c9b691305160813c952f3a526c186",
-    "bytes": 70643159,
-    "lines": 92432,
+    "sha256": "620d5c71992a77b69c2ed81e607563167a14eda3d2fe6c0725478616d5a23f40",
+    "bytes": 70649677,
+    "lines": 92444,
     "gzip_bytes": null,
-    "cutId": "c1bb03459f2c7232bfccafc211ca8b93c66539302cf613af82269ef130aa392f",
+    "cutId": "d816df451d7b63a089f0877710f24a4f0ea60ce4b5327710e3bba22769f78743",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -52873,6 +52873,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "5f834db132d114139e611dd1962eb9be086c9b691305160813c952f3a526c186"
+    },
+    {
+      "change_id": "wmuptwvsmmwykmxuzmywuovvsttrvoml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261215-000650-resolve-c443740407d0-j09-compile-pinned, 20261215-000650-resolve-cedb4c674e17-j10-compile-pinned. Each makes ready, once, what the jobs that wait for it asked for: c443740407d0 for 20261214-210208-spring-04-batch-j09-reader-sources-db608960; cedb4c674e17 for 20261214-210208-spring-04-batch-j10-reader-sources-172f8e5b. Admitted by the watcher of the spring-04-batch run, which keeps the queue while the run is under way.",
+      "log_sha256": "620d5c71992a77b69c2ed81e607563167a14eda3d2fe6c0725478616d5a23f40"
     }
   ],
   "logs": {
@@ -73909,6 +73917,15 @@
       "lines": 92432,
       "gzip_bytes": null,
       "cutId": "c1bb03459f2c7232bfccafc211ca8b93c66539302cf613af82269ef130aa392f",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "620d5c71992a77b69c2ed81e607563167a14eda3d2fe6c0725478616d5a23f40": {
+      "url": null,
+      "bytes": 70649677,
+      "lines": 92444,
+      "gzip_bytes": null,
+      "cutId": "d816df451d7b63a089f0877710f24a4f0ea60ce4b5327710e3bba22769f78743",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
