@@ -725,6 +725,7 @@ Not yet executed.
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | setup | 1 | original | established | claude / claude-opus-5-5 (high) | `ab8f60ab-1f8` | $7.79 | `0aefd61a8ecc` |
+| domain | 1 | original | running | codex / gpt-6.3-astra (max) | `dace6fcc-516` | unknown | `vxkslkyqlvmn` |
 
 ### Runtime Bindings
 
@@ -732,7 +733,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | completed | new | phase-start | `ab8f60ab-1f88-41b9-86b0-9e5bc360bc96` | — |
-| domain | deferred | previous | phase-start | `previous` | — |
+| domain | running | previous | phase-start | `dace6fcc-5162-4f37-90bf-d02a496ffdb1` | — |
 | review | deferred | previous | phase-start | `previous` | — |
 
 ### Durable Changelog
@@ -784,6 +785,15 @@ Not yet executed.
       ],
       "kind": "run-recorded"
     },
+    "launch-bind-0ae59fd3cfdd73": {
+      "at": "2026-12-15T09:22:32Z",
+      "causalOrder": [
+        "2026-12-15T09:22:32Z",
+        "0-launch",
+        "0ae59fd3cfdd73"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-bind-a356b464bc3391": {
       "at": "2026-12-15T04:50:18Z",
       "causalOrder": [
@@ -792,6 +802,15 @@ Not yet executed.
         "a356b464bc3391"
       ],
       "kind": "runtime-binding"
+    },
+    "launch-run-0ae59fd3cfdd73": {
+      "at": "2026-12-15T09:22:32Z",
+      "causalOrder": [
+        "2026-12-15T09:22:32Z",
+        "0-launch",
+        "0ae59fd3cfdd73"
+      ],
+      "kind": "run-recorded"
     },
     "launch-run-a356b464bc3391": {
       "at": "2026-12-15T04:50:18Z",
@@ -895,6 +914,29 @@ Not yet executed.
         "usd": 7.7922
       },
       "workspace": "early-setup-6bb6aa6bfba6414f9740632affbb5dc6"
+    },
+    {
+      "at": "2026-12-15T09:22:32Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "vxkslkyqlvmntvtlzpoxlmwxsulmonys",
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-15T09:22:32Z",
+        "0-launch",
+        "0ae59fd3cfdd73"
+      ],
+      "client": "codex",
+      "definitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
+      "effort": "max",
+      "eventId": "launch-run-0ae59fd3cfdd73",
+      "model": "gpt-6.3-astra",
+      "phase": "domain",
+      "runId": "proof-backlog-stages-2-3",
+      "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+      "startedAt": "2026-12-15T09:22:32Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "runtimeBindings": [
@@ -945,14 +987,58 @@ Not yet executed.
       "workspace": "early-setup-6bb6aa6bfba6414f9740632affbb5dc6"
     },
     {
+      "at": "2026-12-15T09:22:32Z",
+      "attempt": 1,
+      "baseRevision": "vxkslkyqlvmntvtlzpoxlmwxsulmonys",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-15T09:22:32Z",
+        "0-launch",
+        "0ae59fd3cfdd73"
+      ],
       "client": "codex",
+      "definitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
       "effort": "max",
+      "eventId": "launch-bind-0ae59fd3cfdd73",
+      "handover": {
+        "basis": "the usage of its last model call",
+        "contextTokens": 34451,
+        "did": "nothing",
+        "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+        "setting": "compact",
+        "threshold": 450000,
+        "why": "34,451 tokens of context, under the 450,000 of handoverCompactAt"
+      },
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "requestedSession": "previous",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "bindingFile": "llm-dlc/loop-summaries/agent-sessions/dace6fcc-5162-4f37-90bf-d02a496ffdb1.json",
+        "client": "codex",
+        "parent": {
+          "client": "claude",
+          "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+        },
+        "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+        "threadOrConversationId": "01a2759c-22eb-7a80-8083-c8ea647f06e3"
+      },
+      "revision": 1,
+      "run": "proof-backlog-stages-2-3",
       "selectionRule": "previous",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     },
     {
       "bindingPoint": "phase-start",
