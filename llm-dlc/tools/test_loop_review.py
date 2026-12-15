@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, recheck, rules
+from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, recheck, rules
 from test_viewer_snapshot_jobs import fixture
 
 
@@ -46,6 +46,19 @@ class Review(unittest.TestCase):
                 branch.check(dict(proposal, **change), saved, row, original)
         with self.assertRaisesRegex(ValueError, "independent"):
             branch.draft(saved, row, dict(original, needs=[dict(job="other")]), "20261215-000000")
+
+        fresh = dict(job, id=proposal["id"], attempt=proposal["id"] + ".001.test", collectedAt="later",
+                     explicit=300, timeout=300, steps=[dict(index=1, explicit=None, timeout=300, wall=1)])
+        packet = dict(schema=observation.SCHEMA, revision="b" * 40, links=proposal["links"], fact=fresh,
+                      test=dict(executed=1, skipped=0, minimum=1, failed=0, errors=0, unmet=False),
+                      worker=dict(status="passed", network="none", fulfillment="fulfilled", exit=0,
+                                  overran=False, stoppedFor=None))
+        observation.check(packet, saved, row)
+        for changed in (dict(fact=dict(fresh, sourceCommit="b" * 40)), dict(links=dict(proposal["links"], loopRequests=[])),
+                        dict(test=dict(packet["test"], executed=0, skipped=1))):
+            with self.assertRaises(ValueError):
+                observation.check(dict(packet, **changed), saved, row)
+        self.assertTrue(row["open"])
 
     def test_recheck_joins_by_identity_and_refuses_a_replaced_exception(self):
         old = history()

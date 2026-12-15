@@ -4,7 +4,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from . import ROOT
 
-MODULES = ("__init__", "bundle", "delivery", "edits", "engine", "files", "page", "projection", "recheck")
+MODULES = ("__init__", "bundle", "delivery", "edits", "engine", "files", "observation", "page", "projection", "recheck")
 
 
 def reader():

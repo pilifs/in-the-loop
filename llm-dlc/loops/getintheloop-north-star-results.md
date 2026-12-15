@@ -12,6 +12,40 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## One fresh test branch
+
+The [sampling experiment](../tools/loop_review/examples/test-sampling.json) changes 476 test requests on the same 4,031 jobs.
+It starts stall checks after 2% of the estimate with a 12-second floor.
+It preserves 3,249 decisions, leaves 306 gaps and has no surprises or baseline violations.
+Of 361 jobs newly over a threshold, 347 passed historically.
+One selected command went to the real queue.
+[Reproduce the selection and return the observation](../tools/loop_review/branch.md)
+
+The [original JVM schedule test](../../verification/results/2026/12/09/20261209-042850-schedule-explorer-after-round-2-s-fixes-a3cc5589342d/result.json) passed in 47.715 seconds with a 2,400-second threshold.
+The [independent job](../../verification/jobs/2026/12/15/20261215-222714-loop-test-3987b37db0c948beb66b.json) used that script at the original source `4858c5af95a937057d18bab9ff29e3d792cc3619`.
+The branch disabled external networking, required an executed test and returned no file patch.
+The worker recorded the 12-second threshold, a 0.201-second step and 14 seconds elapsed including preparation.
+The step failed before sampling.
+The [test’s JDK check](../../examples/tools/targets/test_schedule_explorer.py) reported no JDK with the debugger interface.
+The test reader found one skip and zero executed tests.
+No schedule or cancellation behavior was established.
+
+**Retry condition.** A later attempt needs a JDK visible inside the isolated worker, with `bin/javac` and `jdk.jdi` in the selected runtime’s module list.
+This host’s compiler is under the home directory, and the step reported an empty home.
+The evidence does not distinguish a missing compiler from a failed module check.
+To check individual samples it also needs a runner that emits the step journal.
+No retry was submitted.
+
+The result is on collector revision `3222eda26bd2df7b7cf33c358efedc8488557ddf`.
+The declaration there is embedded in the receipt.
+Reconciliation against Git reproduced the submitted work, the log digest and the test count.
+The report with the observation saved the original receipt byte for byte and retained all 476 historical outcomes as open.
+The standalone reader verified the review and attached observation in a median 224.4 ms across seven fresh processes on the same host with warm files, no executable search path and no site packages.
+This includes interpreter startup, pin checks and terminal output, excluding Git import and HTML.
+A Git rebuild with HTML took 5.8 seconds.
+Local Chromium opened the selected job at widths of 390 and 1,280 pixels.
+The offline reader rejected five edited observations, including one claiming a pass with zero executed tests.
+
 ## One setup launch across a watcher restart
 
 A [recovery experiment](../../verification/replay/README.md) found a change to make in the factory itself.

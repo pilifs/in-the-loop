@@ -24,16 +24,20 @@ def save(path, document):
     return sha
 
 
-def load(path, expected=None):
+def read(path, expected=None):
     sha, separator, data = Path(path).read_bytes().partition(b"\n")
     if not separator or not data.endswith(b"\n") or digest(data[:-1]).encode() != sha:
         raise ValueError("history digest mismatch or truncated history")
     if expected and sha.decode() != expected:
         raise ValueError("history differs from supplied pin")
-    doc = json.loads(data)
+    return json.loads(data), sha.decode()
+
+
+def load(path, expected=None):
+    doc, sha = read(path, expected)
     if doc["schema"] != HISTORY or not re.fullmatch("[0-9a-f]{40}", doc["revision"]):
         raise ValueError("unsupported history or invalid revision")
-    return doc, sha.decode()
+    return doc, sha
 
 
 def source_digest(module):

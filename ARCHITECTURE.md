@@ -281,7 +281,9 @@ The run controller, worker view and admission workflow read the same [run record
 [The engine](llm-dlc/tools/loop_review/engine.py) checks the baseline, compares a proposed budget or duration warning and leaves changed worker requests unanswered.
 [The local CLI](llm-dlc/tools/loop.py) can capture, replay, diff and verify a review, including its preceding proposal.
 [Branching a changed request](llm-dlc/tools/loop_review/branch.md) rebuilds a review from Git and drafts one independently submitted test with its original script, pinned source, proposed threshold and a new job ID.
-[The branch reader](llm-dlc/tools/loop_review/branch.py) checks the job against that selection.
+[The branch reader](llm-dlc/tools/loop_review/branch.py) checks the job against that selection and rebuilds the test count from a digest-matched, collected step log.
+[The portable observation](llm-dlc/tools/loop_review/observation.py) binds a separate attempt to a changed request and leaves the original outcome open.
+The reader can verify the attachment offline against a pin or reimport both histories from Git.
 Only the runner acts on live jobs.
 The [assembly inbox rule](llm-dlc/tools/inbox_policy.py) decides which deliveries the watcher flags and also applies to [reconciled notifications](llm-dlc/tools/loop_review/delivery.py) in a policy review.
 The [package writer](llm-dlc/tools/loop_review/bundle.py) signs a numbered import with individual commitments to the original evidence.

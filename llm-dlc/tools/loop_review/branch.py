@@ -5,9 +5,11 @@ and neither producing nor checking the draft submits, commits or runs a job.
 """
 from datetime import datetime, timezone
 import json
+from pathlib import Path
 import re
+import tempfile
 
-from . import ROOT, capture, digest, encode, files
+from . import ROOT, capture, digest, encode, files, observation
 from viewer_snapshot import job_history
 from viewer_snapshot.snapshot_inventory import Audit
 
@@ -84,7 +86,7 @@ def draft(saved, row, job, stamp):
 
 
 def check(job, saved, row, original):
-    if not re.fullmatch(r"\d{8}-\d{6}-loop-test-[a-f0-9]{20}", job["id"]):
+    if not observation.ID.fullmatch(job["id"]):
         raise ValueError("not a loop test branch")
     wanted = draft(saved, row, original, job["id"][:15])
     actual = {k: v for k, v in job.items() if k not in ("$schema", "submitted")}
@@ -92,7 +94,67 @@ def check(job, saved, row, original):
         raise ValueError("job differs from the reviewed branch")
 
 
+def collect(git, saved, row, original, key):
+    """Check the fresh occurrence without supplying a historical answer to a different request."""
+    import evidence
+    import layout
+
+    job, result, refs = recorded(git, key)
+    check(job, saved, row, original)
+    if not result:
+        raise ValueError("no collected branch result in this tree")
+    sources = {s["format"]: s for s in refs if s["disposition"] == "imported"}
+    if not {"itl-job-result/v2", "verification-results-index/v1"} <= sources.keys():
+        raise ValueError("branch needs a collected result and matching index")
+    result_path = sources["itl-job-result/v2"]["locator"]
+    fact = capture.project(job, result, {}, [])
+    if len(result["steps"]) != 1:
+        raise ValueError("branch has no single recorded test step")
+    step, = result["steps"]
+    spec, = job["steps"]
+    if (step.get("cwd") != spec.get("cwd", ".") or step["network"].get("mode") != "none"
+            or step["network"].get("enforced") is not True or result["outputs"]):
+        raise ValueError("branch isolation or command context differs")
+    log = step["log"]
+    if log["truncated"] is not False or not re.fullmatch(r"logs/[a-z0-9-]+\.log", log["path"]):
+        raise ValueError("full branch log required")
+    path = result_path.removesuffix("result.json") + log["path"]
+    if layout.result_id_of(path) != (key, log["path"]):
+        raise ValueError("unrelated branch log")
+    raw = git.read_many([path]).get(path)
+    if raw is None or digest(raw) != log["sha256"]:
+        raise ValueError("branch log digest mismatch")
+    base = Path.home() / ".cache/in-the-loop"
+    base.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=base) as folder:
+        copy = Path(folder) / "log"
+        copy.write_bytes(raw)
+        tests = evidence.tests(spec["promises"]["tests"], Path(folder), copy)
+    if step["status"] in ("passed", "failed") and encode(step.get("evidence")) != encode([tests]):
+        raise ValueError("test count differs from the branch log")
+    return dict(schema=observation.SCHEMA, revision=git.sha, links=job["links"],
+                embedded="embedded itl-job/v2" in sources,
+                resultPath=result_path, logPath=path, receiptSha256=sources["itl-job-result/v2"]["sha256"],
+                fact=fact, test=dict(executed=tests["executed"], skipped=tests["skipped"], failed=tests["failed"],
+                                    errors=tests["errors"], source=tests["source"], unmet=bool(tests["unmet"]),
+                                    minimum=spec["promises"]["tests"]["min"]),
+                worker=dict(logSha256=log["sha256"], status=step["status"], exit=step["exitCode"],
+                            network="none", fulfillment=result["fulfillment"]["state"],
+                            overran=step["overranTimeout"], stoppedFor=step["stoppedFor"],
+                            cpu=step["cpuSeconds"], peakBytes=step["peakMemoryBytes"]))
+
+
+def from_git(revision, saved, row, original, key):
+    if not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("supply the exact collector revision")
+    packet = collect(capture.LocalTree(ROOT, revision), saved, row, original, key)
+    observation.check(packet, saved, row)
+    return packet
+
+
 def run(args):
+    if bool(args.result) != bool(args.rev) or args.result and not args.out:
+        raise ValueError("return a branch with --result ID --rev COMMIT --out FILE")
     saved, row, original = selected(args.receipt, args.job)
     if args.check_job:
         job = json.loads(args.check_job.read_bytes())
@@ -101,6 +163,12 @@ def run(args):
         return 0
     if args.out.resolve().is_relative_to(ROOT):
         raise ValueError("write the draft outside the checkout, separate from the queue")
+    if args.result:
+        packet = from_git(args.rev, saved, row, original, args.result)
+        sha = files.save(args.out, packet)
+        print("Private branch observation · SHA-256", sha)
+        observation.describe(packet, source=True)
+        return 0
     job = draft(saved, row, original, datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"))
     files.put(args.out, json.dumps(job, indent=2).encode() + b"\n")
     r = job["resources"]

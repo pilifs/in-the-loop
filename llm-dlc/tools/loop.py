@@ -20,11 +20,13 @@ def parser():
         capture = commands.add_parser("capture", help="import committed specifications and collector receipts")
         capture.add_argument("history", type=Path)
         capture.add_argument("--rev", help="commit or branch (defaults to the committed workspace parent)")
-        branch = commands.add_parser("branch", help="draft or check a fresh test at one changed request", allow_abbrev=False)
+        branch = commands.add_parser("branch", help="draft, check or return a fresh test at one changed request", allow_abbrev=False)
         branch.add_argument("receipt", type=Path, help="original review to verify against Git")
         branch.add_argument("--job", required=True, help="historical job ID")
+        branch.add_argument("--result", help="return a fresh test observation by job ID")
+        branch.add_argument("--rev", help="exact commit with the collected result and its log")
         target = branch.add_mutually_exclusive_group(required=True)
-        target.add_argument("--out", type=Path, help="draft one submission outside the checkout")
+        target.add_argument("--out", type=Path, help="write the submission draft or observation outside the checkout")
         target.add_argument("--check-job", type=Path, help="compare a draft or job declaration with the reviewed request")
         pack = commands.add_parser("pack", help="sign a review with job identities withheld", allow_abbrev=False)
         pack.add_argument("history", type=Path)
@@ -63,6 +65,8 @@ def parser():
         p.add_argument("--html", type=Path, help="write a standalone interactive review")
         if command == "verify":
             p.add_argument("receipt", type=Path, help="receipt or standalone signed package")
+            p.add_argument("--branch", type=Path, help="attach a separately executed test observation")
+            p.add_argument("--expect-branch", help="require this SHA-256 for the attached observation")
             p.set_defaults(against_git=False, restore=None)
             if not PORTABLE:
                 p.add_argument("--against-git", action="store_true", help="also rebuild the history from the recorded commit")
@@ -71,7 +75,7 @@ def parser():
         if command in ("diff", "verify"):
             p.add_argument("--publisher", help="require this SHA-256 fingerprint of the package signer")
             p.add_argument("--open", action="append", type=Path, help="verify and display a separate job opening (repeatable)")
-            p.add_argument("--check", action="store_true", help="also exit 1 for unexpected differences")
+            p.add_argument("--check", action="store_true", help="also exit 1 for unexpected differences or a failed test branch")
         if command == "diff":
             p.add_argument("--from-review", type=Path, help="verify and inherit an earlier proposal")
             p.add_argument("--multiplier", type=float, help="multiple of the duration estimate (default 4)")
@@ -223,10 +227,32 @@ def signed_review(args, package, receipt):
         if args.restore:
             files.put(args.restore, encode(files.receipt(restored)) + b"\n")
         print("Reproduced the import and checked each opening against Git.", file=sys.stderr)
-    return report, evidence
+    return report, evidence, None
+
+
+def attached(args, report):
+    from loop_review import observation
+    packet, _ = files.read(args.branch, args.expect_branch)
+    key, = packet["links"]["jobs"]
+    row = next((r for r in report["rows"] if r["id"] == key), None)
+    if not row or not row["open"]:
+        raise ValueError("branch needs its original changed request")
+    if args.job and args.job != key:
+        raise ValueError("branch belongs to a different job")
+    saved = files.receipt(report)
+    observation.check(packet, saved, row)
+    if args.against_git:
+        from loop_review import branch, capture
+        job, _, _ = branch.recorded(capture.LocalTree(capture.ROOT, report["revision"]), key)
+        rebuilt = branch.from_git(packet["revision"], saved, row, job, packet["fact"]["id"])
+        if encode(packet) != encode(rebuilt):
+            raise ValueError("branch observation differs from pinned Git result")
+    return packet
 
 
 def evaluate(args):
+    if getattr(args, "expect_branch", None) and not args.branch:
+        raise ValueError("--expect-branch needs --branch")
     if getattr(args, "restore", None) and not args.against_git:
         raise ValueError("--restore requires a signed package and --against-git")
     if args.command in ("verify", "diff"):
@@ -236,6 +262,8 @@ def evaluate(args):
         if json_input:
             document = bundle.read(path)
             if "body" in document:
+                if getattr(args, "branch", None):
+                    raise ValueError("attach a fresh branch to the review with original job identities")
                 receipt = args.receipt if args.command == "verify" and args.history else None
                 return signed_review(args, document, receipt)
         if args.open or args.publisher or getattr(args, "restore", None):
@@ -252,17 +280,23 @@ def evaluate(args):
         if args.expect and args.expect != sha:
             raise ValueError("source history differs from supplied pin")
         print("Rebuilt from the pinned Git tree.", file=sys.stderr)
-        sys.addaudithook(offline)
+        if not args.branch:
+            sys.addaudithook(offline)
     else:
         if not args.history:
             raise ValueError("supply a history, a signed package or --against-git")
         sys.addaudithook(offline)
         history, sha = files.load(args.history, args.expect)
+    packet = None
     if args.command == "verify":
         report = files.verify(args.receipt, history, sha)
+        if args.branch:
+            packet = attached(args, report)
+            if args.against_git:
+                sys.addaudithook(offline)
     else:
         report = proposal(args, history, sha) if args.command == "diff" else engine.review(history, sha, engine.DEFAULT)
-    return report, None
+    return report, None, packet
 
 
 def main():
@@ -298,7 +332,7 @@ def main():
         files.put(args.out, encode(opened) + b"\n")
         print("Wrote one private opening. It includes the original job identity, sources and available lineage.")
         return 0
-    report, evidence = evaluate(args)
+    report, evidence, packet = evaluate(args)
     if args.command == "verify":
         print("Review reproduced.", file=sys.stderr)
     if evidence and (args.job or args.json or args.html):
@@ -315,19 +349,28 @@ def main():
                 detail["promotion"] = {k: v for k, v in tag.items() if k not in ("matches", "queueMatches")}
                 detail["promotion"].update(jobMatched=args.job in tag["matches"], queueMatched=args.job in tag["queueMatches"])
             row = dict(row, opening=evidence["opened"].get(args.job), disclosure=detail)
+        if packet:
+            row = dict(row, freshBranch=packet, sourceChecked=args.against_git)
         print(json.dumps(row, indent=2, sort_keys=True))
     elif args.json:
-        sys.stdout.buffer.write(encode(dict(report, disclosure=evidence) if evidence else report) + b"\n")
+        full = dict(report, disclosure=evidence) if evidence else report
+        if packet:
+            full = dict(report, freshBranch=packet, sourceChecked=args.against_git)
+        sys.stdout.buffer.write(encode(full) + b"\n")
     else:
         describe(report, evidence)
+        if packet:
+            from loop_review import observation
+            observation.describe(packet, source=args.against_git)
     if getattr(args, "save", None):
         files.put(args.save, encode(files.receipt(report)) + b"\n")
     if args.html:
         from loop_review import page
-        files.put(args.html, page.render(report, evidence).encode())
+        files.put(args.html, page.render(report, evidence, branch=packet, checked=bool(packet and args.against_git)).encode())
     print(f"Read, verify and render · {(time.perf_counter()-started)*1000:.0f} ms", file=sys.stderr)
     s = report["summary"]
-    return int(bool(s["violations"] or (getattr(args, "check", False) and s["unexpected"])))
+    failed_branch = packet and packet["fact"]["status"] != "passed"
+    return int(bool(s["violations"] or (getattr(args, "check", False) and (s["unexpected"] or failed_branch))))
 
 
 if __name__ == "__main__":

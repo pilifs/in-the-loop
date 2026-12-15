@@ -7,13 +7,14 @@ from . import edits
 from .engine import DEFAULT, PURPOSES
 
 
-def render(report: dict, evidence=None, comparison=None) -> str:
+def render(report: dict, evidence=None, comparison=None, *, branch=None, checked=False) -> str:
     """Allow only the fixed program and stylesheet. Report values enter the DOM as text."""
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
     view = dict(report, baseline=DEFAULT, disclosure=evidence, alternate=edits.alternatives(report),
-                parent=edits.identity(report), allPurposes=PURPOSES, comparison=comparison)
+                parent=edits.identity(report), allPurposes=PURPOSES, comparison=comparison,
+                branch=branch, sourceChecked=checked)
     payload = json.dumps(view, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(STYLE)}; script-src {integrity(SCRIPT)}")
@@ -168,10 +169,11 @@ main {padding-bottom:36px}
 SCRIPT = r"""
 "use strict";
 const el = id => document.getElementById(id);
-const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,comparison}
+const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,comparison,branch,sourceChecked}
   = JSON.parse(el("report").textContent);
 let rows = original;
 const jobs = new Set(), purposes = new Set();
+const branched = branch?.links.jobs[0];
 const opened = new Map(Object.entries(disclosure?.opened ?? {}));
 const promotion = disclosure?.promotion;
 const promoted = new Set(promotion?.matches ?? []), complete = new Set(promotion?.queueMatches ?? []);
@@ -262,6 +264,25 @@ const outcomes = {preserved:"Preserved", intended:"Intended", unexpected:"Unexpe
 function badge(parent, row) {
   add(parent, "span", outcomes[row.outcome], "tag " + row.outcome);
 }
+function fresh(panel, retained) {
+  const {fact, worker, test} = branch;
+  const step = fact.steps[0];
+  const box = add(panel, "div", null, "notice" + (fact.status === "passed" ? "" : " flag"));
+  add(box, "strong", "Fresh branch · " + fact.status + " · " + test.executed + " tests executed · " + test.skipped + " skipped");
+  add(box, "p", "Step ran for " + duration(step.wall) + " with stall checks after " + duration(step.timeout)
+    + ". " + (worker.overran ? "It crossed the threshold." : "No overrun recorded."));
+  if (test.unmet) add(box, "p", "The test promise was unmet. Inspect the step log before another attempt.");
+  if (retained) add(box, "p", "This separate attempt used the earlier proposal. The draft keeps the original rule here.");
+  const details = section(panel, "Fresh execution and evidence");
+  fields(details, {"Fresh job":fact.id, "Attempt":fact.attempt,
+    "Verification":sourceChecked ? "Collector receipt, test log and request checked against Git" : "Local import · source unchecked",
+    "Test evidence":test.source, "Job elapsed":duration(fact.wall), "Step CPU":duration(worker.cpu),
+    "External networking":"Disabled", "Progress journal":step.journal && !step.journal.truncated ? "Checked" : "Unavailable",
+    "Runner":fact.runnerCommit, "Worker source":fact.sourceCommit, "Collector revision":branch.revision,
+    "Job declaration":branch.embedded ? "Embedded in receipt" : "Separate file"});
+  source(details, branch.logPath, worker.logSha256);
+  source(details, branch.resultPath, branch.receiptSha256);
+}
 function inspect(row) {
   const panel = el("job");
   panel.replaceChildren();
@@ -295,6 +316,7 @@ function inspect(row) {
   }
   for (const message of row.violations) add(panel, "div", "Invariant violation · " + message, "notice alert");
   if (retained && changed) add(panel,"div","Draft exception · This job uses its original policy.","notice");
+  if (row.id === branched) fresh(panel, retained);
   if (row.open) add(panel, "div", "The timeout changes the worker request. The outcome and duration warning remain open.", "notice");
   else if (row.reason && row.before.warning !== row.after.warning)
     add(panel,"div","Step time reached " + ratio(e.ratio) + " the estimate. " +
@@ -374,6 +396,7 @@ if (additions.size) labels.added = "Added jobs";
 if (newRisk.size) labels.risks = "New passing crossings";
 if (coveredAdditions.size) labels.covered = "New passes covered";
 if (inbox?.linked) labels.inboxChanges = "Inbox changes";
+if (branch) labels.fresh = "Fresh branch";
 if (opened.size) labels.opened = "Opened";
 if (complete.size) labels.complete = "Queue to promotion";
 const buttons = new Map();
@@ -417,6 +440,7 @@ function refresh(target) {
   for (const [key,button] of buttons) button.setAttribute("aria-pressed", filter === key);
   matches = rows.filter(r => {
     const hit = filter === "total" || filter === r.outcome || (filter === "open" && r.open)
+      || (filter === "fresh" && r.id === branched)
       || (filter === "added" && additions.has(r.id))
       || (filter === "risks" && newRisk.has(r.id) && crossing(r))
       || (filter === "covered" && coveredAdditions.has(r.id))
@@ -446,7 +470,7 @@ const crossing = row => row.steps.some(s => s.crossed);
 const differs = row => row.outcome === "unexpected" || row.outcome === "intended";
 const outside = allPurposes.filter(k => !policy.allow.includes(k) && !policy.keep.includes(k));
 function update() {
-  const target = selected?.id ?? byId.get(location.hash.slice(1))?.id ?? inbox?.first ??
+  const target = selected?.id ?? byId.get(location.hash.slice(1))?.id ?? branched ?? inbox?.first ??
     comparison?.newPassingCrossings[0] ?? comparison?.additions.coveredPasses[0] ??
     comparison?.lostCoverage[0] ?? summary.first;
   const editing = !!(purposes.size || jobs.size);
@@ -463,7 +487,7 @@ function update() {
       if (row.evidence.status === "passed") preview.crossingPasses++;
     }
   }
-  const counts = {...preview, total:rows.length, opened:opened.size, complete:complete.size};
+  const counts = {...preview, total:rows.length, fresh:branch ? 1 : 0, opened:opened.size, complete:complete.size};
   if (comparison) {
     const added = rows.filter(r => additions.has(r.id));
     counts.added = added.length;
