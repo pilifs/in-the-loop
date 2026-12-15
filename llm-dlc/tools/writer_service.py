@@ -219,6 +219,10 @@ class Service:
                 reason, admitted = restart_reason(auth, self.loaded)
                 if os.environ.get(CARRY, self.loaded) != self.loaded:
                     reason = "handover-inputs-changed"
+                # A failed preflight describes only that candidate. Preserve the
+                # one-attempt limit even if the checkout recovers or changes.
+                if reason != "new-code" or admitted != self.report.get("admitted"):
+                    self.report.pop("intervention", None)
                 try:
                     grant = control.selected(auth)
                 except (ValueError, KeyError, TypeError, OSError, sqlite3.Error):

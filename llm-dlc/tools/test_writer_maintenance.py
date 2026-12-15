@@ -20,8 +20,6 @@ import writer_service as service
 import writer_upcoming
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 
@@ -157,6 +155,21 @@ class Maintenance(unittest.TestCase):
         called.assert_called_once()
         self.assertEqual(service.handover(a, expected, [], called.call_args.args[2], run=self.fail,
                                           replace=self.fail), "restart-limit")
+
+    @cost("tool")
+    def test_failed_handover_does_not_mask_a_later_restart_reason(self):
+        worker = service.Service(self.authority, 15, auto=True)
+        checks = [("new-code", "new"), ("new-code", "new"), ("dirty-or-unrefreshed", "new"),
+                  (None, worker.loaded), ("incompatible-writer", worker.loaded)]
+        warnings = []
+        with (mock.patch.object(service, "restart_reason", side_effect=checks),
+              mock.patch.object(service, "handover", return_value="preflight-failed") as replace,
+              mock.patch.object(service.time, "sleep"), mock.patch.object(writer_upcoming, "refresh"),
+              mock.patch("writer_effects.maintenance", return_value=[]), self.assertRaises(StopIteration)):
+            worker.run(None, [], once=False, log=lambda _: warnings.append(worker.report["restart"]))
+        replace.assert_called_once()
+        self.assertEqual(warnings, ["preflight-failed", "dirty-or-unrefreshed", "incompatible-writer"])
+        self.assertNotIn("intervention", control.health(self.authority))
 
 
 

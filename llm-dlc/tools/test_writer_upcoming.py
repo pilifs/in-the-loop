@@ -182,6 +182,26 @@ class Projection(unittest.TestCase):
 
 
 class PrivateCache(unittest.TestCase):
+    def test_backlog_preview_is_local_to_one_writer_and_ledger(self):
+        with (tempfile.TemporaryDirectory() as directory, mock.patch.object(upcoming, "_preview", None),
+              mock.patch("writer_backlog.reconcile") as preview):
+            boundary = {"base": "shared", "control": "active"}
+            preview.side_effect = [{"commit": commit, "base": "shared", "commands": [], "deliveries": [],
+                                    "preserved": []} for commit in ("one", "two", "restored")]
+            for revision in ("one", "two"):
+                root = Path(directory) / revision
+                root.mkdir()
+                ledger = root / "events.sqlite"
+                ledger.touch()
+                writer = mock.Mock(directory=root)
+                self.assertEqual(upcoming._backlog(writer, 10, boundary)["revision"], revision)
+                self.assertEqual(upcoming._backlog(writer, 11, boundary)["revision"], revision)
+            replacement = root / "replacement"
+            replacement.touch()
+            replacement.replace(ledger)
+            self.assertEqual(upcoming._backlog(writer, 12, boundary)["revision"], "restored")
+            self.assertEqual(preview.call_count, 3)
+
     @cost("tool")
     def test_cache_reads_are_private_atomic_filtered_and_never_trigger_refresh(self):
         with benchmark_upcoming.fixture(20, 40) as (writer, jobs):

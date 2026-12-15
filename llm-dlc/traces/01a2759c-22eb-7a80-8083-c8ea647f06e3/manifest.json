@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-14T17:31:37.257Z",
-  "ended": "2026-12-15T19:05:41.431Z",
-  "duration_seconds": 92044,
+  "ended": "2026-12-15T19:07:39.296Z",
+  "duration_seconds": 92162,
   "stats": {
     "turns": 9,
-    "api_calls": 1313,
-    "tool_calls": 2406,
-    "tool_errors": 42,
+    "api_calls": 1327,
+    "tool_calls": 2432,
+    "tool_errors": 43,
     "compactions": 4,
     "peak_context_tokens": 458311,
     "usage": {
-      "input_tokens": 1878641,
-      "output_tokens": 384625,
-      "cache_read_input_tokens": 352494422,
+      "input_tokens": 1886729,
+      "output_tokens": 388147,
+      "cache_read_input_tokens": 354879222,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1227,
-    "Bash": 1120,
-    "apply_patch": 21,
+    "exec": 1241,
+    "Bash": 1128,
+    "apply_patch": 25,
     "send_message": 21,
     "spawn_agent": 6,
     "followup_task": 5,
@@ -45,6 +45,10 @@
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/sync_commands/writer.py",
     "llm-dlc/tools/test_queue_keeping.py",
+    "llm-dlc/tools/test_writer_maintenance.py",
+    "llm-dlc/tools/test_writer_upcoming.py",
+    "llm-dlc/tools/writer_service.py",
+    "llm-dlc/tools/writer_upcoming.py",
     "verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
     "verification/experiments/proof-backlog-stages-2-3/collate_backlog23.py",
     "verification/experiments/proof-backlog-stages-2-3/numbered.py",
@@ -111,24 +115,24 @@
     {
       "index": 4,
       "started": "2026-12-15T18:46:20.268Z",
-      "ended": "2026-12-15T19:05:41.431Z",
+      "ended": "2026-12-15T19:07:39.296Z",
       "turns": 2,
-      "api_calls": 38,
+      "api_calls": 52,
       "usage": {
-        "input_tokens": 157035,
-        "output_tokens": 10209,
-        "cache_read_input_tokens": 3831592,
+        "input_tokens": 165123,
+        "output_tokens": 13731,
+        "cache_read_input_tokens": 6216392,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 166122
+      "peak_context_tokens": 174054
     }
   ],
   "log": {
-    "sha256": "3549c0025dbb39c7e59500df07168f0fb6493de37c3039099617a0f597dbc992",
-    "bytes": 15299929,
-    "lines": 10357,
+    "sha256": "757b8d5184351645b92bc5ca4a5f9c6d030584f31424b95e1cc88b9ce275ff39",
+    "bytes": 15377775,
+    "lines": 10469,
     "gzip_bytes": null,
-    "cutId": "2908ee81726e5131092f08d15f263c9baffde76cb27ed127361bd0f9010eeddb",
+    "cutId": "e6e974b1dd77f1689ce1332df45637eab669afa91ef4e65f59ce0aeb0caac0f3",
     "generation": 1,
     "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3"
   },
@@ -397,6 +401,14 @@
       "summary": "Preserve watcher alerts and reject revoked setup permits",
       "body": "A failed single-run collection used to discard pending service alerts. Keep them with the results until delivery, and compare early setup jobs with the current run, family and preparation generation before delegated work. Both regressions reproduced before the fix. All 70 keeper, service, forecast and early setup tests passed. The isolated rehearsal verified two admissions and one owner notice. Test inventory lint passed.",
       "log_sha256": "3549c0025dbb39c7e59500df07168f0fb6493de37c3039099617a0f597dbc992"
+    },
+    {
+      "change_id": "llrsxwnosnykonwvvnkllnruznswpzrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep maintenance diagnostics tied to the current writer and code",
+      "body": "Isolate the dated backlog preview by writer, ledger and control identity. Clear a prior handover intervention as soon as its candidate or restart condition changes while retaining the one-attempt limit. Reproduced both stale answers before fixing them. All 38 targeted observer, maintenance, backlog, private writer, workflow and gate tests passed along with test cost lint.",
+      "log_sha256": "757b8d5184351645b92bc5ca4a5f9c6d030584f31424b95e1cc88b9ce275ff39"
     }
   ],
   "logs": {
@@ -694,6 +706,15 @@
       "lines": 10357,
       "gzip_bytes": null,
       "cutId": "2908ee81726e5131092f08d15f263c9baffde76cb27ed127361bd0f9010eeddb",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "757b8d5184351645b92bc5ca4a5f9c6d030584f31424b95e1cc88b9ce275ff39": {
+      "url": null,
+      "bytes": 15377775,
+      "lines": 10469,
+      "gzip_bytes": null,
+      "cutId": "e6e974b1dd77f1689ce1332df45637eab669afa91ef4e65f59ce0aeb0caac0f3",
       "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
       "generation": 1
     }

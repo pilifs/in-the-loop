@@ -165,11 +165,16 @@ def _backlog(writer, now, boundary):
     import writer_backlog
 
     global _preview
-    if not _preview or _preview["base"] != boundary["base"] or not 0 <= now - _preview["observedAt"] < 1800:
-        preview = writer_backlog.reconcile(writer, dry_run=True)
-        _preview = {"observedAt": now, "revision": preview["commit"], "base": preview["base"],
-                    **{key: len(preview[key]) for key in ("deliveries", "commands", "preserved")}}
-    return _preview
+    # Colocated installations and a restored ledger may share a base commit.
+    ledger = (writer.directory / "events.sqlite").stat()
+    identity = (writer.directory.resolve(), ledger.st_dev, ledger.st_ino, boundary["base"], boundary["control"])
+    if _preview and _preview[0] == identity and 0 <= now - _preview[1]["observedAt"] < 1800:
+        return _preview[1]
+    preview = writer_backlog.reconcile(writer, dry_run=True)
+    summary = {"observedAt": now, "revision": preview["commit"], "base": preview["base"],
+               **{key: len(preview[key]) for key in ("deliveries", "commands", "preserved")}}
+    _preview = identity, summary
+    return summary
 
 
 def _materialize(writer, root, clock, read_jobs):
