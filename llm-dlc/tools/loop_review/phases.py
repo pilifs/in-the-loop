@@ -226,6 +226,9 @@ def run(args, offline):
     sha = digest(encode(report))
     if args.expect and args.expect != sha:
         raise ValueError("phase report differs from the supplied pin")
+    if args.html:
+        from . import files, phase_page
+        files.put(args.html, phase_page.render(report, sha).encode())
     if args.json:
         print(encode(report).decode())
     else:

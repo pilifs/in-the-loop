@@ -22,11 +22,18 @@ git show "$rev:$case_dir/assembly/$generation/brief.md" > "$work/fork.md"
 python3 "$tool" phases --rev "$rev" --generation "$generation" --brief "$work/fork.md"
 printf '\nIn the setup report, identify which deployment each test actually exercised.\n' >> "$work/fork.md"
 python3 "$tool" phases --rev "$rev" --generation "$generation" --brief "$work/fork.md" \
-  --expect 7dcc25001b2f1ac0e1507ab5c382eef86595aeab0db307dd4b4cccba38188a5f
+  --html "$work/phases.html" --expect 7dcc25001b2f1ac0e1507ab5c382eef86595aeab0db307dd4b4cccba38188a5f
 ```
 
+Open `phases.html` to see the first changed launch.
+Select **Domain** for the dependency and its two original task receipts.
+To see how the reader found a replaced handoff, search for `10df6e5d680b` and select **Domain**.
+**First change** returns to the proposal.
+The filters count individual phases and show the surrounding generation for context.
+The file includes all rows, even under a filter. The browser displays the comparison without running any rules.
+
 **Preserved** means that the phase inputs compared here agree.
-**Fresh** marks the first changed launch that needs a separate execution.
+**Needs work** (`fresh` in JSON) marks the first changed launch that needs a separate execution.
 **Dependent** means that the earlier launch prevents using the later decision.
 **Unknown** means that the baseline lacks evidence.
 The totals include every recorded phase start, even with one generation selected for editing.

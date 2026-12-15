@@ -27,6 +27,7 @@ def parser():
         phases.add_argument("--generation", help="focus on one generation and restrict changes to it")
         phases.add_argument("--brief", type=Path, help="compare a replacement frozen brief for this generation")
         phases.add_argument("--expect", metavar="SHA256", help="require this digest of the complete phase report")
+        phases.add_argument("--html", type=Path, help="write a standalone interactive phase review")
         phases.add_argument("--json", action="store_true", help="show each input and the first unsupported decision")
         branch = commands.add_parser("branch", help="draft, check or return a fresh test at one changed request", allow_abbrev=False)
         branch.add_argument("receipt", type=Path, help="original review to verify against Git")
