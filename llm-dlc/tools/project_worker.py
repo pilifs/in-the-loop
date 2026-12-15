@@ -55,7 +55,62 @@ def held_trees(task):
     return [Path(row["read"]).expanduser() for row in (operation.get("door") or {}).get("held") or [] if row.get("read")]
 
 
-def rebuilt(handoff, task, work, fresh=False):
+def retained_jars(handoff, task, work):
+    """Reuse setup's retained built artifacts tree when mounted and every required JAR matches setup's record by
+    exact bytes or entry-level digest (`archives.bound == 'entries'`). Returns None on any mismatch or absence so
+    `rebuilt()` falls back to rebuilding from source."""
+    raw_dir = os.environ.get("ITL_RETAINED_JARS")
+    if not raw_dir:
+        return None
+    retained_root = Path(raw_dir)
+    if not retained_root.is_dir():
+        return None
+    expected_tree = os.environ.get("ITL_RETAINED_JARS_DIGEST")
+    if expected_tree:
+        from readiness import read_digest
+        if read_digest(retained_root)[0] != expected_tree:
+            return None
+    jars = deepcopy(original_jars(handoff, task))
+    changes = []
+    sources = {}
+    for side, entries in jars.items():
+        side_root = retained_root / side
+        if not side_root.is_dir():
+            return None
+        for row in entries:
+            try:
+                source = staged_path(side_root, row, task.get("staged"))
+            except Problem:
+                return None
+            if not source.is_file():
+                return None
+            actual = digest(source.read_bytes())
+            if actual != row["sha256"]:
+                try:
+                    bound = rebuilt_jar(source, row, actual, None)
+                except Problem:
+                    return None
+                changes.append({"side": side, **bound})
+                row["sha256"] = actual
+            sources[side, row["name"]] = source
+    kept = work / "jars"
+    for side, entries in jars.items():
+        side_dest = kept / side
+        side_dest.mkdir(parents=True, exist_ok=True)
+        for row in entries:
+            shutil.copyfile(sources[side, row["name"]], side_dest / row["name"])
+        runtime_dir = retained_root / side / "runtime"
+        if runtime_dir.is_dir():
+            shutil.copytree(runtime_dir, side_dest / "runtime", dirs_exist_ok=True)
+    return kept, jars, changes
+
+
+def rebuilt(handoff, task, work, fresh=False, *, allow_retained=True, meta=None):
+    if allow_retained and (reused := retained_jars(handoff, task, work)) is not None:
+        if meta is not None:
+            meta["retained"] = True
+            meta["retainedDigest"] = os.environ.get("ITL_RETAINED_JARS_DIGEST")
+        return reused
     if not os.environ.get("ITL_READINESS_VIEW"):
         from readiness import check_reads
         operation = load(ROOT / task["operation"])
@@ -108,7 +163,10 @@ def run_targets(plan, handoff, task, asset, out, work, result):
     jars = original_jars(handoff, task)
     cache = runtime_maven.Cache()
     if not all(cache.path(a["sha256"]).is_file() for entries in jars.values() for a in entries):
-        kept, _, _ = rebuilt(handoff, task, work)
+        meta = {}
+        kept, _, _ = rebuilt(handoff, task, work, allow_retained=not plan["route"].get("forceRebuild"), meta=meta)
+        if meta.get("retained"):
+            result["retainedArtifacts"] = {"reused": True, **({"digest": meta["retainedDigest"]} if meta.get("retainedDigest") else {})}
         os.environ["TARGETS_CACHE"] = str(work / "cache")
         runtime_maven.CACHE = work / "cache"
         for side, entries in jars.items():
@@ -160,7 +218,11 @@ def run_public(plan, handoff, task, asset, out, work, result):
                          task, original_jars(handoff, task), result, dependencies=dependencies)
     registered = deepcopy(runtime) if manifest is not None else None
     manifests = {o["contents"].get("step") for o in task["outputs"] if "jars" in o["contents"]}
-    kept, jars, changes = rebuilt(handoff, task, work, plan["route"].get("attestFreshBuild", manifests == {"parent", "fix"}))
+    meta = {}
+    kept, jars, changes = rebuilt(handoff, task, work, plan["route"].get("attestFreshBuild", manifests == {"parent", "fix"}),
+                                  allow_retained=not plan["route"].get("forceRebuild"), meta=meta)
+    if meta.get("retained"):
+        result["retainedArtifacts"] = {"reused": True, **({"digest": meta["retainedDigest"]} if meta.get("retainedDigest") else {})}
     if changes:
         write(out / "fresh-builds.json", changes)
         result["freshBuilds"] = "fresh-builds.json"

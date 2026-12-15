@@ -903,8 +903,10 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
         ("consumerCheck", "consumer", "json"), ("pluginReports", "plugin-reports", "json"))
         if options.get(flag) for side in ("fix","parent")]
     # An inventory of the archives a side built: its receipt then records each archive at both levels, so that the
-    # job's own build of the same pin is bound to the build the resolution proved (jobs/archives.py).
+    # job's own build of the same pin is bound to the build the resolution proved (jobs/archives.py). Also retain the
+    # built artifacts folder by tree digest when present so domain workers verify and reuse setup JARs without rebuilding.
     declared = [{"path": o, **({"archives": True} if o.startswith("artifacts-") else {})} for o in outputs]
+    declared.append({"path": "artifacts", "tree": True, "optional": True})
     task = {"name": TASK, "level": "tests-run" if runs_tests else "builds", "independent": True, "timeout": int(profile.get("timeout") or (5400 if heavy else 3600)),
             "title": f"{case['case']}: build the jars" + (" and run the landed test classes" if runs_tests else "") + ", at the fix and at the parent (the task template)",
             "steps": [{"name": name, "run": step(name)} for name in ("fix", "parent")],
@@ -1041,7 +1043,8 @@ def exact_sources_task(case: dict, folder: str, gone: str) -> dict:
     return {"name": SOURCES, "level": "builds", "independent": True, "timeout": 1800,
             "title": f"{case['case']}: the changed module from its exact pinned sources, at the fix and at the parent ({gone} has gone)",
             "steps": [{"name": "source-fix", "run": step("source-fix")}, {"name": "source-parent", "run": step("source-parent")}],
-            "outputs": [{"path": "artifacts-fix.json", "archives": True}, {"path": "artifacts-parent.json", "archives": True}],
+            "outputs": [{"path": "artifacts-fix.json", "archives": True}, {"path": "artifacts-parent.json", "archives": True},
+                        {"path": "artifacts", "tree": True, "optional": True}],
             "resources": {"cpus": 2, "memory": "4G", "duration": "20m"},
             "describes": {"template": SCRIPT, "templateSha256": behavior_digest(SOURCES), "how": "javac over the module's own sources, resources and version template; its declared dependencies through the door",
                           "because": f"the build's parent {gone} is gone from every repository the request names"}}

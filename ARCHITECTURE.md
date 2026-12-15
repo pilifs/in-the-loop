@@ -32,7 +32,10 @@ released before offline builds/tests; default `downloads=5` in `proof_line.py`),
 misses for immutable outside URLs (`absent/`) and routes `-SNAPSHOT` and immutable release paths away from
 incompatible repositories, records all refused paths seen in a round and retains the original source URL for
 every file needing a digest. It can carry verified Gradle distributions and isolated build-logic cache entries
-across the fetch boundary. Project outputs still require a closed-door run.
+across the fetch boundary, and retains setup's closed-door built `artifacts/` tree by digest (`Store.produce`,
+mounted read-only as `ITL_RETAINED_JARS`) so domain workers (`project_worker.py`) can verify and reuse setup JARs
+without rebuilding from source while `task-job` preserves its independent offline check. Project outputs still
+require a closed-door run.
 
 A [whole-brief setup](llm-dlc/tools/batch_commands.py) can submit one shared request with
 `brief_queue.py batch submit ENTRY setup all FILE`. Each position retains its own source allowance,

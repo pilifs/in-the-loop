@@ -733,6 +733,89 @@ class StagedArtifacts(Checkout):
         with self.assertRaisesRegex(project_pr.Problem, "leaves its side's folder"):
             project_evidence.staged_path(folder, row, "../elsewhere")
 
+    def test_project_worker_reuses_verified_retained_setup_jars_without_rebuilding_and_falls_back_on_mismatch(self):
+        import zipfile
+        import archives
+        import readiness
+
+        def make_jar(path, content, date_time=(2026, 12, 15, 1, 0, 0)):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(path, "w") as zf:
+                info = zipfile.ZipInfo("pkg/App.class", date_time=date_time)
+                zf.writestr(info, content)
+
+        retained = self.root / "retained-artifacts"
+        make_jar(retained / "fix/library.jar", b"fix-bytecode", (2026, 12, 15, 1, 0, 0))
+        make_jar(retained / "parent/library.jar", b"parent-bytecode", (2026, 12, 15, 1, 0, 0))
+        (retained / "fix/runtime/local.jar").parent.mkdir(parents=True, exist_ok=True)
+        (retained / "fix/runtime/local.jar").write_bytes(b"local-runtime-dep")
+        tree_sha = readiness.read_digest(retained)[0]
+
+        fix_bytes = (retained / "fix/library.jar").read_bytes()
+        parent_bytes = (retained / "parent/library.jar").read_bytes()
+        handoff = self.handoff()
+        task = self.task("landed-tests", "tests-run")
+        for output in task["outputs"]:
+            side = output["contents"]["step"]
+            raw = fix_bytes if side == "fix" else parent_bytes
+            jar_path = retained / side / "library.jar"
+            output["contents"]["jars"] = [{
+                "name": "library.jar",
+                "sha256": sha(raw),
+                "entries": archives.entries(jar_path),
+                "members": archives.members(jar_path),
+                "changedClasses": {"pkg/App.class": sha(b"fix-bytecode" if side == "fix" else b"parent-bytecode")},
+            }]
+
+        # Exact byte match: skips subprocess rebuild entirely and copies runtime/ deps.
+        calls = []
+        work = Path(tempfile.mkdtemp(prefix="work-exact-", dir=self.root))
+        meta = {}
+        with unittest.mock.patch.object(project_worker.subprocess, "run", lambda *a, **k: calls.append(a)), \
+                unittest.mock.patch.dict(project_worker.os.environ, {
+                    "ITL_READINESS_VIEW": "1", "ITL_RETAINED_JARS": str(retained), "ITL_RETAINED_JARS_DIGEST": tree_sha}):
+            kept, jars, changes = project_worker.rebuilt(handoff, task, work, meta=meta)
+        self.assertEqual((calls, changes, meta["retained"], meta["retainedDigest"]), ([], [], True, tree_sha))
+        self.assertEqual((kept / "fix/library.jar").read_bytes(), fix_bytes)
+        self.assertEqual((kept / "fix/runtime/local.jar").read_bytes(), b"local-runtime-dep")
+
+        # Entry-level match (repacked JAR with different ZIP timestamp): still reuses retained JAR without rebuilding.
+        repacked = self.root / "repacked-artifacts"
+        make_jar(repacked / "fix/library.jar", b"fix-bytecode", (2026, 12, 15, 2, 0, 0))
+        make_jar(repacked / "parent/library.jar", b"parent-bytecode", (2026, 12, 15, 2, 0, 0))
+        repacked_sha = readiness.read_digest(repacked)[0]
+        work2 = Path(tempfile.mkdtemp(prefix="work-entries-", dir=self.root))
+        meta2 = {}
+        with unittest.mock.patch.object(project_worker.subprocess, "run", lambda *a, **k: calls.append(a)), \
+                unittest.mock.patch.dict(project_worker.os.environ, {
+                    "ITL_READINESS_VIEW": "1", "ITL_RETAINED_JARS": str(repacked), "ITL_RETAINED_JARS_DIGEST": repacked_sha}):
+            kept2, jars2, changes2 = project_worker.rebuilt(handoff, task, work2, meta=meta2)
+        self.assertEqual((calls, meta2["retained"], len(changes2), changes2[0]["level"]), ([], True, 2, "entries"))
+
+        # Tampered bytecode in retained tree: never trusted; falls back to running the source build.
+        tampered = self.root / "tampered-artifacts"
+        make_jar(tampered / "fix/library.jar", b"TAMPERED-bytecode", (2026, 12, 15, 1, 0, 0))
+        make_jar(tampered / "parent/library.jar", b"parent-bytecode", (2026, 12, 15, 1, 0, 0))
+        tampered_sha = readiness.read_digest(tampered)[0]
+        request = {"cases": [{"case": "pr-7", "tasks": [{"name": "landed-tests", "steps": [{"name": "fix", "run": "true"}]}]}]}
+
+        def fake_build(argv, env=None, **kwargs):
+            calls.append(argv)
+            for side, raw in (("fix", fix_bytes), ("parent", parent_bytes)):
+                dst = Path(env["CASE_JARS_TO"]) / side / "library.jar"
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                dst.write_bytes(raw)
+
+        work3 = Path(tempfile.mkdtemp(prefix="work-fallback-", dir=self.root))
+        meta3 = {}
+        with unittest.mock.patch.object(project_worker, "load", lambda path: request), \
+                unittest.mock.patch.object(project_worker.subprocess, "run", fake_build), \
+                unittest.mock.patch.dict(project_worker.os.environ, {
+                    "ITL_READINESS_VIEW": "1", "ITL_RETAINED_JARS": str(tampered), "ITL_RETAINED_JARS_DIGEST": tampered_sha}):
+            kept3, jars3, changes3 = project_worker.rebuilt(handoff, task, work3, meta=meta3)
+        self.assertEqual((len(calls), meta3.get("retained"), changes3), (1, None, []))
+        self.assertEqual((kept3 / "fix/library.jar").read_bytes(), fix_bytes)
+
 
 if __name__ == "__main__":
     unittest.main()

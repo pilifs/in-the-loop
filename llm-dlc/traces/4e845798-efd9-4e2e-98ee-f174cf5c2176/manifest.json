@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-15T07:28:27Z",
-  "duration_seconds": 462678,
+  "ended": "2026-12-15T07:41:32Z",
+  "duration_seconds": 463463,
   "stats": {
     "turns": 30,
-    "api_calls": 1029,
-    "tool_calls": 2041,
+    "api_calls": 1039,
+    "tool_calls": 2046,
     "tool_errors": 120,
     "compactions": 9,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 8693495,
-      "output_tokens": 1181517,
-      "cache_read_input_tokens": 295452713,
+      "input_tokens": 8824985,
+      "output_tokens": 1184223,
+      "cache_read_input_tokens": 298531906,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 883,
-    "Bash": 759,
+    "Bash": 763,
     "Edit": 249,
     "update_steps": 68,
-    "manage_task": 59,
+    "manage_task": 60,
     "Write": 9,
     "Agent": 6,
     "schedule": 4,
@@ -342,24 +342,24 @@
     {
       "index": 9,
       "started": "2026-12-15T07:09:19Z",
-      "ended": "2026-12-15T07:28:27Z",
+      "ended": "2026-12-15T07:41:32Z",
       "turns": 1,
-      "api_calls": 51,
+      "api_calls": 61,
       "usage": {
-        "input_tokens": 559138,
-        "output_tokens": 74745,
-        "cache_read_input_tokens": 10351559,
+        "input_tokens": 690628,
+        "output_tokens": 77451,
+        "cache_read_input_tokens": 13430752,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 307929
+      "peak_context_tokens": 325730
     }
   ],
   "log": {
-    "sha256": "83ef7fce0e6805037bb3717ff4d2b80a4458168d7c5a1b42d1371785ac3dc472",
-    "bytes": 12797105,
-    "lines": 3254,
+    "sha256": "51f946e40f0518b8b0a99871d210365105331641b962edbc75f65dfce8d472ec",
+    "bytes": 12828219,
+    "lines": 3274,
     "gzip_bytes": null,
-    "cutId": "41fe9c75fff0d151ad4d666364b06f1c7567fa9f19b5a5d38d5a9826ac8e3097",
+    "cutId": "ecd3b829ed66d264b8628f6fbf93491626be68186bdb3133936d377f8f21a4af",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -1603,6 +1603,14 @@
       "summary": "Scope download slots to active fetch phases across all resolutions and raise default downloads limit to 5",
       "body": "Defer download admission (download_at_start=0) for all resolution jobs (routed and unrouted, labeled and previously queued), stamp download-admission=on-miss unconditionally in pipeline.cmd_resolve, and forward ITL_DOWNLOAD_STATE/ITL_DOWNLOAD_CLAIM for any resolution job with a resource-bearing runner claim. Add readiness.download_phase() around active fetch phases (pinned downloads, fetch_run, round misses, and non-door need fetches) so warm-cache or local-only resolutions take 0 download slots, cold fetches acquire on_miss + fetch_slot once on the first outside miss (surfacing the acquired fetch slot dict into fetchRun.slot without per-request claim thrashing), and slots release immediately before offline compilation/tests. Bypass the negative-miss cache on explicit retries after an absent withholding so newly published artifacts succeed on resolve --again. Raise proof_line.DEFAULTS['downloads'] from 2 to 5 (allowing 5 foreground or 4 early-setup concurrent fetchers while preserving 1 foreground slot). Verified with jobs/test_delayed_setup.py, jobs/test_readiness.py, jobs/test_door.py (93 tests), jobs/test_family_gate.py, jobs/test_workloads.py, llm-dlc/tools/test_architecture.py, llm-dlc/tools/test_wave_operations.py, llm-dlc/tools/test_writer_unblock.py (103 tests), and test_costs.py lint.",
       "log_sha256": "83ef7fce0e6805037bb3717ff4d2b80a4458168d7c5a1b42d1371785ac3dc472"
+    },
+    {
+      "change_id": "ltnkwppvqxykklxouswmqnvllukkvtvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retain setup-built artifacts by digest for project_worker reuse (Slice 2.3)",
+      "body": "Declare optional tree output {path: artifacts, tree: true, optional: true} in template.py (both expanded and from_sources) and support optional tree outputs in readiness.check_outputs() so test-only tasks with 0 JARs still pass while built artifacts trees are retained read-only by digest via Store.produce. Mount verified retained artifacts trees read-only into readiness consumers in jobs/pipeline.py (ITL_RETAINED_JARS and ITL_RETAINED_JARS_DIGEST, verified via declared_read and read_digest). Teach project_worker.py to verify and reuse ITL_RETAINED_JARS (exact SHA-256 or entry-level archives.bound == 'entries', including runtime/ local deps) without rebuilding from source, recording retainedArtifacts in execution.json and transparently falling back to full source rebuilds on any absence, mismatch, or forceRebuild, while task-job preserves its independent fix/parent/transplant check. Verified with test_project_plan.py, test_project_pr.py, test_project_classpath.py, jobs/test_template.py, test_architecture.py, DownloadPhaseCapacityTest (80 tests), and test_costs.py lint.",
+      "log_sha256": "51f946e40f0518b8b0a99871d210365105331641b962edbc75f65dfce8d472ec"
     }
   ],
   "logs": {
@@ -2275,6 +2283,15 @@
       "lines": 3254,
       "gzip_bytes": null,
       "cutId": "41fe9c75fff0d151ad4d666364b06f1c7567fa9f19b5a5d38d5a9826ac8e3097",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "51f946e40f0518b8b0a99871d210365105331641b962edbc75f65dfce8d472ec": {
+      "url": null,
+      "bytes": 12828219,
+      "lines": 3274,
+      "gzip_bytes": null,
+      "cutId": "ecd3b829ed66d264b8628f6fbf93491626be68186bdb3133936d377f8f21a4af",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

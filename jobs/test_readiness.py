@@ -1416,6 +1416,29 @@ class DownloadPhaseCapacityTest(unittest.TestCase):
                 # Released immediately when the fetch phase exits (before offline build/test rounds).
                 self.assertEqual(json.loads(claim_path.read_text())["resources"]["downloads"], 0)
 
+    def test_check_outputs_optional_tree_accepts_empty_and_retains_populated_artifacts(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            out = root / "out"
+            out.mkdir()
+            op = {"outputs": [{"path": "artifacts", "tree": True, "optional": True}]}
+            # Empty / absent optional tree passes without error.
+            rows, wrong = readiness.check_outputs(op, out, root)
+            self.assertEqual(wrong, [])
+            self.assertEqual(rows, [{"path": "artifacts", "sha256": None}])
+            # Populated optional tree records its tree digest and Store.produce keeps it read-only.
+            jar = out / "artifacts/fix/app.jar"
+            jar.parent.mkdir(parents=True)
+            jar.write_bytes(b"jar-bytes")
+            rows, wrong = readiness.check_outputs(op, out, root)
+            self.assertEqual(wrong, [])
+            tree = rows[0]["tree"]
+            self.assertEqual(tree["files"], 1)
+            store = readiness.Store(root / "store")
+            kept = store.produce(out / "artifacts", tree["sha256"])
+            self.assertEqual((kept / "fix/app.jar").read_bytes(), b"jar-bytes")
+            self.assertEqual(readiness.read_digest(kept)[0], tree["sha256"])
+
 
 if __name__ == "__main__":
     unittest.main()

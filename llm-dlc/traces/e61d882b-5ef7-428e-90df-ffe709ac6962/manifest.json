@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-15T07:27:37.052Z",
-  "duration_seconds": 2400594,
+  "ended": "2026-12-15T07:42:22.040Z",
+  "duration_seconds": 2401479,
   "stats": {
-    "turns": 880,
-    "api_calls": 10348,
-    "tool_calls": 8944,
-    "tool_errors": 85,
-    "compactions": 37,
+    "turns": 881,
+    "api_calls": 10357,
+    "tool_calls": 8951,
+    "tool_errors": 86,
+    "compactions": 38,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 124333,
-      "output_tokens": 6985616,
-      "cache_read_input_tokens": 3294701957,
-      "cache_creation_input_tokens": 19734404
+      "input_tokens": 124353,
+      "output_tokens": 6998777,
+      "cache_read_input_tokens": 3298038366,
+      "cache_creation_input_tokens": 19833599
     }
   },
   "tools": {
-    "Bash": 8098,
+    "Bash": 8105,
     "SendMessage": 290,
     "Edit": 133,
     "Read": 115,
@@ -716,24 +716,38 @@
     {
       "index": 37,
       "started": "2026-12-14T23:11:32.084Z",
-      "ended": "2026-12-15T07:27:37.052Z",
-      "turns": 21,
-      "api_calls": 209,
+      "ended": "2026-12-15T07:41:41.697Z",
+      "turns": 22,
+      "api_calls": 216,
       "usage": {
-        "input_tokens": 480,
-        "output_tokens": 183557,
-        "cache_read_input_tokens": 56183953,
-        "cache_creation_input_tokens": 415021
+        "input_tokens": 496,
+        "output_tokens": 192992,
+        "cache_read_input_tokens": 59391689,
+        "cache_creation_input_tokens": 425176
       },
-      "peak_context_tokens": 454698
+      "peak_context_tokens": 465228
+    },
+    {
+      "index": 38,
+      "started": "2026-12-15T07:41:43.419Z",
+      "ended": "2026-12-15T07:42:22.040Z",
+      "turns": 0,
+      "api_calls": 2,
+      "usage": {
+        "input_tokens": 4,
+        "output_tokens": 3726,
+        "cache_read_input_tokens": 128673,
+        "cache_creation_input_tokens": 89040
+      },
+      "peak_context_tokens": 110500
     }
   ],
   "log": {
-    "sha256": "4c254aa58ae7f73f1e88c793c5680896f7e69abc1d701ccb7a42fd7ee6bf1287",
-    "bytes": 48220732,
-    "lines": 47022,
+    "sha256": "711fb6171ec8f74bebc71928a0f3a16918d4b8fa92f4b60f8d744de74b7d5b83",
+    "bytes": 48266184,
+    "lines": 47094,
     "gzip_bytes": null,
-    "cutId": "394feb7b019e0df243ca7bba7ae8d5c8944570ae13c334985c1569eaa3bd7de0",
+    "cutId": "2e3a74673fee51169fd6c2a34b6268bb8352a81ba0f847f622ecf132541a5114",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -43779,6 +43793,14 @@
       "summary": "Job results · 3 passed",
       "body": "Outputs applied for 3 of the 3 job(s); 1 with outputs not applied because they changed since the job's commit. 20261215-060922-boot-u01-u05-archive-u02-landed-tests-c06574e6: passed: 3 passed step(s) in 5m27s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-070000-boot-u11-u15-message-pin-00e69ff9: passed: 1 passed step(s) in 3.0s, peak 113.3 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261215-070000-boot-u11-u15-message-pin-2cbcfcaa: passed: 1 passed step(s) in 1.2s, peak 59.8 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the boot-u01-u05-archives-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "4c254aa58ae7f73f1e88c793c5680896f7e69abc1d701ccb7a42fd7ee6bf1287"
+    },
+    {
+      "change_id": "ltnkwppvqxykklxouswmqnvllukkvtvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retain setup-built artifacts by digest for project_worker reuse (Slice 2.3)",
+      "body": "Declare optional tree output {path: artifacts, tree: true, optional: true} in template.py (both expanded and from_sources) and support optional tree outputs in readiness.check_outputs() so test-only tasks with 0 JARs still pass while built artifacts trees are retained read-only by digest via Store.produce. Mount verified retained artifacts trees read-only into readiness consumers in jobs/pipeline.py (ITL_RETAINED_JARS and ITL_RETAINED_JARS_DIGEST, verified via declared_read and read_digest). Teach project_worker.py to verify and reuse ITL_RETAINED_JARS (exact SHA-256 or entry-level archives.bound == 'entries', including runtime/ local deps) without rebuilding from source, recording retainedArtifacts in execution.json and transparently falling back to full source rebuilds on any absence, mismatch, or forceRebuild, while task-job preserves its independent fix/parent/transplant check. Verified with test_project_plan.py, test_project_pr.py, test_project_classpath.py, jobs/test_template.py, test_architecture.py, DownloadPhaseCapacityTest (80 tests), and test_costs.py lint.",
+      "log_sha256": "711fb6171ec8f74bebc71928a0f3a16918d4b8fa92f4b60f8d744de74b7d5b83"
     }
   ],
   "logs": {
@@ -54513,6 +54535,15 @@
       "lines": 47022,
       "gzip_bytes": null,
       "cutId": "394feb7b019e0df243ca7bba7ae8d5c8944570ae13c334985c1569eaa3bd7de0",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "711fb6171ec8f74bebc71928a0f3a16918d4b8fa92f4b60f8d744de74b7d5b83": {
+      "url": null,
+      "bytes": 48266184,
+      "lines": 47094,
+      "gzip_bytes": null,
+      "cutId": "2e3a74673fee51169fd6c2a34b6268bb8352a81ba0f847f622ecf132541a5114",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

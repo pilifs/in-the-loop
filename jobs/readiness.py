@@ -2593,14 +2593,14 @@ def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], li
             spec = {"path": spec}
         path = out / spec["path"]
         if spec.get("tree"):
-            # A folder the task made for another task to read (an input rebuilt for a case, in Maven's layout): the
-            # receipt records its digest as a `reads` entry names one, and a resolution that ends ready keeps the
-            # folder by that digest (`Store.produce`), where the operation that reads it finds it.
+            # A folder the task made for another task to read (an input rebuilt for a case, in Maven's layout, or
+            # setup's built project artifacts): the receipt records its digest as a `reads` entry names one, and a
+            # resolution that ends ready keeps the folder by that digest (`Store.produce`), where consumers find it.
             row = {"path": spec["path"], "sha256": None}
             if path.is_dir() and any(p.is_file() for p in path.rglob("*")):
                 tree_sha, files, size = read_digest(path)
                 row["tree"] = {"sha256": tree_sha, "files": files, "bytes": size}
-            else:
+            elif not spec.get("optional"):
                 wrong.append(f"{spec['path']} was not written (a folder with the files the task made)")
             rows.append(row)
             continue

@@ -12,30 +12,30 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T07:30:14Z",
-  "duration_seconds": 7842,
+  "ended": "2026-12-15T07:43:32Z",
+  "duration_seconds": 8640,
   "stats": {
-    "turns": 5,
-    "api_calls": 286,
-    "tool_calls": 503,
+    "turns": 6,
+    "api_calls": 319,
+    "tool_calls": 555,
     "tool_errors": 15,
     "compactions": 2,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 2648569,
-      "output_tokens": 262401,
-      "cache_read_input_tokens": 74260747,
+      "input_tokens": 2892874,
+      "output_tokens": 286975,
+      "cache_read_input_tokens": 84177677,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 207,
-    "Bash": 167,
-    "Edit": 58,
+    "Read": 232,
+    "Bash": 182,
+    "Edit": 67,
     "manage_task": 55,
-    "update_steps": 12,
+    "update_steps": 14,
     "Write": 3,
-    "AskUserQuestion": 1
+    "AskUserQuestion": 2
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -61,9 +61,11 @@
     "llm-dlc/operating-notes.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/project_review.py",
+    "llm-dlc/tools/project_worker.py",
     "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/prune_workspaces.py",
     "llm-dlc/tools/test_project_classpath.py",
+    "llm-dlc/tools/test_project_plan.py",
     "llm-dlc/tools/test_prune_workspaces.py",
     "~/.gemini/antigravity-cli/brain/ddfbc012-9659-4141-9e56-89b82059a624/setup-improvements-plan.md"
   ],
@@ -99,24 +101,24 @@
     {
       "index": 2,
       "started": "2026-12-15T07:08:17Z",
-      "ended": "2026-12-15T07:30:14Z",
-      "turns": 0,
-      "api_calls": 74,
+      "ended": "2026-12-15T07:43:32Z",
+      "turns": 1,
+      "api_calls": 107,
       "usage": {
-        "input_tokens": 467016,
-        "output_tokens": 83845,
-        "cache_read_input_tokens": 11109592,
+        "input_tokens": 711321,
+        "output_tokens": 108419,
+        "cache_read_input_tokens": 21026522,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 240995
+      "peak_context_tokens": 349100
     }
   ],
   "log": {
-    "sha256": "61433e497d3c5f0ecb51b4091cf15cd23b722cc2f0403772d1e51abd0038124a",
-    "bytes": 3472403,
-    "lines": 832,
+    "sha256": "f326e083f909ab8fc0064749e539b7735c1b121c405eb05605d5a1450287aee4",
+    "bytes": 3798016,
+    "lines": 922,
     "gzip_bytes": null,
-    "cutId": "46759a090776d60f1934a520166021fec5d6e7a244bbd909f00a8eb352fe372f",
+    "cutId": "68d97d5b6a994d5d012cb3f4b3c71e445d9ecca90937b23fcec12d8e847e57a2",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -329,6 +331,14 @@
       "summary": "Scope download slots to active fetch phases across all resolutions and raise default downloads limit to 5",
       "body": "Defer download admission (download_at_start=0) for all resolution jobs (routed and unrouted, labeled and previously queued), stamp download-admission=on-miss unconditionally in pipeline.cmd_resolve, and forward ITL_DOWNLOAD_STATE/ITL_DOWNLOAD_CLAIM for any resolution job with a resource-bearing runner claim. Add readiness.download_phase() around active fetch phases (pinned downloads, fetch_run, round misses, and non-door need fetches) so warm-cache or local-only resolutions take 0 download slots, cold fetches acquire on_miss + fetch_slot once on the first outside miss (surfacing the acquired fetch slot dict into fetchRun.slot without per-request claim thrashing), and slots release immediately before offline compilation/tests. Bypass the negative-miss cache on explicit retries after an absent withholding so newly published artifacts succeed on resolve --again. Raise proof_line.DEFAULTS['downloads'] from 2 to 5 (allowing 5 foreground or 4 early-setup concurrent fetchers while preserving 1 foreground slot). Verified with jobs/test_delayed_setup.py, jobs/test_readiness.py, jobs/test_door.py (93 tests), jobs/test_family_gate.py, jobs/test_workloads.py, llm-dlc/tools/test_architecture.py, llm-dlc/tools/test_wave_operations.py, llm-dlc/tools/test_writer_unblock.py (103 tests), and test_costs.py lint.",
       "log_sha256": "61433e497d3c5f0ecb51b4091cf15cd23b722cc2f0403772d1e51abd0038124a"
+    },
+    {
+      "change_id": "ltnkwppvqxykklxouswmqnvllukkvtvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retain setup-built artifacts by digest for project_worker reuse (Slice 2.3)",
+      "body": "Declare optional tree output {path: artifacts, tree: true, optional: true} in template.py (both expanded and from_sources) and support optional tree outputs in readiness.check_outputs() so test-only tasks with 0 JARs still pass while built artifacts trees are retained read-only by digest via Store.produce. Mount verified retained artifacts trees read-only into readiness consumers in jobs/pipeline.py (ITL_RETAINED_JARS and ITL_RETAINED_JARS_DIGEST, verified via declared_read and read_digest). Teach project_worker.py to verify and reuse ITL_RETAINED_JARS (exact SHA-256 or entry-level archives.bound == 'entries', including runtime/ local deps) without rebuilding from source, recording retainedArtifacts in execution.json and transparently falling back to full source rebuilds on any absence, mismatch, or forceRebuild, while task-job preserves its independent fix/parent/transplant check. Verified with test_project_plan.py, test_project_pr.py, test_project_classpath.py, jobs/test_template.py, test_architecture.py, DownloadPhaseCapacityTest (80 tests), and test_costs.py lint.",
+      "log_sha256": "f326e083f909ab8fc0064749e539b7735c1b121c405eb05605d5a1450287aee4"
     }
   ],
   "logs": {
@@ -500,6 +510,15 @@
       "lines": 832,
       "gzip_bytes": null,
       "cutId": "46759a090776d60f1934a520166021fec5d6e7a244bbd909f00a8eb352fe372f",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "f326e083f909ab8fc0064749e539b7735c1b121c405eb05605d5a1450287aee4": {
+      "url": null,
+      "bytes": 3798016,
+      "lines": 922,
+      "gzip_bytes": null,
+      "cutId": "68d97d5b6a994d5d012cb3f4b3c71e445d9ecca90937b23fcec12d8e847e57a2",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }

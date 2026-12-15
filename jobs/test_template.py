@@ -360,9 +360,11 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         protected = template.expanded(allowed, allowed["cases"][0], FOLDER, profiles=self.profiles)
         self.assertEqual(protected["task"]["tests"]["reports"], ["reports/fix/**/TEST-*.xml"])
         self.assertEqual((task["level"], task["describes"]["profile"]), ("tests-run", {"repository": "made-up/app", "settings": ["skip-x"]}))
-        # Each side's inventory of archives is an output whose receipt records every archive at both levels.
+        # Each side's inventory of archives is an output whose receipt records every archive at both levels, and
+        # the built artifacts folder is optionally retained by digest so domain workers can reuse verified JARs.
         self.assertEqual(task["outputs"], [{"path": "tests-fix.json"}, {"path": "artifacts-fix.json", "archives": True},
-                                           {"path": "tests-parent.json"}, {"path": "artifacts-parent.json", "archives": True}])
+                                           {"path": "tests-parent.json"}, {"path": "artifacts-parent.json", "archives": True},
+                                           {"path": "artifacts", "tree": True, "optional": True}])
         # The fix promises tests; the parent's side is the step's to decide, so nothing of the request sets it.
         steps = {s["name"]: s for s in task["consumer"]["steps"]}
         self.assertEqual((sorted(steps), "promises" in steps["fix"], "promises" in steps["parent"], "promises" in steps["transplant"]), (["fix", "parent", "transplant"], True, False, False))

@@ -2539,6 +2539,17 @@ class Runner:
                     raise storage.Held("rebuilt tree differs from the offline receipt")
                 entry.setdefault("readonly", []).append(str(path))
                 laid[-1]["tools"].update(ITL_REBUILT_TREE=str(path), ITL_REBUILT_DIGEST=tree["sha256"])
+            retained_tree = next((row.get("tree") for row in (receipt.get("offline") or {}).get("outputs") or []
+                                  if isinstance(row, dict) and row.get("path") == "artifacts" and isinstance(row.get("tree"), dict) and row["tree"].get("kept")), None)
+            if retained_tree:
+                retained_path = storage.host_path(retained_tree["kept"])
+                if retained_path.is_dir():
+                    if router:
+                        router.declared_read(retained_tree["kept"], access, digest=retained_tree["sha256"])
+                    if readiness.read_digest(retained_path)[0] != retained_tree["sha256"]:
+                        raise storage.Held("retained artifacts tree differs from the offline receipt")
+                    entry.setdefault("readonly", []).append(str(retained_path))
+                    laid[-1]["tools"].update(ITL_RETAINED_JARS=str(retained_path), ITL_RETAINED_JARS_DIGEST=retained_tree["sha256"])
             at = readiness.door_of(operation)
             if at:
                 # The operation's task was proved behind a door, closed: this job's steps get the same one, at the
