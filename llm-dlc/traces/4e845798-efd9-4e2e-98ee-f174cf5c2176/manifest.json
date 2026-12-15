@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-15T07:53:33Z",
-  "duration_seconds": 464184,
+  "ended": "2026-12-15T07:56:04Z",
+  "duration_seconds": 464335,
   "stats": {
-    "turns": 31,
-    "api_calls": 1042,
-    "tool_calls": 2047,
-    "tool_errors": 120,
+    "turns": 32,
+    "api_calls": 1047,
+    "tool_calls": 2056,
+    "tool_errors": 122,
     "compactions": 9,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 8836099,
-      "output_tokens": 1186526,
-      "cache_read_input_tokens": 299514231,
+      "input_tokens": 8854811,
+      "output_tokens": 1193664,
+      "cache_read_input_tokens": 301194589,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 883,
-    "Bash": 763,
-    "Edit": 249,
+    "Read": 887,
+    "Bash": 766,
+    "Edit": 251,
     "update_steps": 69,
     "manage_task": 60,
     "Write": 9,
@@ -342,24 +342,24 @@
     {
       "index": 9,
       "started": "2026-12-15T07:09:19Z",
-      "ended": "2026-12-15T07:53:33Z",
-      "turns": 2,
-      "api_calls": 64,
+      "ended": "2026-12-15T07:56:04Z",
+      "turns": 3,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 701742,
-        "output_tokens": 79754,
-        "cache_read_input_tokens": 14413077,
+        "input_tokens": 720454,
+        "output_tokens": 86892,
+        "cache_read_input_tokens": 16093435,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 332507
+      "peak_context_tokens": 346722
     }
   ],
   "log": {
-    "sha256": "16a2b1412db26a9f3913cc62f051eb061795ac7e5f39fd195e871fcdcdcff9ec",
-    "bytes": 12836000,
-    "lines": 3280,
+    "sha256": "ef61d688307460bca6a1f244a634a5c9ea6903adf35cf2e168dfdde2569e81cc",
+    "bytes": 12889970,
+    "lines": 3295,
     "gzip_bytes": null,
-    "cutId": "dd4c419cc3f63dd868d686ef1413f0b95e3b08e35da0ae3d6d227566ce6800e1",
+    "cutId": "7dff47ed7a0db0f76e2f67455c354017f324125fd5aab249aed73c05afe85086",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -1651,6 +1651,14 @@
       "summary": "Detect and unshallow shallow mirrors in setup.py and fix Gradle rebuild error text (Slice 3.3)",
       "body": "Add setup.is_shallow() using git rev-parse --is-shallow-repository during obtain, track, and pin: automatically unshallow shallow mirrors within allowed sources when source.url is present (recording how='unshallowed'), or emit a dedicated shallow-clone blocker when history past the shallow boundary is missing. Fix pin's rebuild diagnostic to name gradle.properties for Gradle rebuilds instead of 'its root POM'. Verified with jobs/test_setup.py (38 tests) and test_costs.py lint.",
       "log_sha256": "16a2b1412db26a9f3913cc62f051eb061795ac7e5f39fd195e871fcdcdcff9ec"
+    },
+    {
+      "change_id": "purxpwvsynwwzzkyoomunlwowokluqmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add CI-informed JDK selection fallback in template.py (Slice 4.1)",
+      "body": "Add template.ci_jdk_hint() reading .java-version, .sdkmanrc, and .github/workflows/*.yml (scalar java-version and matrix lists) at the pinned commit. Apply the hint in template.expanded() only when explicit case overrides, buildJdkId, profile jdk/jdkRules, and Gradle daemon JVM criteria leave JDK choice open, while still honoring Maven Enforcer javaBounds. Record the provenance file in task.describes.jdkFrom when the CI heuristic selected the JDK. Verified with jobs/test_template.py (26 tests) and test_costs.py lint.",
+      "log_sha256": "ef61d688307460bca6a1f244a634a5c9ea6903adf35cf2e168dfdde2569e81cc"
     }
   ],
   "logs": {
@@ -2350,6 +2358,15 @@
       "lines": 3280,
       "gzip_bytes": null,
       "cutId": "dd4c419cc3f63dd868d686ef1413f0b95e3b08e35da0ae3d6d227566ce6800e1",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "ef61d688307460bca6a1f244a634a5c9ea6903adf35cf2e168dfdde2569e81cc": {
+      "url": null,
+      "bytes": 12889970,
+      "lines": 3295,
+      "gzip_bytes": null,
+      "cutId": "7dff47ed7a0db0f76e2f67455c354017f324125fd5aab249aed73c05afe85086",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

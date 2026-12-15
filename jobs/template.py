@@ -435,6 +435,62 @@ def maven_java_bounds(pom: str) -> tuple[int, int | None]:
     return low, high
 
 
+def ci_jdk_hint(mirror: Path, revision: str, base: str = "", files: set[str] | None = None) -> dict | None:
+    """Fallback JDK feature hint read from `.java-version`, `.sdkmanrc`, or `.github/workflows/*.yml` at the pinned
+    commit. Used only when explicit case overrides, build toolchains/daemon criteria, profile `jdk`/`jdkRules`, and
+    Maven Enforcer bounds leave the JDK open."""
+    prefix = base.strip("/") + "/" if base.strip("/") else ""
+    present = files if files is not None else set(files_at(mirror, revision))
+
+    def valid_feature(raw: str) -> int | None:
+        m = re.match(r"^(?:1\.)?(\d+)(?:\b|[._+-])", raw.strip())
+        if not m:
+            return None
+        n = int(m.group(1))
+        return n if 8 <= n <= 35 else None
+
+    for rel in dict.fromkeys([f"{prefix}.java-version", ".java-version"]):
+        if rel in present:
+            text = show(mirror, revision, rel) or ""
+            for line in text.splitlines():
+                stripped = line.strip()
+                if not stripped or stripped.startswith("#"):
+                    continue
+                stripped = re.sub(r"^(?:temurin|adoptium|zulu|corretto|graalvm|openjdk)[-@]", "", stripped, flags=re.I)
+                if feat := valid_feature(stripped):
+                    return {"feature": feat, "source": rel}
+                break
+
+    for rel in dict.fromkeys([f"{prefix}.sdkmanrc", ".sdkmanrc"]):
+        if rel in present:
+            text = show(mirror, revision, rel) or ""
+            if m := re.search(r"^\s*java\s*=\s*([^\s#]+)", text, re.M):
+                if feat := valid_feature(m.group(1)):
+                    return {"feature": feat, "source": rel}
+
+    workflows = sorted(
+        (f for f in present if re.fullmatch(r"\.github/workflows/[^/]+\.ya?ml", f)),
+        key=lambda f: (not any(tok in Path(f).stem.lower() for tok in ("ci", "build", "test", "maven", "gradle")), f),
+    )
+    matrix_pick = None
+    for wf in workflows:
+        text = show(mirror, revision, wf) or ""
+        # Direct scalar `java-version: 17` or `java-version: '21'` (skipping ${{ ... }} template expressions).
+        for m in re.finditer(r"^\s*-?\s*java-version\s*:\s*['\"]?([^'\"#\n\r\[]+?)['\"]?\s*(?:#.*)?$", text, re.M):
+            raw = m.group(1).strip()
+            if "${{" in raw:
+                continue
+            if feat := valid_feature(raw):
+                return {"feature": feat, "source": wf}
+        if matrix_pick is None:
+            for m in re.finditer(r"^\s*(?:java-version|java)\s*:\s*\[([^\]]+)\]", text, re.M):
+                nums = [feat for item in m.group(1).split(",") if (feat := valid_feature(item.strip().strip("'\"")))]
+                if nums:
+                    matrix_pick = {"feature": max(nums), "source": wf}
+                    break
+    return matrix_pick
+
+
 def detect(mirror: Path, revision: str, base: str = "", preferred: str | None = None) -> dict:
     """What a pinned tree says of its own build: the tool, the Gradle distribution its wrapper names, and the JDK
     versions its toolchain selects (a Maven `jdkToolchain` or toolchains plugin that states a number; Gradle's
@@ -481,8 +537,11 @@ def detect(mirror: Path, revision: str, base: str = "", preferred: str | None = 
         # profile, under `toolchains`.)
     else:
         tool = None
+    ci_hint = ci_jdk_hint(mirror, revision, base, files)
     return {**({"javaBounds": bounds} if tool == "maven" and bounds != (0, None) else {}),
-            **({"mavenWrapper": maven_wrapper} if tool == "maven" and maven_wrapper else {}), "tool": tool, "wrapper": {"version": named.group(1), "kind": named.group(2)} if named else None, "toolchains": sorted(found), "daemonJvm": daemon}
+            **({"mavenWrapper": maven_wrapper} if tool == "maven" and maven_wrapper else {}),
+            **({"ciJdk": ci_hint} if ci_hint else {}),
+            "tool": tool, "wrapper": {"version": named.group(1), "kind": named.group(2)} if named else None, "toolchains": sorted(found), "daemonJvm": daemon}
 
 
 # ------------------------------------------------------------------------------------------------- the machine
@@ -748,8 +807,10 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
         raise Problem(f"case {case['case']}: its tree at {revisions['fix']} has neither a pom.xml nor a Gradle build" + (f" under {base}" if base else "")
                       + ": the template builds Maven and Gradle projects (write the task yourself, or name the tool in the repository's profile)")
     compile_pin = options.get("jdkById",{}).get(options.get("buildJdkId"),{})
-    run_on = int(options.get("jdk") or compile_pin.get("feature") or profile.get("jdk") or seen["fix"]["daemonJvm"] or (21 if tool == "maven" else 25))
+    explicit_jdk = options.get("jdk") or compile_pin.get("feature") or profile.get("jdk") or seen["fix"]["daemonJvm"]
+    run_on = int(explicit_jdk or (21 if tool == "maven" else 25))
     branch = options.get("branch") or case.get("branch", "")
+    rule_matched = False
     if not options.get("jdk") and not compile_pin:
         for rule in profile.get("jdkRules", []):
             when = rule["when"]
@@ -757,7 +818,12 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
             if (matches_build(when, at, branch, run_on) and all(at(p) is not None for p in when.get("pathExists",[]))
                     and all(at(p) is None for p in when.get("pathAbsent",[]))):
                 run_on = rule["jdk"]
+                rule_matched = True
                 break
+    ci_used = None
+    if not explicit_jdk and not rule_matched and (ci_hint := seen["fix"].get("ciJdk")):
+        run_on = int(ci_hint["feature"])
+        ci_used = ci_hint
     if tool == "maven":
         bounds = [fact.get("javaBounds", (0, None)) for fact in seen.values()]
         low = max(v[0] for v in bounds)
@@ -767,6 +833,8 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
             selected = min(high, selected)
         if selected < low or selected != run_on and options.get("jdk"):
             raise Problem(f"case {case['case']}: build JDK {run_on} conflicts with the root Maven requirements {bounds}")
+        if selected != run_on:
+            ci_used = None
         run_on = selected
     aliases = list(options.get("aliases") or [])
     for alias in aliases:
@@ -920,6 +988,7 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
             # 2026-12-03 a changed step met the receipt of the old one, ready, and nothing ran.)
             "describes": {"template": SCRIPT, "templateSha256": behavior_digest(tool),
                           "spec": {"path": spec_path, "sha256": digest}, "build": f"{tool} on JDK {run_on}",
+                          **({"jdkFrom": f"{ci_used['source']} (JDK {ci_used['feature']})"} if ci_used else {}),
                           **({} if runs_tests else {"tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds"}),
                           "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
                           "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",

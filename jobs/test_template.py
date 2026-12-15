@@ -869,6 +869,53 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         made = template.expanded(asked, asked["cases"][0], FOLDER, [], self.profiles)
         self.assertEqual(made["spec"]["jarModules"], ["other-mod", "."])
 
+    @cost("tool")
+    def test_ci_jdk_heuristic_reads_java_version_sdkmanrc_and_github_workflows_as_fallback_only(self):
+        # 1. .java-version selects JDK 17 when no profile/override/daemon sets JDK.
+        work = self.dir / "ci-jdk-work"
+        subprocess.run(["git", "init", "-q", str(work)], check=True)
+        for k, v in (("user.name", "t"), ("user.email", "t@example.invalid")):
+            subprocess.run(["git", "-C", str(work), "config", k, v], check=True)
+
+        def commit_files(files, msg):
+            for rel, text in files.items():
+                p = work / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text)
+            subprocess.run(["git", "-C", str(work), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(work), "commit", "-q", "-m", msg], check=True)
+            return subprocess.run(["git", "-C", str(work), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+
+        base_pom = "<project><modelVersion>4.0.0</modelVersion><groupId>g</groupId><artifactId>a</artifactId><version>1</version></project>\n"
+        c_jv = commit_files({"pom.xml": base_pom, ".java-version": "temurin-17.0.10\n", "src/main/java/g/A.java": "package g; class A {}\n"}, "java-version")
+        self.assertEqual(template.ci_jdk_hint(work, c_jv), {"feature": 17, "source": ".java-version"})
+
+        (work / ".java-version").unlink()
+        c_sdk = commit_files({".sdkmanrc": "java=17.0.10-tem\n"}, "sdkmanrc")
+        self.assertEqual(template.ci_jdk_hint(work, c_sdk), {"feature": 17, "source": ".sdkmanrc"})
+
+        (work / ".sdkmanrc").unlink()
+        c_wf = commit_files({".github/workflows/ci.yml": "jobs:\n  build:\n    steps:\n      - uses: actions/setup-java@v4\n        with:\n          java-version: '17'\n"}, "workflow")
+        self.assertEqual(template.ci_jdk_hint(work, c_wf), {"feature": 17, "source": ".github/workflows/ci.yml"})
+
+        # Expanded Maven case with no profile JDK picks JDK 17 from ci.yml and records jdkFrom.
+        mirror = self.dir / "ci-mirror.git"
+        subprocess.run(["git", "clone", "-q", "--mirror", str(work), str(mirror)], check=True)
+        req = {
+            "schema": "itl-setup-request/v1", "batch": "ci",
+            "sources": [{"name": "ci-app", "url": "https://github.com/unprofiled/ci-app.git", "mirror": str(mirror)}],
+            "cases": [{"case": "C1", "source": "ci-app", "revisions": {"fix": c_wf, "parent": c_jv}, "template": "landed-tests"}],
+        }
+        made = template.expanded(req, req["cases"][0], FOLDER, [], self.profiles)
+        self.assertEqual(made["task"]["describes"]["build"], "maven on JDK 17")
+        self.assertEqual(made["task"]["describes"]["jdkFrom"], ".github/workflows/ci.yml (JDK 17)")
+
+        # Explicit case jdk override takes precedence over CI hint and does not emit jdkFrom.
+        req_override = {**req, "cases": [{**req["cases"][0], "template": {"task": "landed-tests", "jdk": 21}}]}
+        over = template.expanded(req_override, req_override["cases"][0], FOLDER, [], self.profiles)
+        self.assertEqual(over["task"]["describes"]["build"], "maven on JDK 21")
+        self.assertNotIn("jdkFrom", over["task"]["describes"])
+
 
 if __name__ == "__main__":
     unittest.main()

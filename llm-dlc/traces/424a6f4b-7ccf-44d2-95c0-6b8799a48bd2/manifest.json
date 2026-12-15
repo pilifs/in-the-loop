@@ -500,6 +500,14 @@
       "summary": "Detect and unshallow shallow mirrors in setup.py and fix Gradle rebuild error text (Slice 3.3)",
       "body": "Add setup.is_shallow() using git rev-parse --is-shallow-repository during obtain, track, and pin: automatically unshallow shallow mirrors within allowed sources when source.url is present (recording how='unshallowed'), or emit a dedicated shallow-clone blocker when history past the shallow boundary is missing. Fix pin's rebuild diagnostic to name gradle.properties for Gradle rebuilds instead of 'its root POM'. Verified with jobs/test_setup.py (38 tests) and test_costs.py lint.",
       "log_sha256": "202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d"
+    },
+    {
+      "change_id": "purxpwvsynwwzzkyoomunlwowokluqmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add CI-informed JDK selection fallback in template.py (Slice 4.1)",
+      "body": "Add template.ci_jdk_hint() reading .java-version, .sdkmanrc, and .github/workflows/*.yml (scalar java-version and matrix lists) at the pinned commit. Apply the hint in template.expanded() only when explicit case overrides, buildJdkId, profile jdk/jdkRules, and Gradle daemon JVM criteria leave JDK choice open, while still honoring Maven Enforcer javaBounds. Record the provenance file in task.describes.jdkFrom when the CI heuristic selected the JDK. Verified with jobs/test_template.py (26 tests) and test_costs.py lint.",
+      "log_sha256": "202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d"
     }
   ],
   "logs": {
