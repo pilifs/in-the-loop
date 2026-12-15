@@ -406,6 +406,10 @@ and can still read loose segments. [Capture index](llm-dlc/tools/capture_index.p
 and generated table boundaries before the writer labels a metrics commit. Its optional local filter
 checks the Git bytes again. These labels have no role in admission, evidence or promotion.
 
+[Compare schedules](llm-dlc/metrics-schedules.md) with the [read-only report](llm-dlc/tools/writer_metrics_report.py).
+It joins the private admission journal to confirmed publications, keeps observed counts separate
+from simulated deadlines and samples timing without acting on the writer.
+
 The metrics worker compares the last published input with the current admitted tree. It renders changed
 sessions together after private-transfer seals their cuts, rebuilds the aggregate pages and acknowledges
 covered deliveries. Shared renderer inputs require a complete render. Finding numbering, script inventory

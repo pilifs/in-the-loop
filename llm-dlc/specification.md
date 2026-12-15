@@ -600,6 +600,11 @@ overview, rollup and loop pages. In the mixed README only the table between its 
 Manifest or run edits, other projections, missing or duplicate markers, merges and uncertain inputs stay
 visible. Labels are descriptive. No permission, publication, test coverage or viewer count depends on them.
 
+The [schedule report](metrics-schedules.md) reads a consistent local ledger snapshot and optionally
+checks the corresponding Git objects. The `itl-writer-metrics-report/v1` JSON contains aggregate
+measurements only. It models a 30-minute deadline alongside the current scheduler. No timer, pin,
+lease or receipt is changed by observation. An estimated opportunity confers no coverage.
+
 ## Local commit writer
 
 Each registered producer in a release rehearsal uses its owning checkout's rehearsal identity. A linked Git worktree must have a matching repository-side pointer back to its own working directory. A non-colocated jj workspace must appear at its actual path in the owning repository's registry. Commands require the corresponding named rehearsal and private state.
