@@ -605,13 +605,17 @@ The team should report review latency alongside the share of histories assessed,
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `ecdb98b3-4a5` | unknown | `rrzytxvrsykx` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | deferred | fixed | admission | `dace6fcc-5162-4f37-90bf-d02a496ffdb1` | — |
+| domain | running | new | phase-start | `ecdb98b3-4a55-45b1-8564-fb7aa006c00b` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -635,6 +639,24 @@ Not yet executed.
     "ev-9046c52e3a1eacfe": {
       "at": "2026-12-15T21:22:57Z",
       "kind": "settings-change"
+    },
+    "launch-bind-a5b07c36976697": {
+      "at": "2026-12-15T21:24:49Z",
+      "causalOrder": [
+        "2026-12-15T21:24:49Z",
+        "0-launch",
+        "a5b07c36976697"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-a5b07c36976697": {
+      "at": "2026-12-15T21:24:49Z",
+      "causalOrder": [
+        "2026-12-15T21:24:49Z",
+        "0-launch",
+        "a5b07c36976697"
+      ],
+      "kind": "run-recorded"
     }
   },
   "briefId": "getintheloop-north-star",
@@ -723,7 +745,31 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-15T21:24:49Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "rrzytxvrsykxlkntxtuuuyooxskxvnwt",
+      "briefRevision": 2,
+      "causalOrder": [
+        "2026-12-15T21:24:49Z",
+        "0-launch",
+        "a5b07c36976697"
+      ],
+      "client": "codex",
+      "definitionSha256": "f270adadea396c0cb847d281b2ee252485acc135103c42d40705d1ee7e6ca799",
+      "effort": "ultra",
+      "eventId": "launch-run-a5b07c36976697",
+      "model": "gpt-6.3-astra",
+      "phase": "domain",
+      "runId": "getintheloop-north-star",
+      "session": "ecdb98b3-4a55-45b1-8564-fb7aa006c00b",
+      "startedAt": "2026-12-15T21:24:49Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -738,14 +784,43 @@ Not yet executed.
       "state": "inactive"
     },
     {
-      "bindingPoint": "admission",
+      "at": "2026-12-15T21:24:49Z",
+      "attempt": 1,
+      "baseRevision": "rrzytxvrsykxlkntxtuuuyooxskxvnwt",
+      "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-15T21:24:49Z",
+        "0-launch",
+        "a5b07c36976697"
+      ],
       "client": "codex",
+      "definitionSha256": "f270adadea396c0cb847d281b2ee252485acc135103c42d40705d1ee7e6ca799",
       "effort": "ultra",
+      "eventId": "launch-bind-a5b07c36976697",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "requestedSession": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
-      "selectionRule": "fixed",
-      "state": "deferred"
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "codex",
+        "session": "ecdb98b3-4a55-45b1-8564-fb7aa006c00b"
+      },
+      "revision": 2,
+      "run": "getintheloop-north-star",
+      "selectionRule": "new",
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     },
     {
       "bindingPoint": "admission",
