@@ -426,6 +426,10 @@ class Authority:
                 return self.pending(request, "blocked", reason="writer generation changed during preparation")
             if fence and (reason := fence(request)):
                 return self.pending(request, "blocked", reason=reason)
+            if already := [name for name in sorted(aliases) if self.ref(PREFIX + "accepted/" + key(name))]:
+                return self.pending(
+                    request, "blocked", reason="stale review batch member already published: " + ", ".join(already)
+                )
             previous = self.ref(JOURNAL)
             prior, _ = self.read(previous)
             if prior["after"] != old:

@@ -102,6 +102,22 @@ class PublishedReviews(unittest.TestCase):
             self.assertTrue(ledger.settle(held, "retry", {}, delay=10, now=101))
             self.assertEqual(group(110), [])
             self.assertEqual(group(111), ["4"])
+            # Explicit event targeting must still lease only that event even when group_reviews=True.
+            first_ev = ledger.issue("repo", "6", "PrepareReview", "review/6", {"brief": "c"}, ["review"])
+            second_ev = ledger.issue("repo", "7", "PrepareReview", "review/7", {"brief": "c"}, ["review"])
+            target = ledger.lookup(command=second_ev["id"])[0]["id"]
+            host = mock.Mock()
+            host.effect_lock.side_effect = lambda: contextlib.nullcontext()
+            host.ledger.side_effect = lambda: contextlib.nullcontext(ledger)
+            host.mode.return_value = {"mode": "active", "generation": 1}
+            seen = []
+            def handle_one(events):
+                seen.append([e["command"] for e in events])
+                return {e["id"]: {"ok": True} for e in events}
+            done = writer_effects.work(host, "review", handle_one, limit=1, event=target, group_reviews=True)
+            self.assertEqual(seen, [[second_ev["id"]]])
+            self.assertEqual([r["state"] for r in done], ["done"])
+            self.assertEqual(group(200), [first_ev["id"]])
 
     @cost("tool")
     def test_review_batch_recovers_each_receipt_after_lost_ack_and_keeps_failures_separate(self):
@@ -161,6 +177,16 @@ class PublishedReviews(unittest.TestCase):
                 self.assertEqual(answer["revision"], tip)
                 raw = writer.call("cat-file", "blob", f"{tip}:{project_pr.folder(pair)}/review.json")
                 self.assertEqual(hashlib.sha256(raw).hexdigest(), answer["files"]["review.json"])
+        # Admitting a batch containing a member whose individual receipt already exists blocks cleanly as stale.
+        from commit_writer import key as writer_key
+        overlap = {
+            "review/" + commands[0]["id"]: receipts[0]["evidence"]["preparedManifest"],
+            "review/" + commands[2]["id"]: "f" * 64,
+        }
+        collision = writer.request("review-batch/" + writer_key(sorted(overlap)), tip, tip, paths=[])
+        blocked = writer.admit(collision["attempt"], lambda _req, _sat: {"preparedReviews": overlap})
+        self.assertEqual(blocked["state"], "blocked")
+        self.assertIn("stale review batch member already published", blocked["reason"])
 
     @cost("tool")
     def test_receipt_before_registration_waits_and_a_late_assessment_preserves_the_newer_review(self):

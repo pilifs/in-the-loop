@@ -248,7 +248,7 @@ def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None
             generation = authority.mode()
             if generation["mode"] != "active":
                 break
-            if group_reviews:
+            if group_reviews and event is None:
                 leases = ledger.claim_reviews(lease_seconds)
             else:
                 lease = ledger.claim(consumer, seconds=lease_seconds, event=event)
@@ -270,9 +270,9 @@ def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None
                                 raise result
                             return result
 
-                    for lease in leases:
-                        state, result = _deliver(deliver, lease, handler_version)
-                        receipts.append(_settle(authority, ledger, generation, lease, state, result))
+                    delivered = [(lease, *_deliver(deliver, lease, handler_version)) for lease in leases]
+                for lease, state, result in delivered:
+                    receipts.append(_settle(authority, ledger, generation, lease, state, result))
             except BaseException:
                 for lease in leases:
                     with contextlib.suppress(Exception):

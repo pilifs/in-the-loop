@@ -33,7 +33,11 @@ class Private(unittest.TestCase):
             return queue_keeping.batch_settling({"jobs": jobs, **status}, now=now)
 
         self.assertTrue(defer(finished(1799), finished(1)))
+        self.assertTrue(defer(finished(1), collectionRequestedAt=None))
         self.assertTrue(defer(finished(1), collectionRequestedAt=now.timestamp() - 2))
+        self.assertTrue(defer(finished(1), finished(2000, where="staged-elsewhere", status="failed")))
+        self.assertTrue(defer(finished(1), {"state": "waiting", "supersededBy": ["2"], "needs": [{"job": "1"}]}))
+        self.assertTrue(defer(finished(1), {"state": "blocked", "needs": [{"job": "1"}]}))
         self.assertFalse(defer(finished(1800), finished(1)))
         self.assertFalse(defer(finished(-1)))
         self.assertFalse(defer(finished(1, finishedAt=None)))
@@ -47,6 +51,7 @@ class Private(unittest.TestCase):
             status = {"jobs": [finished(1)]}
             (root / "jobs").mkdir()
             (root / "jobs/pipeline.py").touch()
+            self.assertFalse(queue_keeping.collection_due(root, {"jobs": [finished(2000, where="staged-elsewhere")]}))
             with (mock.patch.object(queue_keeping, "queue", return_value=status),
                   mock.patch.object(queue_keeping, "writer", side_effect=lambda _: contextlib.nullcontext()),
                   mock.patch.object(queue_keeping, "project_deliveries", return_value=None),
@@ -58,6 +63,12 @@ class Private(unittest.TestCase):
                 self.assertEqual(queue_keeping.tend_watch(root), {"collected": ["1"]})
                 commit.assert_called_once()
                 status["jobs"] = [finished(1)]
+            # Re-check under the writer lock: if another keeper collected first, do not flush a fresh job.
+            with (mock.patch.object(queue_keeping, "queue", side_effect=[{"jobs": [finished(1800)]}, status, status]),
+                  mock.patch.object(queue_keeping, "writer", side_effect=lambda _: contextlib.nullcontext()),
+                  mock.patch.object(queue_keeping, "commit_collection", return_value=({}, ["1"], None)) as commit):
+                self.assertIsNone(queue_keeping.tend_watch(root))
+                commit.assert_not_called()
             self.assertFalse(queue_keeping.collection_due(root, status))
             self.assertTrue(queue_keeping.collection_due(root, status, automatic=False))
             import single_run
@@ -81,6 +92,7 @@ class Private(unittest.TestCase):
             self.assertFalse(queue_keeping.collection_due(root, status))
             other["labels"] = {"proof-producer": ["long"]}
             self.assertTrue(queue_keeping.collection_due(root, status))
+            self.assertFalse(queue_keeping.closing_phase(root, [{**finished(1, where="staged-elsewhere"), "labels": owner}]))
             status["jobs"] = [finished(1)]
             self.assertTrue(queue_keeping.collection_due(root, {**status, "stagedForRelease": ["1"]}))
             self.assertTrue(queue_keeping.collection_due(root, {**status, "collectedNotCommitted": ["1"]}))

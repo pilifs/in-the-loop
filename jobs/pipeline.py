@@ -4697,17 +4697,18 @@ def wait_for_batch(args):
     someone acts outside the queue (a runner of a newer line, a drain lifted), and each says what it waits for. A
     wait over held rows used to stay open to its timeout: two of them kept a finished run's cycle open for hours."""
     start = time.monotonic()
-    requested = False
+    requested = None
     while True:
         seen = batch_view(args, args.batch)
         # Only a real waiter that can progress by collecting needs an early flush.
         # Use one shared timestamp. No paths or content from a sibling are trusted.
-        if (not requested and seen["idle"] is not None and any(r.get("awaitsCollect") for r in seen["rows"])
+        awaits = tuple(sorted(r["job"] for r in seen["rows"] if r.get("awaitsCollect")))
+        if (awaits and awaits != requested and seen["idle"] is not None
                 and all(r["state"] in batch.SETTLED or r.get("held") for r in seen["rows"])
                 and (store := repo_store())):
             try:
                 (store / COLLECT_THROUGH).touch()
-                requested = True
+                requested = awaits
             except OSError:
                 pass  # the ordinary collection deadline still applies
         outcome = "unknown" if seen["idle"] is None else "settled" if seen["settled"] else "held" if seen["allHeld"] else \

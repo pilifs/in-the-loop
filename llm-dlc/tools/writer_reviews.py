@@ -374,6 +374,8 @@ def apply_batch(services, authority, events):
             # have won the same submission with a different parent.
             try:
                 receipt = authority.receipt("review/" + row.cmd["id"])
+                if not receipt:
+                    raise WriterError("missing accepted receipt for review/" + row.cmd["id"])
                 identity = receipt["evidence"]["preparedManifest"]
                 manifest = row.manifest
                 if key(manifest) != identity:

@@ -99,15 +99,26 @@ def release_staged(root, jobs):
         raise Problem("staged result release needs attention: " + (result.stderr or result.stdout).strip()[-600:])
 
 
+def _local_finished(status):
+    return [row for row in status["jobs"]
+            if row["state"] == "finished" and (row.get("result") or {}).get("where") != "staged-elsewhere"]
+
+
 def batch_settling(status, *, now=None):
     """A rolling deadline from the first successful finish, including across restarts."""
     from datetime import datetime, timezone
 
     now = now or datetime.now(timezone.utc)
-    finished = [row for row in status["jobs"] if row["state"] == "finished"]
+    finished = _local_finished(status)
     if not finished or status.get("drain") or status.get("collectedNotCommitted") or status.get("stagedForRelease"):
         return False
-    needed = {need.get("by") or need.get("job") for job in status["jobs"] for need in job.get("needs") or [] if need.get("job")}
+    needed = {
+        need.get("by") or need.get("job")
+        for job in status["jobs"]
+        if not job.get("supersededBy") and job.get("state") in ("waiting", "queued", "deferred", "held")
+        for need in job.get("needs") or [] if need.get("job")
+    }
+    requested = status.get("collectionRequestedAt") or 0
     for row in finished:
         result = row.get("result") or {}
         if (row["id"] in needed or row.get("workload") == "resolution" or row.get("purpose") == "resolve"
@@ -117,7 +128,7 @@ def batch_settling(status, *, now=None):
             at = datetime.fromisoformat(result.get("finishedAt"))
             if not 0 <= (now - at).total_seconds() < COLLECTION_WINDOW:
                 return False
-            if at.timestamp() <= status.get("collectionRequestedAt", 0) <= now.timestamp():
+            if at.timestamp() <= requested <= now.timestamp():
                 return False
         except (TypeError, ValueError, OverflowError):
             return False
@@ -134,7 +145,8 @@ def closing_phase(root, jobs):
             continue
         owner = (row.get("labels") or {}).get("proof-producer")
         if isinstance(owner, list) and len(owner) == 1 and isinstance(owner[0], str):
-            (finished if row["state"] == "finished" else active).add(owner[0])
+            local = row["state"] == "finished" and (row.get("result") or {}).get("where") != "staged-elsewhere"
+            (finished if local else active).add(owner[0])
     for name in finished - active:
         if run_record.NAME.fullmatch(name):
             loop = run_record.Run(root, name).read().get("loop") or {}
@@ -150,7 +162,7 @@ def collection_due(root, status, *, automatic=True):
     if (status.get("collectedNotCommitted") or status.get("stagedForRelease")
             or (staging.is_dir() and next(staging.glob("*/*/result.json"), None) is not None)):
         return True
-    return bool(in_state(status, "finished")) and (
+    return bool(_local_finished(status)) and (
         not automatic or not batch_settling(status) or closing_phase(root, status["jobs"]))
 
 
@@ -316,13 +328,14 @@ def tend_watch(root: Path) -> dict | None:
     if collection_due(root, status):
         try:
             with writer(root):
-                said, ids, failure = commit_collection(root, "Collected by the queue watcher (`brief_queue.py watch`).")
-                if failure:
-                    done["collectionError"] = failure
-                elif ids:
-                    done["collected"] = ids
-                if said.get("integrityFailures"):
-                    done["integrityFailures"] = said["integrityFailures"]
+                if collection_due(root, queue(root)):
+                    said, ids, failure = commit_collection(root, "Collected by the queue watcher (`brief_queue.py watch`).")
+                    if failure:
+                        done["collectionError"] = failure
+                    elif ids:
+                        done["collected"] = ids
+                    if said.get("integrityFailures"):
+                        done["integrityFailures"] = said["integrityFailures"]
         except (Problem, OSError, ValueError) as exc:
             done["collectionError"] = str(exc)
         status = queue(root) or status
