@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-100843-backlog-23-wave-a-s02-5a71a10e",
+  "title": "S02 · Check value, callback history and map state",
+  "description": "Bind both pinned deployments. Reproduce the registered public histories, independent positive and false controls, and check the full strict native predicates. Retain raw outputs and every integer counterexample for exact cross-replay. Zero means absent. Nonzero means singleton. Keys and types fixed, no null or coercion. A recording Function has no other effects.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-wave-a",
+    "row": "S02",
+    "work": "5a71a10e53ea879d95fe9efc41d67cba2321c1ae4501c70c21ab2515fd57eb14"
+  },
+  "submitted": {
+    "at": "2026-12-15T10:08:43+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "ef024dcb9c62827ebcee3ecbc34d175d530e3b788428bfd055f6de8d870f4b88"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "26m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Public controls then strict claims and model replay",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S02"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/runs/S02"
+  ]
+}

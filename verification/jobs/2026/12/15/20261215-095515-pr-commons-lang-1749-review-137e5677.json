@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-095515-pr-commons-lang-1749-review-137e5677",
+  "title": "Review https://github.com/apache/commons-lang/pull/1749 on the pinned landed change",
+  "description": "S01 · Reading a bit field that includes the sign bit should return its unsigned field value where the return type can represent it.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-commons-lang-1749-eec9f8b59779",
+  "batch": {
+    "id": "pr-commons-lang-1749-eec9f8b59779-proof",
+    "row": "review",
+    "work": "137e5677b6f9b20039aade0f85e9455b8902c1c035e616f7f89f776d3db378cd"
+  },
+  "submitted": {
+    "at": "2026-12-15T09:55:15.957257+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "299cf11ec0c3f675fe4519aff391b6862be1a73bb4d9cae12dc171e9142a69f4"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/assessments/backlog-s01-v1 21750e2b004acf9e9f85b0640e7cddaca2ae93762599e4443f1a498461408488",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/assessments/backlog-s01-v1/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/assessments/backlog-s01-v1",
+    "key": "21750e2b004acf9e9f85b0640e7cddaca2ae93762599e4443f1a498461408488",
+    "inputs": {
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/assessments/backlog-s01-v1/comparison.json": "0889e0776ea7979e7824bb4e5dd2362fe8ebee5835a04ea13d7426be17260cd3",
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/assessments/backlog-s01-v1/plan.json": "73bd91e2eb00048b77975497da579586abc5cda32a868b6f24a75d05d92603bf",
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/assessments/backlog-s01-v1/handoff.json": "42e12533c43c4839811549b8f5084effc09c2511e424553013557fccbb370555",
+      "llm-dlc/tools/project_worker.py": "ae5849d10b432395d61b6adaf830adca369898430bea67259f8600330864adb4",
+      "llm-dlc/tools/project_evidence.py": "2550d339e2d303bf0fe770a4b62f48906800622489686cbe36452dbd2aa7b1a3",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/assessments/backlog-s01-v1/public/comparison.json": "d402116c8637959b79333cb51f32e200fd3c77a7a2eff2ac4bb05390cbf9f920",
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/assessments/backlog-s01-v1/public/runtime.json": "1d20670809c4da08d1173648179ae87989db4d0fff491aec37db8f9ddf7b4f96",
+      "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/assessments/backlog-s01-v1/public/caller/PublicCaller.java": "cd7781c6d65d8251ce60f2a364239a20b1b9704e7a3809f61f8440a2081a0b1b"
+    }
+  },
+  "format": 6
+}
