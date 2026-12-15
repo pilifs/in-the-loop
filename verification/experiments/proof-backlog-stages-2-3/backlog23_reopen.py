@@ -5,6 +5,7 @@ import runpy
 from pathlib import Path
 import sys
 import tempfile
+from backlog23_guards import boundaries, member
 
 ROOT = Path.cwd()
 HERE = ROOT/"verification/experiments/proof-backlog-stages-2-3"
@@ -196,6 +197,7 @@ def pilot(folder,data):
     registration=HERE/"quantified"/folder.name/"registration.json"
     check(digest(registration)==data["registration"],registration)
     reg=read(registration)
+    check(digest(HERE/"backlog23_guards.py")==data["guardReader"], registration)
     check(digest(ROOT/reg["study"]) == reg["studySha256"] and digest(ROOT/reg["points"]) == reg["pointsSha256"]
           and digest(ROOT/reg["deployment"]) == reg["runtimeSha256"] and digest(HERE/"product.json") == reg["product"],
           registration)
@@ -210,6 +212,7 @@ def pilot(folder,data):
         for side in SIDES:
             trial=data["deployments"].get(deployment,{}).get(side,{})
             points=trial.get("points",[])
+            edges=trial.get("boundaries",[])
             rows={r["id"]:r for r in trial.get("checks",[])}
             if not data.get("firstBlocker"):
                 expected = [(q["id"],q["args"],q["expected"][side]) for q in questions]
@@ -217,6 +220,15 @@ def pilot(folder,data):
                              for s in reg["checks"] if "point" in s]
                 check([(p["id"],p["args"],p["expected"]) for p in points] == expected and
                       all(p["match"] == (p["expected"] == p["actual"]) for p in points), registration)
+                probes = []
+                for s in reg["checks"]:
+                    for args, parent, fix in boundaries(reg["card"],s):
+                        check(member(reg["card"], s, args), registration)
+                        value = parent if side=="parent" else fix
+                        predicted = {"return":str(value).lower()} if isinstance(value,bool) else {"throws":value}
+                        probes.append((s["id"],args,predicted))
+                check([(e["id"],e["args"],e["expected"]) for e in edges]==probes and
+                      all(e["match"] == (e["actual"]==e["expected"]) for e in edges), registration)
                 check([s["id"] for s in reg["checks"]] == [r["id"] for r in trial["checks"]], registration)
                 if reg["card"] == "S11":
                     # The two historical rebuilds changed UnsafeApi. Only resolution bytes qualify.
@@ -260,7 +272,16 @@ def pilot(folder,data):
                             check([{"name":v["name"],"type":v["type"]} for v in inputs]==spec["slots"],output)
                             check("point" not in spec or item["model"]==spec["point"],output)
                             check([int(x["value"]) for x in inputs]==item["model"] and set(item["replayed"])==set(SIDES) and set(item["observations"])==set(SIDES),output)
-                            check(item["replayed"][side]=={"return":"false" if spec["post"][side]=="result" else "true"},output)
+                            check(member(reg["card"],spec,item["model"]),output)
+                            actual = item["replayed"][side]
+                            if "throws" in actual:
+                                check(reg["card"]=="S04" and key=="copy" and item["model"][1]>item["model"][0]
+                                      and actual["throws"]=="java.lang.ArrayIndexOutOfBoundsException"
+                                      and item["observations"][side].startswith("copy threw "+actual["throws"]+" ")
+                                      and str(wire.at(outcome,"counterexample","outcome")).split("(")[0]
+                                      in ("throws ArrayIndexOutOfBoundsException","throws java.lang.ArrayIndexOutOfBoundsException"),output)
+                            else:
+                                check(actual=={"return":"false" if spec["post"][side]=="result" else "true"},output)
                         else:
                             check(candidate=="established" and facts["verdict"]=="verified" and facts["proof"]
                                   and facts["complete"] and facts["vacuity"]=="non-vacuous",output)
@@ -269,6 +290,9 @@ def pilot(folder,data):
                 block=item.get("firstBlocker") or data.get("firstBlocker")
                 if candidate and not is_control and not passed:
                     block="Candidate withheld. Check the registered JVM points and both strict controls."
+                if candidate=="established" and any(e["actual"]!={"return":"true"} for e in edges if e["id"]==key):
+                    status="unresolved"
+                    block="Quarantined. An in-guard Java call contradicted the positive checker result."
                 values.append(dict(id=key,side=side,deployment=deployment,role=spec["role"],control=is_control,
                                    controlsPassed=passed,attempted=bool(item and item.get("status")!="not-started"),
                                    candidate=candidate,status=status,firstBlocker=block,checkerSeconds=item.get("seconds"),
@@ -296,7 +320,8 @@ def rows(result, outputs):
                            firstBlocker=data.get("firstBlocker"),obligations=outcomes)
         if card.startswith("S"):
             measurement["points"] = {name+"/"+side:dict(seconds=row.get("pointSeconds"),
-                total=len(row.get("points",[])), missed=[p for p in row.get("points",[]) if not p["match"]])
+                total=len(row.get("points",[])), missed=[p for p in row.get("points",[]) if not p["match"]],
+                boundaries=len(row.get("boundaries",[])), exceptions=[p for p in row.get("boundaries",[]) if not p["match"]])
                 for name,versions in data["deployments"].items() for side,row in versions.items()}
         yield card,measurement
 

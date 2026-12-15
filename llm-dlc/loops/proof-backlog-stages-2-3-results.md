@@ -175,3 +175,16 @@ peak memory are runner measurements. Solver time is available separately for the
 numbered attempts. No per-agent spend metric was available. The `unresolved` list provides
 the first blocker, job and execution to reopen with the command above. The `publisher`
 entries record staged output digests. Publication and landing belong to the watcher.
+
+### Pilot guard checks
+
+Before measuring either wave, [the independent guard reader](../../verification/experiments/proof-backlog-stages-2-3/backlog23_guards.py)
+records 158 additional concrete calls on the actual predicates, alongside the original
+histories and 52 control points. Inputs include both signed minima, legal zero lengths,
+end cursors, both Guava variants, signed zeros, quiet NaN payloads of both signs, the two
+remaining defects and rejected heap copies with and without growth. Each witness must be
+in the registered domain with the declared signed width. A positive checker answer that a
+reachable Java input contradicts is quarantined. A throw can support the list-copy challenge
+only at the registered oversized copy, with the same exception in the exact model, the
+predicate replay and the independent public readback. Each original registration is unchanged.
+These extra calls carry no symbolic credit.

@@ -10,6 +10,7 @@ import time
 import zipfile
 
 from backlog_product import check
+from backlog23_guards import boundaries, member
 from intake import ROOT, HERE, read, require, sha
 
 sys.path[:0] = [str(ROOT/"lib/python"), str(ROOT/"jobs")]
@@ -114,7 +115,7 @@ def model(row, spec):
     return values
 
 
-def measure(spec, options, side, pair, output):
+def measure(card, spec, options, side, pair, output):
     env = pair[side]
     args = [os.environ["JVMCONTRACT"],"prove",spec["entry"],"--classes",str(env["classes"]),
             "--classpath",env["cp"],"--engine","native","--gaps","strict","--assume",spec["guard"],
@@ -151,12 +152,21 @@ def measure(spec, options, side, pair, output):
     if facts["verdict"]=="violation":
         try:
             values = model(row,spec)
+            require(member(card,spec,values), "witness outside original guard")
             t = time.monotonic()
             actual = {s:witness(pair[s],spec["method"],values) for s in SIDES}
             history = {s:invoke(pair[s],"HistoryReadback",spec["method"],*values) for s in SIDES}
             r.update(model=values,replayed=actual,observations=history,replaySeconds=round(time.monotonic()-t,4))
             expect = "false" if spec["post"][side]=="result" else "true"
             if actual[side] != {"return":expect}:
+                # The 541 parent can throw inside toArray. A failed assertion and a crash
+                # in a reader are different observations. Demand the precise copy phase.
+                if (card=="S04" and spec["id"]=="copy" and values[1]>values[0]
+                        and actual[side]=={"throws":"java.lang.ArrayIndexOutOfBoundsException"}
+                        and history[side].startswith("copy threw java.lang.ArrayIndexOutOfBoundsException ")
+                        and str(wire.at(row,"counterexample","outcome")).split("(")[0]
+                        in ("throws ArrayIndexOutOfBoundsException","throws java.lang.ArrayIndexOutOfBoundsException")):
+                    return dict(r,candidate="refuted")
                 return dict(r,firstBlocker="JVM replay differs or throws. Inspect the exact exception and phase.")
             return dict(r,candidate="refuted")
         except (KeyError,TypeError,ValueError,subprocess.SubprocessError) as problem:
@@ -202,6 +212,18 @@ def validate_points(env, reg, side, output):
         require(len({(x["m"],x["r"]) for x in edge})==49,"missing endpoint check")
         write(output/"edges.json",edge)
     return rows
+
+
+def boundary_points(env, reg, side):
+    probes = []
+    for spec in reg["checks"]:
+        for args, parent, fix in boundaries(reg["card"],spec):
+            require(member(reg["card"],spec,args), "probe outside original guard")
+            value = parent if side == "parent" else fix
+            expected = {"return":str(value).lower()} if isinstance(value,bool) else {"throws":value}
+            actual = witness(env,spec["method"],args)
+            probes.append(dict(id=spec["id"],args=args,expected=expected,actual=actual,match=actual==expected))
+    return probes
 
 
 def launch(card, reg, output, log, work):
@@ -257,12 +279,13 @@ def launch(card, reg, output, log, work):
                                 launch=os.pathsep.join((str(replay),str(classes),classpath)),flags=flags)
             now=time.monotonic()
             run["points"]=validate_points(env,reg,side,dest)
+            run["boundaries"]=boundary_points(env,reg,side)
             run["pointSeconds"]=round(time.monotonic()-now,4)
             write(output/"summary.json",log)
         for side in SIDES:
             run=trial[side]
             for spec in reg["checks"]:
-                proof=measure(spec,reg["options"],side,pair,output/name/side)
+                proof=measure(card,spec,reg["options"],side,pair,output/name/side)
                 run["checks"].append(proof)
                 write(output/"summary.json",log)
             print(card, name, side, "point mismatches",sum(not r["match"] for r in run["points"]),
@@ -275,7 +298,8 @@ def main(card):
     out = HERE/"runs"/card
     out.mkdir(parents=True)
     log=dict(card=card,registration=sha(file),job=os.environ["VERIFY_JOB_ID"],
-             source=os.environ["VERIFY_SOURCE_COMMIT"],deployments={})
+             source=os.environ["VERIFY_SOURCE_COMMIT"],deployments={},
+             guardReader=sha(HERE/"backlog23_guards.py"))
     try:
         require(card==reg["card"],"card mismatch")
         log["product"]=check()

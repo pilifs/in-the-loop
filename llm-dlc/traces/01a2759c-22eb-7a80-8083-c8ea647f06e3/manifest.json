@@ -12,35 +12,36 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-14T17:31:37.257Z",
-  "ended": "2026-12-15T14:02:15.489Z",
-  "duration_seconds": 73838,
+  "ended": "2026-12-15T14:05:56.273Z",
+  "duration_seconds": 74059,
   "stats": {
     "turns": 5,
-    "api_calls": 794,
-    "tool_calls": 1488,
+    "api_calls": 811,
+    "tool_calls": 1522,
     "tool_errors": 29,
     "compactions": 2,
     "peak_context_tokens": 458311,
     "usage": {
-      "input_tokens": 1134837,
-      "output_tokens": 233408,
-      "cache_read_input_tokens": 214245970,
+      "input_tokens": 1147908,
+      "output_tokens": 240867,
+      "cache_read_input_tokens": 218720755,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 760,
-    "Bash": 711,
-    "apply_patch": 6,
+    "exec": 776,
+    "Bash": 726,
+    "apply_patch": 8,
     "send_message": 5,
     "spawn_agent": 3,
-    "wait": 2,
+    "wait": 3,
     "followup_task": 1
   },
   "files_touched": [
     "verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
     "verification/experiments/proof-backlog-stages-2-3/collate_backlog23.py",
     "verification/experiments/proof-backlog-stages-2-3/numbered.py",
+    "verification/experiments/proof-backlog-stages-2-3/pilot.py",
     "verification/experiments/proof-backlog-stages-2-3/wildcard_readback.py"
   ],
   "context_windows": [
@@ -75,24 +76,24 @@
     {
       "index": 2,
       "started": "2026-12-15T10:21:55.573Z",
-      "ended": "2026-12-15T14:02:15.489Z",
+      "ended": "2026-12-15T14:05:56.273Z",
       "turns": 2,
-      "api_calls": 138,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 246635,
-        "output_tokens": 34848,
-        "cache_read_input_tokens": 23787520,
+        "input_tokens": 259706,
+        "output_tokens": 42307,
+        "cache_read_input_tokens": 28262305,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 256469
+      "peak_context_tokens": 269391
     }
   ],
   "log": {
-    "sha256": "b90aedc412841f6d2bf6eef513acc06cf4f0836cd8d5be25cfe0a1562101757b",
-    "bytes": 9466945,
-    "lines": 6204,
+    "sha256": "b53bb593c685c848c8872b4c981bc8c27d152a14b3d965ddf48c515d87e1a410",
+    "bytes": 9570037,
+    "lines": 6342,
     "gzip_bytes": null,
-    "cutId": "4922d1ea26e481c9886edac07476d2b724129059d507c75165fa63b66b5797a0",
+    "cutId": "80307825f7302ec1bf658071641b5593231c24e57073b2f20904f3fa4bad6f84",
     "generation": 1,
     "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3"
   },
@@ -233,6 +234,14 @@
       "summary": "Reopen the Spring proofs and both JVM mutation controls",
       "body": "Three MVC obligations and nullable wildcard preservation moved from refusal to complete strict proofs. Rechecked the 27 MVC and 40 wildcard probes on JDK 21 and 25. The MVC replay discarded the tag fields and the wildcard reader stopped at a typed string. Both mutations were caught by Java, including all eight independent model readbacks. Leave the formal mutant receipts open. The ledger reopens 31 collector receipts, checks the stage-specific scopes and costs, and regenerates byte for byte. No affected suites were selected. The Commons Numbers preparation remains outstanding.",
       "log_sha256": "b90aedc412841f6d2bf6eef513acc06cf4f0836cd8d5be25cfe0a1562101757b"
+    },
+    {
+      "change_id": "knzqzsmqquoortykttkunwvqlkvyqlux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check pilot guard membership and reachable JVM boundaries",
+      "body": "Freeze 158 concrete boundary calls before either wave and recheck every primitive witness against the original guards. Quarantine positive verdicts contradicted by an in-domain JVM call and distinguish an oversized list-copy exception by its exact phase. Cross-checked 54 guard definitions on 7665 input variations with all 84 legal Guava ranges. The collector audit passed. No suites selected by the changed-file check.",
+      "log_sha256": "b53bb593c685c848c8872b4c981bc8c27d152a14b3d965ddf48c515d87e1a410"
     }
   ],
   "logs": {
@@ -386,6 +395,15 @@
       "lines": 6204,
       "gzip_bytes": null,
       "cutId": "4922d1ea26e481c9886edac07476d2b724129059d507c75165fa63b66b5797a0",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "b53bb593c685c848c8872b4c981bc8c27d152a14b3d965ddf48c515d87e1a410": {
+      "url": null,
+      "bytes": 9570037,
+      "lines": 6342,
+      "gzip_bytes": null,
+      "cutId": "80307825f7302ec1bf658071641b5593231c24e57073b2f20904f3fa4bad6f84",
       "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
       "generation": 1
     }
