@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-060922-boot-u01-u05-archive-pin-fbe6d627",
+  "title": "Pin the inputs of the setup boot-u01-u05-archives",
+  "description": "The pin job of the setup request verification/setups/boot-u01-u05-archives/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "boot-u01-u05-archives"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "boot-u01-u05-archives-pin",
+    "row": "pin",
+    "work": "fbe6d627932f3ad4132e3eeca5b0b919f5d7cc7b9022f20e8870e4ac683c5399"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u01-u05-archives.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-15T06:09:22+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/boot-u01-u05-archives/request.json --run --out verification/setups/boot-u01-u05-archives/pins.json --inputs a604f942fdd0d1822e925866f5311b11311e6714d7e5e9de06f56f86c742e1d2"
+    }
+  ],
+  "outputs": [
+    "verification/setups/boot-u01-u05-archives/pins.json",
+    "verification/setups/boot-u01-u05-archives/pin-snapshots/a604f942fdd0d1822e925866f5311b11311e6714d7e5e9de06f56f86c742e1d2"
+  ],
+  "supersedes": "20261215-060922-boot-u01-u05-archive-pin-c9f3e62b"
+}
