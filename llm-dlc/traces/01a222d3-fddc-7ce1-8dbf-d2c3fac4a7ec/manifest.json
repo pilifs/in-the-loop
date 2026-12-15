@@ -13,33 +13,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-15T06:37:10.923Z",
-  "duration_seconds": 1435881,
+  "ended": "2026-12-15T07:41:52.462Z",
+  "duration_seconds": 1439762,
   "stats": {
-    "turns": 111,
-    "api_calls": 5439,
-    "tool_calls": 10623,
-    "tool_errors": 237,
+    "turns": 112,
+    "api_calls": 5590,
+    "tool_calls": 10908,
+    "tool_errors": 245,
     "compactions": 13,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 12446909,
-      "output_tokens": 2102594,
-      "cache_read_input_tokens": 1591174901,
+      "input_tokens": 12948937,
+      "output_tokens": 2136473,
+      "cache_read_input_tokens": 1642315708,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5316,
-    "exec": 4981,
+    "Bash": 5456,
+    "exec": 5119,
     "wait": 167,
     "apply_patch": 49,
     "send_message": 45,
-    "followup_task": 20,
-    "spawn_agent": 16,
+    "followup_task": 23,
+    "spawn_agent": 19,
     "request_user_input_async": 11,
     "sleep": 10,
-    "send_message_to_user_async": 8
+    "send_message_to_user_async": 9
   },
   "files_touched": [
     "llm-dlc/tools/redaction_rules.py",
@@ -267,24 +267,24 @@
     {
       "index": 13,
       "started": "2026-12-15T04:42:14.399Z",
-      "ended": "2026-12-15T06:37:10.923Z",
-      "turns": 4,
-      "api_calls": 196,
+      "ended": "2026-12-15T07:41:52.462Z",
+      "turns": 5,
+      "api_calls": 347,
       "usage": {
-        "input_tokens": 267633,
-        "output_tokens": 43506,
-        "cache_read_input_tokens": 34784713,
+        "input_tokens": 769661,
+        "output_tokens": 77385,
+        "cache_read_input_tokens": 85925520,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 262454
+      "peak_context_tokens": 393139
     }
   ],
   "log": {
-    "sha256": "5d6e95f7b1bb64c45f7de7cf881bed4c94889a77f7015ccbee4f63225fd04d5e",
-    "bytes": 58780976,
-    "lines": 41297,
+    "sha256": "989251209a5d2a80deaf75fb699b0def4bf4641fb96b16326487dd0c40ef8f68",
+    "bytes": 60146576,
+    "lines": 42486,
     "gzip_bytes": null,
-    "cutId": "1a074d7b28965429d93f2768cc8416e589b7b407bb5c9fcb4a579b1bbcfa6aee",
+    "cutId": "82c45bfcc098d1931fe913083532db2bbc3b9de0648a51b414508e5cc67f76d4",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7641,6 +7641,14 @@
       "summary": "Job results · 4 passed",
       "body": "Outputs applied for 4 of the 4 job(s). 20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed: passed: 3 passed step(s) in 8m01s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-060922-boot-u01-u05-archive-u05-landed-tests-77718002: passed: 3 passed step(s) in 7m49s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-061504-resolve-6b745a1c8477-u04-build-the-jars: passed: 1 passed step(s) in 9m52s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-061504-resolve-c6ce7d34aa23-u01-build-the-jars: passed: 1 passed step(s) in 11m28s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.",
       "log_sha256": "5d6e95f7b1bb64c45f7de7cf881bed4c94889a77f7015ccbee4f63225fd04d5e"
+    },
+    {
+      "change_id": "osuokqpzxsyryormmsmvzvmxptwskovv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count finished jobs once and reconcile the new download default",
+      "body": "A result can become visible to wait before the runner clears its claim. Exclude finished IDs from the running count in both output formats. Reproduce the overlap with another claim that should still count. Record the move from two to five download slots in the three affected v1 workflow expectations, retaining the pinned original baseline.\n\nBoth reported job failures passed on the current integration base with this fix, including the negative-cache retry repaired in cd5c88a4. Of 154 changed suites, 153 passed before updating the replay. Verified that the only three differences were download counts, checked the corpus sources and passed the replay suite with all 25 cases.",
+      "log_sha256": "989251209a5d2a80deaf75fb699b0def4bf4641fb96b16326487dd0c40ef8f68"
     }
   ],
   "logs": {
@@ -10104,6 +10112,15 @@
       "lines": 41297,
       "gzip_bytes": null,
       "cutId": "1a074d7b28965429d93f2768cc8416e589b7b407bb5c9fcb4a579b1bbcfa6aee",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "989251209a5d2a80deaf75fb699b0def4bf4641fb96b16326487dd0c40ef8f68": {
+      "url": null,
+      "bytes": 60146576,
+      "lines": 42486,
+      "gzip_bytes": null,
+      "cutId": "82c45bfcc098d1931fe913083532db2bbc3b9de0648a51b414508e5cc67f76d4",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }

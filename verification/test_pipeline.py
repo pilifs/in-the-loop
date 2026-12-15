@@ -605,6 +605,17 @@ class PipelineTest(unittest.TestCase):
         out = proc.communicate(timeout=60)[0]
         self.assertIn(f"finished 2 job(s)", out)
         self.assertLess(self.repo.result(short)["finishedAt"], self.repo.result(long, False)["finishedAt"])
+        # Freeze the instant after the long result was published but before its claim was removed.
+        # There is one additional claim for another job, which must still count.
+        claims = self.repo.dir / "verification/.state/claims"
+        for name in (long, "another"):
+            (claims / name).touch()
+        try:
+            overlap = json.loads(self.repo.pipeline("wait", "--timeout", "0", "--json").stdout)
+            self.assertEqual((overlap["finished"], overlap["running"]), ([long], 1))
+        finally:
+            for name in (long, "another"):
+                (claims / name).unlink(missing_ok=True)
         self.assertIn(f"finished, not collected: {long}\nno runner is at work", self.repo.pipeline("wait", "--timeout", "5").stdout)
         self.assertEqual(self.repo.pipeline("run", "--rev", "HEAD").stdout.count("started at"), 0, "neither runs twice")
 

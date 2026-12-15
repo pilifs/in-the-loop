@@ -3161,7 +3161,8 @@ def cmd_wait(args):
     start = time.monotonic()
     while True:
         ready, pid = uncollected(state), runner_pid(state)
-        claims = len(list((state / "claims").iterdir())) if (state / "claims").exists() else 0
+        # A result can be read before the runner releases its claim. Count each job once.
+        claims = len({p.name for p in (state / "claims").iterdir()}.difference(ready)) if (state / "claims").exists() else 0
         other = None if pid else runner_elsewhere()
         at_work = f"the runner (pid {pid}) is at work, {claims} job(s) running" if pid else "no runner is at work" + (
             f" here (the runner of {other['root']}, pid {other['pid']}, is: what it finishes is collected there)" if other else "")
