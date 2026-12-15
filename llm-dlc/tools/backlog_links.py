@@ -3,8 +3,9 @@ from __future__ import annotations
 
 from collections import defaultdict
 import hashlib
-import json
+import os
 from pathlib import Path
+import posixpath
 
 from backlog_projects import ERRORS, _local, _read, layout
 import review_candidates
@@ -19,21 +20,41 @@ RETRY = {
 VF = {"341": "VF-119", "649": "VF-118", "653": "VF-118"}
 
 
-def _digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def _digest(path, cache=None):
+    key = str(path)
+    if cache is not None and key in cache:
+        return cache[key]
+    value = hashlib.sha256(path.read_bytes()).hexdigest()
+    if cache is not None:
+        cache[key] = value
+    return value
+
+
+def _assembly_records(projects: Path):
+    if not projects.is_dir():
+        return []
+    found = []
+    for current, dirs, files in os.walk(projects):
+        dirs[:] = sorted(d for d in dirs if d != "runs")
+        here = Path(current)
+        if here.parent.name == "assembly":
+            for name in sorted(files):
+                if name.endswith(".json"):
+                    found.append(here / name)
+    return sorted(found)
 
 
 def holds(root):
     """Batch holds apply to exact folders. Keep a separate record of operator stops, even without reviews."""
-    result = [{"folder": folder, "scope": "assessment", "source": review_candidates.HOLDS}
+    result = [{"folder": posixpath.normpath(folder), "scope": "assessment", "source": review_candidates.HOLDS}
               for folder in review_candidates.held_batches(root)]
     stops = defaultdict(list)
-    for path in sorted((root / "verification/projects").glob("**/assembly/*/*.json")):
+    for path in _assembly_records(root / "verification/projects"):
         doc = _read(path)
         if doc.get("action") == "dead-letter" and doc.get("held"):
-            stops[doc["case"]].append(str(path.relative_to(root)))
+            stops[posixpath.normpath(doc["case"])].append(path.relative_to(root).as_posix())
     for path in sorted((root / "verification/vf-061").glob("*/dead-letter-entry.json")):
-        stops[_read(path)["project"]].append(str(path.relative_to(root)))
+        stops[posixpath.normpath(_read(path)["project"])].append(path.relative_to(root).as_posix())
     for folder, sources in sorted(stops.items()):
         comparison = _read(_local(root, Path(folder) / "comparison.json"))
         result.append({"folder": folder, "scope": "comparison", "source": sources[0],
@@ -58,7 +79,8 @@ def _check_gate(root, row, spec, record):
         options = {"--assume": spec["assume"], "--assert": "result", "--gaps": "strict",
                    "--engine": "native", "--unwind": str(spec["unwind"]), "--max-array-length": str(spec["array"])}
         if (args[1:3] != ["prove", spec["entry"]] or attempt["callerClassSha256"] != spec["caller"]
-                or any(args[args.index(k) + 1] != value for k, value in options.items())):
+                or any(args.count(k) != 1 or args.index(k) + 1 >= len(args) or args[args.index(k) + 1] != value
+                       for k, value in options.items())):
             raise ValueError(f"{side} caller or guard differs")
         if [x["sha256"] for x in attempt["classpath"]] != [x["sha256"] for x in deploy["jars"]]:
             same_bytes = False
@@ -72,8 +94,10 @@ def _check_gate(root, row, spec, record):
         if measured["qualified"] and measured["controlsPassed"]:
             for check in ("positive", "negative", "claim"):
                 item = measured[check]
-                proof = item["verdict"] == "verified" and item["complete"] and item["vacuity"] == "non-vacuous"
-                witness = item["verdict"] == "violation" and item["jvmReplay"]["reproduced"] is True
+                proof = item["verdict"] == "verified" and item["complete"] is True and item["vacuity"] == "non-vacuous"
+                replay = item.get("jvmReplay")
+                witness = (item["verdict"] == "violation"
+                           and isinstance(replay, dict) and replay.get("reproduced") is True)
                 if ("firstBlocker" in item or not (proof or witness)
                         or (check == "positive" and not proof) or (check == "negative" and not witness)):
                     raise ValueError(f"{side} {check} not qualified")
@@ -84,12 +108,13 @@ def _check_gate(root, row, spec, record):
             "registration": ROSTER, "bounds": {"unwind": spec["unwind"], "maxArrayLength": spec["array"]}}
 
 
-def strict_gates(root, projects, issues):
+def strict_gates(root, projects, issues, digests=None):
     """Join the last gate measurements, including two different callers of one JSON PR."""
     path = root / ROSTER
     if not path.is_file():
         return
     roster = _read(path)
+    roster_digest = _digest(path, digests)
     experiment = root / "verification/experiments/jvmcontract-20"
     for file in sorted([*experiment.glob("dispatch/*.json"), *experiment.glob("tables/*.json")]):
         rel = str(file.relative_to(root))
@@ -105,8 +130,8 @@ def strict_gates(root, projects, issues):
             if not folder:
                 raise ValueError("missing gate collector result")
             result = _read(folder / "result.json")
-            if not (measurement["deploymentSha256"] == _digest(path) and result["status"] == "passed"
-                    and result["id"] == job and any(x["path"] == rel and x["sha256"] == _digest(file)
+            if not (measurement["deploymentSha256"] == roster_digest and result["status"] == "passed"
+                    and result["id"] == job and any(x["path"] == rel and x["sha256"] == _digest(file, digests)
                                                    for x in result["outputs"])):
                 raise ValueError("unbound gate measurement")
             gate = _check_gate(root, row, spec, measurement)
@@ -117,7 +142,7 @@ def strict_gates(root, projects, issues):
                     row.update(disposition="decided", reason="A later strict gate qualified both sides on matching archives.")
                 else:
                     row.update(disposition="reconcile", reason="The gate qualified its own deployment. Compare archive members before transfer.")
-            elif measurement["case"] == "jackson-1698":
+            elif measurement["case"] == "jackson-1698" and (root / "lib/src/bmc/reference_handles.rs").is_file():
                 row["retry"] = {"source": "lib/src/bmc/reference_handles.rs",
                                 "reason": "Retest the updated atomic reference array support at BufferRecycler construction."}
         except (*ERRORS, IndexError) as exc:
@@ -141,33 +166,36 @@ def _owners(root, targets, projects):
             continue
         urls = {"https://github.com/" + aliases[k] for k in owner["items"] if k in aliases}
         for row in targets + projects:
-            if row.get("example") in owner["items"] or (row.get("url") or "").lower() in urls:
+            matched_url = (row.get("url") or "").lower() in urls
+            if row.get("example") in owner["items"] or matched_url:
                 row["priorOwner"] = {k: owner[k] for k in ("owner", "condition", "evidence")}
                 row["evidence"].append(file)
-                if row["open"] and urls:
+                if row["open"] and matched_url:
                     row.update(disposition="protected", reason=owner["condition"])
                 elif row.get("example") == "288" and row["disposition"] == "reconcile":
                     row.update(disposition="capability", reason=owner["condition"])
 
 
-def _sweeps(root, projects):
+def _sweeps(root, projects, digests=None):
     """Historical ownership and residuals, including previously unpublished reviews."""
     for file in sorted((root / "llm-dlc/loops").glob("proof-backlog-sweep-*-roster.json")):
         for item in _read(file)["roster"]:
             if item["type"] != "PR" or not item.get("review"):
                 continue
             review = item["review"]
-            path = _local(root, review["path"])
-            if path.suffix == ".md":
-                path = path.with_suffix(".json")
+            raw_path = _local(root, review["path"])
+            path = raw_path.with_suffix(".json") if raw_path.suffix == ".md" else raw_path
             if not path.is_file():
                 continue
+            digest_match = None
+            if review.get("sha256"):
+                digest_match = raw_path.is_file() and _digest(raw_path, digests) == review["sha256"]
             for row in projects:
                 if (row["url"].lower() != item["url"].lower() or row["revisions"] != item["revisions"]
                         or not row["open"] or row["source"] == str(path.relative_to(root))):
                     continue
                 row["sweep"] = {"source": str(file.relative_to(root)), "review": str(path.relative_to(root)),
-                                "matchesRecordedDigest": _digest(path) == review["sha256"] if review.get("sha256") else None,
+                                "matchesRecordedDigest": digest_match,
                                 "assessment": item["assessment"], "grade": item["grade"],
                                 "nextOwner": item["nextOwner"], "resumeWhen": item["resumeWhen"]}
                 row["evidence"].extend([row["sweep"]["source"], row["sweep"]["review"]])
@@ -191,7 +219,8 @@ def _planning(root, targets, projects):
         if row["example"] == "286":
             row.update(disposition="clarify", reason="Review the frozen property and its unresolved scope with the example owner.")
     for row in projects:
-        if row["claim"] == "negative-length-on-empty" and row["url"].endswith("/jackson-core/pull/1772") and row["open"]:
+        if (row["claim"] == "negative-length-on-empty" and row["url"].endswith("/jackson-core/pull/1772")
+                and row["open"] and (root / "lib/src/bmc/bulk.rs").is_file()):
             row["retry"] = {"source": "lib/src/bmc/bulk.rs", "reason": "Check range validation on the negative-length write."}
         if row["claim"] == "all-padding" and row["url"].endswith("/commons-cli/pull/443"):
             row.update(disposition="clarify", findings=["VF-092", "VF-093"],
@@ -203,8 +232,9 @@ def _planning(root, targets, projects):
 
 
 def reconcile(root, targets, projects, observations, issues):
-    _sweeps(root, projects)
-    strict_gates(root, projects, issues)
+    digests = {}
+    _sweeps(root, projects, digests)
+    strict_gates(root, projects, issues, digests)
     _planning(root, targets, projects)
     _owners(root, targets, projects)
     view = review_candidates.joined(root)
@@ -224,8 +254,9 @@ def reconcile(root, targets, projects, observations, issues):
         key = row["url"].lower(), row["revisions"]["parent"], row["revisions"]["fix"]
         row["relatedReviews"] = sorted(set(by_pins[key]))
     for row in projects + observations:
+        folder = Path(row["source"]).parent.as_posix()
         for hold in protected:
-            if (hold["scope"] == "assessment" and str(Path(row["source"]).parent) == hold["folder"]
+            if (hold["scope"] == "assessment" and folder == posixpath.normpath(hold["folder"])
                     or hold["scope"] == "comparison" and hold["url"].lower() == row["url"].lower()
                     and hold["revisions"] == row["revisions"]):
                 row.setdefault("protections", []).append(hold)

@@ -2,17 +2,27 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+import datetime
 from hashlib import sha256
+import importlib.util
 import json
+import os
 from pathlib import Path
 import re
-import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "jobs"))
-from records import layout
+def _load_layout():
+    spec = importlib.util.spec_from_file_location(
+        "verification_layout", Path(__file__).resolve().parents[2] / "verification/layout.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+layout = _load_layout()
 
 ERRORS = (ValueError, KeyError, TypeError, OSError, AttributeError)
 BOTH = {"parent", "fix"}
+JOB_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
 def _read(path):
@@ -22,11 +32,44 @@ def _read(path):
     return value
 
 
+def _digest(path, cache=None):
+    key = str(path)
+    if cache is not None and key in cache:
+        return cache[key]
+    value = sha256(path.read_bytes()).hexdigest()
+    if cache is not None:
+        cache[key] = value
+    return value
+
+
 def _local(root, path):
-    resolved = (root / path).resolve()
-    if not resolved.is_relative_to(root):
+    base = os.path.realpath(root)
+    resolved = os.path.realpath(os.path.join(base, path))
+    prefix = base if base.endswith(os.sep) else base + os.sep
+    if resolved != base and not resolved.startswith(prefix):
         raise ValueError("reference outside checkout")
-    return resolved
+    return Path(resolved)
+
+
+def _timestamp(value: str):
+    try:
+        dt = datetime.datetime.fromisoformat(value)
+    except ValueError:
+        return (1, value)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
+    return (0, dt.astimezone(datetime.timezone.utc))
+
+
+def _walk_reviews(projects: Path):
+    if not projects.is_dir():
+        return []
+    found = []
+    for current, dirs, files in os.walk(projects):
+        dirs[:] = sorted(d for d in dirs if d != "runs")
+        if "review.json" in files:
+            found.append(Path(current) / "review.json")
+    return sorted(found)
 
 
 def _pair(review):
@@ -34,11 +77,9 @@ def _pair(review):
     return review["url"].lower(), review["kind"], pins["parent"], pins["fix"]
 
 
-def _reviews(root, issues, pending):
+def _reviews(root, issues, pending, digests=None):
     projects = root / "verification/projects"
-    for path in sorted(projects.rglob("review.json")):
-        if "runs" in path.relative_to(projects).parts:
-            continue
+    for path in _walk_reviews(projects):
         source = path.relative_to(root).as_posix()
         try:
             review = _read(_local(root, path))
@@ -52,7 +93,7 @@ def _reviews(root, issues, pending):
             if not isinstance(review["claims"], list) or not all(isinstance(v, str) and v for v in _pair(review)):
                 raise ValueError("expected a pinned comparison and a claim list")
             plan = _local(root, path.with_name("plan.json"))
-            if review.get("planSha256") and sha256(plan.read_bytes()).hexdigest() != review["planSha256"]:
+            if review.get("planSha256") and _digest(plan, digests) != review["planSha256"]:
                 raise ValueError("plan digest differs from review")
             yield source, review, pair.get("submittedAt"), _read(plan) if plan.is_file() else {}
         except ERRORS as exc:
@@ -65,7 +106,7 @@ def matched(claim):
                                       s.get("conclusion") == "matched" for s in sides.values())
 
 
-def _check_setup(root, directory, review):
+def _check_setup(root, directory, review, digests=None):
     """Verify the single-review generalization shortlist using retained metadata alone."""
     hand = _read(_local(root, directory / "handoff.json"))
     dep = _read(_local(root, directory / "original-deployment.json"))
@@ -73,31 +114,31 @@ def _check_setup(root, directory, review):
         raise ValueError("setup comparison differs")
     lock = _local(root, hand["lock"])
     if not (hand["lock"] == review["setup"]["lock"]
-            and hand["lockSha256"] == dep["inputLockSha256"] == sha256(lock.read_bytes()).hexdigest()
+            and hand["lockSha256"] == dep["inputLockSha256"] == _digest(lock, digests)
             and hand["jdk"] == dep["jdk"] == review["setup"]["jdk"]):
         raise ValueError("setup lock or JDK differs")
     key = dep["readiness"]
     tasks = [t for t in hand["tasks"] if t["receiptKey"] == key and t["job"] == dep["setupJob"]]
-    if len(tasks) != 1 or not re.fullmatch("[a-f0-9]{64}", key):
+    if len(tasks) != 1 or not isinstance(key, str) or not re.fullmatch("[a-f0-9]{64}", key):
         raise ValueError("no unique setup task with matching readiness key")
     task = tasks[0]
     ready = _local(root, task["receipt"])
     receipt = _read(ready)
     level = task["level"]
     if not (receipt["key"] == key and receipt["state"] == "ready" and receipt["level"] == level
-            and (level == "builds" or (level == "tests-run" and task["testsExecuted"] > 0))):
+            and (level == "builds" or (level == "tests-run" and type(task["testsExecuted"]) is int and task["testsExecuted"] > 0))):
         raise ValueError("readiness or test evidence differs")
     job = task["job"]
-    folder = layout.find_result(root, job) if re.fullmatch(r"[\w.-]+", job) else None
+    folder = layout.find_result(root, job) if isinstance(job, str) and JOB_ID.fullmatch(job) else None
     if not folder:
         raise ValueError("missing setup job result")
     path = _local(root, folder / "result.json")
     result = _read(path)
     if not (result["status"] == task["jobStatus"] == "passed" and result["id"] == job
-            and sha256(path.read_bytes()).hexdigest() == task["jobReceiptSha256"]):
+            and _digest(path, digests) == task["jobReceiptSha256"]):
         raise ValueError("setup job result differs")
-    if not (any((directory / "public/caller").rglob("*.java")) and (directory / "plan.json").is_file()
-            and (directory / "public/runtime.json").is_file()):
+    if not (any(p.is_file() for p in (directory / "public/caller").rglob("*.java"))
+            and (directory / "plan.json").is_file() and (directory / "public/runtime.json").is_file()):
         raise ValueError("missing public caller, registered plan or runtime")
     return level, [p.relative_to(root).as_posix() for p in (lock, ready, path)]
 
@@ -106,7 +147,8 @@ def _flags(claim, question):
     fields = [f"{side}.{key}" for side, value in claim["sides"].items()
               for key in ("kind", "conclusion", "outcome", "status", "formalConclusion")
               if value.get(key) == "open"]
-    for key, value in (("verdict", claim.get("verdict")), ("paired.status", claim.get("paired", {}).get("status")),
+    paired = claim.get("paired") or {}
+    for key, value in (("verdict", claim.get("verdict")), ("paired.status", paired.get("status")),
                        ("qualified.verdict", question.get("verdict"))):
         if value == "open":
             fields.append(key)
@@ -157,7 +199,7 @@ def _disposition(row):
     return "decided", "Retain the reported answer at its recorded scope and evidence class."
 
 
-def _row(root, source, review, plan, claim, q, single, matched_pair):
+def _row(root, source, review, plan, claim, q, single, matched_pair, digests=None):
     directory = (root / source).parent
     sides = claim["sides"]
     if not sides or not sides.keys() <= BOTH or not isinstance(claim["id"], str):
@@ -165,19 +207,22 @@ def _row(root, source, review, plan, claim, q, single, matched_pair):
     if any(key in q and q[key] != claim.get(key) for key in ("domain", "statement")):
         raise ValueError("qualified question differs from claim")
     flags = _flags(claim, q)
-    paired = claim.get("paired", {})
+    paired = claim.get("paired") or {}
     stops = [q.get("firstOperation"), paired.get("firstOperation"), claim.get("blocker")]
     evidence = {source, str(directory.relative_to(root) / "comparison.json")}
     for name in ("plan.json", "handoff.json", "original-deployment.json", "public/runtime.json"):
         if (directory / name).is_file():
             evidence.add(str(directory.relative_to(root) / name))
     links = [paired.get("receipt"), q.get("pairedReceipt")]
+    formal_q = q.get("formal") or {}
     for side, s in sides.items():
-        target = s.get("targetQualification", {})
+        target = s.get("targetQualification") or {}
         stops.extend([target.get("firstOperation"), s.get("checkerBlocker"), s.get("blocker"), s.get("firstBlocker"), s.get("firstOpen")])
         links.extend([s.get("receipt"), s.get("path"), s.get("admissionReceipt"), target.get("receipt"),
-                      q.get("formal", {}).get(side, {}).get("receipt")])
+                      (formal_q.get(side) or {}).get("receipt")])
     for link in filter(None, links):
+        if not isinstance(link, str) or Path(link).is_absolute():
+            raise ValueError(f"reference outside checkout: {link}")
         path = _local(root, directory / link)
         if not path.is_file():
             raise ValueError(f"missing evidence {link}")
@@ -203,7 +248,7 @@ def _row(root, source, review, plan, claim, q, single, matched_pair):
             for c in review["claims"])
     if general and matched_pair and single:
         try:
-            level, refs = _check_setup(root, directory, review)
+            level, refs = _check_setup(root, directory, review, digests)
             row["setupLevel"] = level
             if row["namedControlMatched"]:
                 row["candidate"] = level
@@ -219,7 +264,8 @@ def _row(root, source, review, plan, claim, q, single, matched_pair):
 def collect(root: Path, issues: list[str], pending=None, reported=None) -> list[dict]:
     """One row per published claim. Later matching text suggests a review, never an automatic upgrade."""
     root = root.resolve()
-    reviews = list(_reviews(root, issues, pending if pending is not None else []))
+    digests = {}
+    reviews = list(_reviews(root, issues, pending if pending is not None else [], digests))
     counts = Counter(_pair(r) for _, r, _, _ in reviews)
     matches = defaultdict(list)
     rows = []
@@ -236,14 +282,15 @@ def collect(root: Path, issues: list[str], pending=None, reported=None) -> list[
         except ERRORS as exc:
             issues.append(f"{source}: {exc}")
             continue
+        parsed_at = _timestamp(at) if isinstance(at, str) and at else None
         for claim in claims:
             try:
                 row = _row(root, source, review, plan, claim, questions.get(claim["id"], {}),
-                           counts[key] == 1, matched_pair)
+                           counts[key] == 1, matched_pair, digests)
                 if row.get("setupError"):
                     issues.append(f"{row['id']}: {row['setupError']}")
-                if isinstance(at, str) and at and row["domain"] and row["statement"]:
-                    matches[(key, row["claim"], row["role"], row["statement"], row["domain"])].append((at, row))
+                if parsed_at is not None and row["domain"] and row["statement"]:
+                    matches[(key, row["claim"], row["role"], row["statement"], row["domain"])].append((parsed_at, row))
                 rows.append(row)
             except ERRORS as exc:
                 issues.append(f"{source}#{claim['id']}: {exc}")

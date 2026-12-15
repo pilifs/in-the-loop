@@ -58,8 +58,9 @@ def summarize(groups):
 def inventory(root=ROOT):
     root = root.resolve()
     issues, pending, reported = [], [], []
-    campaigns = backlog_campaigns.campaigns(root, issues)
-    targets, catalogue = backlog_targets.collect(root, issues, campaigns)
+    cache = {}
+    campaigns = backlog_campaigns.campaigns(root, issues, cache=cache)
+    targets, catalogue = backlog_targets.collect(root, issues, campaigns, cache=cache)
     projects = backlog_projects.collect(root, issues, pending, reported)
     observations = backlog_observations.collect(root, issues)
     protected = backlog_links.reconcile(root, targets, projects, observations, issues)
@@ -74,7 +75,8 @@ def inventory(root=ROOT):
             seen.add(row["id"])
             row["evidence"] = sorted(set(row["evidence"]))
             for ref in row["evidence"]:
-                if not (root / ref).is_file():
+                path = Path(ref)
+                if path.is_absolute() or ".." in path.parts or not (root / ref).is_file():
                     issues.append(f"{row['id']}: missing evidence file {ref}")
     summary = summarize(groups)
     summary["targets"]["catalogued"] = len(catalogue)
@@ -94,7 +96,22 @@ def label(row):
     return row["task"] + " / " + str(row.get("measurement") or row["unit"])
 
 
+def _terms(value):
+    if isinstance(value, str):
+        if value:
+            yield value
+    elif isinstance(value, (int, float)) and not isinstance(value, bool):
+        yield str(value)
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _terms(item)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            yield from _terms(item)
+
+
 def select(rows, args):
+    needle = args.search.casefold() if args.search else None
     for row in rows:
         if args.collection and row["collection"] != args.collection:
             continue
@@ -108,11 +125,11 @@ def select(rows, args):
             continue
         if args.candidate and (row.get("candidate") != args.candidate or row["disposition"] != "strengthen"):
             continue
-        if args.search:
-            fields = [label(row), row["id"], row["statement"], row.get("url"), row.get("entry"),
+        if needle is not None:
+            fields = (label(row), row["id"], row["statement"], row.get("url"), row.get("entry"),
                       row.get("blocker"), row["reason"], row.get("gapIds"), row.get("findings"),
-                      row.get("priorOwner"), row.get("unit"), row.get("candidates"), row.get("maintainerQuestions"), row.get("retry")]
-            if args.search.casefold() not in " ".join(map(str, fields)).casefold():
+                      row.get("priorOwner"), row.get("unit"), row.get("candidates"), row.get("maintainerQuestions"), row.get("retry"))
+            if needle not in " ".join(_terms(fields)).casefold():
                 continue
         yield row
 
@@ -188,13 +205,16 @@ def main(argv=None, root=ROOT):
     except (OSError, ValueError, KeyError, TypeError, review_candidates.Problem) as problem:
         parser.error(str(problem))
     doc["rows"] = list(select(doc["rows"], args))
-    if args.json:
-        json.dump(doc, sys.stdout, sort_keys=True, ensure_ascii=True, indent=2)
-        print()
-    else:
-        print(listing(doc["rows"]) if any(v for k, v in vars(args).items() if k != "json") else overview(doc))
-        for issue in doc["issues"]:
-            print(f"Incomplete inventory — {issue}", file=sys.stderr)
+    try:
+        if args.json:
+            json.dump(doc, sys.stdout, sort_keys=True, ensure_ascii=True, indent=2)
+            print()
+        else:
+            print(listing(doc["rows"]) if any(v for k, v in vars(args).items() if k != "json") else overview(doc))
+            for issue in doc["issues"]:
+                print(f"Incomplete inventory — {issue}", file=sys.stderr)
+    except BrokenPipeError:
+        return 0
     return int(bool(doc["issues"]))
 
 

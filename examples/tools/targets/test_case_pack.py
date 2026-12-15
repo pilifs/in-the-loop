@@ -60,8 +60,18 @@ class Pack(unittest.TestCase):
             case_pack.read(self.records, self.name("p7/native.json"))
         with self.assertRaisesRegex(workflow.ClaimError, "resolves outside"):
             case_pack.read(self.records, "../../etc/made-up")
+        with self.assertRaisesRegex(workflow.ClaimError, "resolves outside"):
+            case_pack.read(self.records, ".")
         with self.assertRaisesRegex(workflow.ClaimError, "does not exist"):
             case_pack.read(self.records, self.name("p0"))  # a folder in the pack is not a file
+        real_pack = self.call / "cases.tar.gz"
+        moved = Path(self.tmp.name) / "moved.tar.gz"
+        real_pack.rename(moved)
+        real_pack.symlink_to(moved)
+        with self.assertRaisesRegex(workflow.ClaimError, "does not exist"):
+            case_pack.read(self.records, self.name("p0/native.json"))
+        real_pack.unlink()
+        moved.rename(real_pack)
         pack = self.call / "cases.tar.gz"
         pack.write_bytes(pack.read_bytes()[:40])  # a pack cut short is said to be unreadable, not taken for an empty one
         with self.assertRaisesRegex(workflow.ClaimError, "cases.tar.gz cannot be read"):

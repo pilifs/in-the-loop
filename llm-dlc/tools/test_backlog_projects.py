@@ -39,9 +39,10 @@ class Projects(unittest.TestCase):
 
     def test_open_fields_and_receipts_survive_matched_observations(self):
         a, b, c = claim(), claim("q2"), claim("q3")
-        a["sides"]["parent"].update(formalConclusion="open", checkerBlocker="unsupported operation")
+        a["sides"]["parent"].update(formalConclusion="open", checkerBlocker="unsupported operation", targetQualification=None)
         b["paired"] = {"status": "open", "receipt": "results/attempt.json"}
-        folder = self.review([a, b, c], qualifiedQuestions=[dict(id="q3", verdict="open")])
+        c["paired"] = None
+        folder = self.review([a, b, c], qualifiedQuestions=[dict(id="q3", verdict="open", formal=None)])
         self.put(folder / "results/attempt.json", {})
         pending, published = [], []
         self.review([], key="empty")
@@ -59,14 +60,15 @@ class Projects(unittest.TestCase):
     def test_successors_require_both_pins_and_domain_and_never_upgrade(self):
         original = claim()
         original["sides"]["fix"] = dict(kind="open")
-        self.review([original])
-        self.review([claim()], "later", "2026-02-01")
+        self.review([original], "first", "2026-02-01T10:00:00Z")
+        self.review([claim()], "later", "2026-02-01T10:00:00.500000+00:00")
         self.review([claim(domain="zero")], "subset", "2026-02-02")
         self.review([claim()], "other", "2026-02-03", revisions={"parent": "c"*40, "fix": "b"*40})
         rows = inventory.collect(self.root, self.issues)
         self.assertEqual([], self.issues)
         by_key = {r["assessment"]: r for r in rows}
         self.assertEqual([by_key["later"]["id"]], by_key["first"]["successors"])
+        self.assertEqual([], by_key["later"]["successors"])
         self.assertEqual("reconcile", by_key["first"]["disposition"])
         self.assertTrue(by_key["first"]["open"])
 
@@ -78,8 +80,12 @@ class Projects(unittest.TestCase):
         self.review([bad], "missing")
         bad["sides"]["fix"]["receipt"] = str(self.root.parent / "elsewhere.json")
         self.review([bad], "escape")
+        inside = self.root / "inside.json"
+        inside.write_text("{}")
+        bad["sides"]["fix"]["receipt"] = str(inside)
+        self.review([bad], "abs-inside")
         self.assertEqual([], inventory.collect(self.root, self.issues))
-        self.assertEqual(3, len(self.issues))
+        self.assertEqual(4, len(self.issues))
 
     def test_shortlist_binds_input_lock_readiness_and_job(self):
         general = claim("general", "Formal obligation")
@@ -122,6 +128,20 @@ class Projects(unittest.TestCase):
         self.assertIsNone(row["candidate"])
         self.assertEqual("setup", row["disposition"])
         self.assertIn("setup job result differs", self.issues[0])
+        self.issues.clear()
+        bad_task = dict(task, testsExecuted=True)
+        self.put(folder / "handoff.json", dict(SUBJECT, **setup, lockSha256=digest, tasks=[bad_task]))
+        row = inventory.collect(self.root, self.issues)[0]
+        self.assertEqual("setup", row["disposition"])
+        self.assertIn("readiness or test evidence differs", self.issues[0])
+        self.issues.clear()
+        dot_task = dict(task, job="..", testsExecuted=1)
+        self.put(folder / "original-deployment.json", dict(SUBJECT, jdk=setup["jdk"], readiness=key,
+                                                           inputLockSha256=digest, setupJob=".."))
+        self.put(folder / "handoff.json", dict(SUBJECT, **setup, lockSha256=digest, tasks=[dot_task]))
+        row = inventory.collect(self.root, self.issues)[0]
+        self.assertEqual("setup", row["disposition"])
+        self.assertIn("missing setup job result", self.issues[0])
 
 
 if __name__ == "__main__":

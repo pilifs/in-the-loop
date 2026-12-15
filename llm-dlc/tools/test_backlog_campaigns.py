@@ -37,6 +37,10 @@ class CampaignBindings(unittest.TestCase):
     def test_conditional_answer_preserves_companion_bounds(self):
         answer = self.conditional()
         self.assertEqual((answer["scope"], answer["bounds"]), ("conditional", {"unwind": 32}))
+        self.sibling.claim["nullable"] = ["x"]
+        with self.assertRaisesRegex(ValueError, "different startup question"):
+            self.conditional()
+        self.sibling.claim.pop("nullable")
         self.sibling.revisions = ("after",)
         with self.assertRaisesRegex(ValueError, "different startup question"):
             self.conditional()
@@ -72,6 +76,24 @@ class CampaignBindings(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not bound to collector"):
             campaign._semantics(Path("."), Path("."), {"verification": {"worker": {"receipt": "receipt"}}},
                                 {"evidence": "measurement", "source": "frozen"}, self.plan)
+        plan = SimpleNamespace(claim={"target": "pkg.A#m", "sha256": "csha", "statement": "s",
+                                      "assume": None, "bounds": {"unwind": 8, "maxArrayLength": 4}})
+        self.files.update({
+            "measurement": {"job": "worker", "source": "frozen", "subject": "g", "classes": ["A"],
+                            "jvmSha256": "j", "adapterSha256": "digest", "claimsSha256": {"m": "csha"},
+                            "scope": {"example": "390", "owner": "pkg.A", "unwind": 8, "bound": 4},
+                            "runs": [{"engine": "native", "method": "m", "verdict": "verified",
+                                      "disposition": "correct",
+                                      "stated": {"bounds": {"complete": True}, "vacuity": {"status": "vacuous"}}}]},
+            "receipt": {"id": "worker", "sourceCommit": "frozen", "status": "passed",
+                        "outputs": [{"path": "measurement", "sha256": "digest"}]},
+        })
+        final = {"evidence": "measurement", "source": "frozen", "family": "390", "graph": "g", "method": "m",
+                 "statement": "s", "guard": "", "classes": ["A"], "jvm": "j", "native": {"status": "proved"}}
+        with patch.object(Path, "rglob", return_value=[Path("Adapter.java")]):
+            with self.assertRaisesRegex(ValueError, "unqualified Java semantics decision"):
+                campaign._semantics(Path("."), Path("."), {"verification": {"worker": {"receipt": "receipt"}}},
+                                    final, plan)
 
 
 if __name__ == "__main__":

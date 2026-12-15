@@ -41,6 +41,8 @@ class Backlog(unittest.TestCase):
         self.assertEqual(backlog_targets.classify(row)[0], "reconcile")
         row["expectedRefusalMatched"] = True
         self.assertEqual(backlog_targets.classify(row)[0], "control")
+        row["results"] = [dict(scope="original", status="established")]
+        self.assertEqual(backlog_targets.classify(row)[0], "reconcile")
 
     def test_crosswalk_keeps_the_old_row_and_applies_holds_only_to_their_scope(self):
         common = dict(url="https://github.com/team/demo/pull/1", revisions={"parent": "x", "fix": "y"})
@@ -55,6 +57,39 @@ class Backlog(unittest.TestCase):
         self.assertEqual(successor["disposition"], "strengthen")
         self.assertEqual(len(observation["relatedReviews"]), 2)
         self.assertEqual(other["relatedReviews"], [])
+        # A mixed otherOwners entry protects only the matching PR, not a numbered example listed beside it.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            roster = root / "llm-dlc/loops/proof-backlog-sweep-2-roster.json"
+            roster.parent.mkdir(parents=True)
+            md_review = root / "later/review.md"
+            md_review.parent.mkdir(parents=True)
+            md_review.write_text("# review\n")
+            (root / "later/review.json").write_text("{}")
+            import hashlib
+            md_sha = hashlib.sha256(md_review.read_bytes()).hexdigest()
+            roster.write_text(json.dumps({
+                "roster": [{"type": "PR", "url": "https://github.com/team/demo/pull/1",
+                            "revisions": {"parent": "x", "fix": "y"}, "assessment": "a2",
+                            "grade": "ok", "nextOwner": "owner", "resumeWhen": "later",
+                            "review": {"path": "later/review.md", "sha256": md_sha}}],
+                "otherOwners": [{"items": ["341", "Jackson #1825"], "owner": "shared", "disposition": "deferred",
+                                 "condition": "Keep separately.", "evidence": "doc.md"}],
+            }))
+            target = dict(example="341", open=True, disposition="capability", reason="gap", evidence=[])
+            pr = dict(url="https://github.com/fasterxml/jackson-core/pull/1825",
+                      revisions={"parent": "a", "fix": "b"}, source="p/review.json",
+                      open=True, general=False, disposition="capability", reason="gap", evidence=[])
+            swept = dict(url="https://github.com/team/demo/pull/1",
+                         revisions={"parent": "x", "fix": "y"}, source="orig/review.json",
+                         open=True, general=False, disposition="capability", reason="gap", evidence=[])
+            backlog_links._sweeps(root, [swept])
+            backlog_links._owners(root, [target], [pr])
+            self.assertEqual(target["disposition"], "capability")
+            self.assertEqual(target["priorOwner"]["owner"], "shared")
+            self.assertEqual(pr["disposition"], "protected")
+            self.assertTrue(swept["sweep"]["matchesRecordedDigest"])
+            self.assertEqual(swept["sweep"]["review"], "later/review.json")
 
     def test_caller_match_requires_guard_and_independent_controls(self):
         row = dict(source="pair/review.json", revisions={"parent": "a", "fix": "b"}, entry="read",
@@ -80,13 +115,26 @@ class Backlog(unittest.TestCase):
             negative["jvmReplay"]["reproduced"] = False
             with self.assertRaisesRegex(ValueError, "negative"):
                 check()
-            args[-1] = "other"
+            negative["jvmReplay"]["reproduced"] = True
+            proof["complete"] = 1
+            with self.assertRaisesRegex(ValueError, "positive"):
+                check()
+            proof["complete"] = True
+            args.extend(["--assume", "true"])
+            with self.assertRaisesRegex(ValueError, "guard"):
+                check()
+            del args[-2:]
+            args.pop()
+            with self.assertRaisesRegex(ValueError, "guard"):
+                check()
+            args.append("other")
             with self.assertRaisesRegex(ValueError, "guard"):
                 check()
 
     def test_filters_preserve_denominator_and_diagnostics(self):
         rows = [dict(collection="targets", example="012", claim="reader", open=True,
-                     disposition="decided", id="t", statement="old", reason="later"),
+                     disposition="decided", id="t", source="examples/012/target.json", statement="old", reason="later",
+                     url=None, blocker=None, candidates=[{"id": "RC-1234567890", "state": "to-classify"}]),
                 dict(collection="targets", example="013", claim="reader", open=False)]
         doc = dict(rows=rows, summary={"targets": {"rows": 2}}, issues=["unreadable evidence"])
         out = io.StringIO()
@@ -96,6 +144,17 @@ class Backlog(unittest.TestCase):
         result = json.loads(out.getvalue())
         self.assertEqual(result["rows"], [rows[0]])
         self.assertEqual(result["summary"]["targets"]["rows"], 2)
+        for query, expected in (("none", []), ("state", []), ("RC-1234567890", [rows[0]])):
+            out = io.StringIO()
+            with patch.object(proof_backlog, "inventory", return_value=dict(doc)), contextlib.redirect_stdout(out):
+                proof_backlog.main(["--search", query, "--json"])
+            self.assertEqual(json.loads(out.getvalue())["rows"], expected)
+        class ClosedPipe:
+            def write(self, _):
+                raise BrokenPipeError()
+        for argv in (["--example", "12", "--list"], ["--example", "12", "--json"]):
+            with patch.object(proof_backlog, "inventory", return_value=dict(doc)), contextlib.redirect_stdout(ClosedPipe()):
+                self.assertEqual(proof_backlog.main(argv), 0)
 
 
 if __name__ == "__main__":

@@ -28,7 +28,7 @@ class Inventory(unittest.TestCase):
         self.write(self.folder / "example.json", dict(id="541", source={"url": "u"},
                                                      publicComparison="comparison.json"))
         pins = dict(parent="a", fix="b")
-        question = dict(id="copy", role="Intent", prediction="same array", history="copy into spare capacity")
+        question = dict(id="copy", role="Intent", prediction="same array", history="copy into spare capacity", omit=None)
         comparison = self.write(self.folder / "comparison.json",
                                 dict(schema="public-comparison/v1", source="u", revisions=pins, questions=[question]))
         runtime = self.write(self.folder / "runtime.json", dict(deployments={"one": {}, "two": {}}))

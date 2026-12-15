@@ -35,9 +35,10 @@ import hashlib
 import io
 import os
 import shutil
+import stat as statmod
 import sys
 import tarfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 EXAMPLES = Path(__file__).resolve().parents[2]
 SUFFIX = ".tar.gz"
@@ -118,37 +119,48 @@ def _load(pack: Path) -> dict[str, bytes]:
     return held
 
 
-@functools.lru_cache(maxsize=8)
+@functools.lru_cache(maxsize=256)
 def _cached(pack: str, size: int, changed: int) -> dict[str, bytes]:
     return _load(Path(pack))
 
 
 def members(pack: Path) -> dict[str, bytes]:
     """The files a pack holds, by name. Read once for each state of the file."""
-    stat = Path(pack).stat()
-    return _cached(str(pack), stat.st_size, stat.st_mtime_ns)
+    info = os.stat(pack)
+    return _cached(str(pack), info.st_size, info.st_mtime_ns)
 
 
 def read(folder, name) -> bytes:
     """The bytes of the file `name` of an example's folder (or of a run's records): the file itself when it is there,
     else the member of the pack that stands for one of the folders above it. Refused, as `workflow.inside` refuses, when
     the name resolves outside the folder or neither holds it."""
-    root = Path(folder).resolve()
-    resolved = (Path(folder) / name).resolve()
-    if root not in resolved.parents:
+    root = os.path.realpath(folder)
+    resolved = os.path.realpath(os.path.join(root, name))
+    prefix = root if root.endswith(os.sep) else root + os.sep
+    if resolved == root or not resolved.startswith(prefix):
         raise refused(f"{name} resolves outside the example's folder")
-    if resolved.is_file():
-        return resolved.read_bytes()
-    inner = PurePosixPath(resolved.relative_to(root).as_posix())
-    for above in list(inner.parents)[:-1]:
-        pack = root / (above.as_posix() + SUFFIX)
-        if pack.is_file() and not pack.is_symlink():
+    if os.path.isfile(resolved):
+        with open(resolved, "rb") as stream:
+            return stream.read()
+    rel = resolved[len(prefix):]
+    if os.sep != "/":
+        rel = rel.replace(os.sep, "/")
+    pos = rel.rfind("/")
+    while pos > 0:
+        above = rel[:pos]
+        pack = os.path.join(root, above + SUFFIX)
+        try:
+            info = os.lstat(pack)
+        except OSError:
+            info = None
+        if info is not None and statmod.S_ISREG(info.st_mode):
             try:
-                data = members(pack).get(inner.relative_to(above).as_posix())
+                data = _cached(pack, info.st_size, info.st_mtime_ns).get(rel[pos + 1:])
             except (OSError, EOFError, tarfile.TarError, ValueError) as e:
-                raise refused(f"{above.as_posix() + SUFFIX} cannot be read ({e})")
+                raise refused(f"{above + SUFFIX} cannot be read ({e})")
             if data is not None:
                 return data
+        pos = rel.rfind("/", 0, pos)
     raise refused(f"{name} does not exist")
 
 

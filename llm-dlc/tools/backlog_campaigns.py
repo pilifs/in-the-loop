@@ -16,6 +16,8 @@ STARTUP = "verification/next-proof-campaign-results.json"
 DOMAIN = "verification/java-domain-proof/scorecard.json"
 SEMANTICS = "verification/java-semantics-gap/scorecard.json"
 SPRING = ("verification/spring-java-data/spring.json", "verification/spring-java-data/data.json")
+SHARED = ("target", "adapter", "statement", "property", "assume", "assert",
+          "observations", "throws", "nullable", "mayAlias", "allowedChange")
 INVALID = (ValueError, TypeError, KeyError, OSError, IndexError, AttributeError, StopIteration)
 
 
@@ -28,13 +30,14 @@ def _read(path):
     return json.loads(path.read_bytes())
 
 
-def _receipt(path, plan, status):
+def _receipt(path, plan, status, inputs_key=None):
     """A native decision needs the current inputs, completeness and any original JVM replay."""
     record = _read(path)
     target = record["claim"]["target"]
     attempt, conclusion = record["attempt"], record["conclusion"]
+    key = workflow.inputs_key(plan) if inputs_key is None else inputs_key
     _check(target["task"] == plan.task and target["claimKey"] == plan.claim["key"]
-           and _read(path.parent / "plan.json")["key"] == workflow.inputs_key(plan),
+           and _read(path.parent / "plan.json")["key"] == key,
            "different receipt binding")
     _check(status in ("established", "refuted", "unresolved") and conclusion["status"] == status
            and attempt["engine"] == "native" and attempt["execution"]["status"] == "completed"
@@ -44,25 +47,26 @@ def _receipt(path, plan, status):
         _check(replay["by"] == "jvm" and replay["reproduced"] is True, "missing JVM refutation")
 
 
-def _conditional(root, folder, row, plan, sibling):
+def _conditional(root, folder, row, plan, sibling, inputs_key=None):
     observed = row["observedStartupNative"]
     original, companion = plan.claim, sibling.claim
     _check(row["claimKey"] == original["key"] and row["revisions"] == list(plan.revisions)
-           and sibling.revisions == plan.revisions and companion.get("observedInitializers")
-           and all(original.get(k) == companion.get(k) for k in (
-               "target", "adapter", "statement", "property", "assume", "assert", "observations")),
+           and sibling.revisions == plan.revisions
+           and getattr(sibling, "artifacts", None) == getattr(plan, "artifacts", None)
+           and not original.get("observedInitializers") and companion.get("observedInitializers")
+           and all(original.get(k) == companion.get(k) for k in SHARED),
            "different startup question")
     path = workflow.inside(root, observed["file"])
     _check(path.is_relative_to(folder) and workflow.file_sha256(path) == observed["sha256"],
            "different startup receipt")
-    _receipt(path, sibling, observed["status"])
+    _receipt(path, sibling, observed["status"], inputs_key)
     return dict(method="native with observed startup", scope="conditional", status=observed["status"],
                 receipt=observed["file"], companionTask=sibling.task, companionKey=companion["key"],
                 bounds=companion["bounds"], observedInitializers=companion["observedInitializers"],
                 restsOn=observed["restsOn"])
 
 
-def _ordinary(root, folder, row, plan):
+def _ordinary(root, folder, row, plan, cache=None, inputs_key=None):
     # A Spring opening may already have a decision. Its checker.json points inside
     # an execution, so use the ingested workflow result, not that raw candidate.
     if "ordinary" in row:
@@ -81,12 +85,20 @@ def _ordinary(root, folder, row, plan):
     status = result["status"]
     method = "native"
     if _read(path).get("schema") == "native-selector-proof/v1":
-        checked = native_selectors.validate_result(folder, plan, path)
+        plan_key = workflow.inputs_key(plan) if inputs_key is None else inputs_key
+        ns_key = (str(path.resolve()), plan.task, plan.claim["key"], plan_key)
+        ns_cache = cache.setdefault("native_selectors", {}) if cache is not None else None
+        if ns_cache is not None and ns_key in ns_cache:
+            checked = ns_cache[ns_key]
+        else:
+            checked = native_selectors.validate_result(folder, plan, path)
+            if ns_cache is not None:
+                ns_cache[ns_key] = checked
         _check(checked["status"] == ("open" if status == "unresolved" else status),
                "selector result differs")
         method = "native selectors"
     else:
-        _receipt(path, plan, status)
+        _receipt(path, plan, status, inputs_key)
     return dict(method=method, scope="original", status=status, receipt=receipt,
                 firstBlocker=result.get("firstBlocker"))
 
@@ -132,8 +144,12 @@ def _semantics(root, folder, table, final, plan):
            "different Java semantics inputs")
     run, = [r for r in measurement["runs"] if r["engine"] == "native" and r["method"] == method]
     status = {"verified": "established", "violation": "refuted", "unverifiable": "open"}[run["verdict"]]
+    stated = run.get("stated") or {}
     _check(final["native"]["status"] == ("proved" if status == "established" else status)
            and (status == "open" or run["disposition"] == "correct")
+           and (status != "established" or (
+               (stated.get("bounds") or {}).get("complete") is True
+               and (stated.get("vacuity") or {}).get("status") == "non-vacuous"))
            and (status != "refuted" or run["jvmReplay"]["outcome"] == "refuted"),
            "unqualified Java semantics decision")
     return dict(method="native Java semantics", scope="original", status=status, receipt=final["evidence"],
@@ -154,9 +170,9 @@ def _rows(source, table):
                 yield number, task, claim
 
 
-def _foundations(root, number, target, evidence, get_plan):
+def _foundations(root, number, target, evidence, get_plan, table=None, get_key=None):
     source = "verification/domain-foundations/results.json"
-    table = _read(workflow.inside(root, source))
+    table = _read(workflow.inside(root, source)) if table is None else table
     companions = ({k + "-startup": v["conditional"] for k, v in table["decimalAdoption"]["tasks"].items()}
                   if number == "361" else table["startup"][number]["finalCompanions"])
     for name, row in companions.items():
@@ -164,18 +180,20 @@ def _foundations(root, number, target, evidence, get_plan):
         companion = get_plan(number, name)
         plan = get_plan(number, task)
         _check(row["claimKey"] == companion.claim["key"] and companion.revisions == plan.revisions
+               and getattr(companion, "artifacts", None) == getattr(plan, "artifacts", None)
+               and not plan.claim.get("observedInitializers")
                and row["startup"] and row["startup"] == companion.claim.get("observedInitializers")
-               and all(companion.claim.get(k) == plan.claim.get(k) for k in (
-                   "target", "adapter", "statement", "property", "assume", "assert", "observations")),
+               and all(companion.claim.get(k) == plan.claim.get(k) for k in SHARED),
                "different foundation startup claim")
-        _receipt(workflow.inside(root, row["receipt"]), companion, row["status"])
+        _receipt(workflow.inside(root, row["receipt"]), companion, row["status"],
+                 get_key(number, name, companion) if get_key else None)
         evidence[number, task].append(dict(
             source=source, method="native with observed startup", status=row["status"], scope="conditional",
             receipt=row["receipt"], companionTask=name, companionKey=row["claimKey"],
             observedInitializers=row["startup"], bounds=companion.claim["bounds"], claimKey=plan.claim["key"]))
 
 
-def _related(root, number, target, plan):
+def _related(root, number, target, plan, receiver_table=None):
     """Keep research results visible without treating their scope as the numbered obligation."""
     revision, = plan.revisions
     version = target["history"]["revisions"][revision]
@@ -212,7 +230,7 @@ def _related(root, number, target, plan):
                       firstRefutation=data["firstRefutation"], firstBlocker=binding["firstBlocker"])
     else:
         source = "verification/receiver-discovery/results.json"
-        table = _read(workflow.inside(root, source))
+        table = _read(workflow.inside(root, source)) if receiver_table is None else receiver_table
         if number == "399":
             related = table["jgrapht"]["strictIdentity"]
         else:
@@ -222,22 +240,35 @@ def _related(root, number, target, plan):
     return {**result, "source": source}
 
 
-def campaigns(root: Path, issues: list[str]) -> dict[tuple[str, str], list[dict]]:
+def campaigns(root: Path, issues: list[str], cache=None) -> dict[tuple[str, str], list[dict]]:
     """Return evidence keyed by example and task. Preserve unverified rows as diagnostics."""
     root = root.resolve()
     evidence = defaultdict(list)
+    plans = cache.setdefault("plans", {}) if cache is not None else {}
+    keys = cache.setdefault("inputs_keys", {}) if cache is not None else {}
 
     @lru_cache(None)
     def target(number):
-        _check(len(number) == 3 and number.isdecimal(), "invalid example number")
+        _check(len(number) == 3 and number.isascii() and number.isdigit(), "invalid example number")
         folder, = (root / "examples").glob(number + "-*")
         return folder, _read(folder / "example.json"), _read(folder / "target.json")
 
     def get_plan(number, task):
-        plan = workflow.plan_task(*target(number), task)
+        folder, example, sidecar = target(number)
+        slot = (str(folder.resolve()), task)
+        if slot not in plans:
+            plans[slot] = workflow.plan_task(folder, example, sidecar, task)
+        plan = plans[slot]
         if isinstance(plan, Unsupported):
             raise ValueError(plan.describe())
         return plan
+
+    def get_key(number, task, plan):
+        folder = target(number)[0]
+        slot = (str(folder.resolve()), task)
+        if slot not in keys:
+            keys[slot] = workflow.inputs_key(plan)
+        return keys[slot]
 
     for source in (STARTUP, *SPRING, DOMAIN, SEMANTICS):
         if not (root / source).exists():
@@ -256,12 +287,13 @@ def campaigns(root: Path, issues: list[str]) -> dict[tuple[str, str], list[dict]
                              and t.get("claim") and (folder / t["claim"]).relative_to(root).as_posix() == row["claim"]]
                 plan = get_plan(number, task)
                 if source == STARTUP:
-                    sibling = get_plan(number, row["observedStartupNative"]["companionTask"])
-                    result = _conditional(root, folder, row, plan, sibling)
+                    companion_task = row["observedStartupNative"]["companionTask"]
+                    sibling = get_plan(number, companion_task)
+                    result = _conditional(root, folder, row, plan, sibling, get_key(number, companion_task, sibling))
                 elif source == SEMANTICS:
                     result = _semantics(root, folder, table, row, plan)
                 else:
-                    result = _ordinary(root, folder, row, plan)
+                    result = _ordinary(root, folder, row, plan, cache, get_key(number, task, plan))
                 binding = dict(source=source, claimKey=plan.claim["key"])
                 hits = evidence[number, task]
                 hits.append({**binding, **result})
@@ -269,24 +301,35 @@ def campaigns(root: Path, issues: list[str]) -> dict[tuple[str, str], list[dict]
                     hits.append({**binding, **_witness(root, row, plan)})
                 if source == DOMAIN:
                     finite = row["final"]["finite"]
-                    record = _read(workflow.inside(root, finite["receipt"]))
+                    fin_path = workflow.inside(root, finite["receipt"])
+                    record = _read(fin_path)
                     finite_check.validate_record(plan, record)
                     _check(finite["status"] == record["status"], "different finite result")
+                    if cache is not None:
+                        cache.setdefault("finite_validated", {})[
+                            (str(fin_path.resolve()), plan.task, plan.claim["key"], get_key(number, task, plan))
+                        ] = record
                     hits.append({**binding, **finite, "method": "exhaustive JVM", "scope": "finite"})
             except INVALID as exc:
                 issues.append(f"{source} {number}/{task}: {exc}")
+    foundations_table = None
+    receiver_table = None
     for number in ("355", "360", "361", "362", "399", "400", "401", "402", "652", "653"):
         if not any((root / "examples").glob(number + "-*/target.json")):
             continue
         try:
             _, _, sidecar = target(number)
             if number in ("355", "360", "361"):
-                _foundations(root, number, sidecar, evidence, get_plan)
+                if foundations_table is None:
+                    foundations_table = _read(workflow.inside(root, "verification/domain-foundations/results.json"))
+                _foundations(root, number, sidecar, evidence, get_plan, foundations_table, get_key)
                 continue
+            if number in ("399", "400", "401", "402") and receiver_table is None:
+                receiver_table = _read(workflow.inside(root, "verification/receiver-discovery/results.json"))
             for task in sidecar["tasks"]:
                 if task["kind"] != "replay":
                     plan = get_plan(number, task["id"])
-                    evidence[number, plan.task].append(_related(root, number, sidecar, plan))
+                    evidence[number, plan.task].append(_related(root, number, sidecar, plan, receiver_table))
         except INVALID as exc:
             issues.append(f"related campaign {number}: {exc}")
     return dict(evidence)
