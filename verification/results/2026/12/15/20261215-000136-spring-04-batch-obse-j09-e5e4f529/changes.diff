@@ -1,0 +1,546 @@
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-batch/3682/0ecc0521908a9892e4e18e09cee20dfd20580871-b9fa9c37867829762e61e499c1d16a20b1c9e9c9/runs/20261215-000136-spring-04-batch-obse-j09-e5e4f529/execution.json
+@@ -0,0 +1,212 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/spring-projects/spring-batch/pull/3682",
++  "revisions": {
++    "parent": "0ecc0521908a9892e4e18e09cee20dfd20580871",
++    "fix": "b9fa9c37867829762e61e499c1d16a20b1c9e9c9"
++  },
++  "job": "20261215-000136-spring-04-batch-obse-j09-e5e4f529",
++  "planSha256": "d1e37d8414380fb6f940583cc5fbbd56e7d53bb5dd3d2c084abfaf28728ac03e",
++  "handoffSha256": "047a6c7b16242e85e985304b9e62849847c6ac5c3380d70242171c262649ca0b",
++  "rows": [
++    {
++      "claim": "J09.1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
++      }
++    },
++    {
++      "claim": "J09.2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
++      }
++    },
++    {
++      "claim": "J09.3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=absent, importA.read.count=1"
++      }
++    },
++    {
++      "claim": "J09.4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
++      }
++    },
++    {
++      "claim": "J09.1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent"
++      }
++    },
++    {
++      "claim": "J09.2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "first=2 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent"
++      }
++    },
++    {
++      "claim": "J09.3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=absent, importA.read.count=1"
++      }
++    },
++    {
++      "claim": "J09.4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent / restart=2,EOF / close=ok"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "J09.1",
++      "J09.2",
++      "J09.3",
++      "J09.4"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "reader-sources",
++          "match": "exact",
++          "version": "1.8.0_512",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++        },
++        "resolved": {
++          "version": "1.8.0_512",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++        },
++        "receiptKey": "c443740407d0cfb95cdd5241af96ff7a7250d44692d096b6445f30fef4168030",
++        "jobReceiptSha256": "b774790186c57eebeb073dcc1b64bc65b95706d6acf293bc8b0666415bec9bc1",
++        "revisions": {
++          "parent": "0ecc0521908a9892e4e18e09cee20dfd20580871",
++          "fix": "b9fa9c37867829762e61e499c1d16a20b1c9e9c9"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "reader-sources",
++          "match": "exact",
++          "version": "1.8.0_512",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++        },
++        "resolved": {
++          "version": "1.8.0_512",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++        },
++        "receiptKey": "c443740407d0cfb95cdd5241af96ff7a7250d44692d096b6445f30fef4168030",
++        "jobReceiptSha256": "b774790186c57eebeb073dcc1b64bc65b95706d6acf293bc8b0666415bec9bc1",
++        "revisions": {
++          "parent": "0ecc0521908a9892e4e18e09cee20dfd20580871",
++          "fix": "b9fa9c37867829762e61e499c1d16a20b1c9e9c9"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "0e2d5215fea3b7cf59f09c71798c6d6fdcb3934c2199635bf7ebe8211d49d0d9",
++    "fields": {
++      "plan": "fdc86b2b4a8bb556e8ed772fb30206b6f4ebffedaa30580af601a5646f0fb146",
++      "handoff": "2b2e8336423712a527f226f44e64b27e096875c4e3318b167bdef9952292ef7f",
++      "jdk": "19d9b344cc42a97ce5287cda62db4cba6dd9cd76324f8a8b8db521f7028a2068",
++      "orderedClasspaths": "3d8078993e70feb5bdfee32a781465864ebed7f77eb2d31363793ae9dda5b008",
++      "caller": "60737a51034663007d330e362cd82380b618b77ffb3167a00928c41fb1841d54",
++      "inputs": "88897c03880db94a400aca8a6f3c30387d9b07955c59b23b54eb5395d834f93f",
++      "runtime": "415e6add853e2bf6027762106fefb2c47b8540aa9808e9f8c663f73e3a776201",
++      "classOrigins": "81f9b7f0969eac38920ef81b448c59eb2e6777753940c1d78595c4b393030421",
++      "measurement": "dcf965bf8afb47b92e9e06d57c58a1681417643df6d2a23bc2e20db3758576e3"
++    },
++    "measuredAnew": [
++      {
++        "job": "20261215-000136-spring-04-batch-obse-j09-7b410e43",
++        "why": "no collected receipt vouches for its execution record: collect the receipt for job 20261215-000136-spring-04-batch-obse-j09-7b410e43"
++      }
++    ],
++    "records": {
++      "observations.json": "bdbe8d1759ae5b142f2ef755ea6a907e0ee1bd19be178f5d653c9564eac93765",
++      "runtime.json": "07998e4ddb764a21982330cc941b9b8f9cea3e9ba338f4164519af4e6f53583e"
++    }
++  },
++  "classpath": {
++    "pins": {
++      "fix": [
++        {
++          "file": "fix/spring-batch-infrastructure-J09-readers.jar",
++          "sha256": "a85ecf8431991b080a428e9ec912d3f7f81b7f6b05af8c4a868cefc061b0c4fc"
++        },
++        {
++          "file": "dependencies/spring-core-5.2.4.RELEASE.jar",
++          "sha256": "e5e57e11606731abe1a858b25f58dc4d5b2254ddb77f33ce91cfa45d2719d5ba"
++        },
++        {
++          "file": "dependencies/jackson-databind-2.10.1.jar",
++          "sha256": "2d23f47001492233565adf5a34f225f2ae89564cee08024873ec36b7842ede46"
++        },
++        {
++          "file": "dependencies/spring-jcl-5.2.4.RELEASE.jar",
++          "sha256": "dcc3e21a7c78f2a9b98fd5e31f3e4332fc11e1ed35e3eae01ed4874de26d0efb"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.10.1.jar",
++          "sha256": "673f8ae16becea4fa937404b3a851417faf42df3bbc592028bbe2bfe0cc9d8cb"
++        },
++        {
++          "file": "dependencies/jackson-core-2.10.1.jar",
++          "sha256": "79bffbdcd349f69a5ac252e2b4096131704386af4fa14d95395ea9a0e423cf33"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/spring-batch-infrastructure-J09-readers.jar",
++          "sha256": "38de7f650fb6e571c85dcfa8eb03995ad6ff0a74e498fe22140bf9444f702ecf"
++        },
++        {
++          "file": "dependencies/spring-core-5.2.4.RELEASE.jar",
++          "sha256": "e5e57e11606731abe1a858b25f58dc4d5b2254ddb77f33ce91cfa45d2719d5ba"
++        },
++        {
++          "file": "dependencies/jackson-databind-2.10.1.jar",
++          "sha256": "2d23f47001492233565adf5a34f225f2ae89564cee08024873ec36b7842ede46"
++        },
++        {
++          "file": "dependencies/spring-jcl-5.2.4.RELEASE.jar",
++          "sha256": "dcc3e21a7c78f2a9b98fd5e31f3e4332fc11e1ed35e3eae01ed4874de26d0efb"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.10.1.jar",
++          "sha256": "673f8ae16becea4fa937404b3a851417faf42df3bbc592028bbe2bfe0cc9d8cb"
++        },
++        {
++          "file": "dependencies/jackson-core-2.10.1.jar",
++          "sha256": "79bffbdcd349f69a5ac252e2b4096131704386af4fa14d95395ea9a0e423cf33"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "1.8.0_512"
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-batch/3682/0ecc0521908a9892e4e18e09cee20dfd20580871-b9fa9c37867829762e61e499c1d16a20b1c9e9c9/runs/20261215-000136-spring-04-batch-obse-j09-e5e4f529/observations.json
+@@ -0,0 +1,283 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "cc4ea773f3c74aa4741af17c07c0d3b221760ccbafec59474ce97f962270335f",
++  "runtimeSha256": "07998e4ddb764a21982330cc941b9b8f9cea3e9ba338f4164519af4e6f53583e",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "a7d156f4a41ae10df1821ea7916a2ac93237690392cf23dbff09a38b6f758657"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller.class": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
++        "UpgradeObservation.class": "ef23e90226d1d937b885b5c5e8e0029676e332539081ec864bdfd25811bb3d46"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "J09.1",
++          "outcome": {
++            "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
++          },
++          "classBindings": {
++            "org.springframework.batch.item.json.JsonItemReader": {
++              "entry": "org/springframework/batch/item/json/JsonItemReader.class",
++              "sha256": "8b16cf681a2a3b5a06b64f87ae2315ce85edcb87646112f68c4076560f38db74",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "parent/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.json.JacksonJsonObjectReader": {
++              "entry": "org/springframework/batch/item/json/JacksonJsonObjectReader.class",
++              "sha256": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "parent/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": {
++              "entry": "org/springframework/batch/item/support/AbstractItemCountingItemStreamItemReader.class",
++              "sha256": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "parent/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "J09.2",
++          "outcome": {
++            "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
++          },
++          "classBindings": {
++            "org.springframework.batch.item.json.JsonItemReader": {
++              "entry": "org/springframework/batch/item/json/JsonItemReader.class",
++              "sha256": "8b16cf681a2a3b5a06b64f87ae2315ce85edcb87646112f68c4076560f38db74",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "parent/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.json.JacksonJsonObjectReader": {
++              "entry": "org/springframework/batch/item/json/JacksonJsonObjectReader.class",
++              "sha256": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "parent/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": {
++              "entry": "org/springframework/batch/item/support/AbstractItemCountingItemStreamItemReader.class",
++              "sha256": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "parent/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "J09.3",
++          "outcome": {
++            "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=absent, importA.read.count=1"
++          },
++          "classBindings": {
++            "org.springframework.batch.item.json.JsonItemReader": {
++              "entry": "org/springframework/batch/item/json/JsonItemReader.class",
++              "sha256": "8b16cf681a2a3b5a06b64f87ae2315ce85edcb87646112f68c4076560f38db74",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "parent/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.json.JacksonJsonObjectReader": {
++              "entry": "org/springframework/batch/item/json/JacksonJsonObjectReader.class",
++              "sha256": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "parent/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": {
++              "entry": "org/springframework/batch/item/support/AbstractItemCountingItemStreamItemReader.class",
++              "sha256": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "parent/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "J09.4",
++          "outcome": {
++            "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
++          },
++          "classBindings": {
++            "org.springframework.batch.item.json.JsonItemReader": {
++              "entry": "org/springframework/batch/item/json/JsonItemReader.class",
++              "sha256": "8b16cf681a2a3b5a06b64f87ae2315ce85edcb87646112f68c4076560f38db74",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "parent/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.json.JacksonJsonObjectReader": {
++              "entry": "org/springframework/batch/item/json/JacksonJsonObjectReader.class",
++              "sha256": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "parent/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": {
++              "entry": "org/springframework/batch/item/support/AbstractItemCountingItemStreamItemReader.class",
++              "sha256": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "parent/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "J09.1",
++          "outcome": {
++            "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent"
++          },
++          "classBindings": {
++            "org.springframework.batch.item.json.JsonItemReader": {
++              "entry": "org/springframework/batch/item/json/JsonItemReader.class",
++              "sha256": "410b7fcee73d62c18c1845e23ffc3959f1a6c873e00c895bd4ea7c012a3a1671",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "fix/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.json.JacksonJsonObjectReader": {
++              "entry": "org/springframework/batch/item/json/JacksonJsonObjectReader.class",
++              "sha256": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "fix/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": {
++              "entry": "org/springframework/batch/item/support/AbstractItemCountingItemStreamItemReader.class",
++              "sha256": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "fix/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "J09.2",
++          "outcome": {
++            "return": "first=2 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent"
++          },
++          "classBindings": {
++            "org.springframework.batch.item.json.JsonItemReader": {
++              "entry": "org/springframework/batch/item/json/JsonItemReader.class",
++              "sha256": "410b7fcee73d62c18c1845e23ffc3959f1a6c873e00c895bd4ea7c012a3a1671",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "fix/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.json.JacksonJsonObjectReader": {
++              "entry": "org/springframework/batch/item/json/JacksonJsonObjectReader.class",
++              "sha256": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "fix/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": {
++              "entry": "org/springframework/batch/item/support/AbstractItemCountingItemStreamItemReader.class",
++              "sha256": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "fix/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "J09.3",
++          "outcome": {
++            "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=absent, importA.read.count=1"
++          },
++          "classBindings": {
++            "org.springframework.batch.item.json.JsonItemReader": {
++              "entry": "org/springframework/batch/item/json/JsonItemReader.class",
++              "sha256": "410b7fcee73d62c18c1845e23ffc3959f1a6c873e00c895bd4ea7c012a3a1671",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "fix/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.json.JacksonJsonObjectReader": {
++              "entry": "org/springframework/batch/item/json/JacksonJsonObjectReader.class",
++              "sha256": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "fix/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": {
++              "entry": "org/springframework/batch/item/support/AbstractItemCountingItemStreamItemReader.class",
++              "sha256": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "fix/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "J09.4",
++          "outcome": {
++            "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent / restart=2,EOF / close=ok"
++          },
++          "classBindings": {
++            "org.springframework.batch.item.json.JsonItemReader": {
++              "entry": "org/springframework/batch/item/json/JsonItemReader.class",
++              "sha256": "410b7fcee73d62c18c1845e23ffc3959f1a6c873e00c895bd4ea7c012a3a1671",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "fix/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.json.JacksonJsonObjectReader": {
++              "entry": "org/springframework/batch/item/json/JacksonJsonObjectReader.class",
++              "sha256": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "fix/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": {
++              "entry": "org/springframework/batch/item/support/AbstractItemCountingItemStreamItemReader.class",
++              "sha256": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3",
++              "provider": "spring-batch-infrastructure-J09-readers.jar",
++              "classpathEntry": "fix/spring-batch-infrastructure-J09-readers.jar"
++            },
++            "PublicCaller": {
++              "entry": "PublicCaller.class",
++              "sha256": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
++              "provider": "fix"
++            }
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-batch/3682/0ecc0521908a9892e4e18e09cee20dfd20580871-b9fa9c37867829762e61e499c1d16a20b1c9e9c9/runs/20261215-000136-spring-04-batch-obse-j09-e5e4f529/runtime.json
+@@ -0,0 +1,42 @@
++{
++  "cache": "prepared",
++  "jdk": "8.0.512.0+9-tem",
++  "jdkReleaseSha256": "b965ee876a40eb8b76e7146403b3efc54e309ebd573064a18c7b87665ce4d89e",
++  "sha256": {
++    "dependencies/jackson-annotations-2.10.1.jar": "673f8ae16becea4fa937404b3a851417faf42df3bbc592028bbe2bfe0cc9d8cb",
++    "dependencies/jackson-core-2.10.1.jar": "79bffbdcd349f69a5ac252e2b4096131704386af4fa14d95395ea9a0e423cf33",
++    "dependencies/jackson-databind-2.10.1.jar": "2d23f47001492233565adf5a34f225f2ae89564cee08024873ec36b7842ede46",
++    "dependencies/spring-core-5.2.4.RELEASE.jar": "e5e57e11606731abe1a858b25f58dc4d5b2254ddb77f33ce91cfa45d2719d5ba",
++    "dependencies/spring-jcl-5.2.4.RELEASE.jar": "dcc3e21a7c78f2a9b98fd5e31f3e4332fc11e1ed35e3eae01ed4874de26d0efb",
++    "fix/spring-batch-infrastructure-J09-readers.jar": "a85ecf8431991b080a428e9ec912d3f7f81b7f6b05af8c4a868cefc061b0c4fc",
++    "parent/spring-batch-infrastructure-J09-readers.jar": "38de7f650fb6e571c85dcfa8eb03995ad6ff0a74e498fe22140bf9444f702ecf"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "fix": [
++          "fix/spring-batch-infrastructure-J09-readers.jar",
++          "dependencies/spring-core-5.2.4.RELEASE.jar",
++          "dependencies/jackson-databind-2.10.1.jar",
++          "dependencies/spring-jcl-5.2.4.RELEASE.jar",
++          "dependencies/jackson-annotations-2.10.1.jar",
++          "dependencies/jackson-core-2.10.1.jar"
++        ],
++        "parent": [
++          "parent/spring-batch-infrastructure-J09-readers.jar",
++          "dependencies/spring-core-5.2.4.RELEASE.jar",
++          "dependencies/jackson-databind-2.10.1.jar",
++          "dependencies/spring-jcl-5.2.4.RELEASE.jar",
++          "dependencies/jackson-annotations-2.10.1.jar",
++          "dependencies/jackson-core-2.10.1.jar"
++        ]
++      },
++      "providers": {
++        "org.springframework.batch.item.json.JsonItemReader": 0,
++        "org.springframework.batch.item.json.JacksonJsonObjectReader": 0,
++        "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": 0
++      },
++      "compileAgainst": "fix"
++    }
++  }
++}
