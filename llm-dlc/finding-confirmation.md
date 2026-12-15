@@ -41,7 +41,7 @@ python3 llm-dlc/tools/review_candidates.py preview "$proposal" --output "$new_lo
 
 For unlanded evidence add `--prepare "$case"`. For local draft copy add `--drafts "$local_drafts"`. This second file maps primary IDs to objects containing summary, audience, setup, code, command, expected, actual, comparison, optional suggestion and links. Include a complete caller, prerequisites and command. Supply verified HTTPS links for Contract, Implementation and Results. The optional Viewer link must point at the correct public record. Keep working material under the user's cache outside any checkout. Open `drafts.html` locally to copy titles or Markdown. The preview never posts.
 
-Review the local assessment, `preview.json` and `request.json`. Report each candidate's decision and the path to this handoff. Only the frozen request goes to the writer. **Everything in the request becomes public Git history if recorded.** Use repository-safe summaries and evidence throughout the proposal. Keep private notes separate. The draft body is excluded. `public: false` limits viewer visibility only. A withdrawn member must be split out of its group. No review can withdraw already distributed bytes.
+Review the local assessment, `preview.json` and `request.json`. Report each candidate's decision and the path to this handoff. Only the frozen request goes to the writer. **On an unprotected line the entire recorded request can reach public Git history.** Use repository-safe summaries and evidence throughout the proposal. Keep private notes separate. The draft body is excluded. On an unprotected line `public: false` limits viewer visibility only. With the publication guard, a private assessment also prevents the linked case from appearing through an older viewer or a Git projection. A protected withdrawal requires a person at the terminal. A withdrawn member must be split out of its group. No review can withdraw already distributed bytes.
 
 After the applicable evidence lands, an approved request can be recorded explicitly from integration.
 
@@ -52,3 +52,18 @@ python3 llm-dlc/tools/review_candidates.py record "$new_local_folder/request.jso
 This operation changes the writer's canonical line. Retry the same file after an interrupted response. An existing receipt wins. Re-preview if the evidence or a member decision changed. Preserve the earlier history with a reason. The legacy `classify` command remains available for the original classifications. A register citation records provenance.
 
 Only the user at their terminal can record a filing choice. `choice` takes an ID, one of `pending`, `reported`, `declined` or `handled`, and `--why TEXT`. A report also requires `--issue URL`. A third party's issue can be linked in a new assessment independently. No command files an issue. See the [reconciliation](../verification/experiments/finding-confirmation/README.md) and [publication controls](viewer-export.md).
+
+## Answer a disclosure question
+
+This step applies only when the protected writer adds a disclosure question to the prepared case worklist. It is off by default. The writer accepts completed proof work privately while publication waits.
+
+In the existing producing turn, inspect the output list and evidence, including the parent, controls and each compared claim. Could these materials, alone or with what's already public, materially expose users to harm? Use the worklist's `disclosure.answer` object as the template. Keep its schema and inputs digest. Supply a brief private reason and set `decision` to `clear`, `doubt` or `pending`. Use `doubt` for a credible disclosure concern on any outcome. Use `pending` for missing information. An ordinary confirmed bug or disputed interpretation can be safe to disclose.
+
+For each Refuted claim in `checks`, use the same vocabulary. For a failed control, check the fixture first and use `fixture-checked` if that check is complete and safe. Carry the overall doubt separately. Reuse the existing bounded investigation and its reviewed preview, or a current recorded assessment. No new investigation is needed for the other claims. Store the answer outside the checkout in a private folder. Never put its reason in a public proposal, brief or commit.
+
+```sh
+python3 llm-dlc/tools/review_candidates.py disclose --case "$case" "$answer"
+python3 llm-dlc/tools/review_candidates.py disclose --case "$case" "$answer" --confirmation "$new_local_folder/request.json"
+```
+
+Use the second form for a fresh confirmation from this turn. The private writer records this answer independently of recording a finding, deciding to file or granting publication rights. The accepted review wakes the disclosure check even if the agent has finished. When receipts arrive late or the rendering changes, reopen the scoped worklist at the next eligible continuation. Do not start a new session or wait for publication. A person at their own terminal can use `review_candidates.py worklist --disclosure` for human holds and machine waits, with `--all` for settled items. Use `disclosure.py` for exact previews and private actions.

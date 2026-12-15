@@ -5,7 +5,7 @@ from pathlib import Path
 
 import queue_state
 import writer_ledger
-from viewer_export import ledger_reader as ledger, wire
+from viewer_export import ledger_reader as ledger, wire, disclosure
 from viewer_export.records_engine import _default_traces_state_root, _default_originals_home
 from .files import load, put, stage
 from .traces import publications
@@ -112,6 +112,15 @@ def publication_stamp(state, originals):
 
 def recheck(git, folder):
     cut = load(folder / "cut.json")
+    disclosure.assert_current(git.repo_root, cut.get("disclosure"))
+    if "disclosure" in cut:
+        disclosure.checked_anchor(git.repo_root, cut["resume"])
+        if "state" in cut:
+            state, originals = Path(cut["state"]), Path(cut["originals"])
+            if (roots(state, originals) != cut["rootIdentity"]
+                    or wire.logical_hash(publication_stamp(state, originals)) != cut["traceStamp"]):
+                raise ValueError("trace resolution changed, select a fresh public cut")
+        return
     if cut["resume"]:
         check_anchor(git.repo_root, cut)
         state, originals = Path(cut["state"]), Path(cut["originals"])
@@ -157,6 +166,18 @@ def capture(git, root, epoch, watcher=None, state=None, originals=None):
     folder = root / "capture"
     inputs = dict(sha=git.sha, epoch=wire.validate_epoch(epoch), schema=wire.SCHEMA,
                   watcher=str(watcher) if watcher else None)
+    if view := disclosure.selection(git.repo_root, git.sha):
+        # Runtime inputs come exclusively from the public representation.
+        cut = disclosure.capture(git.repo_root, epoch=epoch, view=view)
+        if watcher:
+            state = (state or _default_traces_state_root()).resolve()
+            originals = (originals or _default_originals_home()).resolve()
+            cut.update(watcher=str(watcher), state=str(state), originals=str(originals),
+                       rootIdentity=roots(state, originals),
+                       traceStamp=wire.logical_hash(publication_stamp(state, originals)))
+        elif state or originals:
+            raise ValueError("host roots require --watcher-root")
+        return stage(folder, dict(inputs, disclosure=view), lambda tmp: put(tmp / "cut.json", cut))
     if watcher:
         state = (state or _default_traces_state_root()).resolve()
         originals = (originals or _default_originals_home()).resolve()

@@ -342,8 +342,10 @@ def accepted(ledger, authority, event, cmd, receipt, manifest):
         "handler": manifest["handler"],
         "generation": cmd["generation"],
     }
+    from publication_guard import protected
+    consumers = ["disclosure"] if protected(authority.root) else []
     with ledger.transaction():
-        ledger.fact(event["repository"], "ViewPublished", cmd["aggregate"], cmd["id"], fields)
+        ledger.fact(event["repository"], "ViewPublished", cmd["aggregate"], cmd["id"], fields, consumers)
         ledger.answer(cmd["id"], "completed", fields)
     return fields
 

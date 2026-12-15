@@ -10,6 +10,8 @@ a landing renders the page again (landing.py), and so does every command here th
     python3 llm-dlc/tools/review_candidates.py list [--json] [--open] [--since DATE]
     python3 llm-dlc/tools/review_candidates.py show ID
     python3 llm-dlc/tools/review_candidates.py worklist [--case FOLDER [--prepare]] [--all] [--json]
+    python3 llm-dlc/tools/review_candidates.py worklist --disclosure [--all]
+    python3 llm-dlc/tools/review_candidates.py disclose --case FOLDER FILE [--confirmation REQUEST]
     python3 llm-dlc/tools/review_candidates.py inspect ID | --source FILE --rev SHA --claim CLAIM
     python3 llm-dlc/tools/review_candidates.py preview FILE [--drafts FILE] [--output DIR] [--prepare FOLDER]
     python3 llm-dlc/tools/review_candidates.py record REQUEST

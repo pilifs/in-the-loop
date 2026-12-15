@@ -6,7 +6,7 @@ import dataclasses
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
-from . import ledger_reader
+from . import disclosure, ledger_reader
 from . import outbox as _outbox
 from . import readers, coverage_policy, finding_records
 from . import store as _store
@@ -100,6 +100,8 @@ class RecordsEngine:
         """Check the durable cursor before exposing a retained batch, including on CLI recovery."""
         if not self.store.is_initialized() or self.store.publication_blocked():
             return False
+        if disclosure.selection(self.repo_root):
+            return bool(self.store.get_meta("release"))
         auth = ledger_reader.read_authority_snapshot(self.repo_root)
         seq, identity = self.store.ledger_cursor()
         _, anchor = ledger_reader.read_ledger_batch(auth.ledger_path, after_seq=seq, limit=1)
@@ -126,6 +128,8 @@ class RecordsEngine:
     ) -> dict[str, Any]:
         seed = wire.load_seed_dir(seed_dir, allow_dev_only=self.allow_dev_only)
         check_assessment_mode(seed, self.finding_assessments)
+        if view := disclosure.selection(self.repo_root, seed.source["sha"]):
+            return disclosure.initialize(self, seed, destinations, view, dry_run, before_rename_hook, after_rename_hook)
         if decision is not None:
             coverage_policy.authorize(seed, decision, self.store.environment, destinations, self.repo_root)
         if dry_run:
@@ -181,6 +185,11 @@ class RecordsEngine:
         if not self.store.is_initialized():
             raise wire.ExportError("records lane not initialized; run init --seed first")
 
+        if view := disclosure.selection(self.repo_root):
+            return disclosure.update(self, view, dry_run, force_reconcile or reanchor, ts,
+                                     before_rename_hook, after_rename_hook)
+        if self.store.get_meta("release"):
+            raise wire.AuthorityPausedError("protected epoch lost its publication authority")
         recovered: list[str] = []
         paused = self.store.paused_reason()
         decision = self.store.get_meta_json("coverage_decision", None)

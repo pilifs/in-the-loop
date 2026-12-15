@@ -62,6 +62,8 @@ def run(root, args):
         revision = files.load(root / "capture/cut.json")["sha"]
     git = readers.GitPinned(args.repo, wire.validate_sha40(revision))
     cut, digest = initialize(root, git, args)
+    from viewer_export import disclosure
+    disclosure.assert_current(git.repo_root, cut.get("disclosure"))
     if args.command == "capture":
         capture.recheck(git, root / "capture")
         return dict(source=cut["source"], resume=cut["resume"], observations=len(cut["watermarks"]),

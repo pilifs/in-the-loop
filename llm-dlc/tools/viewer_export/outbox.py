@@ -8,7 +8,8 @@ import shutil
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
-from . import store as _store
+from publication_guard import current, protected
+from . import activity, store as _store
 from . import wire
 
 
@@ -66,6 +67,7 @@ class Outbox:
 
     def __init__(self, outbox_root: Path, epoch: str, *, repo_root: Path | None = None) -> None:
         wire.validate_epoch(epoch)
+        self.repo_root = Path(repo_root or Path.cwd()).resolve()
         self.outbox_root = Path(outbox_root).expanduser().resolve()
         if repo_root is not None:
             repo_res = Path(repo_root).expanduser().resolve()
@@ -141,12 +143,21 @@ class Outbox:
                     f"existing ready batch {batch.batch_id} digest mismatch at {rel}"
                 )
 
+    def destination(self, batch):
+        home = wire.sha256_hex(str(self.outbox_root).encode())
+        return f"viewer/{home}/{self.epoch}/{batch.lane}/{batch.batch_id}"
+
+    @staticmethod
+    def outputs(batch):
+        return {"manifest.json": batch.manifest_bytes, **{seg.path: seg.content for seg in batch.segments}}
+
     def materialize_batch(
         self,
         batch: _store.StoredBatch,
         *,
         before_rename_hook: Callable[[Path], None] | None = None,
         after_rename_hook: Callable[[Path], None] | None = None,
+        authorization=None,
     ) -> bool:
         """
         Atomically materialize batch into R/ready/<lane>/<batchId>/.
@@ -163,10 +174,28 @@ class Outbox:
         ):
             raise wire.OutboxConflictError(f"invalid retained bytes for {batch.batch_id}")
         self.claim(batch.owner)
+        guarded = protected(self.repo_root)
+        marker = self.root / ".protected"
+        if guarded:
+            if marker.is_symlink():
+                raise wire.OutboxConflictError("invalid protected epoch marker")
+            if not marker.exists():
+                marker.touch(mode=0o600, exist_ok=True)
+                _fsync_dir(self.root)
+            if batch.lane == "live":
+                activity.verify(batch)
+            elif not authorization:
+                raise wire.OutboxConflictError("protected records require a signed release")
+        elif marker.exists() or authorization is not None:
+            raise wire.OutboxConflictError("protected epoch lost its publication authority")
         ready_parent = self.ready_parent(batch.lane)
-        staging_parent = self.staging_parent(batch.lane)
+        staging_parent = (self.outbox_root.parent / ".private-viewer-staging"
+                          if guarded else self.staging_parent(batch.lane))
         ready_parent.mkdir(parents=True, exist_ok=True)
-        staging_parent.mkdir(parents=True, exist_ok=True)
+        staging_parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if guarded and (staging_parent.is_symlink() or staging_parent.stat().st_mode & 0o077
+                        or staging_parent.stat().st_uid != os.getuid()):
+            raise wire.OutboxConflictError("protected staging needs an owner-only directory")
         target = self.ready_dir(batch.lane, batch.batch_id)
 
         if target.exists() or target.is_symlink():
@@ -174,7 +203,7 @@ class Outbox:
             return False
 
         stage = staging_parent / f"{batch.batch_id}.{os.getpid()}.{secrets.token_hex(6)}"
-        stage.mkdir(parents=True, exist_ok=False)
+        stage.mkdir(mode=0o700, parents=True, exist_ok=False)
         try:
             synced_dirs: set[Path] = {stage}
             for seg in batch.segments:
@@ -192,15 +221,28 @@ class Outbox:
             if before_rename_hook is not None:
                 before_rename_hook(stage)
 
-            try:
+            def publish():
                 os.rename(stage, target)
+                _fsync_dir(ready_parent)
+                return True
+
+            if guarded != protected(self.repo_root):
+                raise wire.OutboxConflictError("publication authority changed during staging")
+            if guarded:
+                self._verify_existing_dir(stage, batch)
+            try:
+                if guarded and batch.lane == "records":
+                    guard = current(self.repo_root)
+                    if not guard or not guard.egress(authorization, self.destination(batch), self.outputs(batch), publish):
+                        raise wire.OutboxConflictError("delivery receipt exists without the ready bytes")
+                else:
+                    publish()
             except OSError:
                 if target.exists() or target.is_symlink():
                     self._verify_existing_dir(target, batch)
                     shutil.rmtree(stage, ignore_errors=True)
                     return False
                 raise
-            _fsync_dir(ready_parent)
             if after_rename_hook is not None:
                 after_rename_hook(target)
             return True
@@ -226,6 +268,7 @@ class Outbox:
         self,
         lane_store: _store._BaseLaneStore,
         *,
+        now: str | None = None,
         before_rename_hook: Callable[[Path], None] | None = None,
         after_rename_hook: Callable[[Path], None] | None = None,
     ) -> list[str]:
@@ -233,8 +276,24 @@ class Outbox:
         if isinstance(lane_store, _store.RecordsStore) and lane_store.publication_blocked():
             return []
         self.claim(lane_store.owner)
+        if protected(self.repo_root) and lane_store.lane == "records":
+            from .disclosure import recover
+            return recover(self, lane_store)
         recovered: list[str] = []
         for batch in lane_store.list_batches(states=("prepared",), load_segments=True):
+            if batch.lane == "live" and protected(self.repo_root):
+                age = wire.parse_iso_datetime(now or wire.utc_now_ms()) - wire.parse_iso_datetime(batch.source_at)
+                if age.total_seconds() >= 120 and not self.ready_dir(batch.lane, batch.batch_id).exists():
+                    # A stale, never-delivered heartbeat is no longer a fact about now.
+                    # Only the tail of this private single-writer sequence can be unwound.
+                    if lane_store.next_seq() != batch.seq_to + 1:
+                        raise wire.OutboxConflictError("multiple stale heartbeats require a fresh epoch")
+                    with lane_store.transaction() as db:
+                        db.execute("DELETE FROM batch_segments WHERE batch_id=?", (batch.batch_id,))
+                        db.execute("DELETE FROM batches WHERE batch_id=?", (batch.batch_id,))
+                        lane_store._set_meta(db, "next_seq", str(batch.seq_from))
+                        lane_store._set_meta(db, "neutral_heartbeat", None)
+                    continue
             self.materialize_batch(
                 batch,
                 before_rename_hook=before_rename_hook,

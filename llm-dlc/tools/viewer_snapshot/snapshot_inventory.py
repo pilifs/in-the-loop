@@ -13,7 +13,7 @@ def readers_digest():
     tools = Path(__file__).resolve().parent.parent
     paths = [*tools.glob("viewer_snapshot/*.py"), *tools.glob("viewer_export/schemas/v2/*.json"),
              *(tools / name for name in (
-                 "viewer_export/coverage_policy.py", "../site/policy.json", "viewer-queue-regressions.json",
+                 "viewer_export/disclosure.py", "viewer_export/coverage_policy.py", "../site/policy.json", "viewer-queue-regressions.json",
                  "viewer_export/readers.py", "viewer_export/wire.py", "viewer_export/ledger_reader.py",
                  "review_findings.py", "finding_confirmation.py", "finding_reports.py", "finding_decisions.py",
                  "viewer_export/finding_records.py",
@@ -90,6 +90,22 @@ def collect(git, capture, *, finding_assessments=False):
 
     cut = load(capture / "cut.json")
     audit = Audit()
+    if "disclosure" in cut:
+        from viewer_export import disclosure
+        view = cut["disclosure"]
+        disclosure.assert_current(git.repo_root, view)
+        bundle = disclosure.inventory(git.repo_root, view, finding_assessments,
+                                      state=Path(cut["state"]) if "state" in cut else None,
+                                      originals=Path(cut["originals"]) if "originals" in cut else None)
+        audit.detail("jobs", dict(flatMatches={}))
+        audit.detail("authorizedScope", dict(generation=view["generation"], source=view["commit"],
+                                              inputCoverage=bundle.coverage, gaps=bundle.diagnostics))
+        source = audit.input("public", view["commit"], wire.canonical_bytes(view),
+                             origin="disclosure", format="authorized projection")
+        for item in bundle.rows:
+            audit.row(item["type"], item["key"], item["data"], [source])
+        audit.coverage = wire.default_coverage("complete")
+        return audit
     job_history.collect(git, audit)
     watcher = capture / "watcher" if cut["resume"] else None
     sessions = runtime.collect(git, audit, watcher, GitPinned(git.repo_root, cut["line"]))

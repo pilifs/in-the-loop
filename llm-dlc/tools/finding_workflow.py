@@ -1,8 +1,8 @@
 """Case-scoped investigation and local previews for review_candidates.py.
 
-Publishing a proof never depends on a finding. A prepared preview sees precisely
-the files the calling domain agent can already see. Only record and choice write
-through the canonical writer.
+Private proof completion never depends on a finding. A prepared preview sees precisely
+the files the calling domain agent can already see. Disclosure answers remain in
+the private writer ledger, separate from recorded interpretations and filing choices.
 """
 from __future__ import annotations
 
@@ -23,6 +23,11 @@ def commands(sub):
     p.add_argument("--prepare", action="store_true", help="qualify the case in scratch from its existing job receipts")
     p.add_argument("--json", action="store_true")
     p.add_argument("--all", action="store_true", help="include reused decisions and non-triggering candidates")
+    p.add_argument("--disclosure", action="store_true", help="private disclosure inbox for a person at the terminal")
+    p = sub.add_parser("disclose", help="save the current domain turn's private answer for the prepared evidence")
+    p.add_argument("file", type=Path)
+    p.add_argument("--case", required=True)
+    p.add_argument("--confirmation", type=Path, help="validated request.json from this turn's existing preview")
     p = sub.add_parser("inspect", help="inspect one RC or a pinned proof source without an RC")
     p.add_argument("id", nargs="?")
     p.add_argument("--source")
@@ -40,7 +45,7 @@ def commands(sub):
     p.add_argument("choice", choices=("pending", "reported", "declined", "handled"))
     p.add_argument("--why", required=True)
     p.add_argument("--issue")
-    return {"worklist", "inspect", "preview", "record", "choice"}
+    return {"worklist", "inspect", "preview", "record", "choice", "disclose"}
 
 
 def load(path):
@@ -56,7 +61,7 @@ def scope(root, case):
 
 
 @contextlib.contextmanager
-def prepared(root, case, *, extra=()):
+def prepared(root, case, *, extra=(), inputs=None):
     """Use the normal frozen preparation without its installation or registration steps."""
     if not case:
         yield root
@@ -77,7 +82,7 @@ def prepared(root, case, *, extra=()):
         import writer_staging
         from commit_writer import LINE
         prepared_pin, _ = writer_staging.current(authority)
-        with writer_staging.candidate(authority, prepared_pin, authority.ref(LINE), name) as (members, review, _):
+        with writer_staging.candidate(authority, prepared_pin, authority.ref(LINE), name, inputs=inputs) as (members, review, _):
             if review.get("state") != "reported":
                 raise ValueError("review pending. Recheck the worklist when the receipts arrive")
             stage = members.parents[len(name.parts) - 1]
@@ -88,7 +93,9 @@ def prepared(root, case, *, extra=()):
         dest = Path(tmp)
         frozen, stage = dest / "input", dest / "prepared"
         review_preparation.freeze(root, pair, project_evidence.job_setup.queue_view(), frozen)
-        review, _ = review_preparation.prepare(frozen, stage)
+        review, manifest = review_preparation.prepare(frozen, stage)
+        if inputs is not None:
+            inputs.update(snapshot=load(frozen / "input.json"), manifest=manifest)
         if review.get("state") != "reported":
             raise ValueError("review pending. Recheck the worklist when the receipts arrive")
         with visible_case(root, name, stage, extra=extra) as local:
@@ -267,18 +274,56 @@ def preview(root, proposals, drafts=None, output=None, *, repo=None):
     return {"output": str(output), **{k:v for k,v in result.items() if k != "viewer"}}
 
 
+def disclosure_inbox(root, include_all):
+    from decisions_store import person_at_terminal
+    from publication_guard import current
+    if not person_at_terminal():
+        raise ValueError("the global disclosure inbox requires a person at the terminal")
+    guard = current(root)
+    if not guard:
+        raise ValueError("this repository is not protected")
+    rows = guard.worklist()
+    return {"coverage": guard.outstanding(),
+            "machine": [r for r in rows if r["state"] == "pending"],
+            "human": [r for r in rows if r["state"] == "held"],
+            **({"settled": [r for r in rows if r["state"] in ("withdrawn", "clear")]} if include_all else {})}
+
+
 def run(root, args):
-    if args.command == "worklist":
+    if args.command == "disclose":
+        import finding_disclosure
+        from publication_guard import current
+        guard = current(root)
+        if not guard:
+            raise ValueError("no protected scope for this case")
+        reply = load(args.file)
+        request = load(args.confirmation) if args.confirmation else None
+        inputs = {}
+        with prepared(root, args.case, extra=decisions.files(request), inputs=inputs) as tree:
+            item = finding_disclosure.assess(tree, args.case, **inputs, answer=reply, confirmation=request, repo=root)
+            answer = finding_disclosure.record(guard, item, reply, request)
+    elif args.command == "worklist" and args.disclosure:
+        if args.case or args.prepare:
+            raise ValueError("use --case FOLDER --prepare for a single producing turn")
+        answer = disclosure_inbox(root, args.all)
+    elif args.command == "worklist":
         if args.prepare and not args.case:
             raise ValueError("--prepare requires --case")
-        with prepared(root, args.case if args.prepare else None) as tree:
+        from publication_guard import protected
+        inputs = {} if args.prepare and protected(root) else None
+        with prepared(root, args.case if args.prepare else None, inputs=inputs) as tree:
             answer = worklist(tree, args.case, args.all)
+            if inputs is not None:
+                import finding_disclosure
+                item = finding_disclosure.assess(tree, args.case, **inputs)
+                answer["disclosure"] = {"question": finding_disclosure.QUESTION, "triggers": item.triggers,
+                                        "outputs": sorted(item.outputs), "answer": item.template()}
         if not args.json:
             for e in answer["entries"]:
                 print(e["id"], e["triggerReason"] or e["polarity"], e["reason"], e["url"], e["claim"] or "question")
             for problem in answer["problems"]:
                 print(problem)
-            answer = answer["coverage"]
+            answer = {k: answer[k] for k in ("coverage", "disclosure")} if inputs is not None else answer["coverage"]
     elif args.command == "inspect":
         answer = inspect(root, args)
     elif args.command == "preview":

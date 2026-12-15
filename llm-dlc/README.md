@@ -1,8 +1,9 @@
 # LLM development lifecycle
 
 This folder is the meta example: how this repo is built with an LLM, in the open.
-Every change is published together with the LLM session that made it.
-For each commit you can read the message, a summary of the session, and the full transcript.
+Each change is traced to its producing session. Published sessions include a summary and redacted transcript.
+In the [protected rehearsal](publication-guard.md), evidence and transcripts have separate release decisions.
+A contributor can finish private work while the public view continues to show progress.
 
 The formal verification work itself is in [`examples/`](../examples/README.md). This folder is about how it was made.
 It also holds how the work is run: [`/orchestrate-run`](#a-single-agents-run), one agent toward one outcome with a

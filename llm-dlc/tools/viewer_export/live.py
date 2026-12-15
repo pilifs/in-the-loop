@@ -17,7 +17,8 @@ import socket
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
-from . import ledger_reader
+from publication_guard import protected
+from . import activity, ledger_reader
 from . import outbox as _outbox
 from . import readers
 from . import store as _store
@@ -175,7 +176,16 @@ def _append_fallback(path: Path, raw: bytes, limit: int) -> bool:
     return False
 
 
+def _protected_relay():
+    # The loop can run in a task directory outside the checkout that launched it.
+    script = os.environ.get("ITL_PROGRESS_SCRIPT")
+    return (protected(Path.cwd()) or protected(Path(__file__).resolve().parents[3])
+            or bool(script and protected(Path(script).resolve().parent)))
+
+
 def _packet(payload, enrolled=False):
+    if _protected_relay():
+        return activity.packet(payload)
     # Never persist the raw provider event. Sanitize complete text before either transport.
     event = {k: payload[k] for k in (
         "at", "streamId", "cause", "entry", "phase", "run", "session", "client", "step",
@@ -239,13 +249,22 @@ class LoopMirror:
                 self.sock.setblocking(False)
         self.pending = queue.Queue(maxsize=128)
         self.worker = None
+        self.last_summary = None
 
     def _write(self):
         while (packet := self.pending.get()) is not None:
+            if _protected_relay():
+                packet = activity.packet(self.base)
             _append_fallback(Path(self.spool), packet, self.limit)
 
     def _emit(self, kind, who="agent", **fields):
-        raw = _packet(dict(self.base, at=wire.utc_now_ms(), kind=kind, who=who, **fields), self.enrolled)
+        if _protected_relay():
+            raw = activity.packet(self.base)
+            if raw == self.last_summary:
+                return
+            self.last_summary = raw
+        else:
+            raw = _packet(dict(self.base, at=wire.utc_now_ms(), kind=kind, who=who, **fields), self.enrolled)
         if self.sock and _send_datagram(self.sock, self.path, raw):
             return
         if self.spool:
@@ -808,6 +827,8 @@ class LivePublisher:
         Normalize a raw mirrored agent event into a v2 log-event and enqueue it into
         the bounded live spool. Maintains per-leg 1-based display positions across drops.
         """
+        if protected(self.repo_root):
+            return None  # No stream, leg, message or display sequence for private activity.
         ts = now or wire.utc_now_ms()
         raw_at = raw.get("at")
         if isinstance(raw_at, str) and wire.is_iso_datetime(raw_at):
@@ -981,6 +1002,8 @@ class LivePublisher:
         recent_jobs: Sequence[str] = (),
     ) -> dict[str, Any]:
         """Build a cheap v2 live-state roster from live.sqlite legs and lightweight queue.json."""
+        if protected(self.repo_root):
+            return activity.state(as_of, [leg["phase"] for leg in self.store.active_legs()])
         q_doc = self._read_queue_lightweight() or {}
         entries = [e for e in (q_doc.get("entries") or []) if isinstance(e, dict)
                    and not (isinstance(e.get("intake"), dict) and e["intake"].get("pending"))]
@@ -1065,6 +1088,7 @@ class LivePublisher:
         if not dry_run:
             recovered = self.outbox.recover_pending(
                 self.store,
+                now=ts,
                 before_rename_hook=before_rename_hook,
                 after_rename_hook=after_rename_hook,
             )
@@ -1079,6 +1103,34 @@ class LivePublisher:
         if self.dgram_receiver is not None and not dry_run:
             incoming.extend(self.dgram_receiver.drain())
         incoming.extend(extra_events)
+
+        if protected(self.repo_root):
+            # A protected tick never replays old log events, even when a fallback
+            # or SQLite spool was populated by an earlier, unrestricted relay.
+            phases = [leg["phase"] for leg in self.store.active_legs()]
+            if not phases:
+                phases = list(activity.fresh_phases(incoming, ts, self.max_spool_age_seconds))
+            data = activity.state(ts, phases)
+            if dry_run:
+                return LiveCycleResult(status="dry-run", notes=notes)
+            at = wire.format_protocol_ts(data["asOf"])
+            with self.store.transaction() as db:
+                if cursor is not None:
+                    self.store._set_meta_json(db, "fallback_cursor", cursor)
+                batch = None
+                if data != self.store.get_meta_json("neutral_heartbeat"):
+                    batch = self.store.commit_live_items(
+                        items=[wire.BatchItem(type="live-state", key="live", at=at, data=data)],
+                        source_sha=None, source_at=at, now=ts)
+                    self.store._set_meta_json(db, "neutral_heartbeat", data)
+            self._release_fallback(cursor)
+            if not batch:
+                return LiveCycleResult(status="noop", recovered_batches=recovered, notes=notes)
+            self.outbox.materialize_batch(
+                batch, before_rename_hook=before_rename_hook, after_rename_hook=after_rename_hook)
+            self.store.mark_batch_ready(batch.batch_id, at=ts)
+            return LiveCycleResult(status="emitted", batch_id=batch.batch_id, seq_from=batch.seq_from,
+                                   seq_to=batch.seq_to, recovered_batches=recovered, notes=notes)
 
         with (contextlib.nullcontext() if dry_run else self.store.transaction()) as db:
             ingested = 0

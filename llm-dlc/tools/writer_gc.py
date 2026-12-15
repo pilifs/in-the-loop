@@ -29,7 +29,7 @@ CHECKED = PREFIX + "checked/"
 def descriptors(authority, refs):
     """The exact request and all three aliases must agree. No best-effort deletion."""
     pins = {oid for name, oid in refs.items() if name.startswith((ATTEMPTS, ACCEPTED))}
-    known = {name for name in (BASE, CONTROL, JOURNAL, LINE) if name in refs}
+    known = {name for name in (BASE, CONTROL, JOURNAL, LINE, PREFIX + "public") if name in refs}
     requests, receipts = {}, {}
     git = partial(git_objects.git, authority.root, "--no-replace-objects")
     for oid, header, payload in git_objects.commit_objects(git, sorted(pins), 128):

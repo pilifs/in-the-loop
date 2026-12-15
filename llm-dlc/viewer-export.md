@@ -1,8 +1,18 @@
 # Continuous Factory Export (`viewer_export`)
 
-Read-only, independently restartable factory exporter for the `in-the-loop` viewer pipeline (`stream="in-the-loop"`, `schema="in-the-loop@2"`, envelope `v=1`).
+Independently restartable factory exporter for the `in-the-loop` viewer pipeline (`stream="in-the-loop"`, `schema="in-the-loop@2"`, envelope `v=1`).
 
-The exporter owns the durable transfer from local factory facts (commit-writer journal/ledger, confirmed `develop` checkpoints, watcher queue/landings, public trace resolution, withdrawal fences, and nonblocking agent-loop events) into atomic local **ready batches** under `<outbox>/<epoch>/ready/<lane>/<batchId>/`. It never writes repository commits, never modifies the commit-writer ledger, never touches Cloudflare credentials, and never blocks a proof, commit, queue handoff, or checkpoint.
+The exporter owns the durable transfer from local factory facts (commit-writer journal/ledger, confirmed `develop` checkpoints, watcher queue/landings, public trace resolution, withdrawal fences, and nonblocking agent-loop events) into atomic local **ready batches** under `<outbox>/<epoch>/ready/<lane>/<batchId>/`. It reads the operational writer ledger without modifying it. In the isolated guarded rehearsal, the trusted release component records delivery receipts in that ledger. The exporter never writes repository commits, never touches Cloudflare credentials, and never blocks a proof, commit, queue handoff, or checkpoint.
+
+## Disclosure rehearsal
+
+The production switch is off. Rehearse only against an isolated writer and local destinations with ephemeral custody. Use a fresh epoch, state directory and outbox. Keep the private staging directory next to the outbox on the same filesystem and give the collector access only to ready batches for that epoch.
+
+- In a protected repository `viewer_export/disclosure.py` uses the authorized projection for all record types. The source SHA is the last verified public checkpoint. The release generation and projected commit stay in the private index. A newly eligible case can appear before its Git links. Another update enables them once the public checkpoint contains the evidence. A withdrawal triggers a new inventory diff, including deletions. Previously delivered bytes cannot be recalled.
+- Public coverage describes the authorized scope alone. Private writer records, raw runtime observations and unprojected watcher files supply no public rows. The private snapshot inventory records input coverage and diagnostics. A separate release obligation in the writer tracks the excluded work. Rebuild an old seed under the current selection before reusing it.
+- In `serve`, the records worker checks the ledger for a new projection, checkpoint or trace decision during its ordinary wait. A projection triggers a fresh diff at the same public pin. Only the trusted renderer can authorize new records. The final rename checks the exact signed bytes and destination while the decision is fenced. Restart compares a completed rename with the stored bytes. An interrupted private reservation that never reached the outbox is undone before rendering again.
+- Live output consists of neutral minute-level activity and idle heartbeats. Protection takes precedence over enrolled text. It applies before the local datagram and fallback spool as well as before public sequencing. An inactive release component leaves this independent lane available.
+- `viewer_export.disclosure.rehearsal(root, repo, phase=...)` exercises both lanes and checks a clean private seed against the incremental state. Use one private `root` across calls inside the publication guard's local rehearsal. Supply `domain`, `review` and `None` for running, checking and idle. No production signing capability is installed.
 
 ## Ownership boundaries
 

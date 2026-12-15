@@ -105,6 +105,9 @@ def schedule(authority, event):
             if wanted.intersection(paths):
                 consumers.add("candidate-page")
     with authority.ledger() as ledger, ledger.transaction():
+        from publication_guard import installed
+        if installed(ledger):
+            consumers.add("public-projection")
         for record in reviews:
             ledger.fact(
                 event["repository"],
@@ -511,6 +514,8 @@ def confirm(services, authority, request, *, human=False):
                 _materialize_candidates(authority, before, folder)
                 writer_outputs.materialize(authority, before, finding_decisions.files(request), folder)
                 finding_decisions.apply(folder, request, review_candidates.decisions(folder), repo=authority.root, human=human)
+            import finding_disclosure
+            finding_disclosure.fence_prohibitions(authority, request, logical)
             cmd = ledger.issue(repo, logical, "ClassifyCandidates", "review-candidates", fields, ["classify"], select=False)
         event = key([repo, "ClassifyCandidates", cmd["id"]])
         ledger.retry(event, "classify")
@@ -557,7 +562,12 @@ def apply_decisions(services, authority, event):
             return cmd["answer"]
         if "confirmation" in cmd["payload"]:
             answer = _confirmed(services, authority, cmd)
+            from publication_guard import protected
+            import finding_disclosure
+            guarded = protected(authority.root)
             with ledger.transaction():
+                if guarded:
+                    finding_disclosure.reconsider(ledger, event, cmd)
                 ledger.answer(cmd["id"], "completed", answer)
             return answer
         before = authority.ref(LINE)

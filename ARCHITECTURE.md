@@ -103,6 +103,12 @@ The project view joins a sealed round to the original discovery census by enroll
 
 Brief 09 uses the [frozen study protocol](verification/experiments/merged-pr-effort/protocol.md) to evaluate those effort decisions. Its [sampler](verification/experiments/merged-pr-effort/cohort.py) orders the eligible identities and exclusion audits. Its [cost comparison](verification/experiments/merged-pr-effort/spend.py) checks case-local turn coverage through the final turn and keeps later attempts and audit costs separately. [Reproduction commands](llm-dlc/merge-discovery.md#compare-merged-pr-effort)
 
+### Publication in a protected rehearsal
+
+The [publication guard](llm-dlc/publication-guard.md) keeps admission on the existing writer line. Private receipts still drive jobs, continuations and completion. The [review adapter](llm-dlc/tools/finding_disclosure.py) uses the producer's existing [confirmation worklist](llm-dlc/tools/finding_workflow.py) and final assessment. A domain session can supply its own disclosure answer with `review_candidates.py disclose`. Only a person can use `worklist --disclosure` and [disclosure.py](llm-dlc/tools/disclosure.py) to inspect or resolve a hold.
+
+[Writer maintenance](llm-dlc/tools/writer_effects.py) advances an [independent public Git projection](llm-dlc/tools/publication_guard/projection.py) from the last verified public boundary. The [private ledger](llm-dlc/tools/publication_guard/__init__.py) owns exact package decisions and exposure receipts. A [private renderer](llm-dlc/tools/publication_guard/vault.py) seals the releasable copy. Its keys stay outside the ledger. [Transport checks](llm-dlc/tools/publication_guard/gates.py) constrain checkpoints, promotion and trace publication. [Viewer records and seeds](llm-dlc/tools/viewer_export/disclosure.py) consume this projection. [Neutral activity](llm-dlc/tools/viewer_export/activity.py) is derived before a proof can identify itself publicly. A decision changes visibility independently of any remote Git movement. Production remains off.
+
 ## How a change is proven
 
 Generated project jobs carry the ordered worker key and the digest of each registered input. The runner and queue view reopen those files from the job's selected Git commit before allocating an attempt. A changed adapter, missing input or newly added caller file identifies the stale registration. The proof worker repeats the check in its exported checkout. [Project inputs](jobs/project_inputs.py)
@@ -645,6 +651,8 @@ The routed runner charges scratch expansion to the data device and control recor
 The system timer uses the existing ordinary archive reader to supply a release plan or a bounded sample. A dedicated cleanup identity checks the bound generations or the member against the registered manifest, and reports its own UID. Its only purge exercise operates on a separate disposable journal and volume. The host operator installs the account, ACLs and system schedules. [Timer handover](jobs/storage.md#system-timer-handover)
 
 ## What is not built yet
+
+Publishing guarded evidence to production still needs separate long-lived key custody, an isolated release service and protected collector destinations. The local rehearsal uses ephemeral keys. Unsupported private material stays in the writer's outstanding coverage until it has its own producer binding. [Activation and rollback](llm-dlc/publication-guard.md#activation-and-rollback)
 
 | Open question | Where to check progress |
 |---|---|

@@ -445,6 +445,10 @@ def run(services: Services, argv: list[str]) -> int:
                         "deliveries": rows,
                         "consumers": ledger.consumer_progress(args.consumer),
                     }
+                    from publication_guard import current
+                    if guard := current(writer.root):
+                        view = guard.view()
+                        result["public"] = {k: v for k, v in view.items() if k != "paths"}
                     if any(filters.values()):
                         result["observations"] = ledger.lookup(**filters)
                     if args.command:

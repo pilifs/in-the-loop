@@ -704,6 +704,8 @@ def render_elsewhere(services: Services, here: set[str], redact: Redactor, state
 
 
 def publish(services: Services, args: list[str], step: str | None) -> int:
+    from publication_guard.gates import refuse_legacy
+    refuse_legacy(services.repo.REPO)
     original = services.repo.jj_commits("@")[0]["description"]
     described = services.repo.commit_summary(original) is not None
     if not described:

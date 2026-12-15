@@ -706,6 +706,11 @@ def push(s: Services, sha: str, branch: str, expected: str | None) -> tuple[bool
     """Push exactly SHA to the remote's branch, forward only, and only if the branch is where `expected` says (None:
     not there yet). A push whose answer is lost or refused is settled by reading the remote: True when it holds the
     commit, False when it does not, None when it could not be read either, and nothing is known."""
+    from publication_guard.gates import send
+    return send(s.repo.REPO, sha, expected, lambda: _send(s, sha, branch, expected), branch=branch)
+
+
+def _send(s, sha, branch, expected):
     lease = f"--force-with-lease=refs/heads/{branch}:{expected or ''}"  # with a forward-only target this forces nothing
     try:
         r = git(s, "push", "--no-follow-tags", "--no-verify", lease, REMOTE, f"{sha}:refs/heads/{branch}", timeout=600)
@@ -836,7 +841,8 @@ def _checkpoint(s: Services, args: list[str], *, expected_remote=None) -> int:
             return bootstrap(s)
         if len(rest) != 2 or rest[0] != "--rev":
             return usage()
-        target = resolve(s, rest[1])
+        from publication_guard.gates import selected
+        target = selected(s, rest[1]) or resolve(s, rest[1])
         t = time.perf_counter()
         develop, main = remote_ref(s, DEVELOP), remote_ref(s, MAIN)
         timing["remote"] = time.perf_counter() - t
