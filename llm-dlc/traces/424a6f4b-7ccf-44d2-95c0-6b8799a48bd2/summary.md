@@ -68,6 +68,16 @@ change `uymqoqzwzvrm` · [log `cddfef12120e`](https://terminalvalue.net/raw-trac
 
 The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.
 
+### Harden finding confirmation workflow, writer choice, and export bounds
+
+change `suyrrqlrrnor` · [log `2594ba3fb171`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/2594ba3fb171b829f33152ace97fe56377afad0a490754f08e3cc0de97a88188.jsonl.gz)
+
+Preserve earlier trigger polarity (triggerReason) on public assessments so reassessment rows using outcome-only sides remain eligible in the viewer, clear pre-withdrawal public summaries on later republication, reject all ASCII control characters in receipt references, and guard null control sides and non-string/non-HTTPS validation inputs in finding_reports.py. Read the canonical writer line via writer_projections.choose for human filing choices, validate choice payloads and group completeness on admission, create parent directories before writing decisions in _confirmed, and copy control receipts and proposal input files during visible_case / preview --prepare.
+
+Also clear positive summaries when public_assessment downgrades a row with missing receipts or invisible group members, include newly added plan.json files in exporter inputs and snapshot provenance, avoid caching empty issue_paths/issue_sessions on unavailable reads, split _materialize_candidates from candidate_outputs to eliminate redundant review-candidates.md renders during writer commands, prune runs/ during review_candidates.reviews traversal, and reuse joined/file-digest caches across preview and attach.
+
+Verified with 146/146 changed Python suites (2,549 tests, 0 skipped, clean-pass, no retries), test_costs.py lint, retired.py check, review_candidates.py render --check, and the 22-entry pilot.json preview check.
+
 ### Harden and optimize the read-only proof backlog inventory
 
 change `xtluqqzrtzry` · [log `1ec6c6ff3138`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/1ec6c6ff313851a7cea28aa40d9dfecf2175ef24dce11cd8d4dc8d2a349504da.jsonl.gz)
@@ -160,6 +170,20 @@ pr-junit-framework-6261-07dd92915d79-generate owns the generate phase of its pin
 change `xmskmyusxorl` · [log `3d94ac43e43f`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/3d94ac43e43f2fe2a50492ad633fba93ac493ef0c539b72f8202d8812495608d.jsonl.gz)
 
 The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.
+
+### Hold pr-rxjava-8405-aaa43262486a in the dead-letter list
+
+change `mxwsnrplktkx` · [log `3d94ac43e43f`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/3d94ac43e43f2fe2a50492ad633fba93ac493ef0c539b72f8202d8812495608d.jsonl.gz)
+
+pr-rxjava-8405-aaa43262486a stays in the brief queue's dead-letter list whatever the line does: OpenAI's filter stopped the brief-generation phase (pr-rxjava-8405-aaa43262486a-generate, Codex gpt-6.3-astra ultra, fresh session b2910c01) at 2026-12-15 04:16:21 UTC, about 2 minutes in (.21), with 'flagged for possible cybersecurity risk'. It was writing the schedule-cover-2 brief for RxJava #8405, round 1 of 14-transfer-10-round-3-handoff. Neither retried nor rerouted (VF-061).. `brief_queue.py release pr-rxjava-8405-aaa43262486a` ends the hold.
+
+### Record the filter stop of RxJava #8405's brief generation in transfer-10's round 1
+
+change `ztowxzwnzkyv` · [log `3d94ac43e43f`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/3d94ac43e43f2fe2a50492ad633fba93ac493ef0c539b72f8202d8812495608d.jsonl.gz)
+
+OpenAI's filter stopped pr-rxjava-8405-aaa43262486a-generate (Codex Astra 6.3 ultra, fresh session b2910c01) about two minutes in. The watcher held the entry by policy, without retrying or rerouting it, and the round goes on with Commons Pool #452 and JUnit #6261. VF-061 records the stop, its lead-up and the routing question it leaves for the user.
+
+Co-Authored-By: Claude Opus 5.5 &lt;noreply@anthropic.com>
 
 ## Conversation
 

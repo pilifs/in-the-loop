@@ -5948,6 +5948,38 @@ change `mynmqxkwtvqq` · [log `7700fddb37e6`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 3 of the 3 job(s). 20261215-032603-spring-05-data-contr-d01-5b700b85: passed: 1 passed step(s) in 1m46s, peak 1.5 GiB (estimated 9m00s, 7.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-032603-spring-05-data-contr-d07-361a8cd6: passed: 1 passed step(s) in 1m43s, peak 2.0 GiB (estimated 9m00s, 7.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-032603-spring-05-data-contr-d10-8c6bf329: passed: 1 passed step(s) in 1m46s, peak 1.6 GiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the spring-05-data run, which keeps the queue while the run is under way.
 
+### Separate proof review from confirmation of an external defect
+
+change `lmuryzvzlpux` · [log `9a739fac5762`](https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/9a739fac5762a4032bd7c8075a628e02bc551a17e9df317b46604c5d16e7252d.jsonl.gz)
+
+The proof agent investigates Refuted claims, including a matched prediction of a remaining defect. A case can finish with uncertain intent or reachability. Preserve the RC and VF history and bind each approved decision to its claim, controls and evidence. The existing writer rechecks every member on admission. Local draft copy and the user's filing choice stay separate.
+
+Resolve both receipts at the pinned assessment and keep the public assessment extension disabled by default. The December rehearsal covers 21 of 118 triggered candidates plus a legacy repair. Two Spring Batch witnesses support one report on the tested builds. The pilot records no live decisions.
+
+All 148 changed Python suites passed without retries (2,562 tests). Replayed interrupted acknowledgements, stale and concurrent decisions, corrected claims, withdrawal and clean versus incremental exports. The viewer and factory schemas and Refuted vectors match.
+
+### Keep grouped findings consistent when evidence or a filing changes
+
+change `mrlpnmlwylrq` · [log `486498d49567`](https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/486498d4956794897013e4bef1ad141c0a71db9320cef8a1d394796af557c02a.jsonl.gz)
+
+Reject a second draft when a member already has a report, decision or upstream match. Carry matching links across public witnesses without assigning a verdict or filing decision to another member. A missing receipt allows withdrawal and leaves a healthy second witness active. Hide changed claim text and links until reviewed.
+
+All 146 affected Python suites passed on the first attempt (2,549 tests). The updated pilot replayed against the Spring Data line and both issue readers produced identical records.
+
+### Merge the Spring Data reviews into finding confirmation and refresh the index
+
+change `yovyklxwqupq` · [log `a8c0e42ba875`](https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/a8c0e42ba875bb939261c5c0babd73f211b8f6c187f4cc612c783f4bf4e896cf.jsonl.gz)
+
+Keep both sides of the session manifests, the new VF-065 entries and the workflow changes. Regenerating the index counts 124 eligible candidates across the 153 now present. The older coverage line would have merged silently with the new reviews.
+
+The merged selection passed 195 of 196 Python suites. The remaining test compared committed runtime pins through a host storage lookup and read a storage refusal as a JDK mismatch. Compare through the committed worker receipt instead. All 34 tests of that file passed on the corrected tree. All six affected runtime checks rejected a deliberately wrong JDK. Host verification is unchanged.
+
+### Bring the finding review up to the completed trace render
+
+change `uzpyplmzyuys` · [log `d1d403502d21`](https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/d1d403502d218f45528b0e5f333f5a79adad68119777974e3b34fe53df0e758e.jsonl.gz)
+
+The integration parent registered a new session while its summary and metrics were still pending. Merge the completed render at 66542420 so the trace check can see all three files. Only ten generated paths differ from the tested merge and the changed-test selector found no further suites.
+
 ### Record the admitted project phase
 
 change `wnnzytkupkmr` · [log `885e060be5d9`](https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/885e060be5d9b6f32990a93d2a0ade7ecff905506e0a6107f441ef32aa19c92a.jsonl.gz)
@@ -5965,6 +5997,20 @@ pr-junit-framework-6261-07dd92915d79-generate owns the generate phase of its pin
 change `xmskmyusxorl` · [log `885e060be5d9`](https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/885e060be5d9b6f32990a93d2a0ade7ecff905506e0a6107f441ef32aa19c92a.jsonl.gz)
 
 The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.
+
+### Hold pr-rxjava-8405-aaa43262486a in the dead-letter list
+
+change `mxwsnrplktkx` · [log `885e060be5d9`](https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/885e060be5d9b6f32990a93d2a0ade7ecff905506e0a6107f441ef32aa19c92a.jsonl.gz)
+
+pr-rxjava-8405-aaa43262486a stays in the brief queue's dead-letter list whatever the line does: OpenAI's filter stopped the brief-generation phase (pr-rxjava-8405-aaa43262486a-generate, Codex gpt-6.3-astra ultra, fresh session b2910c01) at 2026-12-15 04:16:21 UTC, about 2 minutes in (.21), with 'flagged for possible cybersecurity risk'. It was writing the schedule-cover-2 brief for RxJava #8405, round 1 of 14-transfer-10-round-3-handoff. Neither retried nor rerouted (VF-061).. `brief_queue.py release pr-rxjava-8405-aaa43262486a` ends the hold.
+
+### Record the filter stop of RxJava #8405's brief generation in transfer-10's round 1
+
+change `ztowxzwnzkyv` · [log `885e060be5d9`](https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/885e060be5d9b6f32990a93d2a0ade7ecff905506e0a6107f441ef32aa19c92a.jsonl.gz)
+
+OpenAI's filter stopped pr-rxjava-8405-aaa43262486a-generate (Codex Astra 6.3 ultra, fresh session b2910c01) about two minutes in. The watcher held the entry by policy, without retrying or rerouting it, and the round goes on with Commons Pool #452 and JUnit #6261. VF-061 records the stop, its lead-up and the routing question it leaves for the user.
+
+Co-Authored-By: Claude Opus 5.5 &lt;noreply@anthropic.com>
 
 ## Conversation
 
