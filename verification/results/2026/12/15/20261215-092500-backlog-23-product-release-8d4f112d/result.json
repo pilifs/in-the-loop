@@ -1,0 +1,415 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-092500-backlog-23-product-release-8d4f112d",
+  "title": "Bind the post-inventory verifier and its qualifiers",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 0.2s, peak 3.8 MiB (estimated 3m00s, 5.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (Fingerprint release toolchain) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-092500-backlog-23-product-release-8d4f112d.json",
+    "sha256": "91d98bd5cdfbb2f2e729d454117f8941ab484a8301b7cb6bf8192567894fa20a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-092500-backlog-23-product-release-8d4f112d",
+      "title": "Bind the post-inventory verifier and its qualifiers",
+      "description": "Prepare the runner's release executable from the campaign checkout. Only test cost metadata differs under lib since 6efd28ed9cf3. Bind the binary, strict evidence readers and induction solver before starting any caller.",
+      "purpose": "build",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:build"
+        ]
+      },
+      "case": "proof-backlog-stages-2-3",
+      "batch": {
+        "id": "backlog-23-product",
+        "row": "release",
+        "work": "8d4f112d07f3956b4c9447072f5061678e646173b2129084b89a0b1864c68324"
+      },
+      "submitted": {
+        "at": "2026-12-15T09:25:00Z"
+      },
+      "requires": [
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "5G",
+        "duration": "3m",
+        "timeout": "12m",
+        "disk": "3G"
+      },
+      "steps": [
+        {
+          "name": "Fingerprint release toolchain",
+          "phase": "build",
+          "run": "set -eu; test \"$JVMCONTRACT_LIB_TREE\" = c547288867c13e395b351e6b2923b36570cfc359; solver=$HOME/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3; { echo \"$JVMCONTRACT_LIB_TREE\"; sha256sum \"$JVMCONTRACT\" \"$solver\" lib/Cargo.lock lib/python/jvmcontract_io.py examples/tools/targets/{claim_history,runtime,workflow}.py; \"$solver\" --version; } > verification/experiments/proof-backlog-stages-2-3/product.txt"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-backlog-stages-2-3/product.txt"
+      ]
+    }
+  },
+  "sourceCommit": "f4e1a8e005ac8e49a1faf6e03b85444c31caa955",
+  "runnerRoles": {
+    "source": "f4e1a8e005ac8e49a1faf6e03b85444c31caa955",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "78c09662c45e02981a3c5e54c8b711a1e2721fdc",
+        "digest": "e9ab8751f065d2e9ae14b2ab71ddb422f205a030bb0484d2b20c770b247d494c",
+        "formatLevel": 9
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "78c09662c45e02981a3c5e54c8b711a1e2721fdc",
+        "digest": "e9ab8751f065d2e9ae14b2ab71ddb422f205a030bb0484d2b20c770b247d494c",
+        "formatLevel": 9
+      }
+    }
+  },
+  "startedAt": "2026-12-15T09:29:57+00:00",
+  "finishedAt": "2026-12-15T09:34:50+00:00",
+  "wallSeconds": 293.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1097597,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "e9ab8751f065d2e9ae14b2ab71ddb422f205a030bb0484d2b20c770b247d494c",
+      "commit": "78c09662c45e02981a3c5e54c8b711a1e2721fdc",
+      "formatLevel": 9
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 8053063680,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 5368709120,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3936256,
+    "wallSeconds": 0.2,
+    "cpuSeconds": 0.0,
+    "memoryOfEstimate": 0.0,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 253.714,
+      "cpuSeconds": 113.788,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1680154624,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 254,
+        "sha256": "7f2739480190fe4b3bdafc49ffda70037795bbf07d4e6801aef05b4e136575dc",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261215-092500-backlog-23-product-release-8d4f112d/20261215-092500-backlog-23-product-release-8d4f112d.001.e75a82/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 4m 13s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Fingerprint release toolchain",
+      "run": "set -eu; test \"$JVMCONTRACT_LIB_TREE\" = c547288867c13e395b351e6b2923b36570cfc359; solver=$HOME/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3; { echo \"$JVMCONTRACT_LIB_TREE\"; sha256sum \"$JVMCONTRACT\" \"$solver\" lib/Cargo.lock lib/python/jvmcontract_io.py examples/tools/targets/{claim_history,runtime,workflow}.py; \"$solver\" --version; } > verification/experiments/proof-backlog-stages-2-3/product.txt",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 0.201,
+      "cpuSeconds": 0.03,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 3936256,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fingerprint-release-toolchain.log",
+        "lines": 1,
+        "bytes": 92,
+        "sha256": "f2318832ab8e86ff20e0f7184c0464be32311b8a9c1ac7119871e11218620452",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "sha256sum: /run/itl-home/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3: No such file or directory"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/product.txt",
+      "change": "added",
+      "bytes": 710,
+      "sha256": "f118e7fd010ee80ea5221a75bf19a462139537cda0e277044d4de6a2e22ffca2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-15T09:36:12+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/experiments/proof-backlog-stages-2-3/product.txt"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "2af4058f2dc75bc8fe2741fd7f5efc49d3fca840a5eee05f4d1ad49f7b411304",
+    "disk": {
+      "resultBytes": 57344,
+      "retainedBytes": 3744616448
+    }
+  },
+  "attempt": {
+    "id": "20261215-092500-backlog-23-product-release-8d4f112d.001.e75a82",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-092500-backlog-23-product-release-8d4f112d/001-e75a82",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "c547288867c13e395b351e6b2923b36570cfc359",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 291.8,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/product.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-092500-backlog-23-product-release-8d4f112d.001.e75a82"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Fingerprint release toolchain",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 297.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 293.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 291.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 0.2
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-15T09:26:26+00:00",
+      "admittedAt": "2026-12-15T09:29:57+00:00",
+      "startedAt": "2026-12-15T09:29:57+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 211.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared cpus capacity",
+          "at": "2026-12-15T09:26:33+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T093450Z-13278211da7f45cb",
+      "outputs": "20261215T093450Z-1775442144445ae0",
+      "diff": "20261215T093450Z-209352f7d4205339",
+      "workdir": "20261215T093515Z-689445fc34c2ff80"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-092500-backlog-23-product-release-8d4f112d.001.e75a82",
+    "generation": "9fc56807e10f3c9403021b048fe8ad00",
+    "access": "ordinary",
+    "review": {
+      "members": 34,
+      "bytes": 2439,
+      "allocation": "69eca718ea074647eff8f1e629ff48f3",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 185434775552,
+    "peakBytes": 3744600064,
+    "endBytes": 3744600064,
+    "retainedBytes": 3744600064,
+    "samples": 21,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 16384,
+        "bytes": 16384,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3744583680,
+        "bytes": 3744583680,
+        "inodes": 139294
+      }
+    }
+  }
+}
