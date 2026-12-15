@@ -1,0 +1,116 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/junit-team/junit-framework/pull/6261",
+  "revisions": {
+    "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+    "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+  },
+  "trees": {
+    "parent": "bc30e5e7068d6a953189e87185033b5cd0ba1691",
+    "fix": "15ba3120b30ff5c95f49652936b506284fbc3138"
+  },
+  "changedFiles": 3,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "rationale": [
+        "The pinned Antora component publishes this AsciiDoc page or partial."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "documentation/modules/ROOT/partials/release-notes/release-notes-6.2.0-M1.adoc",
+          "blob": "20383c6a5394807a2e4bec0d4a60cd6a63ba0220",
+          "mode": "100644",
+          "componentDescriptor": {
+            "path": "documentation/antora.yml",
+            "blob": "b5f1c66576f47fbd3b25a5018ce6ff5c4c3727b3"
+          },
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "documentation/modules/ROOT/partials/release-notes/release-notes-6.2.0-M1.adoc",
+          "blob": "f1c427225ee888ac10ed881c5f0b26e802a2f35a",
+          "mode": "100644",
+          "componentDescriptor": {
+            "path": "documentation/antora.yml",
+            "blob": "b5f1c66576f47fbd3b25a5018ce6ff5c4c3727b3"
+          },
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "junit-platform-engine/src/main/java/org/junit/platform/engine/support/store/NamespacedHierarchicalStore.java",
+          "blob": "c021658ba39611ae8d4e436c7bc33c1ca1691b73",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "junit-platform-engine/src/main/java/org/junit/platform/engine/support/store/NamespacedHierarchicalStore.java",
+          "blob": "752ef142aad21981fb27b0499b860dc26fdbd5c0",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "platform-tests/src/test/java/org/junit/platform/engine/support/store/NamespacedHierarchicalStoreTests.java",
+          "blob": "bb0f5929a1590a648a968f4b4707561695c03ac4",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "platform-tests/src/test/java/org/junit/platform/engine/support/store/NamespacedHierarchicalStoreTests.java",
+          "blob": "c9089a181cd1b65428447a7037d571544f8cab5e",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
