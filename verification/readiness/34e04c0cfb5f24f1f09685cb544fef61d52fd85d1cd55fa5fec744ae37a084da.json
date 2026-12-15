@@ -1,0 +1,200 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign, as in spring-02 to spring-04: each pin's tree comes from the bare mirror by its commit id, every dependency through the Maven door (this machine's S-batch mirror first, then the allowed Maven Central and repo.spring.io's milestone and snapshot repositories), and the build tool's distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "SPRING05_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ],
+    "held": [
+      {
+        "layout": "maven",
+        "read": "~/.local/share/in-the-loop/proof-views/produced/ordinary/fe0d8f3d6ef73b00ba83411b3bff8140c39e67ccf9446864d7635a8bef534b71",
+        "owns": true
+      }
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "D04: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "D04",
+  "describes": {
+    "batch": "spring-05-data",
+    "case": "D04",
+    "project": "https://github.com/spring-projects/spring-data-elasticsearch.git",
+    "pullRequest": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3172",
+    "revisions": {
+      "parent": "9aa65560cc9e4c865c6f5ddc4d11170424917a8f",
+      "fix": "c0dd082f4e28a2cf13ee656f11036946e9d5c8bc"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/case_task.py",
+    "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
+    "spec": {
+      "path": "verification/setups/spring-05-data/cases/D04.json",
+      "sha256": "f3987981bf1fa58861f376b7fc3f3761629655d97e5e2c0579acc696dd40ca41"
+    },
+    "build": "maven on JDK 21",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "spring-projects/spring-data-elasticsearch",
+      "settings": []
+    },
+    "rebuilt": {
+      "receipt": "a684ccd249c30db8b97943b8ccf968988bf6111acc3911cdf516836fd36e65d3",
+      "tree": "fe0d8f3d6ef73b00ba83411b3bff8140c39e67ccf9446864d7635a8bef534b71",
+      "files": 6,
+      "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+      "inputs": [
+        {
+          "source": "spring-data-build",
+          "commit": "e357e6ada5b86ccb296bdb3346fe08aacdbbfb98",
+          "version": "4.0.0-SNAPSHOT",
+          "commitTime": "2025-09-12T10:47:16+00:00"
+        },
+        {
+          "source": "spring-data-commons",
+          "commit": "44f0f3188be21649834ee2a8d362bfbf48c909ba",
+          "version": "4.0.0-SNAPSHOT",
+          "commitTime": "2025-09-19T06:57:31+00:00"
+        }
+      ],
+      "is": "a reconstruction: both sides are built against this one tree, which is what the inputs' own repositories build at the chosen revisions, not what their project published",
+      "manifest": {
+        "schema": "proof-rebuilt-input/v1",
+        "access": "ordinary",
+        "kind": "rebuilt-input",
+        "outputDigest": "fe0d8f3d6ef73b00ba83411b3bff8140c39e67ccf9446864d7635a8bef534b71",
+        "readiness": "a684ccd249c30db8b97943b8ccf968988bf6111acc3911cdf516836fd36e65d3",
+        "inputs": [
+          {
+            "repository": "github.com/spring-projects/spring-data-build",
+            "commit": "e357e6ada5b86ccb296bdb3346fe08aacdbbfb98",
+            "substitutesFor": [
+              "org.springframework.data.build:spring-data-build:4.0.0-SNAPSHOT",
+              "org.springframework.data.build:spring-data-parent:4.0.0-SNAPSHOT"
+            ],
+            "recipe": {
+              "tool": "maven",
+              "phase": "install",
+              "skipTests": true,
+              "flags": [],
+              "script": "jobs/rebuild.py",
+              "scriptSha256": "b0b2cf4975c5dd555eeadf9eaa4b0ffb4b3661d6300cb8d32632913f560ce353"
+            }
+          },
+          {
+            "repository": "github.com/spring-projects/spring-data-commons",
+            "commit": "44f0f3188be21649834ee2a8d362bfbf48c909ba",
+            "substitutesFor": [
+              "org.springframework.data:spring-data-commons:4.0.0-SNAPSHOT"
+            ],
+            "recipe": {
+              "tool": "maven",
+              "phase": "install",
+              "skipTests": true,
+              "flags": [],
+              "script": "jobs/rebuild.py",
+              "scriptSha256": "b0b2cf4975c5dd555eeadf9eaa4b0ffb4b3661d6300cb8d32632913f560ce353"
+            }
+          }
+        ],
+        "qualification": "Built from the recorded repositories as a substitute for the historical artifacts."
+      }
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "reads": [
+    "~/.local/share/in-the-loop/proof-views/projects/github.com/spring-projects/spring-data-elasticsearch/mirror.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    {
+      "path": "~/.local/share/in-the-loop/proof-views/produced/ordinary/fe0d8f3d6ef73b00ba83411b3bff8140c39e67ccf9446864d7635a8bef534b71",
+      "sha256": "fe0d8f3d6ef73b00ba83411b3bff8140c39e67ccf9446864d7635a8bef534b71"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11-bin.zip",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+      "sha512": "03e2d65d4483a3396980629f260e25cac0d8b6f7f2791e4dc20bc83f9514db8d0f05b0479e699a5f34679250c49c8e52e961262ded468a20de0be254d8207076"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/spring-05-data/input-lock.json",
+    "entries": [
+      "revision:spring-data-elasticsearch@9aa65560cc9e4c865c6f5ddc4d11170424917a8f",
+      "revision:spring-data-elasticsearch@c0dd082f4e28a2cf13ee656f11036946e9d5c8bc",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0",
+      "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/spring-05-data/cases/D04.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/spring-05-data/cases/D04.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "storage": {
+    "version": 1,
+    "project": "github.com/spring-projects/spring-data-elasticsearch",
+    "access": "ordinary"
+  }
+}

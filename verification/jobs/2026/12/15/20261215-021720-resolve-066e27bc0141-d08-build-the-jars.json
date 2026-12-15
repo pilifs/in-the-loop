@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-021720-resolve-066e27bc0141-d08-build-the-jars",
+  "title": "Resolve readiness 066e27bc0141: D08: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/066e27bc0141376f1428924ecba1fe86231e059824b827b90496a89018913aeb.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261215-005647-spring-05-data-d08-landed-tests-dd240def.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "066e27bc0141376f1428924ecba1fe86231e059824b827b90496a89018913aeb"
+    ],
+    "download-admission": [
+      "on-miss"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261215-005647-spring-05-data-d08-landed-tests-dd240def"
+    ],
+    "paths": [
+      "verification/readiness/066e27bc0141376f1428924ecba1fe86231e059824b827b90496a89018913aeb.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "D08",
+  "submitted": {
+    "at": "2026-12-15T02:17:20+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the spring-05-data-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "c9e91902300da81224072d0d62f815db355796fd"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/066e27bc0141376f1428924ecba1fe86231e059824b827b90496a89018913aeb.json --receipt verification/readiness/receipts/066e27bc0141376f1428924ecba1fe86231e059824b827b90496a89018913aeb.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/066e27bc0141376f1428924ecba1fe86231e059824b827b90496a89018913aeb.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
