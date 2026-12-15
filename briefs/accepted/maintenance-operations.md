@@ -464,6 +464,7 @@ Not yet executed.
 |---|---|---|---|---|---|---|---|
 | domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `dace6fcc-516` | unknown | `yypzmopqptqv` |
 | review | 1 | original | running | agy / gemini-4-neon (xhigh) | `029b5685-639` | unknown | `ttszwzqpuxlw` |
+| final | 1 | original | running | codex / gpt-6.3-astra (ultra) | `dace6fcc-516` | unknown | `rtyslutwqrzz` |
 
 ### Runtime Bindings
 
@@ -473,6 +474,7 @@ Not yet executed.
 | setup | inactive | disabled | admission | `—` | — |
 | domain | running | previous | phase-start | `dace6fcc-5162-4f37-90bf-d02a496ffdb1` | — |
 | review | running | previous | phase-start | `029b5685-639c-4802-9f10-08b49720162b` | — |
+| final | running | fixed | phase-start | `dace6fcc-5162-4f37-90bf-d02a496ffdb1` | — |
 
 ### Durable Changelog
 
@@ -501,6 +503,15 @@ Not yet executed.
       "at": "2026-12-15T17:24:08Z",
       "kind": "settings-change"
     },
+    "launch-bind-1bbb14202a19b0": {
+      "at": "2026-12-15T19:01:47Z",
+      "causalOrder": [
+        "2026-12-15T19:01:47Z",
+        "0-launch",
+        "1bbb14202a19b0"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-bind-4cca14e7041854": {
       "at": "2026-12-15T18:03:16Z",
       "causalOrder": [
@@ -518,6 +529,15 @@ Not yet executed.
         "6a207953b1bfea"
       ],
       "kind": "runtime-binding"
+    },
+    "launch-run-1bbb14202a19b0": {
+      "at": "2026-12-15T19:01:47Z",
+      "causalOrder": [
+        "2026-12-15T19:01:47Z",
+        "0-launch",
+        "1bbb14202a19b0"
+      ],
+      "kind": "run-recorded"
     },
     "launch-run-4cca14e7041854": {
       "at": "2026-12-15T18:03:16Z",
@@ -686,6 +706,29 @@ Not yet executed.
       "startedAt": "2026-12-15T18:48:33Z",
       "status": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-15T19:01:47Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "rtyslutwqrzzmpkmmtmkypzuyxruuxyy",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-15T19:01:47Z",
+        "0-launch",
+        "1bbb14202a19b0"
+      ],
+      "client": "codex",
+      "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "effort": "ultra",
+      "eventId": "launch-run-1bbb14202a19b0",
+      "model": "gpt-6.3-astra",
+      "phase": "final",
+      "runId": "maintenance-operations-final",
+      "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+      "startedAt": "2026-12-15T19:01:47Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "runtimeBindings": [
@@ -806,6 +849,50 @@ Not yet executed.
       "revision": 3,
       "run": "maintenance-operations-review",
       "selectionRule": "previous",
+      "state": "running",
+      "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-15T19:01:47Z",
+      "attempt": 1,
+      "baseRevision": "rtyslutwqrzzmpkmmtmkypzuyxruuxyy",
+      "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-15T19:01:47Z",
+        "0-launch",
+        "1bbb14202a19b0"
+      ],
+      "client": "codex",
+      "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "effort": "ultra",
+      "eventId": "launch-bind-1bbb14202a19b0",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 1,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "1",
+          "memory": "20G"
+        }
+      },
+      "model": "gpt-6.3-astra",
+      "phase": "final",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "bindingFile": "llm-dlc/loop-summaries/agent-sessions/dace6fcc-5162-4f37-90bf-d02a496ffdb1.json",
+        "client": "codex",
+        "parent": {
+          "client": "claude",
+          "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+        },
+        "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+        "threadOrConversationId": "01a2759c-22eb-7a80-8083-c8ea647f06e3"
+      },
+      "revision": 3,
+      "run": "maintenance-operations-final",
+      "selectionRule": "fixed",
       "state": "running",
       "workspace": "foundation-domain-streams"
     }
