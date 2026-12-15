@@ -1025,8 +1025,12 @@ def _locked_loop(run: Run) -> int:
     if phase_owner.get("phase") == "final":
         # One snapshot pins the committed head and any unfinished work for a delayed handover.
         with contextlib.suppress(OSError):
-            cut = run_common.jj(folder, "log", "--no-graph", "-r", "@", "-T",
-                                'if(empty, "-", commit_id) ++ " " ++ parents.map(|p| p.commit_id()).join(" ")')
+            template = 'if(empty, "-", commit_id) ++ " " ++ parents.map(|p| p.commit_id()).join(" ")'
+            cut = run_common.jj(folder, "log", "--no-graph", "-r", "@", "-T", template)
+            if cut.returncode and "working copy is stale" in (cut.stderr or ""):
+                import unstale
+                if unstale.recover(folder)[0] == 0:
+                    cut = run_common.jj(folder, "log", "--no-graph", "-r", "@", "-T", template)
             if not cut.returncode and len(cut.stdout.split()) == 2:
                 dirty, loop["finalHead"] = cut.stdout.split()
                 if dirty != "-":
@@ -1433,17 +1437,20 @@ def next_thing(run: Run, interval: float) -> dict | None:
         run.update(told=told + [key])
         return True
 
+    def ended_reply(event: dict) -> dict:
+        (run.dir / "ended.seen").write_text(conductor.now() + "\n")
+        needs = event.get("needs") if isinstance(event.get("needs"), dict) else None
+        return {"kind": "ended",
+                # First, and in words for the user: a watcher that reads this tells them at once, and judges
+                # nothing else of the run until they have signed in.
+                **({"needs": needs["say"], "tellTheUser": "now, before anything else: the run cannot go on, and "
+                    "your own session stops at its next turn if it shares this login"} if needs else {}),
+                "event": event, "state": state(run)}
+
     event = conductor.pending(run.dir)
     if event is not None:
         if event.get("type") == "ended":
-            (run.dir / "ended.seen").write_text(conductor.now() + "\n")
-            needs = event.get("needs") if isinstance(event.get("needs"), dict) else None
-            return {"kind": "ended",
-                    # First, and in words for the user: a watcher that reads this tells them at once, and judges
-                    # nothing else of the run until they have signed in.
-                    **({"needs": needs["say"], "tellTheUser": "now, before anything else: the run cannot go on, and "
-                        "your own session stops at its next turn if it shares this login"} if needs else {}),
-                    "event": event, "state": state(run)}
+            return ended_reply(event)
         out = {"kind": "question", "event": {**event, "secondsLeft": int(event["deadline"] - time.time())},
                "answer": f"python3 llm-dlc/tools/single_run.py answer {run.name} {'|'.join(conductor.answers(event))} "
                          f"--reason TEXT [--confidence medium]"}
@@ -1456,7 +1463,11 @@ def next_thing(run: Run, interval: float) -> dict | None:
     if not loop.get("started"):
         return {"kind": "not-running", "note": f"the run {run.name} has not started a loop"}
     if not run.running():
+        if (event := conductor.pending(run.dir)) is not None and event.get("type") == "ended":
+            return ended_reply(event)
         ended = any(e.get("type") == "ended" for e in conductor.read_events(run.dir))
+        if not ended and loop.get("ended") and loop.get("pid") and run_common.alive(loop["pid"]):
+            return None
         if not ended and once(f"gone:{loop['started']}"):
             return {"kind": "ended", "state": state(run),
                     "note": "the loop's process is gone and recorded no end: read the end of its output (`output`), "

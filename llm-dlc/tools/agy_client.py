@@ -418,7 +418,7 @@ def _finish_agy_turn(ac, turn, attempt: Path, model: str, final: str, mismatch: 
 
 
 def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: str, prompt: str,
-                compact_at: int | None = None) -> int:
+                compact_at: int | None = None, *, require_thread: bool = False) -> int:
     model = ac.resolve("agy", model)
     if effort not in ac.EFFORTS or effort in ac.CODEX_ONLY_EFFORTS:
         raise ac.Problem(f"{effort!r} is not an agy effort ({', '.join(e for e in ac.EFFORTS if e not in ac.CODEX_ONLY_EFFORTS)})")
@@ -426,6 +426,8 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
     if not prompt.strip():
         raise ac.Problem("a turn needs a text")
     before = ac.binding(session, cwd)
+    if require_thread and not (before or {}).get("thread"):
+        raise ac.Problem(f"the parent session {session} has no bound conversation to resume")
     if before and before.get("client") != "agy":
         raise ac.Problem(f"session {session} is bound to {before.get('client')}: a session keeps its client")
     n = int((before or {}).get("attempts") or 0) + 1

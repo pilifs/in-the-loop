@@ -469,6 +469,9 @@ run_claude() {
         agent_options=(--no-subagents)
         [[ -z "$fresh" ]] && agent_options+=(--require-thread)
         ;;
+      agy)
+        [[ -z "$fresh" ]] && agent_options+=(--require-thread)
+        ;;
       claude) agent_options=(--disallowedTools Agent Task) ;;
     esac
   fi

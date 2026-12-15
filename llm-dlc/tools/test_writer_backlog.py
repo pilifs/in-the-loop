@@ -121,6 +121,8 @@ class Backlog(unittest.TestCase):
             self.assertEqual(partial.read_text(), "keep this")
             partial.unlink()
             self.assertEqual(writer_runs.stop(writer, final), "completed")
+            self.assertEqual(final.read()["legs"][-1]["status"], 137)
+            self.assertTrue(final.read()["legs"][-1].get("ended"))
         self.assertIsNone(brief_queue._finish_final(host.root, entry, final.name))
         self.assertEqual(entry["finalNote"]["status"], "warning")
         self.assertEqual(entry["finalNote"]["head"], run_common.working_parents(final.folder))

@@ -140,6 +140,9 @@ class TheBriefAuthorsSettings(unittest.TestCase):
             with self.assertRaisesRegex(agent_client.Problem, "no bound thread"):
                 agent_client.cmd_run("test", "gpt-6.2-astra", "max", cwd, "auto", "Continue",
                                      no_subagents=True, require_thread=True)
+            with self.assertRaisesRegex(agent_client.Problem, "no bound conversation"):
+                agent_client.cmd_run_agy("test", "gemini-4-neon", "high", cwd, "auto", "Continue",
+                                         require_thread=True)
         plain = agent_client.codex_argv("gpt-6.2-astra", "max", Path("last.md"), None, cwd, "auto", "x")
         self.assertEqual([x for x in plain if "auto_compact" in x], [], "without one, the machine's own setting stands")
 

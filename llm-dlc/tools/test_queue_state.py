@@ -123,6 +123,7 @@ class DurableQueue(unittest.TestCase):
                 self.assertNotIn("finalNote", raw)
                 self.assertEqual(q.read(root), data)
                 self.assertFalse(q.intent(root).exists())
+            self.assertIn("finalPass", q.storage_record({"entries": [{**entry, "reviewNote": None}]})["entries"][0]["reviewNote"])
 
     def test_cuts_before_state_after_state_and_after_append_recover_exactly_once(self):
         sys.path.insert(0, str(Path(q.__file__).resolve().parents[2] / "jobs"))

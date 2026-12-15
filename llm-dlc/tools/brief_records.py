@@ -226,7 +226,9 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
         selection = _session_rule(phase, entry.get("settings") or {})
         if not legs:
             # Missing watch.json or pre-leg run: preserve what we know and label unknown parts
-            state = "completed" if f"{phase}-land" in (entry.get("done") or []) else "unknown-historical"
+            land_step = "domain-land" if phase in ("review", "final") else f"{phase}-land"
+            is_landed = land_step in (entry.get("done") or [])
+            state = "completed" if is_landed else "unknown-historical"
             bindings_out.append({
                 "phase": phase,
                 "attempt": 1,
@@ -249,7 +251,7 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
                 "phase": phase,
                 "attempt": 1,
                 "attemptKind": "original",
-                "status": "established" if f"{phase}-land" in (entry.get("done") or []) else "unknown",
+                "status": "established" if is_landed else "unknown",
                 "definitionSha256": rw.get("definitionSha256"),
                 "briefRevision": rw.get("briefRevision"),
                 "client": client,

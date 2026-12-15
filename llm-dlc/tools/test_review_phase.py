@@ -40,22 +40,41 @@ REPO = TOOLS.parents[1]
 
 class ReviewNotesAndSettingsTest(unittest.TestCase):
     def test_only_generated_traces_and_the_review_section_are_exempt_from_the_return_to_domain(self):
+        import final_review
         from final_review import reason_to_skip
 
-        def classify(before, after, extra=""):
+        def classify(before, after, extra="", brief="brief.md"):
             files = "llm-dlc/traces/demo/manifest.json\nllm-dlc/index.json\nbrief.md\n" + extra
             result = lambda text: SimpleNamespace(returncode=0, stdout=text)
             with (mock.patch("landing.is_ancestor", return_value=True),
                   mock.patch("run_common.jj", side_effect=[result(files), result(before), result(after)])):
-                return reason_to_skip(None, "brief.md", "before", "after")
+                return reason_to_skip(None, brief, "before", "after")
 
         before = "# Scope\nBuild a reader.\n"
         noted = before + "\n\n## Review & Fixer Notes\n\nNo changes.\n"
         self.assertTrue(classify(before, noted))
+        self.assertTrue(classify(before, noted, brief="./brief.md"))
         self.assertTrue(classify(noted, noted.replace("No changes.", "Reviewed.")))
         self.assertIsNone(classify(before, noted.replace("reader", "writer")))
         self.assertIsNone(classify(before, noted + "\n## New scope\nTest the writer.\n"))
         self.assertIsNone(classify(before, noted, "docs.md\n"))
+        # Fenced headings in the brief body are not treated as the real review-notes section.
+        fenced = "# Scope\n```markdown\n## Review & Fixer Notes\nExample.\n```\n"
+        self.assertTrue(classify(fenced, fenced + "\n## Review & Fixer Notes\n\nNo changes.\n"))
+        self.assertIsNone(classify(fenced, fenced.replace("Example.", "Edited example.")))
+        # Any unamended edit to a durable brief (including its definition/delivery blocks) must not be skipped.
+        durable = (before + "\n## Review & Fixer Notes\n\nOld.\n\n"
+                   "<!-- durable-brief:definition:start -->\n```json\n{\"a\": 1}\n```\n<!-- durable-brief:definition:end -->\n")
+        self.assertIsNone(classify(durable, durable.replace('{"a": 1}', '{"a": 2}')))
+        # Binary/non-UTF-8 reads fall back to inspection rather than crashing.
+        with (mock.patch("landing.is_ancestor", return_value=True),
+              mock.patch("run_common.jj", side_effect=[SimpleNamespace(returncode=0, stdout="brief.md\n"),
+                                                       UnicodeDecodeError("utf-8", b"\xff", 0, 1, "bad")])):
+            self.assertIsNone(reason_to_skip(None, "brief.md", "before", "after"))
+        # Prompt formatting avoids dangling trailing spaces and labels warnings cleanly.
+        sel = {"reviewRun": "b-review", "base": "1" * 40, "head": "2" * 40}
+        self.assertNotIn("Notes. \n", final_review.prompt("brief.md", sel, ""))
+        self.assertIn("Reviewer warning: status 1", final_review.prompt("brief.md", sel, "status 1"))
 
     def test_retry_only_a_known_transient_before_reservation(self):
         with (mock.patch.object(brief_queue, "run_state", return_value="none"),
@@ -227,6 +246,49 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
         self.assertNotIn("reviewHandover", entry2)
         self.assertNotIn("final", entry2["runs"])
         self.assertNotIn("finalNote", entry2)
+
+        # Reopen handles skipped review (no review run -> domain) as well as active review and final runs.
+        for done, runs, expected in (
+            (["domain-start", "review-start"], {"domain": "d"}, "domain"),
+            (["domain-start", "review-start"], {"domain": "d", "review": "r"}, "review"),
+            (["domain-start", "review-start", "final-start"], {"domain": "d", "review": "r", "final": "f"}, "final"),
+        ):
+            reopened = {"name": "r1", "state": "removed", "done": list(done), "runs": dict(runs)}
+            queue_state.transition(reopened, "reopen", "person", "reopened", phase=expected)
+            self.assertEqual(reopened["state"], expected)
+
+        # session_holder and round_handoff.ended_unlanded recognize review/final landing under domain-land.
+        import round_handoff
+        fake_run = mock.MagicMock()
+        fake_run.return_value.read.return_value = {"session": "s-dom"}
+        landed_entry = {"name": "b3", "state": "final", "done": ["domain-start", "review-start", "final-start", "domain-land"],
+                        "runs": {"domain": "b3", "review": "b3-review", "final": "b3-final"}}
+        with mock.patch.object(brief_queue.single_run, "Run", fake_run):
+            self.assertIsNone(brief_queue.session_holder(REPO, {"entries": [landed_entry]}, "s-dom", {}))
+        running_final = {"name": "b4", "state": "final", "done": ["domain-start", "review-start", "final-start"],
+                         "runs": {"domain": "b4", "review": "b4-review", "final": "b4-final"}}
+        states = {"b4": "stopped", "b4-review": "stopped", "b4-final": "running"}
+        with (mock.patch.object(brief_queue, "run_state", side_effect=lambda _r, n: states[n]),
+              mock.patch.object(brief_queue, "run_end", return_value={"ended": "2026-12-15T00:00:00Z"})):
+            self.assertIsNone(round_handoff.ended_unlanded(brief_queue, REPO, running_final, "domain-land"))
+            states["b4-final"] = "stopped"
+            self.assertEqual(round_handoff.ended_unlanded(brief_queue, REPO, running_final, "domain-land")["run"], "b4-final")
+            self.assertEqual(round_handoff.ended_unlanded(brief_queue, REPO, running_final, "final-start")["run"], "b4-review")
+
+        # _launch_final forwards compactAt from the original domain run.
+        launched = []
+        domain_rec = {"session": "s-dom", "workspace": "ws", "client": "claude", "model": "claude-fable-5-2",
+                      "effort": "high", "memory": "4G", "compactAt": "350k"}
+        rev_rec = mock.MagicMock()
+        rev_rec.return_value.read.return_value = {"session": "s-rev"}
+        with (mock.patch.object(brief_queue.single_run, "Run", rev_rec),
+              mock.patch.object(brief_queue, "session_holder", return_value=None),
+              mock.patch.object(brief_queue, "run_state", return_value="running"),
+              mock.patch.object(brief_queue, "run_tool", side_effect=lambda _r, *a: launched.extend(a) or {"state": "started"})):
+            brief_queue._launch_final(REPO, data, {"name": "b5", "copy": "brief.md", "kind": "product"}, "b5-final",
+                                      domain_rec, {"domainRun": "b5", "reviewRun": "b5-review", "base": "a"*40, "head": "b"*40})
+        self.assertIn("--compact-at", launched)
+        self.assertEqual(launched[launched.index("--compact-at") + 1], "350k")
 
 
 @cost("tool")
@@ -1008,13 +1070,34 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         final = single_run.Run(self.root, "unfinished-final-final")
         snapshot = final.read()["loop"]["finalDirty"]
         self.assertRegex(snapshot, r"^[0-9a-f]{40}$")
+        # Both non-zero status and partial dirty edits are reported together, and retrying _finish_final
+        # after a failed landing preserves the saved diff/snapshot reason without duplicating journal rows.
+        final.update(loop={**final.read()["loop"], "status": 1})
+        with brief_queue.locked(self.root) as qdata:
+            entry = next(e for e in qdata["entries"] if e["name"] == "unfinished-final")
+            self.assertIsNone(brief_queue._finish_final(self.root, entry, final.name))
+            first_note = dict(entry["finalNote"])
+            self.assertIn("stopped early or failed", first_note["reason"])
+            self.assertIn(snapshot, first_note["reason"])
+            warn_count = sum(1 for row in queue_state.journal_rows(self.root) if row.get("action") == "final-warning")
+            self.assertIsNone(brief_queue._finish_final(self.root, entry, final.name))
+            self.assertEqual(entry["finalNote"], first_note)
+            self.assertEqual(sum(1 for row in queue_state.journal_rows(self.root) if row.get("action") == "final-warning"), warn_count)
+        # An empty exception reason never emits an empty `why` to the journal.
+        import queue_history
+        dummy = {"name": "empty-why"}
+        with mock.patch.object(brief_queue, "log") as logged:
+            note = brief_queue._final_note(self.root, dummy, "pending", final.name, "")
+        self.assertTrue(note["reason"].strip())
+        queue_history.observation({"time": "2026-12-15T00:00:00Z", "action": "final-pending", "name": "empty-why",
+                                   "run": final.name, "why": logged.call_args.kwargs["why"]})
         out = self.data("next", "--finished")
         self.assertEqual(out["done"], ["unfinished-final"])
         self.assertFalse((self.root / "left.txt").exists())
         self.assertTrue((self.root / "work.txt").read_text().startswith("turn 2 at "))
         self.assertIn("not committed", (final.dir / "uncommitted-from-final.diff").read_text())
         self.assertEqual(self.jj("file", "show", "-r", snapshot, "left.txt"), "not committed\n")
-        self.assertTrue(any("uncommitted" in line for line in out["forTheUser"]), out)
+        self.assertTrue(any("uncommitted" in line and "stopped early" in line for line in out["forTheUser"]), out)
 
     @cost("tool")
     def test_dirty_zero_commit_workspace_midrun_review_none_and_waiver_while_held(self):

@@ -5,9 +5,13 @@ owns dispatch and the writer owns admission and controller identity.
 """
 from __future__ import annotations
 
+from pathlib import Path
 import re
+import subprocess
 
+import durable_brief
 import landing
+from queue_state import Landed
 import run_common
 import run_record
 from queue_settings import Problem
@@ -15,8 +19,27 @@ from queue_settings import Problem
 
 def _outside_notes(text):
     """Allow blank lines around a notes section without ignoring an edit to any other section."""
-    return re.sub(rf"^{re.escape(run_record.REVIEW_SECTION)}[ \t]*$.*?(?=^#{{1,2}} |\Z)", "", text,
-                  count=1, flags=re.M | re.S).rstrip()
+    out = []
+    fence = None
+    skipping = False
+    stripped = False
+    for line in text.splitlines(keepends=True):
+        s = line.lstrip()
+        if not skipping:
+            if fence:
+                if s.startswith(fence) and not s.strip(fence[0]).strip():
+                    fence = None
+            elif m := re.match(r"^(`{3,}|~{3,})", s):
+                fence = m.group(1)
+            elif not stripped and line.rstrip(" \t\r\n") == run_record.REVIEW_SECTION:
+                skipping = True
+                stripped = True
+                continue
+            out.append(line)
+        elif line.startswith(("# ", "## ", "<!-- durable-brief:")):
+            skipping = False
+            out.append(line)
+    return "".join(out).rstrip()
 
 
 def reason_to_skip(folder, brief, base, head):
@@ -28,29 +51,37 @@ def reason_to_skip(folder, brief, base, head):
     diff = run_common.jj(folder, "diff", "--from", base, "--to", head, "--name-only", snapshot=False)
     if diff.returncode:
         raise Problem("cannot read the reviewer's committed changes")
+    brief_path = Path(brief).as_posix().removeprefix("./")
     for path in diff.stdout.splitlines():
         if path.startswith("llm-dlc/traces/") or path == "llm-dlc/index.json":
             continue
-        if path not in (brief, landing.TABLE_README):
+        if path not in (brief_path, landing.TABLE_README):
             return None
-        before, after = (run_common.jj(folder, "file", "show", "-r", rev, "--", path, snapshot=False)
-                         for rev in (base, head))
+        target = Landed.named(path)
+        try:
+            before, after = (run_common.jj(folder, "file", "show", "-r", rev, "--", target, snapshot=False)
+                             for rev in (base, head))
+        except UnicodeDecodeError:
+            return None
         if before.returncode or after.returncode:
             return None  # a new, deleted or unreadable document deserves inspection
         if path == landing.TABLE_README:
             if landing.outside_table(before.stdout) != landing.outside_table(after.stdout):
                 return None
-        else:
-            if _outside_notes(before.stdout) != _outside_notes(after.stdout):
+        elif durable_brief.DEF_START in before.stdout or durable_brief.DEF_START in after.stdout:
+            if before.stdout != after.stdout:
                 return None
+        elif _outside_notes(before.stdout) != _outside_notes(after.stdout):
+            return None
     return "the reviewer changed only review notes or generated traces, or left no net change"
 
 
 def prompt(brief, selection, warning):
     base, head = selection["base"], selection["head"]
+    note = f" Reviewer warning: {warning}" if warning else ""
     return f"""You are resuming your original domain session for one final review of {brief}.
 The reviewer {selection['reviewRun']} worked on top of your implementation in this workspace.
-Read the workspace copy of {brief}, including ## Review & Fixer Notes. {warning}
+Read the workspace copy of {brief}, including ## Review & Fixer Notes.{note}
 Inspect the reviewer's changes with jj diff --from {base} --to {head} and check them against
 your original brief. Check any later work in this workspace if resuming an interrupted pass.
 Keep sound fixes. Correct concrete regressions or missed requirements on top of the reviewed commits.
@@ -73,13 +104,20 @@ def preserve_partial(run, folder, phase, *, expected=None):
     parents = run_common.working_parents(folder)
     if len(parents) != 1 or not re.fullmatch("[0-9a-f]{40}", snapshot):
         raise Problem("cannot preserve partial work without one known parent")
-    diff = run_common.jj(folder, "diff", "--git", "-r", snapshot, snapshot=False)
-    if diff.returncode or not diff.stdout:
+    try:
+        diff = run_common.jj(folder, "diff", "--git", "-r", snapshot, snapshot=False)
+        diff_ok, diff_text = not diff.returncode, diff.stdout
+    except UnicodeDecodeError:
+        raw = subprocess.run(["jj", "--ignore-working-copy", "diff", "--git", "-r", snapshot],
+                             cwd=folder, capture_output=True)
+        diff_ok = raw.returncode == 0
+        diff_text = raw.stdout.decode("utf-8", errors="replace")
+    if not diff_ok or not diff_text:
         raise Problem("could not save the interrupted work")
     path = run.dir / f"uncommitted-from-{phase}.diff"
     if path.exists():
         path = path.with_name(f"{path.stem}-{snapshot}.diff")
-    run_record.write(path, diff.stdout)
+    run_record.write(path, diff_text)
     clean = run_common.jj(folder, "new", parents[0])
     if clean.returncode or run_common.working_parents(folder) != parents:
         raise Problem("the partial work was saved but the workspace could not be reopened cleanly")

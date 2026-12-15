@@ -205,6 +205,9 @@ class Lifecycle(unittest.TestCase):
             self.assertFalse(pub.reconcile_watcher_legs(now=at(5)))
             running, = pub.build_live_state(as_of=at(5))["running"]
             self.assertEqual((running["phase"], running["model"]), ("final", "astra"))
+        landed_entry = dict(self.entry, state="done", done=[*self.entry["done"], "domain-land"])
+        landed_final, = [e for e in life.lifecycle(self.root, landed_entry, [])["executions"] if e["phase"] == "final"]
+        self.assertEqual(landed_final["status"], "landed")
 
     def test_early_setup_live_restart_keeps_the_foreground_turn(self):
         from viewer_export import LivePublisher, LiveStore, Outbox, new_epoch

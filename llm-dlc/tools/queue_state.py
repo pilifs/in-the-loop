@@ -442,7 +442,10 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
     elif event in ("complete", "remove"):
         entry["state"] = "done" if event == "complete" else "removed"
     elif event == "reopen":
-        if phase != next((p for p in reversed(PHASES) if p + "-start" in entry["done"]), "queued"):
+        expected = next((p for p in reversed(PHASES)
+                         if p + "-start" in entry["done"] and (p not in ("review", "final") or (entry.get("runs") or {}).get(p))),
+                        "queued")
+        if phase != expected:
             raise Problem(f"completed steps do not permit reopening into {phase!r}")
         entry["state"] = phase
     elif event == "dead-letter":
@@ -654,7 +657,8 @@ def storage_record(data):
     commit. Preserve those four pieces together under the extensible review record.
     """
     def pack(entry):
-        if "final" not in entry["runs"] and "finalNote" not in entry:
+        if ("final" not in entry["runs"] and "finalNote" not in entry
+                and entry.get("state") != "final" and "final-start" not in entry["done"]):
             return entry
         row = dict(entry, runs=dict(entry["runs"]), done=list(entry["done"]))
         detail = {}
@@ -668,7 +672,7 @@ def storage_record(data):
         if "final-start" in row["done"]:
             detail["startIndex"] = row["done"].index("final-start")
             row["done"].remove("final-start")
-        row["reviewNote"] = {**row.get("reviewNote", {}), "finalPass": detail}
+        row["reviewNote"] = {**(row.get("reviewNote") or {}), "finalPass": detail}
         return row
 
     return {**data, **{k: [pack(e) for e in data[k]] for k in ENTRY_LISTS if k in data}}

@@ -1257,8 +1257,10 @@ def instructions_agy(cwd: Path) -> dict:
     return _need_agy_client().instructions_agy(sys.modules[__name__], cwd)
 
 
-def cmd_run_agy(session: str, model: str, effort: str, cwd: Path, sandbox: str, prompt: str, compact_at: int | None = None) -> int:
-    return _need_agy_client().cmd_run_agy(sys.modules[__name__], session, model, effort, cwd, sandbox, prompt, compact_at)
+def cmd_run_agy(session: str, model: str, effort: str, cwd: Path, sandbox: str, prompt: str,
+                compact_at: int | None = None, *, require_thread: bool = False) -> int:
+    return _need_agy_client().cmd_run_agy(sys.modules[__name__], session, model, effort, cwd, sandbox, prompt, compact_at,
+                                          require_thread=require_thread)
 
 
 def cmd_compact_agy(session: str, cwd: Path, timeout: float) -> int:
@@ -1297,7 +1299,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--sandbox", default=os.environ.get("AGENT_CLIENT_SANDBOX") or "auto",
                    help="auto (the default: Codex workspace-write with auto_review; agy unconstrained with deny rules and PreToolUse guard), or a "
                         "sandbox named outright: read-only, workspace-write, danger-full-access")
-    r.add_argument("--require-thread", action="store_true", help="refuse to start a new Codex thread on this turn")
+    r.add_argument("--require-thread", action="store_true", help="refuse to start a new thread or conversation on this turn")
     r.add_argument("--no-subagents", action="store_true", help="disable native Codex agent spawning for this turn")
     r.add_argument("--compact-at", help="the tokens at which the thread compacts itself (600k), over the machine's own setting")
     r.add_argument("prompt", help="the turn's text; - reads it from stdin")
@@ -1367,13 +1369,13 @@ def main(argv: list[str] | None = None) -> int:
             fn = cmd_fork_agy if a.client == "agy" else cmd_fork
             return fn(a.session, a.of, Path(a.of_cwd).resolve(), cwd, a.compact, a.timeout, a.model, a.effort)
         prompt = sys.stdin.read() if a.prompt == "-" else a.prompt
-        if a.no_subagents or a.require_thread:
-            if a.client != "codex":
-                raise Problem("--no-subagents and --require-thread are Codex run options")
-            return cmd_run(a.session, a.model, a.effort, cwd, a.sandbox, prompt, tokens(a.compact_at),
-                           no_subagents=a.no_subagents, require_thread=a.require_thread)
-        fn = cmd_run_agy if a.client == "agy" else cmd_run
-        return fn(a.session, a.model, a.effort, cwd, a.sandbox, prompt, tokens(a.compact_at))
+        if a.no_subagents and a.client != "codex":
+            raise Problem("--no-subagents is a Codex run option")
+        if a.client == "agy":
+            return cmd_run_agy(a.session, a.model, a.effort, cwd, a.sandbox, prompt, tokens(a.compact_at),
+                               require_thread=a.require_thread)
+        return cmd_run(a.session, a.model, a.effort, cwd, a.sandbox, prompt, tokens(a.compact_at),
+                       no_subagents=a.no_subagents, require_thread=a.require_thread)
     except Problem as e:
         print(f"agent_client.py: {e}", file=sys.stderr)
         return 2

@@ -970,7 +970,8 @@ def _recover_final_exit(authority, run, cmd, loop):
 
     choice = cmd["payload"]["review"]
     folder = run_common.workspaces(run.root).get(choice["workspace"])
-    if (not folder or folder != run.folder or run.read().get("launchIntent") != cmd["id"]
+    data = run.read()
+    if (not folder or folder.resolve() != run.folder.resolve() or data.get("launchIntent") != cmd["id"]
             or loop.get("launchIntent") != cmd["id"]):
         raise WriterError("confirm the dead final controller and its workspace before recovery")
     try:
@@ -978,7 +979,11 @@ def _recover_final_exit(authority, run, cmd, loop):
     except WriterError as exc:
         raise WriterError(f"preserve later work and recover the clean reviewed head {choice['head']} "
                           "before reconciling the interrupted final pass") from exc
-    run.update(loop={**loop, "ended": conductor.now(), "status": 137, "finalHead": choice["head"]})
+    ended = conductor.now()
+    legs = list(data.get("legs") or [])
+    if legs and not legs[-1].get("ended"):
+        legs[-1] = {**legs[-1], "ended": ended, "status": 137}
+    run.update(loop={**loop, "ended": ended, "status": 137, "finalHead": choice["head"]}, legs=legs)
 
 
 def stop(authority, run, *, expected_dead=None):

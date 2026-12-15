@@ -702,7 +702,8 @@ def session_holder(root: Path, data: dict, session: str, but: dict) -> tuple[dic
         if e is but or e["state"] in ("done", "removed"):
             continue
         for phase, run in (e.get("runs") or {}).items():
-            if f"{phase}-start" in e["done"] and f"{phase}-land" not in e["done"] and single_run.Run(root, run).read().get("session") == session:
+            land_step = "domain-land" if phase in ("review", "final") else f"{phase}-land"
+            if f"{phase}-start" in e["done"] and land_step not in e["done"] and single_run.Run(root, run).read().get("session") == session:
                 return e, run
     return None
 
@@ -2268,7 +2269,7 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
     try:
         parents = _review_parents(folder)
     except (Problem, run_common.Problem, OSError) as exc:
-        return pending(recordable(root, str(exc))[:400])
+        return pending(recordable(root, str(exc) or type(exc).__name__)[:400])
     if authority and (tip := authority.ref(WRITER_LINE)):
         if authority.ancestor(parents[0], tip):
             return skip("no unlanded commits in workspace", parents)
@@ -2335,7 +2336,7 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
             reserved = review_launch_state(authority, run) in ("launching", "launch_unknown", "started", "completed")
             return pending("review launch has no confirmed run", reconcile=reserved)
     except (Problem, OSError, ValueError, sqlite3.Error) as exc:
-        why = recordable(root, str(exc))[:400]
+        why = recordable(root, str(exc) or type(exc).__name__)[:400]
         reserved = review_launch_state(authority, run) in ("launching", "launch_unknown", "started", "completed")
         return pending(f"review agent could not start ({why})", reconcile=reserved)
 
@@ -2360,7 +2361,10 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
 
 
 def _final_note(root, entry, status, run, reason, head=None):
-    note = {"status": status, "run": run, "reason": recordable(root, reason)[:650], "at": now()}
+    cleaned = recordable(root, reason)[:650].strip() if reason else ""
+    if status != "ok" and not cleaned:
+        cleaned = f"final review {status}"
+    note = {"status": status, "run": run, "reason": cleaned, "at": now()}
     if head:
         note["head"] = [head]
     queue_state.update_entry(entry, finalNote=note)
@@ -2393,10 +2397,11 @@ def _launch_final(root, data, entry, run, domain, selection):
         ran["requestedEnvelope"] = {"memory": settings["memory"], "cycles": "1"}
     warning = (entry.get("reviewNote") or {}).get("reason", "")
     text = final_review.prompt(entry["copy"], selection, warning)
+    compact = ["--compact-at", str(domain["compactAt"])] if domain.get("compactAt") else []
     out = run_tool(root, "start", run, "--workspace", domain["workspace"], "--brief", entry["copy"],
                    "--session", session, "--client", settings["client"], "--model", settings["model"],
                    "--effort", settings["effort"], "--memory", settings["memory"], "--cycles", "1",
-                   "--prompt", text, "--continue", text, "--queue-record", json.dumps(ran, sort_keys=True))
+                   *compact, "--prompt", text, "--continue", text, "--queue-record", json.dumps(ran, sort_keys=True))
     if out.get("state") in ("launch_unknown", "cancelled") or run_state(root, run) == "none":
         raise Problem("the final review has no confirmed launch")
 
@@ -2482,7 +2487,7 @@ def _start_final_step(root, data, entry, finished):
             return _final_note(root, entry, "warning", reviewer, f"could not resume the domain session ({exc})", head)
         return _bind_final(root, data, entry, run, domain, base, False)
     except (Problem, run_common.Problem, OSError, ValueError, sqlite3.Error) as exc:
-        return _final_note(root, entry, "pending", reviewer, str(exc))
+        return _final_note(root, entry, "pending", reviewer, str(exc) or type(exc).__name__)
 
 
 def _finish_final(root, entry, name):
@@ -2503,21 +2508,31 @@ def _finish_final(root, entry, name):
                 or selection.get("reviewRun") != entry["runs"]["review"] or not selection.get("head")
                 or not landing.is_ancestor(folder, selection["head"], head)):
             raise Problem("the final review has no matching completion for this workspace")
+        prior = entry.get("finalNote") or {}
+        already = prior.get("status") in ("ok", "warning") and prior.get("run") == name and prior.get("head") == [head]
         end = run_end(root, name)
-        warning = ""
+        warnings: list[str] = []
         if end["status"] != 0 or end["stopAsked"] or end["signIn"] or loop.get("needs"):
-            warning = f"{name} stopped early or failed (status {end['status']})"
+            warnings.append(f"{name} stopped early or failed (status {end['status']})")
+        saved = None
         if dirty := loop.get("finalDirty"):
-            warning = final_review.preserve_partial(run, folder, "final", expected=dirty) or "partial final work saved"
+            if saved := final_review.preserve_partial(run, folder, "final", expected=dirty):
+                warnings.append(saved)
+            elif not (already and prior.get("status") == "warning"):
+                warnings.append("partial final work saved")
         if _review_parents(folder) != [head]:
             raise Problem("workspace moved since final review")
+        had_warning = bool(warnings) or (already and prior.get("status") == "warning")
         if authority := configured(root):
-            verified = writer_runs.final_completion(authority, run, entry, allow_failure=bool(warning))
+            verified = writer_runs.final_completion(authority, run, entry, allow_failure=had_warning)
             if verified != head:
                 raise Problem("final review completion changed during handover")
+        if already and not saved and (prior.get("status") == "warning" or not warnings):
+            return None
+        warning = "; ".join(warnings)
         return _final_note(root, entry, "warning" if warning else "ok", name, warning, head)
     except (Problem, run_common.Problem, OSError, ValueError, sqlite3.Error) as exc:
-        return _final_note(root, entry, "pending", name, str(exc))
+        return _final_note(root, entry, "pending", name, str(exc) or type(exc).__name__)
 
 
 def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -> dict | None:
@@ -4653,7 +4668,9 @@ def cmd_reopen(root: Path, name: str, generation: str | None, dry_run: bool) -> 
                           f"that one is the entry to work on")
         if e.get("generation") and generation != e["generation"]:
             raise Problem(f"reopen this exact generation with --generation {e['generation']}")
-        state = next((s for s in reversed(proof_line.STAGES) if f"{s}-start" in e["done"]), "queued")
+        state = next((p for p in reversed(queue_state.PHASES)
+                      if f"{p}-start" in e["done"] and (p not in ("review", "final") or (e.get("runs") or {}).get(p))),
+                     "queued")
         due, blocker = named_blocker(root, data, e)
         if (e.get("blockedBefore") or {}).get("kind") == "policy":
             blocker = e["blockedBefore"]   # a policy's hold is not ended by a removal: it returns to the list as it was
