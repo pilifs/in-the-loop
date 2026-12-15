@@ -1,5 +1,6 @@
 """Reopen the campaign without a proof start. Use the ledger's exact collector commits and digests."""
 import hashlib
+import itertools
 import json
 import runpy
 from pathlib import Path
@@ -246,11 +247,28 @@ def pilot(folder,data):
     check(digest(registration)==data["registration"],registration)
     reg=read(registration)
     check(digest(HERE/"backlog23_guards.py")==data["guardReader"], registration)
-    check(digest(ROOT/reg["study"]) == reg["studySha256"] and digest(ROOT/reg["points"]) == reg["pointsSha256"]
+    points_file = ROOT/reg["points"]
+    if reg["card"] == "S11":
+        # The proof job consumed the original point questions. The linked finite review
+        # corrects only its compiled caller pin. Check the two documents structurally.
+        points_file = registration.parent/"points-at-registration.json"
+        historical = read(points_file)
+        for question in historical["questions"]:
+            for side in SIDES:
+                pinned = question["preparedClasses"][side]
+                check(pinned["PublicCaller"] == "b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305",points_file)
+                pinned["PublicCaller"] = "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7"
+        check(historical == read(ROOT/reg["points"]), "Agrona questions changed")
+    check(digest(ROOT/reg["study"]) == reg["studySha256"] and digest(points_file) == reg["pointsSha256"]
           and digest(ROOT/reg["deployment"]) == reg["runtimeSha256"] and digest(HERE/"product.json") == reg["product"],
           registration)
     manifest = read(ROOT/reg["deployment"])
-    questions = read(ROOT/reg["points"])["questions"]
+    caller = (ROOT/reg["deployment"]).parent/"caller/PublicCaller.java"
+    check(digest(caller)==reg["callerSha256"] and digest(HERE/"quantified/Replay.java")==reg["witnessReader"],
+          registration)
+    check({p.name:digest(p) for p in registration.parent.glob("*.java") if p.name!="Study.java"}==reg["companions"],
+          registration)
+    questions = read(points_file)["questions"]
     options = reg["options"]
     if not data.get("firstBlocker"):
         check(set(reg["deploymentNames"]) == set(data["deployments"]), registration)
@@ -290,6 +308,8 @@ def pilot(folder,data):
                     names = manifest["deployments"][deployment]["classpath"][side]
                     hashes = [manifest["sha256"][name] for name in names]
                 check(hashes == [a["sha256"] for a in trial["classpath"]], registration)
+                check(trial["flags"] == [f"--add-opens={m}=ALL-UNNAMED"
+                      for m in manifest["deployments"][deployment].get("openModules",[])],registration)
                 check({name:slot[0] for name, slot in trial["providers"].items()} ==
                       manifest["deployments"][deployment]["providers"], registration)
             control=rows.get("control",{})
@@ -471,6 +491,23 @@ PRODUCT=read(HERE/"product.json")
 def public_controls(index, work):
     """Join independently collected JVM observations to registered points, by question and side."""
     for p in index["positions"]:
+        if p["id"]=="S11" and p.get("publicJob"):
+            reg = read(ROOT/p["registration"]["path"])
+            retained = read(ROOT/reg["project"]/"retained.json")
+            for job in p.get("priorPublicJobs",[]) + [p["publicJob"]]:
+                item = index["jobs"].get(job)
+                if not item or not item.get("histories"):
+                    continue
+                file, = [n for n in item["outputs"] if n.endswith("/observations.json")]
+                root = work/item["path"]/"outputs"
+                hashes = {k:v["sha256"] for k,v in retained["archives"].items()}
+                check(read((root/file).with_name("runtime.json"))["sha256"] == hashes, file)
+                if job in p.get("priorPublicJobs",[]):
+                    prior = read(root/file)
+                    check(prior["comparisonSha256"]==reg["pointsSha256"],file)
+                    blocked = prior["deployments"]["pins"]["observations"]
+                    check(len(blocked)==32 and all(q["prediction"]=="unassessed" and
+                          "PublicCaller:" in q["bindingBlocker"] for q in blocked), file)
         public = index["jobs"].get(p.get("publicJob"))
         if not public or not public.get("histories"):
             continue
@@ -489,7 +526,9 @@ def public_controls(index, work):
         observations = observed["deployments"]["pins"]["observations"]
         actual = {(row["id"],row["side"]):row["outcome"] for row in observations}
         check(actual.keys()==expected.keys() and len(actual)==len(observations)==public["histories"], path)
-        misses = sorted(k+"-"+s for (k,s),v in actual.items() if v != expected[k,s])
+        unavailable = sorted(row["id"]+"-"+row["side"] for row in observations if row.get("bindingBlocker"))
+        check(unavailable==sorted(public.get("unassessed",[])),path)
+        misses = sorted(k+"-"+s for (k,s),v in actual.items() if v != expected[k,s] and k+"-"+s not in unavailable)
         check(misses == sorted(public["mismatches"]), path)
         if p["stage"] == 3 and p.get("measurement") and not p["measurement"].get("firstBlocker"):
             measurement = p["measurement"]
@@ -499,6 +538,52 @@ def public_controls(index, work):
                 points = summary["deployments"]["pins"][s]["points"]
                 point, = [q for q in points if q["id"]==k]
                 check(point["actual"]==v, f"{p['id']} {k} {s} conflicts with the public review")
+
+
+def finite_tables(base, record):
+    """Independently check code coverage, raw encodings, wide arithmetic and exception phases."""
+    for path,sha in record["outputs"].items():
+        if not path.endswith(("/grid.json","/edges.json")):
+            continue
+        file = base/path
+        check(digest(file)==sha,file)
+        side = file.parent.name
+        table = read(file)
+        if path.endswith("/grid.json"):
+            encodings = (("bff0000000000000","8000000000000000","0000000000000000","3ff0000000000000"),
+                         ("bf800000","80000000","00000000","3f800000"))
+            cases = {digits for n in range(1,4) for digits in itertools.product(range(4),repeat=n)}
+            check(len(table)==84 and {tuple(r["digits"]) for r in table}==cases,file)
+            misses = [0]*4
+            for row in table:
+                digits = row["digits"]
+                code = (0,0,4,20)[len(digits)] + sum(d << (2*i) for i,d in enumerate(digits))
+                expected = [values[f(digits)] for values in encodings for f in (max,min)]
+                check(row["code"]==code and row["expected"]==expected and len(row["bits"])==4,file)
+                for i,value in enumerate(expected):
+                    misses[i] += row["bits"][i]!=value
+            check(misses==record["gridErrors"][side],file)
+        else:
+            endpoints = (-(1<<63), 2**63-1)
+            samples = [endpoints[0], endpoints[0]+1, -1, 0, 1, endpoints[1]-1, endpoints[1]]
+            cases = set(itertools.product(samples,(-1000,-999,-1,0,1,999,1000)))
+            check(len(table)==49 and {(int(r["m"]),int(r["r"])) for r in table}==cases,file)
+            mismatches = parsed = 0
+            for row in table:
+                num = int(row["m"])*1000 + int(row["r"])
+                q,rem = divmod(num,1000)
+                q += int(num<0 and rem!=0)
+                overflow = q < endpoints[0] or q > endpoints[1]
+                expected = "ArithmeticException" if overflow else str(q)+"us"
+                check(q==row["q"] and expected==row["expected"],file)
+                detail = row["detail"]
+                correct = (row["phase"]=="print" and detail[0]=="java.lang.ArithmeticException"
+                           if overflow else row["text"]==expected)
+                parsed_ok = row["phase"]=="ok" and int(detail[0])*10**9+int(detail[1])==1000*q
+                check(parsed_ok==row["parsed"],file)
+                mismatches += not correct
+                parsed += parsed_ok
+            check(record["edges"][side]==dict(total=49,printMismatches=mismatches,parsed=parsed),file)
 
 
 def sequence(index, authority):
@@ -525,8 +610,13 @@ def verify(index, work):
     authority=result_inputs.Authority(ROOT)
     sequence(index,authority)
     for p in by_card.values():
-        if p.get("registration"):
-            check(digest(ROOT/p["registration"]["path"])==p["registration"]["sha256"], p["id"])
+        evidence = [p["registration"], *p["bindings"]]
+        evidence.extend(p["setup"][key] for key in ("lock","deployment") if key in p["setup"])
+        evidence.extend(job["receipt"] for job in p.get("imported",[]))
+        for task in p["setup"].get("tasks",[]):
+            evidence.extend([task["receipt"],task["readiness"]])
+        for item in evidence:
+            check(digest(ROOT/item["path"])==item["sha256"], p["id"]+" binding changed at "+item["path"])
         if p.get("measurement"):
             check(p["id"] in index["jobs"][p["measurement"]["job"]]["measurements"], p["id"])
         if "publisher" in p:
@@ -549,6 +639,7 @@ def verify(index, work):
             path = work/folder/"outputs"/HERE.relative_to(ROOT)/"runs/wildcard-readback/control.json"
             check(wildcard(path) == record["wildcard"], job)
         if record.get("measurements"):
+            finite_tables(work/folder/"outputs", record)
             reopened=dict(rows(result,work/folder/"outputs"))
             check(set(reopened)==set(record["measurements"]),job)
             for c,values in reopened.items():

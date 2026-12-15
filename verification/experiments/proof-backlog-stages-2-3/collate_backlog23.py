@@ -66,7 +66,11 @@ def job_row(authority, job, batch, key, work, extra):
                 if "deployments" in data:
                     history=[x for d in data["deployments"].values() for x in d["observations"]]
                     record["histories"]=len(history)
-                    record["mismatches"]=[x["id"]+"-"+x["side"] for x in history if x.get("prediction")!="matched"]
+                    record["mismatches"]=[x["id"]+"-"+x["side"] for x in history if x.get("prediction")=="refuted"]
+                    blocked=[x for x in history if x.get("bindingBlocker")]
+                    if blocked:
+                        record["unassessed"]=[x["id"]+"-"+x["side"] for x in blocked]
+                        record["firstBlocker"]=blocked[0]["bindingBlocker"]
             if path.endswith("/control.json") and key=="decoder-control":
                 record["control"]=read(base/path)["totals"]
             if path.endswith("/control.json") and key=="wildcard-readback" and r["status"]=="passed":
@@ -99,7 +103,10 @@ def collate(work):
             if (ROOT/"verification/batches"/(name+".json")).exists():
                 plans.append(name)
                 public_waves[name]=p["wave"]
-                p["publicJob"]=read(ROOT/"verification/batches"/(name+".json"))["rows"]["review"]["current"]
+                review=read(ROOT/"verification/batches"/(name+".json"))["rows"]["review"]
+                p["publicJob"]=review["current"]
+                if len(review["history"])>1:
+                    p["priorPublicJobs"]=[x["job"] for x in review["history"] if x["job"]!=review["current"]]
         if p["stage"]==3:
             p["manifest"]=str(HERE.relative_to(ROOT)/("wave-"+p["wave"].lower()+".manifest.json"))
         p.pop("measurement",None)
@@ -128,6 +135,9 @@ def collate(work):
                 if before:
                     check(record["receiptSha256"]==before["receiptSha256"],job+" was replaced")
                 record["wave"]=cards[key]["wave"] if key in cards else public_waves.get(name)
+                if name=="pr-agrona-385-99503f3704d0-proof" and job==row["current"]:
+                    record.update(retryOf=cards["S11"]["priorPublicJobs"][0],
+                                  delta="Bind the extended caller class only. Same 32 predictions, retained provider bytes and JDK.")
                 checked[job]=record
                 for card,measurement in results.items():
                     if "measurement" in cards[card]:
