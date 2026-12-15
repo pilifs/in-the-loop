@@ -132,6 +132,19 @@
     {
       "case": "J09",
       "source": "spring-batch",
+      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/3682",
+      "revisions": {
+        "parent": "0ecc0521908a9892e4e18e09cee20dfd20580871",
+        "fix": "b9fa9c37867829762e61e499c1d16a20b1c9e9c9"
+      },
+      "task": "reader-sources",
+      "level": "builds",
+      "missing": "The original build requires spring-io-plugin 0.0.5.RELEASE. The release matcher did not reach candidate comparison. Compile the exact reader source closure separately to test the bounded public histories.",
+      "askedBy": "Spring Batch domain (Codex)"
+    },
+    {
+      "case": "J09",
+      "source": "spring-batch",
       "revisions": {
         "parent": "0ecc0521908a9892e4e18e09cee20dfd20580871",
         "fix": "b9fa9c37867829762e61e499c1d16a20b1c9e9c9"
@@ -154,6 +167,19 @@
       },
       "task": "landed-tests",
       "level": "tests-run"
+    },
+    {
+      "case": "J10",
+      "source": "spring-batch",
+      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/733",
+      "revisions": {
+        "parent": "5ee6699ce3197878daa2ae0de18fd3b1d5958d4b",
+        "fix": "e5855c7e6bfb70ed7aea359c8a297dd87a4e9b23"
+      },
+      "task": "reader-sources",
+      "level": "builds",
+      "missing": "The original build requires spring-io-plugin 0.0.5.RELEASE. The release matcher did not reach candidate comparison. Compile the exact reader source closure separately to test the bounded public histories.",
+      "askedBy": "Spring Batch domain (Codex)"
     },
     {
       "case": "J10",
@@ -5065,6 +5091,92 @@
           }
         }
       }
+    },
+    {
+      "case": "J09",
+      "task": "reader-sources",
+      "level": "builds",
+      "key": "c443740407d0cfb95cdd5241af96ff7a7250d44692d096b6445f30fef4168030",
+      "operation": "verification/readiness/c443740407d0cfb95cdd5241af96ff7a7250d44692d096b6445f30fef4168030.json",
+      "job": {
+        "id": "20261214-210208-spring-04-batch-j09-reader-sources-db608960",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/c443740407d0cfb95cdd5241af96ff7a7250d44692d096b6445f30fef4168030.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 15,
+        "bytes": 144645048,
+        "seconds": 14.308,
+        "reused": 4,
+        "reusedBytes": 141322623,
+        "outside": {
+          "files": 11,
+          "bytes": 3322425
+        },
+        "doorAsked": {
+          "questions": 27,
+          "outside": 13
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "lock": [
+        "revision:spring-batch@0ecc0521908a9892e4e18e09cee20dfd20580871",
+        "revision:spring-batch@b9fa9c37867829762e61e499c1d16a20b1c9e9c9",
+        "tool:gradle-6.0.1-all",
+        "tool:jdk-1.8.0_512"
+      ],
+      "bundle": "38f9d96b511f1a32fabf7256388aad8bffee48133053c44a69961386d4d17ce2"
+    },
+    {
+      "case": "J10",
+      "task": "reader-sources",
+      "level": "builds",
+      "key": "cedb4c674e17034eb6ea6a2949608658607a2fe0c14927e54614815090bbfc92",
+      "operation": "verification/readiness/cedb4c674e17034eb6ea6a2949608658607a2fe0c14927e54614815090bbfc92.json",
+      "job": {
+        "id": "20261214-210208-spring-04-batch-j10-reader-sources-172f8e5b",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/cedb4c674e17034eb6ea6a2949608658607a2fe0c14927e54614815090bbfc92.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 13,
+        "bytes": 121625811,
+        "seconds": 15.484,
+        "reused": 1,
+        "reusedBytes": 117609625,
+        "outside": {
+          "files": 12,
+          "bytes": 4016186
+        },
+        "doorAsked": {
+          "questions": 24,
+          "outside": 12
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "lock": [
+        "revision:spring-batch@5ee6699ce3197878daa2ae0de18fd3b1d5958d4b",
+        "revision:spring-batch@e5855c7e6bfb70ed7aea359c8a297dd87a4e9b23",
+        "tool:gradle-4.10.3-all",
+        "tool:jdk-1.8.0_512"
+      ],
+      "bundle": "525691cc69f74b070a7b09989a83af7d8099c3abb97a36b086acb06e9bb19ae8"
     }
   ],
   "withheld": [
@@ -5277,6 +5389,24 @@
       "rely": "may",
       "at": "2026-12-14T23:23:28+00:00",
       "n": 18
+    },
+    {
+      "by": "Spring Batch domain (Codex)",
+      "what": "J09 reader-sources uses the exact JsonItemReader and JacksonJsonObjectReader sources on JDK 8 with Jackson 2.10.1 and Spring Core 5.2.4.RELEASE.",
+      "why": "Both pins expose a springVersion override with a 5.2.4.BUILD-SNAPSHOT default. Use the same corresponding release for both isolated source builds. No external Batch classes. The original plugin fetch f496324f03d6 stays withheld. This cannot establish a full module build, its tests or the original snapshot bytes.",
+      "case": "J09",
+      "rely": "may-not",
+      "at": "2026-12-14T23:59:41+00:00",
+      "n": 19
+    },
+    {
+      "by": "Spring Batch domain (Codex)",
+      "what": "J10 reader-sources uses the pinned builder and its transitive Batch source dependencies on JDK 8 with the original Spring Context 5.2.0.RELEASE.",
+      "why": "The original plugin fetch 490f15a0c683 stays withheld. The partial javac build permits the two-line observations only. The independent dependency project runs no plugin of the upstream build and supplies no Batch binaries.",
+      "case": "J10",
+      "rely": "may-not",
+      "at": "2026-12-14T23:59:41+00:00",
+      "n": 20
     }
   ],
   "rely": {
@@ -5340,6 +5470,8 @@
       "J08 landed-tests: at the parent, the runtime closure was kept: spring-batch-core: 31 entries, with the sibling jar(s) spring-batch-infrastructure-6.1.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 832b640bc6c5 --module MODULE`), not by hand.",
       "J08 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
       "J08 landed-tests: the job's build of the parent is bound to the build its resolution proved: 2 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "J09 reader-sources: ready at `builds` by receipt `c443740407d0`: the task ran through with no network on the base and the bundle the receipt names.",
+      "J10 reader-sources: ready at `builds` by receipt `cedb4c674e17`: the task ran through with no network on the base and the bundle the receipt names.",
       "revision `d6ce9f60c3b89076224ed6ffc016b59bf1547b7e` of spring-batch: in the mirror, and its signature verifies (GitHub <noreply@github.com>).",
       "revision `2dd83d7342fe29e37147ecde4c389dacbdde906c` of spring-batch: in the mirror, and its signature verifies (Mahmoud Ben Hassine <mahmoud.ben-hassine@broadcom.com>).",
       "revision `114f0f3148f6e0225b960343029dec5994645838` of spring-batch: in the mirror, and its signature verifies (Mahmoud Ben Hassine <mahmoud.ben-hassine@broadcom.com>).",
@@ -5379,7 +5511,9 @@
       "J01: J01 is built against Spring Framework 7.0.0-SNAPSHOT rebuilt from spring-projects/spring-framework (branch main, the last commit at or before the fix's commit time that states 7.0.0-SNAPSHOT, chosen by the pin job's rule), Gradle publishToMavenLocal with -x javadoc, JDK 25 with toolchains 17/21/25, 4 CPUs and 8 GiB (setup agent of spring-04-batch (Claude Opus 5.5): The first resolution (d10248aa143e) was withheld at the consumer stage: spring-batch-core at both pins does not compile against the only 7.0.0-SNAPSHOT build its repository still serves (spring-core-7.0.0-20251113.091409-1122, 16 days after the 2025-10-28 fix), which lacks RetryPolicy.Builder.maxAttempts(long). The skill's route for an input the pin takes from its project's unreleased line is to rebuild it before any other fallback. The Spring Framework classes are a reconstruction, not what Spring published that day; javadoc is skipped because a javadoc jar is no input of the case. A domain agent may not rely on the Framework jars being the published snapshot; the Spring Batch classes are a build of the pinned revision.)",
       "J09: J09 and J10 are set up from released inputs: spring-batch-infrastructure candidates 4.3.0-M1, 4.3.0-M2, 4.2.2.RELEASE, 4.3.0 (J09 fix side), 4.2.0/4.2.1/4.2.2.RELEASE (J09 parent side, case J09-parent-release), 4.3.0-M1, 4.2.1.RELEASE, 4.2.2.RELEASE, 4.3.0 (J10 fix side) and 4.2.0/4.2.1.RELEASE (J10 parent side, case J10-parent-release), from Maven Central and repo.spring.io/milestone, each matched by git blob id against the changed main file (setup agent of spring-04-batch (Claude Opus 5.5): Both Gradle builds (4.3.0.BUILD-SNAPSHOT, 2019-12 and 2020-03) apply io.spring.gradle:spring-io-plugin:0.0.5.RELEASE, and the resolutions f496324f03d6 and 490f15a0c683 were withheld at fetch (repository-unavailable): repo.spring.io/plugins-release and /release answer HTTP 401, and Central, the plugin portal and Spring's milestone and snapshot repositories 404. The build cannot be configured from an allowed source, so the user's standing decision of 2026-11-26 applies: released inputs, without asking, changing the build or looking for credentials. The exact-sources rung does not apply (no POM states the dependencies). A matched release supports claims about JsonItemReader / FlatFileItemReaderBuilder as released, not a build of the revision, its tests or its dependency closure; Jackson 2.10.1 and Spring 5.2.x for a caller are not pinned by this step.)",
       "J10: J10 is set up from released inputs as J09 is (the call before this one): fix side 4.3.0-M1, 4.2.1.RELEASE, 4.2.2.RELEASE, 4.3.0; parent side 4.2.0.RELEASE, 4.2.1.RELEASE (case J10-parent-release) (setup agent of spring-04-batch (Claude Opus 5.5): Same withheld fetch: J10's Gradle 4.10.3 build needs spring-io-plugin 0.0.5.RELEASE, served only by repo.spring.io/plugins-release, which answers HTTP 401 (resolution 490f15a0c683); the user's decision of 2026-11-26 applies.)",
-      "J09: J09 and J10 stay withheld: setup stops for them, with released-input candidates named in the request but not matched (setup agent of spring-04-batch (Claude Opus 5.5): Their builds cannot be configured (spring-io-plugin only on repo.spring.io/plugins-release, HTTP 401). The released-input match jobs (20261214-210208-spring-04-batch-pin-released-j09-cf469892, -j10-4b9b72a6, -j09-parent-6d2289c2, -j10-parent-9c907795) stopped in under a second before comparing any candidate: the runner gives a storage-lease step an empty HOME (/run/itl-home, jobs/sandbox.py empty_effective_home), and setup.py released opens the request's mirror through ~ (git -C /run/itl-home/.cache/in-the-loop/git-mirrors/spring-batch.git diff: exit 128). No request field names a mirror such a step can see, and changing jobs/ is not setup's. Once the matcher reads the mirror again, rerunning the pin (setup.py pin, submit) matches the same candidates with nothing else to change.)"
+      "J09: J09 and J10 stay withheld: setup stops for them, with released-input candidates named in the request but not matched (setup agent of spring-04-batch (Claude Opus 5.5): Their builds cannot be configured (spring-io-plugin only on repo.spring.io/plugins-release, HTTP 401). The released-input match jobs (20261214-210208-spring-04-batch-pin-released-j09-cf469892, -j10-4b9b72a6, -j09-parent-6d2289c2, -j10-parent-9c907795) stopped in under a second before comparing any candidate: the runner gives a storage-lease step an empty HOME (/run/itl-home, jobs/sandbox.py empty_effective_home), and setup.py released opens the request's mirror through ~ (git -C /run/itl-home/.cache/in-the-loop/git-mirrors/spring-batch.git diff: exit 128). No request field names a mirror such a step can see, and changing jobs/ is not setup's. Once the matcher reads the mirror again, rerunning the pin (setup.py pin, submit) matches the same candidates with nothing else to change.)",
+      "J09: J09 reader-sources uses the exact JsonItemReader and JacksonJsonObjectReader sources on JDK 8 with Jackson 2.10.1 and Spring Core 5.2.4.RELEASE. (Spring Batch domain (Codex): Both pins expose a springVersion override with a 5.2.4.BUILD-SNAPSHOT default. Use the same corresponding release for both isolated source builds. No external Batch classes. The original plugin fetch f496324f03d6 stays withheld. This cannot establish a full module build, its tests or the original snapshot bytes.)",
+      "J10: J10 reader-sources uses the pinned builder and its transitive Batch source dependencies on JDK 8 with the original Spring Context 5.2.0.RELEASE. (Spring Batch domain (Codex): The original plugin fetch 490f15a0c683 stays withheld. The partial javac build permits the two-line observations only. The independent dependency project runs no plugin of the upstream build and supplies no Batch binaries.)"
     ]
   },
   "unprofiled": [
