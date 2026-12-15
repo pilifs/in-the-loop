@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import datetime
 import hashlib
 import os
 from pathlib import Path
 import posixpath
+import re
 
-from backlog_projects import ERRORS, _local, _read, layout
+from backlog_projects import ERRORS, JOB_ID, _local, _read, layout
 import review_candidates
 
 ROSTER = "verification/experiments/jvmcontract-18/deployments.json"
@@ -44,14 +46,33 @@ def _assembly_records(projects: Path):
     return sorted(found)
 
 
+def _released(hold, release):
+    """Filenames are digests. Only a later release of this same stop can clear a hold."""
+    if not all(hold.get(k) and hold[k] == release.get(k) for k in ("case", "generation", "stage", "blocker")):
+        return False
+    try:
+        since = datetime.fromisoformat(hold["held"]["since"])
+        at = datetime.fromisoformat(release["operation"])
+        return since.tzinfo is not None and at.tzinfo is not None and at > since
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def holds(root):
     """Batch holds apply to exact folders. Keep a separate record of operator stops, even without reviews."""
     result = [{"folder": posixpath.normpath(folder), "scope": "assessment", "source": review_candidates.HOLDS}
               for folder in review_candidates.held_batches(root)]
     stops = defaultdict(list)
+    held = []
+    releases = defaultdict(list)
     for path in _assembly_records(root / "verification/projects"):
         doc = _read(path)
         if doc.get("action") == "dead-letter" and doc.get("held"):
+            held.append((path, doc))
+        elif doc.get("action") == "released":
+            releases[path.parent].append(doc)
+    for path, doc in held:
+        if not any(_released(doc, event) for event in releases[path.parent]):
             stops[posixpath.normpath(doc["case"])].append(path.relative_to(root).as_posix())
     for path in sorted((root / "verification/vf-061").glob("*/dead-letter-entry.json")):
         stops[posixpath.normpath(_read(path)["project"])].append(path.relative_to(root).as_posix())
@@ -72,6 +93,9 @@ def _check_gate(root, row, spec, record):
         raise ValueError("caller registration differs")
     result = {}
     same_bytes = True
+    # The gate producer checks both controls at the first registered JVM input.
+    params = dict.fromkeys(re.findall(r"\b[a-zA-Z_]\w*\b", spec["assume"]))
+    point = " && ".join(f"{name} == {arg}" for name, arg in zip(params, spec["inputs"][0], strict=True))
     for side in ("parent", "fix"):
         deploy = spec["sides"][side]
         attempt = _read(_local(root, Path(row["source"]).parent / row["sides"][side]["receipt"]))
@@ -91,7 +115,18 @@ def _check_gate(root, row, spec, record):
                 or claim["assume"] != formal["assume"] or claim["assertion"] != "result"):
             raise ValueError(f"{side} JVM control or assertion differs")
         verdict = "open"
-        if measured["qualified"] and measured["controlsPassed"]:
+        if type(measured["qualified"]) is not bool or type(measured["controlsPassed"]) is not bool:
+            raise ValueError(f"{side} invalid qualification flags")
+        if measured["qualified"]:
+            positive, negative = measured["positive"], measured["negative"]
+            readback = deploy["expected"][0]
+            replay = negative.get("jvmReplay") or {}
+            if (not measured["controlsPassed"] or type(readback) is not bool
+                    or positive["assume"] != point or negative["assume"] != point
+                    or positive["assertion"] != ("result" if readback else "!result")
+                    or negative["assertion"] != "false" or replay.get("args") != spec["inputs"][0]
+                    or replay.get("result") is not readback):
+                raise ValueError(f"{side} positive or negative control differs")
             for check in ("positive", "negative", "claim"):
                 item = measured[check]
                 proof = item["verdict"] == "verified" and item["complete"] is True and item["vacuity"] == "non-vacuous"
@@ -126,10 +161,10 @@ def strict_gates(root, projects, issues, digests=None):
             row, = [r for r in projects if r["entry"] == spec["entry"]
                     and str(Path(r["source"]).parent / "public/caller") == spec["source"]]
             job = measurement["job"]
-            folder = layout.find_result(root, job)
+            folder = layout.find_result(root, job) if isinstance(job, str) and JOB_ID.fullmatch(job) else None
             if not folder:
                 raise ValueError("missing gate collector result")
-            result = _read(folder / "result.json")
+            result = _read(_local(root, folder / "result.json"))
             if not (measurement["deploymentSha256"] == roster_digest and result["status"] == "passed"
                     and result["id"] == job and any(x["path"] == rel and x["sha256"] == _digest(file, digests)
                                                    for x in result["outputs"])):

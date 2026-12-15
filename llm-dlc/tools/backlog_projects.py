@@ -52,13 +52,10 @@ def _local(root, path):
 
 
 def _timestamp(value: str):
-    try:
-        dt = datetime.datetime.fromisoformat(value)
-    except ValueError:
-        return (1, value)
+    dt = datetime.datetime.fromisoformat(value)
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=datetime.timezone.utc)
-    return (0, dt.astimezone(datetime.timezone.utc))
+    return dt.astimezone(datetime.timezone.utc)
 
 
 def _walk_reviews(projects: Path):
@@ -275,14 +272,22 @@ def collect(root: Path, issues: list[str], pending=None, reported=None) -> list[
         try:
             claims = review["claims"]
             questions = {q["id"]: q for q in review.get("qualifiedQuestions", [])}
-            if len(questions) != len(review.get("qualifiedQuestions", [])) or len({c["id"] for c in claims}) != len(claims):
+            claim_ids = {c["id"] for c in claims}
+            if len(questions) != len(review.get("qualifiedQuestions", [])) or len(claim_ids) != len(claims):
                 raise ValueError("duplicate claim or qualification ID")
+            for ident in questions:
+                if ident not in claim_ids:
+                    issues.append(f"{source}: qualification {ident} has no registered claim")
             matched_pair = {"Intent", "Control"} <= {c["role"] for c in claims if matched(c)}
             key = _pair(review)
         except ERRORS as exc:
             issues.append(f"{source}: {exc}")
             continue
-        parsed_at = _timestamp(at) if isinstance(at, str) and at else None
+        try:
+            parsed_at = _timestamp(at) if at is not None else None
+        except (TypeError, ValueError, OverflowError):
+            issues.append(f"{source}: invalid submittedAt, omitted from successor matching")
+            parsed_at = None
         for claim in claims:
             try:
                 row = _row(root, source, review, plan, claim, questions.get(claim["id"], {}),

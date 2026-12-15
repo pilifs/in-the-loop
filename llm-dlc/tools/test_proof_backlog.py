@@ -91,6 +91,26 @@ class Backlog(unittest.TestCase):
             self.assertTrue(swept["sweep"]["matchesRecordedDigest"])
             self.assertEqual(swept["sweep"]["review"], "later/review.json")
 
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = "verification/projects/team/demo/1/pair"
+            assembly = root / folder / "assembly/one"
+            assembly.mkdir(parents=True)
+            (root / folder / "comparison.json").write_text(json.dumps(
+                dict(kind="landed", url=common["url"], before="x", after="y")))
+            event = dict(case=folder, generation="one", stage="queued", blocker={"kind": "person"})
+            held = dict(event, action="dead-letter", held={"since": "2026-12-08T11:00:00Z"})
+            (assembly / "b.json").write_text(json.dumps(held))
+            release = dict(event, action="released", operation="2026-12-08T11:01:00Z")
+            for change in (dict(generation="two"), dict(blocker={"kind": "other"}),
+                           dict(operation="2026-12-08T11:30:00+01:00"), dict(operation="unknown")):
+                (assembly / "a.json").write_text(json.dumps(release | change))
+                self.assertEqual(len(backlog_links.holds(root)), 1)
+            (assembly / "a.json").write_text(json.dumps(release))
+            self.assertEqual(backlog_links.holds(root), [])
+            (assembly / "c.json").write_text(json.dumps(dict(held, held={"since": "2026-12-08T11:02:00Z"})))
+            self.assertEqual(backlog_links.holds(root)[0]["source"], folder + "/assembly/one/c.json")
+
     def test_caller_match_requires_guard_and_independent_controls(self):
         row = dict(source="pair/review.json", revisions={"parent": "a", "fix": "b"}, entry="read",
                    formal={"assert": "result", "assume": "x"}, setup={"jdk": {"path": "jdk"}},
@@ -103,23 +123,31 @@ class Backlog(unittest.TestCase):
         receipt = dict(argv=args, callerClassSha256=spec["caller"], classpath=[{"sha256": "jar"}],
                        jvmReadbacks=[{"args": ["1"], "value": True}])
         proof = dict(verdict="verified", complete=True, vacuity="non-vacuous", assume="x", assertion="result")
-        negative = dict(verdict="violation", jvmReplay={"reproduced": True})
-        side = dict(positive=proof, negative=negative, claim=proof, controlsPassed=True, qualified=True, jvm=[True])
+        negative = dict(verdict="violation", assume="x == 1", assertion="false",
+                        jvmReplay={"reproduced": True, "args": ["1"], "result": True})
+        side = dict(positive=dict(proof, assume="x == 1"), negative=negative, claim=proof,
+                    controlsPassed=True, qualified=True, jvm=[True])
         record = dict(case="example", job="job", sides={"parent": side, "fix": side})
         with patch.object(backlog_links, "_read", return_value=receipt):
             def check():
                 return backlog_links._check_gate(Path.cwd(), row, spec, record)
             self.assertTrue(check()["sameArchiveBytes"])
+            for invalid in (dict(qualified="false"), dict(controlsPassed=1),
+                            dict(positive=dict(proof, assume="x == 2")),
+                            dict(negative=dict(negative, assertion="result")),
+                            dict(negative=dict(negative, jvmReplay=dict(negative["jvmReplay"], args=["2"])))):
+                with patch.dict(side, invalid), self.assertRaises(ValueError):
+                    check()
             receipt["classpath"][0]["sha256"] = "other"
             self.assertFalse(check()["sameArchiveBytes"])
             negative["jvmReplay"]["reproduced"] = False
             with self.assertRaisesRegex(ValueError, "negative"):
                 check()
             negative["jvmReplay"]["reproduced"] = True
-            proof["complete"] = 1
+            side["positive"]["complete"] = 1
             with self.assertRaisesRegex(ValueError, "positive"):
                 check()
-            proof["complete"] = True
+            side["positive"]["complete"] = True
             args.extend(["--assume", "true"])
             with self.assertRaisesRegex(ValueError, "guard"):
                 check()

@@ -12,38 +12,40 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T00:19:12.609Z",
-  "ended": "2026-12-15T01:37:52.757Z",
-  "duration_seconds": 4720,
+  "ended": "2026-12-15T03:01:34.742Z",
+  "duration_seconds": 9742,
   "stats": {
-    "turns": 4,
-    "api_calls": 218,
-    "tool_calls": 396,
-    "tool_errors": 6,
+    "turns": 5,
+    "api_calls": 284,
+    "tool_calls": 497,
+    "tool_errors": 10,
     "compactions": 0,
-    "peak_context_tokens": 382864,
+    "peak_context_tokens": 441325,
     "usage": {
-      "input_tokens": 387571,
-      "output_tokens": 70032,
-      "cache_read_input_tokens": 54693060,
+      "input_tokens": 450785,
+      "output_tokens": 82171,
+      "cache_read_input_tokens": 81651639,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 192,
-    "Bash": 170,
-    "apply_patch": 20,
-    "followup_task": 5,
+    "exec": 249,
+    "Bash": 207,
+    "apply_patch": 23,
+    "followup_task": 8,
     "spawn_agent": 5,
-    "send_message": 2,
-    "wait": 2
+    "wait": 3,
+    "send_message": 2
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "llm-dlc/proof-backlog.md",
+    "llm-dlc/tools/backlog_campaigns.py",
     "llm-dlc/tools/backlog_links.py",
     "llm-dlc/tools/backlog_projects.py",
     "llm-dlc/tools/backlog_targets.py",
     "llm-dlc/tools/proof_backlog.py",
+    "llm-dlc/tools/test_backlog_campaigns.py",
     "llm-dlc/tools/test_backlog_projects.py",
     "llm-dlc/tools/test_proof_backlog.py",
     "verification/README.md",
@@ -53,24 +55,24 @@
     {
       "index": 0,
       "started": "2026-12-15T00:19:12.609Z",
-      "ended": "2026-12-15T01:37:52.757Z",
-      "turns": 4,
-      "api_calls": 218,
+      "ended": "2026-12-15T03:01:34.742Z",
+      "turns": 5,
+      "api_calls": 284,
       "usage": {
-        "input_tokens": 387571,
-        "output_tokens": 70032,
-        "cache_read_input_tokens": 54693060,
+        "input_tokens": 450785,
+        "output_tokens": 82171,
+        "cache_read_input_tokens": 81651639,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 382864
+      "peak_context_tokens": 441325
     }
   ],
   "log": {
-    "sha256": "2e124024c512b8f11a558ef5006cac439521d29240772850fa3b463e16223b30",
-    "bytes": 3429002,
-    "lines": 1644,
+    "sha256": "9c2bc8a5696b32b8ec2d6a274ffaa7a87b063a0bef1b6d0fa9c903edd72d1888",
+    "bytes": 4018610,
+    "lines": 2132,
     "gzip_bytes": null,
-    "cutId": "ba30311e13769df1fc9b7b4a4c7ae4c06ec9329f91b728f991d75742e4f1fe54",
+    "cutId": "19a1ea9ac3318b0ada28201caa3d1c689b0ee303feea0e263998a119dbd555db",
     "generation": 1,
     "stream": "01a2770e-0625-7440-86e2-5eb3776e6beb"
   },
@@ -99,6 +101,14 @@
       "summary": "Reconcile historical proofs and observations in a read-only inventory",
       "body": "Add proof_backlog.py with Markdown and JSON views over numbered tasks, project reviews, JVM histories and the three-engine casebook. Keep historical grades, compare later evidence at its registered scope, identify held comparisons and distinguish matched controls from unrelated successful histories.\n\nTwo independent reads at 83ced782bfb1 returned identical inventories with 3,507 unique records and no diagnostics. The changed-test run passed 761 tests in 35 suites with no skips. Cost lint, retirement checks and documentation links passed.",
       "log_sha256": "2e124024c512b8f11a558ef5006cac439521d29240772850fa3b463e16223b30"
+    },
+    {
+      "change_id": "wrzontxptukprmwovlnlyvunlqyprrxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Match proof backlog holds and evidence to their exact scope",
+      "body": "Recognize a later release of the same generation and blocker without clearing a subsequent hold or a separate owner deferral. Resilience4j #2506 had a released hold. Its open schedule questions still belong to the concurrency owner.\n\nCheck the registered fixture and ordered libraries for historical Java proofs, bind the startup witness to the original deployment, and require the strict caller controls to test their registered input. Join duplicate selector records and flag unmatched qualifications and invalid submission dates.\n\nThe changed run passed 15 tests with retries disabled. The observation and pack readers passed ten more. Two inventory reads agreed on 3,507 unique rows, seven held comparisons, eleven held assessments, nine replay leads and 83 test-backed candidates. Cost lint and retirement checks passed.",
+      "log_sha256": "9c2bc8a5696b32b8ec2d6a274ffaa7a87b063a0bef1b6d0fa9c903edd72d1888"
     }
   ],
   "logs": {
@@ -117,6 +127,15 @@
       "lines": 1644,
       "gzip_bytes": null,
       "cutId": "ba30311e13769df1fc9b7b4a4c7ae4c06ec9329f91b728f991d75742e4f1fe54",
+      "stream": "01a2770e-0625-7440-86e2-5eb3776e6beb",
+      "generation": 1
+    },
+    "9c2bc8a5696b32b8ec2d6a274ffaa7a87b063a0bef1b6d0fa9c903edd72d1888": {
+      "url": null,
+      "bytes": 4018610,
+      "lines": 2132,
+      "gzip_bytes": null,
+      "cutId": "19a1ea9ac3318b0ada28201caa3d1c689b0ee303feea0e263998a119dbd555db",
       "stream": "01a2770e-0625-7440-86e2-5eb3776e6beb",
       "generation": 1
     }

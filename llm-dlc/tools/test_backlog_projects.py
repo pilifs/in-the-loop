@@ -56,6 +56,9 @@ class Projects(unittest.TestCase):
         self.assertEqual("unsupported operation", rows[0]["blocker"])
         self.assertIn(str(folder / "results/attempt.json"), rows[1]["evidence"])
         self.assertTrue(all(r["open"] for r in rows))
+        self.review([], key="orphan", qualifiedQuestions=[dict(id="unknown", verdict="open")])
+        self.assertEqual(len(inventory.collect(self.root, self.issues)), 3)
+        self.assertIn("qualification unknown has no registered claim", self.issues[0])
 
     def test_successors_require_both_pins_and_domain_and_never_upgrade(self):
         original = claim()
@@ -71,6 +74,10 @@ class Projects(unittest.TestCase):
         self.assertEqual([], by_key["later"]["successors"])
         self.assertEqual("reconcile", by_key["first"]["disposition"])
         self.assertTrue(by_key["first"]["open"])
+        self.review([claim()], "undated", "invalid")
+        rows = inventory.collect(self.root, self.issues)
+        self.assertIn("invalid submittedAt", self.issues[0])
+        self.assertFalse(any("undated" in successor for row in rows for successor in row["successors"]))
 
     def test_no_evidence_credit_for_wrong_comparison_missing_or_escaping_receipts(self):
         broken = self.review([claim()])

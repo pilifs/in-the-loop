@@ -96,6 +96,8 @@ def _ordinary(root, folder, row, plan, cache=None, inputs_key=None):
                 ns_cache[ns_key] = checked
         _check(checked["status"] == ("open" if status == "unresolved" else status),
                "selector result differs")
+        # The local selector reader and this scorecard refer to the same receipt.
+        status = checked["status"]
         method = "native selectors"
     else:
         _receipt(path, plan, status, inputs_key)
@@ -108,6 +110,12 @@ def _witness(root, row, plan):
     # the default startup profile. Both original methods return 0 at selector 1.
     w = row["startupWitness"]
     measurement = _read(workflow.inside(root, w["record"]))
+    # The ordinary selector just validated above supplies the original deployment.
+    ordinary = _read(workflow.inside(root, row["ordinary"]["receipt"]))
+    _check(ordinary["classpath"] and [c["sha256"] for c in measurement["classpath"]]
+           == [c["sha256"] for c in ordinary["classpath"]]
+           and ordinary["JDK"] and all(measurement["jdk"].get(k) == v for k, v in ordinary["JDK"].items()),
+           "different startup witness deployment")
     replay = workflow.inside(root, w["freshJVMReplay"])
     name = {"fluent-names-landed": "names", "fluent-decision-landed": "decision"}[plan.task]
     _check(w["claimKey"] == plan.claim["key"] and w["originalEntry"] == plan.claim["adapter"]["entry"]
@@ -134,13 +142,22 @@ def _semantics(root, folder, table, final, plan):
     method = final["method"]
     scope = measurement["scope"]
     claim = plan.claim
+    artifact, = plan.artifacts
+    fixture = (folder / artifact["fixture"]).resolve()
+    _check(fixture.is_relative_to(folder.resolve()), "different Java semantics fixture")
+    adapter, = fixture.rglob("*.java")
+    runtime = artifact.get("runtimeLibraries", [])
+    _check(artifact.get("compileLibraries", []) == runtime and measurement["classpath"][:1] == ["adapter"]
+           and [lib["sha256"] for lib in measurement["classpath"][1:]]
+           == [artifact["libraries"][name]["sha256"] for name in runtime],
+           "different Java semantics classpath")
     _check(scope["example"] == final["family"] and measurement["subject"] == final["graph"]
            and claim["target"] == scope["owner"] + "#" + method
            and claim["sha256"] == measurement["claimsSha256"][method]
            and claim["statement"] == final["statement"] and (claim["assume"] or "") == final["guard"]
            and claim["bounds"] == {"unwind": scope["unwind"], "maxArrayLength": scope["bound"]}
            and measurement["classes"] == final["classes"] and measurement["jvmSha256"] == final["jvm"]
-           and any(workflow.file_sha256(f) == measurement["adapterSha256"] for f in (folder / "adapter").rglob("*.java")),
+           and workflow.file_sha256(adapter) == measurement["adapterSha256"],
            "different Java semantics inputs")
     run, = [r for r in measurement["runs"] if r["engine"] == "native" and r["method"] == method]
     status = {"verified": "established", "violation": "refuted", "unverifiable": "open"}[run["verdict"]]

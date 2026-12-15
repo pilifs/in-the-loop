@@ -76,10 +76,13 @@ class CampaignBindings(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not bound to collector"):
             campaign._semantics(Path("."), Path("."), {"verification": {"worker": {"receipt": "receipt"}}},
                                 {"evidence": "measurement", "source": "frozen"}, self.plan)
-        plan = SimpleNamespace(claim={"target": "pkg.A#m", "sha256": "csha", "statement": "s",
+        artifact = {"fixture": "adapter/A", "compileLibraries": ["a", "b"], "runtimeLibraries": ["a", "b"],
+                    "libraries": {"a": {"sha256": "jar1"}, "b": {"sha256": "jar2"}}}
+        plan = SimpleNamespace(artifacts=[artifact], claim={"target": "pkg.A#m", "sha256": "csha", "statement": "s",
                                       "assume": None, "bounds": {"unwind": 8, "maxArrayLength": 4}})
         self.files.update({
             "measurement": {"job": "worker", "source": "frozen", "subject": "g", "classes": ["A"],
+                            "classpath": ["adapter", {"sha256": "jar1"}, {"sha256": "jar2"}],
                             "jvmSha256": "j", "adapterSha256": "digest", "claimsSha256": {"m": "csha"},
                             "scope": {"example": "390", "owner": "pkg.A", "unwind": 8, "bound": 4},
                             "runs": [{"engine": "native", "method": "m", "verdict": "verified",
@@ -90,10 +93,19 @@ class CampaignBindings(unittest.TestCase):
         })
         final = {"evidence": "measurement", "source": "frozen", "family": "390", "graph": "g", "method": "m",
                  "statement": "s", "guard": "", "classes": ["A"], "jvm": "j", "native": {"status": "proved"}}
-        with patch.object(Path, "rglob", return_value=[Path("Adapter.java")]):
+        def check():
+            return campaign._semantics(Path("."), Path("."), {"verification": {"worker": {"receipt": "receipt"}}},
+                                       final, plan)
+
+        with patch.object(Path, "rglob", autospec=True, return_value=[Path("Adapter.java")]) as files:
             with self.assertRaisesRegex(ValueError, "unqualified Java semantics decision"):
-                campaign._semantics(Path("."), Path("."), {"verification": {"worker": {"receipt": "receipt"}}},
-                                    final, plan)
+                check()
+            self.files["measurement"]["runs"][0]["stated"]["vacuity"]["status"] = "non-vacuous"
+            self.assertEqual(check()["status"], "established")
+            files.assert_called_with(Path("adapter/A").resolve(), "*.java")
+            self.files["measurement"]["classpath"][1:] = [{"sha256": "jar2"}, {"sha256": "jar1"}]
+            with self.assertRaisesRegex(ValueError, "classpath"):
+                check()
 
 
 if __name__ == "__main__":
