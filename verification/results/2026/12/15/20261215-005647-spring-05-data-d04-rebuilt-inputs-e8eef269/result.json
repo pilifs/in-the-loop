@@ -1,0 +1,431 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269",
+  "title": "D04: rebuilt-inputs on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.2s, peak 44.2 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269.json",
+    "sha256": "59380602d50f1a7cefa9ca402ff4304a152b5e5bcc7b90b642fd5f2d884b3fd1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269",
+      "title": "D04: rebuilt-inputs on the prepared inputs",
+      "description": "A task of the setup spring-05-data (request verification/setups/spring-05-data/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a684ccd249c30db8b97943b8ccf968988bf6111acc3911cdf516836fd36e65d3.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "spring-05-data"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "D04",
+      "batch": {
+        "id": "spring-05-data",
+        "row": "D04-rebuilt-inputs",
+        "work": "e8eef269f2ee935ed840264460a027305b4480ee98cc8482c15ab1e20092364d"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/spring-05-data.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-15T00:56:47+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "a684ccd249c30db8b97943b8ccf968988bf6111acc3911cdf516836fd36e65d3"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "2G",
+        "duration": "5m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "verify-rebuilt",
+          "run": "python3 jobs/rebuild.py --verify verification/setups/spring-05-data/out/D04/rebuilt-inputs",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/spring-05-data/out/D04/rebuilt-inputs/rebuilt.json"
+      ]
+    }
+  },
+  "sourceCommit": "c9533c41b99ecb2eacf056008492f0c0048cd251",
+  "runnerRoles": {
+    "source": "c9533c41b99ecb2eacf056008492f0c0048cd251",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "29306d88a90f1ef1f2e2643334dd159035fb6078",
+        "digest": "2318c066c3eebf0706e5b9c3142270833e743959f20b2063c5dbc043231efd5e",
+        "formatLevel": 8
+      },
+      "inputs": [
+        {
+          "key": "a684ccd249c30db8b97943b8ccf968988bf6111acc3911cdf516836fd36e65d3",
+          "bundleDigest": "a4ef696918ab758a66e38a2c708460f6816bf8423b08fdce75a426bd1ae9e236",
+          "resolvedBy": {
+            "job": "20261215-020705-resolve-a684ccd249c3-d04-rebuild-its-unr",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "29306d88a90f1ef1f2e2643334dd159035fb6078",
+        "digest": "2318c066c3eebf0706e5b9c3142270833e743959f20b2063c5dbc043231efd5e",
+        "formatLevel": 8
+      }
+    }
+  },
+  "startedAt": "2026-12-15T02:13:13+00:00",
+  "finishedAt": "2026-12-15T02:13:49+00:00",
+  "wallSeconds": 36.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 894859,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "2318c066c3eebf0706e5b9c3142270833e743959f20b2063c5dbc043231efd5e",
+      "commit": "29306d88a90f1ef1f2e2643334dd159035fb6078",
+      "formatLevel": 8
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 46301184,
+    "wallSeconds": 0.2,
+    "cpuSeconds": 0.2,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "verify-rebuilt",
+      "run": "python3 jobs/rebuild.py --verify verification/setups/spring-05-data/out/D04/rebuilt-inputs",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 0.201,
+      "cpuSeconds": 0.169,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 46301184,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-verify-rebuilt.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/spring-05-data/out/D04/rebuilt-inputs/rebuilt.json",
+      "change": "added",
+      "bytes": 1569,
+      "sha256": "319d10098dd283b917290ec0c21e8afea67dc759bb30500aa61f9aff68b860aa",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-15T02:16:21+00:00",
+    "applied": [
+      "verification/setups/spring-05-data/out/D04/rebuilt-inputs/rebuilt.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "8aef447c5bea03a7219b7b9b62e34e91b447b1803440ba3f3cb08c003f925e0c",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 3709513728
+    }
+  },
+  "attempt": {
+    "id": "20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269.001.b30dc0",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269/001-b30dc0",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "a684ccd249c30db8b97943b8ccf968988bf6111acc3911cdf516836fd36e65d3",
+      "view": "/srv/in-the-loop/proof-data/work/20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269/20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269.001.b30dc0/readiness/a684ccd249c30db8",
+      "env": "SPRING05_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269/20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269.001.b30dc0/readiness/a684ccd249c30db8/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269/20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269.001.b30dc0/readiness/a684ccd249c30db8/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269/20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269.001.b30dc0/readiness/a684ccd249c30db8/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_REBUILT_TREE": "/srv/in-the-loop/proof-data/inputs/ordinary/readiness/produced/fe0d8f3d6ef73b00ba83411b3bff8140c39e67ccf9446864d7635a8bef534b71",
+        "ITL_REBUILT_DIGEST": "fe0d8f3d6ef73b00ba83411b3bff8140c39e67ccf9446864d7635a8bef534b71"
+      },
+      "bundleDigest": "a4ef696918ab758a66e38a2c708460f6816bf8423b08fdce75a426bd1ae9e236",
+      "receiptAt": "2026-12-15T02:13:11+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "~/.local/share/in-the-loop/proof-views/projects/github.com/spring-projects/spring-data-build/mirror.git",
+          "verified": false
+        },
+        {
+          "path": "~/.local/share/in-the-loop/proof-views/projects/github.com/spring-projects/spring-data-commons/mirror.git",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261215-020705-resolve-a684ccd249c3-d04-rebuild-its-unr",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0.202,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 36.1,
+  "declared": [
+    {
+      "path": "verification/setups/spring-05-data/out/D04/rebuilt-inputs/rebuilt.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269.001.b30dc0"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 4586.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 36.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 36.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 0.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-15T02:06:08+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-15T02:07:43+00:00",
+      "admittedAt": "2026-12-15T02:13:13+00:00",
+      "startedAt": "2026-12-15T02:13:13+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 330.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 425.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261215-020705-resolve-a684ccd249c3-d04-rebuild-its-unr for readiness a684ccd249c3 has not finished",
+          "at": "2026-12-15T02:07:46+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T021349Z-7094090aa4552828",
+      "outputs": "20261215T021349Z-735016646d15e3a9",
+      "diff": "20261215T021349Z-7537940922775a56"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269.001.b30dc0",
+    "generation": "bd140bf7790c74e1490817ca1b632021",
+    "access": "ordinary",
+    "review": {
+      "members": 40,
+      "bytes": 724596,
+      "allocation": "d78bade6564b596a730f322ac6509305",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 254302666752,
+    "peakBytes": 3709497344,
+    "endBytes": 3709497344,
+    "retainedBytes": 3709497344,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3709476864,
+        "bytes": 3709476864,
+        "inodes": 142345
+      }
+    }
+  }
+}
