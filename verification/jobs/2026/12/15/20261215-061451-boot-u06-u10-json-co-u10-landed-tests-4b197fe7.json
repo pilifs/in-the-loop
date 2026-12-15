@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-061451-boot-u06-u10-json-co-u10-landed-tests-4b197fe7",
+  "title": "U10: landed-tests on the prepared inputs",
+  "description": "A task of the setup boot-u06-u10-json-conversion (request verification/setups/boot-u06-u10-json-conversion/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6d6090ad43abe3041cf21daccf23187e8f5b136d9102575659839f9fb6d363fc.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "boot-u06-u10-json-conversion"
+    ],
+    "proof-producer": [
+      "prep-boot-u06-u10-json-conversion-9a885ba00aa1"
+    ],
+    "proof-family": [
+      "boot-u06-u10-json-conversion"
+    ],
+    "early-setup": [
+      "9a885ba00aa14af796d29a9aedd22b50"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "U10",
+  "batch": {
+    "id": "boot-u06-u10-json-conversion",
+    "row": "U10-landed-tests",
+    "work": "4b197fe72f45b6c7244db2880e57ebe978fa527f99a87ce9122f0adca9f09100"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u06-u10-json-conversion.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "run": "prep-boot-u06-u10-json-conversion-9a885ba00aa1",
+    "phase": "setup",
+    "at": "2026-12-15T06:14:51+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "6d6090ad43abe3041cf21daccf23187e8f5b136d9102575659839f9fb6d363fc"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u06-u10-json-conversion/cases/U10.json fix verification/setups/boot-u06-u10-json-conversion/out/U10/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/boot-u06-u10-json-conversion/out/U10/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u06-u10-json-conversion/cases/U10.json parent verification/setups/boot-u06-u10-json-conversion/out/U10/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u06-u10-json-conversion/cases/U10.json transplant verification/setups/boot-u06-u10-json-conversion/out/U10/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/boot-u06-u10-json-conversion/out/U10/landed-tests/tests-fix.json",
+    "verification/setups/boot-u06-u10-json-conversion/out/U10/landed-tests/artifacts-fix.json",
+    "verification/setups/boot-u06-u10-json-conversion/out/U10/landed-tests/tests-parent.json",
+    "verification/setups/boot-u06-u10-json-conversion/out/U10/landed-tests/artifacts-parent.json",
+    "verification/setups/boot-u06-u10-json-conversion/out/U10/landed-tests/tests-transplant.json"
+  ],
+  "format": 9
+}
