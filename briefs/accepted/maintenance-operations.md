@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: maintenance-operations
-revision: 1
-definitionSha256: 357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0
-predecessor: null
+revision: 2
+definitionSha256: b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910
+predecessor: 357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0
 recordKind: runnable
 ---
 
@@ -122,6 +122,12 @@ The watcher retains scope and judgment over intake, family turns, dispatch, run 
 * [Settlement][work] currently makes all retrying metrics due on a successful transfer. Target wakes to relevant upstream waits, including assembly complete while upload remains pending. Preserve backoff for unrelated failures and the oldest uncovered metrics deadline. Keep the existing lease renewal, interrupt cleanup and failure limits. Record bounded per-attempt timing and reason codes without retaining raw exception text in the view.
 * Show heartbeat, last successful pass, active operation, loaded and admitted code digests and restart requirement. Today the [service contract][spec] calls for a restart after changes and the [watcher checks blocked deliveries manually][manual]. Borrow [the queue's code handover checks][reload]. At a settled boundary preflight a fresh interpreter against a clean, admitted, compatible implementation, recheck the generation and allow one controlled handover when enabled. On dirty files, an incompatible schema or a failed preflight, report the required intervention. Prevent restart loops, mixed handlers and duplicate owners. Never reopen blocked rows on a restart.
 
+## December 15 follow-up on reviewed landings and family turns
+
+Validate the tactical delivery merge with a small disposable replay. For `proof-backlog-stages-2-3`, the line recorded the review launch at 16:08 UTC and the reviewer recorded notes at 16:15. Both wrote the same durable brief. The writer refused the conflict. The queue correctly refused a manual catch-up merge because the reviewed head had changed. Use base `96e43184`, line `7dc3c4ca`, reviewed head `3669cfe8` and the saved resolution `76e5505d` as references. The saved merge is a comparison fixture only. Verify the exact reviewed head lands once with all launches, notes and changelog entries, even after line movement or lost acknowledgment. Reject changed definitions, conflicting event IDs and unreviewed work. Assess whether replaying immutable delivery events or separating delivery from the definition would reduce conflicts without weakening the review gate.
+
+Exercise the related failure in the same replay. A failed domain landing left the shared `foundation-domain-streams` workspace occupied. The next brief, `maintenance-operations`, then failed to start. The watcher reported twice having to request a family turn manually after a stale problem persisted. Distinguish a live blocker from a previous failure. Show the owner, current cause and next safe action in the work list. Test recovery after the cause clears, preserving holds, generation, review receipts and the single active owner. Check that a retry cannot double-launch or land twice. Implement a bounded recovery fix if the evidence supports it, or document the remaining decision and proposed design in the results. Keep live remediation and phase landing with the watcher.
+
 ## Acceptance and rollout
 
 Extend the [writer workflow][writersuite], [review][reviewsuite] and [queue keeper][keepersuite] fixtures. Use injected clocks, independent receipt readback, isolated refs, temporary spools and stand-in runners. Follow repository test tiers and queue heavy rehearsals as jobs. Use the same input stream, machine budget and policy for each comparison. Record the actual baselines, sample counts, p50, p95, maxima, cold starts and unknowns. The following performance goals are proposed acceptance targets.
@@ -208,11 +214,11 @@ Hand the watcher a staged pilot plan. Start with corrected classification and re
     "family": null,
     "intent": "product",
     "lineage": {
-      "kind": "commissioned"
+      "kind": "amendment"
     },
-    "predecessor": null,
+    "predecessor": "357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0",
     "queueName": "maintenance-operations",
-    "revision": 1
+    "revision": 2
   },
   "members": {},
   "prompts": {
@@ -445,8 +451,8 @@ Hand the watcher a staged pilot plan. Start with corrected classification and re
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `maintenance-operations` · **Revision:** `1` · **Record kind:** `runnable`
-- **Definition SHA-256:** `357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0`
+- **Brief ID:** `maintenance-operations` · **Revision:** `2` · **Record kind:** `runnable`
+- **Definition SHA-256:** `b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910` · **Predecessor:** `357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0`
 
 ### Runs and Results
 
@@ -468,6 +474,7 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-15T16:06:23Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | The user chose Astra 6.3 at ultra for the domain with handover at 550k, two review cycles, and placed it next after proof-backlog-stages-2-3… |
+| 2026-12-15T17:24:08Z | 1 → 2 | settings-change | Codex thread 01a252e4-85e7-7873-b8c8-5e8a76d69744 | body, identity.lineage.kind | Add the December 15 reviewed landing and stale family-turn recovery incident to maintenance validation |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -479,6 +486,10 @@ Not yet executed.
     "ev-43c47b9db1100376": {
       "at": "2026-12-15T16:06:23Z",
       "kind": "created"
+    },
+    "ev-deb7a262454ab1ec": {
+      "at": "2026-12-15T17:24:08Z",
+      "kind": "settings-change"
     }
   },
   "briefId": "maintenance-operations",
@@ -499,9 +510,49 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "The user chose Astra 6.3 at ultra for the domain with handover at 550k, two review cycles, and placed it next after proof-backlog-stages-2-3."
+    },
+    {
+      "actor": "Codex thread 01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "affected": [
+        "body",
+        "identity.lineage.kind"
+      ],
+      "at": "2026-12-15T17:24:08Z",
+      "bodyDiff": [
+        "--- rev-1",
+        "+++ rev-2",
+        "@@ -113,6 +113,12 @@",
+        " * [Settlement][work] currently makes all retrying metrics due on a successful transfer. Target wakes to relevant upstream waits, including assembly complete while upload remains pending. Preserve backoff for unrelated failures and the oldest uncovered metrics deadline. Keep the existing lease renewal, interrupt cleanup and failure limits. Record bounded per-attempt timing and reason codes without retaining raw exception text in the view.",
+        " * Show heartbeat, last successful pass, active operation, loaded and admitted code digests and restart requirement. Today the [service contract][spec] calls for a restart after changes and the [watcher checks blocked deliveries manually][manual]. Borrow [the queue's code handover checks][reload]. At a settled boundary preflight a fresh interpreter against a clean, admitted, compatible implementation, recheck the generation and allow one controlled handover when enabled. On dirty files, an incompatible schema or a failed preflight, report the required intervention. Prevent restart loops, mixed handlers and duplicate owners. Never reopen blocked rows on a restart.",
+        " ",
+        "+## December 15 follow-up on reviewed landings and family turns",
+        "+",
+        "+Validate the tactical delivery merge with a small disposable replay. For `proof-backlog-stages-2-3`, the line recorded the review launch at 16:08 UTC and the reviewer recorded notes at 16:15. Both wrote the same durable brief. The writer refused the conflict. The queue correctly refused a manual catch-up merge because the reviewed head had changed. Use base `96e43184`, line `7dc3c4ca`, reviewed head `3669cfe8` and the saved resolution `76e5505d` as references. The saved merge is a comparison fixture only. Verify the exact reviewed head lands once with all launches, notes and changelog entries, even after line movement or lost acknowledgment. Reject changed definitions, conflicting event IDs and unreviewed work. Assess whether replaying immutable delivery events or separating delivery from the definition would reduce conflicts without weakening the review gate.",
+        "+",
+        "+Exercise the related failure in the same replay. A failed domain landing left the shared `foundation-domain-streams` workspace occupied. The next brief, `maintenance-operations`, then failed to start. The watcher reported twice having to request a family turn manually after a stale problem persisted. Distinguish a live blocker from a previous failure. Show the owner, current cause and next safe action in the work list. Test recovery after the cause clears, preserving holds, generation, review receipts and the single active owner. Check that a retry cannot double-launch or land twice. Implement a bounded recovery fix if the evidence supports it, or document the remaining decision and proposed design in the results. Keep live remediation and phase landing with the watcher.",
+        "+",
+        " ## Acceptance and rollout",
+        " ",
+        " Extend the [writer workflow][writersuite], [review][reviewsuite] and [queue keeper][keepersuite] fixtures. Use injected clocks, independent receipt readback, isolated refs, temporary spools and stand-in runners. Follow repository test tiers and queue heavy rehearsals as jobs. Use the same input stream, machine budget and policy for each comparison. Record the actual baselines, sample counts, p50, p95, maxima, cold starts and unknowns. The following performance goals are proposed acceptance targets."
+      ],
+      "changes": [
+        {
+          "after": "amendment",
+          "before": "commissioned",
+          "field": "identity.lineage.kind"
+        }
+      ],
+      "eventId": "ev-deb7a262454ab1ec",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910",
+      "newRevision": 2,
+      "priorDefinitionSha256": "357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0",
+      "priorRevision": 1,
+      "reason": "Add the December 15 reviewed landing and stale family-turn recovery incident to maintenance validation"
     }
   ],
-  "definitionSha256": "357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0",
+  "definitionSha256": "b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
