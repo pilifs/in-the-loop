@@ -17,6 +17,8 @@ between two briefs is one command.
   ~/code/scripts/analysis/queue/     legacy inbox, imported on next only with BRIEF_QUEUE_INBOX set
 
 Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
+  preparation [--concurrency N] [--ahead N] [--pause|--resume] [--preview]
+                                forecast or configure advance preparation of briefs marked earlySetup=yes
 
   add BRIEF [--name NAME] [--first | --after NAME | --before NAME] [--no-setup] [--no-review] [--generate] [KEY=VALUE ...]
         put a brief on the queue: its copy goes into llm-dlc/loops/ unchanged and is committed. KEY=VALUE overrides a
@@ -180,6 +182,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import copy
 from datetime import datetime, timezone
 from types import SimpleNamespace
 import fcntl
@@ -199,6 +202,8 @@ import brief_batch
 import brief_records
 import brief_inbox
 import brief_intake
+import early_setup
+import early_dispatch
 import batch_queue
 import batch_commands
 import batch_rollout
@@ -215,6 +220,7 @@ import proving
 import round_handoff
 import rounds
 import run_common
+import queue_settings
 from queue_settings import (AGENTS, BY_KIND, DEFAULTS, FORKING_CLIENTS, HANDOVER, KINDS, KINDS_SCHEMA, KIND_KEYS,
                             KIND_PROMPT, LOOPS, PHASE_KEYS, PROMPT_TEMPLATE, PROOF_KINDS, Problem, SETTINGS_BY, name_for, placed,
                             TEXT_KEYS, TEXT_MAX, agents_of, brief_kinds, checked, checked_agents, checked_kind,
@@ -299,13 +305,26 @@ def queue_lock(root: Path, what: str | None = None, wait: float | None = None):
     return queue_state.queue_lock(root, what or COMMAND, LOCK_WAIT if wait is None else wait, actor=who(), say=_said)
 
 
+@contextlib.contextmanager
 def locked(root: Path, what: str | None = None):
-    return queue_state.locked(root, what, lock=queue_lock, reader=read)
+    with queue_lock(root, what):
+        queue_state.recover_audit(root)
+        data = read(root)
+        before = copy.deepcopy(data)
+        with queue_state.collecting() as events:
+            yield data
+            preparing = early_setup.relevant(before) or early_setup.relevant(data)
+            if preparing:
+                early_setup.reconcile(root, data)
+                revoke_before_save(root, before, data)
+            queue_state.write(root, data, before=before, events=events)
+            if preparing:
+                write_gate(root, data)
 
 
 class Working(queue_state.Working):
     def __init__(self, root: Path):
-        super().__init__(root, lock=queue_lock, reader=read)
+        super().__init__(root, lock=queue_lock, reader=read, before_write=revoke_before_save)
 
 
 @contextlib.contextmanager
@@ -491,6 +510,11 @@ def front_matter(text: str) -> dict:
     return out
 
 
+def queue_defaults_for_display(data):
+    """Per-brief permission cannot be configured as a queue default."""
+    return {k: v for k, v in {**DEFAULTS, **data["defaults"]}.items() if k != "earlySetup"}
+
+
 def ran_with(entry: dict, s: dict, base: dict, origin: dict, phase: str) -> dict:
     """What a run's record names of the settings it was started with (PHASE_KEYS): the entry, the phase, the kind (a
     Proof Workflow phase's own), and each setting with where it came from. S is what the run is started with and BASE
@@ -506,6 +530,9 @@ def ran_with(entry: dict, s: dict, base: dict, origin: dict, phase: str) -> dict
                   "requestedEnvelope": {"memory": s.get("memory"),
                                         "cycles": s.get("reviewCycles" if phase == "review" else "cycles")},
                   "definitionSha256": durable["definitionSha256"]} if durable else {})}
+    if phase == "setup" and s.get("earlySetup") == "yes":
+        record["settings"]["earlySetup"] = "yes"
+        record["from"]["earlySetup"] = origin.get("earlySetup", "entry")
     if durable and durable.get("artifacts", {}).get("enabled"):
         record["artifacts"] = durable["artifacts"]
     texts = [k for k in (("first", "continue") if phase == "domain"
@@ -548,6 +575,8 @@ def lane(data: dict) -> list[dict]:
             break
         if e in out or families.waiting_parent(e):
             continue
+        if early_setup.enabled(e) or e.get("preparation"):
+            break
         s = effective(data, e) if not e.get("project") and not e.get("wholeBrief") and e.get(SETTINGS_BY) == "kind" else None
         if s is None or s["kind"] != kind or s["generate"] != "none" or s["client"] not in FORKING_CLIENTS:
             break
@@ -988,6 +1017,8 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
                 if durable_doc is not None
                 else ({SETTINGS_BY: "kind"} if data.get("kinds") else {})),
              **({"auto": auto} if auto else {})}
+    if early_setup.enabled(entry):
+        queue_settings.validate_early_setup(effective(data, entry), entry)
     if family:
         families.assign(entry, family, method="named when it was queued", by=who(), at=now())
     from writer_workspace import configured
@@ -1528,19 +1559,36 @@ def gate_file(root: Path) -> Path:
     return family_gate.file(store, root / "verification" / ".state")
 
 
-def write_gate(root: Path, data: dict) -> None:
+def revoke_before_save(root, before, after):
+    """Remove old permits first. A crash can delay work until the next poll, never grant withdrawn work."""
+    if not early_setup.relevant(before):
+        return
+    old = early_setup.permits(before)
+    new = early_setup.permits(after)
+    if any(ticket not in kept for previous, kept in zip(old, new) for ticket in previous):
+        write_gate(root, before, allowed=new)
+
+
+def write_gate(root: Path, data: dict, *, allowed=None) -> None:
     """Tell the runner the selection: written when it differs from what is on file, so a look that changes nothing
     writes nothing."""
     import family_gate
     rec = data.get("families") or {}
     path = gate_file(root)
-    wanted = (rec.get("active"), families.parked(data), rec.get("epoch"))
+    early, foreground = early_setup.permits(data)
+    if allowed is not None:
+        early = [ticket for ticket in early if ticket in allowed[0]]
+        foreground = [ticket for ticket in foreground if ticket in allowed[1]]
+    wanted = (rec.get("active"), families.parked(data), rec.get("epoch"), early, foreground)
     on_file = family_gate.read(path)
-    if on_file and "unreadable" not in on_file and (on_file.get("active"), on_file.get("parked"), on_file.get("epoch")) == wanted:
+    if on_file and "unreadable" not in on_file and (
+            on_file.get("active"), on_file.get("parked"), on_file.get("epoch"),
+            on_file.get("early", []), on_file.get("foreground", [])) == wanted:
         return
-    if not rec.get("active") and on_file is None:
+    if not rec.get("active") and on_file is None and not early and not foreground:
         return
-    family_gate.write(path, active=wanted[0], parked=wanted[1], epoch=wanted[2], by=who(), at=now(), why=(rec.get("turn") or {}).get("why"))
+    family_gate.write(path, active=wanted[0], parked=wanted[1], epoch=wanted[2], by=who(), at=now(),
+                      why=(rec.get("turn") or {}).get("why"), early=early, foreground=foreground)
 
 
 def turn(root: Path, data: dict, report: dict, last: dict | None = None) -> dict | None:
@@ -1555,7 +1603,12 @@ def turn(root: Path, data: dict, report: dict, last: dict | None = None) -> dict
         log(root, "family", None, **changed_)
         report.setdefault("families", []).append(changed_)
     try:
-        write_gate(root, data)
+        if early_setup.relevant(data):
+            # A concurrent edit can revoke a ticket during an ordinary turn.
+            with queue_lock(root, "checking the setup permits for this turn"):
+                write_gate(root, data, allowed=early_setup.permits(read(root)))
+        else:
+            write_gate(root, data)
     except OSError as exc:
         report.setdefault("roundProblems", []).append(f"the family gate could not be written: {exc}")
     return changed_
@@ -2368,8 +2421,12 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
                            + (f" and its pre-landing review run {review_run}" if review_run else "")
                            + " before landing its work.")
                 from writer_workspace import queue_landing
-                with queue_landing(root, entry) if name == "domain-land" else contextlib.nullcontext():
-                    out = run_tool(root, "land", run)
+                if name == "setup-land" and early_setup.adopted(entry):
+                    with early_setup.landing(root, entry):
+                        out = run_tool(root, "land", run)
+                else:
+                    with queue_landing(root, entry) if name == "domain-land" else contextlib.nullcontext():
+                        out = run_tool(root, "land", run)
         finally:
             if timing is not None and getattr(timing, "record", None):
                 queue_state.phase_log(entry, "landings").append(landing_timing.brief(timing.record))
@@ -2461,10 +2518,25 @@ def reuse_setup(root, data, entry):
     return True
 
 
+def launch_setup(root, entry, s, run, common):
+    own = []  # the entry's own setup texts: the setup command fills in the brief and the record, as in its template
+    for key, flag in (("setupFirst", "--prompt-file"), ("setupContinue", "--continue-file")):
+        if s.get(key):
+            folder = Path.home() / ".cache" / "in-the-loop" / "prompts"
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / f"{entry['name']}-{key}.txt").write_text(s[key] + "\n")
+            own += [flag, str(folder / f"{entry['name']}-{key}.txt")]
+    return run_tool(root, "setup", run, "--brief", entry["copy"], "--client", s.get("setupClient", single_run.SETUP_CLIENT), "--model", s["setup"], "--effort", s["setupEffort"], *common, *own)
+
+
 def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool) -> dict | None:
     """Do one step. None means it is done; a dict means stop here (a run started, or one is under way or stopped)."""
     if name in START_STEPS and (entry.get("intake") or {}).get("pending"):
         return {"waitingFor": "intake", "next": f"brief_queue.py intake resume {entry['name']}"}
+    if name == "setup-start" and entry.get("preparation"):
+        result = early_dispatch.take(sys.modules[__name__], root, data, entry)
+        if result is not False:
+            return None if result is True else result
     if name == "setup-start" and entry.get("project"):
         directory = root / entry["project"]
         pair = json.loads((directory / "comparison.json").read_bytes())
@@ -2510,14 +2582,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             record_generate_session(data, s, out.get("session") or session)
             began = out.get("session") or session
         elif kind == "setup":
-            own = []  # the entry's own setup texts: the setup command fills in the brief and the record, as in its template
-            for key, flag in (("setupFirst", "--prompt-file"), ("setupContinue", "--continue-file")):
-                if s.get(key):
-                    folder = Path.home() / ".cache" / "in-the-loop" / "prompts"
-                    folder.mkdir(parents=True, exist_ok=True)
-                    (folder / f"{entry['name']}-{key}.txt").write_text(s[key] + "\n")
-                    own += [flag, str(folder / f"{entry['name']}-{key}.txt")]
-            out = run_tool(root, "setup", run, "--brief", entry["copy"], "--client", s.get("setupClient", single_run.SETUP_CLIENT), "--model", s["setup"], "--effort", s["setupEffort"], *common, *own)
+            out = launch_setup(root, entry, s, run, common)
         else:
             first, cont = prompt_files(root, entry, s)
             # `previous` is the last session of the same kind and client for an entry queued under the kinds'
@@ -2576,7 +2641,10 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             if entry.get("agent"):  # what the run's own record says of it: whose agent it is, where, and what it was forked from
                 ran["agent"] = {**entry["agent"], **({"forkOf": forked["parent"], "forkedAt": forked["at"]} if forked else {})}
                 common[-1] = json.dumps(ran, sort_keys=True)
-            if not entry.get("project") and ran.get("watcherLanding") and WORK is not None and WORK.data is data:
+            # The writer reads the approved input from the durable queue.
+            # Publish setup annotations even when this brief skips review.
+            if (not entry.get("project") and WORK is not None and WORK.data is data and
+                    (ran.get("watcherLanding") or (entry.get("approvedBrief") or {}).get("annotations"))):
                 WORK.reserve_domain(entry, run)
             out = run_tool(root, "start", run, "--prompt-file", first, "--continue-file", cont, "--brief", entry["copy"],
                            "--client", s["client"], "--model", s["model"], "--effort", s["effort"], *common,
@@ -2612,6 +2680,8 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
     if name == "review-start":
         return _start_review_step(root, data, entry, s, finished)
     if name in ("generate-land", "setup-land", "domain-land"):
+        if name == "setup-land" and early_setup.adopted(entry):
+            return land_phase(root, data, entry, name, True)
         return land_phase(root, data, entry, name, finished)
     if name == "brief":
         return written_brief(root, data, entry)
@@ -2716,6 +2786,8 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                    + (f" The handoff {destination.relative_to(root)} is pinned by {kept} and stands as it was"
                       + (f"; as it stands it is refused ({refused}), and the setup is not sent back for a file it cannot change."
                          if refused else ".") if entry.get("project") and kept else ""))
+        if early_setup.adopted(entry):
+            early_setup.change(entry, "consumed", consumedAt=now())
         if back:
             # Counted here, where the return is made: whoever continues the run, it is not sent back a second time.
             proof_line.owe(entry, run, "handoff", refused, legs=legs, at=now())
@@ -3418,6 +3490,9 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
         # Selection, resolution of a bare --finished and execution share the
         # handover lock, including a restart into code the phase just landed.
         carry = (carried or {}).get("finish")
+        if isinstance(finished, str) and not carry:
+            if result := early_dispatch.accept(sys.modules[__name__], root, finished):
+                return result
         if not (finished or acknowledge or carry) or not (authority := configured(root)):
             return next_steps(root, finished, carried, **options)
         import writer_runs
@@ -3430,14 +3505,18 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
 
         return writer_runs.finish(authority, root, finished, acknowledge, advance, bind=True, carry=carry)
 
-    return queue_dispatch.advance(root, finished, begin=next_context, steps=dispatch, merge_report=merged_report,
-                                  acknowledge=acknowledge, parked=parked, resume_run=resume_run, wait=wait)
+    result = queue_dispatch.advance(root, finished, begin=next_context, steps=dispatch, merge_report=merged_report,
+                                    acknowledge=acknowledge, parked=parked, resume_run=resume_run, wait=wait)
+    if not any(key in result for key in ("busy", "refused", "failedAt", "logNotCommitted")):
+        if events := early_dispatch.poll(sys.modules[__name__], root):
+            result["preparations"] = events
+    return result
 
 
 # -- a wait on the queue itself
 
 # What a look of `watch` returns at once: something was landed, started, settled, set aside or returned.
-WATCH_EVENTS = ("steps", "startedRuns", "started", "reviewPending", "done", "deadLettered", "unblocked", "refusedLandings", "families", "released",
+WATCH_EVENTS = ("preparations", "steps", "startedRuns", "started", "reviewPending", "done", "deadLettered", "unblocked", "refusedLandings", "families", "released",
                 "settledRounds", "awaitingRounds", "budgetStopped", "reconciled", "handoffsKept", "failedAt", "heldAfter")
 WATCH_LOOK = 30.0
 
@@ -3522,6 +3601,9 @@ def watch_look(root: Path) -> dict | None:
         flags["jobActions"] = added
     if flags.get("unlanded"):
         flags["unlanded"] = [row for row in unlanded if {k: v for k, v in row.items() if k != "minutes"} in flags["unlanded"]]
+    if not dispatches and early_setup.relevant(data):
+        if activity := early_dispatch.poll(sys.modules[__name__], root):
+            events["preparations"] = activity
     if intake := brief_inbox.notice(root, data):
         flags["intake"] = intake
     if not events and not flags:
@@ -4007,7 +4089,13 @@ def describe(root: Path) -> dict:
     waiting = [w for w in waiting if Path(w).expanduser().resolve() not in known]
     sessions = queue_state.legacy_sessions(data)
     review_last = {c: row["last"] for c, row in (queue_state.session_history(data).get("review") or {}).items() if row.get("last")}
-    return {"queue": rows, "queueFile": str(root / QUEUE), "assembly": data.get("assembly"), "inboxNotYetAdded": waiting,
+    if early_setup.relevant(data):
+        by_name = {e["name"]: e for e in data["entries"]}
+        for row in rows:
+            if e := by_name.get(row.get("name")):
+                row.update(earlySetup="yes" if early_setup.enabled(e) else "no", preparation=early_setup.status(e))
+    return {**({"preparationQueue": early_setup.summary(data)} if early_setup.relevant(data) or data.get("earlySetup") else {}),
+            "queue": rows, "queueFile": str(root / QUEUE), "assembly": data.get("assembly"), "inboxNotYetAdded": waiting,
             "deadLetter": dead_letter.rows(root, data), "heldBatches": dead_letter.holds(root),
             "costly": costly(root, data),
             # Whom the queue works for, and the rounds briefs delegated (families.py, round_handoff.py).
@@ -4020,7 +4108,7 @@ def describe(root: Path) -> dict:
             "lastSession": sessions.get("lastSession"), "lastSessions": sessions.get("lastSessions") or {},
             "lastGenerateSession": sessions.get("lastGenerateSession"),
             **({"lastReviewSessions": review_last} if review_last else {}),
-            "defaults": {**DEFAULTS, **data["defaults"]}}
+            "defaults": queue_defaults_for_display(data)}
 
 
 def cmd_report(root: Path) -> list[dict]:
@@ -4954,6 +5042,8 @@ def cli_set(root: Path, args: argparse.Namespace):
         _check_unflagged_session(data, over.get("reviewSession"), f"{args.name} reviewSession")
         freed = queue_state.discard_field(e, "generatorRun", None) if freed else None
         if "run" in over:
+            if e.get("preparation") and "notes" not in e["done"]:
+                raise Problem("cannot replace the selected preparation during its handoff")
             kind = next((k for k in ("review", "domain", "setup", "generate") if f"{k}-start" in e["done"] or e["state"] == k),
                         "generate" if e.get("brief") else "setup")
             single_run.Run(root, over["run"])
@@ -4967,7 +5057,14 @@ def cli_set(root: Path, args: argparse.Namespace):
                           f"new round, on a position that names that client")
         if over.get("review") == "none" and _watcher_landing_active(root, e):
             raise Problem("review is pinned by the active domain run; waive it with `brief_queue.py waive-review` instead of setting review=none")
+        if "earlySetup" in over and (e["runs"] or e["done"] or e["state"] != "queued"):
+            raise Problem("early setup is a choice for an unstarted brief")
+        if early_setup.adopted(e):
+            if set(over) & {"setup", "setupClient", "setupEffort", "setupFirst", "setupContinue", "cycles", "memory"}:
+                raise Problem("cannot replace the selected preparation during its handoff")
         queue_state.settings_of(e).update(over)
+        if early_setup.enabled(e):
+            queue_settings.validate_early_setup(effective(data, e), e)
         for (phase_, field_), key_ in rounds.SETTING_KEYS.items():
             # A member's resolved settings are what it starts with (proof_line.admit): a change made here is
             # one of them from now on, and its record says who made it.
@@ -5018,6 +5115,8 @@ def cli_set(root: Path, args: argparse.Namespace):
 
 def cli_defaults(root: Path, args: argparse.Namespace):
     given_pairs = settings(args.settings)
+    if "earlySetup" in given_pairs:
+        raise Problem("earlySetup is authorized on each brief, never through defaults")
     if given_pairs.get("proofMode") == brief_batch.MODE:
         raise Problem("whole-brief is opt-in until the real multi-PR session gate qualifies")
     if args.new and not args.kind:
@@ -5072,7 +5171,7 @@ def cli_defaults(root: Path, args: argparse.Namespace):
                   f"was there: `defaults --kind KIND {key}=...` changes it for them", file=sys.stderr)
     sessions = queue_state.legacy_sessions(state)
     review_last = {c: row["last"] for c, row in (queue_state.session_history(state).get("review") or {}).items() if row.get("last")}
-    print(json.dumps({**DEFAULTS, **state["defaults"], "lastSession": sessions.get("lastSession"),
+    print(json.dumps({**queue_defaults_for_display(state), "lastSession": sessions.get("lastSession"),
                       "lastSessions": sessions.get("lastSessions") or {},
                       "lastGenerateSession": sessions.get("lastGenerateSession"),
                       **({"lastReviewSessions": review_last} if review_last else {}),
@@ -5485,6 +5584,7 @@ def cli_report(root: Path, args: argparse.Namespace):
 
 
 COMMAND_HANDLERS = {
+    "preparation": lambda root, args: early_dispatch.cli(sys.modules[__name__], root, args),
     "batch": lambda root, args: batch_commands.cli(sys.modules[__name__], root, args),
     "brief": brief_records.cli,
     "add": cli_add,
@@ -5529,6 +5629,7 @@ def queue_parser() -> argparse.ArgumentParser:
     ap.add_argument("--root", type=Path, help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="command", required=True)
     batch_commands.parser(sub)
+    early_dispatch.parser(sub)
     brief_records.parser(sub)
     brief_intake.parser(sub)
 

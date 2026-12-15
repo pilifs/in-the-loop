@@ -10,7 +10,7 @@ import storage
 
 
 def capacity(router, requested, floor, recover, *, inodes=0, inode_floor=0, inode_recover=0,
-             reservations=None, enforce=False, path=None, collection=True):
+             reservations=None, enforce=False, path=None, collection=True, preview=False):
     """Charge future writes once per device. A worker samples its retained footprint separately.
     Each reservation names its own device and unused bytes/inodes; the OS already charged its writes.
     """
@@ -40,10 +40,10 @@ def capacity(router, requested, floor, recover, *, inodes=0, inode_floor=0, inod
                 reasons.append("inode recovery target")
         held = bool(reasons)
         since = float(previous[0]) if previous else time.time()
-        if held and not previous:
+        if held and not previous and not preview:
             db.execute("INSERT INTO settings VALUES(?,?)", (mark, str(since)))
             router.event(db, "capacity below floor", str(device))
-        if not held and previous:
+        if not held and previous and not preview:
             db.execute("DELETE FROM settings WHERE key=?", (mark,))
             router.event(db, "capacity recovered", str(device))
         return {"device": device, "heldSince": since if held else None, "constraints": reasons,
@@ -53,7 +53,7 @@ def capacity(router, requested, floor, recover, *, inodes=0, inode_floor=0, inod
                 "wouldDefer": held, "deferred": bool(enforce and held), "reservations": owed}
 
 
-def admission(router, settings, requested, running, state_dir, collection_device):
+def admission(router, settings, requested, running, state_dir, collection_device, *, spare=None):
     """Charge estimates and samples to their physical device. Coalesce roles that share a disk."""
     data_dev, os_dev = router.root.stat().st_dev, state_dir.stat().st_dev
     os_bytes, os_inodes = settings["disk_os_job_bytes"], settings["disk_os_job_inodes"]
@@ -79,7 +79,11 @@ def admission(router, settings, requested, running, state_dir, collection_device
             owed.append({"owner": job, "device": device, "unusedBytes": max(0, estimate - sample.get("bytes", 0)),
                          "unusedInodes": max(0, g["count"] - sample.get("inodes", 0))})
         floor, recover, inode_floor, inode_recover = g["floors"]
-        stats = capacity(router, g["size"], floor, recover, inodes=g["count"], inode_floor=inode_floor,
+        # A background job leaves one foreground reservation on each physical device.
+        # Its forecast must never create or clear the normal runner's low-capacity latch.
+        extra = (os_bytes if device == os_dev else 0) + (spare if device == data_dev else 0) if spare is not None else 0
+        stats = capacity(router, g["size"] + extra, floor, recover, inodes=g["count"] * (2 if spare is not None else 1),
+                         inode_floor=inode_floor, preview=spare is not None,
                          inode_recover=inode_recover, reservations=owed, enforce=settings["disk_mode"] == "enforce",
                          path=g["path"], collection=device == collection_device)
         observed.append({"role": "+".join(g["names"]), **stats})

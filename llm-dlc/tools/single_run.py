@@ -585,6 +585,14 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
     # The writer can retain the approved Markdown outside this checkout. Check
     # the inputs in the actual leg's workspace just before reserving the leg.
     queued_as = start_queue_record(a, data)
+    import early_setup
+    if (workspace or "").startswith(early_setup.PREFIX) or (queued_as or {}).get("earlySetup"):
+        if not queued_as or queued_as.get("phase") != "setup" or not ((extra or {}).get("setup") or data.get("setup")):
+            raise Problem("an advance preparation workspace is reserved for its setup phase")
+        queue_data = queue_state.read(run.root)
+        owner = next((e for e in queue_data["entries"] if e["name"] == queued_as.get("entry")), None)
+        if why := early_setup.launch_refusal(run.root, queue_data, owner, run.name, queued_as.get("earlySetup"), workspace):
+            raise Problem(why)
     try:
         attachments = (queued_as or {}).get("artifacts")
         brief_artifacts.check(folder, attachments)
@@ -908,7 +916,10 @@ def _loop(run: Run) -> int:
             env[key] = os.environ[key]
     env.pop("ITL_SETUP_ROUTING_INDEX",None)
     env.pop("ITL_BRIEF_PHASE", None)
+    env.pop("ITL_EARLY_SETUP", None)
     phase_owner = data.get("queue") or {}
+    if phase_owner.get("phase") == "setup" and phase_owner.get("earlySetup"):
+        env["ITL_EARLY_SETUP"] = json.dumps(phase_owner["earlySetup"], sort_keys=True)
     if phase_owner.get("wholeBrief") and phase_owner.get("phase") in ("setup", "domain"):
         env["ITL_BRIEF_PHASE"] = json.dumps({"commission": phase_owner["wholeBrief"], "input": phase_owner["input"],
                                             "phase": phase_owner["phase"], "entry": phase_owner["entry"], "run": run.name})
@@ -1802,6 +1813,10 @@ def cmd_unhang(run: Run, min_age_minutes: float, dry_run: bool) -> int:
 def cmd_land(run: Run) -> int:
     data = run.read()
     workspace = data.get("workspace")
+    if (data.get("queue") or {}).get("earlySetup"):
+        import early_setup
+        if not early_setup.authorized(run.root, workspace, run.name, run_common.working_parents(run.folder)[0]):
+            raise Problem("only the watcher may land a prepared setup at the brief's foreground turn")
     if not workspace:
         raise Problem(f"the run {run.name} worked in this checkout: its commits are on this line already")
     if run.running():

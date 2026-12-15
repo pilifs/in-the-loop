@@ -69,6 +69,81 @@ class Intake(unittest.TestCase):
         (self.root / q.KINDS).unlink()
         self.assertEqual(q.effective(q.read(self.root), entry), view["settings"])
 
+    def test_early_setup_is_reviewed_pinned_and_changeable_before_the_foreground_run(self):
+        with self.assertRaisesRegex(q.Problem, "enabled setup"):
+            self.preview(self.args("--set", "earlySetup=yes"))
+        with self.assertRaisesRegex(q.Problem, "finished brief"):
+            self.preview(self.args("--set", "generateKind=product-planning", "--set", "generate=gpt-6.3-astra",
+                                   "--set", "setup=claude-opus-5-5", "--set", "earlySetup=yes"))
+        args = self.args("--set", "setup=claude-opus-5-5", "--set", "earlySetup=yes")
+        view = self.preview(args)
+        self.assertEqual(view["phases"]["setup"]["earlySetup"], "yes")
+        self.assertEqual(view["origins"]["earlySetup"], "review override")
+        self.assertNotEqual(view["preview"], self.preview(self.args("--set", "setup=claude-opus-5-5"))["preview"])
+        self.approve(args)
+        data = q.read(self.root)
+        row, = intake.listing(self.root, data, False)["queue"]
+        self.assertEqual(row["earlySetup"], "yes")
+        self.assertIn("preparation", row)
+        first = intake.show(q, self.root, data, SimpleNamespace(target="sample", content=False))
+        self.assertEqual(first["preparationQueue"], intake.early_setup.summary(data))
+        self.assertEqual(first["settings"]["earlySetup"], "yes")
+        update = self.args("--set", "earlySetup=no", "--reason", "Wait for other work", operation="update")
+        self.assertEqual(self.preview(update)["changes"]["earlySetup"], {"from": "yes", "to": "no"})
+        self.approve(update)
+        entry, = q.read(self.root)["entries"]
+        self.assertEqual(entry["durableBrief"]["pinnedSettings"]["earlySetup"], "no")
+        self.assertEqual(entry["durableBrief"]["revision"], 2)
+        self.assertEqual(entry["runs"], {})
+
+    def test_prepared_setup_survives_domain_edit_and_rechecks_replacement_on_recovery(self):
+        # The setup is separate from the foreground phase. A writer crash after
+        # reservation must leave enough input to judge the same attempt on retry.
+        self.approve(self.args("--set", "setup=claude-opus-5-5", "--set", "earlySetup=yes"))
+        with q.locked(self.root) as data:
+            entry, = data["entries"]
+            prep = {"run": "sample-early", "state": "ready", "generation": "b" * 32, "family": "sample",
+                    "workspace": "early-setup-" + "b" * 32, "input": intake.early_setup.inputs(self.root, data, entry),
+                    "prior": [{"run": "first-preparation", "state": "cancelled", "receipt": {"omitted": True}}]}
+            state.update_entry(entry, preparation=prep)
+        self.approve(self.args("--set", "effort=high", "--reason", "Domain tuning", operation="update"))
+        self.assertEqual(q.read(self.root)["entries"][0]["preparation"], prep)
+        replacement = self.root / "revised.md"
+        replacement.write_text("# Revised setup needs\n")
+        args = self.args("--body", str(replacement), "--reason", "Changed scope", operation="update")
+        self.commit.side_effect = RuntimeError("interruption")
+        with self.assertRaisesRegex(RuntimeError, "interruption"):
+            self.approve(args)
+        entry, = q.read(self.root)["entries"]
+        self.assertTrue(entry["intake"]["pending"])
+        self.assertEqual(entry["preparation"], prep)
+        self.commit.side_effect = None
+        delivery.finish(q, self.root, "sample")
+        row, = intake.listing(self.root, q.read(self.root), False)["queue"]
+        self.assertEqual(row["state"], "queued")
+        self.assertEqual(row["preparation"]["state"], "stale")
+        self.assertEqual(row["preparation"]["run"], prep["run"])
+        report = intake.show(q, self.root, q.read(self.root), SimpleNamespace(target="sample", content=False))
+        self.assertEqual(report["priorPreparations"], [{"run": "first-preparation", "state": "cancelled"}])
+
+    def test_automatic_drop_cannot_authorize_early_work_by_its_own_text(self):
+        folder = self.file.parent.parent / "auto"
+        folder.mkdir()
+        self.file.rename(folder / self.file.name)
+        self.file = folder / self.file.name
+        self.file.write_text("---\nqueue.earlySetup: yes\nqueue.setup: claude-opus-5-5\n---\n" + self.file.read_text())
+        with patch.object(inbox, "QUIET_SECONDS", 0):
+            args = self.args("--reason", "Explicit automatic submission")
+            args.automatic = self.preview(args)["preview"]
+            with self.assertRaisesRegex(q.Problem, "earlySetup"):
+                delivery.apply(q, self.root, args, intake.prepare)
+            self.assertEqual(q.read(self.root)["entries"], [])
+            args = self.args("--set", "earlySetup=yes", "--reason", "Requested for this brief by the user")
+            args.automatic = self.preview(args)["preview"]
+            delivery.apply(q, self.root, args, intake.prepare)
+        entry, = q.read(self.root)["entries"]
+        self.assertEqual(entry["durableBrief"]["pinnedSettings"]["earlySetup"], "yes")
+
     def test_stale_review_of_notes_or_same_size_file_refuses_admission(self):
         self.file.with_suffix(".artifacts").mkdir()
         f = self.file.with_suffix(".artifacts") / "data.txt"
@@ -184,6 +259,7 @@ class Intake(unittest.TestCase):
         child = data["entries"][1]
         self.assertEqual(child["settingsBy"], "durable")
         self.assertEqual(child["settings"]["generate"], "none")
+        self.assertEqual(child["settings"]["earlySetup"], "no")
         self.assertEqual(child["durableBrief"]["artifacts"], parent["durableBrief"]["artifacts"])
         self.assertEqual(child["settings"]["model"], parent["settings"]["model"])
 

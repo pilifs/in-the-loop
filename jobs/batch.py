@@ -46,6 +46,7 @@ from pathlib import Path
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parent))
 import assembly_records
+import family_gate
 import immutable
 
 MANIFEST_SCHEMA = "itl-job-batch/v1"
@@ -89,6 +90,11 @@ def fill(value, variables: dict, where: str, problems: list[str]):
 
 def work_identity(job: dict) -> str:
     work = {k: job[k] for k in WORK_KEYS if k in job}
+    if family_gate.tagged(job):
+        permit = family_gate.owner(job)
+        if not permit:
+            raise Problem(["an early setup job needs one valid family, producer and generation"])
+        work["earlySetup"] = permit
     if scope := assembly_records.identity(job):
         work["assembly"] = scope
     return hashlib.sha256(json.dumps(work, sort_keys=True).encode()).hexdigest()
@@ -277,6 +283,10 @@ def submit(manifest: dict, p, dry_run: bool = False) -> dict:
     job, naming the old one). A second submission of the same manifest, at the same time or after a first one was
     killed, ends with the same files."""
     root = p.ROOT
+    try:
+        manifest = family_gate.bind_manifest(manifest)
+    except (KeyError, ValueError, TypeError, AttributeError) as exc:
+        raise Problem([f"invalid setup manifest: {exc}"]) from None
     jobs = expand(manifest, p)          # the whole batch, before anything is written
     batch = manifest["batch"]
     lock = None if dry_run else _locked(root, batch)

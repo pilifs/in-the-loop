@@ -1515,13 +1515,17 @@ def read_queue_bundle(
 
             mark = e.get("deadLetter")
             archived = is_dead and isinstance(mark, dict) and bool(mark.get("archive"))
+            settings = _flatten_settings(e.get("settings"))
+            # Preserve the original wire shape for briefs still using ordinary setup.
+            if settings.get("earlySetup") == "no" and not e.get("preparation") and not q.get("earlySetup"):
+                del settings["earlySetup"]
             c_item: dict[str, Any] = {
                 "name": name,
                 "kind": e.get("kind"),
                 "state": "archived" if archived else str(e.get("state") or "queued"),
                 "done": done_out,
                 "runs": runs_out,
-                "settings": _flatten_settings(e.get("settings")),
+                "settings": settings,
                 "added": e.get("added"),
                 "ended": e.get("ended"),
                 "family": _family_of(e),
@@ -1547,9 +1551,11 @@ def read_queue_bundle(
     kinds_out: dict[str, Any] = {}
     for k, v in kinds_raw.items():
         if isinstance(v, dict) and not str(k).startswith("_"):
+            settings = _flatten_settings(v.get("settings"))
+            settings.pop("earlySetup", None)  # never inherited from a kind
             kinds_out[str(k)] = {
                 "for": str(v.get("for") or ""),
-                "settings": _flatten_settings(v.get("settings")),
+                "settings": settings,
             }
 
     hold_raw = q.get("hold") if isinstance(q.get("hold"), dict) else None
@@ -1593,6 +1599,15 @@ def read_queue_bundle(
         "landings": landings_obj,
         "kinds": kinds_out,
     }
+    limits = q.get("earlySetup") or None
+    if limits is None and any(e.get("preparation") or isinstance(e.get("settings"), dict)
+                              and e["settings"].get("earlySetup") == "yes" for e in entries):
+        limits = {}
+    if isinstance(limits, dict):
+        slots, ahead = limits.get("maxEarlySetups", 1), limits.get("maxPreparedAhead", 2)
+        paused = limits.get("paused", False)
+        if all(type(v) is int and v > 0 for v in (slots, ahead)) and type(paused) is bool:
+            queue_item["earlySetup"] = dict(maxEarlySetups=slots, maxPreparedAhead=ahead, paused=paused)
     if include_dev_only:
         queue_item["order"] = order
 

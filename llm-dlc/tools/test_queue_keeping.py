@@ -182,6 +182,10 @@ class KeepingTheQueue(test_landing.Fixture):
         settled = {"startedRuns": [], "reconciled": [{"name": "pr-made-up", "review": "verification/projects/p/q/1/pins/review.json"}]}
         with mock.patch.object(queue_keeping.queue_state, "read", return_value=queue), mock.patch.object(queue_keeping.queue_dispatch, "poll", return_value=settled):
             self.assertEqual(queue_keeping.tend(self.run), {"kind": "assembly", "startedRuns": [], "reconciled": settled["reconciled"]})
+        prepared = {"preparations": [{"run": "prep-future", "state": "stopped"}]}
+        with mock.patch.object(queue_keeping.queue_state, "read", return_value=queue), mock.patch.object(
+                queue_keeping.queue_dispatch, "poll", return_value=prepared):
+            self.assertEqual(queue_keeping.tend(self.run), {"kind": "preparation", **prepared})
         self.assertIsNone(self.run.read()["dispatchRefused"])  # the line is whole again: a later refusal is said again
 
     def test_what_the_dispatcher_did_once_is_said_at_the_next_look_when_results_came_back_in_the_same_one(self):

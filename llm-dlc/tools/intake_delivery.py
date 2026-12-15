@@ -12,6 +12,7 @@ from pathlib import Path
 import brief_artifacts as artifacts
 import brief_inbox as inbox
 import durable_brief as db
+import early_setup
 import queue_state as state
 from queue_settings import Problem
 import writer_workspace
@@ -67,6 +68,7 @@ def journal(api, args, entry, view):
     if args.operation == "preview":
         return [{**decision, "action": "add", "copy": entry["copy"], "source": entry["copy"],
                  "settingsBy": "durable", "kind": entry["kind"], "workflow": api.workflow_name(entry),
+                 "settings": {"earlySetup": view["settings"]["earlySetup"]},
                  "mode": view["mode"], "received": entry["intake"]["received"], **order}]
     rows = [{**decision, "action": "set", "settings": {k: v["to"] for k, v in view["changes"].items()
                                                       if k not in api.TEXT_KEYS}}]
@@ -102,6 +104,8 @@ def _apply(api, root, args, prepare):
         row = next((r for r in inbox.inventory(root, data) if r["file"] == str(source.relative_to(root))), {})
         if row.get("status") != "needs watcher assessment":
             raise Problem("automatic submission is still settling or needs attention")
+        if view["settings"]["earlySetup"] == "yes" and view["origins"]["earlySetup"] != "review override":
+            raise Problem("earlySetup requires interactive confirmation or an explicit watcher override authorized by the user")
         if view["warnings"]:
             raise Problem("review these warnings with the user before confirming manually")
     staged = stored(root, expected)
@@ -121,13 +125,18 @@ def _apply(api, root, args, prepare):
             raise Problem("the reviewed plan changed before reservation. Preview it again")
         marker = {**entry["intake"], "documentSha256": db.sha256_bytes(doc["raw"].encode())}
         state.update_entry(entry, intake=marker)
+        # The original preparation remains attached while publication is
+        # pending. The gate must stop admitting new work for this entry.
+        early_setup.reconcile(root, data)
         with contextlib.ExitStack() as stack:
             if authority := writer_workspace.configured(root):
                 import writer_runs
                 selected = writer_runs.freeze_entry(authority, root, entry, staged)
                 stack.enter_context(writer_runs.intake_reservation(authority, entry))
                 state.update_entry(entry, approvedBrief=selected)
+            api.revoke_before_save(root, before, data)
             state.write(root, data, before=before, intake=entry["intake"], records=journal(api, args, entry, current))
+        api.write_gate(root, data)
     return _finish(api, root, entry["name"])
 
 
@@ -183,6 +192,8 @@ def _finish(api, root, name):
     api.commit(root, [*paths, *extra], f"Record the reviewed brief {name}",
                f"Admit revision {doc['header']['revision']} of {name} with its frozen plan and queue decision.")
     rev = verify(api, root, entry, paths, meta)
+    # The standard edit wrapper rechecks preparation after pending clears
+    # and republishes the runner gate with the resulting state.
     with api.locked(root, "accepting an intake receipt") as data:
         current = find(data, name)
         if current != entry or db.sha256_bytes(inbox.read(path)) != marker["documentSha256"]:

@@ -13,6 +13,12 @@ Each `durable-brief/v1` file has four parts in order:
 
 To reproduce `definitionSha256`, hash the concatenation of `durable-brief/v1\n`, the normalized body, `\n\0`, the definition as compact sorted-key JSON, and a final `\n`. Text uses UTF-8, with non-ASCII characters preserved. [The normalizer](tools/durable_brief.py) converts line endings to LF, strips surrounding newlines and trailing spaces or tabs on each line, and ends a nonempty body with one LF. The frontmatter and the entire delivery block are outside this digest. Recording a launch or result leaves it unchanged.
 
+## Early setup
+
+`settings.execution.earlySetup` records permission to prepare a fully written brief before its turn. New definitions store `yes` or `no` in the digest. Earlier v1 records omit this field and keep their original digest, retained definition and admission metadata. The reader interprets that omission as `no`. No queue or kind default, generation step or defaults adoption can opt a brief in.
+
+For a reviewed entry use `brief_queue.py intake update NAME --set earlySetup=yes --reason "Independent setup"` and confirm its preview. A queued brief can be amended during advance preparation. The queue preserves the original attempt and rechecks whether the handoff still applies. `intake show NAME` reports that attempt separately from the foreground phase. [Early setup](early-setup.md) describes the limits, recovery and handoff rules.
+
 ## Operator commands
 
 All subcommands are available under `python3 llm-dlc/tools/brief_queue.py brief …` (or directly via `python3 llm-dlc/tools/brief_records.py …`). Read-only inspection, diff, migration preview, and clean-checkout import preview have **zero** launch, release, or spend side effects.

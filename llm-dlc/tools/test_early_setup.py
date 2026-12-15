@@ -1,0 +1,306 @@
+"""Real queue state and handoff sequencing with tiny, in-process controllers."""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import brief_queue as q
+import early_dispatch
+import early_setup
+import queue_history
+import queue_state
+import run_record
+
+
+class Capacity:
+    def __init__(self):
+        self.active = set()
+        self.jobs_by_run = {}
+
+    def configure(self, rules):
+        pass
+
+    def reserve(self, run, phase, rules, **kwargs):
+        self.active.add(run)
+
+    def release(self, run):
+        self.active.discard(run)
+
+    def jobs(self, run, ended=None):
+        return self.jobs_by_run.get(run, {"outstanding": [], "attempts": {}, "returnedSince": []})
+
+
+class Advance(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        # These tests exercise selection, journal replay and ownership. The
+        # store's separate crash tests cover the cost of syncing each rename.
+        self.enterContext(patch("os.fsync", new=lambda fd: None))
+        self.budget = Capacity()
+        self.starts, self.actions = [], []
+        self.revisions = {}
+        self.alive = set()
+        for module, method, call in (
+            (q, "run_tool", self.controller), (q, "commit", lambda *a, **kw: None),
+            (q, "line", lambda root: "a"*40), (q, "landed_bytes", lambda root, path, rev=None: (root/path).read_bytes()),
+            (q, "_review_parents", lambda folder: [self.revisions.get(folder, "b"*40)]),
+            (q, "run_state", self.run_state), (q, "gate_file", lambda root: root/"families.json"),
+            (q.run_common, "enclosing_loop", lambda *a: None), (q.proof_line, "HostBudget", lambda root: self.budget),
+            (q, "onto_line", lambda root, name: name), (q, "prompt_files", lambda *a: ("first", "continue")),
+        ):
+            self.enterContext(patch.object(module, method, call))
+        template = self.root / run_record.SETUP_TEMPLATE
+        template.parent.mkdir(parents=True)
+        template.write_text("setup template")
+        for name in ("active", "one", "two", "three"):
+            path = self.root / f"{name}.md"
+            path.write_text(f"# {name}\n")
+            q.add(self.root, path, name, over={"earlySetup": "no" if name == "active" else "yes", "session": "new"})
+        with q.locked(self.root) as data:
+            queue_state.set_queue_fields(data, assembly={"mode": "pipeline", "setup": 3, "sessions": 4})
+
+    def run_state(self, root, run):
+        if run in self.alive:
+            return "running"
+        return "stopped" if run_record.Run(root, run).read().get("session") else "none"
+
+    def controller(self, root, action, run, *args):
+        self.actions.append((action, run))
+        if action in ("land", "notes"):
+            return {"commit": "e"*40, "changed": []}
+        self.assertIn(action, ("setup", "start"))
+        record = json.loads(args[args.index("--queue-record")+1])
+        workspace = args[args.index("--workspace")+1]
+        self.starts.append((record["entry"], record["phase"], workspace, run))
+        self.alive.add(run)
+        folder = self.root / workspace
+        folder.mkdir(exist_ok=True)
+        owner = run_record.Run(root, run)
+        setup = {"record": q.single_run.setup_record(record["entry"]+".md")} if action == "setup" else {}
+        owner.update(queue=record, setup=setup, session=f"fixture-{run}", workspace=workspace,
+                     folder=str(folder), legs=[{}], loop={})
+        return {"session": f"fixture-{run}", "model": "setup"}
+
+    def ended(self, run):
+        self.alive.remove(run)
+        record = run_record.Run(self.root, run)
+        record.update(loop={"ended": "2026-12-15T09:00:00Z", "status": 0})
+        if record.read()["setup"]:
+            path = record.folder / record.read()["setup"]["record"]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("## Setup record\n\n" + "\n".join(f"### {k}\nverified\n" for k in run_record.SETUP_SECTIONS))
+
+    def poll(self):
+        return early_dispatch.poll(q, self.root)
+
+    def entry(self, name):
+        return next(e for e in q.read(self.root)["entries"] if e["name"] == name)
+
+    def prepare(self, name="one"):
+        result = self.poll()
+        self.assertTrue(result, "preparation was not started")
+        self.assertIn("started", result[-1], result)
+        run = result[-1]["started"]
+        self.assertEqual(self.starts[-1][0], name)
+        return run
+
+    def done(self, run):
+        self.ended(run)
+        self.assertEqual(early_dispatch.accept(q, self.root, run)["prepared"], run)
+
+    def test_ready_window_rolls_only_at_foreground_and_replays(self):
+        self.budget.spent = lambda run: {"turns": 1, "cents": 12}
+        first = self.prepare()
+        self.assertEqual(self.entry("one")["runs"], {})
+        self.assertEqual(self.poll(), [])
+        self.done(first)
+        ledger = q.read(self.root)["assemblyLedger"]
+        self.assertFalse(ledger["phases"][first]["open"])
+        self.assertEqual(ledger["charges"][first], 12)
+        second = self.prepare("two")
+        self.done(second)
+        self.assertEqual(self.poll(), [])
+        self.assertEqual(early_setup.summary(q.read(self.root))["ahead"], ["one", "two"])
+        self.assertEqual(len({s[2] for s in self.starts}), 2)
+        with q.locked(self.root) as data:
+            queue_state.transition(data["entries"][0], "remove", "person", "test finished active")
+        self.prepare("three")
+        self.assertEqual(self.entry("one")["state"], "queued")
+        self.assertFalse(queue_history.replay(queue_state.journal_rows(self.root), q.read(self.root))["differences"])
+
+    def test_waiting_keeps_one_owner_and_a_return_does_not_restart_it(self):
+        run = self.prepare()
+        self.ended(run)
+        self.budget.jobs_by_run[run] = {"outstanding": ["job"]}
+        self.poll()
+        self.assertEqual(self.entry("one")["preparation"]["state"], "waiting")
+        self.assertFalse(self.budget.active)
+        self.budget.jobs_by_run[run] = {"outstanding": [], "returnedSince": ["job"]}
+        self.poll()
+        self.assertIn("start "+run, self.entry("one")["preparation"]["attention"])
+        with self.assertRaisesRegex(q.Problem, "returned jobs"):
+            early_dispatch.accept(q, self.root, run)
+        self.assertEqual(len(self.starts), 1)
+
+    def test_turn_consumes_same_private_run_before_domain(self):
+        run = self.prepare()
+        self.ended(run)
+        result = q.cmd_next(self.root, run)
+        self.assertEqual(result.get("prepared"), run)
+        self.assertNotIn(("land", run), self.actions)
+        with q.locked(self.root) as data:
+            queue_state.transition(data["entries"][0], "remove", "person", "test finished active")
+        result = q.cmd_next(self.root, False)
+        self.assertEqual(self.entry("one")["preparation"]["state"], "consumed", result)
+        self.assertEqual(self.entry("one")["runs"]["setup"], run)
+        self.assertEqual(self.actions.count(("land", run)), 1)
+        self.assertEqual(self.actions.count(("notes", run)), 1)
+        self.assertEqual([s[:2] for s in self.starts if s[0] == "one"], [("one","setup"), ("one","domain")])
+        self.assertEqual(next(s[2] for s in self.starts if s[1] == "domain"), q.DEFAULTS["workspace"])
+
+    def test_pause_resume_revoke_and_reorder(self):
+        run = self.prepare()
+        prep = self.entry("one")["preparation"]
+        permit = early_setup.permit(prep)
+        for paused in (True, False):
+            with q.locked(self.root) as data:
+                queue_state.set_preparation_policy(data, {**early_setup.DEFAULTS, "paused": paused})
+            self.assertEqual(json.loads((self.root/"families.json").read_text())["early"], [] if paused else [permit])
+        self.done(run)
+        with q.locked(self.root) as data:
+            e = data["entries"][1]
+            queue_state.remove_entry(data, e)
+            q.placed(data["entries"], e, None, None)
+        self.assertEqual(self.entry("one")["preparation"]["state"], "ready")
+        self.prepare("two")
+        self.assertEqual(early_setup.summary(q.read(self.root))["ahead"], ["two","one"])
+        with q.locked(self.root) as data:
+            queue_state.settings_of(data["entries"][-1])["earlySetup"] = "no"
+        self.assertEqual(self.entry("one")["preparation"]["state"], "cancelled")
+
+    def test_recovery_and_late_launch_gate(self):
+        run = self.prepare()
+        with q.locked(self.root) as data:
+            entry = data["entries"][1]
+            early_setup.change(entry, "reserved")
+        self.poll()
+        self.assertEqual(self.entry("one")["preparation"]["state"], "running")
+        self.assertEqual(len(self.starts), 1)
+        ticket = early_setup.permit(self.entry("one")["preparation"])
+        (self.root/"one.md").write_text("# New plan")
+        data = q.read(self.root)
+        self.assertIn("changed", early_setup.launch_refusal(self.root, data, data["entries"][1], run, ticket))
+        # Cut power between the file write and publication of the new gate.
+        # The old permission must already have been removed at this point.
+        with patch.object(early_dispatch, "_publish", side_effect=OSError("interrupted")):
+            self.poll()
+        self.assertEqual(json.loads((self.root/"families.json").read_text())["early"], [])
+        self.assertEqual(self.entry("one")["preparation"]["state"], "stale")
+        self.assertTrue(self.entry("one")["preparation"]["draining"])
+        self.assertEqual(len(self.starts), 1)
+
+    def test_select_only_opted_in_and_respect_hold_boundaries(self):
+        with q.locked(self.root) as data:
+            queue_state.settings_of(data["entries"][0])["holdAfter"] = "yes"
+        self.assertEqual(self.poll(), [])
+        with q.locked(self.root) as data:
+            queue_state.settings_of(data["entries"][0]).pop("holdAfter")
+            queue_state.settings_of(data["entries"][1])["earlySetup"] = "no"
+            queue_state.set_preparation_policy(data, {"maxEarlySetups": 2, "maxPreparedAhead": 3})
+        self.prepare("two")
+        self.prepare("three")
+        self.assertEqual(early_setup.summary(q.read(self.root))["active"], ["two", "three"])
+
+    def control(self, *words):
+        parser = argparse.ArgumentParser()
+        early_dispatch.parser(parser.add_subparsers())
+        args = parser.parse_args(["preparation", *words])
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            early_dispatch.cli(q, self.root, args)
+        return json.loads(out.getvalue())
+
+    def test_preview_and_competing_look_do_not_start_work(self):
+        before = q.read(self.root)
+        self.assertEqual(self.control("--ahead", "5", "--preview")["maxPreparedAhead"], 5)
+        self.assertEqual(q.read(self.root), before)
+        with self.assertRaisesRegex(q.Problem, "positive"):
+            self.control("--concurrency", "0")
+        with q.locks.held((self.root / queue_state.QUEUE).with_suffix(".preparation.lock"),
+                          name="setup", by="watcher", what="first poll", wait=0):
+            self.assertEqual(self.poll(), [])
+        self.assertFalse(self.starts)
+        self.prepare()
+
+    def test_interrupted_reservation_holds_capacity_until_reconciled(self):
+        with patch.object(early_dispatch, "_unresolved", return_value=True), \
+                patch.object(q, "launch_setup", side_effect=q.Problem("transport lost")):
+            run = self.poll()[-1]["run"]
+            self.poll()
+            self.assertIn(run, self.budget.active)
+            self.assertEqual(self.entry("one")["preparation"]["state"], "reserved")
+            with self.assertRaisesRegex(q.Problem, "wait for"):
+                self.control("--retry", "one")
+        self.poll()
+        self.assertNotIn(run, self.budget.active)
+        self.assertEqual(self.entry("one")["preparation"]["state"], "blocked")
+        self.assertFalse(q.read(self.root)["assemblyLedger"]["phases"][run]["open"])
+        self.assertTrue(all(name != "one" for name, *_ in self.starts))
+
+    def test_changed_job_evidence_stops_reuse_and_skip_runs_ordinary_setup(self):
+        run = self.prepare()
+        self.done(run)
+        self.budget.jobs_by_run[run] = {"attempts": {"job": ["changed"]}}
+        with q.locked(self.root) as data:
+            queue_state.transition(data["entries"][0], "remove", "person", "finished active")
+        q.cmd_next(self.root, False)
+        self.assertEqual(self.entry("one")["preparation"]["state"], "blocked")
+        self.assertNotIn(("land", run), self.actions)
+        with self.assertRaisesRegex(q.Problem, "reason"):
+            self.control("--skip", "one")
+        self.control("--skip", "one", "--reason", "changed upstream inputs")
+        q.cmd_next(self.root, False)
+        entry = self.entry("one")
+        self.assertEqual(entry["preparation"]["state"], "cancelled")
+        self.assertNotEqual(entry["runs"]["setup"], run)
+        self.assertNotIn("domain", entry["runs"])
+
+    def test_hold_between_verification_and_adoption_wins(self):
+        run = self.prepare()
+        self.done(run)
+        with q.locked(self.root) as data:
+            queue_state.transition(data["entries"][0], "remove", "person", "finished active")
+        save = q.save_admission
+
+        def hold(data, proposed):
+            with q.locked(self.root) as current:
+                queue_state.transition(current, "hold", "person", "hold during handoff",
+                                       record={"since": q.now(), "by": "watcher", "reason": "hold"})
+            return save(data, proposed)
+
+        with patch.object(q, "save_admission", hold):
+            q.cmd_next(self.root, False)
+        self.assertEqual(self.entry("one")["runs"], {})
+        self.assertNotIn(("land", run), self.actions)
+        self.assertTrue(q.read(self.root)["hold"])
+
+    def test_recheck_readiness_receipt_from_private_setup(self):
+        root = self.root
+        (root / ".jj").mkdir()
+        file = root / "verification/setups/fixture/setup-record.json"
+        file.parent.mkdir(parents=True)
+        key = "f"*64
+        file.write_text(json.dumps({"ready": [{"key": key, "bundle": "original"}]}))
+        diff = argparse.Namespace(returncode=0, stdout=str(file.relative_to(root)).encode() + b"\0")
+        self.budget.store = argparse.Namespace(check=lambda k, root: {"state": "satisfied"},
+                                               receipt=lambda k: {"bundle": {"digest": "original"}})
+        with patch.object(early_dispatch.git_objects, "git", return_value=diff):
+            self.assertEqual(early_dispatch._ready_files(root, "a", "b", self.budget), {key: "original"})
+            self.budget.store.receipt = lambda k: {"bundle": {"digest": "replaced"}}
+            with self.assertRaisesRegex(q.Problem, "bundle changed"):
+                early_dispatch._ready_files(root, "a", "b", self.budget)

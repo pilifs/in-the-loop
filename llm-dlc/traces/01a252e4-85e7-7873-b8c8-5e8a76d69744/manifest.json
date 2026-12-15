@@ -13,32 +13,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-15T01:15:26.929Z",
-  "duration_seconds": 610228,
+  "ended": "2026-12-15T02:54:58.506Z",
+  "duration_seconds": 616200,
   "stats": {
-    "turns": 60,
-    "api_calls": 2447,
-    "tool_calls": 5030,
-    "tool_errors": 89,
-    "compactions": 7,
-    "peak_context_tokens": 550056,
+    "turns": 64,
+    "api_calls": 2696,
+    "tool_calls": 5455,
+    "tool_errors": 94,
+    "compactions": 8,
+    "peak_context_tokens": 550152,
     "usage": {
-      "input_tokens": 5862954,
-      "output_tokens": 917491,
-      "cache_read_input_tokens": 749312050,
+      "input_tokens": 6211941,
+      "output_tokens": 996823,
+      "cache_read_input_tokens": 827522427,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2630,
-    "exec": 2279,
+    "Bash": 2833,
+    "exec": 2477,
     "apply_patch": 54,
-    "send_message": 22,
+    "send_message": 38,
     "wait": 19,
-    "followup_task": 11,
+    "followup_task": 18,
     "spawn_agent": 6,
     "send_message_to_user_async": 5,
-    "request_user_input_async": 3,
+    "request_user_input_async": 4,
     "list_agents": 1
   },
   "files_touched": [
@@ -203,24 +203,38 @@
     {
       "index": 7,
       "started": "2026-12-14T23:13:06.591Z",
-      "ended": "2026-12-15T01:15:26.929Z",
-      "turns": 6,
-      "api_calls": 290,
+      "ended": "2026-12-15T02:28:45.348Z",
+      "turns": 10,
+      "api_calls": 423,
       "usage": {
-        "input_tokens": 407293,
-        "output_tokens": 82053,
-        "cache_read_input_tokens": 77147186,
+        "input_tokens": 576111,
+        "output_tokens": 131806,
+        "cache_read_input_tokens": 140892765,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 402399
+      "peak_context_tokens": 550152
+    },
+    {
+      "index": 8,
+      "started": "2026-12-15T02:28:45.358Z",
+      "ended": "2026-12-15T02:54:58.506Z",
+      "turns": 0,
+      "api_calls": 116,
+      "usage": {
+        "input_tokens": 180169,
+        "output_tokens": 29579,
+        "cache_read_input_tokens": 14464798,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 172431
     }
   ],
   "log": {
-    "sha256": "ab26a9353eeafc273f7be922265c09fc537c5ddabff8113d27efdd30d169e62e",
-    "bytes": 31031646,
-    "lines": 19543,
+    "sha256": "71c44351c852d551bdbe41d2395d0a94a550473c13b1e379b68a24fb508734d3",
+    "bytes": 34073568,
+    "lines": 21424,
     "gzip_bytes": null,
-    "cutId": "c8d042b1077558e46ef9f6d5c7182368e0cf3a00b281beb2785ccb0537451b08",
+    "cutId": "55ee875ad1c8cd806d3d888b2bd3221c937b7a80a7c6e172f134ea1a4c39bdad",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2241,6 +2255,14 @@
       "summary": "Prepare reviewed brief intake for the current factory line",
       "body": "The only conflict was a shared trace manifest. The repository merge rule retained all 93 log references from both parents. No queue work or settings were changed by the merge.\n\nAll 166 selected suites passed on the combined tree with 2,876 tests executed. Two existing calibration tests skipped because this workspace had no jvmcontract build. The companion viewer compiler at f921c6f9 should be installed before the exporter begins sending the optional lifecycle field.",
       "log_sha256": "ab26a9353eeafc273f7be922265c09fc537c5ddabff8113d27efdd30d169e62e"
+    },
+    {
+      "change_id": "nsltvrynxrynmuusorpuvknlkrtpppzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the watcher prepare opted-in briefs ahead of their queue turn",
+      "body": "Keep advance setup off by default and count one owner per brief. Limit active and prepared work separately. Pin a private setup workspace, preserve foreground job capacity, revoke stale permits before saving, and recheck setup records and readiness at the normal handoff. The watcher can accept a named setup without landing it early.\n\nShow the decision in intake and publish optional preparation history, overlap, remaining wait and unused work for the Viewer. The queue retains its normal family order and existing run records keep their shape.\n\nVerified all 150 affected Python test files on the final tree, with 146 in the changed selection after the last preview edit and the remaining four run individually. The 23 additions are unit tests. Isolated writer rehearsals exercised holds, revocation, a private continuation and delivery of setup notes after a domain-only edit. The producer and Viewer schemas match.",
+      "log_sha256": "71c44351c852d551bdbe41d2395d0a94a550473c13b1e379b68a24fb508734d3"
     }
   ],
   "logs": {
@@ -3177,6 +3199,15 @@
       "lines": 19543,
       "gzip_bytes": null,
       "cutId": "c8d042b1077558e46ef9f6d5c7182368e0cf3a00b281beb2785ccb0537451b08",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "71c44351c852d551bdbe41d2395d0a94a550473c13b1e379b68a24fb508734d3": {
+      "url": null,
+      "bytes": 34073568,
+      "lines": 21424,
+      "gzip_bytes": null,
+      "cutId": "55ee875ad1c8cd806d3d888b2bd3221c937b7a80a7c6e172f134ea1a4c39bdad",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }

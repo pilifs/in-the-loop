@@ -30,11 +30,12 @@ def step_env(runner, job, result, work, env) -> None:
     if (job.get("labels") or {}).get("download-admission") == ["on-miss"]:
         claim = json.loads((runner.state / "claims" / job["id"]).read_bytes())
         env.update(ITL_DOWNLOAD_STATE=str(runner.state), ITL_DOWNLOAD_CLAIM=claim["generation"])
+    early = (getattr(runner, "running", {}).get(job["id"]) or {}).get("earlySetup", False)
     env["ITL_FETCH_ALLOW"] = json.dumps(runner.runner["fetch_allow"])
     # How it asks: the gap between two requests to one host, and above what a resolution warns (readiness.FETCH_RULE).
     env["ITL_FETCH_RULE"] = json.dumps({"gap": runner.runner["fetch_gap"], "warnFiles": runner.runner["fetch_warn_files"],
                                         "warnBytes": runner.runner["fetch_warn_bytes"], "local": runner.runner["fetch_local"],
-                                        "slots": runner.runner["fetch_slots"], "unlisted": runner.runner["fetch_unlisted"]})
+                                        "slots": runner.runner["fetch_slots"] - int(early), "unlisted": runner.runner["fetch_unlisted"]})
     # The stand-ins a person approved for repositories that are gone (`pipeline.py sources replace`), by the address
     # an operation names: the resolver and the door ask them in the repository's place (readiness.replacements).
     if runner.runner.get("fetch_replace"):

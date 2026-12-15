@@ -1184,11 +1184,28 @@ stands in its way, and the stopped attempt is in its `attempts`, with a `cancell
 whole repository and lets the running ones finish, and `python3 jobs/pipeline.py admit` resumes it. While the
 drain holds, a job that would start is `deferred` with that reason, the view has a top-level `drain` (since when,
 why, who asked), and with no runner at work a `queued` job's reason says the same. The runner also keeps a
-free-disk floor at admission, report-only unless its `disk_mode` says `enforce`: in report mode a job is never
-deferred for disk, and the view's `disk` gives the free space, the floor, the recovery target and how many
+free-disk floor at admission, report-only unless its `disk_mode` says `enforce`. In report mode the floor
+does not delay foreground jobs. The view's `disk` gives the free space, the floor, the recovery target and how many
 admissions the runner reported. A job's result records what it took (`disk`, and `collected.disk` once collected).
 Both are described in [`verification/README.md`](../verification/README.md#for-the-agent-managing-the-pipeline)
 and under [its settings](../verification/README.md#running-resources-isolation-configuration).
+
+**Early setup.** Format 9 binds a preparation's pin, task and retry jobs to the queue's
+`proof-family`, `proof-producer` and `early-setup` generation. The runner checks a matching permit
+at claim time. The queue can promote that generation on its foreground turn. Pausing or revoking
+preparation stops new early admissions and lets running attempts finish.
+
+The runner preserves priority order within each group and offers capacity to foreground work first.
+A readiness resolution shared with an eligible foreground job takes foreground priority for that
+digest and storage access class, even if the original preparation has paused. Other early jobs
+leave one worker, the proof CPU and memory reserve, spool, download and disk headroom. The disk
+forecast applies even in report mode and cannot set the normal disk hold. The queue limits
+concurrent briefs. Multiple jobs of one brief can fit at once.
+
+When the runner reports early jobs, `view` includes `earlySetup` by run with current running and
+deferred counts and the deferral reasons. `foregroundWaiting` counts concurrent foreground
+resource waits. Other workloads may also be using the machine, so this count alone cannot
+establish which job caused a delay. Individual job timings retain the first decision in each state.
 
 The view says what it could read and what it could not: the snapshot's revision, the queue's commits, and for the
 queue, this machine's state, the collected results, the other heads and the private archive whether each was

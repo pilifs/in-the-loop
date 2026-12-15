@@ -1223,7 +1223,9 @@ def job_problems(job):
     problems = []
     try:
         batch.assembly_records.check_outputs(job)
-        if (batch.assembly_records.identity(job) and job.get("batch") and
+        if family_gate.tagged(job) and not family_gate.owner(job):
+            problems.append("invalid early setup identity")
+        elif ((batch.assembly_records.identity(job) or family_gate.tagged(job)) and job.get("batch") and
                 job["batch"].get("work") != batch.work_identity(job)):
             problems.append("the project specification changed after its immutable work identity was registered")
         if job_spool(job) < 0:
@@ -1304,6 +1306,67 @@ def storage_service_step(job, step):
         return bool(re.fullmatch(r"python3 jobs/setup\.py pin (verification/[A-Za-z0-9_./-]+)/request\.json "
                                  r"--run --out \1/pins\.json --inputs [0-9a-f]{64}", step["run"]))
     return False
+
+
+def setup_submission(job):
+    """Ordinary single-job submissions and retries keep the same scope as setup batches."""
+    try:
+        if permit := family_gate.current():
+            if not is_v2(job):
+                sys.exit("early setup jobs must declare a purpose")
+            family_gate.attach(job, permit)
+            job["submitted"].update(phase="setup", run=permit["run"])
+    except ValueError as exc:
+        sys.exit(str(exc))
+
+
+def foreground_resolutions(gate, jobs):
+    """A pending proof can depend on a resolution first requested by early setup.
+
+    Recompute on every scan, including later consumers. Only expedite the canonical
+    command, with the same readiness digest and storage access boundary.
+    """
+    if not gate or "unreadable" in gate:
+        return set()
+    candidates = {}
+    for job in jobs:
+        if (job.get("workload") != "resolution" or not family_gate.owner(job)
+                or not isinstance(job.get("steps"), list) or len(job["steps"]) != 1):
+            continue
+        try:
+            if (job["environment"] == {"network": "fetch"} and storage_service_step(job, job["steps"][0])
+                    and job["steps"][0].get("name") == "resolve"):
+                key = job["labels"]["readiness"][0]
+                access = storage.worker_access(batch.assembly_records.identity(job))
+                candidates.setdefault((key, access), set()).add(job["id"])
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue  # malformed jobs still undergo ordinary validation
+    urgent = set()
+    if candidates:
+        for job in jobs:
+            if (not isinstance(job.get("needs"), list) or family_gate.lane(gate, job) != "normal"
+                    or family_gate.held(gate, job) or job.get("supersededBy")):
+                continue
+            for need in job["needs"]:
+                key = need.get("readiness") if isinstance(need, dict) else None
+                if isinstance(key, str):
+                    try:
+                        access = storage.worker_access(batch.assembly_records.identity(job))
+                    except ValueError:
+                        continue
+                    urgent.update(candidates.get((key, access), ()))
+    return urgent
+
+
+def setup_order(gate, queue):
+    """Stable partition of the runner's priority order, recomputed after each gate change."""
+    if not any(family_gate.tagged(job) for job, _, _ in queue):
+        return list(queue), set(), set()
+    jobs = [job for job, _, _ in queue]
+    early = {job.get("id") for job in jobs if family_gate.lane(gate, job) == "early"}
+    urgent = foreground_resolutions(gate, jobs)
+    early -= urgent
+    return sorted(queue, key=lambda row: row[0].get("id") in early), early, urgent
 
 
 def download_at_start(job):
@@ -1885,12 +1948,37 @@ class Runner:
         """What is known of every job right now, for the prerequisites of the ones that wait."""
         return scheduling.Known(getattr(self, "specs", {}), Statuses(self.state), self.running)
 
+    def early_observations(self, decisions):
+        """Current counts, grouped by setup run. A concurrent wait is not a causal estimate."""
+        seen = {}
+        def counts(permit):
+            return seen.setdefault(permit["run"], {"running": 0, "deferred": 0, "reasonCounts": {}, "foregroundWaiting": 0})
+        waiting = sum(bool(d.get("resourceWait")) for d in decisions.values())
+        for ident, decision in decisions.items():
+            if decision.get("state") != "deferred" or decision.get("resourceWait"):
+                continue
+            job = getattr(self, "specs", {}).get(ident, {})
+            if permit := family_gate.owner(job):
+                row = counts(permit)
+                row["deferred"] += 1
+                reasons = row["reasonCounts"]
+                key = decision.get("earlyReason", "other")
+                reasons[key] = reasons.get(key, 0) + 1
+        for active in list(self.running.values()):
+            if active.get("earlySetup") and (permit := family_gate.owner(active["job"])):
+                row = counts(permit)
+                row["running"] += 1
+                row["foregroundWaiting"] = waiting
+        return seen
+
     def say(self, decisions):
         """Publish what this runner decided about each job it has not started (STATE/scheduling.json), for the
         views: a state and a reason, as only a runner at work knows them (no room, a priority it was told to
         leave). Written when it changes; gone when the runner ends."""
         document = {"pid": os.getpid(), "jobs": {**{i: {"state": "deferred", "why": why} for i, why in getattr(self, "held", {}).items()},
                                                  **decisions}}
+        if observed := self.early_observations(document["jobs"]):
+            document["earlySetup"] = observed
         if self.runner.get("disk_mode", "off") != "off":   # what the free-disk floor did since this runner started, for `status`
             document["disk"] = {"mode": self.runner["disk_mode"], **self.disk_counts, "heldSince": (self.disk_held or {}).get("since")}
         if document != getattr(self, "said", None):
@@ -1936,7 +2024,19 @@ class Runner:
             owed += max(0, (entry.get("disk") or {}).get("reservation", 0) - (peak.last if peak is not None else 0))
         return owed
 
-    def disk_look(self, job_id, reservation):
+    def early_fits(self, data, request, fetch):
+        """Leave a slot and the policy's proof envelope under both machine budgets."""
+        if len(self.running) >= self.runner["workers"] - 1:
+            return "early setup leaves the last worker for foreground work"
+        if fetch and self.runner["fetch_slots"] < 2:
+            return "early setup leaves the last fetch slot for foreground work"
+        if why := assembly_capacity.early_reason(self.state, data, request, fetch=fetch):
+            return why
+        spare = assembly_capacity.headroom(data)
+        if why := self.fits(request["cpus"] + spare["cpus"], request["memory"] + spare["memory"]):
+            return f"early setup leaves foreground capacity: {why}"
+
+    def disk_look(self, job_id, reservation, *, spare=None):
         """What the free-disk floor says of a job that would start now: the figures, and `held` with the reason when
         it holds the job back. None when nothing is measured (disk_mode is off, or the free space cannot be
         asked). A job is held when the free space, less what the running jobs still have reserved, less its own
@@ -1945,15 +2045,21 @@ class Runner:
         and sits at the floor. What is done with the answer is the caller's: in report mode the job starts all
         the same."""
         r = self.runner
-        if r["disk_mode"] == "off":
+        if r["disk_mode"] == "off" and spare is None:
             return None
         if volume := storage.Router.from_runner(r):
-            return storage_capacity.admission(volume, r, reservation, self.running, self.state, ROOT.stat().st_dev)
+            return storage_capacity.admission(volume, r, reservation, self.running, self.state,
+                                              ROOT.stat().st_dev, spare=spare)
         free = disk_free(r)
         if free is None:
             return None
         owed, running = self.disk_outstanding(), len(self.running)
         room = free - owed
+        if spare is not None:
+            reason = "early setup leaves disk space for foreground work"
+            if room - reservation - spare < r["disk_floor"] or self.disk_held and room < r["disk_recover"]:
+                return {"held": True, "why": reason}
+            return {"held": False, "freeBytes": free}
         if self.disk_held and room >= r["disk_recover"]:
             self.disk_held = None
         short = room - reservation < r["disk_floor"]
@@ -2058,14 +2164,16 @@ class Runner:
             result["attention"].append(f"{why}, {n} times now. Regroup: resubmit it with a higher --memory "
                                        f"estimate (so fewer jobs run beside it), run fewer workers, or split it")
 
-    def start(self, job, path, source, job_plan, memory, disk_look=None):
+    def start(self, job, path, source, job_plan, memory, disk_look=None, *, early=False):
         job_id = job["id"]
         resources = assembly_capacity.demand(job_plan["cpus"], memory, download=download_at_start(job), spool=job_spool(job))
+        if early:
+            resources["earlySetup"] = True  # late download admission consults the claim
         if not self.claim(job_id, resources):
             return False
         self.moment(job_id, "admitted", source=source)
         entry = {"plan": job_plan, "cpus": job_plan["cpus"], "memory": memory, "steps": [], "job": job,
-                 "started": time.monotonic(),
+                 "started": time.monotonic(), "earlySetup": early,
                  # Its reservation for the free-disk floor, and whether the floor would have held it back (report mode).
                  "disk": {"reservation": job_plan.get("diskReservation", 0), "wouldDefer": bool(disk_look and disk_look["held"]),
                           "freeAtStart": disk_look["freeBytes"] if disk_look else None}}
@@ -3425,6 +3533,12 @@ def cmd_resolve(args):
         # admits the resolution job carries what it resolves.
         consumers = [j for j in reversed(view["jobs"]) if j["id"] in request["wantedBy"]
                      and not j.get("supersededBy") and j["state"] != "superseded"]
+        # The resolution belongs to the first eligible requester. Preserve the
+        # existing order when none of them is an early setup.
+        marked = any(family_gate.tagged(j) for j in consumers)
+        if marked:
+            gate = view.get("families")
+            consumers.sort(key=lambda j: (bool(family_gate.held(gate, j)), family_gate.lane(gate, j) == "early"))
         forced = getattr(args, "source", None)
         asking = [resolve(forced)] if forced else list(dict.fromkeys(
             j["source"] for j in consumers if isinstance(j.get("source"), str)))
@@ -3491,16 +3605,23 @@ def cmd_resolve(args):
                        "run": f"python3 jobs/readiness.py resolve {readiness.FOLDER}/{key}.json --receipt {readiness.FOLDER}/receipts/{key}.json"}],
             "outputs": [{"path": f"{readiness.FOLDER}/receipts/{key}.json", "required": False, "consumer": "the record of the resolution"}]})
         for consumer in consumers:
-            requesting = consumer["id"]
-            request_path = layout.find_job(ROOT, requesting)
-            original = json.loads(request_path.read_bytes()) if request_path and request_path.is_file() else {}
-            if not original and source:
-                raw = show(source, str(layout.new_job(ROOT, requesting).relative_to(ROOT)))
-                original = json.loads(raw) if raw else {}
+            if marked:
+                original = consumer  # the view carries labels from the consumer's immutable queue file
+                if family_gate.tagged(original):
+                    family_gate.attach(job, family_gate.owner(original))
+            else:
+                requesting = consumer["id"]
+                request_path = layout.find_job(ROOT, requesting)
+                original = json.loads(request_path.read_bytes()) if request_path and request_path.is_file() else {}
+                if not original and source:
+                    raw = show(source, str(layout.new_job(ROOT, requesting).relative_to(ROOT)))
+                    original = json.loads(raw) if raw else {}
             if scope := batch.assembly_records.identity(original):
                 batch.assembly_records.attach(job, scope)
                 job["labels"]["proof-operation"] = [key]
                 job["priority"] = 20 if scope["producer"].endswith("-brief") else 10
+                break
+            if marked:
                 break
         stamp_format(job)
         wrong = validate(job, "job.schema.json")
@@ -3670,7 +3791,10 @@ def cmd_run(args):
             print(f"{drain_why(drain)}. Running jobs finish; nothing new starts" if drain else "admission resumed: the drain was lifted", flush=True)
             drained = drain
         decisions, known, stuck = {}, None, []
-        for job, path, source in list(queue):
+        gate = runner.family_gate()
+        ordered_queue, background, urgent = setup_order(gate, queue)
+        foreground_waiting = None
+        for position, (job, path, source) in enumerate(ordered_queue):
             job_id = job["id"]
             needed, fields = format_needed(job)
             if needed > runner.code["formatLevel"]:
@@ -3727,13 +3851,13 @@ def cmd_run(args):
                 decisions[job_id] = {"state": "deferred", "why": drain_why(drain)}
                 stuck.append(job_id)
                 continue
-            if parked := family_gate.held(runner.family_gate(), job):
+            if job_id not in urgent and (parked := family_gate.held(runner.family_gate(), job)):
                 # Its family is parked (the brief queue admits one family at a time): it would start behind the
                 # watcher's back. It holds nobody up; a job that names no family is never asked.
                 if (job_id, parked) not in told:
                     print(f"{job_id}: deferred: {parked}", flush=True)
                     told.add((job_id, parked))
-                decisions[job_id] = {"state": "deferred", "why": parked}
+                decisions[job_id] = {"state": "deferred", "why": parked, "earlyReason": "permit"}
                 stuck.append(job_id)
                 continue
             if landed and steady and wants_landed:
@@ -3742,25 +3866,40 @@ def cmd_run(args):
                 decisions[job_id] = {"state": "deferred", "why": f"the runner hands over to the landed code ({(runner.code['digest'] or '?')[:12]} -> "
                                                                  f"{landed[:12]}) once its {len(runner.running)} running job(s) have ended"}
                 continue
+            early = job_id in background
+            if early and foreground_waiting:
+                decisions[job_id] = {"state": "deferred", "why": f"foreground job {foreground_waiting} awaits capacity",
+                                     "earlyReason": "foreground"}
+                stuck.append(job_id)
+                continue
             with runner.lock, assembly_capacity.locked(runner.state):
                 memory = runner.reservation(job, job_plan, source)
                 why = runner.fits(job_plan["cpus"], memory)
                 if why is None:
                     request = assembly_capacity.demand(job_plan["cpus"], memory, download=download_at_start(job), spool=job_spool(job))
-                    why = assembly_capacity.reason(runner.state, assembly_capacity.read(runner.state), request)
+                    budget = assembly_capacity.read(runner.state)
+                    why = (runner.early_fits(budget, request, fetches(job)) if early else
+                           assembly_capacity.reason(runner.state, budget, request))
                 # The free-disk floor, asked last and only of a job that would start now: in report mode it is logged
                 # and started all the same; enforced, it waits as a job does that has no room in memory.
                 try:
-                    look = runner.disk_look(job_id, job_plan["diskReservation"]) if why is None else None
+                    spare = parse_bytes(config["defaults"].get("disk", DEFAULTS["defaults"]["disk"])) if early else None
+                    look = runner.disk_look(job_id, job_plan["diskReservation"], spare=spare) if why is None else None
                 except (storage.Held, OSError) as exc:
                     decisions[job_id] = {"state": "waiting", "why": "proof storage: " + str(exc)}
+                    stuck.append(job_id)
+                    continue
+                if early and (why or not look or look["held"]):
+                    decisions[job_id] = {"state": "deferred", "earlyReason": "capacity" if why else "disk",
+                                         "why": why or (look or {}).get("why") or "early setup awaits disk measurement"}
                     stuck.append(job_id)
                     continue
                 if look and look["held"] and r["disk_mode"] == "enforce":
                     why = look["why"]
                     runner.disk_log(job_id, look, "deferred")
                 if why and assembly_capacity.read(runner.state):
-                    decisions[job_id] = {"state": "deferred", "why": why}
+                    foreground_waiting = foreground_waiting or job_id
+                    decisions[job_id] = {"state": "deferred", "why": why, "resourceWait": True}
                     stuck.append(job_id)
                     continue
                 if why and not runner.running and not args.watch:
@@ -3773,7 +3912,21 @@ def cmd_run(args):
                 if why and why != blocked and not runner.running:
                     print(f"{job_id}: waiting: {why}", flush=True)
                 blocked = why
-                if why is None and runner.start(job, path, source, job_plan, memory, look):
+                started = False
+                if why is None:
+                    if family_gate.tagged(job):
+                        # Under the shared lock no newer pause or promotion can race the claim.
+                        with family_gate.locked(family_gate_file(runner.state)):
+                            if (runner.family_gate() != gate or runner.draining()
+                                    or nudge_time(runner.state) != nudged):
+                                decisions[job_id] = {"state": "deferred", "why": "queue changed before setup claim",
+                                                     "earlyReason": "refresh"}
+                                stuck.append(job_id)
+                                continue
+                            started = runner.start(job, path, source, job_plan, memory, look, early=early)
+                    else:
+                        started = runner.start(job, path, source, job_plan, memory, look)
+                if started:
                     last_look = False
                     if look and look["held"]:
                         runner.disk_log(job_id, look, "would-defer")
@@ -3784,9 +3937,8 @@ def cmd_run(args):
                     queue.remove((job, path, source))
                 elif why:
                     # In priority order: a later job does not overtake one that is waiting for room.
-                    at = [j["id"] for j, _, _ in queue].index(job_id)
-                    decisions[job_id] = {"state": "deferred", "why": why}
-                    for later, _, _ in queue[at + 1:]:
+                    decisions[job_id] = {"state": "deferred", "why": why, "resourceWait": True}
+                    for later, _, _ in ordered_queue[position + 1:]:
                         decisions.setdefault(later["id"], {"state": "deferred", "why": f"behind {job_id} in the queue's order, which waits for room"})
                     break
         runner.say(decisions)
@@ -3914,12 +4066,13 @@ def lifecycle_view(config, revs, full=()):
     runner_away = {k: there[k] for k in ("pid", "root", "running")} if there and there["pid"] and not pid else None
     away = set((runner_away or {}).get("running") or ())
     staged_away = (there or {}).get("finished") or {}
-    decided, disk_said = {}, None
+    decided, disk_said, early_setup = {}, None, {}
     if pid:
         try:
             said = json.loads((state / "scheduling.json").read_text())
             decided = said.get("jobs", {}) if said.get("pid") == pid else {}
             disk_said = said.get("disk") if said.get("pid") == pid else None
+            early_setup = said.get("earlySetup", {}) if said.get("pid") == pid else {}
         except (OSError, ValueError):
             pass
     # The runner at work in another workspace is the one that runs this workspace's jobs: what it decided about a job
@@ -3931,6 +4084,8 @@ def lifecycle_view(config, revs, full=()):
         try:
             said = json.loads((away_state / "scheduling.json").read_text())
             decided_away = said.get("jobs", {}) if said.get("pid") == runner_away["pid"] else {}
+            if not early_setup and said.get("pid") == runner_away["pid"]:
+                early_setup = said.get("earlySetup", {})
         except (OSError, ValueError):
             pass
     mine = runner_record(state, pid)
@@ -3940,6 +4095,7 @@ def lifecycle_view(config, revs, full=()):
     priorities = load_priorities(rev) if available["queue"] == "available" else {}
     specs = {job.get("id") or Path(path).stem: job for job, path, _ in queue}
     known = scheduling.Known(specs, Statuses(state), set(claims) | away)
+    ordered_queue, _, urgent = setup_order(gate, sorted(queue, key=queue_order(priorities)))
     capture = originals()
     try:    # when each job was written, announced, first seen by a runner and admitted, as recorded (jobs/job_times.py)
         timed, asked_at = job_times.by_job(times_file(state)), iso(now())
@@ -3948,7 +4104,7 @@ def lifecycle_view(config, revs, full=()):
     rows, seen = [], set()
     volume = storage.Router.from_runner(config["runner"])
     storage_wait = volume.wait_reason() if volume else None
-    for job, path, source in sorted(queue, key=queue_order(priorities)):
+    for job, path, source in ordered_queue:
         job_id = job.get("id") or Path(path).stem
         seen.add(job_id)
         row = {"id": job_id, "submittedAt": (job.get("submitted") or {}).get("at"), "title": job.get("title"),
@@ -4057,7 +4213,7 @@ def lifecycle_view(config, revs, full=()):
             elif verdict == "queued" and drain:
                 # No runner here says so (one at work defers it, above), and it will not start all the same: the reason is the drain's.
                 why = drain_why(drain)
-            elif verdict == "queued" and (parked := family_gate.held(gate, job)):
+            elif verdict == "queued" and job_id not in urgent and (parked := family_gate.held(gate, job)):
                 why = parked   # likewise: no runner would start it while its family is parked
             elif verdict == "queued" and runner_away:
                 why = f"the runner of {runner_away['root']} (pid {runner_away['pid']}) is at work and has not claimed it: it starts it when it next reads the queue and has room"
@@ -4181,6 +4337,7 @@ def lifecycle_view(config, revs, full=()):
         # Which families of the brief queue are parked, as the queue wrote it (jobs/family_gate.py), or null: a queued
         # job that names a parked family does not start; a job that names none is never held by it.
         "families": gate,
+        **({"earlySetup": early_setup} if early_setup else {}),
         # The free-disk floor as this checkout's settings give it, what is free now, and what the runner at work did
         # about it since it started (null counts when none is at work here).
         "disk": disk_view(config, disk_said),
@@ -6045,6 +6202,7 @@ def cmd_submit(args):
         if not v2:
             sys.exit("a project worker's job needs a purpose to bind its producer and outputs")
         batch.assembly_records.attach(job, scope)
+    setup_submission(job)
     scoped = batch.assembly_records.identity(job)
     stamp_format(job)                 # the level of the job format it needs, where that is above the first
     if not supplied_id:
@@ -6108,6 +6266,7 @@ def cmd_resubmit(args):
     job["id"] = new_id(job["title"], at)
     job["supersedes"] = args.id
     job["submitted"] = submitted_by(args, at, job.get("submitted"))
+    setup_submission(job)
     if workload_name(job) != "resolution" or getattr(args, "refresh_source", False):
         job.pop("source" if is_v2(job) else "revision", None)
     if args.revision and is_v2(job):
