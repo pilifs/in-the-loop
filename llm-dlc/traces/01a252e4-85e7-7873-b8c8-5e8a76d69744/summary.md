@@ -1840,6 +1840,16 @@ change `lztkzvmtmzlm` · [log `0f40b4998a7b`](https://terminalvalue.net/raw-trac
 
 Keep the foreground turn and apply the preparation decision at the next watcher poll.
 
+### Let the watcher resolve routine ad hoc merges privately
+
+change `ovvtozpwtypk` · [log `9cb782c8053f`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/9cb782c8053f9c96322725027a66cdc0f854f37a65398b767e7eb43b2567191f.jsonl.gz)
+
+Give land-candidate a --prepare-on-conflict option. Keep the exact incoming and integration revisions in a separate watcher workspace, apply the existing merge rules, and identify both sides of each source conflict. Reuse private work across interruptions, admit a resolved head against a moving line, and keep reviewed briefs, proof work and early setup on their scoped paths.
+
+Start a clean change after committing a full merge so jj does not replay its resolutions. Retire a clean watcher checkout after admission, retaining later edits and the registration for receipt replay. Update the watcher instructions and split the frequently edited setup paragraph into sentence lines.
+
+Replayed the historical setup documentation and domain-final source conflicts in disposable repositories. Both produced the recorded resolutions with zero integrity errors. The changed run passed all 151 suites and 2,668 tests. After guarding cleanup of duplicate anonymous heads, reran the selected unit tier (2,053 tests) and 13 focused writer tests. All passed, as did inventory lint.
+
 ### Accept a private setup handoff
 
 change `pyslslqomttu` · [log `40aa6f25703f`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/40aa6f25703f6f8464726be621e66b0a10ef7347a693645ecd1e660670d7e88f.jsonl.gz)
@@ -1857,6 +1867,84 @@ Outputs applied for 1 of the 1 job(s). 20261215-061451-boot-u06-u10-json-co-pin-
 change `tqurrkqxmxlu` · [log `8be667617546`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8be667617546e2e7c8c77fd6cb484af53ff09f4cf20f8b7c16214288e9ac2c3c.jsonl.gz)
 
 Codex refused cycle 1 of boot-u01-u05-archives' domain phase at 09:13 UTC in the shared pull-requests session c3caedf3 while the agent built checks of ZIP archives with arbitrary prefix and suffix bytes. The entry is held with --policy provider-filter-stop, neither retried nor rerouted, and the session is flagged. The update also records the gap the stop showed: the run's uncommitted fixture generator blocked the next brief's start in the shared workspace, which made that brief give its turn up until the watcher moved the file aside (kept with its digest) and parked boot-u06 to restore the user's order.
+
+### Record the reviewed brief boot-u06-u10-json-conversion
+
+change `vnpyykyvuosr` · [log `8be667617546`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8be667617546e2e7c8c77fd6cb484af53ff09f4cf20f8b7c16214288e9ac2c3c.jsonl.gz)
+
+Admit revision 3 of boot-u06-u10-json-conversion with its frozen plan and queue decision.
+
+### Record the reviewed brief boot-u11-u15-messages
+
+change `kwvltyqlwoxm` · [log `8be667617546`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8be667617546e2e7c8c77fd6cb484af53ff09f4cf20f8b7c16214288e9ac2c3c.jsonl.gz)
+
+Admit revision 3 of boot-u11-u15-messages with its frozen plan and queue decision.
+
+### Record the reviewed brief boot-u16-u20-logging
+
+change `mkloxnnrquvq` · [log `8be667617546`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8be667617546e2e7c8c77fd6cb484af53ff09f4cf20f8b7c16214288e9ac2c3c.jsonl.gz)
+
+Admit revision 3 of boot-u16-u20-logging with its frozen plan and queue decision.
+
+### Record the reviewed brief boot-u21-u25-diagnostics
+
+change `oouzkwlxwktm` · [log `8be667617546`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8be667617546e2e7c8c77fd6cb484af53ff09f4cf20f8b7c16214288e9ac2c3c.jsonl.gz)
+
+Admit revision 3 of boot-u21-u25-diagnostics with its frozen plan and queue decision.
+
+### Record the reviewed brief boot-u26-u30-transactions
+
+change `xqnqqpnmtlus` · [log `8be667617546`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8be667617546e2e7c8c77fd6cb484af53ff09f4cf20f8b7c16214288e9ac2c3c.jsonl.gz)
+
+Admit revision 3 of boot-u26-u30-transactions with its frozen plan and queue decision.
+
+### Job results · 1 passed
+
+change `vvtmymutkxow` · [log `8be667617546`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8be667617546e2e7c8c77fd6cb484af53ff09f4cf20f8b7c16214288e9ac2c3c.jsonl.gz)
+
+Outputs applied for 1 of the 1 job(s). 20261215-091102-resolve-9cf93d211843-u08-build-the-jars: passed: 1 passed step(s) in 12m01s, peak 6.2 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the proof-backlog-stages-2-3 run, which keeps the queue while the run is under way.
+
+### Record the reviewed brief boot-u31-u35-actuator
+
+change `trytntnpozvz` · [log `8be667617546`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8be667617546e2e7c8c77fd6cb484af53ff09f4cf20f8b7c16214288e9ac2c3c.jsonl.gz)
+
+Admit revision 3 of boot-u31-u35-actuator with its frozen plan and queue decision.
+
+### Record the reviewed brief boot-u36-u40-loading-tests
+
+change `xptmrswmplmq` · [log `8be667617546`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8be667617546e2e7c8c77fd6cb484af53ff09f4cf20f8b7c16214288e9ac2c3c.jsonl.gz)
+
+Admit revision 3 of boot-u36-u40-loading-tests with its frozen plan and queue decision.
+
+### Record the reviewed brief boot-u41-u45-resources
+
+change `kkomnpynxmuz` · [log `8be667617546`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8be667617546e2e7c8c77fd6cb484af53ff09f4cf20f8b7c16214288e9ac2c3c.jsonl.gz)
+
+Admit revision 3 of boot-u41-u45-resources with its frozen plan and queue decision.
+
+### Record the reviewed brief boot-u46-u50-customization
+
+change `mrmmspnxxnmq` · [log `8be667617546`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8be667617546e2e7c8c77fd6cb484af53ff09f4cf20f8b7c16214288e9ac2c3c.jsonl.gz)
+
+Admit revision 3 of boot-u46-u50-customization with its frozen plan and queue decision.
+
+### Job results · 4 passed
+
+change `pnumvtxmtmkk` · [log `8be667617546`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8be667617546e2e7c8c77fd6cb484af53ff09f4cf20f8b7c16214288e9ac2c3c.jsonl.gz)
+
+Outputs applied for 4 of the 4 job(s). 20261215-091102-resolve-0b30dc55733f-u09-build-the-jars: passed: 1 passed step(s) in 12m14s, peak 6.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-091102-resolve-6d6090ad43ab-u10-build-the-jars: passed: 1 passed step(s) in 11m56s, peak 6.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-091102-resolve-962fe1d90efe-u07-build-the-jars: passed: 1 passed step(s) in 12m28s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-091102-resolve-ede5db7d02c5-u06-build-the-jars: passed: 1 passed step(s) in 12m03s, peak 6.3 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.
+
+### Record the reviewed brief boot-v01-v10-organic
+
+change `tuwlsoxoqmww` · [log `8be667617546`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8be667617546e2e7c8c77fd6cb484af53ff09f4cf20f8b7c16214288e9ac2c3c.jsonl.gz)
+
+Admit revision 3 of boot-v01-v10-organic with its frozen plan and queue decision.
+
+### Record advance setup activity
+
+change `srtuzmzsksql` · [log `8be667617546`](https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/8be667617546e2e7c8c77fd6cb484af53ff09f4cf20f8b7c16214288e9ac2c3c.jsonl.gz)
+
+Record only the selected preparations. The ordinary queue retains its turn.
 
 ## Conversation
 
