@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-092500-backlog-23-product-release-8d4f112d",
+  "title": "Bind the post-inventory verifier and its qualifiers",
+  "description": "Prepare the runner's release executable from the campaign checkout. Only test cost metadata differs under lib since 6efd28ed9cf3. Bind the binary, strict evidence readers and induction solver before starting any caller.",
+  "purpose": "build",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:build"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-product",
+    "row": "release",
+    "work": "8d4f112d07f3956b4c9447072f5061678e646173b2129084b89a0b1864c68324"
+  },
+  "submitted": {
+    "at": "2026-12-15T09:25:00Z"
+  },
+  "requires": [
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "5G",
+    "duration": "3m",
+    "timeout": "12m",
+    "disk": "3G"
+  },
+  "steps": [
+    {
+      "name": "Fingerprint release toolchain",
+      "phase": "build",
+      "run": "set -eu; test \"$JVMCONTRACT_LIB_TREE\" = c547288867c13e395b351e6b2923b36570cfc359; solver=$HOME/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3; { echo \"$JVMCONTRACT_LIB_TREE\"; sha256sum \"$JVMCONTRACT\" \"$solver\" lib/Cargo.lock lib/python/jvmcontract_io.py examples/tools/targets/{claim_history,runtime,workflow}.py; \"$solver\" --version; } > verification/experiments/proof-backlog-stages-2-3/product.txt"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/product.txt"
+  ]
+}
