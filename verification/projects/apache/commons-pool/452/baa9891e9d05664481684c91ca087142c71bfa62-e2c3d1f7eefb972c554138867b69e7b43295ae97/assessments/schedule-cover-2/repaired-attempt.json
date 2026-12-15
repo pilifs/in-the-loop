@@ -1,0 +1,619 @@
+{
+ "schema": "concurrency-transfer-10/repaired-attempt/v1",
+ "campaign": "in-the-loop-concurrency-transfer-10",
+ "commissionedBy": "14b-transfer-10-round-3-single-parent",
+ "withdrawnRound3PlanSha256": "298cc7e38f5056d4d8a0da1828d3cd3a80a2c3d0bcca6d66a531761228858406",
+ "assessorVersion": 3,
+ "assessorFreezeCommit": "daca331e46c42232cbebd8f137af24b81446cd75",
+ "round": 3,
+ "assessment": "schedule-cover-2",
+ "assisted": true,
+ "position": "t1-commons-pool",
+ "tier": "core",
+ "url": "https://github.com/apache/commons-pool/pull/452",
+ "revisions": {
+  "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+  "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
+ },
+ "firstAttempt": "../../first-attempt.json",
+ "sealedPredecessors": {
+  "round2": {
+   "slot": "t1-commons-pool--schedule-cover-1",
+   "sealPath": "llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/2/results/b0d62ee5062f9aa23a40fd528f43ee1e368b573fefbf82efc298736ac2854ce4.json",
+   "sealSha256": "b0d62ee5062f9aa23a40fd528f43ee1e368b573fefbf82efc298736ac2854ce4",
+   "reviewJsonPath": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/review.json",
+   "reviewJsonSha256": "25664e5f3cf411a008918ab4d65c68f3b99bcb2ddbf45ed5491b26a9eb6e27b6",
+   "reviewMdPath": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/review.md",
+   "reviewMdSha256": "3eb391ccc3f03f226e6127d8fd52afd0eda1baaf565883403ab9979680bb1ff9",
+   "repairedAttemptPath": "../schedule-cover-1/repaired-attempt.json"
+  },
+  "round1": {
+   "slot": "t1-commons-pool--original",
+   "sealPath": "llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/results/8e477b14bb150b3ed90181a0ea592c0c496bb2ef917a1b3c5f80478c14f72125.json",
+   "sealSha256": "8e477b14bb150b3ed90181a0ea592c0c496bb2ef917a1b3c5f80478c14f72125",
+   "reviewJsonPath": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/review.json",
+   "reviewJsonSha256": "8eb527a91e6ce4f13f7aaf065f32affd1337b145c534c972fd491c8902ec7867"
+  }
+ },
+ "property": {
+  "claim": "T1.12",
+  "statement": "With two ungated adds and one idle place, every landed schedule returns normally with one creation, one idle object and the winning actor’s exact reference. On the parent an interleaving admits two distinct objects.",
+  "actors": 2,
+  "bounds": "One addObject() call an actor on an empty pool, maxIdle=1, maxTotal=2, minIdle=0, FIFO, nonblocking, JMX off, no evictor, a factory that always succeeds and coordinates nothing.",
+  "assumptions": "Sequential consistency, for this one initial state and the JDK build that ran. No induction and no Java memory-model evidence."
+ },
+ "exposure": {
+  "module": ".",
+  "artifact": "org.apache.commons:commons-pool2:2.13.1-SNAPSHOT",
+  "class": "org.apache.commons.pool2.impl.GenericObjectPool",
+  "entry": "addObject()V",
+  "jdk": "Eclipse Temurin 21.0.13+9-LTS",
+  "archiveSha256": {
+   "parent": "02093d2a70c762286c0d90d02ef61c3f6a32f618b6676b1b19f5d70fe3bf6f3d",
+   "fix": "76c386250d1724e6366896e1ef0ef90c6c9205e3d1d0808e31af92ce1f08bb60"
+  },
+  "classSha256": {
+   "parent": "b44749bc7ae38f3f95025a0d342059424b8a80f69bd0b1bf7c6bb98f4ec1d38b",
+   "fix": "e25c756a11338324f1e5a08dcb1c51b34187ee36e7cea79679eda2a2560a0f94"
+  },
+  "setup": {
+   "request": "verification/setups/concurrency-transfer-10/request.json",
+   "case": "t1-commons-pool-452",
+   "task": "landed-tests",
+   "receipt": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+  }
+ },
+ "repair": {
+  "feature": "schedule explorer (assessor version 3)",
+  "explorer": "examples/tools/targets/schedule_explorer.py",
+  "explorerSha256": "29f26979fa8d9783ba527f52d642c9b45e40ccec8121728dfc5f8ac8415fc2ec",
+  "controller": "examples/tools/targets/java/schedules/ScheduleController.java",
+  "controllerSha256": "72db6d3f9b140e8228859ccb94dbb820e5187e6f6195d5ed20e35425b0b01206",
+  "launcher": "examples/tools/targets/java/schedules/ScheduleMain.java",
+  "launcherSha256": "85b5c2c17f29b21a27dbc02e8b8371b974b102a5ad3ea2186f67900b2dfe63ff",
+  "checker": "lib/python/schedule_cover.py",
+  "checkerSha256": "cc573cffe5894f6215c226259ba214eb1a9c183c82c05bb00a28f094e985d8aa",
+  "reviewRow": "llm-dlc/tools/project_schedule_cover.py",
+  "reviewRowSha256": "7a7bfe0516608b263d1208b8d69713c474bd24fa2ed449a742b72b285c1b8008",
+  "explorerDiffAgainstDaca331e46": "",
+  "sharedFilesChanged": 0,
+  "patchesDrivenByThisCaseInAssessorV3": [
+   "0c8b7c12d102f36075efa1d0b487b187e08d44f75f45c1b3940f315645ec21a0",
+   "60d0625fd3b136005d743a121dc86adc6d7c7323a3a5b82a075deab208c874d3"
+  ],
+  "suppliedByTheCase": "Byte-for-byte copies of Round 2's three scenario classes (setup, two actors, an observation) and caller, plus the registered allowed observations and preregistered parent run limits (450 for T1.12, 150 for T1.16, 300 for T1.17). No transition rule, no JDK summary, no stand-in for the pool, no diagnostic or manual replay."
+ },
+ "result": {
+  "repairedCoreTransfer": false,
+  "repairedAfterRequestedFix": true,
+  "counted": true,
+  "countedAs": "after a fix the case asked for (repair-driven, reported apart from unchanged transfer)",
+  "landedCoverage": {
+   "disposition": "established",
+   "complete": true,
+   "runs": 7,
+   "transitions": 4673,
+   "instructions": 15329,
+   "raceObligationsChecked": 17,
+   "observations": [
+    "created=1 idle=1 fifo=[A] | returned,returned",
+    "created=1 idle=1 fifo=[B] | returned,returned"
+   ]
+  },
+  "parentWitnessByTheExplorer": {
+   "found": true,
+   "disposition": "refuted",
+   "searchComplete": false,
+   "runs": 450,
+   "runLimit": 450,
+   "firstFoundAtRun": 7,
+   "alsoReachedAtRun": 8,
+   "observation": "created=2 idle=2 fifo=[B,A] | returned,returned",
+   "witnessTransitions": 1207,
+   "poolTransitionsInWitness": 320,
+   "scheduleSha256": "853bd336b5df740f742a1155e3cd7e7012bdd9adb95aa980a8e9faf22e2defa6",
+   "replayed": true,
+   "replayedByTheExplorerItself": true,
+   "firstStop": "450 runs made and a further order still asked for"
+  },
+  "why": "On the merged archive, OnePlaceAdds (T1.12) is completely covered in 7 runs with only the two registered observations and 17 race obligations verified by lib/python/schedule_cover.py, and both controls (T1.16 zero-place, T1.17 unlimited) are also completely covered in 7 runs each. On the original parent, running each backtrack request on arrival (shallowest first) lets the explorer's own search reach created=2 idle=2 fifo=[B,A] at run 7 (diverging from run 0 at position 54, A's unlock in size()) and again at run 8 (position 516, addLast's lock acquisition), and replay run 7's schedule a second time itself before stopping at the preregistered 450-run bound. Reported apart from unchanged transfers because Commons Pool asked for both v3 patches."
+ },
+ "evidenceKinds": {
+  "finiteOriginalJvm": "Sixteen caller histories on each pin, one JVM a history and side (32 of 32 observations matched as registered).",
+  "legalModelWitness": "none: no model of the pool was written",
+  "exhaustiveScCoverage": "Three complete explorations of the landed archive (T1.12, T1.16, T1.17), 7 runs and 17 race obligations each, accepted by lib/python/schedule_cover.py. None of the parent archive: all three parent explorations stopped at their preregistered run limits (450, 150, 300).",
+  "scheduleCounterexample": "T1.12/parent (created=2 idle=2 fifo=[B,A] discovered by the explorer at run 7 of 450, 1,207 transitions, and replayed a second time by the explorer itself) and T1.17/parent (created=0 idle=0 fifo=[] discovered at run 0 of 300, 128 transitions, and replayed a second time by the explorer itself).",
+  "javaMemoryModel": "none",
+  "induction": "none: two actors, one call each, one initial state"
+ },
+ "claims": {
+  "T1.12": {
+   "role": "Formal obligation",
+   "allowed": [
+    "created=1 idle=1 fifo=[A]",
+    "created=1 idle=1 fifo=[B]"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 7,
+     "runLimit": 20000,
+     "transitions": 4673,
+     "instructions": 15329,
+     "longestRun": 706,
+     "terminalObservations": [
+      {
+       "observation": "created=1 idle=1 fifo=[A] | returned,returned",
+       "runs": 5,
+       "firstRun": 0
+      },
+      {
+       "observation": "created=1 idle=1 fifo=[B] | returned,returned",
+       "runs": 2,
+       "firstRun": 1
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 17,
+     "ranWhole": {},
+     "clockReads": 28,
+     "replaysInReceipt": [
+      {
+       "terminal": "created=1 idle=1 fifo=[A] | returned,returned",
+       "of": 0,
+       "repeated": true
+      },
+      {
+       "terminal": "created=1 idle=1 fifo=[B] | returned,returned",
+       "of": 1,
+       "repeated": true
+      }
+     ],
+     "firstStop": null,
+     "explorerSeconds": 13.6,
+     "wallSeconds": 14.2,
+     "runRecordsBytes": 64452,
+     "scenario": {
+      "class": "OnePlaceAdds",
+      "source": "public/scenario/OnePlaceAdds.java",
+      "sha256": "b7cd98218844508ef70e1c7c3425b027e7352705790a6b2c248c7f5c3ba6a0ff",
+      "lines": 127
+     },
+     "receipt": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/fix/receipt.json",
+     "check": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/fix/check.json"
+    },
+    "parent": {
+     "predicted": "refuted",
+     "verdict": "refuted",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule counterexample",
+      "conclusion": "matched"
+     },
+     "complete": false,
+     "runs": 450,
+     "runLimit": 450,
+     "transitions": 337204,
+     "instructions": 1122002,
+     "longestRun": 1207,
+     "terminalObservations": [
+      {
+       "observation": "created=1 idle=1 fifo=[A] | returned,returned",
+       "runs": 447,
+       "firstRun": 0
+      },
+      {
+       "observation": "created=1 idle=1 fifo=[B] | returned,returned",
+       "runs": 1,
+       "firstRun": 1
+      },
+      {
+       "observation": "created=2 idle=2 fifo=[B,A] | returned,returned",
+       "runs": 2,
+       "firstRun": 7
+      }
+     ],
+     "outsideTheAllowed": [
+      "created=2 idle=2 fifo=[B,A] | returned,returned"
+     ],
+     "raceObligationsChecked": null,
+     "ranWhole": {},
+     "clockReads": 1808,
+     "replaysInReceipt": [
+      {
+       "terminal": "created=1 idle=1 fifo=[A] | returned,returned",
+       "of": 0,
+       "repeated": true
+      },
+      {
+       "terminal": "created=1 idle=1 fifo=[B] | returned,returned",
+       "of": 1,
+       "repeated": true
+      },
+      {
+       "terminal": "created=2 idle=2 fifo=[B,A] | returned,returned",
+       "of": 7,
+       "repeated": true
+      }
+     ],
+     "firstStop": {
+      "class": "run limit",
+      "by": "the explorer's search, at the limit preregistered for this side in schedule-cover.json (plan revision 1)",
+      "controllerRefusal": null,
+      "instruction": null,
+      "run": 450,
+      "text": "450 runs made and a further order still asked for"
+     },
+     "witness": [
+      {
+       "observation": "created=2 idle=2 fifo=[B,A] | returned,returned",
+       "firstRun": 7,
+       "runsReachingIt": 2,
+       "transitions": 1207,
+       "poolTransitionsInWitness": 320,
+       "scheduleSha256": "853bd336b5df740f742a1155e3cd7e7012bdd9adb95aa980a8e9faf22e2defa6",
+       "replayedByTheExplorationItself": true,
+       "replaySameInstructions": true,
+       "lines": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/parent/witness.txt",
+       "linesCount": 322,
+       "linesSha256": "84b3647c6e4fe2994520396f1bd66c604a1e913b32b9ee85e32ac3e7454cbcc0"
+      }
+     ],
+     "explorerSeconds": 787.6,
+     "wallSeconds": 790.8,
+     "runRecordsBytes": 3622362,
+     "scenario": {
+      "class": "OnePlaceAdds",
+      "source": "public/scenario/OnePlaceAdds.java",
+      "sha256": "b7cd98218844508ef70e1c7c3425b027e7352705790a6b2c248c7f5c3ba6a0ff",
+      "lines": 127
+     },
+     "receipt": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/parent/receipt.json",
+     "check": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/parent/check.json"
+    }
+   }
+  },
+  "T1.16": {
+   "role": "Control",
+   "allowed": [
+    "created=0 idle=0 fifo=[]"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 7,
+     "runLimit": 20000,
+     "transitions": 941,
+     "instructions": 2033,
+     "longestRun": 135,
+     "terminalObservations": [
+      {
+       "observation": "created=0 idle=0 fifo=[] | returned,returned",
+       "runs": 7,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 17,
+     "ranWhole": {},
+     "clockReads": 0,
+     "replaysInReceipt": [
+      {
+       "terminal": "created=0 idle=0 fifo=[] | returned,returned",
+       "of": 0,
+       "repeated": true
+      }
+     ],
+     "firstStop": null,
+     "explorerSeconds": 4.8,
+     "wallSeconds": 5.3,
+     "runRecordsBytes": 4361,
+     "scenario": {
+      "class": "ZeroPlaceAdds",
+      "source": "public/scenario/ZeroPlaceAdds.java",
+      "sha256": "4beadd2652a35f64084b6bb0b3b469fe8b594569379fe68b875bb7bdef108ff4",
+      "lines": 125
+     },
+     "receipt": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/fix/receipt.json",
+     "check": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/fix/check.json"
+    },
+    "parent": {
+     "predicted": "established",
+     "verdict": "open",
+     "asPredicted": false,
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     },
+     "complete": false,
+     "runs": 150,
+     "runLimit": 150,
+     "transitions": 34426,
+     "instructions": 98941,
+     "longestRun": 278,
+     "terminalObservations": [
+      {
+       "observation": "created=0 idle=0 fifo=[] | returned,returned",
+       "runs": 150,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": null,
+     "ranWhole": {},
+     "clockReads": 0,
+     "replaysInReceipt": [
+      {
+       "terminal": "created=0 idle=0 fifo=[] | returned,returned",
+       "of": 0,
+       "repeated": true
+      }
+     ],
+     "firstStop": {
+      "class": "run limit",
+      "by": "the explorer's search, at the limit preregistered for this side in schedule-cover.json (plan revision 1)",
+      "controllerRefusal": null,
+      "instruction": null,
+      "run": 150,
+      "text": "150 runs made and a further order still asked for"
+     },
+     "explorerSeconds": 128.0,
+     "wallSeconds": 128.9,
+     "runRecordsBytes": 281762,
+     "scenario": {
+      "class": "ZeroPlaceAdds",
+      "source": "public/scenario/ZeroPlaceAdds.java",
+      "sha256": "4beadd2652a35f64084b6bb0b3b469fe8b594569379fe68b875bb7bdef108ff4",
+      "lines": 125
+     },
+     "receipt": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/parent/receipt.json",
+     "check": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/parent/check.json"
+    }
+   }
+  },
+  "T1.17": {
+   "role": "Control",
+   "allowed": [
+    "created=2 idle=2 fifo=[first,second]"
+   ],
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "complete": true,
+     "runs": 7,
+     "runLimit": 20000,
+     "transitions": 7073,
+     "instructions": 23334,
+     "longestRun": 1011,
+     "terminalObservations": [
+      {
+       "observation": "created=2 idle=2 fifo=[first,second] | returned,returned",
+       "runs": 7,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 17,
+     "ranWhole": {},
+     "clockReads": 56,
+     "replaysInReceipt": [
+      {
+       "terminal": "created=2 idle=2 fifo=[first,second] | returned,returned",
+       "of": 0,
+       "repeated": true
+      }
+     ],
+     "firstStop": null,
+     "explorerSeconds": 16.0,
+     "wallSeconds": 16.8,
+     "runRecordsBytes": 97146,
+     "scenario": {
+      "class": "UnlimitedAdds",
+      "source": "public/scenario/UnlimitedAdds.java",
+      "sha256": "c1784fa5f749ab758a5e8c442a696ada408db935b92e67bf6e5f230404f681a1",
+      "lines": 127
+     },
+     "receipt": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/fix/receipt.json",
+     "check": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/fix/check.json"
+    },
+    "parent": {
+     "predicted": "refuted",
+     "verdict": "refuted",
+     "asPredicted": true,
+     "reviewRow": {
+      "kind": "schedule counterexample",
+      "conclusion": "matched"
+     },
+     "complete": false,
+     "runs": 300,
+     "runLimit": 300,
+     "transitions": 69480,
+     "instructions": 200525,
+     "longestRun": 278,
+     "terminalObservations": [
+      {
+       "observation": "created=0 idle=0 fifo=[] | returned,returned",
+       "runs": 300,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [
+      "created=0 idle=0 fifo=[] | returned,returned"
+     ],
+     "raceObligationsChecked": null,
+     "ranWhole": {},
+     "clockReads": 0,
+     "replaysInReceipt": [
+      {
+       "terminal": "created=0 idle=0 fifo=[] | returned,returned",
+       "of": 0,
+       "repeated": true
+      }
+     ],
+     "firstStop": {
+      "class": "run limit",
+      "by": "the explorer's search, at the limit preregistered for this side in schedule-cover.json (plan revision 1)",
+      "controllerRefusal": null,
+      "instruction": null,
+      "run": 300,
+      "text": "300 runs made and a further order still asked for"
+     },
+     "additionalCheck": {
+      "allowed": [
+       "created=0 idle=0 fifo=[]"
+      ],
+      "expected": "established",
+      "verdict": "open",
+      "complete": false,
+      "outside": [],
+      "raceObligations": null
+     },
+     "witness": [
+      {
+       "observation": "created=0 idle=0 fifo=[] | returned,returned",
+       "firstRun": 0,
+       "runsReachingIt": 300,
+       "transitions": 128,
+       "poolTransitionsInWitness": 46,
+       "scheduleSha256": "a298737bcbb86e5e8be62d459c779e1c67932cddc60ddc595b26f1284dc1ffa8",
+       "replayedByTheExplorationItself": true,
+       "replaySameInstructions": true,
+       "lines": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/parent/witness.txt",
+       "linesCount": 48,
+       "linesSha256": "fa2845dfc3e6b2f48bd647518c07e5cb3b8b72a4d83e76924933b6555e6c6671"
+      }
+     ],
+     "explorerSeconds": 244.7,
+     "wallSeconds": 246.2,
+     "runRecordsBytes": 572563,
+     "scenario": {
+      "class": "UnlimitedAdds",
+      "source": "public/scenario/UnlimitedAdds.java",
+      "sha256": "c1784fa5f749ab758a5e8c442a696ada408db935b92e67bf6e5f230404f681a1",
+      "lines": 127
+     },
+     "receipt": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/parent/receipt.json",
+     "check": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/parent/check.json"
+    }
+   }
+  }
+ },
+ "whatRound2sExplorerGaveFromSealedRecords": {
+  "T1.12/fix": "established, complete in 7 runs (4,673 transitions; fifo=[B] at run 3 instead of run 1)",
+  "T1.12/parent": "open at 450 runs (only fifo=[A] seen; deepest-first search stayed in requests 571, 568 and 565 and never reached 516 or 54)",
+  "T1.16/fix": "established, complete in 7 runs (941 transitions)",
+  "T1.16/parent": "open at 3,000 runs (only created=0 idle=0 fifo=[] seen)",
+  "T1.17/fix": "established, complete in 7 runs (7,073 transitions)",
+  "T1.17/parent": "created=0 idle=0 fifo=[] reached at run 0 of 1,000-run bounded search, without an explorer replay (replayed twice by Round 2's job step instead)"
+ },
+ "callerObservations": {
+  "kind": "finite original JVM",
+  "histories": 16,
+  "sides": 32,
+  "asPredicted": 32,
+  "notAsPredicted": [],
+  "record": "runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/observations.json"
+ },
+ "job": {
+  "id": "20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f",
+  "status": "passed",
+  "sourceCommit": "0bac0e9187a5de5003493bbe7078a40785bf9e79",
+  "planSha256": "ef850e70bf9125cbf85ef18578f002bdae3ab3f07d4a62c8e9ac534c577b0562",
+  "planRevision": 1,
+  "startedAt": "2026-12-15T05:05:33+00:00",
+  "finishedAt": "2026-12-15T05:24:09+00:00",
+  "elapsedSeconds": 1092.6,
+  "cpuSeconds": 2903.2,
+  "peakMemoryBytes": 928071680,
+  "summary": "passed: 1 passed step(s) in 18m12s, peak 885.1 MiB (estimated 35m00s, 4.0 GiB); 30 output file(s) changed",
+  "attention": [],
+  "scheduleStepWallSeconds": 827.2,
+  "peakChildProcessKiB": 469248,
+  "parentExplorationsRanSideBySide": [
+   "T1.16/parent",
+   "T1.17/parent",
+   "T1.12/parent"
+  ],
+  "specification": "verification/jobs/2026/12/15/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f.json",
+  "receipt": "verification/results/2026/12/15/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/result.json",
+  "receiptSha256": "5b84d0126161e5ab79b2940acf6bb01db79716fa3d87c3f881a601cd787a005e",
+  "recordedInCommit": "843160971d95c0515cdcb4ecc80315646199326a"
+ },
+ "caseLocalEffort": {
+  "scenarios": [
+   {
+    "path": "public/scenario/OnePlaceAdds.java",
+    "lines": 127
+   },
+   {
+    "path": "public/scenario/ZeroPlaceAdds.java",
+    "lines": 125
+   },
+   {
+    "path": "public/scenario/UnlimitedAdds.java",
+    "lines": 127
+   }
+  ],
+  "jobStep": [
+   {
+    "path": "public/adapter/review_idle_place_schedules.py",
+    "lines": 276
+   }
+  ],
+  "observer": [
+   {
+    "path": "public/caller/PublicCaller.java",
+    "lines": 533
+   },
+   {
+    "path": "public/caller/OverlappingReturns.java",
+    "lines": 198
+   }
+  ],
+  "proposals": []
+ },
+ "legs": 1,
+ "jobs": 1,
+ "corrections": 0,
+ "planRevisions": [
+  1
+ ],
+ "reused": [
+  {
+   "what": "Round 2 caller, runtime manifest, comparison questions, and three scenario classes, copied byte for byte and verified by SHA-256",
+   "from": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/public/",
+   "at": "seal b0d62ee5062f9aa23a40fd528f43ee1e368b573fefbf82efc298736ac2854ce4"
+  },
+  {
+   "what": "Setup: nothing prepared again",
+   "from": "verification/setups/concurrency-transfer-10/request.json, case t1-commons-pool-452, task landed-tests",
+   "at": "receipt 26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+  }
+ ],
+ "agentCost": {
+  "known": false,
+  "where": "Recorded on the single-parent queue entry 14b-transfer-10-round-3-single-parent (which executed both t1-commons-pool--schedule-cover-2 and t6-junit--schedule-cover-2 in one session)."
+ },
+ "review": "review.md",
+ "notes": "evidence-notes.md"
+}

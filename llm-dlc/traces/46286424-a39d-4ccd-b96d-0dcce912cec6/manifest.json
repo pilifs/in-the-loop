@@ -12,36 +12,42 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-15T05:04:45Z",
-  "duration_seconds": 4856,
+  "ended": "2026-12-15T05:42:07Z",
+  "duration_seconds": 7098,
   "stats": {
     "turns": 2,
-    "api_calls": 156,
-    "tool_calls": 251,
-    "tool_errors": 8,
+    "api_calls": 210,
+    "tool_calls": 317,
+    "tool_errors": 10,
     "compactions": 2,
     "peak_context_tokens": 511825,
     "usage": {
-      "input_tokens": 1452224,
-      "output_tokens": 157538,
-      "cache_read_input_tokens": 46110428,
+      "input_tokens": 2081634,
+      "output_tokens": 246107,
+      "cache_read_input_tokens": 55237541,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 146,
-    "Bash": 77,
-    "manage_task": 20,
-    "Write": 7,
-    "Edit": 1
+    "Read": 186,
+    "Bash": 96,
+    "manage_task": 21,
+    "Write": 12,
+    "Edit": 2
   },
   "files_touched": [
     "llm-dlc/loops/14-transfer-10-round-3-handoff-results.md",
+    "llm-dlc/loops/14b-transfer-10-round-3-single-parent-results.md",
+    "llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md",
     "verification/experiments/concurrency-transfer-10/14b-schedule-cover-2.manifest.json",
     "verification/experiments/concurrency-transfer-10/turn-14-handoff.md",
+    "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/evidence-notes.md",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/public/adapter/review_idle_place_schedules.py",
+    "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/repaired-attempt.json",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/schedule-cover.json",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/evidence-notes.md",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/public/adapter/review_own_value_request_schedules.py",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/repaired-attempt.json",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/schedule-cover.json"
   ],
   "context_windows": [
@@ -76,24 +82,24 @@
     {
       "index": 2,
       "started": "2026-12-15T05:02:55Z",
-      "ended": "2026-12-15T05:04:45Z",
+      "ended": "2026-12-15T05:42:07Z",
       "turns": 0,
-      "api_calls": 2,
+      "api_calls": 56,
       "usage": {
-        "input_tokens": 25305,
-        "output_tokens": 1843,
-        "cache_read_input_tokens": 16098,
+        "input_tokens": 654715,
+        "output_tokens": 90412,
+        "cache_read_input_tokens": 9143211,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 25306
+      "peak_context_tokens": 322574
     }
   ],
   "log": {
-    "sha256": "0cacb54c9a7f9f3f1bb3cc5a994d5b86a878c6bc1757a36d88e8a2f5a6a64fa6",
-    "bytes": 3109463,
-    "lines": 421,
+    "sha256": "2d734e525f417b5a794bc117f7d43d356c2afae03c17e60be61255aa7f2e0810",
+    "bytes": 3900266,
+    "lines": 548,
     "gzip_bytes": null,
-    "cutId": "c546be2d1c0b27545a6242dcf54b56b58ca7633695667b1a2b1d89048ed323f7",
+    "cutId": "a3f1862d66c76d0b8cb536736e86d63de0bf42572405f0a5f4bd8ef5dec49b13",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -122,6 +128,14 @@
       "summary": "Register and submit 14b schedule-cover-2 reassessments for Commons Pool and JUnit (verification pending)",
       "body": "Preregister assessor-v3 schedule-cover-2 plans, run limits (Commons Pool parent 450/150/300 for T1.12/T1.16/T1.17 and 20,000 on fix; JUnit 20,000/side for T6.8 and 300/side for T6.15), verified setup handoffs (26fb5522f53f, 1a72b5b98efb), byte-identical Round 2 callers and scenarios, and rehearsed adapters. Submit batch 14b-transfer-10-schedule-cover-2: jobs 20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f and 20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2.",
       "log_sha256": "0cacb54c9a7f9f3f1bb3cc5a994d5b86a878c6bc1757a36d88e8a2f5a6a64fa6"
+    },
+    {
+      "change_id": "wstxlpyuzwvwmxvtosousvsmuzqkkyqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Qualify and publish 14b schedule-cover-2 reviews and Transfer-10 follow-up results",
+      "body": "Publish assessor-v3 schedule-cover-2 reviews, repaired-attempt records, case notes, and assessment change notes for Commons Pool #452 (job 20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f, receipt 5b84d0126161) and JUnit #6261 (job 20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2, receipt 632ac9550c55), both verified by lib/python/schedule_cover.py and counted apart as repair-driven. Commons Pool T1.12 covers fix in 7 runs and discovers and replays parent created=2 idle=2 fifo=[B,A] at run 7 of 450; JUnit T6.8 covers fix in 1 run (guard rejection before wait) and discovers and replays parent blocked self-wait at run 0, with T6.15 open at 300 runs/side and zero remaining unsupported instructions. Publish Brief 14b results and update Transfer-10 results preserving Round 1 (0/6), Round 2 (3/6 core, 2/5 unchanged transfers), T3 RxJava held under VF-061, and all 10 original positions.",
+      "log_sha256": "2d734e525f417b5a794bc117f7d43d356c2afae03c17e60be61255aa7f2e0810"
     }
   ],
   "logs": {
@@ -149,6 +163,15 @@
       "lines": 421,
       "gzip_bytes": null,
       "cutId": "c546be2d1c0b27545a6242dcf54b56b58ca7633695667b1a2b1d89048ed323f7",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "2d734e525f417b5a794bc117f7d43d356c2afae03c17e60be61255aa7f2e0810": {
+      "url": null,
+      "bytes": 3900266,
+      "lines": 548,
+      "gzip_bytes": null,
+      "cutId": "a3f1862d66c76d0b8cb536736e86d63de0bf42572405f0a5f4bd8ef5dec49b13",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

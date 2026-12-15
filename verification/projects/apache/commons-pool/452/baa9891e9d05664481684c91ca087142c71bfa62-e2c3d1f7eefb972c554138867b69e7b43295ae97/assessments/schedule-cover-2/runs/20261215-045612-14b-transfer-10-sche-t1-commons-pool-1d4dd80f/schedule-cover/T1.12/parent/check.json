@@ -1,0 +1,255 @@
+{
+  "schema": "pool-452-schedule-check/v2",
+  "assessorVersion": 3,
+  "claim": "T1.12",
+  "side": "parent",
+  "allowed": [
+    "created=1 idle=1 fifo=[A]",
+    "created=1 idle=1 fifo=[B]"
+  ],
+  "verdict": "refuted",
+  "predicted": "refuted",
+  "complete": false,
+  "runs": 450,
+  "transitions": 337204,
+  "instructions": 1122002,
+  "longestRun": 1207,
+  "terminals": [
+    {
+      "terminal": "created=1 idle=1 fifo=[A] | returned,returned",
+      "kind": "complete",
+      "runs": 447,
+      "first": 0
+    },
+    {
+      "terminal": "created=1 idle=1 fifo=[B] | returned,returned",
+      "kind": "complete",
+      "runs": 1,
+      "first": 1
+    },
+    {
+      "terminal": "created=2 idle=2 fifo=[B,A] | returned,returned",
+      "kind": "complete",
+      "runs": 2,
+      "first": 7
+    }
+  ],
+  "outside": [
+    "created=2 idle=2 fifo=[B,A] | returned,returned"
+  ],
+  "firstStop": "450 runs made and a further order still asked for",
+  "stopped": "450 runs made and a further order still asked for",
+  "refusal": null,
+  "runLimit": 450,
+  "raceObligations": null,
+  "ranWhole": {},
+  "clockReads": 1808,
+  "replaysInReceipt": [
+    {
+      "terminal": "created=1 idle=1 fifo=[A] | returned,returned",
+      "of": 0,
+      "repeated": true
+    },
+    {
+      "terminal": "created=1 idle=1 fifo=[B] | returned,returned",
+      "of": 1,
+      "repeated": true
+    },
+    {
+      "terminal": "created=2 idle=2 fifo=[B,A] | returned,returned",
+      "of": 7,
+      "repeated": true
+    }
+  ],
+  "recordsBytes": 3622362,
+  "controllerSha256": "72db6d3f9b140e8228859ccb94dbb820e5187e6f6195d5ed20e35425b0b01206",
+  "mainSha256": "85b5c2c17f29b21a27dbc02e8b8371b974b102a5ad3ea2186f67900b2dfe63ff",
+  "explorerSha256": "29f26979fa8d9783ba527f52d642c9b45e40ccec8121728dfc5f8ac8415fc2ec",
+  "scenarioSha256": "b7cd98218844508ef70e1c7c3425b027e7352705790a6b2c248c7f5c3ba6a0ff",
+  "scenarioLines": 127,
+  "explorerSeconds": 787.6,
+  "outsideWitnesses": [
+    {
+      "terminal": "created=2 idle=2 fifo=[B,A] | returned,returned",
+      "firstRun": 7,
+      "runsReachingIt": 2,
+      "transitions": 1207,
+      "poolTransitionsInWitness": 320,
+      "scheduleSha256": "853bd336b5df740f742a1155e3cd7e7012bdd9adb95aa980a8e9faf22e2defa6",
+      "replayedByTheExplorationItself": true,
+      "replaySameInstructions": true
+    }
+  ],
+  "searchProgress": {
+    "firstLevelRequestsOfRun0": [
+      {
+        "position": 26,
+        "actor": 1
+      },
+      {
+        "position": 29,
+        "actor": 1
+      },
+      {
+        "position": 41,
+        "actor": 1
+      },
+      {
+        "position": 44,
+        "actor": 1
+      },
+      {
+        "position": 48,
+        "actor": 1
+      },
+      {
+        "position": 51,
+        "actor": 1
+      },
+      {
+        "position": 54,
+        "actor": 1
+      },
+      {
+        "position": 516,
+        "actor": 1
+      },
+      {
+        "position": 519,
+        "actor": 1
+      },
+      {
+        "position": 546,
+        "actor": 1
+      },
+      {
+        "position": 558,
+        "actor": 1
+      },
+      {
+        "position": 561,
+        "actor": 1
+      },
+      {
+        "position": 565,
+        "actor": 1
+      },
+      {
+        "position": 568,
+        "actor": 1
+      },
+      {
+        "position": 571,
+        "actor": 1
+      }
+    ],
+    "runsByFirstDivergenceFromRun0": {
+      "26": {
+        "runs": 1,
+        "firstRun": 1,
+        "observations": {
+          "created=1 idle=1 fifo=[B] | returned,returned": 1
+        }
+      },
+      "29": {
+        "runs": 1,
+        "firstRun": 2,
+        "observations": {
+          "created=1 idle=1 fifo=[A] | returned,returned": 1
+        }
+      },
+      "41": {
+        "runs": 1,
+        "firstRun": 3,
+        "observations": {
+          "created=1 idle=1 fifo=[A] | returned,returned": 1
+        }
+      },
+      "44": {
+        "runs": 1,
+        "firstRun": 4,
+        "observations": {
+          "created=1 idle=1 fifo=[A] | returned,returned": 1
+        }
+      },
+      "48": {
+        "runs": 1,
+        "firstRun": 5,
+        "observations": {
+          "created=1 idle=1 fifo=[A] | returned,returned": 1
+        }
+      },
+      "51": {
+        "runs": 1,
+        "firstRun": 6,
+        "observations": {
+          "created=1 idle=1 fifo=[A] | returned,returned": 1
+        }
+      },
+      "54": {
+        "runs": 1,
+        "firstRun": 7,
+        "observations": {
+          "created=2 idle=2 fifo=[B,A] | returned,returned": 1
+        }
+      },
+      "516": {
+        "runs": 1,
+        "firstRun": 8,
+        "observations": {
+          "created=2 idle=2 fifo=[B,A] | returned,returned": 1
+        }
+      },
+      "519": {
+        "runs": 1,
+        "firstRun": 9,
+        "observations": {
+          "created=1 idle=1 fifo=[A] | returned,returned": 1
+        }
+      },
+      "546": {
+        "runs": 1,
+        "firstRun": 10,
+        "observations": {
+          "created=1 idle=1 fifo=[A] | returned,returned": 1
+        }
+      },
+      "558": {
+        "runs": 1,
+        "firstRun": 11,
+        "observations": {
+          "created=1 idle=1 fifo=[A] | returned,returned": 1
+        }
+      },
+      "561": {
+        "runs": 1,
+        "firstRun": 12,
+        "observations": {
+          "created=1 idle=1 fifo=[A] | returned,returned": 1
+        }
+      },
+      "565": {
+        "runs": 48,
+        "firstRun": 13,
+        "observations": {
+          "created=1 idle=1 fifo=[A] | returned,returned": 48
+        }
+      },
+      "568": {
+        "runs": 387,
+        "firstRun": 14,
+        "observations": {
+          "created=1 idle=1 fifo=[A] | returned,returned": 387
+        }
+      },
+      "571": {
+        "runs": 2,
+        "firstRun": 15,
+        "observations": {
+          "created=1 idle=1 fifo=[A] | returned,returned": 2
+        }
+      }
+    }
+  },
+  "wallSeconds": 790.8
+}
