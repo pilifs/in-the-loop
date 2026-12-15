@@ -463,6 +463,7 @@ Not yet executed.
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `dace6fcc-516` | unknown | `yypzmopqptqv` |
+| review | 1 | original | running | agy / gemini-4-neon (xhigh) | `029b5685-639` | unknown | `ttszwzqpuxlw` |
 
 ### Runtime Bindings
 
@@ -471,7 +472,7 @@ Not yet executed.
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
 | domain | running | previous | phase-start | `dace6fcc-5162-4f37-90bf-d02a496ffdb1` | — |
-| review | deferred | previous | phase-start | `previous` | — |
+| review | running | previous | phase-start | `029b5685-639c-4802-9f10-08b49720162b` | — |
 
 ### Durable Changelog
 
@@ -509,12 +510,30 @@ Not yet executed.
       ],
       "kind": "runtime-binding"
     },
+    "launch-bind-6a207953b1bfea": {
+      "at": "2026-12-15T18:48:33Z",
+      "causalOrder": [
+        "2026-12-15T18:48:33Z",
+        "0-launch",
+        "6a207953b1bfea"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-run-4cca14e7041854": {
       "at": "2026-12-15T18:03:16Z",
       "causalOrder": [
         "2026-12-15T18:03:16Z",
         "0-launch",
         "4cca14e7041854"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-run-6a207953b1bfea": {
+      "at": "2026-12-15T18:48:33Z",
+      "causalOrder": [
+        "2026-12-15T18:48:33Z",
+        "0-launch",
+        "6a207953b1bfea"
       ],
       "kind": "run-recorded"
     }
@@ -644,6 +663,29 @@ Not yet executed.
       "startedAt": "2026-12-15T18:03:16Z",
       "status": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-15T18:48:33Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "ttszwzqpuxlwvyxkowotkkqzzkvkyyru",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-15T18:48:33Z",
+        "0-launch",
+        "6a207953b1bfea"
+      ],
+      "client": "agy",
+      "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "effort": "xhigh",
+      "eventId": "launch-run-6a207953b1bfea",
+      "model": "gemini-4-neon",
+      "phase": "review",
+      "runId": "maintenance-operations-review",
+      "session": "029b5685-639c-4802-9f10-08b49720162b",
+      "startedAt": "2026-12-15T18:48:33Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "runtimeBindings": [
@@ -714,14 +756,58 @@ Not yet executed.
       "workspace": "foundation-domain-streams"
     },
     {
+      "at": "2026-12-15T18:48:33Z",
+      "attempt": 1,
+      "baseRevision": "ttszwzqpuxlwvyxkowotkkqzzkvkyyru",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-15T18:48:33Z",
+        "0-launch",
+        "6a207953b1bfea"
+      ],
       "client": "agy",
+      "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
       "effort": "xhigh",
+      "eventId": "launch-bind-6a207953b1bfea",
+      "handover": {
+        "basis": "the usage of its last model call",
+        "contextTokens": 105323,
+        "did": "nothing",
+        "session": "029b5685-639c-4802-9f10-08b49720162b",
+        "setting": "compact",
+        "threshold": 450000,
+        "why": "105,323 tokens of context, under the 450,000 of handoverCompactAt"
+      },
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 2,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "2",
+          "memory": "20G"
+        }
+      },
       "model": "gemini-4-neon",
       "phase": "review",
       "requestedSession": "previous",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "bindingFile": "llm-dlc/loop-summaries/agent-sessions/029b5685-639c-4802-9f10-08b49720162b.json",
+        "client": "agy",
+        "parent": {
+          "client": "claude",
+          "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+        },
+        "session": "029b5685-639c-4802-9f10-08b49720162b",
+        "threadOrConversationId": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
+      },
+      "revision": 3,
+      "run": "maintenance-operations-review",
       "selectionRule": "previous",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "schema": "durable-brief-delivery/v1"
