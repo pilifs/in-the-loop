@@ -13,26 +13,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-15T00:53:43.398Z",
-  "duration_seconds": 1795373,
+  "ended": "2026-12-15T02:59:28.311Z",
+  "duration_seconds": 1802917,
   "stats": {
-    "turns": 105,
-    "api_calls": 15591,
-    "tool_calls": 37529,
-    "tool_errors": 788,
+    "turns": 106,
+    "api_calls": 15695,
+    "tool_calls": 37729,
+    "tool_errors": 792,
     "compactions": 67,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 22993091,
-      "output_tokens": 8762386,
-      "cache_read_input_tokens": 4354140562,
+      "input_tokens": 23304532,
+      "output_tokens": 8805736,
+      "cache_read_input_tokens": 4377881887,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 20296,
-    "exec": 14805,
-    "apply_patch": 1877,
+    "Bash": 20387,
+    "exec": 14909,
+    "apply_patch": 1882,
     "wait": 360,
     "sleep": 127,
     "send_message": 43,
@@ -534,6 +534,7 @@
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/sync.py",
+    "llm-dlc/tools/test_brief_intake.py",
     "llm-dlc/tools/test_fork_record.py",
     "llm-dlc/tools/test_project_classpath.py",
     "llm-dlc/tools/test_project_consumer.py",
@@ -2016,24 +2017,24 @@
     {
       "index": 67,
       "started": "2026-12-15T00:51:09.655Z",
-      "ended": "2026-12-15T00:53:43.398Z",
-      "turns": 1,
-      "api_calls": 11,
+      "ended": "2026-12-15T02:59:28.311Z",
+      "turns": 2,
+      "api_calls": 115,
       "usage": {
-        "input_tokens": 67733,
-        "output_tokens": 4594,
-        "cache_read_input_tokens": 630050,
+        "input_tokens": 379174,
+        "output_tokens": 47944,
+        "cache_read_input_tokens": 24371375,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 76912
+      "peak_context_tokens": 320193
     }
   ],
   "log": {
-    "sha256": "d1c689e8f0d00d8472cb644851a84be84701ea6fa90b78f80e9a1a664c004c5f",
-    "bytes": 189606333,
-    "lines": 123969,
+    "sha256": "4c99e49a6b68b16006058f7a47b08e43d64f6bb3d3f08e472b2058e25d4e9702",
+    "bytes": 191683852,
+    "lines": 124749,
     "gzip_bytes": null,
-    "cutId": "6aff643aadda0b8485948a56b7a9cab1792e8b1c2898dcdec657c85e0dacadaa",
+    "cutId": "cea753f974ee7484aa0487061f02d62d2d359a4cc8551f86cef6992f27aac801",
     "generation": 1,
     "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4"
   },
@@ -9233,6 +9234,14 @@
       "summary": "Make the ten spring-05-data tasks ready (verification pending)",
       "body": "The input lock holds 27 entries with no problems. One readiness operation and one job per case (D01-D10 landed-tests: D02 at builds, the others at tests-run), each resolved behind a Maven door from this machine's S-batch mirror, Maven Central and repo.spring.io's milestone and snapshot repositories. Jobs 20261215-005647-spring-05-data-d01-landed-tests-2d4d82b0 to -d10-landed-tests-d85b2896.",
       "log_sha256": "d1c689e8f0d00d8472cb644851a84be84701ea6fa90b78f80e9a1a664c004c5f"
+    },
+    {
+      "change_id": "youqztlxwzvyssyxkxnyvlporrkvumxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate the intake test queue from the enclosing feature loop",
+      "body": "All twelve intake tests failed from a live loop because the simulated watcher inherited the real process scope. Use the same in-process fixture as the queue tests. Check the loop refusal before testing watcher admission, with no change to production controls.\n\nAll twelve tests in test_brief_intake.py passed in the temporary queue. The Python test inventory lint passed.",
+      "log_sha256": "4c99e49a6b68b16006058f7a47b08e43d64f6bb3d3f08e472b2058e25d4e9702"
     }
   ],
   "logs": {
@@ -12519,6 +12528,15 @@
       "lines": 123969,
       "gzip_bytes": null,
       "cutId": "6aff643aadda0b8485948a56b7a9cab1792e8b1c2898dcdec657c85e0dacadaa",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "4c99e49a6b68b16006058f7a47b08e43d64f6bb3d3f08e472b2058e25d4e9702": {
+      "url": null,
+      "bytes": 191683852,
+      "lines": 124749,
+      "gzip_bytes": null,
+      "cutId": "cea753f974ee7484aa0487061f02d62d2d359a4cc8551f86cef6992f27aac801",
       "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
       "generation": 1
     }
