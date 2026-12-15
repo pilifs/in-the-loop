@@ -1,0 +1,790 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4",
+  "title": "D03: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 4m39s, peak 1.4 GiB (estimated 30m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4.json",
+    "sha256": "de803df7d64fc21d418a169b15843d138e4a004d509514d5895f9dd2200356ac",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4",
+      "title": "D03: landed-tests on the prepared inputs",
+      "description": "A task of the setup spring-05-data (request verification/setups/spring-05-data/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/002f936aa5fea1a11e4ab230d02b8039ee21fa05b959c34974857ff8f5e6c7a0.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "spring-05-data"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "D03",
+      "batch": {
+        "id": "spring-05-data",
+        "row": "D03-landed-tests",
+        "work": "3de3b1e47232aa82621664a96988160d9e1aedfd79685cbc3b6af7b74fa51c5e"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/spring-05-data.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-15T00:56:47+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "002f936aa5fea1a11e4ab230d02b8039ee21fa05b959c34974857ff8f5e6c7a0"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-05-data/cases/D03.json fix verification/setups/spring-05-data/out/D03/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/spring-05-data/out/D03/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-05-data/cases/D03.json parent verification/setups/spring-05-data/out/D03/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-05-data/cases/D03.json transplant verification/setups/spring-05-data/out/D03/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/spring-05-data/out/D03/landed-tests/tests-fix.json",
+        "verification/setups/spring-05-data/out/D03/landed-tests/artifacts-fix.json",
+        "verification/setups/spring-05-data/out/D03/landed-tests/tests-parent.json",
+        "verification/setups/spring-05-data/out/D03/landed-tests/artifacts-parent.json",
+        "verification/setups/spring-05-data/out/D03/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "4ad4c2d086632502b33eb2366f2cb3824d38e75a",
+  "runnerRoles": {
+    "source": "4ad4c2d086632502b33eb2366f2cb3824d38e75a",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "31738739d6a12a292ae5c6bc4ebd7d9884e26d66",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      },
+      "inputs": [
+        {
+          "key": "002f936aa5fea1a11e4ab230d02b8039ee21fa05b959c34974857ff8f5e6c7a0",
+          "bundleDigest": "6c65dee2a422f86b1f5e3f4301abbdf739d5ba81c36a5b9ae1030070a9965884",
+          "resolvedBy": {
+            "job": "20261215-010323-resolve-002f936aa5fe-d03-build-the-jars",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "31738739d6a12a292ae5c6bc4ebd7d9884e26d66",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    }
+  },
+  "startedAt": "2026-12-15T01:43:02+00:00",
+  "finishedAt": "2026-12-15T01:49:05+00:00",
+  "wallSeconds": 363.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3013164,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+      "commit": "31738739d6a12a292ae5c6bc4ebd7d9884e26d66",
+      "formatLevel": 8
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1482014720,
+    "wallSeconds": 280.0,
+    "cpuSeconds": 280.6,
+    "memoryOfEstimate": 0.35,
+    "durationOfEstimate": 0.16
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-05-data/cases/D03.json fix verification/setups/spring-05-data/out/D03/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 97.527,
+      "cpuSeconds": 97.196,
+      "cpuThrottledSeconds": 11.215,
+      "peakMemoryBytes": 1461424128,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 222,
+        "bytes": 21683,
+        "sha256": "42d40c61177de8fc5cdcc9846fdadef8c388bcefa4914b92e97151e610267851",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)",
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)",
+        "    at com.gradle.maven.common.b.k.a (SourceFile:63)",
+        "    at com.gradle.maven.common.b.c.b (SourceFile:69)",
+        "    at com.gradle.maven.common.b.c.a (SourceFile:39)",
+        "    at com.gradle.maven.scan.extension.internal.c.a.a (SourceFile:32)",
+        "    at com.gradle.maven.scan.extension.internal.c.b (SourceFile:354)",
+        "    at com.gradle.maven.scan.extension.MvnBuildScanExtension.f (SourceFile:65)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.lambda$transitionTo$12 (SourceFile:441)",
+        "    at java.lang.Iterable.forEach (Iterable.java:75)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:439)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:370)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)",
+        "    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)",
+        "    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)",
+        "    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)",
+        "    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)",
+        "    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)",
+        "    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)",
+        "    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)",
+        "    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)",
+        "    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:370)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:313)",
+        "    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:908)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:283)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:206)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"D03\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.15.11.jar\", \"sha256\": \"316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from th",
+        "binding control on spring-data-elasticsearch-5.5.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/data/elasticsearch/core/query/Criteria$CriteriaChain.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.springframework.data.elasticsearch.client.elc.CriteriaQueryMappingUnitTests"
+          ],
+          "executed": 11,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-05-data/cases/D03.json parent verification/setups/spring-05-data/out/D03/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 95.996,
+      "cpuSeconds": 92.525,
+      "cpuThrottledSeconds": 9.069,
+      "peakMemoryBytes": 1472331776,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 222,
+        "bytes": 21769,
+        "sha256": "adbd0484a875fc6ca10def42f70b555d6645b67af1271cf5384d8d72b3e597aa",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)",
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)",
+        "    at com.gradle.maven.common.b.k.a (SourceFile:63)",
+        "    at com.gradle.maven.common.b.c.b (SourceFile:69)",
+        "    at com.gradle.maven.common.b.c.a (SourceFile:39)",
+        "    at com.gradle.maven.scan.extension.internal.c.a.a (SourceFile:32)",
+        "    at com.gradle.maven.scan.extension.internal.c.b (SourceFile:354)",
+        "    at com.gradle.maven.scan.extension.MvnBuildScanExtension.f (SourceFile:65)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.lambda$transitionTo$12 (SourceFile:441)",
+        "    at java.lang.Iterable.forEach (Iterable.java:75)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:439)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:370)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)",
+        "    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)",
+        "    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)",
+        "    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)",
+        "    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)",
+        "    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)",
+        "    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)",
+        "    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)",
+        "    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)",
+        "    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:370)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:313)",
+        "    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:908)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:283)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:206)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"D03\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.15.11.jar\", \"sha256\": \"316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from th",
+        "binding control on spring-data-elasticsearch-5.5.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/data/elasticsearch/core/query/Criteria$CriteriaChain.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-05-data/cases/D03.json transplant verification/setups/spring-05-data/out/D03/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 86.432,
+      "cpuSeconds": 90.87,
+      "cpuThrottledSeconds": 10.101,
+      "peakMemoryBytes": 1482014720,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 235,
+        "bytes": 23225,
+        "sha256": "3ccde0f7b405b9d068b674888bcf24805e8adf27b0124a582578a4fb1a00ec4c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:72)",
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:221)",
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)",
+        "    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)",
+        "    at com.gradle.maven.common.b.k.a (SourceFile:63)",
+        "    at com.gradle.maven.common.b.c.b (SourceFile:69)",
+        "    at com.gradle.maven.common.b.c.a (SourceFile:39)",
+        "    at com.gradle.maven.scan.extension.internal.c.a.a (SourceFile:32)",
+        "    at com.gradle.maven.scan.extension.internal.c.b (SourceFile:354)",
+        "    at com.gradle.maven.scan.extension.MvnBuildScanExtension.f (SourceFile:65)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.lambda$transitionTo$12 (SourceFile:441)",
+        "    at java.lang.Iterable.forEach (Iterable.java:75)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:439)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:370)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)",
+        "    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)",
+        "    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)",
+        "    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)",
+        "    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)",
+        "    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)",
+        "    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)",
+        "    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)",
+        "    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)",
+        "    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:370)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:313)",
+        "    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:908)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:283)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:206)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"D03\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.15.11.jar\", \"sha256\": \"316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from th"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/spring-05-data/out/D03/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 815,
+      "sha256": "2db9077333407f79c1081dfadd0ce086eac85b0d95bcfed4afba1c64c4e42660",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-05-data/out/D03/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 111741,
+      "sha256": "0109f0bbd8f09e6aeeca40bb080e165d2572bb03c01a12d79011e25b0264f4d9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-05-data/out/D03/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 862,
+      "sha256": "5f01a1f2bef08c5911014fc131f7b45ececdd9b16fa80e8bac14f9856050295f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-05-data/out/D03/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 111744,
+      "sha256": "34acedc1f01f017e528e148402266075a625721e514ba80c47ae8f790aa7c580",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-05-data/out/D03/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 900,
+      "sha256": "fa224f86b4121a04b91b8d2d52158c89cbf3112f9d8536054fc60c80102b5697",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-15T01:58:01+00:00",
+    "applied": [
+      "verification/setups/spring-05-data/out/D03/landed-tests/tests-fix.json",
+      "verification/setups/spring-05-data/out/D03/landed-tests/artifacts-fix.json",
+      "verification/setups/spring-05-data/out/D03/landed-tests/tests-parent.json",
+      "verification/setups/spring-05-data/out/D03/landed-tests/artifacts-parent.json",
+      "verification/setups/spring-05-data/out/D03/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "8c56768ffd3bfa415bdc122dde41dd0b67991d595dbb4dbfcc9629ff2dae9318",
+    "disk": {
+      "resultBytes": 348160,
+      "retainedBytes": 3714977792
+    }
+  },
+  "attempt": {
+    "id": "20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4.001.ae2e4e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4/001-ae2e4e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "002f936aa5fea1a11e4ab230d02b8039ee21fa05b959c34974857ff8f5e6c7a0",
+      "view": "/srv/in-the-loop/proof-data/work/20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4/20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4.001.ae2e4e/readiness/002f936aa5fea1a1",
+      "env": "SPRING05_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4/20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4.001.ae2e4e/readiness/002f936aa5fea1a1/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4/20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4.001.ae2e4e/readiness/002f936aa5fea1a1/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4/20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4.001.ae2e4e/readiness/002f936aa5fea1a1/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "6c65dee2a422f86b1f5e3f4301abbdf739d5ba81c36a5b9ae1030070a9965884",
+      "receiptAt": "2026-12-15T01:30:03+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.local/share/in-the-loop/proof-views/projects/github.com/spring-projects/spring-data-elasticsearch/mirror.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261215-010323-resolve-002f936aa5fe-d03-build-the-jars",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 989.657,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 72.2,
+  "declared": [
+    {
+      "path": "verification/setups/spring-05-data/out/D03/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4.001.ae2e4e"
+    },
+    {
+      "path": "verification/setups/spring-05-data/out/D03/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4.001.ae2e4e"
+    },
+    {
+      "path": "verification/setups/spring-05-data/out/D03/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4.001.ae2e4e"
+    },
+    {
+      "path": "verification/setups/spring-05-data/out/D03/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4.001.ae2e4e"
+    },
+    {
+      "path": "verification/setups/spring-05-data/out/D03/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4.001.ae2e4e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2775.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 363.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 72.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 280.0,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 280.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 279.9
+    },
+    "queue": {
+      "writtenAt": "2026-12-15T01:02:19+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-15T01:04:01+00:00",
+      "admittedAt": "2026-12-15T01:43:02+00:00",
+      "startedAt": "2026-12-15T01:43:02+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2341.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 2443.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261215-010323-resolve-002f936aa5fe-d03-build-the-jars for readiness 002f936aa5fe has not finished",
+          "at": "2026-12-15T01:04:10+00:00"
+        },
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-15T01:30:12+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T014905Z-81982561ae7f447f",
+      "outputs": "20261215T014905Z-9877984a0b821a44",
+      "diff": "20261215T014906Z-108721e673b735fa"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4.001.ae2e4e",
+    "generation": "3e8e83dec77dd2907e727a2930f7265c",
+    "access": "ordinary",
+    "review": {
+      "members": 40,
+      "bytes": 395650,
+      "allocation": "cd4d0b50f8868f2f206ddf5a4e798254",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 262187646976,
+    "peakBytes": 4015583232,
+    "endBytes": 3714940928,
+    "retainedBytes": 3714940928,
+    "samples": 9,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4015562752,
+        "bytes": 3714920448,
+        "inodes": 143640
+      }
+    }
+  }
+}
