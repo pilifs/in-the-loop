@@ -205,15 +205,22 @@ class Guarded(Sandbox):
         path = Path(self.tmp.name) / "object.gz"
         path.write_bytes(data)
         with mock.patch.object(sync, "cdn_folder", return_value=folder):
+            def permit(content):
+                self.g.register("cut", producer="trace", pin=self.base, inputs={"cut": sha}, outputs={addr: content},
+                                contributors=["exercise"], answers={"exercise": "clear"}, kind="trace")
+                return self.g.project()
+
+            # No private payload work until this address has its own release decision.
+            with self.assertRaisesRegex(ValueError, "clearance"):
+                trace_uploader.put_log(sync.services(), addr, path.with_name("absent.gz"), client=None)
             corrupt = Path(self.tmp.name) / "corrupt.gz"
             corrupt.write_bytes(b"not-a-gzip-stream")
-            with self.assertRaisesRegex(ValueError, "gzip"):
+            permit(corrupt.read_bytes())
+            with self.assertRaisesRegex(ValueError, "corrupt or invalid gzip"):
                 trace_uploader.put_log(sync.services(), addr, corrupt, client=None)
             with self.assertRaisesRegex(ValueError, "clearance"):
                 trace_uploader.put_log(sync.services(), addr, path, client=None)
-            self.g.register("cut", producer="trace", pin=self.base, inputs={"cut": sha}, outputs={addr: data},
-                            contributors=["exercise"], answers={"exercise": "clear"}, kind="trace")
-            view = self.g.project()
+            view = permit(data)
             signed = self.g.authorize("viewer/test", {"one": b"safe"}, generation=view["generation"],
                                       commit=view["commit"])
             trace_uploader.put_log(sync.services(), addr, path, client=None)

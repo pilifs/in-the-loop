@@ -240,7 +240,8 @@ def assess(root, case, manifest, snapshot, answer=None, confirmation=None, *, re
         for claim, identity in required.items():
             control = review_findings.role(claims[claim]) == "control"
             decision = answer["checks"][claim]
-            if claim in completed and decision in (("fixture-checked", "doubt") if control else ("clear", "doubt")):
+            # A concern latches the unit above. Only an explicit fixture check closes a control.
+            if claim in completed and decision in (("fixture-checked",) if control else ("clear", "doubt")):
                 revision, dependencies = completed[claim]
                 inputs["confirmation/" + claim] = revision
                 inputs.update({"file/" + name: sha for name, sha in dependencies.items() if name not in outputs})
@@ -334,6 +335,17 @@ def reconsider(ledger, event, cmd):
             ledger.fact(event["repository"], "DisclosureReconsider", scope, cmd["id"], {}, ["disclosure"])
 
 
+def _supporting_files(root, case, request, pinned):
+    """Load supplemental evidence from the current line without replacing any prepared bytes."""
+    extra = finding_decisions.files(request)
+    review_path = str(case / "review.json")
+    for record in review_candidates.decisions(root).values():
+        binding = finding_decisions.latest(record).get("binding", {})
+        if binding.get("review") == review_path or binding.get("source", {}).get("path") == review_path:
+            extra.update(binding.get("files", {}))
+    return extra - {str(p) for p in pinned}
+
+
 def deliver(authority, event):
     """Reopen the writer's accepted private manifest. Never trust a producer's file list or checkout."""
     from commit_writer import LINE, WriterError, key
@@ -374,13 +386,8 @@ def deliver(authority, event):
         if matching:
             final = matching[-1]
             request = final["confirmation"]
-            extra = finding_decisions.files(request)
-            review_path = str(case / "review.json")
-            for record in review_candidates.decisions(root).values():
-                binding = finding_decisions.latest(record).get("binding", {})
-                if binding.get("review") == review_path or binding.get("source", {}).get("path") == review_path:
-                    extra.update(binding.get("files", {}))
-            writer_outputs.materialize(authority, tip, extra - {str(p) for p in wanted}, root)
+            extra = _supporting_files(root, case, request, wanted)
+            writer_outputs.materialize(authority, tip, extra, root)
             decision = assess(root, case, manifest, snap, final["answer"], request, repo=authority.root)
             # Inspect all answers even if two were queued before the first delivery.
             for previous in matching[:-1]:

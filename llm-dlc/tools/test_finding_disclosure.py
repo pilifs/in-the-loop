@@ -203,8 +203,13 @@ class Disclosure(unittest.TestCase):
         doubtful = dict(answer(item), decision="doubt", reason="Fixture reveals sensitive edge case",
                         checks={"q3": "doubt"})
         held = disclosure.assess(self.root, case, manifest, snap, doubtful, request)
-        self.assertEqual(set(held.answers.values()), {"clear", "doubt"})
+        self.assertEqual(set(held.answers.values()), {"clear", "doubt", "pending"})
+        self.assertNotIn("confirmation/q3", held.inputs)
         self.assertEqual(held.reason, "Fixture reveals sensitive edge case")
+        checked = disclosure.assess(self.root, case, manifest, snap, dict(doubtful, checks=verified["checks"]), request)
+        self.assertEqual(set(checked.answers.values()), {"clear", "doubt"})
+        self.assertIn("confirmation/q3", checked.inputs)
+        self.assertEqual(checked.reason, doubtful["reason"])
 
     def test_an_unindexed_claim_can_use_the_typed_confirmation_producer(self):
         case, manifest, snap, _ = example(self.root)
@@ -220,6 +225,9 @@ class Disclosure(unittest.TestCase):
         receipt = next(p for p in item.outputs if p.endswith("observations.json"))
         typed = proposal(None, checks=[dict(target="Merge", result="reproduced", detail="Observed", evidence=receipt)])
         typed.pop("id")
+        support = "verification/control.txt"
+        (self.root / support).write_text("Synthetic independent control")
+        typed["inputs"] = [support]
         typed["source"] = {"path": str(case / "review.json"), "revision": claims.FIX, "claim": "q1"}
         with patch.object(finding_decisions, "verified_source", return_value=report.read_bytes()):
             request, records = finding_decisions.prepare(self.root, [typed])
@@ -228,6 +236,9 @@ class Disclosure(unittest.TestCase):
         self.assertIn("confirmation/q1", actual.inputs)
         # Reused recorded typed-source confirmation should still match without --confirmation.
         (self.root / review_candidates.DECISIONS).write_text(review_candidates.encoded(self.root, records))
+        pinned = [case / name for name in manifest["files"]]
+        for preview in (None, request):
+            self.assertEqual(disclosure._supporting_files(self.root, case, preview, pinned), {support})
         reused = disclosure.assess(self.root, case, manifest, snap, answer(item))
         self.assertEqual(set(reused.answers.values()), {"clear"})
         self.assertIn("confirmation/q1", reused.inputs)

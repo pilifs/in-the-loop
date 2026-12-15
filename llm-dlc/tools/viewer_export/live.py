@@ -1085,6 +1085,9 @@ class LivePublisher:
         ts = now or wire.utc_now_ms()
         notes: list[str] = []
         recovered: list[str] = []
+        # Recovery can make a retained batch public before we build this tick's heartbeat.
+        if protected(self.repo_root) and self.outbox.repo_root != self.repo_root:
+            raise wire.OutboxConflictError("outbox authority does not match the protected repository")
         if not dry_run:
             recovered = self.outbox.recover_pending(
                 self.store,
@@ -1105,8 +1108,6 @@ class LivePublisher:
         incoming.extend(extra_events)
 
         if protected(self.repo_root):
-            if self.outbox.repo_root != self.repo_root:
-                raise wire.OutboxConflictError("outbox authority does not match the protected repository")
             # A protected tick never replays old log events, even when a fallback
             # or SQLite spool was populated by an earlier, unrestricted relay.
             phases = [leg["phase"] for leg in self.store.active_legs()]

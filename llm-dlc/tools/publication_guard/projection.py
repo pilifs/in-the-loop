@@ -183,7 +183,7 @@ def project(guard):
         except (TypeError, ValueError):
             occurred_dt = published_dt
         path_published = (
-            occurred_dt.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+            occurred_dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
             if occurred_dt > published_dt
             else timestamp
         )

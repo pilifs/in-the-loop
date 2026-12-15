@@ -104,16 +104,18 @@ class ProtectedRecords(unittest.TestCase):
                 self.assertNotIn(MARKER.encode(), self.inspect())
                 self.assertEqual(publisher.run_once(now=AT).status, "noop")
             self.assertIsNone(publisher.ingest_raw_event(event))
-            bad = activity.state(AT, ["review"])
-            bad["recentJobs"] = [MARKER]
-            with self.assertRaises(wire.ExportError):
-                attempt = ls.commit_live_items(items=[wire.BatchItem(type="live-state", key="live", at=AT, data=bad)],
-                                               source_sha=self.pin, source_at=AT)
+            # The old, unpooled format is valid v2, but cannot be recovered into a protected lane.
+            legacy = dict(activity.state(AT, []), recentJobs=[MARKER])
+            attempt = ls.commit_live_items(items=[wire.BatchItem(type="live-state", key="live", at=AT, data=legacy)],
+                                           source_sha=self.pin, source_at=AT)
+            with self.assertRaises(wire.OutboxConflictError):
                 self.ob.materialize_batch(attempt)
             wrong_ob = Outbox(self.output / "wrong-outbox", self.epoch, repo_root=self.output / "other-repo")
             wrong_pub = live.LivePublisher(repo_root=self.repo, watcher_root=self.repo, live_store=ls, outbox=wrong_ob)
             with self.assertRaises(wire.OutboxConflictError):
                 wrong_pub.run_once(now=AT)
+            self.assertFalse(wrong_ob.root.exists(), "a refused outbox must not recover even a prepared batch")
+            self.assertEqual(ls.get_batch(attempt.batch_id).state, "prepared")
             self.assertNotIn(MARKER.encode(), self.inspect())
 
     @cost("tool")
@@ -129,10 +131,12 @@ class ProtectedRecords(unittest.TestCase):
         _admit_commit(self.a, self.pin, private, "demo")
         with self.assertRaises(wire.AuthorityPausedError):
             readers.read_pinned_bundle(readers.SourceInputs(self.repo, private))
+        # Keep sub-millisecond precision even when the producer clock is ahead.
+        occurred = "2099-12-15T13:22:45.123456+02:00"
         self.unit = self.guard.register(
             "demo", producer="writer_reviews", pin=private, contributors=["case"],
             inputs={"review": wire.sha256_hex(path.read_bytes())}, answers={"case": "clear"},
-            outputs={str(path.relative_to(self.repo)): path.read_bytes()}, occurred_at=AT)
+            outputs={str(path.relative_to(self.repo)): path.read_bytes()}, occurred_at=occurred)
         self.guard.project()
         with self.engine() as engine:
             start = engine.store.next_seq()
@@ -159,7 +163,7 @@ class ProtectedRecords(unittest.TestCase):
             self.assertEqual((batch.source_sha, batch.seq_from), (self.pin, start))
             rows = [json.loads(line) for seg in batch.segments for line in seg.content.splitlines()]
             public = next(r["data"] for r in rows if r["type"] == "change")
-            self.assertEqual(public["publication"]["occurredAt"], AT)
+            self.assertEqual(public["publication"]["occurredAt"], occurred)
             self.assertLessEqual(
                 wire.parse_iso_datetime(public["publication"]["occurredAt"]),
                 wire.parse_iso_datetime(public["publication"]["publishedAt"]),
@@ -170,6 +174,10 @@ class ProtectedRecords(unittest.TestCase):
             self.assertNotIn(private.encode(), self.inspect())
             with self.assertRaises(wire.OutboxConflictError):
                 self.ob.materialize_batch(batch)  # direct path cannot bypass the signed release
+            # An uncheckpointed projection may disappear before a withdrawal is exported.
+            stored = engine.store.get_meta_json("release")
+            with engine.store.transaction() as db:
+                engine.store._set_meta_json(db, "release", dict(stored, commit="0" * 40))
         self.decide("withdraw")
         self.guard.project()
         final = disclosure.rehearsal(self.output, self.repo, phase=None)

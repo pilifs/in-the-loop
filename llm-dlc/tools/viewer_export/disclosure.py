@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import dataclasses
 from pathlib import Path
+import subprocess
 import tempfile
 
 from publication_guard import current
@@ -44,7 +45,8 @@ def _publication(data, paths, view):
         occurred = latest["occurredAt"]
         published = latest["publishedAt"]
         if wire.parse_iso_datetime(occurred) > wire.parse_iso_datetime(published):
-            published = wire.format_protocol_ts(occurred)
+            # Previously stored paths might have rounded a future occurrence down to milliseconds.
+            published = occurred
         data["publication"] = dict(v=1, occurredAt=occurred, publishedAt=published,
                                    gitAvailable=all(p["gitAvailable"] for p in selected))
 
@@ -279,7 +281,8 @@ def update(engine, view, dry_run, force, ts, before, after):
         git = readers.GitPinned(repo, view["commit"])
         try:
             paths = git.diff_paths(previous["commit"])
-        except wire.ExportError:
+        except (subprocess.CalledProcessError, wire.ExportError):
+            # A superseded projection can be collected. Rebuild only from the current approved tree.
             kinds.update(wire.RECORD_TYPES)
         else:
             kinds.update(ledger_reader.classify_changed_paths(paths))

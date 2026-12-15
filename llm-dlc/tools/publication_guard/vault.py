@@ -89,10 +89,11 @@ class Renderer:
         target = _package_path(folder, unit)
         aad = ("itl-evidence/1/" + unit).encode()
         try:
-            st = target.lstat()
-            if not stat.S_ISREG(st.st_mode):
-                raise WriterError("missing or damaged sealed evidence")
-            data = target.read_bytes()
+            fd = os.open(target, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            with os.fdopen(fd, "rb") as stream:
+                if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                    raise WriterError("missing or damaged sealed evidence")
+                data = stream.read()
             data_key = self._wrap.decrypt(data[:12], data[12:60], aad)
             doc = AESGCM(data_key).decrypt(data[60:72], data[72:], aad + data[:72])
             return {p: base64.b64decode(b, validate=True) for p, b in json.loads(doc).items()}

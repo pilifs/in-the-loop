@@ -151,6 +151,7 @@ def _advance(guard, ledger, state, before, head):
 def trace(services, address, path, folder):
     """Only authorized, content-addressed trace renditions can enter an isolated CDN."""
     import gzip
+    import io
     import zlib
     import writer_publication
     from artifacts import write_durably
@@ -163,17 +164,25 @@ def trace(services, address, path, folder):
     if not match or not folder:
         raise WriterError("guarded trace output requires a scoped local destination")
     sid, sha = match.groups()
-    content = path.read_bytes()
     view = guard.view()
     with guard.authority.ledger() as ledger:
         state, units = guard.state(ledger), guard.units(ledger)
+    if not view["active"] or state["generation"] != view["generation"]:
+        raise WriterError("stale or paused trace selection")
+    approved = {units[u]["outputs"][address] for u in state["selected"]
+                if units[u]["kind"] == "trace" and address in units[u]["outputs"]}
+    if not approved:
+        raise WriterError("trace rendition has no exact disclosure clearance")
+    content = path.read_bytes()
+    if digest(content) not in approved:
+        raise WriterError("trace rendition has no exact disclosure clearance")
     try:
-        uncompressed = gzip.decompress(content)
+        with gzip.GzipFile(fileobj=io.BytesIO(content), mode="rb") as source:
+            actual = hashlib.file_digest(source, "sha256").hexdigest()
     except (OSError, EOFError, zlib.error) as exc:
         raise WriterError("corrupt or invalid gzip trace rendition") from exc
-    if not any(units[u]["kind"] == "trace" and units[u]["outputs"].get(address) == digest(content)
-               for u in state["selected"]) or digest(uncompressed) != sha:
-        raise WriterError("trace rendition has no exact disclosure clearance")
+    if actual != sha:
+        raise WriterError("trace digest differs from its content address")
     remote = "trace/" + key(str(folder.resolve())) + "/" + address
     outputs = {address: content}
     authorization = guard.authorize(remote, outputs, generation=view["generation"], commit=view["commit"])
