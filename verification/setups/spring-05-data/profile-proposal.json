@@ -1,0 +1,26 @@
+[
+  {
+    "schema": "itl-build-profile/v1",
+    "repository": "spring-projects/spring-data-elasticsearch",
+    "note": "Proposed by the spring-05-data setup (2026-12-15). Every pin of spring-data-elasticsearch takes spring-data-parent (spring-data-build) and spring-data-commons at a -SNAPSHOT version, and repo.spring.io's snapshot repository keeps only the last build of each version. Where that last build no longer fits a pin, the case rebuilds both from their own repositories (judgments J7 and J8 of spring-05-data): D04 (4.0.0-SNAPSHOT: the 2025-11-14 builds no longer compile the 2025-09 pins) and D08 (4.2.0-SNAPSHOT: the 2026-11-13 parent's surefire 3.6.1 is one the 2026-08 pins' Develocity extension cannot drive). The eight other cases of that setup built and ran their tests on the last served snapshot of their version (J9). Tests named for pins that landed none (D01, D05, D06: J2-J4) are particular to their changes and stay in the cases.",
+    "tool": "maven",
+    "settings": [],
+    "inputRepositories": [
+      {
+        "repository": "github.com/spring-projects/spring-data-build",
+        "provides": [
+          "org.springframework.data.build:spring-data-build",
+          "org.springframework.data.build:spring-data-parent"
+        ],
+        "evidence": "spring-05-data input lock: rebuild revisions e357e6ad (4.0.0-SNAPSHOT, D04) and bea433ee (4.2.0-SNAPSHOT, D08), judgments J7 and J8; withheld resolutions 18f5cac7bc84 and 09163a30e1f1"
+      },
+      {
+        "repository": "github.com/spring-projects/spring-data-commons",
+        "provides": [
+          "org.springframework.data:spring-data-commons"
+        ],
+        "evidence": "spring-05-data input lock: rebuild revisions 44f0f318 (4.0.0-SNAPSHOT, D04) and bd0ccbb5 (4.2.0-SNAPSHOT, D08), judgments J7 and J8; withheld resolutions 18f5cac7bc84 and 09163a30e1f1"
+      }
+    ]
+  }
+]
