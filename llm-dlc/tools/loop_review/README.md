@@ -7,6 +7,7 @@ What happens if it starts at the estimate instead?
 On [one pinned history](examples/earlier-stall-checks.json), 17 jobs had a step that newly crossed the threshold.
 Twelve of them passed.
 Keeping the original rule for dependency resolution [covers nine of those passes](examples/keep-resolution.json).
+[Recheck the rule on later jobs](recheck.md) to see where seven individual exceptions fell short.
 
 Open that fork in a full clone with the recorded commit, using Python 3.11 or later.
 The command rebuilds the input from Git, checks both proposals and writes an interactive file you can open locally.

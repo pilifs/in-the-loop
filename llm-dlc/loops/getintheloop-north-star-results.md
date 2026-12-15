@@ -12,6 +12,35 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## Two rules that looked equivalent
+
+Both exceptions left three passing jobs newly over the proposed threshold in the December 11 promotion.
+On the next 571 jobs, keeping the original threshold for dependency resolution covered two additional passes.
+Keeping it only for the seven previously affected resolution jobs missed both.
+[Run the two checks](../tools/loop_review/recheck.md)
+
+| Proposed exception | Passing jobs over the new threshold on December 11 | Additional passing jobs over it | Changed requests among additions | Additions without receipts |
+|---|---:|---:|---:|---:|
+| Seven named jobs | 3 | 2 | 373 | 21 |
+| All dependency resolution | 3 | 0 | 205 | 21 |
+
+The two additional passes ran steps of [311.491 seconds](../../verification/results/2026/12/15/20261215-020705-resolve-891245a704ec-d08-rebuild-its-unr/result.json) and [358.019 seconds](../../verification/results/2026/12/15/20261215-020705-resolve-a684ccd249c3-d04-rebuild-its-unr/result.json).
+They crossed 300 seconds and finished within 1,200.
+A reviewer can select the first one, retain the original rule for resolution and return that change.
+Applying the downloaded proposal restored 713 decisions across the later capture.
+The broader exception leaves three historical passes to investigate and 1,229 changed worker requests with no supported outcome.
+The live thresholds stayed unchanged.
+
+This retrospective comparison uses the 3,460 jobs in `76d884bd406166511ed44d3416df8898fc43b37b` and the 4,031 in `73efcaffb19e9e7c4bdada73914ec6077f4510e9`.
+All earlier IDs remained.
+Of those, 1,164 had different source references with unchanged decision evidence.
+Nine additions sorted before the last earlier ID.
+The reader joins the full union and replays all decisions on each side.
+In seven fresh processes per rule, the standalone reader took a median 464 ms for the named jobs and 480 ms for the purpose rule on the same host with warm files.
+Timing includes startup, import checks, earlier receipt reproduction, both policies on the second history and terminal output, excluding capture and HTML.
+The check failed for the two new passing crossings as intended.
+The group rule passed and regenerated the [existing receipt](../tools/loop_review/examples/keep-resolution.json) byte for byte.
+
 ## One new inbox flag
 
 The [test warning proposal](../tools/loop_review/examples/test-warnings.json) warns when total step time exceeds 1.25× the estimate.

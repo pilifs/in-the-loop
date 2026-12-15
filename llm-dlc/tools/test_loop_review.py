@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from loop_review import bundle, capture, digest, edits, encode, engine, files, rules
+from loop_review import bundle, capture, digest, edits, encode, engine, files, recheck, rules
 from test_viewer_snapshot_jobs import fixture
 
 
@@ -28,6 +28,22 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_recheck_joins_by_identity_and_refuses_a_replaced_exception(self):
+        old = history()
+        job, = old["jobs"]
+        step, = job["steps"]
+        step.update(wall=350, journal=None)
+        broad = files.review(old, digest(encode(old)), dict(engine.DEFAULT, multiplier=1, allow=["all"]))
+        named = files.review(old, broad["historySha256"], dict(broad["policy"], keepJobs=["one"]), broad)
+        later = dict(old, jobs=[dict(job, id="earlier"), dict(job, sources=[]), dict(id="two", gap="missing receipt")])
+        _, delta = recheck.compare(named, later, digest(encode(later)))
+        self.assertEqual(delta["counts"], {"added": 2, "references": 1})
+        self.assertEqual(delta["additions"]["unknown"], 1)
+        self.assertEqual(delta["newPassingCrossings"], ["earlier"])
+        later["jobs"][1]["contextSha256"] = "c" * 64
+        with self.assertRaisesRegex(ValueError, "named exception"):
+            recheck.compare(named, later, digest(encode(later)))
+
     def test_numbered_fork_round_trip_and_notification_boundary(self):
         h = history()
         h["jobs"].append(dict(id="two", gap="missing receipt"))

@@ -286,6 +286,8 @@ The [package writer](llm-dlc/tools/loop_review/bundle.py) signs a numbered impor
 A [local promotion comparison](llm-dlc/tools/loop_review/published.py) can link the job and its queue history to an annotated tag’s tree.
 The [offline reader](llm-dlc/tools/loop_review/portable.py) verifies the import, openings and proposed exceptions.
 The checkout can restore reviewed proposals to the original identities after rebuilding from Git.
+[Rechecking a proposal](llm-dlc/tools/loop_review/recheck.md) verifies the original receipt and replays both policies on a second capture.
+It joins the two cohorts by job ID, refuses to transfer exceptions to changed occurrences and reports lost coverage and new passing jobs over a threshold.
 [Sharing procedure and authority](llm-dlc/tools/loop_review/sharing.md)
 [Tests](llm-dlc/tools/test_loop_review.py) cover the evidence boundary, independent gaps and edited copies.
 

@@ -32,6 +32,17 @@ def parser():
     disclose.add_argument("--private", type=Path, required=True)
     disclose.add_argument("--job", required=True, metavar="job-NNNNNN")
     disclose.add_argument("--out", type=Path, required=True)
+    recheck = commands.add_parser("recheck", help="carry a review to a second capture and inspect the additions",
+                                  allow_abbrev=False)
+    recheck.add_argument("before", type=Path, help="original private history")
+    recheck.add_argument("receipt", type=Path, help="saved review on the original history")
+    recheck.add_argument("after", type=Path, help="new private history")
+    recheck.add_argument("--expect", metavar="SHA256", help="require this digest for the new history")
+    recheck.add_argument("--json", action="store_true", help="show both receipts and changes by ID")
+    recheck.add_argument("--save", type=Path, help="write the review on the new history")
+    recheck.add_argument("--html", type=Path, help="open the changes on the new history in a standalone report")
+    recheck.add_argument("--check", action="store_true",
+                         help="fail on surprises, missing jobs, lost coverage or new passing crossings")
     for command, help_text in (("replay", "check recorded decisions against the live rules"),
                                ("diff", "compare a proposed rule with reproduced decisions"),
                                ("verify", "reproduce a saved review or a signed package")):
@@ -257,6 +268,10 @@ def main():
         files.put(args.out, raw)
         print(f"Wrote the offline Python reader · SHA-256 {digest(raw)}")
         return 0
+    if args.command == "recheck":
+        from loop_review import recheck
+        sys.addaudithook(offline)
+        return recheck.run(args, describe)
     if args.command == "capture":
         from loop_review import capture
         history = capture.at(args.rev)

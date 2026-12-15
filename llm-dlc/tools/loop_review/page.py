@@ -7,13 +7,13 @@ from . import edits
 from .engine import DEFAULT, PURPOSES
 
 
-def render(report: dict, evidence=None) -> str:
+def render(report: dict, evidence=None, comparison=None) -> str:
     """Allow only the fixed program and stylesheet. Report values enter the DOM as text."""
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
     view = dict(report, baseline=DEFAULT, disclosure=evidence, alternate=edits.alternatives(report),
-                parent=edits.identity(report), allPurposes=PURPOSES)
+                parent=edits.identity(report), allPurposes=PURPOSES, comparison=comparison)
     payload = json.dumps(view, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(STYLE)}; script-src {integrity(SCRIPT)}")
@@ -36,6 +36,7 @@ def render(report: dict, evidence=None) -> str:
   <div class="headline"><h1>Runner policy review</h1><span id="coverage"></span></div>
   <div id="rules"></div><p id="intent"></p>
   <div id="trust" hidden></div>
+  <div id="delta" class="notice" role="status" hidden></div>
   <section id="edit" aria-label="Draft exceptions" hidden>
     <div class="line">
       <strong id="draft">Fork this review</strong>
@@ -167,13 +168,16 @@ main {padding-bottom:36px}
 SCRIPT = r"""
 "use strict";
 const el = id => document.getElementById(id);
-const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes}
+const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,comparison}
   = JSON.parse(el("report").textContent);
 let rows = original;
 const jobs = new Set(), purposes = new Set();
 const opened = new Map(Object.entries(disclosure?.opened ?? {}));
 const promotion = disclosure?.promotion;
 const promoted = new Set(promotion?.matches ?? []), complete = new Set(promotion?.queueMatches ?? []);
+const additions = new Set(Object.keys(comparison?.inputs ?? {}).filter(k => comparison.inputs[k] === "added"));
+const coveredAdditions = new Set(comparison?.additions.coveredPasses ?? []);
+const newRisk = new Set(comparison?.newPassingCrossings ?? []);
 const byId = new Map(original.map(r => [r.id,r]));
 const canEdit = row => Object.hasOwn(alternate,row.id);
 const num = n => n.toLocaleString("en-US");
@@ -210,6 +214,14 @@ fields(el("identity"), {"Revision":revision, "History SHA-256":historySha256,
   "Stop decisions checked":num(summary.journals), "Jobs linked to briefs":disclosure ? "Withheld except for opened records" : num(summary.linkedBriefs),
   "Source gaps":num(summary.sourceGaps), "Steps without times":num(summary.missingStepTimes),
   "Gaps before drafting":Object.entries(summary.gaps).map(([reason,n]) => num(n)+" "+reason).join(" · ") || "None"});
+if (comparison) {
+  el("delta").hidden = false;
+  fields(el("identity"), {"Earlier capture":comparison.prior.revision, "Earlier history":comparison.prior.historySha256,
+    "Earlier report":comparison.prior.reportSha256, "Input changes":Object.entries(comparison.counts)
+      .map(([kind,n])=>num(n)+" "+kind).join(" · "),
+    "Lost coverage before drafting":num(comparison.lostCoverage.length),
+    "Gained coverage before drafting":num(comparison.gainedCoverage.length)});
+}
 if (disclosure) {
   const trust = el("trust");
   trust.hidden = false;
@@ -268,6 +280,11 @@ function inspect(row) {
   if (opening) add(panel,"code",e.id,"source");
   const access = opening ? "Opening verified" : e.withheld ? "Original evidence withheld" : "";
   add(panel, "p", [row.purpose, e.run, access].filter(Boolean).join(" · "));
+  if (comparison) {
+    const comparisonLabels = {added:"New to this capture", references:"Source references changed",
+      identical:"Same recorded evidence", replaced:"Different request context", revised:"Revised evidence"};
+    add(panel, "p", comparisonLabels[comparison.inputs[row.id]]);
+  }
   if (changed) {
     const actions = add(panel, "div", null, "actions");
     const job = add(actions,"button",jobs.has(row.id) ? "Undo job exception" : "Keep original for this job");
@@ -305,13 +322,13 @@ function inspect(row) {
   const header = add(add(table, "thead"), "tr");
   for (const title of ["Stall check", "Original", "Proposed", "Recorded time"]) add(header, "th", title).scope = "col";
   const body = add(table, "tbody");
-  function comparison(label, before, after, observed, crossed) {
+  function comparisonRow(label, before, after, observed, crossed) {
     const tr = add(body, "tr", null, crossed ? "alert" : "");
     add(tr, "th", label + (crossed ? " · New crossing" : "")).scope = "row";
     for (const value of [before,after,observed]) add(tr, "td", value);
   }
-  comparison("Job limit", duration(row.before?.timeout), duration(row.after?.timeout), "—");
-  for (const s of row.steps) comparison("Step " + s.index, duration(s.before), duration(s.after), duration(s.wall), s.crossed);
+  comparisonRow("Job limit", duration(row.before?.timeout), duration(row.after?.timeout), "—");
+  for (const s of row.steps) comparisonRow("Step " + s.index, duration(s.before), duration(s.after), duration(s.wall), s.crossed);
   if (row.open || row.steps.some(s => s.crossed))
     add(panel, "p", "Crossing the threshold starts checking for a stall. A working step can continue up to the ceiling.");
   fields(panel, {"Estimate":duration(e.estimate), "Explicit timeout":e.explicit == null ? "—" : duration(e.explicit),
@@ -353,6 +370,9 @@ function inspect(row) {
 }
 
 const labels = {total:"All jobs", ...outcomes, crossings:"New crossings", open:"Open outcomes", violations:"Violations"};
+if (additions.size) labels.added = "Added jobs";
+if (newRisk.size) labels.risks = "New passing crossings";
+if (coveredAdditions.size) labels.covered = "New passes covered";
 if (inbox?.linked) labels.inboxChanges = "Inbox changes";
 if (opened.size) labels.opened = "Opened";
 if (complete.size) labels.complete = "Queue to promotion";
@@ -397,6 +417,9 @@ function refresh(target) {
   for (const [key,button] of buttons) button.setAttribute("aria-pressed", filter === key);
   matches = rows.filter(r => {
     const hit = filter === "total" || filter === r.outcome || (filter === "open" && r.open)
+      || (filter === "added" && additions.has(r.id))
+      || (filter === "risks" && newRisk.has(r.id) && crossing(r))
+      || (filter === "covered" && coveredAdditions.has(r.id))
       || (filter === "inboxChanges" && r.delivery?.changed)
       || (filter === "opened" && opened.has(r.id)) || (filter === "complete" && complete.has(r.id))
       || (filter === "violations" && r.violations.length) || (filter === "crossings" && r.steps.some(s => s.crossed));
@@ -423,7 +446,9 @@ const crossing = row => row.steps.some(s => s.crossed);
 const differs = row => row.outcome === "unexpected" || row.outcome === "intended";
 const outside = allPurposes.filter(k => !policy.allow.includes(k) && !policy.keep.includes(k));
 function update() {
-  const target = selected?.id ?? byId.get(location.hash.slice(1))?.id ?? inbox?.first ?? summary.first;
+  const target = selected?.id ?? byId.get(location.hash.slice(1))?.id ?? inbox?.first ??
+    comparison?.newPassingCrossings[0] ?? comparison?.additions.coveredPasses[0] ??
+    comparison?.lostCoverage[0] ?? summary.first;
   const editing = !!(purposes.size || jobs.size);
   rows = original.map(r => canEdit(r) && (purposes.has(r.purpose) || jobs.has(r.id)) ? {...r,...alternate[r.id]} : r);
   const preview = {preserved:0,intended:0,unexpected:0,unknown:0,open:0,crossings:0,crossingPasses:0,violations:0};
@@ -439,6 +464,17 @@ function update() {
     }
   }
   const counts = {...preview, total:rows.length, opened:opened.size, complete:complete.size};
+  if (comparison) {
+    const added = rows.filter(r => additions.has(r.id));
+    counts.added = added.length;
+    counts.risks = rows.filter(r => newRisk.has(r.id) && crossing(r)).length;
+    counts.covered = coveredAdditions.size;
+    const open = added.filter(r => r.open).length;
+    const unknown = added.filter(r => r.outcome === "unknown").length;
+    const absent = comparison.counts.absent ?? 0;
+    el("delta").textContent = "Since " + comparison.prior.revision.slice(0,12) + " · " + num(added.length) +
+      " added jobs (" + num(open) + " open outcomes, " + num(unknown) + " unknown) · " + num(absent) + " absent";
+  }
   for (const [key,b] of buttons) {
     const count = num(counts[key]);
     if (b.lastElementChild) b.lastElementChild.textContent = count;
