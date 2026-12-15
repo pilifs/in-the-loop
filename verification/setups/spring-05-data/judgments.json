@@ -58,5 +58,11 @@
     "what": "Accept the eight ready cases (D01, D02, D03, D05, D06, D07, D09, D10) on the last build of their Spring Data parent and Commons snapshot version that repo.spring.io still serves, pinned by its timestamped identity, without a rebuild.",
     "why": "Each resolved spring-data-parent and spring-data-commons at a timestamped snapshot (3.3.0-20240516 for D01, 3.4.0-20241115 for D02 and D09, 3.5.0-20250515/16 for D03, D05, D06 and D10, 4.1.0-20260609 for D07) and built and ran its tests offline on it; the skill fetches and pins a snapshot its publisher still serves like any file. Those builds are later than each fix (by about one to six months), so they are the final snapshot of the version, not the one current at the pin's date: the brief's 'historical snapshot' is, strictly, gone for these too. I judge that a same-version snapshot on which both sides build and their tests run is not a missing input in the brief's sense; the dependency identities are in each receipt. Claims about the elasticsearch module's own classes may rely on it; a claim whose outcome depends on Commons behaviour that changed between the fix and that snapshot may not, and the domain agent names the snapshot it ran against.",
     "at": "2026-12-15T02:06:24+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/spring-05-data.md (Claude Opus 5.5)",
+    "what": "Keep the test classes named for D01, D05 and D06 (J2-J4) in their cases, and propose only the Spring Data input repositories for the spring-data-elasticsearch profile (profile-proposal.json).",
+    "why": "The record flags each case-level setting no profile holds. The named tests stand in for changes that landed no runnable unit test, and each is chosen for its own change (CriteriaQueryMappingUnitTests for SimpleField, MappingElasticsearchConverterUnitTests for the sort conversion); a profile's defaultTests would apply one choice to every later case without a landed test, which no evidence here supports. The rebuild inputs (spring-data-build, spring-data-commons) are what any later pin of this repository needs when its snapshot is gone, so they are proposed.",
+    "at": "2026-12-15T02:26:27+00:00"
   }
 ]

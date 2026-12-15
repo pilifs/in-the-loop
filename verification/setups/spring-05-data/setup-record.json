@@ -549,6 +549,156 @@
       }
     },
     {
+      "case": "D04",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "34e04c0cfb5f24f1f09685cb544fef61d52fd85d1cd55fa5fec744ae37a084da",
+      "operation": "verification/readiness/34e04c0cfb5f24f1f09685cb544fef61d52fd85d1cd55fa5fec744ae37a084da.json",
+      "job": {
+        "id": "20261215-005647-spring-05-data-d04-landed-tests-b29db469",
+        "state": "running",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/34e04c0cfb5f24f1f09685cb544fef61d52fd85d1cd55fa5fec744ae37a084da.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 859,
+        "bytes": 297698291,
+        "seconds": 5.303,
+        "reused": 852,
+        "reusedBytes": 297547875,
+        "outside": {
+          "files": 7,
+          "bytes": 150416
+        },
+        "doorAsked": {
+          "questions": 1518,
+          "outside": 660
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0.026
+      },
+      "testsExecuted": 23,
+      "lock": [
+        "revision:spring-data-elasticsearch@9aa65560cc9e4c865c6f5ddc4d11170424917a8f",
+        "revision:spring-data-elasticsearch@c0dd082f4e28a2cf13ee656f11036946e9d5c8bc",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0",
+        "tool:maven-wrapper-3.9.11-0a8e45f9de5adff0"
+      ],
+      "bundle": "808fc6970f297b416d7932ee18deeacc0d2cafba11c2fab32a36d93d4ff5084e",
+      "template": {
+        "profile": [],
+        "fromJob": false
+      },
+      "conditions": [
+        {
+          "kind": "reconstructed-input",
+          "manifest": {
+            "schema": "proof-rebuilt-input/v1",
+            "access": "ordinary",
+            "kind": "rebuilt-input",
+            "outputDigest": "fe0d8f3d6ef73b00ba83411b3bff8140c39e67ccf9446864d7635a8bef534b71",
+            "readiness": "a684ccd249c30db8b97943b8ccf968988bf6111acc3911cdf516836fd36e65d3",
+            "inputs": [
+              {
+                "repository": "github.com/spring-projects/spring-data-build",
+                "commit": "e357e6ada5b86ccb296bdb3346fe08aacdbbfb98",
+                "substitutesFor": [
+                  "org.springframework.data.build:spring-data-build:4.0.0-SNAPSHOT",
+                  "org.springframework.data.build:spring-data-parent:4.0.0-SNAPSHOT"
+                ],
+                "recipe": {
+                  "tool": "maven",
+                  "phase": "install",
+                  "skipTests": true,
+                  "flags": [],
+                  "script": "jobs/rebuild.py",
+                  "scriptSha256": "b0b2cf4975c5dd555eeadf9eaa4b0ffb4b3661d6300cb8d32632913f560ce353"
+                }
+              },
+              {
+                "repository": "github.com/spring-projects/spring-data-commons",
+                "commit": "44f0f3188be21649834ee2a8d362bfbf48c909ba",
+                "substitutesFor": [
+                  "org.springframework.data:spring-data-commons:4.0.0-SNAPSHOT"
+                ],
+                "recipe": {
+                  "tool": "maven",
+                  "phase": "install",
+                  "skipTests": true,
+                  "flags": [],
+                  "script": "jobs/rebuild.py",
+                  "scriptSha256": "b0b2cf4975c5dd555eeadf9eaa4b0ffb4b3661d6300cb8d32632913f560ce353"
+                }
+              }
+            ],
+            "qualification": "Built from the recorded repositories as a substitute for the historical artifacts."
+          },
+          "side": "both",
+          "by": [
+            "receipt a684ccd249c3"
+          ],
+          "what": "an unreleased input is a reconstruction: spring-data-build at e357e6ada5b8 (4.0.0-SNAPSHOT), spring-data-commons at 44f0f3188be2 (4.0.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree fe0d8f3d6ef7"
+        }
+      ]
+    },
+    {
+      "case": "D04",
+      "task": "rebuilt-inputs",
+      "level": "builds",
+      "key": "a684ccd249c30db8b97943b8ccf968988bf6111acc3911cdf516836fd36e65d3",
+      "operation": "verification/readiness/a684ccd249c30db8b97943b8ccf968988bf6111acc3911cdf516836fd36e65d3.json",
+      "job": {
+        "id": "20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/a684ccd249c30db8b97943b8ccf968988bf6111acc3911cdf516836fd36e65d3.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 671,
+        "bytes": 223224602,
+        "seconds": 324.079,
+        "reused": 467,
+        "reusedBytes": 96699614,
+        "outside": {
+          "files": 203,
+          "bytes": 126498553
+        },
+        "doorAsked": {
+          "questions": 1211,
+          "outside": 541
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0.202
+      },
+      "lock": [
+        "revision:spring-data-build@e357e6ada5b86ccb296bdb3346fe08aacdbbfb98",
+        "revision:spring-data-commons@44f0f3188be21649834ee2a8d362bfbf48c909ba",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0",
+        "tool:rebuild-maven-03d7e36a140982ee"
+      ],
+      "bundle": "a4ef696918ab758a66e38a2c708460f6816bf8423b08fdce75a426bd1ae9e236",
+      "tree": {
+        "sha256": "fe0d8f3d6ef73b00ba83411b3bff8140c39e67ccf9446864d7635a8bef534b71",
+        "files": 6,
+        "bytes": 1743298,
+        "kept": "~/.local/share/in-the-loop/proof-views/produced/ordinary/fe0d8f3d6ef73b00ba83411b3bff8140c39e67ccf9446864d7635a8bef534b71"
+      }
+    },
+    {
       "case": "D05",
       "task": "landed-tests",
       "level": "tests-run",
@@ -953,6 +1103,156 @@
       }
     },
     {
+      "case": "D08",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "066e27bc0141376f1428924ecba1fe86231e059824b827b90496a89018913aeb",
+      "operation": "verification/readiness/066e27bc0141376f1428924ecba1fe86231e059824b827b90496a89018913aeb.json",
+      "job": {
+        "id": "20261215-005647-spring-05-data-d08-landed-tests-dd240def",
+        "state": "running",
+        "status": null
+      },
+      "receipt": "verification/readiness/receipts/066e27bc0141376f1428924ecba1fe86231e059824b827b90496a89018913aeb.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 924,
+        "bytes": 310190921,
+        "seconds": 2.345,
+        "reused": 918,
+        "reusedBytes": 310113150,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1431,
+          "outside": 508
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 264,
+      "lock": [
+        "revision:spring-data-elasticsearch@cc7bd2b729efbe05092fff16e91ef94feccdd189",
+        "revision:spring-data-elasticsearch@cd1bd5246635e01033a37b3bd6d5ffadd25deba9",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0",
+        "tool:maven-wrapper-3.9.16-75e192fe55dc6b3c"
+      ],
+      "bundle": "93044ddd8485d2fb4b7ca7217757eb016b1106ae3f8b00f702a61d4d03ac4db4",
+      "template": {
+        "profile": [],
+        "fromJob": false
+      },
+      "conditions": [
+        {
+          "kind": "reconstructed-input",
+          "manifest": {
+            "schema": "proof-rebuilt-input/v1",
+            "access": "ordinary",
+            "kind": "rebuilt-input",
+            "outputDigest": "67d817abb14d959f79ab325e8e110a9517f3b0de3ab4fe77c27a2a24e706ec79",
+            "readiness": "891245a704ec43654ee572243c5f00568e3db8fb064569bab37e4a45a9afb34f",
+            "inputs": [
+              {
+                "repository": "github.com/spring-projects/spring-data-build",
+                "commit": "bea433eede5cb4d98cf3677b91ec49260503d25e",
+                "substitutesFor": [
+                  "org.springframework.data.build:spring-data-build:4.2.0-SNAPSHOT",
+                  "org.springframework.data.build:spring-data-parent:4.2.0-SNAPSHOT"
+                ],
+                "recipe": {
+                  "tool": "maven",
+                  "phase": "install",
+                  "skipTests": true,
+                  "flags": [],
+                  "script": "jobs/rebuild.py",
+                  "scriptSha256": "b0b2cf4975c5dd555eeadf9eaa4b0ffb4b3661d6300cb8d32632913f560ce353"
+                }
+              },
+              {
+                "repository": "github.com/spring-projects/spring-data-commons",
+                "commit": "bd0ccbb5125463b50116f52ffef51b7b3951a5a5",
+                "substitutesFor": [
+                  "org.springframework.data:spring-data-commons:4.2.0-SNAPSHOT"
+                ],
+                "recipe": {
+                  "tool": "maven",
+                  "phase": "install",
+                  "skipTests": true,
+                  "flags": [],
+                  "script": "jobs/rebuild.py",
+                  "scriptSha256": "b0b2cf4975c5dd555eeadf9eaa4b0ffb4b3661d6300cb8d32632913f560ce353"
+                }
+              }
+            ],
+            "qualification": "Built from the recorded repositories as a substitute for the historical artifacts."
+          },
+          "side": "both",
+          "by": [
+            "receipt 891245a704ec"
+          ],
+          "what": "an unreleased input is a reconstruction: spring-data-build at bea433eede5c (4.2.0-SNAPSHOT), spring-data-commons at bd0ccbb51254 (4.2.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 67d817abb14d"
+        }
+      ]
+    },
+    {
+      "case": "D08",
+      "task": "rebuilt-inputs",
+      "level": "builds",
+      "key": "891245a704ec43654ee572243c5f00568e3db8fb064569bab37e4a45a9afb34f",
+      "operation": "verification/readiness/891245a704ec43654ee572243c5f00568e3db8fb064569bab37e4a45a9afb34f.json",
+      "job": {
+        "id": "20261215-005647-spring-05-data-d08-rebuilt-inputs-4fd70476",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/891245a704ec43654ee572243c5f00568e3db8fb064569bab37e4a45a9afb34f.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 792,
+        "bytes": 240704368,
+        "seconds": 175.855,
+        "reused": 588,
+        "reusedBytes": 106531883,
+        "outside": {
+          "files": 104,
+          "bytes": 33145466
+        },
+        "doorAsked": {
+          "questions": 1226,
+          "outside": 435
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0.133
+      },
+      "lock": [
+        "revision:spring-data-build@bea433eede5cb4d98cf3677b91ec49260503d25e",
+        "revision:spring-data-commons@bd0ccbb5125463b50116f52ffef51b7b3951a5a5",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0",
+        "tool:rebuild-maven-0daed3be3ebd1c70"
+      ],
+      "bundle": "b01c73b96a794e39afb0cc5ae9ceda78731543b5deaa192ea2bdbc30601dc2a9",
+      "tree": {
+        "sha256": "67d817abb14d959f79ab325e8e110a9517f3b0de3ab4fe77c27a2a24e706ec79",
+        "files": 6,
+        "bytes": 1859591,
+        "kept": "~/.local/share/in-the-loop/proof-views/produced/ordinary/67d817abb14d959f79ab325e8e110a9517f3b0de3ab4fe77c27a2a24e706ec79"
+      }
+    },
+    {
       "case": "D09",
       "task": "landed-tests",
       "level": "tests-run",
@@ -1225,52 +1525,7 @@
       }
     }
   ],
-  "withheld": [
-    {
-      "case": "D04",
-      "task": "rebuilt-inputs",
-      "level": "builds",
-      "key": "a684ccd249c30db8b97943b8ccf968988bf6111acc3911cdf516836fd36e65d3",
-      "operation": "verification/readiness/a684ccd249c30db8b97943b8ccf968988bf6111acc3911cdf516836fd36e65d3.json",
-      "job": {
-        "id": "20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269",
-        "state": "waiting",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "waiting: resolution job 20261215-020705-resolve-a684ccd249c3-d04-rebuild-its-unr for readiness a684ccd249c3 has not finished"
-    },
-    {
-      "case": "D08",
-      "task": "rebuilt-inputs",
-      "level": "builds",
-      "key": "891245a704ec43654ee572243c5f00568e3db8fb064569bab37e4a45a9afb34f",
-      "operation": "verification/readiness/891245a704ec43654ee572243c5f00568e3db8fb064569bab37e4a45a9afb34f.json",
-      "job": {
-        "id": "20261215-005647-spring-05-data-d08-rebuilt-inputs-4fd70476",
-        "state": "waiting",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "waiting: resolution job 20261215-020705-resolve-891245a704ec-d08-rebuild-its-unr for readiness 891245a704ec has not finished"
-    },
-    {
-      "case": "D04",
-      "task": "landed-tests",
-      "stage": null,
-      "outcome": null,
-      "why": "its rebuilt inputs are not ready: the task rebuilt-inputs (operation a684ccd249c3) is not resolved yet"
-    },
-    {
-      "case": "D08",
-      "task": "landed-tests",
-      "stage": null,
-      "outcome": null,
-      "why": "its rebuilt inputs are not ready: the task rebuilt-inputs (operation 891245a704ec) is not resolved yet"
-    }
-  ],
+  "withheld": [],
   "judgments": [
     {
       "by": "the setup agent of spring-05-data (Claude Opus 5.5)",
@@ -1340,6 +1595,13 @@
       "why": "Each resolved spring-data-parent and spring-data-commons at a timestamped snapshot (3.3.0-20240516 for D01, 3.4.0-20241115 for D02 and D09, 3.5.0-20250515/16 for D03, D05, D06 and D10, 4.1.0-20260609 for D07) and built and ran its tests offline on it; the skill fetches and pins a snapshot its publisher still serves like any file. Those builds are later than each fix (by about one to six months), so they are the final snapshot of the version, not the one current at the pin's date: the brief's 'historical snapshot' is, strictly, gone for these too. I judge that a same-version snapshot on which both sides build and their tests run is not a missing input in the brief's sense; the dependency identities are in each receipt. Claims about the elasticsearch module's own classes may rely on it; a claim whose outcome depends on Commons behaviour that changed between the fix and that snapshot may not, and the domain agent names the snapshot it ran against.",
       "at": "2026-12-15T02:06:24+00:00",
       "n": 9
+    },
+    {
+      "by": "the setup agent of llm-dlc/loops/spring-05-data.md (Claude Opus 5.5)",
+      "what": "Keep the test classes named for D01, D05 and D06 (J2-J4) in their cases, and propose only the Spring Data input repositories for the spring-data-elasticsearch profile (profile-proposal.json).",
+      "why": "The record flags each case-level setting no profile holds. The named tests stand in for changes that landed no runnable unit test, and each is chosen for its own change (CriteriaQueryMappingUnitTests for SimpleField, MappingElasticsearchConverterUnitTests for the sort conversion); a profile's defaultTests would apply one choice to every later case without a landed test, which no evidence here supports. The rebuild inputs (spring-data-build, spring-data-commons) are what any later pin of this repository needs when its snapshot is gone, so they are proposed.",
+      "at": "2026-12-15T02:26:27+00:00",
+      "n": 10
     }
   ],
   "rely": {
@@ -1363,6 +1625,9 @@
       "D03 landed-tests: at the parent, the runtime closure was kept: .: 36 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 002f936aa5fe --module MODULE`), not by hand.",
       "D03 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.15.11.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
       "D03 landed-tests: the job's build of the parent is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "D04 landed-tests: ready at `tests-run` by receipt `34e04c0cfb5f`: the task ran through with no network on the base and the bundle the receipt names, and 23 test(s) executed.",
+      "D04 rebuilt-inputs: ready at `builds` by receipt `a684ccd249c3`: the task ran through with no network on the base and the bundle the receipt names.",
+      "D04 rebuilt-inputs: its inputs were rebuilt (spring-data-build at e357e6ada5b8, committed 2025-09-12T10:47:16+00:00, spring-data-commons at 44f0f3188be2, committed 2025-09-19T06:57:31+00:00) and kept as the tree fe0d8f3d6ef7 (6 file(s)), which the case's other tasks read at their door.",
       "D05 landed-tests: ready at `tests-run` by receipt `e4a9536c96d9`: the task ran through with no network on the base and the bundle the receipt names, and 168 test(s) executed.",
       "D05 landed-tests: at the fix, the runtime closure was kept: .: 36 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write e4a9536c96d9 --module MODULE`), not by hand.",
       "D05 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.15.11.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
@@ -1383,6 +1648,9 @@
       "D07 landed-tests: the job's build of the fix is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
       "D07 landed-tests: at the parent, the runtime closure was kept: .: 43 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write c256ac187dfe --module MODULE`), not by hand.",
       "D07 landed-tests: the job's build of the parent is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "D08 landed-tests: ready at `tests-run` by receipt `066e27bc0141`: the task ran through with no network on the base and the bundle the receipt names, and 264 test(s) executed.",
+      "D08 rebuilt-inputs: ready at `builds` by receipt `891245a704ec`: the task ran through with no network on the base and the bundle the receipt names.",
+      "D08 rebuilt-inputs: its inputs were rebuilt (spring-data-build at bea433eede5c, committed 2026-08-21T09:01:30+00:00, spring-data-commons at bd0ccbb51254, committed 2026-08-26T07:27:25+00:00) and kept as the tree 67d817abb14d (6 file(s)), which the case's other tasks read at their door.",
       "D09 landed-tests: ready at `tests-run` by receipt `5655c28e9cdd`: the task ran through with no network on the base and the bundle the receipt names, and 90 test(s) executed.",
       "D09 landed-tests: at the fix, the runtime closure was kept: .: 36 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 5655c28e9cdd --module MODULE`), not by hand.",
       "D09 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.15.4.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
@@ -1418,11 +1686,9 @@
     ],
     "mayNot": [
       "D02 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the landing changed no test class. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
-      "D04 rebuilt-inputs: no readiness yet (waiting).",
+      "D04 landed-tests: an unreleased input is a reconstruction: spring-data-build at e357e6ada5b8 (4.0.0-SNAPSHOT), spring-data-commons at 44f0f3188be2 (4.0.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree fe0d8f3d6ef7. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the exact bytes of those inputs rests on the reconstruction, and says so.",
       "D07 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
-      "D08 rebuilt-inputs: no readiness yet (waiting).",
-      "D04 landed-tests: no readiness yet (its rebuilt inputs are not ready: the task rebuilt-inputs (operation a684ccd249c3) is not resolved yet).",
-      "D08 landed-tests: no readiness yet (its rebuilt inputs are not ready: the task rebuilt-inputs (operation 891245a704ec) is not resolved yet).",
+      "D08 landed-tests: an unreleased input is a reconstruction: spring-data-build at bea433eede5c (4.2.0-SNAPSHOT), spring-data-commons at bd0ccbb51254 (4.2.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree 67d817abb14d. Both sides were built against that one tree. It is not what the project published under that version: a claim that depends on the exact bytes of those inputs rests on the reconstruction, and says so.",
       "revision `61176940cbb3c4bdbaa8ee4d932c9b55e48f8c85` of spring-data-elasticsearch is pinned by its id alone: signed, key not held: not checked (key `55BC6374BAA9D973`).",
       "revision `9aa65560cc9e4c865c6f5ddc4d11170424917a8f` of spring-data-elasticsearch is pinned by its id alone: signed, key not held: not checked (key `E6054036D0C37A4B`).",
       "revision `e357e6ada5b86ccb296bdb3346fe08aacdbbfb98` of spring-data-build is pinned by its id alone: signed, key not held: not checked (key `E6054036D0C37A4B`).",
