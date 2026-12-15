@@ -198,6 +198,9 @@ Commit messages, briefs, results, setup records and review reasons may use this 
 
 **What happens without you.** The repo changes only when something is committed or pushed, so it stays clean between commits. At the end of every turn, a hook only sends finished turns to Langfuse. If a commit is made with plain `jj commit` or `git commit`, a hook traces it straight after, as `sync.py commit` would have. Never edit the generated files or the trailer lines by hand.
 
+[Record a change](history.md#record-an-outcome) alongside a significant capability, finding, decision or assessment.
+For standard reviews with `--only`, include the [review companion](history.md#standard-project-reviews).
+
 **What you do: commit each feature when it is done.**
 
 1. **Scope.** A feature is the smallest change that a reviewer can understand on its own and that leaves the repo working: a demo, a tool, a setup component, a fix, a doc section.

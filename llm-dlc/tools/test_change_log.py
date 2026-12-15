@@ -1,0 +1,223 @@
+"""Public change notes keep the original producer, evidence and approval boundary."""
+from pathlib import Path
+import json
+import subprocess
+import sys
+import unittest
+from unittest import mock
+
+import change_log as notes
+from commit_writer import Authority, WriterError
+import finding_numbers
+import review_history
+import sync
+from test_checkpoint import Sandbox
+import writer_commit
+import writer_workspace
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
+import assembly_records
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+PINS = {"parent": "a" * 40, "fix": "b" * 40}
+CASE = "verification/projects/sample/library/8/" + "-".join(PINS.values())
+REVIEW = CASE + "/review.json"
+
+
+def report(grade="open"):
+    return {"schema": "project-pr-review/v1", "url": "https://github.com/sample/library/pull/8",
+            "revisions": PINS, "state": "reported", "primaryOutcome": grade}
+
+
+def authored(text):
+    return notes.describe("capability", "read-loops", "Read loops", "Tracks concrete initializers.",
+                          {"lib/a.txt": text.encode()})
+
+
+class ChangeNotes(unittest.TestCase):
+    def test_grade_is_distinct_from_an_attempt_and_a_pending_review(self):
+        for state in ("waiting for jobs", "awaiting verification job"):
+            raw = json.dumps(dict(report(), state=state)).encode()
+            self.assertIsNone(notes.review_doc(REVIEW, raw, None))
+        before = dict(report(), attempts=[{"state": "recorded-elsewhere", "status": "failed"}])
+        after = dict(report(), attempts=[{"state": "collected", "status": "failed"}])
+        self.assertIsNone(notes.review_doc(REVIEW, json.dumps(after).encode(), json.dumps(before).encode()))
+        for field in ("limitation", "claims", "qualifiedQuestions"):
+            modified = dict(after, **{field: [] if field != "limitation" else "Single order"})
+            self.assertTrue(notes.review_doc(REVIEW, json.dumps(modified).encode(), json.dumps(before).encode()))
+        self.assertIn("remains open", review_history.subject(after, None))
+        with self.assertRaisesRegex(ValueError, "pins"):
+            notes.review_doc(REVIEW, json.dumps(dict(after, revisions={})).encode(), None)
+        with self.assertRaisesRegex(ValueError, "release"):
+            notes.review_doc(REVIEW.replace("/8/", "/releases/"), json.dumps(report()).encode(), None)
+        with self.assertRaisesRegex(ValueError, "variant"):
+            notes.review_doc(REVIEW.replace("/review.json", "-landed/review.json"), json.dumps(report()).encode(), None)
+        control = dict(report("covered"), pairedProductProofs=1,
+                       qualifiedQuestions=[{"role": "Control", "verdict": "established", "pairedFormal": True}])
+        self.assertNotIn("proof", review_history.outcome(control))
+        control["qualifiedQuestions"][0]["role"] = "Intent"
+        self.assertIn("bounds", review_history.outcome(control))
+        for bad in (None, {"role": 1}, {"role": []}):
+            incomplete = dict(control, qualifiedQuestions=[*control["qualifiedQuestions"], bad])
+            self.assertEqual(review_history.outcome(incomplete), "Assessment reported")
+            doc = notes.review_doc(REVIEW, json.dumps(incomplete).encode(), None)
+            self.assertNotIn("Intent", doc["scope"])
+        for side in (None, {}, {"kind": []}):
+            sides = {"parent": {"kind": "finite original JVM"}, "fix": side}
+            legacy = dict(report(), primaryOutcome=None, claims=[{"role": "Intent", "sides": sides}])
+            self.assertEqual(review_history.outcome(legacy), "Assessment reported")
+
+    def test_canonical_link_digest_and_note_identity_are_checked(self):
+        doc = authored("row")
+        path, raw = notes.render(doc, "2026/12")
+        self.assertEqual(notes.parse(path, raw), doc)
+        self.assertIn(b"../../../../lib/a.txt", raw)
+        self.assertTrue(finding_numbers.kept(path))
+        later, again = notes.render(doc, "2027/01")
+        self.assertEqual((Path(later).name, again), (Path(path).name, raw))
+        with self.assertRaises(ValueError):
+            notes.parse(path, raw.replace(b"../../../../", b"./"))
+        for outside in ("../a", "/etc/a", "a/../../b", "a\\b", "a?x", "itl/changes/x"):
+            with self.assertRaises(ValueError):
+                notes.render(dict(doc, evidence={outside: "d" * 64}), "2026/12")
+
+
+class History(Sandbox):
+    @cost("tool")
+    def test_a_side_branch_introduction_is_readable_in_a_clean_clone(self):
+        authority = Authority(self.root)
+        base = authority.ref("HEAD")
+        left = self.commit("Unrelated", {"left.txt": "left"})
+        self.jj("new", base)
+        name, raw = notes.render(authored("two"), "2026/12")
+        original = self.commit("Change", {"lib/a.txt": "two", name: raw})
+        self.jj("new", left, original)
+        merged = self.commit("Integrate")
+        notes.validate(authority.call, left, merged)
+        clone = self.root.parent / "reader"
+        subprocess.run(["git", "-c", "advice.detachedHead=false", "clone", "-q", "--no-local", str(self.root), str(clone)], check=True)
+        read = Authority(clone).call
+        self.assertFalse((clone / ".jj").exists())
+        self.assertEqual(list(notes.origins(read, merged, name)), [original])
+        self.assertEqual(read("log", "--format=%H", merged, "--", notes.ROOT).decode().strip(), original)
+        self.assertEqual(notes.blob(read, original, "lib/a.txt"), b"two")
+        shallow = self.root.parent / "shallow"
+        subprocess.run(["git", "-c", "advice.detachedHead=false", "clone", "-q", "--depth=1",
+                        "--no-local", str(self.root), str(shallow)], check=True)
+        with self.assertRaisesRegex(ValueError, "complete history"):
+            list(notes.origins(Authority(shallow).call, merged, name))
+        worker = self.root.parent / "private"
+        self.jj("workspace", "add", "--no-colocate", "-r", original, str(worker))
+        omitted = self.commit("Drop the evidence", delete=[name])
+        self.assertFalse((worker / ".git").exists())
+        origin = subprocess.check_output([sys.executable, notes.__file__, "origin", name], cwd=worker, text=True)
+        self.assertEqual(origin.strip(), original)
+        with self.assertRaisesRegex(ValueError, "removed"):
+            notes.validate(authority.call, base, omitted)
+        self.jj("new", left, original)
+        discarded = self.commit("Keep the first parent's note tree", delete=[name])
+        with self.assertRaisesRegex(ValueError, "removed"):
+            notes.validate(authority.call, left, discarded)
+
+    @cost("tool")
+    def test_concurrent_entries_and_identical_introductions_are_distinguished(self):
+        authority = Authority(self.root)
+        base = authority.ref("HEAD")
+        name, raw = notes.render(authored("two"), "2026/12")
+        first = self.commit("One", {"lib/a.txt": "two", name: raw})
+        self.jj("new", base)
+        other = self.commit("Two", {"lib/a.txt": "two", name: raw})
+        self.jj("new", first, other)
+        both = self.commit("Merge identical evidence")
+        notes.validate(authority.call, base, both)
+        self.assertEqual(set(notes.origins(authority.call, both, name)), {first, other})
+        self.jj("new", base)
+        another, data = notes.render(dict(authored("two"), title="Alternate"), "2026/12")
+        changed = self.commit("Different", {"lib/a.txt": "two", another: data})
+        self.jj("new", first, changed)
+        competing = self.commit("Two versions")
+        with self.assertRaisesRegex(ValueError, "competing"):
+            notes.validate(authority.call, base, competing)
+        # A merge cannot fabricate a note for evidence carried unchanged from a side branch.
+        self.jj("new", base)
+        side_only = self.commit("Side edit without note", {"lib/side.txt": "side"})
+        self.jj("new", base)
+        main_only = self.commit("Main edit", {"lib/main.txt": "main"})
+        self.jj("new", main_only, side_only)
+        side_note, side_raw = notes.render(
+            notes.describe("capability", "side-only", "Side only", "Carried unchanged.", {"lib/side.txt": b"side"}),
+            "2026/12",
+        )
+        fabricated = self.commit("Merge with fabricated note", {side_note: side_raw})
+        with self.assertRaisesRegex(ValueError, "no supporting change"):
+            notes.validate(authority.call, main_only, fabricated)
+
+    @cost("tool")
+    def test_retries_keep_one_note_and_a_return_to_the_old_grade_gets_a_successor(self):
+        authority = Authority(self.root)
+        base = parent = authority.ref("HEAD")
+        for i, grade in enumerate(("open", "refuted", "open")):
+            files = {REVIEW: json.dumps(report(grade)).encode()}
+            if parent == base:
+                files[CASE + "/comparison.json"] = json.dumps({"entry": "sample", "before": PINS["parent"], "after": PINS["fix"]})
+            generated = notes.reviews(authority.call, parent, parent, files)
+            self.assertEqual(len(generated), 1)
+            parent = self.commit("Review", {**files, **generated})
+            if i == 0:
+                first = parent
+            self.assertEqual(notes.reviews(authority.call, parent, parent, files), {})
+        notes.validate(authority.call, base, parent)
+        self.assertEqual(len(notes.tree(authority.call, parent)), 3)
+        self.assertNotIn(REVIEW, authority.changes(first, parent))
+        writer_workspace.phase_checks(authority, {"case": CASE, "producer": "sample"}, parent, first)
+        name, data = notes.render(authored("wrong"), "2027/01")
+        bad = self.commit("Wrong evidence", {"lib/a.txt": "new", name: data})
+        with self.assertRaisesRegex(ValueError, "evidence differs"):
+            notes.validate(authority.call, parent, bad)
+
+    @cost("tool")
+    def test_a_private_candidate_contains_only_the_selected_reviews_and_owns_its_own_note(self):
+        authority = Authority(self.root)
+        base = authority.ref("HEAD")
+        pair = {"before": PINS["parent"], "after": PINS["fix"], "entry": "sample"}
+        comparison = CASE + "/comparison.json"
+        raw = json.dumps(report()).encode()
+        source = self.commit("Prepared", {REVIEW: raw, comparison: json.dumps(pair), "other": "untouched"})
+        with mock.patch.object(writer_commit, "manifests", return_value=("Report", [])):
+            candidate, _, added = writer_commit.prepare(sync.services(), authority, source, [base],
+                                                       [REVIEW, comparison], "Report")
+        self.assertEqual(len(added), 1)
+        self.assertEqual(set(authority.changes(base, candidate)), {REVIEW, comparison, added[0]})
+        notes.validate(authority.call, base, candidate)
+        self.assertEqual(writer_commit.companions(authority, source, [base], [REVIEW], None, [REVIEW]), [])
+        dest = self.root / added[0]
+        dest.parent.mkdir(parents=True)
+        dest.write_bytes(notes.blob(authority.call, candidate, added[0]))
+        scope = {"case": CASE, "producer": "sample", "generation": "a" * 64}
+        assembly_records.phase_outputs(self.root, scope, lambda _: None, [*added, REVIEW])
+        for changes in ([*added], [*added, "lib/other"]):
+            with self.assertRaisesRegex(ValueError, "own changed"):
+                assembly_records.phase_outputs(self.root, scope, lambda _: None, changes)
+        with self.assertRaisesRegex(ValueError, "cannot replace"):
+            assembly_records.phase_outputs(self.root, scope, lambda _: None, [*added, REVIEW], lambda _: b"claimed")
+        (self.root / comparison).write_text(json.dumps(dict(pair, after="f" * 40)))
+        with self.assertRaisesRegex(ValueError, "own changed"):
+            assembly_records.phase_outputs(self.root, scope, lambda _: None, [*added, REVIEW])
+        # Direct phase_outputs checks filename digest and evidence bytes; malformed authored notes become WriterError.
+        (self.root / comparison).write_text(json.dumps(pair))
+        (self.root / REVIEW).write_bytes(b'{"tampered": true}')
+        with self.assertRaisesRegex(ValueError, "own changed"):
+            assembly_records.phase_outputs(self.root, scope, lambda _: None, [*added, REVIEW])
+        (self.root / REVIEW).write_bytes(raw)
+        bad_note = "itl/changes/2026/12/bad-note-0000000000000000.md"
+        (self.root / bad_note).write_bytes(b"not valid markdown")
+        with self.assertRaisesRegex(ValueError, "digest differs"):
+            assembly_records.phase_outputs(self.root, scope, lambda _: None, [bad_note, REVIEW])
+        bad_snap = self.commit("Bad note", {bad_note: b"not valid markdown"})
+        with self.assertRaisesRegex(WriterError, "invalid change record"):
+            writer_commit.companions(authority, bad_snap, [source], [bad_note], None, None)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -211,6 +211,7 @@ class RevisionPath:
 def phase_checks(authority, scope, incoming, expected):
     sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
     from assembly_records import phase_outputs
+    import change_log
 
     base = authority.call("merge-base", incoming, expected).decode().strip()
 
@@ -218,12 +219,17 @@ def phase_checks(authority, scope, incoming, expected):
         member = RevisionPath(authority, rev) / path
         return member.read_bytes() if member.is_file() else None
 
+    changed = authority.changes(base, incoming)
+    # The evidence may return to its initial bytes across several private assessments.
+    notes = (change_log.validate(authority.call, base, incoming)
+             if any(p.startswith(change_log.ROOT) for p in changed) else set())
     phase_outputs(
         RevisionPath(authority, incoming),
         scope,
         lambda p: content(base, p),
-        authority.changes(base, incoming),
+        changed,
         lambda p: content(expected, p),
+        verified_notes=notes,
     )
 
 
@@ -424,7 +430,10 @@ def land(run, workspace, message, authority, *, attempts=1):
                     if scope and landing.phase_scope(root, run, folder) != scope:
                         raise WriterError("phase ownership changed before retry")
                     scope = landing.phase_scope(root, run, folder)
-                    phase_checks(authority, scope, incoming, old)
+                    try:
+                        phase_checks(authority, scope, incoming, old)
+                    except ValueError as exc:
+                        raise WriterError(str(exc)) from exc
                 candidate = incoming
                 if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
                     words = message or (generated_subject("Merge", name + " into the line"),)

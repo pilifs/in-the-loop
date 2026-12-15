@@ -76,9 +76,11 @@ FAKE_PIPELINE = textwrap.dedent('''\
         # What an earlier collect wrote into the working copy and no commit followed: named again, with the message.
         owed = json.loads((state / "owed").read_text()) if (state / "owed").exists() else []
         (state / "owed").unlink(missing_ok=True)
+        statuses = [row["status"] for row in collected] + ["failed"] * len(owed)
+        summary = "Job results · " + ", ".join(f"{statuses.count(s)} {s}" for s in ("passed", "failed") if s in statuses)
         print(json.dumps({"schema": "itl-job-collect/v1", "collected": collected, "already": [], "hooks": hooks,
                           "uncommitted": [{"id": name, "status": "failed", "applied": [], "conflicts": [], "attention": []} for name in owed],
-                          "commit": {"summary": f"Record verification results for {len(done) + len(owed)} job(s)",
+                          "commit": {"summary": summary,
                                      "body": f"Outputs applied for 0 of the {len(done)} job(s)." + os.environ.get("STANDIN_SAYS", "")}}))
     elif cmd == "commit-paths":
         print("verification")
@@ -137,7 +139,7 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertEqual([(r["id"], r["attention"]) for r in out["attention"]], [(self.OTHER, ["out of memory at 2G"])])
         committed = self.jj(self.root, "diff", "-r", "@-", "--name-only").split()
         self.assertEqual(committed, [f"verification/results/{self.JOB}/result.json", f"verification/results/{self.OTHER}/result.json"])
-        self.assertIn("Record verification results for 2 job(s)", self.head("description"))
+        self.assertEqual(self.head("description").splitlines()[0], "Job results · 1 passed, 1 failed")
         self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only").split(), ["theirs.txt"])  # left where it was
         self.assertIsNone(queue_keeping.collect(self.run))  # nothing waits any more
 
@@ -378,7 +380,7 @@ class KeepingTheQueue(test_landing.Fixture):
         thing = queue_keeping.tend(self.run)
         self.assertEqual([(r["id"], r["status"]) for r in thing["collected"]], [(self.JOB, "failed")])
         self.assertEqual([(a["id"], a["attention"]) for a in thing["attention"]], [(self.JOB, ["out of memory at 2G"])])
-        self.assertIn("Record verification results for 1 job(s)", self.head("description"))
+        self.assertEqual(self.head("description").splitlines()[0], "Job results · 1 failed")
         self.assertEqual(self.jj(self.root, "diff", "-r", "@-", "--name-only").split(), [f"verification/results/{self.JOB}/result.json"])
 
     def test_a_hook_that_failed_after_the_results_were_collected_is_for_someone_to_look_at(self):

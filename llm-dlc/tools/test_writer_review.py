@@ -12,6 +12,7 @@ from unittest import mock
 from commit_writer import LINE
 import project_pr
 import project_review
+import review_history
 import sync
 from sync_commands.writer import submit
 from test_writer_workflows import Outage
@@ -308,6 +309,17 @@ class PublishedReviews(unittest.TestCase):
         self.assertEqual(lost["state"], "retry", lost)
         admitted = run.authority.ref(LINE)
         self.assertNotEqual(admitted, source)
+        subject = run.authority.call("log", "-1", "--format=%s", admitted).decode().strip()
+        self.assertEqual(subject, "project #1 · Assessment reported")
+        observation = {"state": "reported", "primaryOutcome": "covered", "url": pair["url"],
+                       "qualifiedQuestions": [{"role": "Intent", "verdict": "established",
+                                               "evidenceClass": "finite original JVM", "pairedFormal": False}],
+                       "attempts": [{"state": "recorded-elsewhere"}]}
+        self.assertIn("finite JVM observations", review_history.subject(observation, None))
+        self.assertIn("existing review", review_history.subject(dict(observation, attempts=[{"state": "collected"}]), observation))
+        for outcome, expected in (("refuted", "Prediction refuted"), ("open", "remains open"), ("partial", "Partial result")):
+            self.assertIn(expected, review_history.subject(dict(observation, primaryOutcome=outcome), observation))
+        self.assertIn("Lean model", review_history.subject(dict(observation, evidenceKind="lean-kernel/v1"), observation))
         self.assertEqual(member(admitted, name.removeprefix(case + "/")), payload)
         with run.authority.ledger() as ledger:
             ledger.retry(lost["event"], "review")
@@ -316,6 +328,12 @@ class PublishedReviews(unittest.TestCase):
         )
         self.assertEqual(settled["state"], "done", settled)
         self.assertEqual(parent := settled["result"]["revision"], admitted)
+        self.assertEqual(len(settled["result"]["changes"]), 1)
+        for note, digest in settled["result"]["changes"].items():
+            raw_note = run.authority.call("cat-file", "blob", admitted + ":" + note)
+            self.assertEqual(hashlib.sha256(raw_note).hexdigest(), digest)
+            self.assertIn((case + "/review.json").encode(), raw_note)
+        self.assertEqual(run.authority.call("ls-tree", previous, "--", "itl/changes"), b"")
         report = json.loads(member(parent, "review.json"))
         self.assertEqual(report["attempts"][0]["receiptSha256"], hashlib.sha256(raw).hexdigest())
         self.assertEqual(run.authority.ref(LINE), admitted)
