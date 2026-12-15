@@ -12,30 +12,30 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-15T04:23:51.927Z",
-  "duration_seconds": 2389569,
+  "ended": "2026-12-15T04:29:19.773Z",
+  "duration_seconds": 2389896,
   "stats": {
     "turns": 872,
-    "api_calls": 10236,
-    "tool_calls": 8840,
+    "api_calls": 10247,
+    "tool_calls": 8852,
     "tool_errors": 85,
     "compactions": 37,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 124081,
-      "output_tokens": 6876374,
-      "cache_read_input_tokens": 3254240181,
-      "cache_creation_input_tokens": 19540875
+      "input_tokens": 124103,
+      "output_tokens": 6894767,
+      "cache_read_input_tokens": 3257124109,
+      "cache_creation_input_tokens": 19565273
     }
   },
   "tools": {
-    "Bash": 8000,
+    "Bash": 8008,
     "SendMessage": 290,
     "Edit": 133,
-    "Read": 114,
-    "Write": 110,
+    "Read": 115,
+    "Write": 112,
     "ToolSearch": 54,
-    "AskUserQuestion": 27,
+    "AskUserQuestion": 28,
     "ListAgents": 23,
     "TaskStop": 21,
     "Agent": 18,
@@ -164,6 +164,7 @@
     "~/code/in-the-loop-small-fixes/verification/findings.md",
     "~/code/scripts/analysis/12b-proof-follow-ups-2.md",
     "~/code/scripts/analysis/13b-proof-backlog-sweep-2.md",
+    "~/code/scripts/analysis/14b-transfer-10-round-3-single-parent.md",
     "~/code/scripts/analysis/agy-pilot-watcher-note-2026-12-12.md",
     "~/code/scripts/analysis/guided-java-pr-calibration-10-brief.md",
     "~/code/scripts/analysis/in-the-loop-forked-proving-sessions-brief.md",
@@ -713,24 +714,24 @@
     {
       "index": 37,
       "started": "2026-12-14T23:11:32.084Z",
-      "ended": "2026-12-15T04:23:51.927Z",
+      "ended": "2026-12-15T04:29:19.773Z",
       "turns": 13,
-      "api_calls": 97,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 228,
-        "output_tokens": 74315,
-        "cache_read_input_tokens": 15722177,
-        "cache_creation_input_tokens": 221492
+        "input_tokens": 250,
+        "output_tokens": 92708,
+        "cache_read_input_tokens": 18606105,
+        "cache_creation_input_tokens": 245890
       },
-      "peak_context_tokens": 249816
+      "peak_context_tokens": 274214
     }
   ],
   "log": {
-    "sha256": "9280da5f86005ea7a524691aba471742af2d0d8d052e5b276f9c868c5051dd9b",
-    "bytes": 47599680,
-    "lines": 46529,
+    "sha256": "2224d01594f7c90d0e5bf70d276f585ced05cd677745bce1be38b1f4e5e396b7",
+    "bytes": 47665290,
+    "lines": 46574,
     "gzip_bytes": null,
-    "cutId": "7d87c26355d7c94a4665e2fb264213a54eb58dd994db786a59e4f4c0920c8b97",
+    "cutId": "a3d09c090a4a62ed508835ed8dc0b0e5f6ad4496741f301b62806c25729795f5",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -43480,6 +43481,14 @@
       "summary": "Park the family 14-transfer-10-round-3-handoff",
       "body": "`brief_queue.py families park`: the family 14-transfer-10-round-3-handoff is given no turn until `families unpark` says so. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user asked to stop the entire brief (2026-12-15 ~04:25Z): it was queued with the wrong settings. Its round 1 members' generate runs (Commons Pool #452, JUnit #6261) were interrupted; RxJava #8405 is held by filter-stop policy. Parked, not abandoned, until the user says how to redo it.",
       "log_sha256": "9280da5f86005ea7a524691aba471742af2d0d8d052e5b276f9c868c5051dd9b"
+    },
+    {
+      "change_id": "lropuupqotrqttonlxyptluouqmumpyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the brief 14b-transfer-10-round-3-single-parent",
+      "body": "The brief ~/code/scripts/analysis/14b-transfer-10-round-3-single-parent.md is copied unchanged to llm-dlc/loops/14b-transfer-10-round-3-single-parent.md and put on the brief queue (llm-dlc/tools/brief_queue.py), after boot-u01-u05-archives, with its own settings {\"kind\": \"product\", \"client\": \"agy\", \"model\": \"gemini-4-carbon\", \"effort\": \"xhigh\", \"session\": \"9a057f35-c194-4906-bc67-6470f826665b\", \"proofMode\": \"single-parent\", \"setup\": \"none\", \"generate\": \"none\", \"reviewClient\": \"codex\", \"review\": \"gpt-6.3-astra\", \"reviewEffort\": \"max\"}.",
+      "log_sha256": "2224d01594f7c90d0e5bf70d276f585ced05cd677745bce1be38b1f4e5e396b7"
     }
   ],
   "logs": {
@@ -54079,6 +54088,15 @@
       "lines": 46529,
       "gzip_bytes": null,
       "cutId": "7d87c26355d7c94a4665e2fb264213a54eb58dd994db786a59e4f4c0920c8b97",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "2224d01594f7c90d0e5bf70d276f585ced05cd677745bce1be38b1f4e5e396b7": {
+      "url": null,
+      "bytes": 47665290,
+      "lines": 46574,
+      "gzip_bytes": null,
+      "cutId": "a3d09c090a4a62ed508835ed8dc0b0e5f6ad4496741f301b62806c25729795f5",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
