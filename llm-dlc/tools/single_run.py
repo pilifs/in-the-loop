@@ -534,8 +534,10 @@ def prepare_leg_files(run, new, prompt, given, owes):
 
 
 def setup_wait_gate(run: Run) -> dict | None:
-    """When an existing setup run has an active `setup-waits` marker for its current leg with unsettled (non-held)
-    jobs, return that batch summary so premature watcher continues are gated on batch settlement."""
+    """When an existing setup run has an active `setup-waits` marker for its current leg with a job that can still
+    settle by itself (`queue_keeping.setup_wait`), return that batch summary so premature watcher continues are
+    gated on batch settlement. Rows that wait on someone (held, an unanswered question, a job nobody can find) do
+    not hold the setup agent back."""
     data = run.read()
     if not data or not data.get("session"):
         return None
@@ -552,10 +554,8 @@ def setup_wait_gate(run: Run) -> dict | None:
     if not isinstance(marker, dict) or marker.get("leg") != len(data.get("legs") or []):
         return None
     status = queue_keeping.queue(run.root)
-    batch = queue_keeping.setup_batch(run, status)
-    if batch and batch.get("left", 0) > 0 and not batch.get("held"):
-        return batch
-    return None
+    batch, mover = queue_keeping.setup_wait(run, status)
+    return batch if mover == "jobs" else None
 
 
 def _setup_wait_problem(run: Run, pending: dict) -> Problem:

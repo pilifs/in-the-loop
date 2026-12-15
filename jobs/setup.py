@@ -2168,9 +2168,34 @@ def lock_problems(lock) -> list[str]:
     return found
 
 
+def _recorded_output_digest(job_id: str, path: str) -> str | None:
+    """The digest the job's own result recorded for `path` when the runner captured it, from whichever copy of its
+    `result.json` this checkout holds (staged, collected in the working copy, or at HEAD)."""
+    folders = result_folders(job_id)
+    copies = [ROOT / "verification/.state/results" / job_id / "result.json", *(ROOT / f / "result.json" for f in folders)]
+    raws = [c.read_bytes() for c in copies if c.is_file()]
+    raws += [raw for f in folders if (raw := shown("HEAD", f"{f}/result.json")) is not None]
+    for raw in raws:
+        try:
+            said = json.loads(raw)
+        except ValueError:
+            continue
+        if not isinstance(said, dict) or said.get("id") not in (None, job_id):
+            continue
+        output = next((o for o in said.get("outputs") or [] if isinstance(o, dict) and o.get("path") == path), None)
+        if output and output.get("sha256"):
+            return output["sha256"]
+    return None
+
+
 def _locate_pinned_output(job_id: str, path: str, expected_sha: str) -> bytes | None:
     """Locate output bytes for a pinned job (`pins.json` or `released-*.json`) matching `expected_sha` directly on
-    disk, in staged results, or in git HEAD when `queue_view()` transiently lags right after `setup.py lock`."""
+    disk, in staged results, or in git HEAD when `queue_view()` transiently lags right after `setup.py lock`.
+    The lock's own digest is not enough: a passed job's output is applied to the working copy, where a hand can
+    reach it, and so can the lock's. The bytes are held, as `as_written` holds them, to the digest the job's own
+    result recorded, and nothing is found where no result of the job says what it wrote."""
+    if _recorded_output_digest(job_id, path) != expected_sha:
+        return None
     candidates: list[Path] = [
         ROOT / path,
         ROOT / "verification/.state/results" / job_id / "outputs" / path,
@@ -2193,8 +2218,9 @@ def _locate_pinned_output(job_id: str, path: str, expected_sha: str) -> bytes | 
 
 
 def _verify_lock_against_disk(request: dict, request_path: str, lock: dict) -> bool:
-    """Cryptographically verify an already-composed `input-lock.json` directly against its SHA-256-matched pin and
-    released-input outputs when `queue_view()` transiently reports the pin job as unsettled right after `lock`."""
+    """Verify an already-composed `input-lock.json` directly against its pin and released-input outputs, each held
+    to the digest its job's own result recorded, when `queue_view()` transiently reports the pin job as unsettled
+    right after `lock`."""
     asked = inputs_digest(request)
     if (lock.get("request") or {}).get("inputs") != asked or lock.get("state") != "pinned":
         return False
@@ -3912,9 +3938,11 @@ def render(document: dict) -> str:
              + f"{(c['case'] + ': ') if c.get('case') else ''}{c['what']} By {c['by']}: {c['why']}" + (f" ({c['note']})" if c.get("note") else "")
              + (f" Replaces J{c['supersedes']}." if c.get("supersedes") else "") for c in document["judgments"]]
     rely_may = list(document["rely"]["may"])
-    # Compact repetitive per-case JDK / Byte Buddy / runtime-closure / build-binding / profile boilerplate in
-    # setup-record.md into one concise table when ready rows carry structured template decisions (full structured
-    # details and verbatim `rely.may` lines remain intact in setup-record.json).
+    # Compact repetitive per-case JDK / Byte Buddy / runtime-closure / build-binding boilerplate in setup-record.md
+    # into one concise table when ready rows carry structured template decisions (full structured details and
+    # verbatim `rely.may` lines remain intact in setup-record.json). The line naming the build profile a case starts
+    # from stays: the table's column lists only the settings that applied, and where none did it said nothing of
+    # the profile at all.
     template_rows = [r for r in document["ready"] if isinstance(r.get("template"), dict) and any(r["template"].get(s) for s in ("fix", "parent"))]
     compact_table = ""
     if template_rows:
@@ -3923,8 +3951,7 @@ def render(document: dict) -> str:
             r"at the (?:fix|parent), the build was offered each JDK as the release it is|"
             r"at the (?:fix|parent), Byte Buddy's agent \(|"
             r"at the (?:fix|parent), the runtime closure was kept: |"
-            r"the job's build of the (?:fix|parent) is bound to the build its resolution proved: |"
-            r"it starts from the build profile of )"
+            r"the job's build of the (?:fix|parent) is bound to the build its resolution proved: )"
         )
         covered_prefixes = {f"{r['case']} {r['task']}" for r in template_rows if r.get("case") and r.get("task")}
         kept_may = []

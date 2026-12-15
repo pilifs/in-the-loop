@@ -93,6 +93,21 @@ def setup_batch(run: Run, status: dict | None) -> dict | None:
             "jobs": [{"job": row["job"], "state": row["state"], "status": row["status"], "why": row.get("held") or row["why"]} for row in rows]}
 
 
+def setup_wait(run: Run, status: dict | None) -> tuple[dict | None, str | None]:
+    """The batch a stopped setup agent waits on in this leg, and who moves it on: `jobs` while a job of it can still
+    settle by itself, `watcher` while every one left waits on someone (held, drained, waiting for an answer the user
+    owes, or a job the queue cannot find at all, which nothing will settle), None when nothing is left. A gate that
+    waited on `left` alone would wait for ever on a row of the last kinds, and the setup agent would never be
+    continued to record that case as withheld (its stuck-case budget)."""
+    batch = setup_batch(run, status)
+    if not batch or not batch.get("left"):
+        return batch, None
+    unanswered = {job for request in (status or {}).get("readiness") or [] if request.get("unanswered") for job in request.get("wantedBy") or []}
+    drained = bool((status or {}).get("drain"))
+    moving = [j for j in batch["jobs"] if j["state"] not in job_batch.SETTLED and j["state"] not in ("held", "missing")
+              and j["job"] not in unanswered and not (drained and j["state"] in ("queued", "deferred", "waiting"))]
+    return batch, ("jobs" if moving else "watcher")
+
 def release_staged(root, jobs):
     result = pipeline(root, "collect", "--json", "--release-staged", *jobs)
     if result.returncode:

@@ -1764,6 +1764,34 @@ class BriefNamed(unittest.TestCase):
             self.assertEqual(code2, 0)
             self.assertIn("6 tool calls", out_buf2.getvalue())
 
+    def test_setup_wait_gate_does_not_wait_on_a_job_nothing_will_settle(self):
+        """A row whose job the queue cannot find, or that waits for an answer the user owes, never settles by itself:
+        the gate that counted it waited for ever, and the setup agent was never continued to withhold the case."""
+        import families
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run = single_run.Run(root, "s-setup")
+            run.update(session="sess-1", setup={"record": "r.md"}, folder=str(root), legs=[{"started": "2026-12-15T00:00:00Z"}])
+            marker = root / "verification/.state/setup-waits/single-s-setup.json"
+            marker.parent.mkdir(parents=True)
+            marker.write_text(json.dumps({"batch": "b-tasks", "phase": "tasks", "leg": 1, "rows": {"c1": "job-1", "c2": "job-gone", "c3": "job-3"}}))
+            api = mock.Mock()
+            api.effective.return_value = {"kind": "pull-requests"}
+            api.steps_of.return_value = ("setup-start", "setup-land", "notes")
+            api.run_state.return_value = "stopped"
+            entry = {"name": "b-brief", "done": ["setup-start"], "runs": {"setup": "s-setup"}}
+            stuck = {"jobs": [{"id": "job-1", "state": "collected", "result": {"status": "passed"}},
+                              {"id": "job-3", "state": "waiting", "why": "its readiness waits for a source"}],
+                     "readiness": [{"unanswered": True, "wantedBy": ["job-3"]}]}
+            with mock.patch("queue_keeping.queue", return_value=stuck):
+                self.assertIsNone(single_run.setup_wait_gate(run))
+                self.assertEqual(families.stand(root, {}, entry, api), "watcher")
+            # A job that can still run holds the gate as before.
+            moving = {**stuck, "readiness": []}
+            with mock.patch("queue_keeping.queue", return_value=moving):
+                self.assertEqual(single_run.setup_wait_gate(run)["left"], 2)
+                self.assertEqual(families.stand(root, {}, entry, api), "jobs")
+
 
 if __name__ == "__main__":
     unittest.main()

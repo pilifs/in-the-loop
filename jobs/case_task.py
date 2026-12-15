@@ -399,58 +399,29 @@ def _strip_java_comments(text: str) -> str:
     return re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S)
 
 
-def _ant_glob_to_regex(pattern: str) -> re.Pattern:
-    """Translate a Maven Surefire Ant-style exclude glob (e.g. `**/*IntegrationTests.java`) to a regex."""
-    pat = pattern.strip().replace("\\", "/")
-    if pat.endswith(".class"):
-        pat = pat[:-len(".class")] + ".java"
-    out = ["^"]
-    i = 0
-    while i < len(pat):
-        if pat[i:i + 3] == "**/":
-            out.append("(?:.*/)?")
-            i += 3
-        elif pat[i:i + 2] == "**":
-            out.append(".*")
-            i += 2
-        elif pat[i] == "*":
-            out.append("[^/]*")
-            i += 1
-        elif pat[i] == "?":
-            out.append("[^/]")
-            i += 1
-        else:
-            out.append(re.escape(pat[i]))
-            i += 1
-    out.append("$")
-    return re.compile("".join(out))
-
-
-def surefire_excludes(pom_text: str) -> tuple[list[str], set[str]]:
-    """Surefire `<excludes>` patterns and `<excludedGroups>` tag names configured in a POM (root or module)."""
+def surefire_excluded_groups(pom_text: str) -> set[str]:
+    """The `<excludedGroups>` tag names a POM (root or module) configures for Surefire. Its `<excludes>` patterns are
+    not read: the step names the classes it runs with `-Dtest`, which overrides them, so Surefire runs a landed
+    class an `<excludes>` pattern matches. A tag filter is not overridden, and leaves such a class with no test."""
     if not pom_text or "maven-surefire-plugin" not in pom_text:
-        return [], set()
-    patterns: list[str] = []
+        return set()
     groups: set[str] = set()
     for block in re.findall(r"<plugin\b[^>]*>.*?</plugin>", pom_text, flags=re.S):
         if not re.search(r"<artifactId>\s*maven-surefire-plugin\s*</artifactId>", block):
             continue
-        for ex_block in re.findall(r"<excludes\b[^>]*>(.*?)</excludes>", block, flags=re.S):
-            for pat in re.findall(r"<exclude>\s*([^<\s]+)\s*</exclude>", ex_block):
-                if pat not in patterns:
-                    patterns.append(pat)
         for grp_block in re.findall(r"<excludedGroups>\s*([^<]+?)\s*</excludedGroups>", block, flags=re.S):
             for grp in re.split(r"[,|\s]+", grp_block.strip()):
                 if grp:
                     groups.add(grp.strip().lower())
-    return patterns, groups
+    return groups
 
 
 def integration_test_marker(path: str, text: str, pom_text: str = "") -> str | None:
     """Return the integration-test marker explaining why a test class is excluded from ordinary unit runs, or None.
 
-    Recognizes `@SpringIntegrationTest`, `@Tag("integration-test")` / `@Tag("integration")`, and Maven Surefire
-    `<excludes>` / `<excludedGroups>` configured in the root or module POM.
+    Recognizes `@SpringIntegrationTest`, `@Tag("integration-test")` / `@Tag("integration")`, and a tag the root or
+    module POM's Surefire `<excludedGroups>` names. (Not a Surefire `<excludes>` pattern: see
+    `surefire_excluded_groups`.)
     """
     code = _strip_java_comments(text or "")
     if re.search(r"@(?:[\w.]+\.)?SpringIntegrationTest\b", code):
@@ -459,19 +430,10 @@ def integration_test_marker(path: str, text: str, pom_text: str = "") -> str | N
     for tag in tags:
         if tag.strip().lower() in ("integration", "integration-test", "integration-tests", "integration_test", "integration_tests"):
             return f'@Tag("{tag}")'
-    patterns, excluded_groups = surefire_excludes(pom_text)
+    excluded_groups = surefire_excluded_groups(pom_text)
     for tag in tags:
         if tag.strip().lower() in excluded_groups:
             return f'surefire-excluded-group:{tag}'
-    if patterns:
-        m = TEST_FILE.match(path)
-        rel = (m.group(2) + Path(path).suffix) if m else path
-        rel_no_ext = rel[:-len(Path(rel).suffix)] if Path(rel).suffix else rel
-        base = Path(rel).name
-        for pat in patterns:
-            rx = _ant_glob_to_regex(pat)
-            if rx.match(rel) or rx.match(base) or (not Path(pat).suffix and rx.match(rel_no_ext)):
-                return f"surefire-exclude:{pat}"
     return None
 
 
@@ -495,8 +457,8 @@ def plan(tree: Path, files: list[str], explicit: list[str] = (), skip: list[str]
     """The classes a step runs, as (module folder, class), and the landed files this tree does not hold. `files`:
     the landed test files; one the tree lacks is left out and named. An abstract class is run through its concrete
     subclasses in the same test tree, since it runs nothing by itself. `explicit` (MODULE:CLASS) replaces the landed
-    classes for a case whose landing changed no test. Surefire-excluded integration tests are skipped unless
-    `explicit` or `include_integration` (`failsafe`) is set."""
+    classes for a case whose landing changed no test. Integration tests (`integration_test_marker`) are skipped
+    unless `explicit` or `include_integration` (`failsafe`) is set."""
     if explicit:
         chosen = [tuple(item.split(":", 1)) if ":" in item else (".", item) for item in explicit]
         return [c for c in chosen if c[1] not in skip], []
@@ -1960,6 +1922,7 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
             raise Stop(f"sourceJars entry not found: {entry}")
         shutil.copy(found_jar, jars / found_jar.name)
         extra_jar_names.append(found_jar.name)
+    machine_maven = None      # the Maven on the machine's PATH, where the spec names none (recorded as a condition)
     if stated:
         # The declared dependencies alone, through a POM of the step's own that has no parent: Maven resolves them
         # at the door as any build's, and nothing of the project's build is read.
@@ -1976,6 +1939,8 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
             if not mvn_found:
                 raise Stop("sourceDependencies requires Maven, but no Maven distribution is configured or on PATH")
             mvn_bin = Path(mvn_found)
+            machine_maven = {"path": mvn_found, "resolved": str(mvn_bin.resolve())}
+            print(f"maven: the setup declares none, so the declared dependencies are resolved by the machine's {machine_maven['resolved']}")
         done = run([mvn_bin, "-B", "-e", "--no-transfer-progress", *([] if os.environ.get("ITL_READINESS_DOOR") else ["-o"]),
                     "org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies", f"-DoutputDirectory={jars}", "-DincludeScope=runtime"], cwd=work / "resolve", env=env)
         if done.returncode:
@@ -2004,15 +1969,41 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
             made.append(target)
     classes = work / "classes"
     classes.mkdir()
-    (work / "sources.txt").write_text("\n".join(str(p) for p in [*sources, *made]) + "\n")
-    flags = ["--release", str(release)] if release else []
-    if release and release_of(java_home)["feature"] == 8:
-        flags = ["-source", str(release), "-target", str(release)]
-    cmd = [java_home / "bin/javac", *flags, "-proc:none", "-g", "-parameters", "-nowarn", "-encoding", "UTF-8",
-           "-d", classes, *(["-cp", os.pathsep.join(str(j) for j in sorted(jars.glob("*.jar")))] if any(jars.glob("*.jar")) else []), f"@{work / 'sources.txt'}"]
-    print("javac: " + " ".join(str(c) for c in cmd)[:2000])
-    sys.stdout.flush()
-    code = run(cmd, cwd=module).returncode
+    # A multi-release module's versioned roots (`src/main/java11/...`) hold classes of the same names as its base
+    # root's, which they override from that release on: in one javac call with the base each such class is a
+    # duplicate. Each root is compiled on its own instead, with `--release N` against the base's classes, into the
+    # archive's `META-INF/versions/N/`, as the project's build lays it out, and the archive says it is multi-release.
+    versioned: dict[int, list[Path]] = {}
+    base_sources = []
+    for p in sources:
+        at = re.search(r"(?:^|/)src/main/java([1-9][0-9]*)/", next((p.relative_to(b).as_posix() for b in (root, root.resolve()) if p.is_relative_to(b)), p.as_posix()))
+        (versioned.setdefault(int(at[1]), []) if at else base_sources).append(p)
+    feature = release_of(java_home)["feature"]
+    if versioned and feature < max(versioned):
+        raise Stop(f"the multi-release source root(s) for release(s) {sorted(versioned)} need a JDK of release {max(versioned)} or later; "
+                   f"the step's javac is release {feature}")
+    dependency_jars = [str(j) for j in sorted(jars.glob("*.jar"))]
+    code = 0
+    if base_sources or made:
+        (work / "sources.txt").write_text("\n".join(str(p) for p in [*base_sources, *made]) + "\n")
+        flags = ["--release", str(release)] if release else []
+        if release and feature == 8:
+            flags = ["-source", str(release), "-target", str(release)]
+        cmd = [java_home / "bin/javac", *flags, "-proc:none", "-g", "-parameters", "-nowarn", "-encoding", "UTF-8",
+               "-d", classes, *(["-cp", os.pathsep.join(dependency_jars)] if dependency_jars else []), f"@{work / 'sources.txt'}"]
+        print("javac: " + " ".join(str(c) for c in cmd)[:2000])
+        sys.stdout.flush()
+        code = run(cmd, cwd=module).returncode
+    for n in sorted(versioned):
+        if code:
+            break
+        listed = work / f"sources-{n}.txt"
+        listed.write_text("\n".join(str(p) for p in versioned[n]) + "\n")
+        cmd = [java_home / "bin/javac", "--release", str(n), "-proc:none", "-g", "-parameters", "-nowarn", "-encoding", "UTF-8",
+               "-d", classes / "META-INF/versions" / str(n), "-cp", os.pathsep.join([str(classes), *dependency_jars]), f"@{listed}"]
+        print(f"javac (release {n}): " + " ".join(str(c) for c in cmd)[:2000])
+        sys.stdout.flush()
+        code = run(cmd, cwd=module).returncode
     print(f"build-exit={code}")
     for name in main_modules:
         resources = root / name / "src/main/resources"
@@ -2020,6 +2011,12 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
             if any((classes / p.relative_to(resources)).exists() for p in resources.rglob("*") if p.is_file()):
                 raise Stop("changed modules contain conflicting resources")
             shutil.copytree(resources, classes, dirs_exist_ok=True)
+    if versioned and code == 0:
+        manifest = classes / "META-INF/MANIFEST.MF"
+        text = manifest.read_text(errors="replace") if manifest.is_file() else "Manifest-Version: 1.0\n"
+        if not re.search(r"(?im)^Multi-Release:\s*true\s*$", text):
+            text = text.rstrip("\r\n") + "\nMulti-Release: true\n\n"
+        manifest.write_text(text)
     side = "fix" if step == "source-fix" else "parent"
     keep = Path(os.environ.get("CASE_JARS_TO") or out / "artifacts") / side
     shutil.rmtree(keep, ignore_errors=True)
@@ -2040,6 +2037,9 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
                           "processing, no generated source but the version template)")
     else:
         conditions.append(f"the project's {build_system} build did not run: no build plugin or project dependency resolution ran (only explicit sourceDependencies/sourceJars were placed on the class path)")
+    if machine_maven:
+        conditions.append(f"the declared dependencies were resolved by the Maven on the machine's PATH ({machine_maven['resolved']}), which the setup "
+                          "neither declared nor pinned: another machine may resolve them with another Maven")
     if unstated:
         conditions.append(f"not on the class path, because the module's own POM states no version for them: {', '.join(unstated)}")
     conditions.append("the archive is this step's own packing of the compiled classes and the module's resources, not the artifact the project publishes")
@@ -2049,6 +2049,8 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
         **({"subsetFiles": [p.relative_to(root.resolve()).as_posix() for p in sources]} if evidence_class == "source-subset" else {}),
         "generated": [p.relative_to(generated).as_posix() for p in made], "dependencies": [f"{d['groupId']}:{d['artifactId']}:{d['version']}" for d in stated],
         **({"sourceJars": extra_jar_names} if extra_jar_names else {}),
+        **({"machineMaven": machine_maven} if machine_maven else {}),
+        **({"multiRelease": {str(n): len(versioned[n]) for n in sorted(versioned)}} if versioned else {}),
         "conditions": conditions}
     kept["profile"] = profile
     (out / f"artifacts-{side}.json").write_text(json.dumps(kept, indent=1, sort_keys=True) + "\n")

@@ -199,7 +199,8 @@ class TheDecisions(unittest.TestCase):
             self.assertEqual(case_task.plan(tree, files, skip=["g.OneTest"])[0].count((".", "g.OneTest")), 0)
             # A case whose landing changed no test names the classes itself.
 
-    def test_integration_test_markers_and_surefire_excludes_are_filtered_unless_failsafe_or_explicit(self):
+    def test_integration_markers_and_surefire_excluded_groups_are_filtered_unless_failsafe_or_explicit(self):
+        """A Surefire `<excludes>` pattern is not: the step's -Dtest overrides it, and Surefire runs the class."""
         with tempfile.TemporaryDirectory() as tmp:
             tree = Path(tmp)
             (tree / "pom.xml").write_text(
@@ -231,20 +232,19 @@ class TheDecisions(unittest.TestCase):
             skipped = []
             chosen, absent = case_task.plan(tree, files, skipped_integration=skipped)
             self.assertEqual(absent, [])
-            self.assertEqual(sorted(chosen), [(".", "g.CommentedTests"), (".", "g.SubUnitTests"), (".", "g.UnitTests")])
+            self.assertEqual(sorted(chosen), [(".", "g.CommentedTests"), (".", "g.FooIntegrationTests"), (".", "g.SubIntegrationTests"),
+                                              (".", "g.SubUnitTests"), (".", "g.UnitTests")])
             skipped_by_cls = {r["class"]: r["marker"] for r in skipped}
             self.assertEqual(skipped_by_cls, {
                 "g.SpringItTests": "@SpringIntegrationTest",
                 "g.TaggedTests": '@Tag("integration-test")',
                 "g.SlowTests": "surefire-excluded-group:slow-it",
-                "g.FooIntegrationTests": "surefire-exclude:**/*IntegrationTests.java",
-                "g.SubIntegrationTests": "surefire-exclude:**/*IntegrationTests.java",
             })
             # With failsafe / include_integration=True, all integration tests are kept.
             all_chosen, _ = case_task.plan(tree, files, include_integration=True)
             self.assertIn((".", "g.SpringItTests"), all_chosen)
-            self.assertIn((".", "g.FooIntegrationTests"), all_chosen)
-            self.assertIn((".", "g.SubIntegrationTests"), all_chosen)
+            self.assertIn((".", "g.SlowTests"), all_chosen)
+            self.assertIn((".", "g.TaggedTests"), all_chosen)
             # Explicit tests always bypass integration filtering.
             explicit_chosen, _ = case_task.plan(tree, files, explicit=[".:g.FooIntegrationTests"])
             self.assertEqual(explicit_chosen, [(".", "g.FooIntegrationTests")])
@@ -928,6 +928,82 @@ class AStep(unittest.TestCase):
         self.assertTrue(any("Gradle" in c or "gradle" in c for c in exact["conditions"]), exact["conditions"])
         self.assertEqual([j["name"] for j in built["jars"]], ["J09-exact.jar", "helper-1.0.jar"])
         self.assertEqual(list(built["jars"][0]["changedClasses"]), ["g/Reader.class"])
+
+    @cost("tool")
+    def test_from_sources_compiles_a_multi_release_root_apart_into_its_versions_folder(self):
+        """A versioned root overrides classes of the base root by name: one javac call over both found each a
+        duplicate class. Each is compiled on its own, at its release, into META-INF/versions/N of a multi-release jar."""
+        work = self.dir / "multi-release-work"
+        subprocess.run(["git", "init", "-q", str(work)], check=True)
+        for k, v in (("user.name", "t"), ("user.email", "t@example.invalid")):
+            subprocess.run(["git", "-C", str(work), "config", k, v], check=True)
+        (work / "gradle.properties").write_text("group=org.example.mr\nversion=1.0\n")
+        (work / "build.gradle").write_text("sourceCompatibility = JavaVersion.VERSION_1_8\n")
+        base, later = work / "lib/src/main/java/g/Reader.java", work / "lib/src/main/java11/g/Reader.java"
+        base.parent.mkdir(parents=True)
+        later.parent.mkdir(parents=True)
+        base.write_text("package g; public class Reader { public boolean blank(String s) { return s.trim().isEmpty(); } }\n")
+        later.write_text("package g; public class Reader { public boolean blank(String s) { return s.isBlank(); } }\n")
+        rev = lambda: subprocess.run(["git", "-C", str(work), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
+        subprocess.run(["git", "-C", str(work), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(work), "commit", "-q", "-m", "parent"], check=True)
+        parent_rev = rev()
+        later.write_text("package g; public class Reader { public boolean blank(String s) { return s == null || s.isBlank(); } }\n")
+        subprocess.run(["git", "-C", str(work), "commit", "-q", "-am", "fix"], check=True)
+        fix_rev = rev()
+        mirror = self.dir / "multi-release.git"
+        subprocess.run(["git", "clone", "-q", "--bare", str(work), str(mirror)], check=True)
+        spec = {"schema": case_task.SPEC, "case": "M01", "tool": "gradle", "mirror": str(mirror), "revisions": {"fix": fix_rev, "parent": parent_rev},
+                "jdk": "jdk-a", "jdks": [{"id": "jdk-a", "feature": self.jdk["feature"], "path": self.jdk["path"]}]}
+        spec_path = self.dir / "multi-release-spec.json"
+        spec_path.write_text(json.dumps(spec))
+        out = self.dir / "multi-release-out"
+        ran = subprocess.run([sys.executable, str(HERE / "case_task.py"), str(spec_path), "source-fix", str(out)], capture_output=True, text=True,
+                             env={**os.environ, "ITL_READINESS_SCRATCH": str(self.scratch)})
+        self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+        self.assertNotIn("duplicate class", ran.stdout + ran.stderr)
+        built = json.loads((out / "artifacts-fix.json").read_text())
+        self.assertEqual(built["exactSources"]["multiRelease"], {"11": 1})
+        self.assertEqual(sorted(built["jars"][0]["changedClasses"]), ["META-INF/versions/11/g/Reader.class", "g/Reader.class"])
+        with zipfile.ZipFile(out / "artifacts/fix/M01-exact.jar") as jar:
+            self.assertIn("Multi-Release: true", jar.read("META-INF/MANIFEST.MF").decode())
+            major = lambda name: int.from_bytes(jar.read(name)[6:8], "big")  # noqa: E731
+            self.assertEqual((major("g/Reader.class"), major("META-INF/versions/11/g/Reader.class")), (52, 55))
+
+    @cost("tool")
+    def test_from_sources_says_when_its_dependencies_came_through_the_machines_maven(self):
+        """A Gradle module's sourceDependencies, with no Maven in the setup: resolved by the mvn on the PATH, which
+        nobody declared, and the record says so."""
+        work = self.dir / "path-maven-work"
+        subprocess.run(["git", "init", "-q", str(work)], check=True)
+        for k, v in (("user.name", "t"), ("user.email", "t@example.invalid")):
+            subprocess.run(["git", "-C", str(work), "config", k, v], check=True)
+        (work / "build.gradle").write_text("group = 'org.example'\n")
+        (work / "lib/src/main/java/g").mkdir(parents=True)
+        (work / "lib/src/main/java/g/R.java").write_text("package g; public class R { int v = 1; }\n")
+        rev = lambda: subprocess.run(["git", "-C", str(work), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
+        subprocess.run(["git", "-C", str(work), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(work), "commit", "-q", "-m", "parent"], check=True)
+        parent_rev = rev()
+        (work / "lib/src/main/java/g/R.java").write_text("package g; public class R { int v = 2; }\n")
+        subprocess.run(["git", "-C", str(work), "commit", "-q", "-am", "fix"], check=True)
+        fix_rev = rev()
+        mirror = self.dir / "path-maven.git"
+        subprocess.run(["git", "clone", "-q", "--bare", str(work), str(mirror)], check=True)
+        spec = {"schema": case_task.SPEC, "case": "P01", "tool": "gradle", "mirror": str(mirror), "revisions": {"fix": fix_rev, "parent": parent_rev},
+                "jdk": "jdk-a", "jdks": [{"id": "jdk-a", "feature": self.jdk["feature"], "path": self.jdk["path"]}],
+                "settings": [{"id": "this-case", "set": {"sourceDependencies": ["g.dep:stated:2.0.1"]}}]}
+        spec_path = self.dir / "path-maven-spec.json"
+        spec_path.write_text(json.dumps(spec))
+        out = self.dir / "path-maven-out"
+        ran = subprocess.run([sys.executable, str(HERE / "case_task.py"), str(spec_path), "source-fix", str(out)], capture_output=True, text=True,
+                             env={**os.environ, "PATH": f"{self.dir / 'maven/bin'}{os.pathsep}{os.environ.get('PATH', '')}",
+                                  "ITL_READINESS_SCRATCH": str(self.scratch), "STANDIN_LOG": str(self.log)})
+        self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+        exact = json.loads((out / "artifacts-fix.json").read_text())["exactSources"]
+        self.assertEqual(exact["dependencies"], ["g.dep:stated:2.0.1"])
+        self.assertEqual(exact["machineMaven"]["path"], str(self.dir / "maven/bin/mvn"))
+        self.assertTrue(any("the Maven on the machine's PATH" in c and "neither declared nor pinned" in c for c in exact["conditions"]), exact["conditions"])
 
 
 if __name__ == "__main__":

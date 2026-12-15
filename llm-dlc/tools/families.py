@@ -356,7 +356,7 @@ def keepers(data: dict, api) -> list[tuple[str, str]]:
 
 def _setup_batch_stand(root, run_name: str) -> str | None:
     """When a stopped setup run has an active setup-waits marker for its current leg with unsettled jobs, report
-    `jobs` (or `watcher` if all remaining jobs are held) instead of `landing`."""
+    `jobs` (or `watcher` when every job left waits on someone: `queue_keeping.setup_wait`) instead of `landing`."""
     if not root or not run_name:
         return None
     try:
@@ -377,9 +377,8 @@ def _setup_batch_stand(root, run_name: str) -> str | None:
         if not isinstance(marker, dict) or marker.get("leg") != len(data.get("legs") or []):
             return None
         status = queue_keeping.queue(root_path)
-        batch = queue_keeping.setup_batch(run, status)
-        if batch and batch.get("left", 0) > 0:
-            return "watcher" if batch.get("held") else "jobs"
+        _, mover = queue_keeping.setup_wait(run, status)
+        return mover
     except (OSError, ValueError, TypeError, ImportError):
         return None
     return None

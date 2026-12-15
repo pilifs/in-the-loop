@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-15T07:38:11.597Z",
-  "ended": "2026-12-15T09:33:55.964Z",
-  "duration_seconds": 6944,
+  "ended": "2026-12-15T09:47:31.652Z",
+  "duration_seconds": 7760,
   "stats": {
-    "turns": 12,
-    "api_calls": 248,
-    "tool_calls": 253,
+    "turns": 13,
+    "api_calls": 250,
+    "tool_calls": 255,
     "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 464897,
     "usage": {
-      "input_tokens": 510,
-      "output_tokens": 208131,
-      "cache_read_input_tokens": 64598373,
-      "cache_creation_input_tokens": 662788
+      "input_tokens": 516,
+      "output_tokens": 209510,
+      "cache_read_input_tokens": 65078126,
+      "cache_creation_input_tokens": 663818
     }
   },
   "tools": {
-    "Bash": 236,
+    "Bash": 238,
     "Edit": 13,
     "AskUserQuestion": 2,
     "TaskStop": 1,
@@ -63,24 +63,24 @@
     {
       "index": 1,
       "started": "2026-12-15T08:48:06.852Z",
-      "ended": "2026-12-15T09:33:55.964Z",
-      "turns": 2,
-      "api_calls": 77,
+      "ended": "2026-12-15T09:47:31.652Z",
+      "turns": 3,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 158,
-        "output_tokens": 66169,
-        "cache_read_input_tokens": 14284861,
-        "cache_creation_input_tokens": 218403
+        "input_tokens": 164,
+        "output_tokens": 67548,
+        "cache_read_input_tokens": 14764614,
+        "cache_creation_input_tokens": 219433
       },
-      "peak_context_tokens": 239668
+      "peak_context_tokens": 240698
     }
   ],
   "log": {
-    "sha256": "e4c44eeac1ea4ce8b4f793dee99301e16d0c992aeca3054e418d09144cb4265a",
-    "bytes": 1680258,
-    "lines": 1207,
+    "sha256": "60d1f0c23319cfd5035947ea70e0a790a2b02e8226dd7bb01cb3e3af86551543",
+    "bytes": 1688017,
+    "lines": 1215,
     "gzip_bytes": null,
-    "cutId": "24db2469fa163bd28e9b0eda5401f40ca2bb05839333049e99ae3e5b54e0fafd",
+    "cutId": "a703e12f3f54ba0ad39a95696929c2029f6ec20cb358b8217dde00fab9307447",
     "generation": 1,
     "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201"
   },
@@ -253,6 +253,22 @@
       "summary": "backlog-23-product release · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261215-092500-backlog-23-product-release-8d4f112d: failed: 1 failed step(s) in 0.2s, peak 3.8 MiB (estimated 3m00s, 5.0 GiB); 1 output file(s) changed Collected by the watcher of the proof-backlog-stages-2-3 run, which keeps the queue while the run is under way.",
       "log_sha256": "e4c44eeac1ea4ce8b4f793dee99301e16d0c992aeca3054e418d09144cb4265a"
+    },
+    {
+      "change_id": "mzysuukkqpqurqlomvrxslvquutvmmty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix defects found reviewing the setup slices b9723a20ea..58afd70b24",
+      "body": "Multi-release exact sources (Slice 4.3): jobs/case_task.py from_sources passed a module's versioned roots (src/main/java11/...) to the same javac call as its base root, so every class a versioned root overrides was a duplicate class and the step failed. Each versioned root is now compiled on its own, with --release N against the base classes, into META-INF/versions/N/; the archive's manifest says Multi-Release: true, and exactSources.multiRelease counts the files per release. A JDK older than the highest release stops the step by name. The new tool-tier test (AStep.test_from_sources_compiles_a_multi_release_root_apart_into_its_versions_folder) fails on the old code with 'duplicate class: g.Reader'.\n\nInput-lock fallback (Slice 5.2): read_lock's fallback for a lagging queue view held the pins.json and released-*.json bytes only to the digest the lock itself names, and read them from the working copy, where both can be edited, so a lock and a pins.json edited together were accepted. The bytes are now held to the digest the job's own result.json recorded (staged, collected, or at HEAD), as output_of and as_written do, and with no result of the job in the checkout the fallback takes nothing. The test now lays the result and checks that such an edit is refused; the old code accepts it.\n\nSetup-wait gate (Slice 5.2): single_run.setup_wait_gate and families.stand counted every unsettled row of the batch a setup agent waits on, including a job the queue cannot find and one waiting for an answer the user owes. Neither settles by itself, so the setup run could never be continued: start refused without --force, and the queue's stand said 'jobs' for ever. Both now ask the new queue_keeping.setup_wait, which says 'jobs' only while a job can still settle by itself and 'watcher' otherwise. The new unit test fails on the old code.\n\nVerified: each new or changed test fails on the reviewed code and passes with the fix. test_costs.py run --changed passed 152 of 152 suites, and test_costs.py lint is clean (two new rows spliced into lib/tests/costs.json).",
+      "log_sha256": "2c994d380c2084967c5076059bc9fa0f7cf3e3d05a810c76d5faf421f848ad7b"
+    },
+    {
+      "change_id": "pssxtytppswmzwooqoyxtmpwplrxprzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Apply the user's decisions on the setup slices: run excluded tests, record PATH Maven, keep the profile line",
+      "body": "The user went through the items the review of main:7's Slices 2.3-5.2 left open and decided each one. This commit carries them out on top of the review fixes.\n\nSurefire <excludes> (Slice 4.3): a landed test class matching the POM's Surefire <excludes> pattern was skipped, and the case dropped to 'builds'. The step names its classes with -Dtest, which overrides <excludes>, so Surefire would have run it. case_task.integration_test_marker no longer reads <excludes>: surefire_excludes became surefire_excluded_groups, and _ant_glob_to_regex went with it. @SpringIntegrationTest, the integration @Tag names and <excludedGroups> still skip, since -Dtest does not override a tag filter. template.landed_classes uses the same marker, so a case's level follows. The plan test is renamed test_integration_markers_and_surefire_excluded_groups_are_filtered_unless_failsafe_or_explicit and now expects the <excludes> matches to run. The template test drops to 'builds' through <excludedGroups> instead.\n\nMaven from PATH (Slice 4.3): kept, as the user chose. When a Gradle case's sourceDependencies are resolved by the mvn found on PATH, the step now prints it, and the exact-sources record carries machineMaven {path, resolved} and a condition saying the setup neither declared nor pinned that Maven. New tool-tier test: AStep.test_from_sources_says_when_its_dependencies_came_through_the_machines_maven.\n\nCI JDK hint (Slice 4.1): kept, as the user chose. template.ci_jdk_hint's description now says what expanded checks before using it: case jdk, buildJdkId, profile jdk, Gradle daemon criteria and a matching jdkRule. It also says that Enforcer bounds still clamp it, that Maven toolchains are not consulted, and that a chosen JDK changes the task's readiness key.\n\nSetup record (Slice 5.2): setup.render no longer folds the 'it starts from the build profile of X (settings)' line into the summary table. The table lists only the settings that applied, so where none did, the record no longer said the case had a profile. The render test asserts the line is kept and fails without the change.\n\nNot changed, also by the user's decision: the per-host CDN limit of 6 and downloads 5 were the user's own decisions and stay, and the readiness absent/ cache stays unpruned.\n\nVerified: test_costs.py run --changed passed 151 of 151 suites, and test_costs.py lint agrees (one renamed and one new row in lib/tests/costs.json).",
+      "log_sha256": "60d1f0c23319cfd5035947ea70e0a790a2b02e8226dd7bb01cb3e3af86551543"
     }
   ],
   "logs": {
@@ -265,12 +281,66 @@
       "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
       "generation": 1
     },
+    "2c994d380c2084967c5076059bc9fa0f7cf3e3d05a810c76d5faf421f848ad7b": {
+      "bytes": 1551553,
+      "lines": 1105,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6e64148368ad706785ae12b244db72061efcb8d7399808afdae1b120fa1a48b4",
+      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
+      "generation": 1
+    },
+    "60d1f0c23319cfd5035947ea70e0a790a2b02e8226dd7bb01cb3e3af86551543": {
+      "bytes": 1688017,
+      "lines": 1215,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a703e12f3f54ba0ad39a95696929c2029f6ec20cb358b8217dde00fab9307447",
+      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
+      "generation": 1
+    },
+    "61195e7f6db42eb27ecbf37e61282a4fcc4db69f766b55b111fd5f1172bc15a6": {
+      "bytes": 1542346,
+      "lines": 1098,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1a9b9f1c7e3f35bedeb6f105234b272a84ef46965ad8830f4faaa2a20fb7b3b1",
+      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
+      "generation": 1
+    },
+    "99b67a4c46738acc8dbf96c1581ab62bd448aad3ddaec6b2fa0425b4221cb141": {
+      "bytes": 1566781,
+      "lines": 1120,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7381b79a4e220898da9bb01cc3cad5ecaa66caf99fd79fac1ade202b9ed005ad",
+      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
+      "generation": 1
+    },
     "9cfdf4a791cb5335356711aac29548a90821cc13220cfd5fa03a2f29284c1867": {
       "bytes": 911669,
       "lines": 602,
       "gzip_bytes": null,
       "url": null,
       "cutId": "41d0fad3c8b246433969f78afb6f6c50c414776db4baa20ac7d4b8a6636060ee",
+      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
+      "generation": 1
+    },
+    "bb15e9805d3b25b0688825f51adbb16569f4024a7c18f5c05bf3ec074c65437a": {
+      "bytes": 1560608,
+      "lines": 1114,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "15356d05dc8ee6b1c47166ddad1b8f7c8b7ebcb6d48d56b2d3cab0d0ff553790",
+      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
+      "generation": 1
+    },
+    "d0db6b870405f6cf26d7c33e499ede84973fe4c013b1377160ddbc919bd65f1b": {
+      "bytes": 1571389,
+      "lines": 1122,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4738fb8d1a715f268d00cc4e54544f0bff3df881b5037ec4f17afcce3b3be62d",
       "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
       "generation": 1
     },
@@ -283,57 +353,21 @@
       "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
       "generation": 1
     },
+    "e4c44eeac1ea4ce8b4f793dee99301e16d0c992aeca3054e418d09144cb4265a": {
+      "bytes": 1680258,
+      "lines": 1207,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "24db2469fa163bd28e9b0eda5401f40ca2bb05839333049e99ae3e5b54e0fafd",
+      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
+      "generation": 1
+    },
     "f29981a6bf6ed1c6b8d4444c9dd77cd5b10e84300ca16feb6f14c7be402b9a86": {
       "bytes": 1011251,
       "lines": 689,
       "gzip_bytes": null,
       "url": null,
       "cutId": "4d71a210dd0e79468cc579a0fcba184bfb16449c58e8724c888e89c2e9622ff9",
-      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
-      "generation": 1
-    },
-    "61195e7f6db42eb27ecbf37e61282a4fcc4db69f766b55b111fd5f1172bc15a6": {
-      "url": null,
-      "bytes": 1542346,
-      "lines": 1098,
-      "gzip_bytes": null,
-      "cutId": "1a9b9f1c7e3f35bedeb6f105234b272a84ef46965ad8830f4faaa2a20fb7b3b1",
-      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
-      "generation": 1
-    },
-    "bb15e9805d3b25b0688825f51adbb16569f4024a7c18f5c05bf3ec074c65437a": {
-      "url": null,
-      "bytes": 1560608,
-      "lines": 1114,
-      "gzip_bytes": null,
-      "cutId": "15356d05dc8ee6b1c47166ddad1b8f7c8b7ebcb6d48d56b2d3cab0d0ff553790",
-      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
-      "generation": 1
-    },
-    "99b67a4c46738acc8dbf96c1581ab62bd448aad3ddaec6b2fa0425b4221cb141": {
-      "url": null,
-      "bytes": 1566781,
-      "lines": 1120,
-      "gzip_bytes": null,
-      "cutId": "7381b79a4e220898da9bb01cc3cad5ecaa66caf99fd79fac1ade202b9ed005ad",
-      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
-      "generation": 1
-    },
-    "d0db6b870405f6cf26d7c33e499ede84973fe4c013b1377160ddbc919bd65f1b": {
-      "url": null,
-      "bytes": 1571389,
-      "lines": 1122,
-      "gzip_bytes": null,
-      "cutId": "4738fb8d1a715f268d00cc4e54544f0bff3df881b5037ec4f17afcce3b3be62d",
-      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
-      "generation": 1
-    },
-    "e4c44eeac1ea4ce8b4f793dee99301e16d0c992aeca3054e418d09144cb4265a": {
-      "url": null,
-      "bytes": 1680258,
-      "lines": 1207,
-      "gzip_bytes": null,
-      "cutId": "24db2469fa163bd28e9b0eda5401f40ca2bb05839333049e99ae3e5b54e0fafd",
       "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
       "generation": 1
     }
