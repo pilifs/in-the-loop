@@ -104,6 +104,7 @@ job_attention = records.load("jobs_attention", Path(__file__).resolve().parent /
 timeout_policy = records.load("jobs_timeout_policy", Path(__file__).resolve().parent / "timeout_policy.py")
 # Whether a committed job may start, and why not: one decision, for the runner and for every view.
 scheduling = records.load("jobs_scheduling", Path(__file__).resolve().parent / "scheduling.py")
+worker_slots = records.load("jobs_worker_slots", Path(__file__).resolve().parent / "worker_slots.py")
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
 batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
 import storage
@@ -1845,6 +1846,7 @@ class Runner:
                 batch.assembly_records.recover_pending(self.state)
         self.lock = threading.Lock()
         self.running = {}      # id -> {"plan", "thread", "steps": [Step]}
+        self.instance, self.sequence = uuid.uuid4().hex, 0
         self.finished = []     # ids finished in this run
         self.threads = []      # the workers that have not ended: one outlives its job's place in `running` by its release
         self.broken = set()    # ids whose run the pipeline itself failed around: released, and not taken again by this runner
@@ -1859,10 +1861,12 @@ class Runner:
         self.wrapper.write_text(WRAPPER)
 
     # Claims keep two runners on the same state directory from taking the same job.
-    def claim(self, job_id, resources=None):
+    def claim(self, job_id, resources=None, *, assignment=None):
         claim = dict(pid=os.getpid(), host=socket.gethostname(), at=iso(now()), generation=uuid.uuid4().hex)
         if resources:
             claim["resources"] = resources
+        if assignment:
+            claim["assignment"] = assignment
         return assembly_capacity.publish_claim(self.state, job_id, claim, create=True)
 
     def release(self, job_id):
@@ -1990,7 +1994,7 @@ class Runner:
     def fits(self, cpus, memory):
         used_cpus = sum(r["cpus"] for r in self.running.values())
         used_memory = sum(r["memory"] for r in self.running.values())
-        if len(self.running) >= self.runner["workers"]:
+        if not worker_slots.room(len(self.running), self.runner["workers"]):
             return "all workers busy"
         if used_cpus + cpus > self.runner["cpus"] + 1e-9:
             return f"{used_cpus:g} of {self.runner['cpus']:g} CPUs in use"
@@ -2018,7 +2022,7 @@ class Runner:
 
     def early_fits(self, data, request, fetch):
         """Leave a slot and the policy's proof envelope under both machine budgets."""
-        if len(self.running) >= self.runner["workers"] - 1:
+        if not worker_slots.room(len(self.running), self.runner["workers"], early=True):
             return "early setup leaves the last worker for foreground work"
         if fetch and self.runner["fetch_slots"] < 2:
             return "early setup leaves the last fetch slot for foreground work"
@@ -2170,11 +2174,16 @@ class Runner:
         resources = assembly_capacity.demand(job_plan["cpus"], memory, download=download_at_start(job), spool=job_spool(job))
         if early:
             resources["earlySetup"] = True  # late download admission consults the claim
-        if not self.claim(job_id, resources):
+        # Fits, claiming and insertion share the runner lock. This is the same
+        # set that passed the slot gate, even when a worker is about to finish.
+        assignment = worker_slots.assignment(self.instance, self.sequence + 1,
+                                             (e["assignment"]["sequence"] for e in self.running.values()), early)
+        if not self.claim(job_id, resources, assignment=assignment):
             return False
+        self.sequence += 1
         self.moment(job_id, "admitted", source=source)
         entry = {"plan": job_plan, "cpus": job_plan["cpus"], "memory": memory, "steps": [], "job": job,
-                 "started": time.monotonic(), "earlySetup": early,
+                 "started": time.monotonic(), "earlySetup": early, "assignment": assignment,
                  # Its reservation for the free-disk floor, and whether the floor would have held it back (report mode).
                  "disk": {"reservation": job_plan.get("diskReservation", 0), "wouldDefer": bool(disk_look and disk_look["held"]),
                           "freeAtStart": disk_look["freeBytes"] if disk_look else None}}
@@ -2272,6 +2281,7 @@ class Runner:
                        "pid": os.getpid(), "workers": self.runner["workers"], "cpus": self.runner["cpus"],
                        "memoryBudgetBytes": self.runner["memory"], "maxTimeoutSeconds": self.runner["max_timeout"],
                        "stallWindowSeconds": self.runner["stall_window"],
+                       **({"assignment": entry["assignment"]} if "assignment" in entry else {}),
                        **({"code": {k: self.code[k] for k in ("digest", "commit", "formatLevel")}} if getattr(self, "code", None) else {})},
             "limits": {"cpus": job_plan["cpus"], "memoryLimitBytes": job_plan["memoryLimit"],
                        "timeoutSeconds": job_plan["timeout"]},

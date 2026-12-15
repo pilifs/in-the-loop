@@ -179,6 +179,12 @@ function records(f){
       "Job CPUs":w.jobCpus,"Job memory":w.jobMemoryBytes==null?null:num(w.jobMemoryBytes)+" bytes",
       "Stall limit":f.timeout==null?null:num(f.timeout)+" s"});
     pin(details,"Runner group · opaque host and process identifier",w.group);
+    if(w.assignment){
+      const a=w.assignment;
+      pin(details,"Runner instance",a.instance);
+      fields(details,{"Claim sequence":a.sequence,"Active claims":a.active.join(", ") || "None",
+                      "Reserved foreground slot":a.early?"Yes":"No"});
+    }
   }else add(details,"p","Worker identity unavailable.");
   pin(details,"Attempt",f.attempt);
   pin(details,"Worker revision",f.runnerCommit);

@@ -599,6 +599,7 @@ class PipelineTest(unittest.TestCase):
         self.repo.commit("job")
         self.assertIn("no runner is at work, and nothing waits", self.repo.pipeline("wait", "--timeout", "0").stdout)
         proc = self.start_runner(self.repo, long)
+        claim = json.loads((self.repo.dir / "verification/.state/claims" / long).read_bytes())["assignment"]
         self.assertEqual(self.repo.pipeline("wait", "--timeout", "1", check=False).returncode, 3, "nothing has finished yet")
         short = self.repo.submit("A short one", "--run", "true", "--memory", "512M")
         self.repo.commit("another job")
@@ -611,6 +612,9 @@ class PipelineTest(unittest.TestCase):
         out = proc.communicate(timeout=60)[0]
         self.assertIn(f"finished 2 job(s)", out)
         self.assertLess(self.repo.result(short)["finishedAt"], self.repo.result(long, False)["finishedAt"])
+        self.assertEqual(self.repo.result(long, False)["runner"]["assignment"], claim)
+        self.assertEqual((claim["sequence"], claim["active"], claim["early"]), (1, [], False))
+        self.assertEqual(self.repo.result(short)["runner"]["assignment"], dict(claim, sequence=2, active=[1]))
         # Freeze the instant after the long result was published but before its claim was removed.
         # There is one additional claim for another job, which must still count.
         claims = self.repo.dir / "verification/.state/claims"

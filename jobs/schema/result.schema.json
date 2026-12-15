@@ -62,6 +62,18 @@
         "host": {"type": "string"},
         "pid": {"type": "integer"},
         "workers": {"type": "integer"},
+        "assignment": {
+          "description": "The local worker-count check, captured under the runner lock before this claim. Active entries are earlier claim numbers on this instance. An early setup also leaves the last worker free.",
+          "type": "object",
+          "required": ["schema", "instance", "sequence", "active", "early"],
+          "properties": {
+            "schema": {"const": "itl-worker-slots/v1"},
+            "instance": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+            "sequence": {"type": "integer", "minimum": 1},
+            "active": {"type": "array", "uniqueItems": true, "items": {"type": "integer", "minimum": 1}},
+            "early": {"type": "boolean"}
+          }
+        },
         "cpus": {"type": "number"},
         "memoryBudgetBytes": {"type": "integer"}
       }

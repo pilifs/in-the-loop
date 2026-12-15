@@ -163,6 +163,16 @@ has the clock at that moment ([`job_times.py`](job_times.py)), one line each:
 | `decided` | the first time a runner said each state of it that is not a start (`waiting`, `deferred`, `held`, `blocked`), with the reason |
 | `admitted` | a runner's claim of the job, once for each attempt |
 
+The runner records `runner.assignment` on a result and `assignment` on its claim.
+In `itl-worker-slots/v1`, each runner start has a fresh `instance`, including after a handover in the same process.
+Successful claims have increasing `sequence` numbers from one.
+`active` lists the earlier claims occupying slots when the runner applied the worker limit.
+`early` marks work which must also leave a slot for the foreground.
+The runner saves this observation with the exclusive claim under the runner and budget locks, before launching the thread.
+The [worker-count rule](worker_slots.py) also serves [offline review](../llm-dlc/tools/loop_review/admissions.md#change-the-worker-ceiling).
+The sequence is local and can have gaps in a later export.
+It cannot establish the order of decisions by different runners.
+
 A result keeps them as `timing.queue`: the five times (`writtenAt`, `announcedAt`, `seenAt`, `admittedAt`,
 `startedAt`), `runnerAtWorkWhenAnnounced`, what the runner said (`decisions`), and the spans `writtenToAnnounced`,
 `announcedToSeen`, `seenToAdmitted`, `admittedToStart` and `writtenToStart`. A span is `measured` only when both

@@ -43,6 +43,14 @@ def parser():
         pack.add_argument("package", type=Path)
         pack.add_argument("--private", type=Path, required=True, help="separate, private file for later openings")
         pack.add_argument("--promotion", help="compare against the local promotion tag at this exact commit")
+    workers = commands.add_parser("workers", help="check a worker ceiling at recorded admissions", allow_abbrev=False)
+    workers.add_argument("history", type=Path, help="private history from admissions --save")
+    workers.add_argument("--limit", required=True, type=int, help="proposed maximum concurrent workers")
+    workers.add_argument("--allow", action="append", choices=("all", *engine.PURPOSES), help="intended changed purposes")
+    workers.add_argument("--job", help="show the job, its peers and any unresolved simultaneous starts")
+    workers.add_argument("--expect", metavar="SHA256", help="require this worker report digest")
+    workers.add_argument("--json", action="store_true", help="print all decisions and group bounds")
+    workers.add_argument("--check", action="store_true", help="fail on an established change outside declared purposes")
     gate = commands.add_parser("admissions", help="review explicit job prerequisites at admission", allow_abbrev=False)
     gate.add_argument("history", type=Path, nargs="?" if not PORTABLE else None)
     if not PORTABLE:
@@ -371,6 +379,9 @@ def main():
         sha = files.save(args.history, history)
         print(f"Captured {len(history['jobs']):,} jobs at {history['revision']} · SHA-256 {sha}")
         return 0
+    if args.command == "workers":
+        from loop_review import workers
+        return workers.run(args, offline)
     if args.command == "admissions":
         from loop_review import admissions
         return admissions.run(args, offline)

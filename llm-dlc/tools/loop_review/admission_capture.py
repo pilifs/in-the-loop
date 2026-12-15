@@ -3,6 +3,7 @@ import re
 
 from . import ROOT, capture, digest, encode, published, worker_version
 from .admission import HISTORY
+import worker_slots
 
 
 def project(job, receipt):
@@ -21,6 +22,8 @@ def project(job, receipt):
                              memoryBudgetBytes=runner.get("memoryBudgetBytes"),
                              isolation=runner.get("isolation"), jobCpus=limits.get("cpus"),
                              jobMemoryBytes=limits.get("memoryLimitBytes"))
+        if "assignment" in runner:
+            row["worker"]["assignment"] = worker_slots.checked(runner["assignment"])
     row["attemptNumber"] = (receipt.get("attempt") or {}).get("number")
     return row
 

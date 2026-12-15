@@ -12,46 +12,52 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-15T23:47:16.953Z",
-  "duration_seconds": 8545,
+  "ended": "2026-12-15T23:56:15.619Z",
+  "duration_seconds": 9083,
   "stats": {
     "turns": 7,
-    "api_calls": 708,
-    "tool_calls": 1205,
+    "api_calls": 755,
+    "tool_calls": 1298,
     "tool_errors": 19,
     "compactions": 4,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 1412567,
-      "output_tokens": 272462,
-      "cache_read_input_tokens": 136830984,
+      "input_tokens": 1468739,
+      "output_tokens": 292933,
+      "cache_read_input_tokens": 148503917,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 610,
-    "Bash": 537,
+    "exec": 652,
+    "Bash": 578,
+    "apply_patch": 18,
     "spawn_agent": 18,
-    "followup_task": 14,
+    "followup_task": 16,
     "send_message": 13,
-    "apply_patch": 10,
     "list_agents": 3
   },
   "files_touched": [
     "ARCHITECTURE.md",
+    "jobs/README.md",
     "jobs/assembly_capacity.py",
     "jobs/pipeline.py",
+    "jobs/schema/result.schema.json",
     "jobs/test_family_gate.py",
     "llm-dlc/loops/getintheloop-north-star-results.md",
     "llm-dlc/tools/loop.py",
     "llm-dlc/tools/loop_review/README.md",
     "llm-dlc/tools/loop_review/admission.py",
+    "llm-dlc/tools/loop_review/admission_capture.py",
     "llm-dlc/tools/loop_review/admission_page.py",
     "llm-dlc/tools/loop_review/admissions.py",
     "llm-dlc/tools/loop_review/capture.py",
     "llm-dlc/tools/loop_review/files.py",
     "llm-dlc/tools/loop_review/portable.py",
-    "llm-dlc/tools/test_loop_review.py"
+    "llm-dlc/tools/loop_review/workers.py",
+    "llm-dlc/tools/test_loop_review.py",
+    "verification/schema/result.schema.json",
+    "verification/test_pipeline.py"
   ],
   "context_windows": [
     {
@@ -113,24 +119,24 @@
     {
       "index": 4,
       "started": "2026-12-15T23:30:48.956Z",
-      "ended": "2026-12-15T23:47:16.953Z",
+      "ended": "2026-12-15T23:56:15.619Z",
       "turns": 1,
-      "api_calls": 99,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 218846,
-        "output_tokens": 34368,
-        "cache_read_input_tokens": 14424752,
+        "input_tokens": 275018,
+        "output_tokens": 54839,
+        "cache_read_input_tokens": 26097685,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 218959
+      "peak_context_tokens": 272738
     }
   ],
   "log": {
-    "sha256": "2a07163dc9d4ffdf5496cf4256bbf1f92e035038a5a9254135f0cf7499312263",
-    "bytes": 11387576,
-    "lines": 5610,
+    "sha256": "460282c1e706025bc861cf583e2c86d11cf10985cd65e88c86286ce5559a5085",
+    "bytes": 11824269,
+    "lines": 6005,
     "gzip_bytes": null,
-    "cutId": "d5b04fa502c268a49b8c13bc30f204e8136e99ee8088fcbc0245b764b5c99164",
+    "cutId": "f1b17525da33dab09bbb32304bab36edf2f822bd0e11807d167dbdae4c410251",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -247,6 +253,14 @@
       "summary": "Trace job prerequisites through a change to admission policy",
       "body": "Replay explicit job prerequisites against the recorded worker version, trace passing replacements through a local promotion and test a requirement to wait for collection. A fork can find the per-job exceptions needed to preserve an earlier time proposal and export the whole comparison for an offline reader.\n\nAt 73efcaff the 85 timed gates reproduced across 23 worker revisions. Waiting for collection changes eight admissions and leaves six dependent, with 196 untimed gates open. The storage warning needs two exceptions. Removing either blocks it. Chromium and a network-isolated reader agreed on all nine choices and a fresh Git import reproduced the ZIP byte for byte. All 1,211 selected tests in 61 suites and cost lint passed.",
       "log_sha256": "2a07163dc9d4ffdf5496cf4256bbf1f92e035038a5a9254135f0cf7499312263"
+    },
+    {
+      "change_id": "ykslnzttnswwusqvuuokmvqmkrvpqtnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record active worker assignments and review lower slot limits",
+      "body": "Record a local sequence and active claims under the runner lock before dispatch. Use the same worker-count rule for early setup and ordinary work in replay. For older receipts separate strict overlaps from unavoidable conflicts in groups starting in the same second.\n\nAt 73efcaff a ceiling of eight conflicts with at least 44 admissions at recorded occupancy, including at least 37 passes. A local two-worker trial with three jobs reproduced all three assignments, including the order of two starts in one second. Selected checks passed 164 suites with 2,916 tests executed and two skips. Cost lint passed.",
+      "log_sha256": "460282c1e706025bc861cf583e2c86d11cf10985cd65e88c86286ce5559a5085"
     }
   ],
   "logs": {
@@ -373,6 +387,15 @@
       "lines": 5610,
       "gzip_bytes": null,
       "cutId": "d5b04fa502c268a49b8c13bc30f204e8136e99ee8088fcbc0245b764b5c99164",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "460282c1e706025bc861cf583e2c86d11cf10985cd65e88c86286ce5559a5085": {
+      "url": null,
+      "bytes": 11824269,
+      "lines": 6005,
+      "gzip_bytes": null,
+      "cutId": "f1b17525da33dab09bbb32304bab36edf2f822bd0e11807d167dbdae4c410251",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

@@ -10,6 +10,8 @@
 
 [Review when a job may use an earlier pass](admissions.md) to inspect its worker, trace the queue through collection and promotion, and find the exceptions needed to preserve a warning.
 
+[Change the worker ceiling](admissions.md#change-the-worker-ceiling) to see how much concurrent work could still fit on the recorded schedule.
+
 The runner starts sampling for a stall after four times a job’s duration estimate, with a five-minute floor.
 What happens if it starts at the estimate instead?
 On [one pinned history](examples/earlier-stall-checks.json), 17 jobs had a step that newly crossed the threshold.

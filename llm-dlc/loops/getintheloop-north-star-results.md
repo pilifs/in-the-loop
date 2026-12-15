@@ -12,6 +12,36 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## Eight workers on the recorded schedule
+
+[Reproduce the worker comparison](../tools/loop_review/admissions.md#change-the-worker-ceiling).
+At 02:17:57 UTC on December 5, ten jobs started together.
+At least two could not have taken a slot with an eight-worker ceiling.
+We cannot name them.
+The [first identifiable conflict](../../verification/results/2026/12/05/20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a/result.json) came at 07:03:28, with eight other jobs already active.
+
+| Ceiling | Identified conflicts | Additional minimum in same-second groups | Minimum historical passes affected | Minimum conflicts outside test jobs |
+|---:|---:|---:|---:|---:|
+| 8 | 28 | 16 | 37 | 4 |
+| 10 | 8 | 7 | 13 | 0 |
+| 13 | 0 | 0 | 0 | 0 |
+
+The original ceiling was 13 on all 1,002 comparable admissions.
+At eight workers, 26 of the 28 individually identified jobs passed.
+Two jobs were outside the declared test scope and at least two more lay in same-second groups.
+Another 974 jobs had clocks but no individually decidable change, including the unresolved groups.
+The remaining 3,029 lacked comparable worker or clock evidence.
+These are lower bounds at the original occupancy, conditional on runner identity and stable clocks.
+They do not predict which jobs a rescheduled run would delay.
+
+New [worker claims](../../jobs/worker_slots.py) record the actual active assignments before dispatch.
+In a throwaway repository the two-worker runner executed three small build jobs successfully.
+The first two started in the same second.
+The recorded active sets were empty, then claim 1, then claim 1 again.
+Replaying the collected receipts with one worker identified both conflicting jobs and preserved the first.
+This exercise used the ordinary runner with fixture commands.
+The historical comparison had no such snapshots.
+
 ## Which jobs need a pass before collection?
 
 [Open or reproduce the admissions review](../tools/loop_review/admissions.md).

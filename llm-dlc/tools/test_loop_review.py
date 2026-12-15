@@ -5,7 +5,7 @@ import unittest
 from unittest import mock
 
 from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
-from loop_review import admission, admissions, downstream, session_capture, session_case, session_replay as sessions
+from loop_review import admission, admissions, downstream, session_capture, session_case, session_replay as sessions, workers
 from test_viewer_snapshot_jobs import fixture
 
 
@@ -29,6 +29,27 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_same_second_conflicts_are_anonymous_until_we_have_claim_order(self):
+        start, end = "2026-12-15T00:00:00Z", "2026-12-15T00:00:01Z"
+        jobs = [dict(id=key, purpose="test", status="passed", admittedAt=start, startedAt=start, finishedAt=end,
+                     runnerCommit="a" * 40, runnerDigest="b" * 64) for key in "abc"]
+        worker = dict(group="0" * 64, workers=3, memoryBudgetBytes=1000, cpus=3, isolation="none")
+        data = dict(schema=admission.HISTORY, inputs={k: dict(worker=worker.copy(), attemptNumber=1) for k in "abc"},
+                    history=dict(schema=files.HISTORY, jobs=jobs, sourceGaps=0, revision="a" * 40))
+        result = workers.review(data, "pin", 2, ["test"])
+        self.assertEqual(result["summary"]["changed"], 0)
+        self.assertEqual(result["summary"]["minimumPasses"], 1)
+        self.assertEqual(result["ties"][0]["members"], list("abc"))
+        for key, n, active in [("c", 1, []), ("b", 2, [1]), ("a", 3, [1, 2])]:
+            data["inputs"][key]["worker"]["assignment"] = workers.slots.assignment("1" * 32, n, active, False)
+        result = workers.review(data, "pin", 2, ["test"])
+        self.assertEqual((result["summary"]["first"], result["ties"]), ("a", []))
+        self.assertEqual(result["rows"][2]["peers"], ["c", "b"])
+        data["inputs"]["b"]["worker"]["assignment"]["early"] = True
+        self.assertEqual(workers.review(data, "pin", 2, ["test"])["summary"]["changed"], 2)
+        data["inputs"]["b"]["worker"]["assignment"]["active"] = []
+        self.assertEqual(workers.review(data, "pin", 2, ["test"])["summary"]["violations"], 1)
+
     def test_gate_exceptions_must_cover_the_earlier_and_the_hidden_change(self):
         def moment(n):
             return f"2026-12-15T00:00:{n:02d}Z"

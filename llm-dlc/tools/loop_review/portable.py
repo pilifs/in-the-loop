@@ -6,13 +6,14 @@ from . import ROOT
 
 MODULES = ("__init__", "admission", "admission_page", "admissions", "bundle", "delivery", "downstream",
            "edits", "engine", "files", "observation", "page",
-           "projection", "recheck", "session_case", "session_page", "session_replay", "sessions")
+           "projection", "recheck", "session_case", "session_page", "session_replay", "sessions", "workers")
 
 
 def reader():
     tools = ROOT / "llm-dlc/tools"
     inputs = {"__main__.py": tools / "loop.py", "inbox_policy.py": tools / "inbox_policy.py",
               "scheduling.py": ROOT / "jobs/scheduling.py",
+              "worker_slots.py": ROOT / "jobs/worker_slots.py",
               "handover_policy.py": tools / "handover_policy.py",
               "timeout_policy.py": ROOT / "jobs/timeout_policy.py", "LICENSE": ROOT / "LICENSE",
               "LICENSE-CC-BY-4.0": ROOT / "LICENSE-CC-BY-4.0"}

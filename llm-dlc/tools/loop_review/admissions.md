@@ -95,3 +95,40 @@ Readiness, resource availability, queue order and unrelated work are held fixed.
 After a gate diverges, its dependent jobs cannot reuse that pass.
 The time between admission and collection describes the old run.
 It cannot predict a delay, a retry, a later admission or its outcome.
+
+## Change the worker ceiling
+
+Use the same private history from the example above.
+The original runner had 13 slots.
+Suppose the operator expects only test jobs to be affected by reducing that number.
+
+```sh
+python3 "$tool" workers "$out/jobs.loop" --limit 8 --allow test \
+  --expect 5953b32fae51570417a4a1786798420a624338dacf3de8ad54afa53bdf03d763
+python3 "$tool" workers "$out/jobs.loop" --limit 8 --allow test \
+  --job 20261205-065203-formal-stream-baseli-monolith-units-separ-d830088a
+python3 "$tool" workers "$out/jobs.loop" --limit 10 --allow test --check
+```
+
+Each comparison changes only the worker-count ceiling at that admission.
+The other jobs keep their recorded assignments.
+`--limit` can tighten a runner's own limit and never increases it.
+An early setup still has to leave the last worker for foreground work.
+`--check` rejects an established conflict outside the declared purposes, including unavoidable changes within a tied group.
+A baseline violation always fails the comparison.
+Use `--json` to inspect every job and the groups.
+
+New receipts give the active sequence numbers in the [runner’s own order](../../../jobs/worker_slots.py).
+A missing peer receipt still occupies a slot if listed.
+The reader rejects duplicate assignments and checks that released claims cannot reappear.
+For older receipts the [reader](workers.py) groups first attempts by machine label, PID, worker revision, code digest, isolation and budgets.
+It assumes stable clocks and a unique runner within overlapping intervals of that group.
+A peer must have started strictly before admission and finished strictly after the selected job started.
+A missing interval, a timestamp tie or a release after finish can hide additional occupied slots.
+The absence of a conflict cannot establish a spare slot.
+
+For admissions in the same second, count only members which also started that second and finished later.
+If three peers overlap and seven jobs start together, at least two of those seven have no slot under a ceiling of eight.
+A group contributes only the excess beyond the ceiling and only when the peers alone do not already settle each member.
+The minimum number of affected passes assumes every other result in the group took an excess slot first.
+Individual outcomes for the unresolved group remain unknown.
