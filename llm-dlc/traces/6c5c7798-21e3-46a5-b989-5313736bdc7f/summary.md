@@ -43484,6 +43484,12 @@ change `qvzottsmumwt` · [log `95ae6664eb59`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 3 of the 3 job(s). 20261215-023957-spring-05-data-obser-d07-05c30e63: passed: 1 passed step(s) in 1m43s, peak 2.0 GiB (estimated 10m00s, 7.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261215-023957-spring-05-data-obser-d09-bdcc2554: passed: 1 passed step(s) in 1m52s, peak 1.5 GiB (estimated 7m00s, 5.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261215-023957-spring-05-data-obser-d10-2714da52: passed: 1 passed step(s) in 1m45s, peak 1.5 GiB (estimated 7m00s, 5.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the spring-05-data run, which keeps the queue while the run is under way.
 
+### spring-05-data-controls · 3 passed
+
+change `mynmqxkwtvqq` · [log `95ae6664eb59`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/95ae6664eb5945626c59dff9b98e16bbc962365795e877050e72fc2d877fa2bd.jsonl.gz)
+
+Outputs applied for 3 of the 3 job(s). 20261215-032603-spring-05-data-contr-d01-5b700b85: passed: 1 passed step(s) in 1m46s, peak 1.5 GiB (estimated 9m00s, 7.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-032603-spring-05-data-contr-d07-361a8cd6: passed: 1 passed step(s) in 1m43s, peak 2.0 GiB (estimated 9m00s, 7.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-032603-spring-05-data-contr-d10-8c6bf329: passed: 1 passed step(s) in 1m46s, peak 1.6 GiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the spring-05-data run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/95ae6664eb5945626c59dff9b98e16bbc962365795e877050e72fc2d877fa2bd.jsonl.gz) has every step in between: reasoning, tool calls and their results.
