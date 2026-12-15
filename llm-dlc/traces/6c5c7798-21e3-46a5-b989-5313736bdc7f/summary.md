@@ -43870,6 +43870,12 @@ change `purxpwvsynww` · [log `6c5674ccfb47`](https://terminalvalue.net/raw-trac
 
 Add template.ci_jdk_hint() reading .java-version, .sdkmanrc, and .github/workflows/*.yml (scalar java-version and matrix lists) at the pinned commit. Apply the hint in template.expanded() only when explicit case overrides, buildJdkId, profile jdk/jdkRules, and Gradle daemon JVM criteria leave JDK choice open, while still honoring Maven Enforcer javaBounds. Record the provenance file in task.describes.jdkFrom when the CI heuristic selected the JDK. Verified with jobs/test_template.py (26 tests) and test_costs.py lint.
 
+### Add structured SNAPSHOT drift reporting and on-demand setup.py fallback --rebuild (Slice 4.2)
+
+change `tkttvkyykyml` · [log `6c5674ccfb47`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/6c5674ccfb472e4f2d7ac974f2756a25eb57ea8e5b923b6b40208983fd2a6cdf.jsonl.gz)
+
+Detect external -SNAPSHOT parents, properties, and dependencies in template.declared_snapshots() and record them on task.describes.snapshots (excluding the module's own version). Add readiness.snapshot_drift() to extract timestamped Maven snapshot modules and compute driftDays/maxDriftDays against the fix commit timestamp in readiness receipts and setup records (flagging >=7 day drift under mayNot), while also keeping setup.record() from treating retained artifacts trees as rebuilt-inputs. Add on-demand setup.py fallback REQUEST --rebuild CASE [--source/--branch/--version/--tool/--why] reading profile.inputRepositories and declared snapshots to emit validated case.rebuild entries and judgments. Verified with jobs/test_template.py, jobs/test_setup.py, jobs.test_readiness.DownloadPhaseCapacityTest, llm-dlc/tools/test_architecture.py (76 tests), and test_costs.py lint.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/6c5674ccfb472e4f2d7ac974f2756a25eb57ea8e5b923b6b40208983fd2a6cdf.jsonl.gz) has every step in between: reasoning, tool calls and their results.
