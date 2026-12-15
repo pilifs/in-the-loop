@@ -100,3 +100,18 @@ Reaching the run limit still permits a counterexample if that repeated witness e
 [workflow]: https://github.com/pilifs/in-the-loop/blob/443c14e576ce117d2b186885c51ad6913c9ae225/llm-dlc/project-proof.md
 [pool]: https://github.com/pilifs/in-the-loop/blob/443c14e576ce117d2b186885c51ad6913c9ae225/verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-1/handoff.json
 [junit]: https://github.com/pilifs/in-the-loop/blob/443c14e576ce117d2b186885c51ad6913c9ae225/verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/handoff.json
+
+## Review & Fixer Notes
+
+Reviewed `5f4968478170..97320b5397c7` against job source `0bac0e9187a5` and collector `843160971d95`. Both primary claims still count as repair-driven. Round 1 stays at 0/6 and Round 2 at 3/6 core, including 2/5 unchanged transfers. All policy holds stand.
+
+### Fixes applied
+
+- `smrnskvntyqn` / `b8a044fac89a` corrected the checker, publisher and reused JSON digests, JUnit caller line counts, elapsed and step times, witness replay counts and the order of JUnit’s two unparks. Updated the review bindings and change notes. Both [14b results](14b-transfer-10-round-3-single-parent-results.md) and the [original study](in-the-loop-concurrency-transfer-10-brief-results.md) now link the collector receipts and use the sealed Flink, Lucene and Ratis pins.
+- Verification passed for all 196 tests selected by `python3 lib/tools/test_costs.py run --changed`, six schedule qualification tests, three review preparation tests and `python3 lib/tools/test_costs.py lint`. Checked 21 frozen assets, 52 collector outputs, all ten closing rows and both review renderings. Read back 1,523 archived schedules and 13 replays, requalifying all five complete searches and checking the limits and outcomes of the five bounded searches. No proof job was rerun.
+
+### Notes / follow-ups
+
+- The [batch manifest](../../verification/experiments/concurrency-transfer-10/14b-schedule-cover-2.manifest.json) specifies a 35-minute estimate. Both receipts record an 8,400-second timeout. The plans pin run counts but leave the time cap to runner policy. A future registration should pin the timeout explicitly. The original plans and job inputs remain unchanged.
+- In the [JUnit adapter](../../verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/public/adapter/review_own_value_request_schedules.py), `explored_product_waits` records the last unpark. In T6.15 run 5 the scenario gate enabled B earlier on both pins. Before reuse, check the target actor and enabled set at each wake. The adapter is part of the prepared job identity.
+- T1.16 on the parent, the extra T1.17 empty-pool check and both T6.15 sides remain open at their registered bounds. Search reduction and more precise `Unsafe` access tracking remain with the [shared explorer](../../examples/tools/targets/schedule_explorer.py) and [checker](../../lib/python/schedule_cover.py).

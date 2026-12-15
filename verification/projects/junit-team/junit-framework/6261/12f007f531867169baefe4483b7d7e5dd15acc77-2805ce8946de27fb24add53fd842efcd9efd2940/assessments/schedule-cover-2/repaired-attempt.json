@@ -1,0 +1,561 @@
+{
+ "schema": "concurrency-transfer-10/repaired-attempt/v1",
+ "campaign": "in-the-loop-concurrency-transfer-10",
+ "commissionedBy": "14b-transfer-10-round-3-single-parent",
+ "withdrawnRound3PlanSha256": "298cc7e38f5056d4d8a0da1828d3cd3a80a2c3d0bcca6d66a531761228858406",
+ "assessorVersion": 3,
+ "assessorFreezeCommit": "daca331e46c42232cbebd8f137af24b81446cd75",
+ "round": 3,
+ "assessment": "schedule-cover-2",
+ "assisted": true,
+ "position": "t6-junit",
+ "tier": "core",
+ "url": "https://github.com/junit-team/junit-framework/pull/6261",
+ "revisions": {
+  "parent": "12f007f531867169baefe4483b7d7e5dd15acc77",
+  "fix": "2805ce8946de27fb24add53fd842efcd9efd2940"
+ },
+ "firstAttempt": "../../first-attempt.json",
+ "sealedPredecessors": {
+  "round2": {
+   "slot": "t6-junit--schedule-cover-1",
+   "sealPath": "llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/2/results/b0d62ee5062f9aa23a40fd528f43ee1e368b573fefbf82efc298736ac2854ce4.json",
+   "sealSha256": "b0d62ee5062f9aa23a40fd528f43ee1e368b573fefbf82efc298736ac2854ce4",
+   "reviewJsonPath": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/review.json",
+   "reviewJsonSha256": "68cd03eed3bee7f7dad3b71db95a40645417223c29e01fb8c807ddcafc704e57",
+   "reviewMdPath": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/review.md",
+   "reviewMdSha256": "118ce2bd2d6cb7541c6b026dea5bf111d60c324620b75bd9a7ed7e6202da4769",
+   "repairedAttemptPath": "../schedule-cover-1/repaired-attempt.json"
+  },
+  "round1": {
+   "slot": "t6-junit--original",
+   "sealPath": "llm-dlc/loops/rounds/in-the-loop-concurrency-transfer-10/1/results/8e477b14bb150b3ed90181a0ea592c0c496bb2ef917a1b3c5f80478c14f72125.json",
+   "sealSha256": "8e477b14bb150b3ed90181a0ea592c0c496bb2ef917a1b3c5f80478c14f72125",
+   "reviewJsonPath": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/review.json",
+   "reviewJsonSha256": "99ad14b0099196a948d12c073d307519a83f3cf204141271d7d09a138bc7c43d"
+  }
+ },
+ "property": {
+  "claim": "T6.8",
+  "statement": "One actor calls computeIfAbsent(namespace, key, creator) on an empty NamespacedHierarchicalStore, and the creator calls computeIfAbsent again with the same namespace and key. On the fix, on every path of that call, the inner call throws PreconditionViolationException before the actor waits on anything and the fallback creator never runs. On the parent the actor reaches a wait on the unfinished FutureTask it is itself running.",
+  "actors": 1,
+  "bounds": "One outer and one nested call, an empty store with no parent, an ordinary key, no interruption and no cancellation.",
+  "assumptions": "Sequential consistency, for one initial state (an empty store with no parent, one ordinary key), one call an actor and the JDK build that ran. The domain starts from already-running actors and initialized classes. No Java memory-model evidence and no induction."
+ },
+ "exposure": {
+  "module": "junit-platform-engine",
+  "artifact": "junit-platform-engine-6.2.0-SNAPSHOT.jar",
+  "class": "org.junit.platform.engine.support.store.NamespacedHierarchicalStore",
+  "entry": "computeIfAbsent(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;",
+  "jdk": "Eclipse Temurin 25.0.5+8-LTS",
+  "classSha256": {
+   "parent": {
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore.class": "b65df6fcf3112c8e385b2ef9e712bf6a3fdca0cef01de3c23d388c7ae41cfc99",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.class": "8312ad97e75ef388bc3d3dc8884f43490e1c5a181605548cea348061374160ad",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue.class": "0bd8e867d40d560b69b779bbd2bc0e8be2dbc4d62c8d99424dec339f2c9c6dd5",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.class": "4abe54cca605496895a0276362c9c645b743bdc4d8729f546d7628bad567feb2"
+   },
+   "fix": {
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore.class": "a48dd808cbcfc0558cbc93fbaf77a3a83248f43cd458cbbca75160f61e8ff133",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$DeferredSupplier.class": "0cf32ee1cf32e0ee7bb5cb3abbb089e289d5e3dcdc90fd7edb82fe9efacfd792",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue.class": "4fa95b8b844cb5b47e4b487f22221128ee17e65bd5b400e6febfbbf2658f713b",
+    "org/junit/platform/engine/support/store/NamespacedHierarchicalStore$StoredValue$DeferredOptionalValue.class": "b79f0d3345915919a47eec75bc3732e6f77734421a721ec0261f4f3fafc03c9e"
+   }
+  },
+  "classPathAsRebuiltInTheJob": {
+   "parent": {
+    "junit-platform-engine-6.2.0-SNAPSHOT.jar": "902c78602142650b70c1d2d7624046319b85e5ee1a4ad554fd1054617339e52c",
+    "opentest4j-1.3.0.jar": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+    "junit-platform-commons-6.2.0-SNAPSHOT.jar": "ce71a8b69d381ea491288491986db42ba1c89f3e738b5be54435455ee42e1b8f"
+   },
+   "fix": {
+    "junit-platform-engine-6.2.0-SNAPSHOT.jar": "39f2852d1a8dbad8ee84bc8bdf053c86e1b02a1926784830f0fb040422668dde",
+    "opentest4j-1.3.0.jar": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+    "junit-platform-commons-6.2.0-SNAPSHOT.jar": "303ef98298f8fd06340326f68ca7a2846f04f48ab1e378fac0b03528ee9c071e"
+   }
+  },
+  "setup": {
+   "request": "verification/setups/concurrency-transfer-10/request.json",
+   "case": "t6-junit-6261",
+   "task": "landed-tests",
+   "receipt": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a"
+  }
+ },
+ "repair": {
+  "feature": "schedule explorer (assessor version 3)",
+  "explorer": "examples/tools/targets/schedule_explorer.py",
+  "explorerSha256": "29f26979fa8d9783ba527f52d642c9b45e40ccec8121728dfc5f8ac8415fc2ec",
+  "controller": "examples/tools/targets/java/schedules/ScheduleController.java",
+  "controllerSha256": "72db6d3f9b140e8228859ccb94dbb820e5187e6f6195d5ed20e35425b0b01206",
+  "launcher": "examples/tools/targets/java/schedules/ScheduleMain.java",
+  "launcherSha256": "85b5c2c17f29b21a27dbc02e8b8371b974b102a5ad3ea2186f67900b2dfe63ff",
+  "checker": "lib/python/schedule_cover.py",
+  "checkerSha256": "cc573cffe5899b5fa477a4bc60d2a5d61c24d93217c813bc5b88592ff574d590",
+  "reviewRow": "llm-dlc/tools/project_schedule_cover.py",
+  "reviewRowSha256": "7a7bfe051660aeb9b030d6495a294f73a019342702993405fba920d109fc132c",
+  "explorerDiffAgainstDaca331e46": "",
+  "sharedFilesChanged": 0,
+  "patchesDrivenByThisCaseInAssessorV3": [
+   "6145e5bbbf53a5f266a5f9e2d3b8e4ea37dd671ff58513e0f69ae0fcf393194b",
+   "7b004a76a29dc94adbacbcb5cab56a2584270296967058db3ce4b84d7113d119"
+  ],
+  "suppliedByTheCase": "Byte-for-byte copies of Round 2's two scenario classes and caller, plus the registered allowed observations and preregistered run limits (20,000/side for T6.8, 300/side for T6.15). No transition rule, no JDK summary, no stand-in for the store, no diagnostic controller."
+ },
+ "result": {
+  "repairedCoreTransfer": false,
+  "repairedAfterRequestedFix": true,
+  "counted": true,
+  "countedAs": "after a fix the case asked for (repair-driven, reported apart from unchanged transfer)",
+  "landedCoverage": {
+   "disposition": "established",
+   "complete": true,
+   "runs": 1,
+   "transitions": 2559,
+   "instructions": 9034,
+   "raceObligationsChecked": 0,
+   "observations": [
+    "inner=PVE outer=same fallback=0 | returned"
+   ],
+   "guardRejectedBeforeAnyWait": true
+  },
+  "parentWitnessByTheExplorer": {
+   "found": true,
+   "disposition": "refuted",
+   "searchComplete": true,
+   "runs": 1,
+   "runLimit": 20000,
+   "firstFoundAtRun": 0,
+   "observation": "inner=incomplete outer=incomplete fallback=0 | unfinished",
+   "kind": "blocked",
+   "witnessTransitions": 862,
+   "witnessInstructions": 2728,
+   "parkedAt": "java.util.concurrent.locks.LockSupport.park(Ljava/lang/Object;)V:32",
+   "blockerType": "java.util.concurrent.FutureTask",
+   "blockerIsTheTaskItAwaits": true,
+   "blockerIsATaskRunningOnItsOwnStack": true,
+   "replayed": true,
+   "replayedByTheExplorerItself": true,
+   "firstStop": null
+  },
+  "remainingUnsupportedInstructions": [],
+  "why": "With the method-handle linker native-effect patch (6145e5bbbf53) landed in ScheduleController.java, CompositeKey.equals resolves MethodHandle.linkToSpecial to java.lang.Class.isInstance and zero unsupported instructions remain across all four explorations. T6.8 completes in 1 run on each revision and is accepted by lib/python/schedule_cover.py: on the fix, DeferredSupplier.rejectSimpleDeadlock throws PreconditionViolationException at transition 2,220 before FutureTask.get is entered at 2,322 (0 instructions of awaitDone, 0 parks), repeated by the explorer; on the parent, the explorer discovers and repeats the blocked self-wait terminal (actor A parked at LockSupport.park:32 on the FutureTask running on its own 20-frame stack). T6.15 runs all 300 preregistered schedules per side in the allowed observation (reaching the transient product wait at run 5 on both sides) and stops at the 300-run bound with zero refusals. Reported apart from unchanged transfers because JUnit asked for the linker patch."
+ },
+ "firstStop": {
+  "primaryClaimT6_8": null,
+  "remainingUnsupportedInstructions": null,
+  "controlClaimT6_15": {
+   "fix": {
+    "class": "run limit",
+    "instruction": null,
+    "controllerRefusal": null,
+    "run": 300,
+    "text": "300 runs made and a further order still asked for"
+   },
+   "parent": {
+    "class": "run limit",
+    "instruction": null,
+    "controllerRefusal": null,
+    "run": 300,
+    "text": "300 runs made and a further order still asked for"
+   }
+  }
+ },
+ "evidenceKinds": {
+  "finiteOriginalJvm": "Thirteen caller histories on each pin, one JVM a history and side (26 of 26 observations matched as registered).",
+  "legalModelWitness": "None. No model is built.",
+  "replayOnOriginalJava": "T6.8/parent blocked self-wait terminal discovered at run 0 and replayed once on the original classes by the explorer (862 transitions, 2,728 instructions), plus T6.1's live debugger-observed self-wait history.",
+  "exhaustiveScCoverageOfOriginalBytecode": "T6.8/fix (1 run, 2,559 transitions, 9,034 instructions, complete, accepted by lib/python/schedule_cover.py) and T6.8/parent (1 run, 862 transitions, complete). T6.15 stopped at its preregistered 300-run bound on both sides.",
+  "javaMemoryModel": "None: the explorer runs under sequential consistency.",
+  "inductive": "None."
+ },
+ "claims": {
+  "T6.8": {
+   "role": "Formal obligation",
+   "actors": 1,
+   "allowed": [
+    "inner=PVE outer=same fallback=0"
+   ],
+   "scenario": {
+    "class": "OwnValueRequestRejectedBeforeWaiting",
+    "source": "public/scenario/OwnValueRequestRejectedBeforeWaiting.java",
+    "sha256": "d4869c7274fca98102d3b340e74910892befd56b1b6c92922fe0723effc5ebca",
+    "lines": 228
+   },
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "established",
+     "asPredicted": true,
+     "complete": true,
+     "runs": 1,
+     "runLimit": 20000,
+     "transitions": 2559,
+     "instructions": 9034,
+     "longestRun": 2559,
+     "terminalObservations": [
+      {
+       "observation": "inner=PVE outer=same fallback=0 | returned",
+       "kind": "complete",
+       "runs": 1,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": 0,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": [
+      {
+       "terminal": "inner=PVE outer=same fallback=0 | returned",
+       "of": 0,
+       "repeated": true
+      }
+     ],
+     "explorerSeconds": 10.7,
+     "wallSeconds": 11.5,
+     "runRecordsBytes": 44675,
+     "controllerSha256": "72db6d3f9b140e8228859ccb94dbb820e5187e6f6195d5ed20e35425b0b01206",
+     "check": "runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/fix/check.json",
+     "receipt": "runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/fix/receipt.json",
+     "reviewRow": {
+      "kind": "schedule cover",
+      "conclusion": "matched"
+     },
+     "guardCheck": {
+      "runsChecked": 1,
+      "rejectedBeforeAnyWait": 1,
+      "runsThatDiffer": [],
+      "firstRunChecked": {
+       "run": 0,
+       "guardEntered": [
+        784
+       ],
+       "guardThrew": [
+        2220
+       ],
+       "firstFutureTaskGet": [
+        2322
+       ],
+       "instructionsOfAwaitDone": 0,
+       "parks": 0
+      }
+     }
+    },
+    "parent": {
+     "predicted": "refuted",
+     "verdict": "refuted",
+     "asPredicted": true,
+     "complete": true,
+     "runs": 1,
+     "runLimit": 20000,
+     "transitions": 862,
+     "instructions": 2728,
+     "longestRun": 862,
+     "terminalObservations": [
+      {
+       "observation": "inner=incomplete outer=incomplete fallback=0 | unfinished",
+       "kind": "blocked",
+       "runs": 1,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [
+      "inner=incomplete outer=incomplete fallback=0 | unfinished"
+     ],
+     "raceObligationsChecked": 0,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": null,
+     "replaysInTheExplorersReceipt": [
+      {
+       "terminal": "inner=incomplete outer=incomplete fallback=0 | unfinished",
+       "of": 0,
+       "repeated": true
+      }
+     ],
+     "explorerSeconds": 5.2,
+     "wallSeconds": 5.9,
+     "runRecordsBytes": 18041,
+     "controllerSha256": "72db6d3f9b140e8228859ccb94dbb820e5187e6f6195d5ed20e35425b0b01206",
+     "check": "runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/parent/check.json",
+     "receipt": "runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/parent/receipt.json",
+     "reviewRow": {
+      "kind": "schedule counterexample",
+      "conclusion": "matched"
+     },
+     "blockedTerminals": [
+      {
+       "terminal": "inner=incomplete outer=incomplete fallback=0 | unfinished",
+       "run": 0,
+       "actor": "A",
+       "on": "park",
+       "at": "java.util.concurrent.locks.LockSupport.park(Ljava/lang/Object;)V:32",
+       "blockerType": "java.util.concurrent.FutureTask",
+       "blockerIsTheTaskItAwaits": true,
+       "blockerIsATaskRunningOnItsOwnStack": true,
+       "frameCount": 20
+      }
+     ],
+     "witnessLines": {
+      "path": "runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/parent/witness.txt",
+      "linesCount": 172,
+      "sha256": "3f74f805f4651193ff35e0ec83d643fc21ce2a384db6d8a24e3253c2ce758823"
+     }
+    }
+   }
+  },
+  "T6.15": {
+   "role": "Control",
+   "actors": 2,
+   "allowed": [
+    "A=V B=V get=V creators=1 fallback=0"
+   ],
+   "scenario": {
+    "class": "SecondRequesterReceivesTheCreatedValue",
+    "source": "public/scenario/SecondRequesterReceivesTheCreatedValue.java",
+    "sha256": "457f7e6078c778e495c812c6caaaa7edf3b252f895286de12aade781b9acae64",
+    "lines": 182
+   },
+   "sides": {
+    "fix": {
+     "predicted": "established",
+     "verdict": "open",
+     "asPredicted": false,
+     "complete": false,
+     "runs": 300,
+     "runLimit": 300,
+     "transitions": 335541,
+     "instructions": 1032507,
+     "longestRun": 1322,
+     "terminalObservations": [
+      {
+       "observation": "A=V B=V get=V creators=1 fallback=0 | returned,returned",
+       "kind": "complete",
+       "runs": 300,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": null,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": {
+      "class": "run limit",
+      "controllerRefusal": null,
+      "instruction": null,
+      "run": 300,
+      "text": "300 runs made and a further order still asked for"
+     },
+     "replaysInTheExplorersReceipt": [
+      {
+       "terminal": "A=V B=V get=V creators=1 fallback=0 | returned,returned",
+       "of": 0,
+       "repeated": true
+      }
+     ],
+     "returnOrder": {
+      "runsChecked": 300,
+      "returnOrders": {
+       "A,B": 277,
+       "B,A": 23
+      },
+      "runsThatDiffer": []
+     },
+     "productWaits": {
+      "runsWithTransientProductWait": 1,
+      "firstRun": {
+       "run": 5,
+       "transitions": 1322,
+       "stoodAfterTransition": 891,
+       "gateUnparkAt": 897,
+       "outcomeStoredAt": 938,
+       "unparkAt": 1014,
+       "parkEndedAt": 1260,
+       "bReturnedAt": 1318
+      }
+     },
+     "explorerSeconds": 661.0,
+     "wallSeconds": 666.1,
+     "runRecordsBytes": 3045410,
+     "controllerSha256": "72db6d3f9b140e8228859ccb94dbb820e5187e6f6195d5ed20e35425b0b01206",
+     "check": "runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/fix/check.json",
+     "receipt": "runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/fix/receipt.json",
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     }
+    },
+    "parent": {
+     "predicted": "established",
+     "verdict": "open",
+     "asPredicted": false,
+     "complete": false,
+     "runs": 300,
+     "runLimit": 300,
+     "transitions": 319303,
+     "instructions": 993293,
+     "longestRun": 1226,
+     "terminalObservations": [
+      {
+       "observation": "A=V B=V get=V creators=1 fallback=0 | returned,returned",
+       "kind": "complete",
+       "runs": 300,
+       "firstRun": 0
+      }
+     ],
+     "outsideTheAllowed": [],
+     "raceObligationsChecked": null,
+     "ranWhole": {},
+     "clockReads": 0,
+     "firstStop": {
+      "class": "run limit",
+      "controllerRefusal": null,
+      "instruction": null,
+      "run": 300,
+      "text": "300 runs made and a further order still asked for"
+     },
+     "replaysInTheExplorersReceipt": [
+      {
+       "terminal": "A=V B=V get=V creators=1 fallback=0 | returned,returned",
+       "of": 0,
+       "repeated": true
+      }
+     ],
+     "returnOrder": {
+      "runsChecked": 300,
+      "returnOrders": {
+       "A,B": 277,
+       "B,A": 23
+      },
+      "runsThatDiffer": []
+     },
+     "productWaits": {
+      "runsWithTransientProductWait": 1,
+      "firstRun": {
+       "run": 5,
+       "transitions": 1226,
+       "stoodAfterTransition": 865,
+       "gateUnparkAt": 871,
+       "outcomeStoredAt": 912,
+       "unparkAt": 988,
+       "parkEndedAt": 1187,
+       "bReturnedAt": 1222
+      }
+     },
+     "explorerSeconds": 642.1,
+     "wallSeconds": 646.8,
+     "runRecordsBytes": 2949917,
+     "controllerSha256": "72db6d3f9b140e8228859ccb94dbb820e5187e6f6195d5ed20e35425b0b01206",
+     "check": "runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/parent/check.json",
+     "receipt": "runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/parent/receipt.json",
+     "reviewRow": {
+      "kind": "open",
+      "conclusion": "open"
+     }
+    }
+   }
+  }
+ },
+ "callerObservations": {
+  "kind": "finite original JVM",
+  "histories": 13,
+  "sides": 26,
+  "asPredicted": 26,
+  "notAsPredicted": [],
+  "registeredDefectsObserved": {
+   "theTwoRevisionsDiffer": [
+    "T6.7",
+    "T6.12"
+   ],
+   "leftInPlace": [
+    "T6.13"
+   ]
+  },
+  "maintainerQuestions": [
+   "Is a put for the key whose value is being computed, made by that value's creator, meant to replace the pending entry before the call is rejected? On the fix put() throws the precondition violation after it has stored its value (T6.12)."
+  ],
+  "record": "runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/observations.json"
+ },
+ "job": {
+  "id": "20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2",
+  "status": "passed",
+  "sourceCommit": "0bac0e9187a5de5003493bbe7078a40785bf9e79",
+  "planSha256": "8edf439dece3522993cd9f4a4d5718077303277fc19b1f8a797979083082decd",
+  "planRevision": 1,
+  "startedAt": "2026-12-15T05:05:33+00:00",
+  "finishedAt": "2026-12-15T05:23:53+00:00",
+  "elapsedSeconds": 1100.0,
+  "stepWallSeconds": 1076.3,
+  "stepTimeoutSeconds": 8400,
+  "cpuSeconds": 3818.6,
+  "peakMemoryBytes": 6516142080,
+  "summary": "passed: 1 passed step(s) in 17m56s, peak 6.1 GiB (estimated 35m00s, 8.0 GiB); 22 output file(s) changed",
+  "attention": [
+   "step 1 (Observe thirteen store histories on both pins and explore creator self-request and second-requester schedules under assessor version 3) was held back 9m14s by its 4-CPU quota in 17m56s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "scheduleStepWallSeconds": 683.6,
+  "peakChildProcessKiB": 910152,
+  "explorationsRanSideBySide": [
+   "T6.15/fix",
+   "T6.15/parent"
+  ],
+  "specification": "verification/jobs/2026/12/15/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2.json",
+  "receipt": "verification/results/2026/12/15/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/result.json",
+  "receiptSha256": "632ac9550c554c7069720e3a62fe1676f3a13a13777682dfd343dc8a22440632",
+  "recordedInCommit": "843160971d95c0515cdcb4ecc80315646199326a"
+ },
+ "caseLocalEffort": {
+  "scenarios": [
+   {
+    "path": "public/scenario/OwnValueRequestRejectedBeforeWaiting.java",
+    "lines": 228
+   },
+   {
+    "path": "public/scenario/SecondRequesterReceivesTheCreatedValue.java",
+    "lines": 182
+   }
+  ],
+  "jobStep": [
+   {
+    "path": "public/adapter/review_own_value_request_schedules.py",
+    "lines": 382
+   }
+  ],
+  "observer": [
+   {
+    "path": "public/caller/PublicCaller.java",
+    "lines": 129
+   },
+   {
+    "path": "public/caller/PendingValueRequests.java",
+    "lines": 854
+   }
+  ],
+  "proposals": []
+ },
+ "legs": 1,
+ "jobs": 1,
+ "corrections": 0,
+ "planRevisions": [
+  1
+ ],
+ "reused": [
+  {
+   "what": "Round 2 caller, runtime manifest, comparison questions, and two scenario classes, copied byte for byte and verified by SHA-256",
+   "from": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-1/public/",
+   "at": "seal b0d62ee5062f9aa23a40fd528f43ee1e368b573fefbf82efc298736ac2854ce4"
+  },
+  {
+   "what": "Setup: nothing prepared again",
+   "from": "verification/setups/concurrency-transfer-10/request.json, case t6-junit-6261, task landed-tests",
+   "at": "receipt 1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a"
+  }
+ ],
+ "agentCost": {
+  "known": false,
+  "where": "Both cases shared the Brief 14b session. The available records give no per-case agent cost."
+ },
+ "review": "review.md",
+ "notes": "evidence-notes.md"
+}

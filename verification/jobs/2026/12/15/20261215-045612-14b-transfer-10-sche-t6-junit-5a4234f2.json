@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2",
+  "title": "Assessor-v3 schedule-cover-2 of JUnit #6261: thirteen store histories, creator self-request cover, and bounded second-requester exploration",
+  "description": "Brief 14b (14b-transfer-10-round-3-single-parent) runs the assisted reassessment `schedule-cover-2` of JUnit #6261 (12f007f53186..2805ce8946de) on assessor version 3 of the shared JVM schedule explorer (frozen at daca331e46). JUnit requested two of assessor version 3's changes (proposals 6145e5bbbf53 registered native effect behind MethodHandle.linkTo* and 7b004a76a29d priorWork record rendering), so its outcome is reported apart as repair-driven rather than unchanged transfer. Rebuilding both pins from setup receipt 1a72b5b98efb on Temurin 25.0.5+8-LTS, the step runs Round 1/2's thirteen store caller histories unchanged on both pins (26 observations) and then explores Round 2's byte-identical scenarios OwnValueRequestRejectedBeforeWaiting (T6.8, 1 actor, limit 20,000 runs per side) and SecondRequesterReceivesTheCreatedValue (T6.15, 2 actors, preregistered bound 300 runs per side) using the landed controller alone, recording independent schedule_cover.py checks, guard/self-wait transition readbacks, and any remaining unsupported instruction or run-limit stop.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm",
+      "schedule-coverage:schedule-explorer"
+    ]
+  },
+  "expected": "Twenty-six original-JVM observations (thirteen histories on each pin); four assessor-v3 schedule explorations (T6.8 and T6.15 on fix and parent) with receipts, compressed run records, independent schedule_cover.py checks, transition readbacks, and any first remaining unsupported instruction or run-limit stop.",
+  "case": "pr-junit-framework-6261-07dd92915d79",
+  "batch": {
+    "id": "14b-transfer-10-schedule-cover-2",
+    "row": "t6-junit",
+    "work": "5a4234f26a3e86976e83048a6934185a39cc9f73b7cbc3d68345aa6b2230492c"
+  },
+  "submitted": {
+    "at": "2026-12-15T04:56:12+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "35m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Observe thirteen store histories on both pins and explore creator self-request and second-requester schedules under assessor version 3",
+      "run": "python3 verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/public/adapter/review_own_value_request_schedules.py c0ecd1e89fec6853cfb39e4d44929e6ab4035a9ace055268b36bce0945ec4ed1",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs"
+  ]
+}

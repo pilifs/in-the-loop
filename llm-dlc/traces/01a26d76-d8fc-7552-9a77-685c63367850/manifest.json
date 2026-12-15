@@ -1,7 +1,7 @@
 {
   "schema": "llm-trace-manifest/v1",
   "session_id": "01a26d76-d8fc-7552-9a77-685c63367850",
-  "status": "ended",
+  "status": "open",
   "title": null,
   "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `llm-dlc/loops/16-durable-brief-records.md`. You are reviewing the unlanded commits `da9e9dfdec26..9e9c8e8f1214` produced by `durable-brief-records` in",
   "client": {
@@ -12,32 +12,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-13T07:44:13.656Z",
-  "duration_seconds": 15018,
+  "ended": "2026-12-15T06:02:49.704Z",
+  "duration_seconds": 181734,
   "stats": {
-    "turns": 4,
-    "api_calls": 284,
-    "tool_calls": 517,
-    "tool_errors": 5,
+    "turns": 5,
+    "api_calls": 350,
+    "tool_calls": 642,
+    "tool_errors": 8,
     "compactions": 2,
     "peak_context_tokens": 301370,
     "usage": {
-      "input_tokens": 565256,
-      "output_tokens": 79628,
-      "cache_read_input_tokens": 51476224,
+      "input_tokens": 789257,
+      "output_tokens": 106599,
+      "cache_read_input_tokens": 63087874,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 278,
-    "Bash": 208,
-    "apply_patch": 31
+    "exec": 344,
+    "Bash": 266,
+    "apply_patch": 32
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "jobs/lean.md",
     "lib/python/lean_application.py",
     "llm-dlc/durable-briefs.md",
+    "llm-dlc/loops/14b-transfer-10-round-3-single-parent.md",
     "llm-dlc/loops/16-durable-brief-records.md",
     "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief-results.md",
     "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief.md",
@@ -84,24 +85,26 @@
     {
       "index": 2,
       "started": "2026-12-13T07:41:56.974Z",
-      "ended": "2026-12-13T07:44:13.656Z",
-      "turns": 1,
-      "api_calls": 16,
+      "ended": "2026-12-15T06:02:49.704Z",
+      "turns": 2,
+      "api_calls": 82,
       "usage": {
-        "input_tokens": 62781,
-        "output_tokens": 3275,
-        "cache_read_input_tokens": 615552,
+        "input_tokens": 286782,
+        "output_tokens": 30246,
+        "cache_read_input_tokens": 12227202,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 56290
+      "peak_context_tokens": 232997
     }
   ],
   "log": {
-    "sha256": "6897d44006ee47127f91db27c2a2c5e149e8358bf1ce64addeb7f57465a763e5",
-    "bytes": 5955818,
-    "lines": 2201,
-    "gzip_bytes": 1116855,
-    "path": "llm-dlc/traces/01a26d76-d8fc-7552-9a77-685c63367850/logs/6897d44006ee47127f91db27c2a2c5e149e8358bf1ce64addeb7f57465a763e5.jsonl.gz"
+    "sha256": "a85589fc748d44abe11b31b4f91c5a4c3aef1df2b6d21f29303692d0b77b84fe",
+    "bytes": 5890605,
+    "lines": 2689,
+    "gzip_bytes": null,
+    "cutId": "895daa6498d0126c8693cfea2f16b1446f9514c399ad098cbf6f30280a4a7f48",
+    "generation": 1,
+    "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
   "subagents": [],
   "commits": [
@@ -176,6 +179,22 @@
       "summary": "Record the Lean hardening review and qualify the overlap evidence",
       "body": "Separate the five primary job successes from first-attempt control outcomes, and distinguish overlapping proof jobs from sequential writer recovery. Record the remaining Lucene readiness mismatch, the real two-receipt Codec replay and all pre-landing fixes. Checked 28 collected jobs, the brief header, review note extraction and local links. All seven tests selected by test_costs.py run --changed passed.",
       "log_sha256": "daa74434a1dbd7922e9fb9530d06cb2b225500d87ed141d3d4fd5e4b37abad5b"
+    },
+    {
+      "change_id": "smrnskvntyqnlqsnyxoznlklppyxwtus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct Transfer-10 reassessment evidence and closing tables",
+      "body": "Match both assessment records to the prepared checker, publisher, case inputs and collector receipts. Correct three held revision pairs, JUnit caller sizes, elapsed times and the count and timing of witness replays. Identify both unparks in JUnit run 5. The scores, job inputs and raw outputs are unchanged. All 196 selected tests and nine schedule and preparation tests passed. Checked all 52 outputs, 21 frozen assets, 1,523 archived schedules and 13 replays. The five complete searches requalified and both reviews rendered unchanged.",
+      "log_sha256": "d687e9ad8e82748aceb1563de180465dba65cb08848cbeae2a5038f68c6821d0"
+    },
+    {
+      "change_id": "yopqlwttxwvowyztoslpzmoluswkwmok",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the Brief 14b pre-landing review and remaining limits",
+      "body": "Record the evidence corrections, the distinction between the first and last wake in the JUnit control, and the outstanding time-limit and search questions. Confirmed that the prepared brief and front matter are intact, the review notes round-trip and all six new links resolve. The changed-test selector found no targets for the brief alone.",
+      "log_sha256": "a85589fc748d44abe11b31b4f91c5a4c3aef1df2b6d21f29303692d0b77b84fe"
     }
   ],
   "logs": {
@@ -238,6 +257,24 @@
       "lines": 981,
       "gzip_bytes": 557078,
       "url": null
+    },
+    "d687e9ad8e82748aceb1563de180465dba65cb08848cbeae2a5038f68c6821d0": {
+      "url": null,
+      "bytes": 5840781,
+      "lines": 2608,
+      "gzip_bytes": null,
+      "cutId": "122fe17d03add82a8f01af7c8d4222593cd1fcdbd08f39e86e6bf474d84bbe37",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "a85589fc748d44abe11b31b4f91c5a4c3aef1df2b6d21f29303692d0b77b84fe": {
+      "url": null,
+      "bytes": 5890605,
+      "lines": 2689,
+      "gzip_bytes": null,
+      "cutId": "895daa6498d0126c8693cfea2f16b1446f9514c399ad098cbf6f30280a4a7f48",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
     }
   },
   "redaction_policy": 11,
