@@ -18,6 +18,7 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 import batch as job_batch
 
 import conductor
+import inbox_policy
 import keeper_receipts
 import queue_dispatch
 import queue_state
@@ -301,7 +302,8 @@ def project_deliveries(run, *, history=False):
     rows = [{"id": r["job"], "attempt": r["attempt"], "case": r["case"], "generation": r["generation"],
              "status": r["status"], "receipt": r["receiptSha256"], "attention": r.get("attention", []),
              "integration": r.get("integration", [])} for r in reports]
-    return {"collected": rows, "attention": [r for r in rows if r["status"] != "passed" or r["attention"] or r["integration"]]}
+    return {"collected": rows, "attention": [r for r in rows if inbox_policy.flagged(
+        r["status"], r["attention"], r["integration"])]}
 
 
 def _read_watch_runner(root: Path) -> dict:

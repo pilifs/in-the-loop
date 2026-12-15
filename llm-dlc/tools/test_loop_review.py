@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from loop_review import capture, digest, encode, engine, files, rules
+from loop_review import bundle, capture, digest, edits, encode, engine, files, rules
 from test_viewer_snapshot_jobs import fixture
 
 
@@ -28,6 +28,46 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_numbered_fork_round_trip_and_notification_boundary(self):
+        h = history()
+        h["jobs"].append(dict(id="two", gap="missing receipt"))
+        inbox = {"one": dict(otherAttention=0, conflicts=0, notificationSha256="b" * 64)}
+        original = files.review(h, digest(encode(h)), dict(engine.DEFAULT, warning=5))
+        package, private = bundle.seal(h, original, inbox)
+        for withheld in (b"single-experiment", b"verification/jobs", b"b" * 64, private["nonces"][0].encode()):
+            self.assertNotIn(withheld, encode(package))
+        review, evidence = bundle.inspect(package)
+        self.assertEqual(review["summary"]["unknown"], 1)
+        self.assertEqual(review["inbox"]["changed"], 1)
+        key = "job-000001"
+        child = files.review(package["history"], review["historySha256"], dict(review["policy"], keepJobs=[key]), review)
+        self.assertEqual(dict(review["rows"][0], **edits.alternatives(review)[key]), child["rows"][0])
+        restored = bundle.reconcile(package, evidence, child, h, inbox, None)
+        self.assertEqual(restored["policy"]["keepJobs"], ["one"])
+        self.assertEqual(restored["fork"]["restored"], ["one"])
+        changed = files.review(package["history"], review["historySha256"], dict(engine.DEFAULT, multiplier=1))
+        self.assertIsNone(changed["rows"][0]["delivery"]["after"])
+        self.assertEqual(changed["inbox"]["open"], 1)
+
+    def test_open_one_record_and_reject_misattribution(self):
+        h = history()
+        h["jobs"].append(dict(h["jobs"][0], id="two"))
+        pkg, private = bundle.seal(h, files.review(h, digest(encode(h)), engine.DEFAULT), {})
+        pin = bundle.authenticate(pkg)
+        item = bundle.disclose(pkg, private, h, "job-000002")
+        _, evidence = bundle.inspect(pkg, [item], pin)
+        self.assertEqual(list(evidence["opened"]), ["job-000002"])
+        self.assertEqual(evidence["opened"]["job-000002"]["fact"], h["jobs"][1])
+        with self.assertRaisesRegex(ValueError, "fingerprint"):
+            bundle.inspect(pkg, publisher="0" * 64)
+        for tampered in (dict(item, index=1), dict(item, fact=dict(item["fact"], id="one"))):
+            with self.assertRaisesRegex(ValueError, "opening"):
+                bundle.inspect(pkg, [tampered])
+        with self.assertRaisesRegex(ValueError, "signed digest"):
+            bundle.inspect(dict(pkg, history=dict(pkg["history"], jobs=pkg["history"]["jobs"][1:])))
+        with self.assertRaisesRegex(ValueError, "signature"):
+            bundle.inspect(dict(pkg, body=dict(pkg["body"], originalReceiptSha256="0" * 64)))
+
     def test_same_request_supports_a_warning_edit_only(self):
         h = history()
         self.assertNotIn(b"unpublished command", encode(h))

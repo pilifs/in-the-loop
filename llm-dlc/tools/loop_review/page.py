@@ -1,17 +1,20 @@
-"""A self-contained, read-only view of a completed loop review."""
+"""An offline view with downloadable proposals. The browser never evaluates a policy."""
 from base64 import b64encode
 from hashlib import sha256
 import json
 
-from .engine import DEFAULT
+from . import edits
+from .engine import DEFAULT, PURPOSES
 
 
-def render(report: dict) -> str:
+def render(report: dict, evidence=None) -> str:
     """Allow only the fixed program and stylesheet. Report values enter the DOM as text."""
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
-    payload = json.dumps(dict(report, baseline=DEFAULT), allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
+    view = dict(report, baseline=DEFAULT, disclosure=evidence, alternate=edits.alternatives(report),
+                parent=edits.identity(report), allPurposes=PURPOSES)
+    payload = json.dumps(view, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(STYLE)}; script-src {integrity(SCRIPT)}")
     return f"""<!doctype html>
@@ -32,6 +35,18 @@ def render(report: dict) -> str:
 <main class="wrap">
   <div class="headline"><h1>Runner policy review</h1><span id="coverage"></span></div>
   <div id="rules"></div><p id="intent"></p>
+  <div id="trust" hidden></div>
+  <section id="edit" aria-label="Draft exceptions" hidden>
+    <div class="line">
+      <strong id="draft">Fork this review</strong>
+      <div class="actions">
+        <button id="narrow">Limit changes to declared purposes</button>
+        <button id="reset" disabled>Reset</button><button id="save" disabled>Save proposal ↓</button>
+      </div>
+    </div>
+    <div id="exceptions" class="actions"></div>
+    <p id="impact" role="status"></p>
+  </section>
   <section aria-label="Filter jobs" id="filters">
     <div id="totals"></div>
     <div class="toolbar"><div id="flags"></div>
@@ -78,6 +93,17 @@ h1 {margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
 #rules b {color:var(--teal)}
 #coverage,p,dt,.pager,small {color:var(--muted)}
 p {margin:6px 0 14px;font-size:14px;overflow-wrap:anywhere}
+#trust {margin-bottom:14px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+#trust button {font-size:13px;padding:4px 8px;margin-right:8px}
+#edit {background:#e6f2ef;border:1px solid #c7e3da;padding:12px 16px;margin:12px 0;border-radius:10px}
+#edit p {margin:6px 0 0}
+#edit button,.actions button {padding:6px 10px}
+.actions {display:flex;gap:6px;flex-wrap:wrap}
+article .actions {margin:10px 0}
+#exceptions:not(:empty) {margin-top:8px}
+#exceptions button {color:#17483f;border:1px solid #afcfc5}
+#save:enabled {background:#006d65;color:white}
+.notice.flag {color:#8b4018;background:#fff2de}
 #totals {display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 #totals button {padding:10px 16px;text-align:left;overflow-wrap:anywhere}
 #totals strong {font-size:26px;font-weight:650;display:block;letter-spacing:-.03em}
@@ -141,7 +167,15 @@ main {padding-bottom:36px}
 SCRIPT = r"""
 "use strict";
 const el = id => document.getElementById(id);
-const {revision,historySha256,baseline,policy,summary,rows,fork} = JSON.parse(el("report").textContent);
+const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes}
+  = JSON.parse(el("report").textContent);
+let rows = original;
+const jobs = new Set(), purposes = new Set();
+const opened = new Map(Object.entries(disclosure?.opened ?? {}));
+const promotion = disclosure?.promotion;
+const promoted = new Set(promotion?.matches ?? []), complete = new Set(promotion?.queueMatches ?? []);
+const byId = new Map(original.map(r => [r.id,r]));
+const canEdit = row => Object.hasOwn(alternate,row.id);
 const num = n => n.toLocaleString("en-US");
 const duration = n => Number.isFinite(n) ? (n && n % 60 === 0 ? n / 60 + "m" : num(n) + "s") : "—";
 const ratio = n => n == null ? "—" : n + "×";
@@ -173,9 +207,29 @@ el("revision").textContent = revision.slice(0,12);
 el("coverage").textContent = num(summary.assessed) + " of " + num(summary.total) + " jobs assessed";
 fields(el("identity"), {"Revision":revision, "History SHA-256":historySha256,
   "Plans checked":num(summary.plans), "Warnings checked":num(summary.warnings),
-  "Stop decisions checked":num(summary.journals), "Jobs linked to briefs":num(summary.linkedBriefs),
+  "Stop decisions checked":num(summary.journals), "Jobs linked to briefs":disclosure ? "Withheld except for opened records" : num(summary.linkedBriefs),
   "Source gaps":num(summary.sourceGaps), "Steps without times":num(summary.missingStepTimes),
-  "Reasons for unknowns":Object.entries(summary.gaps).map(([reason,n]) => num(n)+" "+reason).join(" · ") || "None"});
+  "Gaps before drafting":Object.entries(summary.gaps).map(([reason,n]) => num(n)+" "+reason).join(" · ") || "None"});
+if (disclosure) {
+  const trust = el("trust");
+  trust.hidden = false;
+  const receipt = add(trust, "button", disclosure.pinned ? "Publisher key matched" : "Signature valid · key unpinned");
+  add(trust, "span").id = "scope";
+  add(trust, "span", " · " + num(summary.total-opened.size) + " names omitted · " + num(opened.size) + " opened");
+  add(el("identity"), "p", "Anyone with the source revision can recover the names in job order. Timings may also identify jobs.");
+  fields(el("identity"), {"Publisher key SHA-256":disclosure.publisher, "Signed manifest":disclosure.manifestSha256,
+    "Import scope":disclosure.signedReportSha256 === binding.parentReportSha256 ? "This initial review" : "Parent import only. This is a local proposal.",
+    "Original history":disclosure.originalSha256, "Source comparison":disclosure.sourceChecked ? "Timing inputs and openings checked against Git" : "Not requested"});
+  add(el("identity"),"p","The publisher signed an import. The signature does not establish who ran a job, what a model saw or whether other runs were omitted.");
+  if (inbox) fields(el("identity"), {"Inbox notifications":num(inbox.linked)+" linked · "+num(summary.total-inbox.linked)+" without evidence"});
+  if (promotion) fields(el("identity"), {"Promotion commit":promotion.commit, "Tag object":promotion.tagObject,
+    "Promoted tree":promotion.tree, "Decision":promotion.decidedAt, "Default test run":promotion.defaultRun,
+    "Matching jobs":num(promoted.size)+" · "+num(complete.size)+" with queue history"});
+  receipt.onclick = () => {
+    el("identity").parentNode.open = true;
+    el("identity").parentNode.scrollIntoView();
+  };
+}
 for (const [label,before,after] of [
   ["Stall checks after", ratio(baseline.multiplier), ratio(policy.multiplier)],
   ["Minimum", duration(baseline.floor), duration(policy.floor)],
@@ -203,14 +257,31 @@ function inspect(row) {
     add(panel, "p", "No matching jobs. Try another filter or clear the search.");
     return;
   }
-  const e = row.evidence ?? {};
+  const opening = opened.get(row.id);
+  const e = opening?.fact ?? row.evidence ?? {};
+  const changed = canEdit(row);
+  const retained = purposes.has(row.purpose) || jobs.has(row.id);
   const top = add(panel, "div", null, "line");
   badge(top, row);
   add(top, "small", "Recorded result · " + (e.status ?? "unknown"));
   add(panel, "h2", row.id);
-  add(panel, "p", [row.purpose, e.run].filter(Boolean).join(" · "));
+  if (opening) add(panel,"code",e.id,"source");
+  const access = opening ? "Opening verified" : e.withheld ? "Original evidence withheld" : "";
+  add(panel, "p", [row.purpose, e.run, access].filter(Boolean).join(" · "));
+  if (changed) {
+    const actions = add(panel, "div", null, "actions");
+    const job = add(actions,"button",jobs.has(row.id) ? "Undo job exception" : "Keep original for this job");
+    job.disabled = purposes.has(row.purpose);
+    job.onclick = () => toggle(jobs, row.id);
+    const group = add(actions,"button",(purposes.has(row.purpose) ? "Undo exception for " : "Keep original for ") + row.purpose + " jobs");
+    group.onclick = () => toggle(purposes, row.purpose);
+  }
   for (const message of row.violations) add(panel, "div", "Invariant violation · " + message, "notice alert");
+  if (retained && changed) add(panel,"div","Draft exception · This job uses its original policy.","notice");
   if (row.open) add(panel, "div", "The timeout changes the worker request. The outcome and duration warning remain open.", "notice");
+  else if (row.reason && row.before.warning !== row.after.warning)
+    add(panel,"div","Step time reached " + ratio(e.ratio) + " the estimate. " +
+      (row.after.warning ? "The proposal adds a warning." : "The proposal removes a warning."), "notice");
   else if (row.reason) add(panel, "div", row.reason, "notice");
   else if (exceptions.includes(row.id) || exceptions.includes(row.purpose))
     add(panel, "div", "This job retains the original rules.", "notice");
@@ -218,6 +289,18 @@ function inspect(row) {
   if (row.outcome !== "unknown" && (row.planGap || row.warningGap))
     add(panel, "p", "Partial evidence · " + (row.planGap || row.warningGap));
   if (fork?.coveredCrossings.includes(row.id)) add(panel, "p", "The previous proposal had a crossing here.");
+  if (row.delivery) {
+    const flag = value => value == null ? "Open" : value ? "Flagged" : "Unflagged";
+    const d = row.delivery;
+    add(panel,"div","Watcher inbox · " + flag(d.before) + " → " + flag(d.after),
+      "notice" + (d.changed ? " flag" : ""));
+    add(panel,"p",d.open ? "The proposed notification cannot be inferred." :
+      num(d.otherAttention) + " other alerts · " + num(d.conflicts) + " conflicts. The watcher's response remains unknown.");
+  } else if (inbox) add(panel,"p","No matching assembly notification for this job.");
+  if (promotion && promoted.has(row.id)) {
+    add(panel,"p",(complete.has(row.id) ? "Queue through launch, job, result and index" : "Job, result and index") +
+      " match the local promotion " + promotion.commit.slice(0,12) + ". Default test run " + promotion.defaultRun + ".");
+  }
   const table = add(panel, "table");
   const header = add(add(table, "thead"), "tr");
   for (const title of ["Stall check", "Original", "Proposed", "Recorded time"]) add(header, "th", title).scope = "col";
@@ -229,11 +312,18 @@ function inspect(row) {
   }
   comparison("Job limit", duration(row.before?.timeout), duration(row.after?.timeout), "—");
   for (const s of row.steps) comparison("Step " + s.index, duration(s.before), duration(s.after), duration(s.wall), s.crossed);
-  add(panel, "p", "Crossing the threshold starts checking for a stall. A working step can continue up to the ceiling.");
+  if (row.open || row.steps.some(s => s.crossed))
+    add(panel, "p", "Crossing the threshold starts checking for a stall. A working step can continue up to the ceiling.");
   fields(panel, {"Estimate":duration(e.estimate), "Explicit timeout":e.explicit == null ? "—" : duration(e.explicit),
     "Hard ceiling":duration(e.ceiling), "Job elapsed":duration(e.wall), "Step total / estimate":ratio(e.ratio),
     "Warning":warn(row.before?.warning) + " → " + warn(row.after?.warning)});
 
+  if (e.withheld) {
+    const refs = section(panel, "Commitment and request digests");
+    fields(refs, {"Commitment":e.commitment, "Recorded request":row.recordedRequest, "Proposed request":row.candidateRequest});
+    add(refs,"p","These request digests use the numbered job and its commitment. An opening can identify the source record later.");
+    return;
+  }
   const queue = section(panel, "Queue and worker history");
   if (e.lineage) {
     add(queue, "p", e.lineage.brief);
@@ -251,10 +341,21 @@ function inspect(row) {
   fields(refs, {"Source commit":e.sourceCommit, "Runner commit":e.runnerCommit, "Runner digest":e.runnerDigest,
     "Specification":e.specSha256, "Context":e.contextSha256, "Recorded request":row.recordedRequest,
     "Proposed request":row.candidateRequest, "Stop decisions checked":row.checkedJournals});
+  if (opening?.notification) {
+    const n = opening.notification;
+    fields(refs, {"Notification":n.notificationSha256, "Manifest":n.manifestSha256, "Staged receipt":n.receiptSha256});
+  }
+  if (opening) {
+    fields(refs, {"Opened commitment":row.evidence.commitment});
+    add(refs,"p","Request digests use the numbered job and its commitment. The context digest comes from the opened original.");
+  }
   for (const ref of e.sources ?? []) source(refs, ref.path, ref.sha256);
 }
 
 const labels = {total:"All jobs", ...outcomes, crossings:"New crossings", open:"Open outcomes", violations:"Violations"};
+if (inbox?.linked) labels.inboxChanges = "Inbox changes";
+if (opened.size) labels.opened = "Opened";
+if (complete.size) labels.complete = "Queue to promotion";
 const buttons = new Map();
 let filter = "total", matches = [], offset = 0, selected;
 const size = 30;
@@ -296,31 +397,115 @@ function refresh(target) {
   for (const [key,button] of buttons) button.setAttribute("aria-pressed", filter === key);
   matches = rows.filter(r => {
     const hit = filter === "total" || filter === r.outcome || (filter === "open" && r.open)
+      || (filter === "inboxChanges" && r.delivery?.changed)
+      || (filter === "opened" && opened.has(r.id)) || (filter === "complete" && complete.has(r.id))
       || (filter === "violations" && r.violations.length) || (filter === "crossings" && r.steps.some(s => s.crossed));
-    return hit && (!q || [r.id,r.purpose,r.evidence?.run,r.evidence?.lineage?.brief].some(v => v?.toLowerCase().includes(q)));
+    return hit && (!q || [r.id,r.purpose,r.evidence?.run,r.evidence?.lineage?.brief,
+      opened.get(r.id)?.fact.id,opened.get(r.id)?.fact.run,opened.get(r.id)?.fact.lineage?.brief].some(v => v?.toLowerCase().includes(q)));
   });
   page(Math.max(0,matches.findIndex(r => r.id === target)));
 }
 for (const [key,label] of Object.entries(labels)) {
-  const count = num(summary[key]);
-  const flag = ["crossings", "open", "violations"].includes(key);
-  const button = add(el(flag ? "flags" : "totals"), "button", flag ? label + " · " + count : null, key);
+  const flag = !["total", ...Object.keys(outcomes)].includes(key);
+  const button = add(el(flag ? "flags" : "totals"), "button", null, key);
   if (!flag) {
     add(button, "span", label);
-    add(button, "strong", count);
+    add(button, "strong");
   }
   button.onclick = () => { filter = key; refresh(); };
   buttons.set(key, button);
 }
-for (const [id,target] of [["change",summary.first], ["cross",summary.firstCrossing]]) {
-  el(id).disabled = !target;
-  el(id).onclick = () => {
-    search.value = "";
-    filter = id === "cross" ? "crossings" : "total";
-    refresh(target);
-    el("job").focus();
-  };
+function toggle(set, key) {
+  if (!set.delete(key)) set.add(key);
+  update();
 }
+const crossing = row => row.steps.some(s => s.crossed);
+const differs = row => row.outcome === "unexpected" || row.outcome === "intended";
+const outside = allPurposes.filter(k => !policy.allow.includes(k) && !policy.keep.includes(k));
+function update() {
+  const target = selected?.id ?? byId.get(location.hash.slice(1))?.id ?? inbox?.first ?? summary.first;
+  const editing = !!(purposes.size || jobs.size);
+  rows = original.map(r => canEdit(r) && (purposes.has(r.purpose) || jobs.has(r.id)) ? {...r,...alternate[r.id]} : r);
+  const preview = {preserved:0,intended:0,unexpected:0,unknown:0,open:0,crossings:0,crossingPasses:0,violations:0};
+  if (inbox) preview.inboxChanges = 0;
+  for (const row of rows) {
+    preview[row.outcome]++;
+    if (row.open) preview.open++;
+    if (row.violations.length) preview.violations++;
+    if (row.delivery?.changed) preview.inboxChanges++;
+    if (crossing(row)) {
+      preview.crossings++;
+      if (row.evidence.status === "passed") preview.crossingPasses++;
+    }
+  }
+  const counts = {...preview, total:rows.length, opened:opened.size, complete:complete.size};
+  for (const [key,b] of buttons) {
+    const count = num(counts[key]);
+    if (b.lastElementChild) b.lastElementChild.textContent = count;
+    else b.textContent = labels[key] + " · " + count;
+  }
+  el("coverage").textContent = num(rows.length-counts.unknown) + " of " + num(rows.length) + " jobs assessed";
+  for (const [id,match] of [["change",differs],["cross",crossing]]) {
+    const found = rows.find(match);
+    el(id).disabled = !found;
+    el(id).onclick = () => {
+      search.value = "";
+      filter = id === "cross" ? "crossings" : "total";
+      refresh(found.id);
+      el("job").focus();
+    };
+  }
+  el("edit").hidden = !Object.keys(alternate).length;
+  el("draft").textContent = editing ? "Draft fork" : "Fork this review";
+  el("reset").disabled = el("save").disabled = !editing;
+  el("narrow").hidden = !summary.unexpected || !policy.allow.length;
+  el("narrow").textContent = "Limit changes to " + policy.allow.join(", ") + " jobs";
+  el("narrow").disabled = !preview.unexpected;
+  el("exceptions").replaceChildren();
+  for (const set of [purposes,jobs]) for (const key of set) {
+    const remove = add(el("exceptions"),"button",key + " ×");
+    remove.setAttribute("aria-label","Remove exception for " + key);
+    remove.onclick = () => toggle(set,key);
+  }
+  if (disclosure) {
+    const origin = disclosure.signedReportSha256 === binding.parentReportSha256 ? "Signed import" : "Local fork of signed import";
+    el("scope").textContent = (editing ? "Unsigned preview on signed inputs" : origin) +
+      (disclosure.sourceChecked ? " · Inputs checked against Git" : "");
+  }
+  const affected = preview.preserved - summary.preserved;
+  const impact = [];
+  if (preview.unknown > summary.unknown) impact.push(num(preview.unknown-summary.unknown) + " newly unknown");
+  if (editing) impact.push(num(affected) + (affected === 1 ? " decision restored" : " decisions restored"));
+  if (summary.unexpected) impact.push((editing ? num(summary.unexpected) + " → " : "") + num(preview.unexpected) + " unexpected changes");
+  if (summary.crossings) impact.push((editing ? num(summary.crossingPasses) + " → " : "") +
+    num(preview.crossingPasses) + " passing jobs newly over a threshold");
+  if (inbox?.linked) {
+    const pending = rows.filter(r => r.delivery?.open).length;
+    impact.push("Inbox flags changed for " + num(preview.inboxChanges) + " of " + num(inbox.linked) +
+      " linked jobs" + (pending ? " (" + num(pending) + " unresolved)" : ""));
+  }
+  el("impact").textContent = impact.join(" · ") || "Select a change and keep the original rule for that job or purpose.";
+  el("save").onclick = () => {
+    const proposal = {...binding, keep:[...policy.keep,...purposes].sort(), keepJobs:[...policy.keepJobs,...jobs].sort(), preview};
+    const url = URL.createObjectURL(new Blob([JSON.stringify(proposal)+"\n"],{type:"application/json"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "exceptions-" + binding.parentReportSha256.slice(0,10) + ".json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url),3000);
+  };
+  if (editing && target && canEdit(byId.get(target))) {
+    filter = "total";
+    search.value = "";
+  }
+  refresh(target);
+}
+window.onhashchange = () => {
+  const key = location.hash.slice(1);
+  if (byId.has(key)) { search.value = ""; filter = "total"; refresh(key); }
+};
+el("reset").onclick = () => { jobs.clear(); purposes.clear(); update(); };
+el("narrow").onclick = () => { for (const k of outside) purposes.add(k); update(); };
 search.oninput = () => refresh();
 el("prev").onclick = () => page(offset-size);
 el("next").onclick = () => page(offset+size);
@@ -332,5 +517,5 @@ list.onkeydown = event => {
   if (index < offset || index >= offset+size) page(index, true);
   else select(index, true);
 };
-refresh(summary.first);
+update();
 """

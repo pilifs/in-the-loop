@@ -8,21 +8,36 @@ import subprocess
 import sys
 import time
 
-from loop_review import digest, encode, engine, files
+from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files
 
 
 def parser():
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = cli.add_subparsers(dest="command", required=True)
-    capture = commands.add_parser("capture", help="import committed specifications and collector receipts")
-    capture.add_argument("history", type=Path)
-    capture.add_argument("--rev", help="commit or branch (defaults to the committed workspace parent)")
+    if not PORTABLE:
+        reader = commands.add_parser("reader", help="build the offline Python reader from the local checkout")
+        reader.add_argument("out", type=Path)
+        capture = commands.add_parser("capture", help="import committed specifications and collector receipts")
+        capture.add_argument("history", type=Path)
+        capture.add_argument("--rev", help="commit or branch (defaults to the committed workspace parent)")
+        pack = commands.add_parser("pack", help="sign a review with job identities withheld", allow_abbrev=False)
+        pack.add_argument("history", type=Path)
+        pack.add_argument("receipt", type=Path)
+        pack.add_argument("package", type=Path)
+        pack.add_argument("--private", type=Path, required=True, help="separate, private file for later openings")
+        pack.add_argument("--promotion", help="compare against the local promotion tag at this exact commit")
+    disclose = commands.add_parser("disclose", help="open one numbered job in a separate local file", allow_abbrev=False)
+    disclose.add_argument("package", type=Path)
+    disclose.add_argument("history", type=Path)
+    disclose.add_argument("--private", type=Path, required=True)
+    disclose.add_argument("--job", required=True, metavar="job-NNNNNN")
+    disclose.add_argument("--out", type=Path, required=True)
     for command, help_text in (("replay", "check recorded decisions against the live rules"),
                                ("diff", "compare a proposed rule with reproduced decisions"),
-                               ("verify", "reproduce a saved review, optionally from Git")):
+                               ("verify", "reproduce a saved review or a signed package")):
         p = commands.add_parser(command, help=help_text, allow_abbrev=False)
         if command == "verify":
-            p.add_argument("history", type=Path, nargs="?", help="omit to rebuild from the receipt with --against-git")
+            p.add_argument("history", type=Path, nargs="?", help="history or signed package for a separate receipt")
         else:
             p.add_argument("history", type=Path)
         p.add_argument("--expect", metavar="SHA256", help="require a separately supplied history digest")
@@ -30,10 +45,16 @@ def parser():
         p.add_argument("--job", help="print a single job's decision and evidence as JSON")
         p.add_argument("--html", type=Path, help="write a standalone interactive review")
         if command == "verify":
-            p.add_argument("receipt", type=Path)
-            p.add_argument("--against-git", action="store_true", help="also rebuild the history from the recorded commit")
-        else:
-            p.add_argument("--save", type=Path, help="write a reproducible review receipt")
+            p.add_argument("receipt", type=Path, help="receipt or standalone signed package")
+            p.set_defaults(against_git=False, restore=None)
+            if not PORTABLE:
+                p.add_argument("--against-git", action="store_true", help="also rebuild the history from the recorded commit")
+                p.add_argument("--restore", type=Path, help="with --against-git, save a package proposal with original job IDs")
+        p.add_argument("--save", type=Path, help="write a reproducible review receipt")
+        if command in ("diff", "verify"):
+            p.add_argument("--publisher", help="require this SHA-256 fingerprint of the package signer")
+            p.add_argument("--open", action="append", type=Path, help="verify and display a separate job opening (repeatable)")
+            p.add_argument("--check", action="store_true", help="also exit 1 for unexpected differences")
         if command == "diff":
             p.add_argument("--from-review", type=Path, help="verify and inherit an earlier proposal")
             p.add_argument("--multiplier", type=float, help="multiple of the duration estimate (default 4)")
@@ -45,12 +66,22 @@ def parser():
                            help="retain baseline at this decision (repeatable)")
             p.add_argument("--allow", action="append", choices=(*engine.PURPOSES, "all"),
                            help="declare intended changes by purpose (repeatable, default none)")
-            p.add_argument("--check", action="store_true", help="also exit 1 for unexpected differences")
+            p.add_argument("--patch", type=Path, help="apply exceptions downloaded from the parent HTML review")
     return cli
 
 
-def proposal(args, history, sha):
-    parent = files.verify(args.from_review, history, sha) if args.from_review else None
+def proposal(args, history, sha, parent=None):
+    if args.from_review:
+        parent = files.verify(args.from_review, history, sha)
+    if args.patch:
+        if not parent or any(getattr(args, k) is not None for k in engine.DEFAULT):
+            raise ValueError("a patch needs its parent package or --from-review and no other policy edits")
+        policy, preview = edits.read(args.patch, parent)
+        if policy == parent["policy"]:
+            raise ValueError("empty exception proposal")
+        report = files.review(history, sha, policy, parent)
+        edits.check(report, preview)
+        return report
     previous = parent["policy"] if parent else engine.DEFAULT
     result = {}
     for k, old in previous.items():
@@ -63,21 +94,39 @@ def proposal(args, history, sha):
             result[k] = old if new is None else new
     if result == previous:
         raise ValueError("specify a policy change or a new exception")
-    report = engine.review(history, sha, result)
-    return engine.fork(report, parent) if parent else report
+    return files.review(history, sha, result, parent)
 
 
-def describe(report):
+def describe(report, evidence=None):
     s = report["summary"]
     print(f"History {report['historySha256']} at {report['revision']}")
+    if evidence:
+        state = "pinned" if evidence["pinned"] else "key not pinned"
+        print(f"Signed import · {evidence['publisher']} ({state}) · {len(evidence['opened'])} of {s['total']:,} identities open")
+        if evidence["signedReportSha256"] != edits.identity(report)["parentReportSha256"]:
+            print("Local proposal on signed inputs. The publisher did not sign this fork.")
+        print("Publisher attests to the import only. Worker results are recorded observations.")
+        if evidence["promotion"]:
+            tag = evidence["promotion"]
+            print(f"Promotion {tag['commit']} · {len(tag['matches']):,} matching jobs · "
+                  f"{len(tag['queueMatches']):,} with queue evidence · default run {tag['defaultRun']}")
+        for alias, item in evidence["opened"].items():
+            print("Opened", alias, "·", item["fact"]["id"])
     print(f"Baseline matched {s['plans']:,} job budgets, {s['warnings']:,} warning decisions and "
-          f"{s['journals']:,} step progress journals. {s['linkedBriefs']:,} jobs linked to a brief.")
+          f"{s['journals']:,} step progress journals.")
+    if not evidence:
+        print(f"{s['linkedBriefs']:,} jobs linked to a brief.")
     print(f"Assessed {s['assessed']:,}/{s['total']:,} jobs · {s['preserved']:,} preserved · {s['intended']:,} intended · "
           f"{s['unexpected']:,} unexpected · {s['unknown']:,} unknown · {s['violations']:,} baseline violations")
     for reason, count in sorted(s["gaps"].items()):
         print(f"  {count:,} {reason}")
     if s["sourceGaps"]:
         print(f"  {s['sourceGaps']} source audit gaps")
+    if inbox := report.get("inbox"):
+        print(f"Inbox · {inbox['linked']:,} linked · flags changed for {inbox['changed']} · {inbox['open']} open · "
+              f"{s['total']-inbox['linked']:,} without linked notifications")
+        if inbox["first"]:
+            print("First flag change ·", inbox["first"])
     if branch := report.get("fork"):
         print(f"Fork restored {len(branch['restored']):,} decisions to baseline and covered "
               f"{len(branch['coveredCrossings']):,} previous crossings ({branch['coveredPasses']:,} passes). "
@@ -107,15 +156,73 @@ def offline(event, args):
         raise RuntimeError(f"external action during offline replay: {event}")
 
 
-def main():
-    started = time.perf_counter()
-    args = parser().parse_args()
-    if args.command == "capture":
-        from loop_review import capture
-        history = capture.at(args.rev)
-        sha = files.save(args.history, history)
-        print(f"Captured {len(history['jobs']):,} jobs at {history['revision']} · SHA-256 {sha}")
-        return 0
+def source(revision, promotion=None):
+    from loop_review import capture, delivery, published
+    if not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("expected an exact source commit")
+    history = capture.at(revision)
+    inbox = delivery.capture(history)
+    record = published.attest(history, promotion) if promotion else None
+    return history, inbox, record
+
+
+def pack(args):
+    if args.private.resolve() == args.package.resolve():
+        raise ValueError("the private file must be separate from the package")
+    history, sha = files.load(args.history)
+    original, inbox, record = source(history["revision"], args.promotion)
+    if digest(encode(original)) != sha:
+        raise ValueError("history differs from pinned Git tree")
+    sys.addaudithook(offline)
+    report = files.verify(args.receipt, original, sha)
+    package, private = bundle.seal(original, report, inbox, record)
+    shared, evidence = bundle.inspect(package)
+    files.put(args.private, encode(private) + b"\n")
+    files.put(args.package, encode(package) + b"\n")
+    print(f"Signed {len(shared['rows']):,} jobs. Publisher fingerprint {evidence['publisher']}")
+    print("Keep the private file and original history separate. Anyone with the source revision can recover "
+          "every job name in order. Timings can also identify jobs.")
+
+
+def signed_review(args, package, receipt):
+    history = package["history"]
+    sha = package["body"]["review"]["historySha256"]
+    if args.expect and args.expect != sha:
+        raise ValueError("projected history differs from supplied pin")
+    if getattr(args, "against_git", False):
+        bundle.authenticate(package, args.publisher)
+        promoted = history.get("promotion") or {}
+        original = source(history["revision"], promoted.get("commit"))
+    sys.addaudithook(offline)
+    signed, evidence = bundle.inspect(package, [bundle.read(p) for p in args.open or []], args.publisher)
+    if args.command == "diff":
+        report = proposal(args, history, sha, signed)
+    elif receipt:
+        report = files.verify(receipt, history, sha)
+    else:
+        report = signed
+    if getattr(args, "against_git", False):
+        restored = bundle.reconcile(package, evidence, report, *original)
+        if args.restore:
+            files.put(args.restore, encode(files.receipt(restored)) + b"\n")
+        print("Reproduced the import and checked each opening against Git.", file=sys.stderr)
+    return report, evidence
+
+
+def evaluate(args):
+    if getattr(args, "restore", None) and not args.against_git:
+        raise ValueError("--restore requires a signed package and --against-git")
+    if args.command in ("verify", "diff"):
+        path = args.history or args.receipt
+        with path.open("rb") as stream:
+            json_input = stream.read(1) == b"{"
+        if json_input:
+            document = bundle.read(path)
+            if "body" in document:
+                receipt = args.receipt if args.command == "verify" and args.history else None
+                return signed_review(args, document, receipt)
+        if args.open or args.publisher or getattr(args, "restore", None):
+            raise ValueError("these options require a signed review package")
     if args.command == "verify" and args.against_git:
         from loop_review import capture
         revision = json.loads(args.receipt.read_bytes())["revision"]
@@ -131,28 +238,69 @@ def main():
         sys.addaudithook(offline)
     else:
         if not args.history:
-            raise ValueError("supply a history or use --against-git")
+            raise ValueError("supply a history, a signed package or --against-git")
         sys.addaudithook(offline)
         history, sha = files.load(args.history, args.expect)
     if args.command == "verify":
         report = files.verify(args.receipt, history, sha)
-        print("Review reproduced.", file=sys.stderr)
     else:
         report = proposal(args, history, sha) if args.command == "diff" else engine.review(history, sha, engine.DEFAULT)
+    return report, None
+
+
+def main():
+    started = time.perf_counter()
+    args = parser().parse_args()
+    if args.command == "reader":
+        from loop_review.portable import reader
+        raw = reader()
+        files.put(args.out, raw)
+        print(f"Wrote the offline Python reader · SHA-256 {digest(raw)}")
+        return 0
+    if args.command == "capture":
+        from loop_review import capture
+        history = capture.at(args.rev)
+        sha = files.save(args.history, history)
+        print(f"Captured {len(history['jobs']):,} jobs at {history['revision']} · SHA-256 {sha}")
+        return 0
+    if args.command == "pack":
+        pack(args)
+        return 0
+    if args.command == "disclose":
+        sys.addaudithook(offline)
+        package = bundle.read(args.package)
+        history, _ = files.load(args.history)
+        opened = bundle.disclose(package, bundle.read(args.private), history, args.job)
+        files.put(args.out, encode(opened) + b"\n")
+        print("Wrote one private opening. It includes the original job identity, sources and available lineage.")
+        return 0
+    report, evidence = evaluate(args)
+    if args.command == "verify":
+        print("Review reproduced.", file=sys.stderr)
+    if evidence and (args.job or args.json or args.html):
+        print("Import key", evidence["publisher"], "·", "pinned" if evidence["pinned"] else "not pinned", file=sys.stderr)
     if args.job:
         row = next((r for r in report["rows"] if r["id"] == args.job), None)
         if row is None:
             raise ValueError("job is outside the recorded cohort")
+        if evidence:
+            detail = {k: evidence[k] for k in ("manifestSha256", "publisher", "pinned", "sourceChecked")}
+            detail["signedReportSha256"] = evidence["signedReportSha256"]
+            detail["reportSha256"] = digest(encode(report))
+            if tag := evidence["promotion"]:
+                detail["promotion"] = {k: v for k, v in tag.items() if k not in ("matches", "queueMatches")}
+                detail["promotion"].update(jobMatched=args.job in tag["matches"], queueMatched=args.job in tag["queueMatches"])
+            row = dict(row, opening=evidence["opened"].get(args.job), disclosure=detail)
         print(json.dumps(row, indent=2, sort_keys=True))
     elif args.json:
-        sys.stdout.buffer.write(encode(report) + b"\n")
+        sys.stdout.buffer.write(encode(dict(report, disclosure=evidence) if evidence else report) + b"\n")
     else:
-        describe(report)
+        describe(report, evidence)
     if getattr(args, "save", None):
         files.put(args.save, encode(files.receipt(report)) + b"\n")
     if args.html:
         from loop_review import page
-        files.put(args.html, page.render(report).encode())
+        files.put(args.html, page.render(report, evidence).encode())
     print(f"Read, verify and render · {(time.perf_counter()-started)*1000:.0f} ms", file=sys.stderr)
     s = report["summary"]
     return int(bool(s["violations"] or (getattr(args, "check", False) and s["unexpected"])))
@@ -161,6 +309,10 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
+    except ModuleNotFoundError as exc:
+        if exc.name != "cryptography":
+            raise
+        sys.exit("loop: signed review packages require Python cryptography")
     except subprocess.CalledProcessError:
         sys.exit("loop: could not read the pinned Git tree")
     except (OSError, ValueError, RuntimeError, KeyError, IndexError, AttributeError, TypeError, OverflowError) as exc:

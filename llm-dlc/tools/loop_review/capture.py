@@ -10,6 +10,12 @@ from .engine import PURPOSES, number
 from .files import HISTORY
 
 
+class LocalTree(GitPinned):
+    """Source verification requires a local tree, even in a partial clone."""
+    def _env(self):
+        return {**super()._env(), "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""}
+
+
 def _seconds(value):
     if type(value) is bool:
         raise ValueError("boolean duration")
@@ -135,4 +141,4 @@ def at(revision=None):
         revision = head(ROOT)
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_./~-]*", revision):
         raise ValueError("expected a commit or branch")
-    return capture(GitPinned(ROOT, revision))
+    return capture(LocalTree(ROOT, revision))

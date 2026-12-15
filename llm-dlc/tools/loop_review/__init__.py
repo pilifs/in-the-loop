@@ -1,11 +1,14 @@
-"""A local observer of factory decisions. Only capture reads Git."""
+"""A local observer of factory decisions. Only capture, packaging and explicit source verification read Git."""
 import hashlib
 import json
 from pathlib import Path
 import sys
+from zipimport import zipimporter
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "jobs"))
+PORTABLE = isinstance(__loader__, zipimporter)
+ROOT = None if PORTABLE else Path(__file__).resolve().parents[3]
+if not PORTABLE:
+    sys.path.insert(0, str(ROOT / "jobs"))
 import timeout_policy as rules  # noqa: E402
 
 

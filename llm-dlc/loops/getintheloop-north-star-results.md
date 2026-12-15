@@ -12,6 +12,48 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## One new inbox flag
+
+The [test warning proposal](../tools/loop_review/examples/test-warnings.json) warns when total step time exceeds 1.25× the estimate.
+It declares changes for test jobs.
+Of 4,031 recorded jobs, 24 change, including 23 outside that scope.
+A reviewer chose **Limit changes to test jobs** in the numbered HTML and returned a 429-byte proposal.
+The [replayed fork](../tools/loop_review/examples/test-only.json) preserves 3,851 decisions and changes one as intended.
+The same 179 gaps remain visible. Neither review changes a worker request.
+[Repeat this exchange](../tools/loop_review/sharing.md)
+
+That one change reaches a watcher’s inbox.
+A [Pulsar test](../../verification/results/2026/12/08/20261208-180907-pr-pulsar-25988-5c13-review-476ff335/result.json) passed with 5,405.985 seconds on its step against an estimate of 3,600 seconds.
+The worker recorded a ratio of 1.50, no competing attention and no integration conflicts.
+The watcher’s own rule moves the delivery from unflagged to flagged.
+Its later response remains unknown.
+Of 213 matched assembly notifications, that is the only flag change.
+The other 3,818 jobs have no such matched delivery.
+Under the earlier 1× stall proposal, 187 of those 213 flags remain open because the worker request changes.
+
+The local promotion tag for `76d884bd406166511ed44d3416df8898fc43b37b` has object ID `ac3d141dc670a4380fdb7556404c65307295dae4`.
+Its tree has matching jobs, results and indexes for 2,159 records.
+Of these, 120 include the same queue history through launch, including the storage example below.
+The tag records a skipped default test run.
+This check establishes presence in the locally recorded promotion tree. It supplies no remote readback.
+
+### Reproduction and limits
+
+On the same Ryzen host, seven fresh Python 3.14.4 processes with warm files and an empty executable search path took a median 233 ms to verify the signed 1,875,260-byte package, 320 ms to apply the browser proposal and check the preview, and 354 ms to verify the fork with one opening.
+These times include interpreter startup, reading, signature and digest checks, replay and terminal output.
+They exclude HTML generation and the source rebuild, which took about nine seconds with the promotion check.
+The offline reader ran from a separate directory on the same machine.
+Desktop and mobile checks used local Chromium with networking disabled.
+The standalone reader and the checkout generated identical HTML and fork receipts.
+Two openings verified against the original import and the local Git trees.
+Edited timings, substituted openings, missing rows, key mismatch and signature changes fail verification.
+
+The publisher signs an import after the fact.
+Each numbered row retains exact timings, and anyone with the source revision can recover its name in order.
+The package omits the original names, paths, queue events and nonces.
+The two openings reveal only their selected records.
+No publication, agent dispatch, worker execution or host policy change follows from a review.
+
 ## Results on 15 December 2026
 
 The input commit was `73efcaffb19e9e7c4bdada73914ec6077f4510e9`.

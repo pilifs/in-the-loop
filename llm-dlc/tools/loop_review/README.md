@@ -1,5 +1,7 @@
 # Review a change to the factory
 
+[Fork a review with a teammate](sharing.md) to inspect a watcher decision without exposing every job name, return a proposal from the browser and check it against the source tree.
+
 The runner starts sampling for a stall after four times a job’s duration estimate, with a five-minute floor.
 What happens if it starts at the estimate instead?
 On [one pinned history](examples/earlier-stall-checks.json), 17 jobs had a step that newly crossed the threshold.
@@ -105,9 +107,11 @@ Treat histories and HTML as **private**.
 The HTML embeds every projected job, including jobs hidden by a filter.
 No command publishes anything. Apply the repository’s disclosure rules before sharing.
 A teammate with the pinned source can use just a small review receipt and the matching reader revision.
-With permission to share the history, a teammate can also verify offline with the same `loop.py`,
-`loop_review/{__init__,engine,files,page}.py` and `jobs/timeout_policy.py` in their repository layout.
-Use a trusted copy of that code.
+With permission to share the history, a teammate can also verify offline.
+Build a trusted standalone reader with `python3 "$tool" reader "$out/reader.pyz"`.
+For ordinary time reviews it uses Python’s standard library.
+Signed packages additionally use Python’s `cryptography` library.
+[Package format and key scope](sharing.md#what-is-bound)
 
 The [history file](files.py) holds a lowercase SHA-256 line followed by a single JSON line, each terminated by LF.
 The hash covers only the JSON bytes.

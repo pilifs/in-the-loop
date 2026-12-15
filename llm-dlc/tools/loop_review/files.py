@@ -36,6 +36,11 @@ def load(path, expected=None):
     return doc, sha.decode()
 
 
+def source_digest(module):
+    # SourceFileLoader and zipimporter both expose the exact Python source bytes.
+    return digest(module.__loader__.get_data(module.__file__))
+
+
 def receipt(report):
     fork = report.get("fork")
     if fork:
@@ -45,17 +50,38 @@ def receipt(report):
     return dict(schema=RECEIPT, historySha256=report["historySha256"], revision=report["revision"],
                 policy=report["policy"], summary=report["summary"], reportSha256=digest(encode(report)),
                 fork=fork,
-                rulesSha256=digest(Path(rules.__file__).read_bytes()),
-                engineSha256=digest(Path(engine.__file__).read_bytes()))
+                rulesSha256=source_digest(rules),
+                engineSha256=source_digest(engine))
 
 
 def verify(path, history, sha):
-    saved = json.loads(Path(path).read_bytes())
+    return reproduce(json.loads(Path(path).read_bytes()), history, sha)
+
+
+def review(history, sha, policy, parent=None):
+    report = engine.review(history, sha, policy)
+    if "inbox" in history:
+        from . import delivery
+        import inbox_policy
+
+        for row in report["rows"]:
+            if fact := history["inbox"].get(row["id"]):
+                row["delivery"] = dict(fact, **delivery.compare(row, fact))
+        linked = [r for r in report["rows"] if "delivery" in r]
+        flips = [r for r in linked if r["delivery"]["changed"]]
+        report["inbox"] = dict(linked=len(linked), changed=len(flips),
+                               first=flips[0]["id"] if flips else None,
+                               open=sum(r["delivery"]["open"] for r in linked),
+                               rulesSha256=source_digest(inbox_policy),
+                               readerSha256=source_digest(delivery))
+    return engine.fork(report, parent) if parent else report
+
+
+def reproduce(saved, history, sha):
     if saved["schema"] != RECEIPT or saved["historySha256"] != sha:
         raise ValueError("review belongs to another history or format")
-    report = engine.review(history, sha, saved["policy"])
-    if saved.get("fork"):
-        engine.fork(report, engine.review(history, sha, saved["fork"]["policy"]))
+    parent = review(history, sha, saved["fork"]["policy"]) if saved.get("fork") else None
+    report = review(history, sha, saved["policy"], parent)
     if encode(saved) != encode(receipt(report)):
         raise ValueError("review differs from replay, check the engine, time rules and report digest")
     return report

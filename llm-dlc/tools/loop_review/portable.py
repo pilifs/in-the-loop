@@ -1,0 +1,22 @@
+"""Build a deterministic offline zipapp from an explicit set of trusted local files."""
+import io
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+from . import ROOT
+
+MODULES = ("__init__", "bundle", "delivery", "edits", "engine", "files", "page", "projection")
+
+
+def reader():
+    tools = ROOT / "llm-dlc/tools"
+    inputs = {"__main__.py": tools / "loop.py", "inbox_policy.py": tools / "inbox_policy.py",
+              "timeout_policy.py": ROOT / "jobs/timeout_policy.py", "LICENSE": ROOT / "LICENSE",
+              "LICENSE-CC-BY-4.0": ROOT / "LICENSE-CC-BY-4.0"}
+    for name in MODULES:
+        path = f"loop_review/{name}.py"
+        inputs[path] = tools / path
+    out = io.BytesIO()
+    with ZipFile(out, "w") as archive:
+        for name, path in sorted(inputs.items()):
+            archive.writestr(ZipInfo(name), path.read_bytes(), compress_type=ZIP_DEFLATED)
+    return out.getvalue()
