@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-15T06:08:12.857Z",
-  "duration_seconds": 2395830,
+  "ended": "2026-12-15T06:08:28.616Z",
+  "duration_seconds": 2395845,
   "stats": {
     "turns": 875,
-    "api_calls": 10283,
-    "tool_calls": 8883,
+    "api_calls": 10285,
+    "tool_calls": 8884,
     "tool_errors": 85,
     "compactions": 37,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 124187,
-      "output_tokens": 6934672,
-      "cache_read_input_tokens": 3268305680,
-      "cache_creation_input_tokens": 19638883
+      "input_tokens": 124191,
+      "output_tokens": 6936338,
+      "cache_read_input_tokens": 3269013685,
+      "cache_creation_input_tokens": 19641433
     }
   },
   "tools": {
-    "Bash": 8038,
+    "Bash": 8039,
     "SendMessage": 290,
     "Edit": 133,
     "Read": 115,
@@ -715,24 +715,24 @@
     {
       "index": 37,
       "started": "2026-12-14T23:11:32.084Z",
-      "ended": "2026-12-15T06:08:12.857Z",
+      "ended": "2026-12-15T06:08:28.616Z",
       "turns": 16,
-      "api_calls": 144,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 334,
-        "output_tokens": 132613,
-        "cache_read_input_tokens": 29787676,
-        "cache_creation_input_tokens": 319500
+        "input_tokens": 338,
+        "output_tokens": 134279,
+        "cache_read_input_tokens": 30495681,
+        "cache_creation_input_tokens": 322050
       },
-      "peak_context_tokens": 353282
+      "peak_context_tokens": 355832
     }
   ],
   "log": {
-    "sha256": "88cebfc8fd29fc8a6513f79a959c8fd71f0fbd966f158109bac15e86a9d4c54c",
-    "bytes": 47893470,
-    "lines": 46746,
+    "sha256": "46d1645528250eb6d6de828290a3594ac4a4ce0e39f54b267b8e23ba52d54584",
+    "bytes": 47900157,
+    "lines": 46754,
     "gzip_bytes": null,
-    "cutId": "d6077a2aadc4ac9d2a0739e42c47f074e9a9e0561584f632ac8293efa33d2552",
+    "cutId": "043c5d25ac64ee095931785317ba546997f68494517448a1fa5a94ab070ceb68",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -43554,6 +43554,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "88cebfc8fd29fc8a6513f79a959c8fd71f0fbd966f158109bac15e86a9d4c54c"
+    },
+    {
+      "change_id": "zntzrluqslvqxyknovmuypmwxswulupm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move proof-backlog-stages-2-3 on the brief queue",
+      "body": "proof-backlog-stages-2-3 (queued) is moved after boot-u01-u05-archives on the brief queue (llm-dlc/tools/brief_queue.py move). Until 2026-12-04 `move` wrote this line of the queue's log and committed nothing, so the line went into whichever commit came next. Its records, its runs and the steps it has taken stay as they are.",
+      "log_sha256": "46d1645528250eb6d6de828290a3594ac4a4ce0e39f54b267b8e23ba52d54584"
     }
   ],
   "logs": {
@@ -54216,6 +54224,15 @@
       "lines": 46746,
       "gzip_bytes": null,
       "cutId": "d6077a2aadc4ac9d2a0739e42c47f074e9a9e0561584f632ac8293efa33d2552",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "46d1645528250eb6d6de828290a3594ac4a4ce0e39f54b267b8e23ba52d54584": {
+      "url": null,
+      "bytes": 47900157,
+      "lines": 46754,
+      "gzip_bytes": null,
+      "cutId": "043c5d25ac64ee095931785317ba546997f68494517448a1fa5a94ab070ceb68",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
