@@ -769,6 +769,18 @@ change `nrnkrwsrlkrt` · [log `1b4945316cf6`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261215-005647-spring-05-data-pin-pin-276769cb: passed: 1 passed step(s) in 4.0s, peak 125.3 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.
 
+### Record verification results for 1 job(s)
+
+change `mwtplqtykpvu` · [log `1b4945316cf6`](https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/1b4945316cf63d07fb94b1c3e3b2e94267aa5e35fe667d936fcb789edd22679f.jsonl.gz)
+
+Outputs applied for 1 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261215-005647-spring-05-data-pin-pin-18a79c21: passed: 1 passed step(s) in 4.0s, peak 97.8 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.
+
+### Queue the resolution of 10 readiness request(s) (verification pending)
+
+change `nlmuwworrxlt` · [log `1b4945316cf6`](https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/1b4945316cf63d07fb94b1c3e3b2e94267aa5e35fe667d936fcb789edd22679f.jsonl.gz)
+
+Jobs: 20261215-010323-resolve-002f936aa5fe-d03-build-the-jars, 20261215-010323-resolve-09163a30e1f1-d08-build-the-jars, 20261215-010323-resolve-18f5cac7bc84-d04-build-the-jars, 20261215-010323-resolve-2129c0796118-d01-build-the-jars, 20261215-010323-resolve-3ec7efccd615-d02-build-the-jars, 20261215-010323-resolve-4bde3ec916a0-d10-build-the-jars, 20261215-010323-resolve-5655c28e9cdd-d09-build-the-jars, 20261215-010323-resolve-b757d6487270-d06-build-the-jars, 20261215-010323-resolve-c256ac187dfe-d07-build-the-jars, 20261215-010323-resolve-e4a9536c96d9-d05-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: 002f936aa5fe for 20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4; 09163a30e1f1 for 20261215-005647-spring-05-data-d08-landed-tests-ce48a2bc; 18f5cac7bc84 for 20261215-005647-spring-05-data-d04-landed-tests-5b1ec5e1; 2129c0796118 for 20261215-005647-spring-05-data-d01-landed-tests-2d4d82b0; 3ec7efccd615 for 20261215-005647-spring-05-data-d02-landed-tests-dfda3534; 4bde3ec916a0 for 20261215-005647-spring-05-data-d10-landed-tests-d85b2896; 5655c28e9cdd for 20261215-005647-spring-05-data-d09-landed-tests-0989117f; b757d6487270 for 20261215-005647-spring-05-data-d06-landed-tests-3f995727; c256ac187dfe for 20261215-005647-spring-05-data-d07-landed-tests-dfd2f54b; e4a9536c96d9 for 20261215-005647-spring-05-data-d05-landed-tests-98b90f53. Admitted by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/1b4945316cf63d07fb94b1c3e3b2e94267aa5e35fe667d936fcb789edd22679f.jsonl.gz) has every step in between: reasoning, tool calls and their results.
