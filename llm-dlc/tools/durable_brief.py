@@ -1944,6 +1944,36 @@ def _causal_key(item: dict) -> tuple:
     return (str(item.get("at") or ""), str(item.get("eventId") or ""))
 
 
+def add_review_notes(doc: dict, review_run: str, notes: str, stamp: str) -> tuple[dict, bool]:
+    """Create the exact review annotation, including its changelog and idempotence record."""
+    digest = sha256_bytes(notes.encode("utf-8"))
+    return deliver_event(doc, {
+        "eventId": f"review-notes-{review_run}-{digest[:12]}",
+        "kind": "annotation",
+        "at": stamp,
+        "actor": review_run,
+        "changelogKind": "review-notes",
+        "affected": ["annotations.reviewNotes"],
+        "reason": f"Recorded pre-landing review & fixer notes from {review_run}",
+        "eventRef": review_run,
+        "payload": {
+            "kind": "review-notes",
+            "reviewRun": review_run,
+            "sha256": digest,
+            "text": notes,
+        },
+    })
+
+
+def review_annotations(doc: dict, run: str):
+    """Yield the reviewer's notes in their recorded order, excluding unrelated deliveries."""
+    for row in doc["delivery"].get("annotations", ()):
+        if (isinstance(row, dict) and row.get("kind") == "review-notes" and row.get("reviewRun") == run
+                and isinstance(row.get("text"), str) and row["text"].strip()
+                and isinstance(row.get("at"), str) and row["at"]):
+            yield row
+
+
 def deliver_event(doc: dict, event: dict) -> tuple[dict, bool]:
     """Idempotently apply a runtime binding, run, result, annotation, or changelog event.
 

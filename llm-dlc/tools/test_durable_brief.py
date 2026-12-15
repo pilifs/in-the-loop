@@ -795,6 +795,89 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         self.assertEqual(after_land["delivery"]["results"]["consumedRevision"], 2)
         self.assertEqual(after_land["delivery"]["results"]["publicationState"], "pending-publication")
 
+    def test_final_pass_reuses_the_domain_session_without_changing_the_definition(self):
+        doc = _sample_doc(root=self.root, flat_settings={"session": "new"})
+        path = self.root / "copy.md"
+        path.write_text(doc["raw"])
+        ran = {"phase": "final", "settings": {"session": "bound", "client": "codex", "model": "astra"},
+               "definitionSha256": doc["definitionSha256"], "briefRevision": 1}
+        entry = {"name": "sample-brief", "copy": path.name, "state": "final", "settings": {"session": "new"},
+                 "runs": {"domain": "sample", "review": "sample-review", "final": "sample-final"}}
+        for phase, name in entry["runs"].items():
+            single_run.Run(self.root, name).update(session="other" if phase == "review" else "bound",
+                                                   legs=[{"started": "2026-12-15T08:00:00Z", "status": 0}])
+        brief_records.record_launch_on_file(self.root, entry, "final", "sample-final", ran, {})
+        runs, bindings = brief_records._collect_run_records(self.root, self.root, entry)
+        self.assertEqual([(r["phase"], r["session"]) for r in runs],
+                         [("domain", "bound"), ("review", "other"), ("final", "bound")])
+        self.assertEqual(bindings[-1]["selectionRule"], "fixed")
+        self.assertEqual(brief_records._collect_results_evidence(self.root, path.name, entry, runs)["status"], "running")
+        pending = dict(entry, finalNote=dict(status="pending", reason="private"))
+        self.assertEqual(brief_records._collect_results_evidence(self.root, path.name, pending, runs)["status"], "blocked")
+        warned = dict(entry, state="done", finalNote=dict(status="warning", reason="private"))
+        result = brief_records._collect_results_evidence(self.root, path.name, warned, runs)
+        self.assertEqual(result["status"], "completed-with-caveats")
+        self.assertNotIn("private", str(result))
+        brief_records.record_landing_on_file(self.root, entry, "final", "sample-final", "a"*40,
+                                             at="2026-12-15T08:01:00Z")
+        saved = durable_brief.parse(path.read_text())
+        self.assertEqual(saved["definitionSha256"], doc["definitionSha256"])
+        self.assertIn("sample-final", brief_records._format_inspect_text(saved))
+        bound, = [r for r in saved["delivery"]["runtimeBindings"] if r["phase"] == "final"]
+        self.assertEqual((bound["selectionRule"], bound["resolvedSession"]["session"], bound["state"]),
+                         ("fixed", "bound", "completed"))
+        brief_records.record_landing_on_file(self.root, warned, "domain", "sample", "a"*40)
+        results = durable_brief.parse(path.read_text())["delivery"]["results"]
+        self.assertEqual(results["status"], "completed-with-caveats")
+        self.assertIn(brief_records.FINAL_WARNING, results["caveats"])
+        self.assertNotIn("private", str(results))
+
+    def test_only_the_selected_reviewers_annotation_can_skip_the_final_pass(self):
+        import io
+        import final_review
+
+        doc = _sample_doc(root=self.root)
+        copy_file, source = self.root / "copy.md", self.root / "source.md"
+        copy_file.write_text(doc["raw"])
+        source.write_text(doc["raw"])
+        reviewer = "sample-review"
+        notes = "## Review & Fixer Notes\n\nNo fixes needed."
+        args = ["review-notes", "copy.md", "--run", reviewer]
+        with mock.patch("sys.stdout"), mock.patch("sys.stdin", io.StringIO(notes)):
+            self.assertEqual(brief_records.main(args, root=self.root), 0)
+        updated = copy_file.read_text()
+        parsed = durable_brief.parse(updated)
+        self.assertEqual(parsed["definitionSha256"], doc["definitionSha256"])
+        self.assertFalse(brief_records.record_review_notes_on_file(copy_file, reviewer, notes))
+
+        def skip(text, run=reviewer):
+            result = lambda stdout: SimpleNamespace(returncode=0, stdout=stdout)
+            with (mock.patch("landing.is_ancestor", return_value=True),
+                  mock.patch("run_common.jj", side_effect=[result("copy.md\n"), result(doc["raw"]), result(text)])):
+                return final_review.reason_to_skip(self.root, "copy.md", "before", "after", run)
+
+        self.assertTrue(skip(updated))
+        self.assertIsNone(skip(updated, "another-review"))
+        self.assertIsNone(skip(updated + "\nChanged after the ledger."))
+        mixed, _ = durable_brief.deliver_event(parsed, {"kind": "annotation", "eventId": "another-edit",
+                                                       "payload": {"kind": "result", "text": "New result."}})
+        self.assertIsNone(skip(mixed["raw"]))
+        self.assertIsNone(skip(_sample_doc(root=self.root, body="# Changed scope\n")["raw"]))
+        entry = {"name": "sample", "copy": "copy.md", "source": str(source)}
+        with mock.patch.object(brief_queue, "log"):
+            self.assertTrue(brief_queue._mirror_review_notes(self.root, entry, reviewer))
+            self.assertIsNone(brief_queue._mirror_review_notes(self.root, entry, reviewer))
+        self.assertEqual(durable_brief.parse(source.read_text())["delivery"]["annotations"][0]["text"], notes)
+
+        queue = {"phase": "review", "entry": "sample", "definitionSha256": doc["definitionSha256"]}
+        with (mock.patch.object(single_run, "review_range", return_value=("base", "head", "work")),
+              mock.patch.object(single_run, "cmd_start", return_value=0) as start):
+            self.assertEqual(single_run.main(["review", reviewer, "--brief", "copy.md",
+                                              "--queue-record", json.dumps(queue)], root=self.root), 0)
+        launch = start.call_args.args[1]
+        for text in (launch.prompt, getattr(launch, "continue")):
+            self.assertIn("review-notes copy.md --run sample-review", text)
+
     def test_landing_closes_review_attempt_and_mirrors_only_its_notes(self):
         doc = _sample_doc(root=self.root, body="# Review\n\n## Review & Fixer Notes\n\nFix recorded.\n")
         source = self.root / "source.md"
@@ -803,20 +886,20 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         copy_file.write_text(doc["raw"])
         entry = {"name": "sample-brief", "copy": copy_file.name, "source": str(source),
                  "durableBrief": durable_brief.queue_metadata(doc),
-                 "runs": {"domain": "sample", "review": "sample-review"}}
+                 "runs": {"domain": "sample", "review": "sample-review", "final": "sample-final"}}
         for phase, name in entry["runs"].items():
             single_run.Run(self.root, name).update(
                 session="test", landed="original-landing", legs=[{
                     "briefRevision": 1, "definitionSha256": doc["definitionSha256"],
                     "status": 1 if phase == "review" else 0,
                 }])
-        with mock.patch.object(brief_queue, "line", return_value="later-head"), \
-                mock.patch.object(brief_queue, "_prepare_review_for_landing", return_value=[]):
+        with mock.patch.object(brief_queue, "line", return_value="later-head"):
             brief_queue.land_phase(self.root, {}, entry, "domain-land", True)
         landed = durable_brief.parse(copy_file.read_text())
         rows = {r["phase"]: r for r in landed["delivery"]["runs"]}
         self.assertEqual(rows["review"]["status"], "failed")
         self.assertEqual(rows["domain"]["landedRevision"], "original-landing")
+        self.assertEqual(rows["final"]["landedRevision"], "original-landing")
         self.assertEqual(landed["delivery"]["results"]["resultRevision"], "original-landing")
         annotation = durable_brief.parse(source.read_text())["delivery"]["annotations"][0]
         self.assertEqual(annotation["text"], "## Review & Fixer Notes\n\nFix recorded.")

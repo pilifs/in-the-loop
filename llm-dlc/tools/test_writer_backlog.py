@@ -61,7 +61,8 @@ class Backlog(unittest.TestCase):
         self.enterContext(mock.patch.object(run_common, "nested_run_refusal", return_value=None))
         self.enterContext(mock.patch.object(run_common, "loops_in", return_value=[]))
         self.enterContext(mock.patch.object(single_run, "start_client", return_value=("claude", {"model": "fixture"}, None)))
-        spawn = self.enterContext(mock.patch.object(run_common, "detached", side_effect=[111111, 222222, 333333]))
+        self.enterContext(mock.patch.object(single_run, "has_session", return_value=True))
+        spawn = self.enterContext(mock.patch.object(run_common, "detached", side_effect=[111111, 222222, 333333, 444444]))
         self.enterContext(mock.patch.object(single_run.landing, "commit_pending_decisions"))
 
         def leg(phase, files):
@@ -70,8 +71,9 @@ class Backlog(unittest.TestCase):
             entry["state"] = phase
             workspace = "operator-setup" if phase == "setup" else "operator-work"
             review = phase == "review"
+            queue = {"entry": entry["name"], "phase": phase}
             args = ["review" if review else "start", run.name, "--workspace", workspace, "--brief", "brief.md",
-                    "--queue-record", json.dumps({"entry": entry["name"], "phase": phase}), "--memory", "1G"]
+                    "--queue-record", json.dumps(queue), "--memory", "1G"]
             args.extend(["--domain-run", entry["runs"]["domain"]] if review else ["--prompt", "Do this phase"])
             with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
                 self.assertEqual(single_run.main(args, root=host.root), 0, err.getvalue())
@@ -103,8 +105,39 @@ class Backlog(unittest.TestCase):
         self.assertEqual(subprocess.check_output(["git", "rev-parse", LINE], cwd=host.root,
                                                 text=True).strip(), writer.ref(LINE))
         domain = leg("domain", {case + "/comparison.json": json.dumps(pair), case + "/plan.json": json.dumps(plan)})
-        leg("review", {})
-        self.assertEqual(spawn.call_count, 3)
+        reviewer = leg("review", {"review.txt": "fix"})
+        # Exercise the actual queue-to-writer handover and a controller killed before writing its exit.
+        with writer_runs._finish_lock(writer):
+            out = brief_queue._start_final_step(host.root, state, entry, True)
+        self.assertEqual((out["started"], out["session"]), ("operator-g1-final", domain.read()["session"]))
+        final = single_run.Run(host.root, out["started"])
+        entry["done"].append("final-start")
+        self.assertEqual(spawn.call_count, 4)
+        # A failed exit snapshot must leave the leg recoverable even if the process
+        # wrote an ordinary successful end event. No completion or wake may escape.
+        watch = final.read()
+        stamp = single_run.conductor.now()
+        final.update(loop={**watch["loop"], "status": 0, "ended": stamp},
+                     legs=[{**watch["legs"][-1], "status": 0, "ended": stamp}])
+        single_run.conductor.append_event(final.dir, type="ended", status=0)
+        with self.assertRaisesRegex(ValueError, "exit snapshot"):
+            writer_runs.ended(writer, final, watch["launchIntent"], 0)
+        with writer.ledger() as ledger:
+            self.assertEqual(ledger.command(watch["launchIntent"])["state"], "started")
+        self.assertIn("single_run.py stop " + final.name, single_run.next_thing(final, 0)["next"])
+        with mock.patch.object(writer_runs, "_started_leg_alive", return_value=False):
+            partial = final.folder / "unfinished.txt"
+            partial.write_text("keep this")
+            with self.assertRaisesRegex(ValueError, "preserve later work"):
+                writer_runs.stop(writer, final)
+            self.assertEqual(partial.read_text(), "keep this")
+            partial.unlink()
+            self.assertEqual(writer_runs.stop(writer, final), "completed")
+            self.assertEqual(final.read()["legs"][-1]["status"], 137)
+            self.assertTrue(final.read()["legs"][-1].get("ended"))
+        self.assertIsNone(brief_queue._finish_final(host.root, entry, final.name))
+        self.assertEqual(entry["finalNote"]["status"], "warning")
+        self.assertEqual(entry["finalNote"]["head"], run_common.working_parents(final.folder))
         with writer_workspace.queue_landing(host.root, entry):
             result = writer_workspace.land(domain, "operator-work", None, writer)
             self.assertEqual(result["landed"], "accepted")
@@ -119,7 +152,7 @@ class Backlog(unittest.TestCase):
                     self.assertEqual(row["state"], "done", row)
                     self.assertTrue(row["detail"])
                     counted[row["consumer"]] += 1
-            self.assertEqual(counted, {"launch": 3, "wake-queue": 3, "poll": 3, "review-intake": 1, "review": 1})
+            self.assertEqual(counted, {"launch": 4, "wake-queue": 4, "poll": 4, "review-intake": 1, "review": 1})
             self.assertEqual(ledger.db.execute("SELECT count(*) FROM commands WHERE state='recorded'").fetchone()[0], 0)
 
     @cost("tool")

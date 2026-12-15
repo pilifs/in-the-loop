@@ -304,6 +304,12 @@ CODEX_THREAD=
 if [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
   CODEX_THREAD=$(python3 "$AGENT_CLIENT" thread --session "$SESSION_ID" --cwd "$ROOT" 2>/dev/null) || CODEX_THREAD=
 fi
+# A final review cannot silently switch conversations if its binding disappeared after reservation.
+if [[ -n "${FEATURE_LOOP_REQUIRE_RESUME:-}" ]] &&
+   [[ -n "$FRESH" || ( "$FEATURE_LOOP_REQUIRE_RESUME" != bound && "$FEATURE_LOOP_REQUIRE_RESUME" != "$CODEX_THREAD" ) ]]; then
+  echo "feature-loop.sh: the original domain conversation is unavailable for final review" >&2
+  exit 1
+fi
 thread_line() {
   if [[ "$CLIENT" == agy ]]; then
     echo "Agy conversation $1 carries session $SESSION_ID."
@@ -456,11 +462,14 @@ run_claude() {
   [[ -n "$COMPACT_AT" ]] && compact=(--autocompact "$COMPACT_AT")
   local codex_compact=()
   [[ -n "$COMPACT_AT" ]] && codex_compact=(--compact-at "$COMPACT_AT")
-  local agent_options=()
-  if [[ -n "${FEATURE_LOOP_SINGLE_PARENT:-}" ]]; then
+  local agent_options=() expected_thread=${FEATURE_LOOP_REQUIRE_RESUME:-}
+  if [[ -n "${FEATURE_LOOP_SINGLE_PARENT:-}" || -n "${FEATURE_LOOP_REQUIRE_RESUME:-}" ]]; then
     case "$CLIENT" in
       codex)
         agent_options=(--no-subagents)
+        [[ -z "$fresh" ]] && agent_options+=(--require-thread)
+        ;;
+      agy)
         [[ -z "$fresh" ]] && agent_options+=(--require-thread)
         ;;
       claude) agent_options=(--disallowedTools Agent Task) ;;
@@ -475,6 +484,8 @@ run_claude() {
     # shell may still hold.
     unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" "${!ITL_VIEWER_LIVE_@}" LOOP_CONDUCTOR
     if [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
+      # The wrapper rechecks the selected binding for every turn and strips this variable from the child.
+      [[ -z "$expected_thread" ]] || export FEATURE_LOOP_REQUIRE_RESUME="$expected_thread"
       # The same instruction, through the other client: agent_client.py prints the stream this pipe reads.
       # Compacting is an operation of the client's, not a text the model is sent.
       if [[ "$1" == /compact ]]; then

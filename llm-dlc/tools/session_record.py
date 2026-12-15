@@ -33,7 +33,7 @@ from pathlib import Path
 import queue_state
 
 KEY = "sessions"
-PHASES = ("generate", "setup", "domain", "review")
+PHASES = queue_state.PHASES
 ENDS = ("Stopped", "Ended", "Interrupted")
 HOW_MAX = 220
 
@@ -87,12 +87,11 @@ def _entries(data: dict) -> list[dict]:
 
 
 def _phase_of(entry: str | None, run: str) -> str | None:
-    """A run's phase by the queue's naming, when nothing records it: NAME is the domain run, NAME-setup and
-    NAME-generate the others."""
+    """Infer the phase only for the ordinary NAME or NAME-phase spellings."""
     if entry and run == entry:
         return "domain"
-    for phase in ("setup", "generate"):
-        if entry and run == f"{entry}-{phase}":
+    for phase in PHASES:
+        if phase != "domain" and entry and run == f"{entry}-{phase}":
             return phase
     return None
 

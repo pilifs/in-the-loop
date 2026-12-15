@@ -13,33 +13,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-15T06:37:10.923Z",
-  "duration_seconds": 1435881,
+  "ended": "2026-12-15T07:33:09.784Z",
+  "duration_seconds": 1439240,
   "stats": {
-    "turns": 111,
-    "api_calls": 5439,
-    "tool_calls": 10623,
-    "tool_errors": 237,
+    "turns": 112,
+    "api_calls": 5550,
+    "tool_calls": 10832,
+    "tool_errors": 244,
     "compactions": 13,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 12446909,
-      "output_tokens": 2102594,
-      "cache_read_input_tokens": 1591174901,
+      "input_tokens": 12561963,
+      "output_tokens": 2128590,
+      "cache_read_input_tokens": 1627368902,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5316,
-    "exec": 4981,
+    "Bash": 5420,
+    "exec": 5079,
     "wait": 167,
     "apply_patch": 49,
     "send_message": 45,
-    "followup_task": 20,
-    "spawn_agent": 16,
+    "followup_task": 23,
+    "spawn_agent": 19,
     "request_user_input_async": 11,
     "sleep": 10,
-    "send_message_to_user_async": 8
+    "send_message_to_user_async": 9
   },
   "files_touched": [
     "llm-dlc/tools/redaction_rules.py",
@@ -267,24 +267,24 @@
     {
       "index": 13,
       "started": "2026-12-15T04:42:14.399Z",
-      "ended": "2026-12-15T06:37:10.923Z",
-      "turns": 4,
-      "api_calls": 196,
+      "ended": "2026-12-15T07:33:09.784Z",
+      "turns": 5,
+      "api_calls": 307,
       "usage": {
-        "input_tokens": 267633,
-        "output_tokens": 43506,
-        "cache_read_input_tokens": 34784713,
+        "input_tokens": 382687,
+        "output_tokens": 69502,
+        "cache_read_input_tokens": 70978714,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 262454
+      "peak_context_tokens": 373147
     }
   ],
   "log": {
-    "sha256": "5d6e95f7b1bb64c45f7de7cf881bed4c94889a77f7015ccbee4f63225fd04d5e",
-    "bytes": 58780976,
-    "lines": 41297,
+    "sha256": "d13c0e14d91efc7af2835c3c376d9b85d3c6110903f264a62d97432b2302ca28",
+    "bytes": 59938512,
+    "lines": 42163,
     "gzip_bytes": null,
-    "cutId": "1a074d7b28965429d93f2768cc8416e589b7b407bb5c9fcb4a579b1bbcfa6aee",
+    "cutId": "9189cee7abf6edcd53173e907c5737167901da9bff1013c8e350cd31601ef01d",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7611,6 +7611,14 @@
       "log_sha256": "885e060be5d9b6f32990a93d2a0ade7ecff905506e0a6107f441ef32aa19c92a"
     },
     {
+      "change_id": "myopwsxowplypprzzwnlrulmpwptuqpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return review fixes to the original domain session before landing",
+      "body": "Give the implementing conversation one final cycle in its private workspace when a reviewer changes the work. Skip notes and generated traces alone. Pin both completed controllers and the reviewed head, preserve incomplete edits, and warn and land the clean commits if the session is unavailable or the turn fails. Keep uncertain launches and changed heads pending for reconciliation.\n\nKeep older private queue readers compatible, expose the final run in reports and document the watcher handover. All 150 changed-test suites passed without retry with 2,624 tests executed. Replayed 905 queue transitions without differences and exercised isolated writer recovery, conversation binding and previous-reader compatibility. The test cost lint and retirement checks passed.",
+      "log_sha256": "a822adf60393ac62df6c3d73b70ce3a9e208fbaba3aca16ddfce546b28519676"
+    },
+    {
       "change_id": "zouzwtyzqsqtsztmkpqtntkzzqlvvqsr",
       "commit_id": null,
       "immutable": false,
@@ -7641,6 +7649,14 @@
       "summary": "Job results · 4 passed",
       "body": "Outputs applied for 4 of the 4 job(s). 20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed: passed: 3 passed step(s) in 8m01s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-060922-boot-u01-u05-archive-u05-landed-tests-77718002: passed: 3 passed step(s) in 7m49s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-061504-resolve-6b745a1c8477-u04-build-the-jars: passed: 1 passed step(s) in 9m52s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-061504-resolve-c6ce7d34aa23-u01-build-the-jars: passed: 1 passed step(s) in 11m28s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.",
       "log_sha256": "5d6e95f7b1bb64c45f7de7cf881bed4c94889a77f7015ccbee4f63225fd04d5e"
+    },
+    {
+      "change_id": "unzlnltuplqrtovmyxkklvpszmuupwvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete the private review handoff on the updated Factory line",
+      "body": "Keep the reviewed workflow and the current publication guard together. Match each resumed turn to the actual original conversation, leave interrupted controller exits recoverable, and count only substantive fixes for the final pass. Replay exact durable review annotations and use the same fenced Markdown boundaries when deciding whether to return and when mirroring notes.\n\nThe merge tool combined both session manifests. Verified both parent log inventories and change IDs, replayed 905 transitions without differences, and checked the matching Viewer on synthetic Factory data. The changed run passed 152 of 154 suites, including all review, controller and Viewer tests. The other two exposed a cached miss on the starting line and a race counting completed jobs as running. Those repairs are separate.",
+      "log_sha256": "d13c0e14d91efc7af2835c3c376d9b85d3c6110903f264a62d97432b2302ca28"
     }
   ],
   "logs": {
@@ -8433,6 +8449,15 @@
       "gzip_bytes": 5534961,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/5d3bc85d5a91a7a87a51f615beb2f119c84121db117aea95a4916d8cd2b094ff.jsonl.gz"
     },
+    "5d6e95f7b1bb64c45f7de7cf881bed4c94889a77f7015ccbee4f63225fd04d5e": {
+      "bytes": 58780976,
+      "lines": 41297,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1a074d7b28965429d93f2768cc8416e589b7b407bb5c9fcb4a579b1bbcfa6aee",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
     "5dcffa215aace2e392a3fa37df6117f15d6e07a834eb5520f9a4f2dbc9a63b24": {
       "bytes": 36218343,
       "lines": 16414,
@@ -9209,6 +9234,15 @@
       "lines": 17018,
       "gzip_bytes": 7421813,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/a7d84a30a3a8207173c1585a3ec8dc5ab901cc38cfe5429ab4536e9f84049a7a.jsonl.gz"
+    },
+    "a822adf60393ac62df6c3d73b70ce3a9e208fbaba3aca16ddfce546b28519676": {
+      "bytes": 58760483,
+      "lines": 41261,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bed0768108559ef3abeda7feb256aaef9fb1ccf59cb41144aa39968b4764f73a",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
     },
     "a8310fcdcd73966db088de6ace2cd58764ecf13b5ec46449a0e9a1a1f0e9e4b0": {
       "bytes": 16713579,
@@ -10098,12 +10132,12 @@
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     },
-    "5d6e95f7b1bb64c45f7de7cf881bed4c94889a77f7015ccbee4f63225fd04d5e": {
+    "d13c0e14d91efc7af2835c3c376d9b85d3c6110903f264a62d97432b2302ca28": {
       "url": null,
-      "bytes": 58780976,
-      "lines": 41297,
+      "bytes": 59938512,
+      "lines": 42163,
       "gzip_bytes": null,
-      "cutId": "1a074d7b28965429d93f2768cc8416e589b7b407bb5c9fcb4a579b1bbcfa6aee",
+      "cutId": "9189cee7abf6edcd53173e907c5737167901da9bff1013c8e350cd31601ef01d",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }
