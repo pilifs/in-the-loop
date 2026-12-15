@@ -58,7 +58,7 @@ def opportunities(landings, requests, now, *, quiet=None, bound=1800, views=()):
     """
     times = [row.indexed for row in landings]
     ordered = sorted(requests, key=lambda r: r.created)
-    full = batches = cursor = pos = late = 0
+    full = batches = cursor = pos = late = waiting = 0
     widths, ages, sizes = [], [], []
     published = sorted(source for source, _, _ in views)
     matched = Counter()
@@ -72,13 +72,24 @@ def opportunities(landings, requests, now, *, quiet=None, bound=1800, views=()):
         limit = due = ordered[start].created + bound
         if quiet is not None:
             due = min(limit, ordered[start].created + quiet)
+        batch = []
+        batch_late = 0
         while pos < len(ordered) and ordered[pos].created <= due:
-            if quiet is not None:
-                due = min(limit, ordered[pos].created + quiet)
+            if ordered[pos].rank <= cursor:
+                batch_late += 1
+            else:
+                batch.append(ordered[pos])
+                if quiet is not None:
+                    due = min(limit, ordered[pos].created + quiet)
             pos += 1
         if due > now:
-            pos = start
+            for row in ordered[start:]:
+                if row.rank <= cursor:
+                    late += 1
+                else:
+                    waiting += 1
             break
+        late += batch_late
         end = bisect_right(times, due)
         paths = {p for landing in landings[cursor:end] for p in landing.paths}
         sessions = metric_sessions(paths)
@@ -86,7 +97,6 @@ def opportunities(landings, requests, now, *, quiet=None, bound=1800, views=()):
             full += 1
         else:
             widths.append(len(sessions))
-        batch = ordered[start:pos]
         sizes.append(len(batch))
         ages.extend(due - row.created for row in batch)
         # The first covering input in ancestry order can cover multiple simulated batches.
@@ -102,7 +112,7 @@ def opportunities(landings, requests, now, *, quiet=None, bound=1800, views=()):
     return {
         "opportunities": batches, "full": full, "incrementalSessionCounts": distribution(widths),
         "requestsAtDeadline": distribution(sizes), "requestAgeSeconds": distribution(ages),
-        "alreadyCoveredOnArrival": late, "stillWaiting": len(ordered) - pos,
+        "alreadyCoveredOnArrival": late, "stillWaiting": waiting,
         "coverageComparison": {
             "viewsCoveringMultipleBatches": sum(n > 1 for n in matched.values()),
             "extraBatchesInThoseViews": sum(n - 1 for n in matched.values()),
@@ -228,13 +238,8 @@ class LocalGit(GitPinned):
     def _env(self):
         return {**super()._env(), "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""}
 
-    def volume(self, base):
-        raw = self._git_bytes("show", "--no-ext-diff", "--no-textconv", "--no-renames",
-                              "--format=%ct %P", "--numstat", self.sha)
-        header, _, body = raw.partition(b"\n")
-        when, parent = header.decode().split()
-        if parent != base:
-            raise ValueError("unexpected render parent")
+    @staticmethod
+    def _parse_numstat(body):
         added = removed = binary = 0
         for row in body.strip().splitlines():
             a, d, _ = row.split(b"\t", 2)
@@ -243,7 +248,45 @@ class LocalGit(GitPinned):
             else:
                 added += int(a)
                 removed += int(d)
-        return int(when), added, removed, binary
+        return added, removed, binary
+
+    def volume(self, base):
+        raw = self._git_bytes("show", "--no-ext-diff", "--no-textconv", "--no-renames",
+                              "--format=%ct %P", "--numstat", self.sha)
+        header, _, body = raw.partition(b"\n")
+        when, parent = header.decode().split()
+        if parent != base:
+            raise ValueError("unexpected render parent")
+        return int(when), *self._parse_numstat(body)
+
+    def volumes(self, renders):
+        unique = list(dict.fromkeys(full_sha(revision) for _, revision in renders))
+        stats = {}
+        for i in range(0, len(unique), 100):
+            chunk = unique[i:i + 100]
+            raw = self._git_bytes("show", "--no-ext-diff", "--no-textconv", "--no-renames",
+                                  "--format=%x00%H %ct %P", "--numstat", "--end-of-options",
+                                  *(f"{sha}^{{commit}}" for sha in chunk))
+            chunks = raw.split(b"\0")[1:]
+            if len(chunks) != len(chunk):
+                raise ValueError("incomplete git show volume response")
+            for block in chunks:
+                header, _, body = block.partition(b"\n")
+                parts = header.decode().split()
+                if len(parts) != 3:
+                    raise ValueError("unexpected render parent")
+                sha, when, parent = parts
+                stats[sha] = (parent, int(when), *self._parse_numstat(body))
+        out = []
+        for source, revision in renders:
+            sha = full_sha(revision)
+            if sha not in stats:
+                raise ValueError("missing render commit")
+            parent, when, added, removed, binary = stats[sha]
+            if parent != source:
+                raise ValueError("unexpected render parent")
+            out.append((when, added, removed, binary))
+        return out
 
     def gaps(self, changed):
         """Same-tree pairs for affected sessions. Never open a log."""
@@ -253,7 +296,7 @@ class LocalGit(GitPinned):
             blobs = self.read_many([p + name for p in names.values() for name in ("manifest.json", "metrics.json")])
             for sid, prefix in names.items():
                 pair = [blobs.get(prefix + key) for key in ("manifest.json", "metrics.json")]
-                if any(pair) and coverage_policy.metrics_gap(sid, *(json.loads(b or "null") for b in pair)):
+                if any(b is not None for b in pair) and coverage_policy.metrics_gap(sid, *(json.loads(b or "null") for b in pair)):
                     pending.add(sid)
         return pending
 
@@ -261,12 +304,12 @@ class LocalGit(GitPinned):
 def git_measures(repo, renders, pins, line):
     dates = []
     added = removed = binary = 0
-    for source, revision in renders:
-        at, a, d, b = LocalGit(repo, full_sha(revision)).volume(source)
-        dates.append(at)
-        added += a
-        removed += d
-        binary += b
+    if renders:
+        for at, a, d, b in LocalGit(repo, full_sha(renders[0][1])).volumes(renders):
+            dates.append(at)
+            added += a
+            removed += d
+            binary += b
     changed = re.compile(r"llm-dlc/traces/([A-Za-z0-9_-]+)/(?:manifest|metrics)\.json")
     cursor = incomplete = checked = 0
     pending = set()
@@ -361,7 +404,7 @@ def evidence(line, requests, views, pins, sampled, now):
     pin_ranks = [p[0] for p in pins]
     cursor = 0
     indexed_age, checkpoint_age, pinned_delay = [], [], []
-    for source, out, event in sorted(views):
+    for source, out, event in sorted(views, key=lambda v: (v[0], v[1] == v[0], v[1], v[2])):
         end = bisect_right(ranks, source)
         pi = bisect_right(pin_ranks, out - 1)
         for req in ordered[cursor:end]:

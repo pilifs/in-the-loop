@@ -430,7 +430,10 @@ def land(run, workspace, message, authority, *, attempts=1):
                     if scope and landing.phase_scope(root, run, folder) != scope:
                         raise WriterError("phase ownership changed before retry")
                     scope = landing.phase_scope(root, run, folder)
-                    phase_checks(authority, scope, incoming, old)
+                    try:
+                        phase_checks(authority, scope, incoming, old)
+                    except ValueError as exc:
+                        raise WriterError(str(exc)) from exc
                 candidate = incoming
                 if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
                     words = message or (generated_subject("Merge", name + " into the line"),)

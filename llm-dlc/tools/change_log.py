@@ -5,18 +5,20 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 from urllib.parse import quote
 
+import git_objects
 import review_history
 
 ROOT = "itl/changes/"
 SCHEMA = "itl-change/v1"
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-NAME = re.compile(ROOT + r"([0-9]{4}/(?:0[1-9]|1[0-2]))/([a-z0-9-]+)-([a-f0-9]{16})\.md")
+NAME = re.compile(ROOT + r"([0-9]{4}/(?:0[1-9]|1[0-2]))/([a-z0-9]+(?:-[a-z0-9]+)*)-([a-f0-9]{16})\.md")
 CASE = re.compile(
     r"verification/projects/([a-z0-9-]+)/([a-z0-9_.-]+)/([1-9][0-9]*|releases)/"
     r"([a-f0-9]{40})-([a-f0-9]{40})(?:-landed|-proposed)?(?:/assessments/([a-z0-9-]+))?"
@@ -107,7 +109,7 @@ def review_doc(path, raw, old):
     if case == path or not CASE.fullmatch(case):
         return None
     review = json.loads(raw)
-    if review.get("schema") != "project-pr-review/v1" or review.get("state") != "reported":
+    if not isinstance(review, dict) or review.get("schema") != "project-pr-review/v1" or review.get("state") != "reported":
         return None
     previous = json.loads(old) if old else None
     if review_history.material(review) == review_history.material(previous):
@@ -129,7 +131,8 @@ def review_doc(path, raw, old):
     label = comp["assessment"] or "original assessment"
     scope = f"{comp['repository']} · {label} · {comp['parent'][:12]} to {comp['fix'][:12]}."
     # Public question identifiers help readers find the exact registered scope without copying prose.
-    questions = [q.get("id") for q in review.get("qualifiedQuestions", []) if q.get("role", "").lower() == "intent"]
+    questions = [q.get("id") for q in (review.get("qualifiedQuestions") or [])
+                 if isinstance(q, dict) and (q.get("role") or "").lower() == "intent"]
     if questions and all(isinstance(q, str) and re.fullmatch(r"[a-zA-Z0-9_.-]{1,64}", q) for q in questions):
         scope += " Intent · " + ", ".join(questions[:4]) + (" and others." if len(questions) > 4 else ".")
     return describe("assessment", slug, review_history.subject(review, previous), scope, {path: raw}, case=case)
@@ -147,12 +150,21 @@ def tree(git, rev):
     return result
 
 
-def blob(git, rev, path):
+def _entry_oid(git, rev, path, modes, why):
     item = git("--literal-pathspecs", "ls-tree", "-z", rev, "--", path)
     if not item:
         return None
-    require(item.startswith((b"100644 blob ", b"100755 blob ")), "expected regular file " + path)
-    return git("cat-file", "blob", rev + ":" + path)
+    entries = [e for e in item.split(b"\0") if e]
+    require(len(entries) == 1, why)
+    meta, found = entries[0].split(b"\t", 1)
+    mode, kind, oid = meta.decode().split()
+    require(mode in modes and kind == "blob" and found.decode() == path, why)
+    return oid
+
+
+def blob(git, rev, path):
+    oid = _entry_oid(git, rev, path, ("100644", "100755"), "expected regular file " + path)
+    return None if oid is None else git("cat-file", "blob", oid)
 
 
 def tip(git, names, slug):
@@ -239,8 +251,9 @@ def validate(git, base, candidate):
                 raw = blob(git, rev, path)
                 require(raw is not None and digest(raw) == expected, "evidence differs at " + path)
                 old = blob(git, parents[0], path) if parents else None
-                touched |= old != raw
+                touched |= old != raw and all(blob(git, p, path) != raw for p in parents[1:])
                 if slug.startswith("assessment-"):
+                    require(len(parents) <= 1, "automatic assessment note cannot be introduced at a merge")
                     expected_doc = review_doc(path, raw, old)
                     require(expected_doc and expected_doc == {k: v for k, v in doc.items() if k != "previous"},
                             "automatic assessment differs from review")
@@ -259,13 +272,14 @@ def validate(git, base, candidate):
 def origins(git, rev, name):
     """Locate independent introductions. An unchanged second parent is not a new publication."""
     require(NAME.fullmatch(name), "invalid note name")
-    oid = tree(git, rev).get(name)
+    note_oid = lambda commit: _entry_oid(git, commit, name, ("100644",), "unexpected note path")
+    oid = note_oid(rev)
     require(oid, "note missing at selected commit")
     changes = git("rev-list", "--full-history", rev, "--", name).decode().splitlines()
     for commit in changes:
-        if tree(git, commit).get(name) == oid:
+        if note_oid(commit) == oid:
             parents = git("show", "-s", "--format=%P", commit).decode().split()
-            if all(tree(git, p).get(name) != oid for p in parents):
+            if all(note_oid(p) != oid for p in parents):
                 yield commit
 
 
@@ -298,7 +312,10 @@ def main(argv=None):
     root = Path.cwd().resolve()
 
     def git(*parts):
-        return subprocess.check_output(["git", "--no-replace-objects", *parts], cwd=root)
+        return subprocess.check_output(
+            [*git_objects.git_command(root), "--no-replace-objects", *parts],
+            env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
+        )
 
     try:
         require(not git("rev-parse", "--show-prefix").strip(), "run at the repository root")
@@ -307,6 +324,7 @@ def main(argv=None):
             found = list(origins(git, rev, args.note))
             for commit in found:
                 print(commit)
+            require(found, "no introduction found")
             require(len(found) == 1, "ambiguous introduction")
             return 0
         if args.command == "review":

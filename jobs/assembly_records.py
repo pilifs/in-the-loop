@@ -362,6 +362,9 @@ class _Phase:
         return self._numbers
 
 
+_NOTE_PATH = re.compile(r"itl/changes/[0-9]{4}/(?:0[1-9]|1[0-2])/[a-z0-9]+(?:-[a-z0-9]+)*-([a-f0-9]{16})\.md\Z")
+
+
 def _assessment_note(phase, path):
     # The admission check validates Markdown, digests and history at each producing commit.
     # At landing the phase can have multiple revisions, even of the same review.
@@ -369,15 +372,35 @@ def _assessment_note(phase, path):
         return False
     if phase.origin(path) is not None or (phase.current and phase.current(path) is not None):
         raise ValueError("cannot replace a prior change note " + path)
-    raw = (phase.root / path).read_bytes()
-    doc = json.loads(raw.decode().partition("\n\n```json\n")[2].removesuffix("\n```\n"))
-    own = doc.get("comparison", {})
-    files = doc.get("evidence") or {}
-    if (doc.get("schema") != "itl-change/v1" or doc.get("kind") != "assessment" or own.get("case") != phase.project
+    match = _NOTE_PATH.fullmatch(path)
+    target = phase.root / path
+    if not match or not target.is_file() or (isinstance(target, Path) and target.is_symlink()):
+        raise ValueError("invalid change note path or file type " + path)
+    raw = target.read_bytes()
+    if immutable.digest(raw)[:16] != match[1]:
+        raise ValueError("change note digest differs from filename " + path)
+    try:
+        doc = json.loads(raw.decode().partition("\n\n```json\n")[2].removesuffix("\n```\n"))
+    except ValueError as exc:
+        raise ValueError("invalid change note JSON " + path) from exc
+    if not isinstance(doc, dict):
+        raise ValueError("a phase needs its own changed assessment evidence for " + path)
+    own = doc.get("comparison")
+    files = doc.get("evidence")
+    if (doc.get("schema") != "itl-change/v1" or doc.get("kind") != "assessment"
+            or not isinstance(own, dict) or own.get("case") != phase.project
             or own.get("parent") != phase.pair["before"] or own.get("fix") != phase.pair["after"]
-            or not files or any(not p.startswith(phase.project + "/") or ".." in PurePosixPath(p).parts for p in files)
+            or not isinstance(files, dict) or not (1 <= len(files) <= 16)
+            or any(not isinstance(p, str) or not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{64}", sha)
+                   or "\\" in p or not p.startswith(phase.project + "/") or ".." in PurePosixPath(p).parts
+                   for p, sha in files.items())
             or not (path in phase.verified_notes if phase.verified_notes is not None else phase.changed.intersection(files))):
         raise ValueError("a phase needs its own changed assessment evidence for " + path)
+    if phase.verified_notes is None:
+        for p, sha in files.items():
+            ev = phase.root / p
+            if not ev.is_file() or (isinstance(ev, Path) and ev.is_symlink()) or immutable.digest(ev.read_bytes()) != sha:
+                raise ValueError("a phase needs its own changed assessment evidence for " + path)
     return True
 
 

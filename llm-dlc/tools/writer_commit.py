@@ -191,21 +191,30 @@ def companions(authority, snapshot, parents, paths, folder, only):
     authored = [p for p in paths if p.startswith(change_log.ROOT)]
     covered = set()
     for path in authored:
-        raw = change_log.blob(authority.call, snapshot, path)
-        if raw is None or change_log.blob(authority.call, parents[0], path) is not None:
-            raise WriterError("change notes are append-only: " + path)
-        doc = change_log.parse(path, raw)
+        try:
+            raw = change_log.blob(authority.call, snapshot, path)
+            if raw is None or change_log.blob(authority.call, parents[0], path) is not None:
+                raise WriterError("change notes are append-only: " + path)
+            doc = change_log.parse(path, raw)
+        except (ValueError, TypeError, KeyError) as exc:
+            raise WriterError(f"invalid change record {path}: {exc}") from exc
         if doc["kind"] == "assessment":
             covered.update(doc["evidence"])
         if not set(paths).intersection(doc["evidence"]) and doc["kind"] != "correction":
             raise WriterError("select the evidence in this change as well: " + path)
-    reviews = {path: change_log.blob(authority.call, snapshot, path) for path in paths
-               if path not in covered and path.startswith("verification/projects/") and path.endswith("/review.json")}
+    try:
+        reviews = {path: change_log.blob(authority.call, snapshot, path) for path in paths
+                   if path not in covered and path.startswith("verification/projects/") and path.endswith("/review.json")}
+    except (ValueError, TypeError, KeyError) as exc:
+        raise WriterError(f"invalid review file: {exc}") from exc
     if not authored and any(p == "verification/findings.md" or p.endswith("/cache-review.json") for p in paths):
         print("Consider a change note for a substantive outcome (change_log.py note).", file=sys.stderr)
     if not reviews:
         return []
-    notes = change_log.reviews(authority.call, parents[0], snapshot, reviews)
+    try:
+        notes = change_log.reviews(authority.call, parents[0], snapshot, reviews)
+    except (ValueError, TypeError, KeyError) as exc:
+        raise WriterError(f"invalid change record: {exc}") from exc
     extra = []
     for name, raw in notes.items():
         if only is not None:
@@ -215,7 +224,7 @@ def companions(authority, snapshot, parents, paths, folder, only):
         print("Adding assessment change " + name, file=sys.stderr)
         jj(folder, "sparse", "set", "--add", name, snapshot=True)
         path = folder / name
-        if path.resolve() != path.absolute():
+        if path.resolve() != folder.resolve() / name:
             raise WriterError("change note leaves its private candidate")
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("xb") as output:

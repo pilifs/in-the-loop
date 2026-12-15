@@ -257,8 +257,8 @@ def apply(services, authority, event):
                     return "a newer review generation owns publication"
 
             path = str(case / "review.json")
-            previous = (json.loads(authority.call("cat-file", "blob", before + ":" + path))
-                        if authority.call("--literal-pathspecs", "ls-tree", before, "--", path) else None)
+            prior_raw = change_log.blob(authority.call, before, path)
+            previous = json.loads(prior_raw) if prior_raw is not None else None
             attestation = {**manifest, "handler": HANDLER, "case": case.as_posix()}
             notes = change_log.reviews(authority.call, before, cmd["payload"]["source"], {path: files[path]})
             if notes:
@@ -270,13 +270,14 @@ def apply(services, authority, event):
                 json.dumps(attestation, sort_keys=True).encode(),
                 replace=False,
             )
+            body = "Review " + path + ("\n" + "\n".join(sorted(notes)) if notes else "")
             result = writer_outputs.publish(
                 authority,
                 services,
                 publication,
                 before,
                 files,
-                review_history.subject(review, previous) + "\n\nReview " + path + "\n" + "\n".join(notes),
+                review_history.subject(review, previous) + "\n\n" + body,
                 fence=fence,
                 manifest=identity,
             )

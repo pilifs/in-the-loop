@@ -21,7 +21,8 @@ def outcome(review):
         return "Partial result"
     if grade == "source scope established":
         return "Source scope established"
-    questions = [q for q in review.get("qualifiedQuestions", []) if q.get("role", "").lower() == "intent"]
+    questions = [q for q in (review.get("qualifiedQuestions") or [])
+                 if isinstance(q, dict) and (q.get("role") or "").lower() == "intent"]
     if grade in ("covered", "established") and questions and all(q.get("verdict") == "established" for q in questions):
         if review.get("pairedProductProofs") and all(q.get("pairedFormal") is True for q in questions):
             return "Paired proof within registered bounds"
@@ -29,8 +30,9 @@ def outcome(review):
             return "Prediction matched in finite JVM observations"
     if grade is None:
         # Legacy assessments recorded a pair of sides on each claim instead of qualifiedQuestions.
-        intents = [c.get("sides", {}) for c in review.get("claims", []) if c.get("role", "").lower() == "intent"]
-        kinds = {side.get("kind") for sides in intents for side in sides.values()}
+        intents = [c.get("sides") or {} for c in (review.get("claims") or [])
+                   if isinstance(c, dict) and (c.get("role") or "").lower() == "intent" and isinstance(c.get("sides") or {}, dict)]
+        kinds = {side.get("kind") for sides in intents for side in sides.values() if isinstance(side, dict)}
         if intents and all(set(sides) == {"parent", "fix"} for sides in intents):
             if kinds == {"finite original JVM"}:
                 return "Finite JVM observations recorded"
@@ -41,13 +43,18 @@ def outcome(review):
 
 def material(review):
     """Changes to the collector location and elapsed time alone do not change an assessment."""
-    if not review or review.get("state") != "reported":
+    if not isinstance(review, dict) or review.get("state") != "reported":
         return None
-    metrics = {k: v for k, v in review.get("metrics", {}).items() if not k.endswith("Seconds")}
+    raw_metrics = review.get("metrics")
+    metrics = {k: v for k, v in raw_metrics.items() if not k.endswith("Seconds")} if isinstance(raw_metrics, dict) else {}
+    raw_attempts = review.get("attempts")
+    attempts = [
+        {k: v for k, v in row.items() if k not in ("state", "wallSeconds", "finishedAt")} if isinstance(row, dict) else row
+        for row in (raw_attempts if isinstance(raw_attempts, list) else ())
+    ]
     return {k: v for k, v in review.items() if k not in ("attempts", "metrics", "previousReport")} | {
         "metrics": metrics,
-        "attempts": [{k: v for k, v in row.items() if k not in ("state", "wallSeconds", "finishedAt")}
-                     for row in review.get("attempts", [])]
+        "attempts": attempts,
     }
 
 

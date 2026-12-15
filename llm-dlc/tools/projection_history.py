@@ -88,7 +88,8 @@ def technical_log(root, revision):
     fields = iter(raw.removesuffix(b"\0").split(b"\0") if raw else ())
     for sha, parents, subject, labels in zip(fields, fields, fields, fields, strict=True):
         commit, parent = sha.decode("ascii"), parents.decode("ascii")
-        if (subject == SUBJECT.encode() and labels == trailers(parent).encode()
+        if (parent and " " not in parent and subject == SUBJECT.encode()
+                and labels == trailers(parent).encode()
                 and pure_metrics(root, parent, commit, labelled=True)):
             continue
         yield commit, subject.decode(errors="replace")
@@ -101,6 +102,8 @@ def main(argv=None):
     try:
         for commit, subject in technical_log(Path.cwd(), args.revision):
             print(commit[:12], subject)
+    except BrokenPipeError:
+        return
     except subprocess.CalledProcessError as exc:
         parser.error(exc.stderr.decode(errors="replace").strip())
     except (subprocess.TimeoutExpired, OSError, ValueError) as exc:

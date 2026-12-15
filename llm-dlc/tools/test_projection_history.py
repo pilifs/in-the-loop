@@ -122,6 +122,9 @@ class MetricsHistory(unittest.TestCase):
                 self.assertFalse(history.pure_metrics(".", parent, commit))
         with mock.patch.object(history, "_git", side_effect=OSError):
             self.assertFalse(history.pure_metrics(".", parent, commit))
+        with mock.patch.object(history, "technical_log", return_value=[(commit, "Example")]), \
+                mock.patch("builtins.print", side_effect=BrokenPipeError):
+            history.main(["HEAD"])
 
 
 if __name__ == "__main__":

@@ -105,6 +105,17 @@ class MetricsReport(unittest.TestCase):
         self.assertEqual(row["fromIndexToRequestSeconds"]["max"], 80)
         self.assertEqual(row["fromRequestToIndexedRenderSeconds"]["count"], 1)
         self.assertEqual(row["sampledViewToPinSeconds"]["max"], None)
+        # A delayed already-covered request inside an open batch or unexpired tail must not extend due or skew owners.
+        h.request("three", "input-c", 175)
+        h.request("four", "input-d", 215, delay=20)
+        h.land("pub2", 225, ["llm-dlc/index.json"], submission="projection/pub2")
+        h.view("input-c", "input-d", "pub2")
+        h.request("five", "input-e", 228)
+        sim = report.report(self.path, now=240)["simulation"]["quiet45Bound120"]
+        self.assertEqual((sim["opportunities"], sim["alreadyCoveredOnArrival"], sim["stillWaiting"]), (2, 2, 1))
+        self.assertEqual(sim["requestAgeSeconds"]["max"], 45)
+        self.assertEqual(sim["requestsAtDeadline"]["count"], 2)
+        self.assertEqual(sim["coverageComparison"]["batchesSpanningMultipleViews"], 0)
 
     def test_observe_transfer_retry_then_lease_and_no_op_without_acknowledging_any_work(self):
         h = self.history
@@ -212,6 +223,12 @@ class ConfirmedCoverage(test_checkpoint.Sandbox):
         output = "llm-dlc/traces/s1/metrics.json"
         rendered = self.commit("render", {output: json.dumps({
             **common, "source": {"log_sha256": "digest", "redaction_policy": 9}, "totals": {}, "by_day": []})})
+        source2 = self.commit("input2", {"llm-dlc/traces/s2/manifest.json": json.dumps({
+            "session_id": "s2", "redaction_policy": 9, "log": {"sha256": "digest2"}})})
+        output2 = "llm-dlc/traces/s2/metrics.json"
+        rendered2 = self.commit("render2", {output2: json.dumps({
+            "session_id": "s2", "redaction_policy": 9, "source": {"log_sha256": "digest2", "redaction_policy": 9},
+            "totals": {}, "by_day": []})})
         with Ledger(path) as ledger:
             h = Sample(ledger, base)
             h.request("s1", source, 100)
@@ -219,14 +236,19 @@ class ConfirmedCoverage(test_checkpoint.Sandbox):
             h.land(rendered, 150, [output], submission="projection/" + rendered)
             h.view(source, source, rendered)
             h.pin()
+            h.request("s2", source2, 160)
+            h.land(rendered2, 165, [output2], submission="projection/" + rendered2)
+            h.view(source2, source2, rendered2)
         measured = report.report(path, self.root, now=170)["git"]
-        self.assertEqual((measured["linesAdded"], measured["linesRemoved"]), (1, 0))
+        self.assertEqual((measured["linesAdded"], measured["linesRemoved"]), (2, 0))
         self.assertEqual(measured["occupiedUtcBucketsByCommitTime"]["30"], 1)
         self.assertEqual(measured["changedSessionPairsChecked"], 2)
         self.assertEqual(measured["checkpointsWithPairGaps"], 1)
         changed = self.commit("stale digest", {"llm-dlc/traces/s1/manifest.json": json.dumps({
             **common, "log": {"sha256": "different"}})})
         self.assertEqual(report.LocalGit(self.root, changed).gaps(["s1"]), {"s1"})
+        with self.assertRaisesRegex(ValueError, "unexpected render parent"):
+            report.LocalGit(self.root, rendered2).volumes([(source, rendered2)])
 
 
 if __name__ == "__main__":

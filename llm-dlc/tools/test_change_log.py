@@ -7,7 +7,7 @@ import unittest
 from unittest import mock
 
 import change_log as notes
-from commit_writer import Authority
+from commit_writer import Authority, WriterError
 import finding_numbers
 import review_history
 import sync
@@ -120,6 +120,19 @@ class History(Sandbox):
         competing = self.commit("Two versions")
         with self.assertRaisesRegex(ValueError, "competing"):
             notes.validate(authority.call, base, competing)
+        # A merge cannot fabricate a note for evidence carried unchanged from a side branch.
+        self.jj("new", base)
+        side_only = self.commit("Side edit without note", {"lib/side.txt": "side"})
+        self.jj("new", base)
+        main_only = self.commit("Main edit", {"lib/main.txt": "main"})
+        self.jj("new", main_only, side_only)
+        side_note, side_raw = notes.render(
+            notes.describe("capability", "side-only", "Side only", "Carried unchanged.", {"lib/side.txt": b"side"}),
+            "2026/12",
+        )
+        fabricated = self.commit("Merge with fabricated note", {side_note: side_raw})
+        with self.assertRaisesRegex(ValueError, "no supporting change"):
+            notes.validate(authority.call, main_only, fabricated)
 
     @cost("tool")
     def test_retries_keep_one_note_and_a_return_to_the_old_grade_gets_a_successor(self):
@@ -172,6 +185,19 @@ class History(Sandbox):
         (self.root / comparison).write_text(json.dumps(dict(pair, after="f" * 40)))
         with self.assertRaisesRegex(ValueError, "own changed"):
             assembly_records.phase_outputs(self.root, scope, lambda _: None, [*added, REVIEW])
+        # Direct phase_outputs checks filename digest and evidence bytes; malformed authored notes become WriterError.
+        (self.root / comparison).write_text(json.dumps(pair))
+        (self.root / REVIEW).write_bytes(b'{"tampered": true}')
+        with self.assertRaisesRegex(ValueError, "own changed"):
+            assembly_records.phase_outputs(self.root, scope, lambda _: None, [*added, REVIEW])
+        (self.root / REVIEW).write_bytes(raw)
+        bad_note = "itl/changes/2026/12/bad-note-0000000000000000.md"
+        (self.root / bad_note).write_bytes(b"not valid markdown")
+        with self.assertRaisesRegex(ValueError, "digest differs"):
+            assembly_records.phase_outputs(self.root, scope, lambda _: None, [bad_note, REVIEW])
+        bad_snap = self.commit("Bad note", {bad_note: b"not valid markdown"})
+        with self.assertRaisesRegex(WriterError, "invalid change record"):
+            writer_commit.companions(authority, bad_snap, [source], [bad_note], None, None)
 
 
 if __name__ == "__main__":

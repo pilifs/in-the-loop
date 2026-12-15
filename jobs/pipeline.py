@@ -5234,6 +5234,8 @@ def collect_locked(args, config):
             kept_result = json.loads((layout.find_result(ROOT, job_id) / "result.json").read_text())
         except (OSError, ValueError, TypeError):
             continue
+        if not isinstance(kept_result, dict):
+            continue
         was = kept_result.get("collected") or {}
         earlier.append(job_id)
         outcomes[job_id] = collect_outcome(job_id, kept_result)
@@ -5480,7 +5482,7 @@ def release_staged(capture, config, job_id, src, dest, collected, staged, sealed
 def collect_outcome(job_id, result):
     """Keep only public labels and job status. A process can pass without delivering
     a required output, and a passed job can refute a claim."""
-    if result.get("id") != job_id:
+    if not isinstance(result, dict) or result.get("id") != job_id:
         return "unknown", None, None
     status = result.get("status")
     if status not in STATUS_ORDER and status != "incomplete":
@@ -5501,6 +5503,8 @@ def collect_outcome(job_id, result):
 def collect_subject(outcomes):
     """Describe exactly the jobs owed a commit. Only name a range of unique,
     contiguous numbered rows of one batch, never an inferred run or verdict."""
+    if not outcomes:
+        return "Job results"
     counts = Counter(status for status, _, _ in outcomes.values())
     order = ("passed", "failed", "timeout", "out-of-memory", "error", "cancelled", "incomplete", "unknown")
     totals = ", ".join(f"{counts[s]} {s}" for s in order if counts[s])
@@ -5519,7 +5523,7 @@ def collect_subject(outcomes):
     label = first
     if len(rows) > 1:
         if (not re.fullmatch(r"[a-zA-Z][0-9]{1,6}", first)
-                or any(len(row) != len(first) or row[0] != first[0] or not row[1:].isdigit() for row in rows)
+                or any(len(row) != len(first) or row[0] != first[0] or not (row[1:].isascii() and row[1:].isdigit()) for row in rows)
                 or int(last[1:]) - int(first[1:]) + 1 != len(rows)):
             return fallback
         label = f"{first.upper()}–{last.upper()}"
