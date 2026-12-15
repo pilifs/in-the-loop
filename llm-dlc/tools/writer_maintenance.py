@@ -113,7 +113,7 @@ def _record(authority, generation, source, proposals, now):
                 continue
             state = outcome.get("state")
             row = {"generation": generation, "source": source, "at": now, "action": action,
-                   "input": key([action, proposal.get("key")]),
+                   "input": key([action, proposal.get("key"), proposal.get("requests")]),
                    "state": state if state in ("confirmed", "attempted", "deferred", "uncertain",
                                                "failed", "blocked") else "observed"}
             rows.append(row)
@@ -174,13 +174,22 @@ def tend(authority, grant, code_ok):
     if (queue_state.watcher_root(authority.root) != authority.root.resolve()
             or authority.mode()["mode"] != "active" or selected(authority) != grant):
         return {"state": "stale-owner"}
+    snapshot = queue_keeping.queue(authority.root)
+    next_due = None
+    if snapshot and queue_keeping.batch_settling(snapshot):
+        from datetime import datetime
+        next_due = min(datetime.fromisoformat(r["result"]["finishedAt"]).timestamp()
+                       for r in snapshot["jobs"] if queue_keeping._local_finish(r)) + queue_keeping.COLLECTION_WINDOW
     if mode == "shadow":
-        snapshot = queue_keeping.queue(authority.root)
         if snapshot is None:
             return {"state": "pipeline-unavailable"}
-        proposed = queue_keeping.proposals(authority.root, snapshot, automatic=True)
+        rows = {r["id"]: r for r in snapshot["jobs"]}
+        proposed = [eligible for p in queue_keeping.proposals(authority.root, snapshot, automatic=True)
+                    if (eligible := queue_keeping.delegated(authority.root, p, rows, snapshot))]
+        if selected(authority) != grant:
+            return {"state": "stale-owner"}
         _record(authority, grant["generation"], "shadow", [(p, {}) for p in proposed], time.time())
-        return {"state": "shadow", "proposed": len(proposed)}
+        return {"state": "shadow", "proposed": len(proposed), "nextDue": next_due}
 
     def authorize(proposal):
         # Called at each owner under the default workspace lock, including recovery.
@@ -189,8 +198,10 @@ def tend(authority, grant, code_ok):
 
     if not code_ok():
         return {"state": "restart-required"}
-    result = queue_keeping.keep(authority.root, service=True, actions=grant["actions"], authorize=authorize)
+    result = queue_keeping.keep(authority.root, service=True, actions=grant["actions"], authorize=authorize,
+                                status=snapshot)
     outcomes = (result or {}).get("outcomes", [])
     counts = Counter(row["state"] for row in outcomes)
-    return {"state": "attention" if set(counts) & {"failed", "blocked", "uncertain"} else "checked",
-            "outcomes": dict(counts)}
+    return {"state": "attention" if set(counts) & {"failed", "blocked", "uncertain", "deferred"} else "checked",
+            "nextDue": next_due, "outcomes": dict(counts), "reasons": dict(Counter(row["reason"] for row in outcomes)),
+            "timing": [dict(action=row["action"], **row["seconds"]) for row in outcomes if "seconds" in row]}

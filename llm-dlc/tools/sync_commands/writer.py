@@ -240,6 +240,14 @@ def run(services: Services, argv: list[str]) -> int:
     serve.add_argument("consumer", choices=(*writer_effects.CONSUMERS, "maintenance"))
     serve.add_argument("--interval", type=float, default=15)
     serve.add_argument("--once", action="store_true")
+    serve.add_argument("--handover", action="store_true", help="allow maintenance one preflighted restart on admitted code")
+    import writer_maintenance
+    verification = commands.add_parser("verification", help="inspect or delegate routine verification work",
+        description="Verification is watcher-only by default. Shadow compares proposals. Execute delegates only named "
+                    "operations for current owners. Watcher revokes all grants. Ordinary polling is independent.")
+    verification.add_argument("mode", choices=("status", *writer_maintenance.MODES))
+    verification.add_argument("--action", dest="operations", choices=writer_maintenance.ACTIONS, action="append", default=[],
+                              help="in execute mode repeat for each operation authorized by the operator")
     poll = commands.add_parser("polling", help="inspect or explicitly configure cross-turn queue authority")
     poll.add_argument("mode", choices=["status", "armed", "watcher-only", "stopped"])
     poll.add_argument("--queue", required=True)
@@ -336,6 +344,15 @@ def run(services: Services, argv: list[str]) -> int:
             )
         elif args.action == "work":
             result = {"receipts": writer_effects.consume(services, writer, args.consumer, args.limit)}
+        elif args.action == "verification":
+            if args.mode == "status":
+                if args.operations:
+                    raise WriterError("use --action only with execute")
+                result = writer_maintenance.status(writer)
+            else:
+                if not services.state.person_at_terminal():
+                    raise WriterError("verification delegation requires the operator at their terminal")
+                result = writer_maintenance.configure(writer, args.mode, args.operations)
         elif args.action == "polling":
             import writer_polls
 
@@ -352,25 +369,23 @@ def run(services: Services, argv: list[str]) -> int:
             import time
             import writer_polls
 
-            if args.interval <= 0:
+            import math
+            if not math.isfinite(args.interval) or args.interval <= 0:
                 raise WriterError("consumer interval must be positive")
+            if args.handover and (args.consumer != "maintenance" or args.once):
+                raise WriterError("--handover requires continuous maintenance")
             if not args.once:
                 _log_serve(sys.stdout, args.consumer, f"started interval={args.interval:g}s")
             try:
-                while True:
+                if args.consumer == "maintenance":
+                    import writer_service
+                    service = writer_service.Service(writer, args.interval, auto=args.handover)
+                    result = service.run(services, sys.argv, once=args.once,
+                                         log=lambda message: _log_serve(sys.stdout, args.consumer, message))
+                while args.consumer != "maintenance":
                     if args.consumer == "poll" and writer.mode()["mode"] == "active":
                         writer_polls.due(writer, args.interval)
-                    if args.consumer == "maintenance":
-                        import writer_maintenance
-                        writer.baseline()
-                        writer_maintenance.write(writer.directory / writer_maintenance.HEALTH, {
-                            "schema": "maintenance-health/v1", "state": "active", "heartbeat": time.time(),
-                            "interval": args.interval, "verification": "watcher", "operation": "deliveries",
-                        })
-                        writer_upcoming.refresh(writer, wait=args.once)
-                        rows = writer_effects.maintenance(services, writer)
-                    else:
-                        rows = writer_effects.consume(services, writer, args.consumer, 1)
+                    rows = writer_effects.consume(services, writer, args.consumer, 1)
                     if args.once:
                         result = {"receipts": rows}
                         break

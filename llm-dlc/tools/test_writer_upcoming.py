@@ -1,5 +1,6 @@
 """Observer contract on disposable writer refs, queue files, clocks and spools."""
 import argparse
+import contextlib
 import json
 import subprocess
 from pathlib import Path
@@ -279,7 +280,7 @@ class PrivateCache(unittest.TestCase):
             replacement.replace(index)
             self.assertEqual(read()["state"], "unknown")
             path = writer.directory / upcoming.CACHE
-            with sqlite3.connect(path) as db:
+            with contextlib.closing(sqlite3.connect(path)) as db, db:
                 db.execute("UPDATE header SET meta='{}'")
             self.assertEqual(read()["state"], "unknown")
             path.unlink()

@@ -75,7 +75,8 @@ def jobs_signal(root):
     return key([_stat(p) for p in (
         *(state / x for x in ("results", "claims", "runner.json", "last-collect.json", "assembly-staging", "job-times.jsonl",
                               "drain.json", "assembly-budget.json", "families.json", "collected-not-committed.json", "nudge")),
-        *(store / x for x in ("verification-collect-through", "verification-staged.json", "verification-runner.lock", "verification-families.json")),
+        *(store / x for x in ("verification-collect-through", "verification-staged.json", "verification-runner.lock",
+                                     "verification-drain.json", "verification-families.json")),
         root / "jobs/pipeline.py", root / "verification/priorities.json")])
 
 

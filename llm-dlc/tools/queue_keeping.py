@@ -357,6 +357,11 @@ def ensure_runner(root: Path, status: dict, *, run=None, operation=None) -> dict
                or runner.get("atWork") or (runner.get("elsewhere") or {}).get("pid"))
     if at_work:
         if set(waiting).difference(saved.get("nudged", [])):
+            if (saved.get("restricted") and alive(saved.get("pid"))
+                    and set(waiting).difference(saved.get("jobs", []))):
+                if operation:
+                    operation.update(scopedRunner=True)
+                return None
             if operation:
                 operation.guard()
             reply = nudge(root)
@@ -375,7 +380,7 @@ def ensure_runner(root: Path, status: dict, *, run=None, operation=None) -> dict
         operation.update(spawning=True)
     selected = waiting if operation and operation.owner == "the maintenance service" else []
     pid = detached([sys.executable, str(pipeline_path(root)), "run", *selected], root, log_path)
-    started = {"pid": pid, "started": conductor.now(), "jobs": waiting}
+    started = {"pid": pid, "started": conductor.now(), "jobs": waiting, "restricted": bool(selected)}
     _write_watch_runner(root, {**started, "nudged": waiting})
     if run:
         run.update(runner=started, nudged=waiting)
@@ -626,7 +631,8 @@ def _perform(operation, status, *, run, service):
         else:
             if started := ensure_runner(operation.root, status, run=run, operation=operation):
                 done["runner"] = started
-            reason = "runner-started" if done else "runner-present"
+            reason = ("runner-scope" if operation.pending.get("scopedRunner") else
+                      "runner-started" if done else "runner-present")
     return done, reason
 
 
@@ -647,7 +653,8 @@ def _handle(root, operation, status, service, run):
                            ("commitReported", "committed-check-failed")):
             if done.get(name):
                 issues.append(_outcome(plan, "failed", code, detailDigest=key(done[name])))
-        outcome = _outcome(plan, "confirmed" if reason != "no-resolution" else "attempted", reason)
+        state = {"no-resolution": "attempted", "runner-scope": "deferred"}.get(reason, "confirmed")
+        outcome = _outcome(plan, state, reason)
         if done.get("collected"):
             _mail(operation.state, status, done["collected"], run)
         operation.state["pending"].pop(action, None)
@@ -714,9 +721,24 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
             keeper_receipts.save(root, state)
         rows = {row["id"]: row for row in status["jobs"]}
         plans = {p["action"]: p for p in proposals(root, status, automatic=automatic)}
-        for action in ("collect", "runner", "resolve"):
+        refresh = False
+        for action in (("collect", "resolve", "runner") if service else ("collect", "runner", "resolve")):
             if action not in actions:
                 continue
+            if refresh and (action in plans or action in state["pending"] or
+                            action == "runner" and report.get("admitted")):
+                # A long collection or a resolution commit may have changed
+                # drain, family, attempt, requester, or the live runner.
+                status = queue(root)
+                if not status:
+                    issue = _outcome(_proposal("view", {}, []), "failed", "pipeline-unavailable")
+                    report["outcomes"].append(issue)
+                    if keeper_receipts.observe(root, state, "view", [issue], audience=not service):
+                        report["queueError"] = "Verification queue unavailable. Inspect jobs/pipeline.py status."
+                    break
+                rows = {row["id"]: row for row in status["jobs"]}
+                plans = {p["action"]: p for p in proposals(root, status, automatic=automatic)}
+                refresh = False
             plan = plans.get(action)
             if pending := state["pending"].get(action):
                 # Reconcile before taking a new selection. Never authorize a
@@ -747,6 +769,7 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
             owner = ("the maintenance service" if service else f"the watcher of the {run.name} run" if run
                      else "the queue watcher (`brief_queue.py watch`)")
             operation = keeper_receipts.Operation(root, state, plan, owner, guard)
+            refresh = True
             began = time.monotonic()
             done, outcomes = _handle(root, operation, status, service, run)
             outcomes[0]["seconds"] = {"lockWait": locked - waiting, "decision": began - locked,

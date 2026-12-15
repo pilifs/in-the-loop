@@ -893,6 +893,10 @@ The comparison takes about 0.1 s on this repository. The render reads every trac
 (both measured 2026-12-03), while the landing holds the line's locks, so it runs only when a script was added or
 removed, which is what the test fails on.
 
+## Maintenance during watcher absences
+
+The operator can use the [staged pilot](loops/maintenance-operations-results.md#pilot-and-rollback) after admission. Inspect `python3 llm-dlc/tools/sync.py writer verification status` and `python3 llm-dlc/tools/sync.py writer upcoming --attention`. A disabled grant leaves watcher tending available. With delegation, check the job's current attempt and canonical receipt before any manual intervention. If a runner start is uncertain, inspect existing claims and the runner before considering a replacement. A new service invocation cannot clear it. If code drift stops the service, inspect the integration checkout for edits, preserve them and refresh to the admitted implementation. Restart maintenance there only after ownership is clear.
+
 ## Where a landing spent its time
 
 On a line with a local commit writer, an accepted submission has already advanced the canonical ref. If the

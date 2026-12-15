@@ -707,6 +707,22 @@ to the writer. Launch, polling and public delivery retain their own controls.
 Temporary writer workspaces and renderers use the worker's disk scratch. When `TMPDIR` is absent or points
 under `/tmp`, the writer uses `in-the-loop/writer-tmp` under the user's cache directory.
 
+#### Maintenance verification grant
+
+The integration operator uses `python3 llm-dlc/tools/sync.py writer verification MODE`. Inspection works from another colocated checkout with `status`. Only a person at the integration terminal changes the setting. The grant lives outside the work list. A selected command records the generation. A local seal must match that command, installation, database identity and writer control generation. Pause, restore or replacement can invalidate it. Reissue the setting after inspecting the new boundary. Changing ordinary polling grants no verification actions.
+
+| Mode | Verification work between watcher calls |
+| --- | --- |
+| `watcher` (default) | Neither verification proposals nor effects. Existing wait, watch, explicit flush, delivery workers and independent polling continue. |
+| `shadow` | Read the current pipeline and compare scoped proposal hashes with actual watcher outcomes. Keep at most 128 observations locally. No effect, queue write, delivery or acknowledgement from these proposals. |
+| `execute --action collect` | Recheck eligible finishes, freeze outputs, admit matching files and release verified stages. Report skips and withheld results to their owner. |
+| `execute --action collect --action resolve` | Also admit exact, unanswered, authorized readiness operations. |
+| `execute --action collect --action resolve --action runner` | Also start one runner for the selected jobs or nudge an existing runner. A scoped runner cannot widen its selection. |
+
+Each execute selection replaces the last one. Any nonempty subset of the three actions is allowed. The operator can always choose `watcher` to wait out the lock holder, invalidate its generation and resume through the existing watchers. An absent owner, stopped run, stale generation, mixed-ownership resolution or disabled verification stays outside the grant. Attention, uncertainty and the run mailbox survive a service restart. Neither mode authorizes approval of a source, reopening blocked work, lease rescue, model dispatch or continuation.
+
+Use `sync.py writer verification status` to compare the heartbeat, operation, last pass, backlog age, active selection, loaded code and admitted code. A dirty implementation, old schema or failed preflight needs the operator. A continuous `sync.py writer serve maintenance --handover` may replace its process once, after current work settles, a clean implementation on the admitted line loads in a fresh interpreter, and the generation and digest still agree. Otherwise refresh the integration checkout and restart the service manually. A restart never retries blocked rows.
+
 #### Shared verification keeper
 
 The single-run and queue watcher share the same proposals, input checks and operation journal. The pipeline owns job eligibility, family selection, staging and release. The keeper serializes work on the default checkout and defers an action outside its scope. Calls carry the exact job selection or the request keys and requester digest. A completed submission is identified by its `keeper/ACTION/DIGEST` key, canonical ancestry and file inventory. The keeper records a failing follow-up check separately. A conflicting inventory, unavailable queue, unresolved submission or unknown runner start needs inspection. A watcher can inspect current issues without consuming notices through the work list. Normal watcher observations consume new notices and the originating run receives its own completed jobs. Operator-only source decisions stay open. See [collection and recovery](../jobs/README.md#the-family-gate).
