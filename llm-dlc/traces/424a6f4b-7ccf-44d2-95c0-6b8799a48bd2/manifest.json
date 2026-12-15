@@ -227,6 +227,14 @@
       "log_sha256": "cddfef12120ee4ef4671a2917baa99a39ec96f16f1362f8028c9e94aef483b94"
     },
     {
+      "change_id": "suyrrqlrrnorknvolxworntwpwqpqott",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden finding confirmation workflow, writer choice, and export bounds",
+      "body": "Preserve earlier trigger polarity (triggerReason) on public assessments so reassessment rows using outcome-only sides remain eligible in the viewer, clear pre-withdrawal public summaries on later republication, reject all ASCII control characters in receipt references, and guard null control sides and non-string/non-HTTPS validation inputs in finding_reports.py. Read the canonical writer line via writer_projections.choose for human filing choices, validate choice payloads and group completeness on admission, create parent directories before writing decisions in _confirmed, and copy control receipts and proposal input files during visible_case / preview --prepare.\n\nAlso clear positive summaries when public_assessment downgrades a row with missing receipts or invisible group members, include newly added plan.json files in exporter inputs and snapshot provenance, avoid caching empty issue_paths/issue_sessions on unavailable reads, split _materialize_candidates from candidate_outputs to eliminate redundant review-candidates.md renders during writer commands, prune runs/ during review_candidates.reviews traversal, and reuse joined/file-digest caches across preview and attach.\n\nVerified with 146/146 changed Python suites (2,549 tests, 0 skipped, clean-pass, no retries), test_costs.py lint, retired.py check, review_candidates.py render --check, and the 22-entry pilot.json preview check.",
+      "log_sha256": "2594ba3fb171b829f33152ace97fe56377afad0a490754f08e3cc0de97a88188"
+    },
+    {
       "change_id": "xtluqqzrtzrylzqrouqlxzqzpqrlkxrp",
       "commit_id": null,
       "immutable": false,
@@ -374,6 +382,33 @@
       "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
       "generation": 1
     },
+    "2594ba3fb171b829f33152ace97fe56377afad0a490754f08e3cc0de97a88188": {
+      "bytes": 3651003,
+      "lines": 705,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2fca15aaeee732109da8d5d7603e8be1462aa8e4ff368ac3afa963a5861cac14",
+      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
+      "generation": 1
+    },
+    "3d94ac43e43f2fe2a50492ad633fba93ac493ef0c539b72f8202d8812495608d": {
+      "bytes": 3677272,
+      "lines": 717,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7749d60a1e9d1b69f86cee33c32325577c3735112aafad222af9f2d26c4d0e09",
+      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
+      "generation": 1
+    },
+    "3f2c56f8d92a46706c7872814bfdacfbbb8d09f8b7d160064e06e3ffb6d3130e": {
+      "bytes": 3676970,
+      "lines": 715,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a00ff0472b91baf6a70f0b77082c9e1b55552438fe7ef285bc82dac9f603ff2f",
+      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
+      "generation": 1
+    },
     "8919b73dbd5853a1a6488aabbfe0a8a0bdbcbfd272c995fc1736a08e9aedbddd": {
       "bytes": 1072147,
       "lines": 194,
@@ -398,24 +433,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "729831edd7fca75a2174da0f2e68b823e03b5b53c7d582911cac96b3a826102b",
-      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
-      "generation": 1
-    },
-    "3f2c56f8d92a46706c7872814bfdacfbbb8d09f8b7d160064e06e3ffb6d3130e": {
-      "url": null,
-      "bytes": 3676970,
-      "lines": 715,
-      "gzip_bytes": null,
-      "cutId": "a00ff0472b91baf6a70f0b77082c9e1b55552438fe7ef285bc82dac9f603ff2f",
-      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
-      "generation": 1
-    },
-    "3d94ac43e43f2fe2a50492ad633fba93ac493ef0c539b72f8202d8812495608d": {
-      "url": null,
-      "bytes": 3677272,
-      "lines": 717,
-      "gzip_bytes": null,
-      "cutId": "7749d60a1e9d1b69f86cee33c32325577c3735112aafad222af9f2d26c4d0e09",
       "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
       "generation": 1
     }

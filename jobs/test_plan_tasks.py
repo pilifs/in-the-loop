@@ -662,7 +662,9 @@ class WhatAPlanPins(MadeUp):
 class TheRecordReadsThePinsAsTheGateDoes(unittest.TestCase):
     """Every setup on the line whose plan pins a runtime and that has a handoff: what `record` would say of the pins
     (setup.runtime_stops, from the setup's record and lock) against what the proof stage's gate says of the same
-    files (project_environment.qualify, on the handoff as committed). The two are one reading written twice, and
+    files (project_environment.qualify, on the handoff as committed). Use the worker's pinned receipt
+    projection here. Expanding private metadata requires an assigned storage view and belongs to host
+    admission. The two are one reading written twice, and
     this is what keeps them one. Nothing runs: the files are read."""
 
     RUNTIME = ("needs ", "declare an exact build or compatible feature release",
@@ -693,7 +695,8 @@ class TheRecordReadsThePinsAsTheGateDoes(unittest.TestCase):
             gate = {}
             for role, need in document["environments"].items():
                 try:
-                    project_environment.qualify(root, pair, {"environments": {role: need}, "route": document.get("route")}, handoff)
+                    project_environment.qualify(root, pair, {"environments": {role: need}, "route": document.get("route")},
+                                                handoff, worker=True)
                 except project_pr.Problem as refusal:
                     if any(words in str(refusal) for words in self.RUNTIME):
                         gate[role] = str(refusal)

@@ -330,9 +330,13 @@ def verify_history_continuity(
     return None
 
 
-def classify_changed_paths(paths: Sequence[str]) -> set[str]:
+def classify_changed_paths(paths: Sequence[str], *, issue_inputs: Sequence[str] = ()) -> set[str]:
     """Map changed repository paths to affected viewer record categories."""
     cats: set[str] = set()
+    # The previous projection names each bound receipt, control and artifact.
+    # Revisit changes to any of those paths, even outside the owning PR folder.
+    if not set(issue_inputs).isdisjoint(paths):
+        cats.add("issue")
     for p in paths:
         if p.startswith("verification/projects/") and (
             p.endswith("/review.json") or p.endswith("/comparison.json") or p.endswith("/plan.json")

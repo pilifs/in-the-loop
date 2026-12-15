@@ -207,6 +207,8 @@ class MetricsReport(unittest.TestCase):
         host = mock.Mock()
         host.ledger.side_effect = lambda: contextlib.nullcontext(self.ledger)
         host.command.return_value = mock.Mock(returncode=0, stdout=b'{"id":"abc"}')
+        # This history contains jobs alone. The scheduler sees no candidate decisions on this pin.
+        host.call.return_value = b""
         session = loops.Transcript().cycle(1, loops.TEMPLATE.replace("{}", "285"))
         records = [("2026-11-20-100030-test", loops.record(
             "test", loops.SID, 0, [(1, 1, "285", None)], items=(["285"], ["285"]),

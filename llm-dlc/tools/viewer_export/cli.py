@@ -249,6 +249,9 @@ def _build_parser() -> argparse.ArgumentParser:
     common.add_argument("--json", action="store_true", help="Emit JSON output")
     common.add_argument("--include-dev-only", action="store_true", help="Allow x-dev-only fields (omitted by default)")
 
+    common.add_argument("--finding-assessments", action="store_true",
+                        help="Emit the optional public finding assessment only with compatible readers")
+
     parser = argparse.ArgumentParser(
         prog="viewer_export",
         description="Continuous read-only factory exporter for in-the-loop viewer (in-the-loop@2)",
@@ -327,6 +330,7 @@ def _print_result(data: dict[str, Any], *, as_json: bool) -> None:
 
 def _cmd_init(args: argparse.Namespace) -> int:
     seed = wire.load_seed_dir(args.seed, allow_dev_only=args.include_dev_only)
+    records_engine.check_assessment_mode(seed, args.finding_assessments)
     epoch = wire.validate_epoch(args.epoch) if args.epoch else seed.epoch
     decision = None
     if args.coverage_decision:
@@ -351,6 +355,7 @@ def _cmd_init(args: argparse.Namespace) -> int:
         return 0
     with _store.RecordsStore(args.state_root, args.env, epoch, repo_root=args.root) as rs:
         engine = records_engine.RecordsEngine(
+            finding_assessments=args.finding_assessments,
             repo_root=args.root,
             outbox=ob,
             records_store=rs,
@@ -383,6 +388,7 @@ def _cmd_once(args: argparse.Namespace) -> int:
                 if args.destination and not args.dry_run:
                     rs.set_destinations(list(set(rs.destinations()) | set(args.destination)))
                 engine = records_engine.RecordsEngine(
+                    finding_assessments=args.finding_assessments,
                     repo_root=args.root,
                     outbox=ob,
                     records_store=rs,
@@ -455,6 +461,7 @@ def _serve_lane(args, epoch, lane, stop, errors):
             dests.update(store.destinations())
             store.set_destinations(sorted(dests))
             engine = records_engine.RecordsEngine(
+                finding_assessments=args.finding_assessments,
                 repo_root=args.root, outbox=ob, records_store=store, watcher_root=args.watcher_root,
                 traces_state_root=args.traces_state_root, originals_home=args.originals_home,
                 allow_dev_only=args.include_dev_only,
@@ -586,6 +593,7 @@ def _cmd_reconcile(args: argparse.Namespace) -> int:
                 else:
                     if args.reanchor or args.full_scan:
                         eng = records_engine.RecordsEngine(
+                            finding_assessments=args.finding_assessments,
                             repo_root=args.root, outbox=ob, records_store=rs,
                             watcher_root=args.watcher_root, traces_state_root=args.traces_state_root,
                             originals_home=args.originals_home, allow_dev_only=args.include_dev_only,
@@ -599,6 +607,7 @@ def _cmd_reconcile(args: argparse.Namespace) -> int:
                             rec_out["reanchored"] = rs.baseline_identity()
                     else:
                         engine = records_engine.RecordsEngine(
+                            finding_assessments=args.finding_assessments,
                             repo_root=args.root, outbox=ob, records_store=rs, watcher_root=args.watcher_root)
                         if engine.recovery_allowed():
                             rec_out["recovered"] = ob.recover_pending(rs)

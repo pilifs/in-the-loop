@@ -1283,6 +1283,9 @@ The original public `XXHashFactory.safeInstance()` reaches `XXHashFactory.classI
 
 ### VF-065: real-world bugs the runs found in other projects, to confirm and report
 
+**Reading this history.** A citation records an investigation. Open the [generated candidate index](review-candidates.md) for the latest recorded decisions and the [confirmation procedure](../llm-dlc/finding-confirmation.md) for how to interpret them. Preserve each observation and its original scope when later evidence changes the conclusion. The [December reconciliation](experiments/finding-confirmation/README.md) is a preview.
+
+
 - **Status**: open: a register. The user asked on 2026-11-24 for every real-world bug a run finds in another project, a defect in released or merged upstream code shown by a replayed JVM witness, to be kept here until it is followed up. An entry is done when it has been confirmed and either reported upstream by the user or dismissed with a reason. The finding closes when every entry is done. Runs and watchers add new entries here, not elsewhere.
 - **Raised**: 2026-11-24 by the watcher, at the user's request (relayed by the advisor), after the queued run `organic-pr-20-additional-cases` (Astra 6.2 at max effort, session `c3caedf3`).
 - **Nothing outward-facing from an agent**: an agent prepares a report and its reproduction. The user files it, or decides not to.

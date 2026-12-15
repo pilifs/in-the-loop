@@ -217,6 +217,56 @@ class PublishedReviews(unittest.TestCase):
         self.assertEqual(run.authority.ref(LINE), visible)
 
     @cost("tool")
+    def test_confirmation_redelivery_recovers_the_original_receipt_and_preserves_parallel_work(self):
+        import finding_decisions
+        import review_candidates
+        import test_finding_confirmation as sample
+        import writer_ledger
+
+        case = sample.Investigation()
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        root = case.root
+        host = Outage(self, baseline_files={str(p.relative_to(root)): p.read_bytes()
+                                          for p in root.rglob("*") if p.is_file()})
+        authority = host.authority
+        prepare = lambda d: finding_decisions.prepare(root, [d])[0]
+        first = prepare(sample.proposal(case.a))
+        second = prepare(sample.proposal(case.b))
+        conflict = prepare(sample.proposal(case.a, interpretation="intended"))
+        def record(request):
+            return writer_projections.confirm(sync.services(), authority, request)
+        with mock.patch.object(writer_ledger.Ledger, "answer", side_effect=RuntimeError("lost confirmation")):
+            with self.assertRaisesRegex(review_candidates.Problem, "lost confirmation"):
+                record(first)
+        original = authority.ref(LINE)
+        self.assertEqual(record(first)["revision"], original)
+        visible = record(second)["revision"]
+        self.assertNotEqual(visible, original)
+        self.assertEqual(record(first)["revision"], original)
+        with self.assertRaisesRegex(ValueError, "conflicting assessment"):
+            record(conflict)
+        self.assertEqual(authority.ref(LINE), visible)
+        data = json.loads(subprocess.check_output(["git", "-C", str(host.root), "show",
+                                                  visible + ":" + review_candidates.DECISIONS]))
+        self.assertEqual({k: len(v["assessments"]) for k,v in data["decisions"].items()}, {case.a: 1, case.b: 1})
+        with mock.patch("decisions_store.person_at_terminal", return_value=True):
+            chosen = writer_projections.choose(
+                sync.services(), authority, case.a, "reported", "Filed upstream", "https://example.org/issues/9"
+            )
+        visible = chosen["revision"]
+        data = json.loads(subprocess.check_output(["git", "-C", str(host.root), "show",
+                                                  visible + ":" + review_candidates.DECISIONS]))
+        self.assertEqual(data["decisions"][case.a]["choices"][-1]["choice"], "reported")
+        self.assertEqual(data["decisions"][case.a]["choices"][-1]["issue"], "https://example.org/issues/9")
+        for name in ("verification/findings.md", sample.RECEIPT):
+            event = {"repository": "example", "id": name, "after": visible, "evidence": {"changedPaths": [name]}}
+            self.assertIn("candidate-page", writer_projections.schedule(authority, event)["projections"])
+        renumber = dict(event, id="register", submission="projection/number",
+                        evidence={"changedPaths": ["verification/findings.md"]})
+        self.assertEqual(writer_projections.schedule(authority, renumber)["projections"], ["candidate-page"])
+
+    @cost("tool")
     def test_same_receipt_retries_on_both_sides_of_visibility(self):
         pair = {
             "url": "https://github.com/fixture/project/pull/1",

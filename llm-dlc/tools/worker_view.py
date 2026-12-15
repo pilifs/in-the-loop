@@ -129,7 +129,8 @@ JSON_VALUE = re.compile(r'^\s*"[^"]{0,80}":\s*"(.*?)",?\s*$')
 # result, the evaluator's session summary, a later example), and is not in its checkout.
 RECORDS = ("verification/assembly", "verification/jobs", "verification/results", "verification/batches",
            "llm-dlc/traces", "llm-dlc/decisions", "examples")
-NARRATED = ("verification/review-candidates.md", "verification/review-candidates.json", "verification/findings.md", "llm-dlc/loops/queue.jsonl",
+NARRATED = ("verification/experiments/finding-confirmation/pilot.json", "verification/experiments/finding-confirmation/README.md",
+            "verification/review-candidates.md", "verification/review-candidates.json", "verification/findings.md", "llm-dlc/loops/queue.jsonl",
             queue_state.JOURNAL_DIR)
 
 
