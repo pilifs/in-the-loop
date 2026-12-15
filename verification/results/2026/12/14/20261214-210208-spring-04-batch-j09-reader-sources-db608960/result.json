@@ -1,0 +1,560 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261214-210208-spring-04-batch-j09-reader-sources-db608960",
+  "title": "J09: reader-sources on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 15.0s, peak 810.0 MiB (estimated 3m00s, 2.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/14/20261214-210208-spring-04-batch-j09-reader-sources-db608960.json",
+    "sha256": "a296348b440d4ed75a717e6ec2bfd6e2716e11c8f26eefb7584c3d29c430a7cf",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261214-210208-spring-04-batch-j09-reader-sources-db608960",
+      "title": "J09: reader-sources on the prepared inputs",
+      "description": "A task of the setup spring-04-batch (request verification/setups/spring-04-batch/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/c443740407d0cfb95cdd5241af96ff7a7250d44692d096b6445f30fef4168030.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "spring-04-batch"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+      "case": "J09",
+      "batch": {
+        "id": "spring-04-batch",
+        "row": "J09-reader-sources",
+        "work": "db608960acfd7c91ded4e368f9382af901724ce7b4d1fa7ce6e24c57fe7c9f9d"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/spring-04-batch.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "at": "2026-12-14T21:02:08+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "c443740407d0cfb95cdd5241af96ff7a7250d44692d096b6445f30fef4168030"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 2,
+        "duration": "3m",
+        "memory": "2G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "mkdir -p verification/setups/spring-04-batch/out/J09/reader-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/spring-04-batch/out/J09/reader-sources\" && python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J09.json fix a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b",
+          "phase": "build"
+        },
+        {
+          "name": "parent",
+          "run": "mkdir -p verification/setups/spring-04-batch/out/J09/reader-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/spring-04-batch/out/J09/reader-sources\" && python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J09.json parent a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/spring-04-batch/out/J09/reader-sources/artifacts-fix.json",
+        "verification/setups/spring-04-batch/out/J09/reader-sources/artifacts-parent.json"
+      ]
+    }
+  },
+  "sourceCommit": "3755f425b4800aada2938e6407dc00124eacff5a",
+  "runnerRoles": {
+    "source": "3755f425b4800aada2938e6407dc00124eacff5a",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "6574af784356a6621e7682c57bfac97ef6d542cd",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      },
+      "inputs": [
+        {
+          "key": "c443740407d0cfb95cdd5241af96ff7a7250d44692d096b6445f30fef4168030",
+          "bundleDigest": "38f9d96b511f1a32fabf7256388aad8bffee48133053c44a69961386d4d17ce2",
+          "resolvedBy": {
+            "job": "20261215-000650-resolve-c443740407d0-j09-compile-pinned",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "6574af784356a6621e7682c57bfac97ef6d542cd",
+        "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+        "formatLevel": 8
+      }
+    }
+  },
+  "startedAt": "2026-12-15T00:09:44+00:00",
+  "finishedAt": "2026-12-15T00:10:19+00:00",
+  "wallSeconds": 35.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 4152670,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "1cc34a2bf9eea8745b3086a3fbfb1f75897dfaacbc8d158932af4d4b85523732",
+      "commit": "6574af784356a6621e7682c57bfac97ef6d542cd",
+      "formatLevel": 8
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 849383424,
+    "wallSeconds": 15.0,
+    "cpuSeconds": 23.0,
+    "memoryOfEstimate": 0.4,
+    "durationOfEstimate": 0.08
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "mkdir -p verification/setups/spring-04-batch/out/J09/reader-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/spring-04-batch/out/J09/reader-sources\" && python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J09.json fix a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 7.615,
+      "cpuSeconds": 11.715,
+      "cpuThrottledSeconds": 1.311,
+      "peakMemoryBytes": 849383424,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 26,
+        "bytes": 999,
+        "sha256": "d1dbb9fb8ed19a122923f56e8eb03679f797728e268a2e575b35041aaafd4e0e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "Welcome to Gradle 6.0.1!",
+        "",
+        "Here are the highlights of this release:",
+        " - Substantial improvements in dependency management, including",
+        "   - Publishing Gradle Module Metadata in addition to pom.xml",
+        "   - Advanced control of transitive versions",
+        "   - Support for optional features and dependencies",
+        "   - Rules to tweak published metadata",
+        " - Support for Java 13",
+        " - Faster incremental Java and Groovy compilation",
+        " - New Zinc compiler for Scala",
+        " - VS2019 support",
+        " - Support for Gradle Enterprise plugin 3.0",
+        "",
+        "For more details see https://docs.gradle.org/6.0.1/release-notes.html",
+        "",
+        "To honour the JVM settings for this build a new JVM will be forked. Please consider using the daemon: https://docs.gradle.org/6.0.1/userguide/gradle_daemon.html.",
+        "Daemon will be stopped at the end of the build stopping after processing",
+        "> Task :itlRuntimeClasspath",
+        "",
+        "BUILD SUCCESSFUL in 3s",
+        "1 actionable task: 1 executed",
+        "warning: unknown enum constant When.MAYBE",
+        "  reason: class file for javax.annotation.meta.When not found",
+        "1 warning"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "mkdir -p verification/setups/spring-04-batch/out/J09/reader-sources && export ITL_READINESS_OUT=\"$PWD/verification/setups/spring-04-batch/out/J09/reader-sources\" && python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J09.json parent a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 7.424,
+      "cpuSeconds": 11.318,
+      "cpuThrottledSeconds": 0.999,
+      "peakMemoryBytes": 826404864,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 26,
+        "bytes": 999,
+        "sha256": "d1dbb9fb8ed19a122923f56e8eb03679f797728e268a2e575b35041aaafd4e0e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "Welcome to Gradle 6.0.1!",
+        "",
+        "Here are the highlights of this release:",
+        " - Substantial improvements in dependency management, including",
+        "   - Publishing Gradle Module Metadata in addition to pom.xml",
+        "   - Advanced control of transitive versions",
+        "   - Support for optional features and dependencies",
+        "   - Rules to tweak published metadata",
+        " - Support for Java 13",
+        " - Faster incremental Java and Groovy compilation",
+        " - New Zinc compiler for Scala",
+        " - VS2019 support",
+        " - Support for Gradle Enterprise plugin 3.0",
+        "",
+        "For more details see https://docs.gradle.org/6.0.1/release-notes.html",
+        "",
+        "To honour the JVM settings for this build a new JVM will be forked. Please consider using the daemon: https://docs.gradle.org/6.0.1/userguide/gradle_daemon.html.",
+        "Daemon will be stopped at the end of the build stopping after processing",
+        "> Task :itlRuntimeClasspath",
+        "",
+        "BUILD SUCCESSFUL in 3s",
+        "1 actionable task: 1 executed",
+        "warning: unknown enum constant When.MAYBE",
+        "  reason: class file for javax.annotation.meta.When not found",
+        "1 warning"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/spring-04-batch/out/J09/reader-sources/artifacts-fix.json",
+      "change": "added",
+      "bytes": 5129,
+      "sha256": "2d347067c9f8b34f45e4349b5009bf9163302cc54d4e08e117362151db4c0c08",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/spring-04-batch/out/J09/reader-sources/artifacts-parent.json",
+      "change": "added",
+      "bytes": 5132,
+      "sha256": "c7b240aa6f1f9d88a193756a56364386d5cc676e8230d4fae505e49eb145d341",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-15T00:12:10+00:00",
+    "applied": [
+      "verification/setups/spring-04-batch/out/J09/reader-sources/artifacts-fix.json",
+      "verification/setups/spring-04-batch/out/J09/reader-sources/artifacts-parent.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "f91c8a35cac8d797979ad0ef936bd0e222555f7f3f64b6e29e0dfb0cbfb40d80",
+    "disk": {
+      "resultBytes": 49152,
+      "retainedBytes": 3674968064
+    }
+  },
+  "attempt": {
+    "id": "20261214-210208-spring-04-batch-j09-reader-sources-db608960.001.2d2921",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261214-210208-spring-04-batch-j09-reader-sources-db608960/001-2d2921",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "c443740407d0cfb95cdd5241af96ff7a7250d44692d096b6445f30fef4168030",
+      "view": "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j09-reader-sources-db608960/20261214-210208-spring-04-batch-j09-reader-sources-db608960.001.2d2921/readiness/c443740407d0cfb9",
+      "env": "SPRING04_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j09-reader-sources-db608960/20261214-210208-spring-04-batch-j09-reader-sources-db608960.001.2d2921/readiness/c443740407d0cfb9/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j09-reader-sources-db608960/20261214-210208-spring-04-batch-j09-reader-sources-db608960.001.2d2921/readiness/c443740407d0cfb9/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261214-210208-spring-04-batch-j09-reader-sources-db608960/20261214-210208-spring-04-batch-j09-reader-sources-db608960.001.2d2921/readiness/c443740407d0cfb9/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "38f9d96b511f1a32fabf7256388aad8bffee48133053c44a69961386d4d17ce2",
+      "receiptAt": "2026-12-15T00:08:33+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-batch.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+          "verified": true,
+          "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
+          "files": 407,
+          "bytes": 205694412
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261215-000650-resolve-c443740407d0-j09-compile-pinned",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 20.1,
+  "declared": [
+    {
+      "path": "verification/setups/spring-04-batch/out/J09/reader-sources/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-210208-spring-04-batch-j09-reader-sources-db608960.001.2d2921"
+    },
+    {
+      "path": "verification/setups/spring-04-batch/out/J09/reader-sources/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261214-210208-spring-04-batch-j09-reader-sources-db608960.001.2d2921"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 11256.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 35.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 15.0,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 23.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 15.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-15T00:00:12+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-15T00:07:31+00:00",
+      "admittedAt": "2026-12-15T00:09:44+00:00",
+      "startedAt": "2026-12-15T00:09:44+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 133.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 572.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261215-000650-resolve-c443740407d0-j09-compile-pinned for readiness c443740407d0 has not finished",
+          "at": "2026-12-15T00:07:34+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T001019Z-806547c674becacb",
+      "outputs": "20261215T001020Z-029119f16717aa80",
+      "diff": "20261215T001020Z-206203c45da8a7cb"
+    }
+  },
+  "storage": {
+    "allocation": "20261214-210208-spring-04-batch-j09-reader-sources-db608960.001.2d2921",
+    "generation": "d710eca1a2574370ae78840cd6126282",
+    "access": "ordinary",
+    "review": {
+      "members": 33,
+      "bytes": 220051,
+      "allocation": "1fd65f33973bd13aa103ca4d7242546e",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 266756096000,
+    "peakBytes": 3675033600,
+    "endBytes": 3674947584,
+    "retainedBytes": 3674947584,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3675013120,
+        "bytes": 3674927104,
+        "inodes": 137585
+      }
+    }
+  }
+}
