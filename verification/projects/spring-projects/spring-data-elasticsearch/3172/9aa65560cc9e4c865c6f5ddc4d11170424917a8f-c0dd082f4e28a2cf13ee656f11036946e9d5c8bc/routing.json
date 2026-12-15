@@ -1,0 +1,116 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3172",
+  "revisions": {
+    "parent": "9aa65560cc9e4c865c6f5ddc4d11170424917a8f",
+    "fix": "c0dd082f4e28a2cf13ee656f11036946e9d5c8bc"
+  },
+  "trees": {
+    "parent": "c5f9477774f41f3871714cc14919178d53ef200a",
+    "fix": "19870bf35e651e1f94f5d8cb8e748a84a8df3bfe"
+  },
+  "changedFiles": 3,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-15b69ce20579",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/springframework/data/elasticsearch/core/query/Criteria.java",
+          "blob": "00a55116ccd4bc9ff15cbcef633170fa99989181",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-data-elasticsearch",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "bdd1c6217a52209ead49d87ab7c87a7c5c74d2d5"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/springframework/data/elasticsearch/core/query/Criteria.java",
+          "blob": "3bb63e068c444467512a66daac440e860851784e",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-data-elasticsearch",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "bdd1c6217a52209ead49d87ab7c87a7c5c74d2d5"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-8350ce5561cb",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/springframework/data/elasticsearch/client/elc/CriteriaQueryMappingUnitTests.java",
+          "blob": "c0f3641dbe6ad74334d77587979387716890af95",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-data-elasticsearch",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "bdd1c6217a52209ead49d87ab7c87a7c5c74d2d5"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/springframework/data/elasticsearch/client/elc/CriteriaQueryMappingUnitTests.java",
+          "blob": "a2d6c38b35e89714682d6d2b9162213654661657",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-data-elasticsearch",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "bdd1c6217a52209ead49d87ab7c87a7c5c74d2d5"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/springframework/data/elasticsearch/core/query/CriteriaTest.java",
+          "blob": "22cd620f40d7d05a5041907b1fae037406cd1e21",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "spring-data-elasticsearch",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "bdd1c6217a52209ead49d87ab7c87a7c5c74d2d5"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

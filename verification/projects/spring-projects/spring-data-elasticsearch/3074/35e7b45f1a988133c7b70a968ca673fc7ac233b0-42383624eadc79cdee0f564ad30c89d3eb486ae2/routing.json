@@ -1,0 +1,103 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3074",
+  "revisions": {
+    "parent": "35e7b45f1a988133c7b70a968ca673fc7ac233b0",
+    "fix": "42383624eadc79cdee0f564ad30c89d3eb486ae2"
+  },
+  "trees": {
+    "parent": "ce1a7be32046031f58b9f5842d01179fdf04b5db",
+    "fix": "debeb5eeb1f446a69ce7a985cef56d62054bbf44"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-15b69ce20579",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/springframework/data/elasticsearch/core/convert/MappingElasticsearchConverter.java",
+          "blob": "f196263d228cf0ec3248dfbadf97c21facf419f1",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-data-elasticsearch",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "843be40fcc7aa351a9a8c6ba003942428fd0c16b"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/springframework/data/elasticsearch/core/convert/MappingElasticsearchConverter.java",
+          "blob": "d33cef5c34db5ba1fbe1d07d5d0340dec36f8c4b",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-data-elasticsearch",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "843be40fcc7aa351a9a8c6ba003942428fd0c16b"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-8350ce5561cb",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/springframework/data/elasticsearch/core/query/RepositoryPartQueryIntegrationTests.java",
+          "blob": "65485868f439150daee2d20fd88564819fcee1e4",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-data-elasticsearch",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "843be40fcc7aa351a9a8c6ba003942428fd0c16b"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/springframework/data/elasticsearch/core/query/RepositoryPartQueryIntegrationTests.java",
+          "blob": "e73fe780c5d2e47c0b0c6480812f2522aacf878a",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-data-elasticsearch",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "843be40fcc7aa351a9a8c6ba003942428fd0c16b"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

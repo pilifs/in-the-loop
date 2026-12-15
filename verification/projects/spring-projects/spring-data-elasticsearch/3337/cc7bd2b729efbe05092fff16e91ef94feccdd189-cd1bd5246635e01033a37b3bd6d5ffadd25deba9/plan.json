@@ -1,0 +1,239 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3337",
+  "revisions": {
+    "parent": "cc7bd2b729efbe05092fff16e91ef94feccdd189",
+    "fix": "cd1bd5246635e01033a37b3bd6d5ffadd25deba9"
+  },
+  "routingSha256": "9b737b6987186ee562f7e30db4d6a33f72bc0da99eb83af563b892933e8ea16c",
+  "brief": "llm-dlc/loops/spring-05-data.md",
+  "summary": "Spring Data Elasticsearch #3337 · Preserve adjacent nanosecond timestamps",
+  "entry": "Use `ElasticsearchDateConverter.of(DateFormat.strict_date_optional_time_nanos)` and `Instant.parse(\"2026-08-28T02:58:45.643933764Z\")`. Call `format`, inspect the complete UTC string, then call `parse(text, Instant.class)` and compare epoch second and nanoseconds. All suffixes below follow the fixed prefix `2026-08-28T02:58:45`. Use Instant and UTC in a fresh JVM. Observe both precision and readability. D08.6 tests the reverse compatibility direction. Entity-reader fallbacks remain open. Reconstructed Spring Data 4.2.0-SNAPSHOT parent bea433eede5c and Commons bd0ccbb51254.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-data-elasticsearch/3337/cc7bd2b729efbe05092fff16e91ef94feccdd189-cd1bd5246635e01033a37b3bd6d5ffadd25deba9/public",
+    "module": ".",
+    "provider": "org.springframework.data.elasticsearch.core.convert.ElasticsearchDateConverter",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "235a3fd7b12310fbdee844c569c6272e1f7d5993279d871d235c3c6f793cdf64",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-05-data-observations",
+    "row": "d08"
+  },
+  "claims": [
+    {
+      "id": "D08.1",
+      "role": "Intent",
+      "basis": "The fractional part represents exactly 643933764 billionths of one second.",
+      "deployment": "pins",
+      "control": "D08.3",
+      "expected": {
+        "parent": {
+          "return": "2026-08-28T02:58:45.643933Z -> second=1787885925, nano=643933000"
+        },
+        "fix": {
+          "return": "2026-08-28T02:58:45.643933764Z -> second=1787885925, nano=643933764"
+        }
+      },
+      "domain": "Format and parse the fixed instant. Reconstructed Spring Data 4.2.0-SNAPSHOT parent bea433eede5c and Commons bd0ccbb51254.",
+      "statement": "`.643933Z` with 643933000 ns → `.643933764Z` with 643933764 ns. Epoch second unchanged.",
+      "falsifier": "The merged suffix rounds, truncates or parses to a different second.",
+      "observerChallenge": {
+        "alternative": "The merged suffix rounds, truncates or parses to a different second.",
+        "observation": "Format and parse the fixed instant. `.643933Z` with 643933000 ns → `.643933764Z` with 643933764 ns. Epoch second unchanged.",
+        "independentControl": "D08.3 · Switch only to `DateFormat.strict_date_optional_time` at the original instant. The sibling format specifies millisecond precision."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D08.2",
+      "role": "Variation",
+      "basis": "Both inputs occupy the same microsecond but differ at the last decimal place.",
+      "deployment": "pins",
+      "control": "D08.3",
+      "expected": {
+        "parent": {
+          "return": "2026-08-28T02:58:45.643933Z -> second=1787885925, nano=643933000"
+        },
+        "fix": {
+          "return": "2026-08-28T02:58:45.643933765Z -> second=1787885925, nano=643933765"
+        }
+      },
+      "domain": "Add exactly one nanosecond to the input. Reconstructed Spring Data 4.2.0-SNAPSHOT parent bea433eede5c and Commons bd0ccbb51254.",
+      "statement": "`.643933Z` with 643933000 ns → `.643933765Z` with 643933765 ns.",
+      "falsifier": "The merged instants collapse or differ by more than 1 ns.",
+      "observerChallenge": {
+        "alternative": "The merged instants collapse or differ by more than 1 ns.",
+        "observation": "Add exactly one nanosecond to the input. `.643933Z` with 643933000 ns → `.643933765Z` with 643933765 ns.",
+        "independentControl": "D08.3 · Switch only to `DateFormat.strict_date_optional_time` at the original instant. The sibling format specifies millisecond precision."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D08.3",
+      "role": "Control",
+      "basis": "The sibling format specifies millisecond precision.",
+      "deployment": "pins",
+      "control": "D08.3",
+      "expected": {
+        "parent": {
+          "return": "2026-08-28T02:58:45.643Z -> second=1787885925, nano=643000000"
+        },
+        "fix": {
+          "return": "2026-08-28T02:58:45.643Z -> second=1787885925, nano=643000000"
+        }
+      },
+      "domain": "Switch only to `DateFormat.strict_date_optional_time` at the original instant. Reconstructed Spring Data 4.2.0-SNAPSHOT parent bea433eede5c and Commons bd0ccbb51254.",
+      "statement": "Both emit `.643Z` and parse to 643000000 ns.",
+      "falsifier": "The sibling gains or loses precision.",
+      "observerChallenge": {
+        "alternative": "The sibling gains or loses precision.",
+        "observation": "Switch only to `DateFormat.strict_date_optional_time` at the original instant. Both emit `.643Z` and parse to 643000000 ns.",
+        "independentControl": "D08.3 · Switch only to `DateFormat.strict_date_optional_time` at the original instant. The sibling format specifies millisecond precision."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D08.4",
+      "role": "Challenge",
+      "basis": "An independent ISO reader should be able to recover the exact interval.",
+      "deployment": "pins",
+      "control": "D08.3",
+      "expected": {
+        "parent": {
+          "return": "2026-08-28T02:58:45.643933Z / 2026-08-28T02:58:45.643933Z, seconds=1787885925/1787885925, deltaNs=0"
+        },
+        "fix": {
+          "return": "2026-08-28T02:58:45.643933764Z / 2026-08-28T02:58:45.643933765Z, seconds=1787885925/1787885925, deltaNs=1"
+        }
+      },
+      "domain": "Use JDK `Instant.parse` on each of the two formatted strings. Measure `Duration.between(first,second).toNanos()`. Reconstructed Spring Data 4.2.0-SNAPSHOT parent bea433eede5c and Commons bd0ccbb51254.",
+      "statement": "0 → 1, with the original epoch second preserved.",
+      "falsifier": "The library reads its own output but the independent reader rejects it or sees the wrong delta.",
+      "observerChallenge": {
+        "alternative": "The library reads its own output but the independent reader rejects it or sees the wrong delta.",
+        "observation": "Use JDK `Instant.parse` on each of the two formatted strings. Measure `Duration.between(first,second).toNanos()`. 0 → 1, with the original epoch second preserved.",
+        "independentControl": "D08.3 · Switch only to `DateFormat.strict_date_optional_time` at the original instant. The sibling format specifies millisecond precision."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D08.5",
+      "role": "Remaining defect",
+      "basis": "The formatter now requires nine fractional digits, giving old six-digit records a possible compatibility break.",
+      "deployment": "pins",
+      "control": "D08.3",
+      "expected": {
+        "parent": {
+          "return": "2026-08-28T02:58:45.643933Z -> second=1787885925, nano=643933000, next=2026-08-28T02:58:45.643933Z"
+        },
+        "fix": {
+          "return": "2026-08-28T02:58:45.643933Z -> java.time.format.DateTimeParseException, cause=null, next=2026-08-28T02:58:45.643933000Z"
+        }
+      },
+      "domain": "Pass the literal parent output ending `.643933Z` into the nanos converter’s `parse(text,Instant.class)` on each revision. Reconstructed Spring Data 4.2.0-SNAPSHOT parent bea433eede5c and Commons bd0ccbb51254.",
+      "statement": "Predict success at 643933000 ns → `DateTimeParseException` for the same saved value.",
+      "falsifier": "The new reader accepts the six-digit text at the original instant.",
+      "observerChallenge": {
+        "alternative": "The new reader accepts the six-digit text at the original instant.",
+        "observation": "Pass the literal parent output ending `.643933Z` into the nanos converter’s `parse(text,Instant.class)` on each revision. Predict success at 643933000 ns → `DateTimeParseException` for the same saved value.",
+        "independentControl": "D08.3 · Switch only to `DateFormat.strict_date_optional_time` at the original instant. The sibling format specifies millisecond precision."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D08.6",
+      "role": "Variation",
+      "basis": "A fixed six-digit formatter cannot consume three more digits. The new pattern admits all nine.",
+      "deployment": "pins",
+      "control": "D08.3",
+      "expected": {
+        "parent": {
+          "return": "2026-08-28T02:58:45.643933764Z -> java.time.format.DateTimeParseException, cause=null, next=2026-08-28T02:58:45.643933Z"
+        },
+        "fix": {
+          "return": "2026-08-28T02:58:45.643933764Z -> second=1787885925, nano=643933764, next=2026-08-28T02:58:45.643933764Z"
+        }
+      },
+      "domain": "Parse the literal 2026-08-28T02:58:45.643933764Z as an Instant on both nanos readers. Format the independently parsed JDK instant afterward. Reconstructed Spring Data 4.2.0-SNAPSHOT parent bea433eede5c and Commons bd0ccbb51254.",
+      "statement": "Expect DateTimeParseException on the parent and 643933764 ns in the original second on the landing. Subsequent formatting still follows the local width.",
+      "falsifier": "The old reader consumes all nine digits or the new one discards precision.",
+      "observerChallenge": {
+        "alternative": "The old reader consumes all nine digits or the new one discards precision.",
+        "observation": "Parse the literal 2026-08-28T02:58:45.643933764Z as an Instant on both nanos readers. Format the independently parsed JDK instant afterward. Expect DateTimeParseException on the parent and 643933764 ns in the original second on the landing. Subsequent formatting still follows the local width.",
+        "independentControl": "D08.3 · Switch only to `DateFormat.strict_date_optional_time` at the original instant. The sibling format specifies millisecond precision."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "Fresh caller inputs. No prior comparison or result reused. Setup from verification/setups/spring-05-data at 7c86cd3e.",
+  "limitations": [
+    "Use Instant and UTC in a fresh JVM. Observe both precision and readability. D08.6 tests the reverse compatibility direction. Entity-reader fallbacks remain open. Reconstructed Spring Data 4.2.0-SNAPSHOT parent bea433eede5c and Commons bd0ccbb51254. No server execution or later revision is covered."
+  ],
+  "setupLimitation": {
+    "operation": "Surefire 3.6.1 could not execute the selected tests with the pinned Develocity extension. Reconstructed Spring Data 4.2.0-SNAPSHOT parent bea433eede5c and Commons bd0ccbb51254. Exact historical snapshot bytes remain unavailable.",
+    "receipts": [
+      {
+        "title": "Initial consumer stop",
+        "path": "verification/results/2026/12/15/20261215-010323-resolve-09163a30e1f1-d08-build-the-jars/outputs/verification/readiness/receipts/09163a30e1f1a9e6e9c0a20f40926becb8f7920154238f4025f0ea7ffdc489ed.json"
+      },
+      {
+        "title": "Reconstruction",
+        "path": "verification/readiness/receipts/891245a704ec43654ee572243c5f00568e3db8fb064569bab37e4a45a9afb34f.json"
+      },
+      {
+        "title": "Build with reconstructed inputs",
+        "path": "verification/readiness/receipts/066e27bc0141376f1428924ecba1fe86231e059824b827b90496a89018913aeb.json"
+      }
+    ]
+  }
+}

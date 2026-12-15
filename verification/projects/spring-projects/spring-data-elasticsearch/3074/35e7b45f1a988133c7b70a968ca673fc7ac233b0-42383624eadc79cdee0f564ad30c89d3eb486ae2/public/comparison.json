@@ -1,0 +1,132 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3074",
+  "revisions": {
+    "parent": "35e7b45f1a988133c7b70a968ca673fc7ac233b0",
+    "fix": "42383624eadc79cdee0f564ad30c89d3eb486ae2"
+  },
+  "entry": "org.springframework.data.elasticsearch.core.convert.MappingElasticsearchConverter",
+  "questions": [
+    {
+      "id": "D05.1",
+      "role": "Intent",
+      "basis": "Each `@Field` supplies one stored segment. Title is the tie breaker.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[sortAuthor.sortName ASC, title DESC]"
+        },
+        "fix": {
+          "return": "[sort_author.sort_name ASC, title DESC]"
+        }
+      },
+      "args": [
+        "once",
+        "sortAuthor.sortName",
+        "ASC",
+        "title",
+        "DESC"
+      ],
+      "history": "Sort by `[sortAuthor.sortName ASC, title DESC]`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "prediction": "`[sortAuthor.sortName ASC, title DESC]` → `[sort_author.sort_name ASC, title DESC]`.",
+      "refutation": "One segment stays in Java spelling, the direction changes or title becomes primary."
+    },
+    {
+      "id": "D05.2",
+      "role": "Variation",
+      "basis": "Switching precedence does not change either key’s identity or direction.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[title DESC, sortAuthor.sortName ASC]"
+        },
+        "fix": {
+          "return": "[title DESC, sort_author.sort_name ASC]"
+        }
+      },
+      "args": [
+        "once",
+        "title",
+        "DESC",
+        "sortAuthor.sortName",
+        "ASC"
+      ],
+      "history": "Reverse only the order of the two keys. Commons 3.5.0-20250516.105206-276 from setup.",
+      "prediction": "`[title DESC, sortAuthor.sortName ASC]` → `[title DESC, sort_author.sort_name ASC]`.",
+      "refutation": "A key moves, disappears or maps only when first."
+    },
+    {
+      "id": "D05.3",
+      "role": "Control",
+      "basis": "A field with no alias is already in stored spelling.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[title DESC]"
+        },
+        "fix": {
+          "return": "[title DESC]"
+        }
+      },
+      "args": [
+        "once",
+        "title",
+        "DESC"
+      ],
+      "history": "Sort by `title DESC` alone. Commons 3.5.0-20250516.105206-276 from setup.",
+      "prediction": "Both expose `[title DESC]`.",
+      "refutation": "A changed property or direction."
+    },
+    {
+      "id": "D05.4",
+      "role": "Challenge",
+      "basis": "Field translation should not alter comparison options. Reprocessing a converted query should be idempotent.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[sortAuthor.sortName ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE] then [sortAuthor.sortName ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE]"
+        },
+        "fix": {
+          "return": "[sort_author.sort_name ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE] then [sort_author.sort_name ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE]"
+        }
+      },
+      "args": [
+        "twice",
+        "sortAuthor.sortName",
+        "ASC",
+        "title",
+        "DESC"
+      ],
+      "history": "On the intent query set `ignoreCase()` and `nullsLast()` on the first `Sort.Order`. Inspect both orders after a second `updateQuery`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "prediction": "Each revision keeps its intent sequence, with ignore-case true and `NULLS_LAST` on the first order only.",
+      "refutation": "Correct field names paired with missing flags, or an order duplicated on the second call."
+    },
+    {
+      "id": "D05.5",
+      "role": "Remaining defect",
+      "basis": "Issue #3081 reports a related regression. The landed recursion returns the scalar field when there is no nested entity.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[title.raw ASC]"
+        },
+        "fix": {
+          "return": "[title ASC]"
+        }
+      },
+      "args": [
+        "once",
+        "title.raw",
+        "ASC"
+      ],
+      "history": "Request only `title.raw ASC` with `raw` defined in the index as a keyword subfield and no Java child beneath String `title`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "prediction": "Predict `[title.raw ASC]` → `[title ASC]`. This would remove the selected subfield.",
+      "refutation": "The merged converter retains the complete `title.raw` key."
+    }
+  ]
+}

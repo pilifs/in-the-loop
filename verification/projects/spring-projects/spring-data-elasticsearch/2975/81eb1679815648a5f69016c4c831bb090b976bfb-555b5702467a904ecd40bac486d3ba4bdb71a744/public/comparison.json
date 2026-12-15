@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-data-elasticsearch/pull/2975",
+  "revisions": {
+    "parent": "81eb1679815648a5f69016c4c831bb090b976bfb",
+    "fix": "555b5702467a904ecd40bac486d3ba4bdb71a744"
+  },
+  "entry": "org.springframework.data.elasticsearch.core.index.MappingBuilder",
+  "questions": [
+    {
+      "id": "D09.1",
+      "role": "Intent",
+      "basis": "Only the main field is a source member and its stored name is `display`.",
+      "deployment": "pins",
+      "control": "D09.3",
+      "expected": {
+        "parent": {
+          "return": "excludes=absent"
+        },
+        "fix": {
+          "return": "excludes=[\"display\"]"
+        }
+      },
+      "args": [
+        "exclude"
+      ],
+      "history": "Build the single-field mapping and read `_source.excludes`. Commons 3.4.0-20241115.090322-277 from setup.",
+      "prediction": "Absent → exactly `[display]`.",
+      "refutation": "The merged list is missing or contains the Java name or an inner-field path."
+    },
+    {
+      "id": "D09.2",
+      "role": "Variation",
+      "basis": "Without an exclusion request there are no paths to suppress.",
+      "deployment": "pins",
+      "control": "D09.3",
+      "expected": {
+        "parent": {
+          "return": "excludes=absent"
+        },
+        "fix": {
+          "return": "excludes=absent"
+        }
+      },
+      "args": [
+        "include"
+      ],
+      "history": "Change only `excludeFromSource` to false on an otherwise identical class. Commons 3.4.0-20241115.090322-277 from setup.",
+      "prediction": "Both omit `_source.excludes`.",
+      "refutation": "An exclusion is emitted on either revision."
+    },
+    {
+      "id": "D09.3",
+      "role": "Control",
+      "basis": "A direct field already supports exclusion.",
+      "deployment": "pins",
+      "control": "D09.3",
+      "expected": {
+        "parent": {
+          "return": "excludes=[\"display\"]"
+        },
+        "fix": {
+          "return": "excludes=[\"display\"]"
+        }
+      },
+      "args": [
+        "plain"
+      ],
+      "history": "Use a plain `@Field` with the same name, type and true flag in place of the multi-field. Commons 3.4.0-20241115.090322-277 from setup.",
+      "prediction": "Both yield exactly `[display]`.",
+      "refutation": "The direct field stops contributing its alias or contributes it twice."
+    },
+    {
+      "id": "D09.4",
+      "role": "Challenge",
+      "basis": "A source exclusion affects stored source independently of the indexed field definitions.",
+      "deployment": "pins",
+      "control": "D09.3",
+      "expected": {
+        "parent": {
+          "return": "excludes=absent, type=\"text\", child=\"keyword\""
+        },
+        "fix": {
+          "return": "excludes=[\"display\"], type=\"text\", child=\"keyword\""
+        }
+      },
+      "args": [
+        "index"
+      ],
+      "history": "For the intent class inspect `properties.display.type` and `properties.display.fields.keyword.type` in the same returned tree. Commons 3.4.0-20241115.090322-277 from setup.",
+      "prediction": "Both yield `[text,keyword]`, while the exclusion changes as in the intent.",
+      "refutation": "The new exclusion is present but either searchable field definition disappears."
+    }
+  ]
+}

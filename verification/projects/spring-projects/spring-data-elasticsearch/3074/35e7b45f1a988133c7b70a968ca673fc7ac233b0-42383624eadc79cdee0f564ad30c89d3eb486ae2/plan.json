@@ -1,0 +1,193 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3074",
+  "revisions": {
+    "parent": "35e7b45f1a988133c7b70a968ca673fc7ac233b0",
+    "fix": "42383624eadc79cdee0f564ad30c89d3eb486ae2"
+  },
+  "routingSha256": "676a8f30aebbcea104519892c5cf9fa7125f95bdd84805de291d7e02de3e6252",
+  "brief": "llm-dlc/loops/spring-05-data.md",
+  "summary": "Spring Data Elasticsearch #3074 · Map both segments of a nested sort key",
+  "entry": "Initialize a `SimpleElasticsearchMappingContext` and a `MappingElasticsearchConverter` over it, calling `afterPropertiesSet()` on each. Map `Book.sortAuthor` to object field `sort_author` and `Author.sortName` to keyword `sort_name`. Include plain String `title`. On a fresh `Query.findAll()` add the ordered keys with `addSort(Sort.by(...))`, call `converter.updateQuery(query,Book.class)`, then iterate `query.getSort()` reading property and direction. Fresh Book and Author metadata. Read in-memory Sort.Order values. On the flagged history retain both first and second updates. The title.raw subfield is an index assumption. Commons 3.5.0-20250516.105206-276 from setup.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-data-elasticsearch/3074/35e7b45f1a988133c7b70a968ca673fc7ac233b0-42383624eadc79cdee0f564ad30c89d3eb486ae2/public",
+    "module": ".",
+    "provider": "org.springframework.data.elasticsearch.core.convert.MappingElasticsearchConverter",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "3ca70346a83686b20f97e45d034a567a483f8dece778291f5b589fa1657ee075",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-05-data-observations",
+    "row": "d05"
+  },
+  "claims": [
+    {
+      "id": "D05.1",
+      "role": "Intent",
+      "basis": "Each `@Field` supplies one stored segment. Title is the tie breaker.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[sortAuthor.sortName ASC, title DESC]"
+        },
+        "fix": {
+          "return": "[sort_author.sort_name ASC, title DESC]"
+        }
+      },
+      "domain": "Sort by `[sortAuthor.sortName ASC, title DESC]`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "`[sortAuthor.sortName ASC, title DESC]` → `[sort_author.sort_name ASC, title DESC]`.",
+      "falsifier": "One segment stays in Java spelling, the direction changes or title becomes primary.",
+      "observerChallenge": {
+        "alternative": "One segment stays in Java spelling, the direction changes or title becomes primary.",
+        "observation": "Sort by `[sortAuthor.sortName ASC, title DESC]`. `[sortAuthor.sortName ASC, title DESC]` → `[sort_author.sort_name ASC, title DESC]`.",
+        "independentControl": "D05.3 · Sort by `title DESC` alone. A field with no alias is already in stored spelling."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D05.2",
+      "role": "Variation",
+      "basis": "Switching precedence does not change either key’s identity or direction.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[title DESC, sortAuthor.sortName ASC]"
+        },
+        "fix": {
+          "return": "[title DESC, sort_author.sort_name ASC]"
+        }
+      },
+      "domain": "Reverse only the order of the two keys. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "`[title DESC, sortAuthor.sortName ASC]` → `[title DESC, sort_author.sort_name ASC]`.",
+      "falsifier": "A key moves, disappears or maps only when first.",
+      "observerChallenge": {
+        "alternative": "A key moves, disappears or maps only when first.",
+        "observation": "Reverse only the order of the two keys. `[title DESC, sortAuthor.sortName ASC]` → `[title DESC, sort_author.sort_name ASC]`.",
+        "independentControl": "D05.3 · Sort by `title DESC` alone. A field with no alias is already in stored spelling."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D05.3",
+      "role": "Control",
+      "basis": "A field with no alias is already in stored spelling.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[title DESC]"
+        },
+        "fix": {
+          "return": "[title DESC]"
+        }
+      },
+      "domain": "Sort by `title DESC` alone. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "Both expose `[title DESC]`.",
+      "falsifier": "A changed property or direction.",
+      "observerChallenge": {
+        "alternative": "A changed property or direction.",
+        "observation": "Sort by `title DESC` alone. Both expose `[title DESC]`.",
+        "independentControl": "D05.3 · Sort by `title DESC` alone. A field with no alias is already in stored spelling."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D05.4",
+      "role": "Challenge",
+      "basis": "Field translation should not alter comparison options. Reprocessing a converted query should be idempotent.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[sortAuthor.sortName ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE] then [sortAuthor.sortName ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE]"
+        },
+        "fix": {
+          "return": "[sort_author.sort_name ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE] then [sort_author.sort_name ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE]"
+        }
+      },
+      "domain": "On the intent query set `ignoreCase()` and `nullsLast()` on the first `Sort.Order`. Inspect both orders after a second `updateQuery`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "Each revision keeps its intent sequence, with ignore-case true and `NULLS_LAST` on the first order only.",
+      "falsifier": "Correct field names paired with missing flags, or an order duplicated on the second call.",
+      "observerChallenge": {
+        "alternative": "Correct field names paired with missing flags, or an order duplicated on the second call.",
+        "observation": "On the intent query set `ignoreCase()` and `nullsLast()` on the first `Sort.Order`. Inspect both orders after a second `updateQuery`. Each revision keeps its intent sequence, with ignore-case true and `NULLS_LAST` on the first order only.",
+        "independentControl": "D05.3 · Sort by `title DESC` alone. A field with no alias is already in stored spelling."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D05.5",
+      "role": "Remaining defect",
+      "basis": "Issue #3081 reports a related regression. The landed recursion returns the scalar field when there is no nested entity.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[title.raw ASC]"
+        },
+        "fix": {
+          "return": "[title ASC]"
+        }
+      },
+      "domain": "Request only `title.raw ASC` with `raw` defined in the index as a keyword subfield and no Java child beneath String `title`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "Predict `[title.raw ASC]` → `[title ASC]`. This would remove the selected subfield.",
+      "falsifier": "The merged converter retains the complete `title.raw` key.",
+      "observerChallenge": {
+        "alternative": "The merged converter retains the complete `title.raw` key.",
+        "observation": "Request only `title.raw ASC` with `raw` defined in the index as a keyword subfield and no Java child beneath String `title`. Predict `[title.raw ASC]` → `[title ASC]`. This would remove the selected subfield.",
+        "independentControl": "D05.3 · Sort by `title DESC` alone. A field with no alias is already in stored spelling."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "Fresh caller inputs. No prior comparison or result reused. Setup from verification/setups/spring-05-data at 7c86cd3e.",
+  "limitations": [
+    "Fresh Book and Author metadata. Read in-memory Sort.Order values. On the flagged history retain both first and second updates. The title.raw subfield is an index assumption. Commons 3.5.0-20250516.105206-276 from setup. No server execution or later revision is covered."
+  ]
+}

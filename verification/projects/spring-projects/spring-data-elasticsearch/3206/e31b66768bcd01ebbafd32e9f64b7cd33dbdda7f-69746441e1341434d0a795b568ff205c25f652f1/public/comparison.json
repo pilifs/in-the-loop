@@ -1,0 +1,98 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3206",
+  "revisions": {
+    "parent": "e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f",
+    "fix": "69746441e1341434d0a795b568ff205c25f652f1"
+  },
+  "entry": "org.springframework.data.elasticsearch.core.query.UpdateQuery",
+  "questions": [
+    {
+      "id": "D07.1",
+      "role": "Intent",
+      "basis": "A stored action needs a stable identifier, with no inline source or document.",
+      "deployment": "pins",
+      "control": "D07.3",
+      "expected": {
+        "parent": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        },
+        "fix": {
+          "return": "[doc-7, inc, null, null]"
+        }
+      },
+      "args": [
+        "name",
+        "inc"
+      ],
+      "history": "Stored name `inc` only. Commons 4.1.0-20260609.081930-180 from setup.",
+      "prediction": "`IllegalArgumentException` → `[doc-7,inc,null,null]`.",
+      "refutation": "The merge rejects the action or stores the name in the source slot."
+    },
+    {
+      "id": "D07.2",
+      "role": "Variation",
+      "basis": "Stored references distinguish names exactly.",
+      "deployment": "pins",
+      "control": "D07.3",
+      "expected": {
+        "parent": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        },
+        "fix": {
+          "return": "[doc-7, decrement, null, null]"
+        }
+      },
+      "args": [
+        "name",
+        "decrement"
+      ],
+      "history": "Change only the stored name to `decrement`. Commons 4.1.0-20260609.081930-180 from setup.",
+      "prediction": "`IllegalArgumentException` → `[doc-7,decrement,null,null]`.",
+      "refutation": "The merged result keeps the first name or loses the document identifier."
+    },
+    {
+      "id": "D07.3",
+      "role": "Control",
+      "basis": "An identifier alone specifies no update action.",
+      "deployment": "pins",
+      "control": "D07.3",
+      "expected": {
+        "parent": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        },
+        "fix": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        }
+      },
+      "args": [
+        "id-only"
+      ],
+      "history": "Omit the name as well, leaving only the id. Commons 4.1.0-20260609.081930-180 from setup.",
+      "prediction": "Both throw `IllegalArgumentException` at build time. Message wording may differ.",
+      "refutation": "Either revision constructs an actionless update."
+    },
+    {
+      "id": "D07.4",
+      "role": "Challenge",
+      "basis": "A named, parameterized action must carry both the reference and its arguments.",
+      "deployment": "pins",
+      "control": "D07.3",
+      "expected": {
+        "parent": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        },
+        "fix": {
+          "return": "[doc-7, inc, null, null], nested=inc, size=1, step=2, integer=true"
+        }
+      },
+      "args": [
+        "params",
+        "inc"
+      ],
+      "history": "Keep `inc` and add `withParams(Map.of(\"step\",2))`. Read `getScriptData().scriptName()` and `getParams()` as well. Commons 4.1.0-20260609.081930-180 from setup.",
+      "prediction": "`IllegalArgumentException` → the intent tuple, nested name `inc`, and exactly one `step` value of integer 2.",
+      "refutation": "Construction succeeds but the nested name or argument is lost."
+    }
+  ]
+}

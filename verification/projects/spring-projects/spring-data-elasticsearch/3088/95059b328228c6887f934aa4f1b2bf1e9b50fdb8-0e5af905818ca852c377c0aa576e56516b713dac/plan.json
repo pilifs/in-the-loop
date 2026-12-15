@@ -1,0 +1,164 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3088",
+  "revisions": {
+    "parent": "95059b328228c6887f934aa4f1b2bf1e9b50fdb8",
+    "fix": "0e5af905818ca852c377c0aa576e56516b713dac"
+  },
+  "routingSha256": "df725b434a540e277802295e01bf27c80bd25a6fb307f8ca3574fcb09c870799",
+  "brief": "llm-dlc/loops/spring-05-data.md",
+  "summary": "Spring Data Elasticsearch #3088 · Retain both distinct alternatives in a criteria group",
+  "entry": "Build each branch with `new Criteria(\"third\").exists().and(new Criteria(\"fourth\").is(v))` using the overload taking a Criteria object. Insert branches through `Criteria.or().subCriteria(a).subCriteria(b)`. Iterate `getSubCriteria()` and read each branch’s `getCriteriaChain()` field names, then the sole value of the second node’s `getQueryCriteriaEntries()` via `getValue()`. Observe the public OR group before conversion. Rebuild each ordered branch with and(Criteria). No request serialization or server matching. Commons 3.5.0-20250516.105206-276 from setup.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-data-elasticsearch/3088/95059b328228c6887f934aa4f1b2bf1e9b50fdb8-0e5af905818ca852c377c0aa576e56516b713dac/public",
+    "module": ".",
+    "provider": "org.springframework.data.elasticsearch.core.query.Criteria",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "a121d30124c19dfcdaa596b15f6cee21ee0515170bd408f3ff0b2f3392af1cb1",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-05-data-observations",
+    "row": "d03"
+  },
+  "claims": [
+    {
+      "id": "D03.1",
+      "role": "Intent",
+      "basis": "Both alternatives accept distinct values. The linked set preserves first insertion order.",
+      "deployment": "pins",
+      "control": "D03.3",
+      "expected": {
+        "parent": {
+          "return": "size=1, kept=[third, fourth] 1*EXISTS/1*EQUALS=ciao, equals=true/true, hashContract=true"
+        },
+        "fix": {
+          "return": "size=2, kept=[third, fourth] 1*EXISTS/1*EQUALS=ciao | [third, fourth] 1*EXISTS/1*EQUALS=hi, equals=false/false, hashContract=true"
+        }
+      },
+      "domain": "Insert `ciao` then `hi`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "One branch `[ciao]` → two `[ciao,hi]`. Each retained chain has fields `[third,fourth]`.",
+      "falsifier": "A missing or reordered branch, or loss of its second condition.",
+      "observerChallenge": {
+        "alternative": "A missing or reordered branch, or loss of its second condition.",
+        "observation": "Insert `ciao` then `hi`. One branch `[ciao]` → two `[ciao,hi]`. Each retained chain has fields `[third,fourth]`.",
+        "independentControl": "D03.3 · Insert two separately built branches with `v=ciao`. An exact duplicate contributes no new alternative."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D03.2",
+      "role": "Variation",
+      "basis": "A first-wins collision keeps whichever value arrived first. Distinct alternatives must both survive on the merge.",
+      "deployment": "pins",
+      "control": "D03.3",
+      "expected": {
+        "parent": {
+          "return": "size=1, kept=[third, fourth] 1*EXISTS/1*EQUALS=hi, equals=true/true, hashContract=true"
+        },
+        "fix": {
+          "return": "size=2, kept=[third, fourth] 1*EXISTS/1*EQUALS=hi | [third, fourth] 1*EXISTS/1*EQUALS=ciao, equals=false/false, hashContract=true"
+        }
+      },
+      "domain": "Reverse only insertion order. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "`[hi]` → `[hi,ciao]` with the same field order per branch.",
+      "falsifier": "The merged readback drops the later value or sorts the branches.",
+      "observerChallenge": {
+        "alternative": "The merged readback drops the later value or sorts the branches.",
+        "observation": "Reverse only insertion order. `[hi]` → `[hi,ciao]` with the same field order per branch.",
+        "independentControl": "D03.3 · Insert two separately built branches with `v=ciao`. An exact duplicate contributes no new alternative."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D03.3",
+      "role": "Control",
+      "basis": "An exact duplicate contributes no new alternative.",
+      "deployment": "pins",
+      "control": "D03.3",
+      "expected": {
+        "parent": {
+          "return": "size=1, kept=[third, fourth] 1*EXISTS/1*EQUALS=ciao, equals=true/true, hashContract=true"
+        },
+        "fix": {
+          "return": "size=1, kept=[third, fourth] 1*EXISTS/1*EQUALS=ciao, equals=true/true, hashContract=true"
+        }
+      },
+      "domain": "Insert two separately built branches with `v=ciao`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "Both expose just `[ciao]` and the equal branches have equal hash codes.",
+      "falsifier": "Both copies survive or the two equal branches hash differently.",
+      "observerChallenge": {
+        "alternative": "Both copies survive or the two equal branches hash differently.",
+        "observation": "Insert two separately built branches with `v=ciao`. Both expose just `[ciao]` and the equal branches have equal hash codes.",
+        "independentControl": "D03.3 · Insert two separately built branches with `v=ciao`. An exact duplicate contributes no new alternative."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D03.4",
+      "role": "Challenge",
+      "basis": "A consumer must be able to distinguish membership from matching only the first predicate.",
+      "deployment": "pins",
+      "control": "D03.3",
+      "expected": {
+        "parent": {
+          "return": "contains=true/true, kept=[third, fourth] 1*EXISTS/1*EQUALS=ciao"
+        },
+        "fix": {
+          "return": "contains=false/true, kept=[third, fourth] 1*EXISTS/1*EQUALS=ciao"
+        }
+      },
+      "domain": "Build a group containing only `ciao`. Test `getSubCriteria().contains(freshHi)` then `.contains(freshCiao)`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "`[true,true]` → `[false,true]`.",
+      "falsifier": "Merged membership accepts the absent alternative or rejects the independently rebuilt one.",
+      "observerChallenge": {
+        "alternative": "Merged membership accepts the absent alternative or rejects the independently rebuilt one.",
+        "observation": "Build a group containing only `ciao`. Test `getSubCriteria().contains(freshHi)` then `.contains(freshCiao)`. `[true,true]` → `[false,true]`.",
+        "independentControl": "D03.3 · Insert two separately built branches with `v=ciao`. An exact duplicate contributes no new alternative."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "Fresh caller inputs. No prior comparison or result reused. Setup from verification/setups/spring-05-data at 7c86cd3e.",
+  "limitations": [
+    "Observe the public OR group before conversion. Rebuild each ordered branch with and(Criteria). No request serialization or server matching. Commons 3.5.0-20250516.105206-276 from setup. No server execution or later revision is covered."
+  ]
+}

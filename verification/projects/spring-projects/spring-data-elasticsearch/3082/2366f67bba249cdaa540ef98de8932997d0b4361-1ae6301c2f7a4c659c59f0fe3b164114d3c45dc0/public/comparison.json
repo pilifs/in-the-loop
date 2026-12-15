@@ -1,0 +1,157 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3082",
+  "revisions": {
+    "parent": "2366f67bba249cdaa540ef98de8932997d0b4361",
+    "fix": "1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0"
+  },
+  "entry": "org.springframework.data.elasticsearch.core.convert.MappingElasticsearchConverter",
+  "questions": [
+    {
+      "id": "D06.1",
+      "role": "Intent",
+      "basis": "The first two segments have explicit aliases. The third names an index subfield outside the Java model.",
+      "deployment": "pins",
+      "control": "D06.3",
+      "expected": {
+        "parent": {
+          "return": "[sort_author.sort_name ASC, title DESC]"
+        },
+        "fix": {
+          "return": "[sort_author.sort_name.raw ASC, title DESC]"
+        }
+      },
+      "args": [
+        "once",
+        "sortAuthor.sortName.raw",
+        "ASC",
+        "title",
+        "DESC"
+      ],
+      "history": "Sort by `[sortAuthor.sortName.raw ASC, title DESC]`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "prediction": "`[sort_author.sort_name ASC, title DESC]` → `[sort_author.sort_name.raw ASC, title DESC]`.",
+      "refutation": "An unconverted prefix, a missing suffix or altered precedence."
+    },
+    {
+      "id": "D06.2",
+      "role": "Variation",
+      "basis": "The subfield belongs to the same order regardless of priority.",
+      "deployment": "pins",
+      "control": "D06.3",
+      "expected": {
+        "parent": {
+          "return": "[title DESC, sort_author.sort_name ASC]"
+        },
+        "fix": {
+          "return": "[title DESC, sort_author.sort_name.raw ASC]"
+        }
+      },
+      "args": [
+        "once",
+        "title",
+        "DESC",
+        "sortAuthor.sortName.raw",
+        "ASC"
+      ],
+      "history": "Reverse only the two orders. Commons 3.5.0-20250516.105206-276 from setup.",
+      "prediction": "`[title DESC, sort_author.sort_name ASC]` → `[title DESC, sort_author.sort_name.raw ASC]`.",
+      "refutation": "The suffix survives only in primary position or direction follows position."
+    },
+    {
+      "id": "D06.3",
+      "role": "Control",
+      "basis": "The #3074 behavior for completely mapped paths remains necessary.",
+      "deployment": "pins",
+      "control": "D06.3",
+      "expected": {
+        "parent": {
+          "return": "[sort_author.sort_name ASC, title DESC]"
+        },
+        "fix": {
+          "return": "[sort_author.sort_name ASC, title DESC]"
+        }
+      },
+      "args": [
+        "once",
+        "sortAuthor.sortName",
+        "ASC",
+        "title",
+        "DESC"
+      ],
+      "history": "Omit `.raw` from the intent sort. Commons 3.5.0-20250516.105206-276 from setup.",
+      "prediction": "Both give `[sort_author.sort_name ASC, title DESC]`.",
+      "refutation": "A mapped segment disappears or the converter adds a suffix."
+    },
+    {
+      "id": "D06.4",
+      "role": "Challenge",
+      "basis": "Two index-only names must remain distinct under one shared prefix.",
+      "deployment": "pins",
+      "control": "D06.3",
+      "expected": {
+        "parent": {
+          "return": "[sort_author.sort_name DESC, sort_author.sort_name ASC]"
+        },
+        "fix": {
+          "return": "[sort_author.sort_name.folded DESC, sort_author.sort_name.raw ASC]"
+        }
+      },
+      "args": [
+        "once",
+        "sortAuthor.sortName.folded",
+        "DESC",
+        "sortAuthor.sortName.raw",
+        "ASC"
+      ],
+      "history": "Use two distinct subfields on the same leaf. Sort by `[sortAuthor.sortName.folded DESC, sortAuthor.sortName.raw ASC]`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "prediction": "Parent gives `[sort_author.sort_name DESC, sort_author.sort_name ASC]`. Merge gives `[sort_author.sort_name.folded DESC, sort_author.sort_name.raw ASC]`.",
+      "refutation": "The merged path is correct for one key but both keys collapse or exchange suffixes."
+    },
+    {
+      "id": "D06.5",
+      "role": "Variation",
+      "basis": "There is no Java entity beneath title. The final raw segment has no alias and must stay in the key.",
+      "deployment": "pins",
+      "control": "D06.3",
+      "expected": {
+        "parent": {
+          "return": "[title ASC]"
+        },
+        "fix": {
+          "return": "[title.raw ASC]"
+        }
+      },
+      "args": [
+        "once",
+        "title.raw",
+        "ASC"
+      ],
+      "history": "Use only title.raw ASC, with a keyword subfield defined in the index below the scalar title. Commons 3.5.0-20250516.105206-276 from setup.",
+      "prediction": "Expect title ASC on the parent and title.raw ASC on the landing.",
+      "refutation": "The converter still truncates a scalar suffix or changes direction."
+    },
+    {
+      "id": "D06.6",
+      "role": "Remaining defect",
+      "basis": "The nested field belongs to variant. After an unknown segment the loop keeps Author as its current entity, so it may apply the alias of an unrelated sibling.",
+      "deployment": "pins",
+      "control": "D06.3",
+      "expected": {
+        "parent": {
+          "return": "[sort_author.variant ASC]"
+        },
+        "fix": {
+          "return": "[sort_author.variant.sort_name ASC]"
+        }
+      },
+      "args": [
+        "once",
+        "sortAuthor.variant.sortName",
+        "ASC"
+      ],
+      "history": "Map sortAuthor.variant.sortName ASC. Under sort_author the index alone defines object variant with literal leaf sortName. Author has no variant property. Commons 3.5.0-20250516.105206-276 from setup.",
+      "prediction": "The desired key is sort_author.variant.sortName. Predict truncation to sort_author.variant on the parent and an incorrect alias sort_author.variant.sort_name on the landing.",
+      "refutation": "The landing keeps the literal sortName after variant, or the converter stops elsewhere."
+    }
+  ]
+}
