@@ -1,0 +1,374 @@
+"""Interactive brief plans. Only a reviewed plan goes to intake_delivery."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import re
+
+import brief_artifacts
+import brief_inbox as inbox
+import durable_brief as db
+import queue_state as state
+import queue_settings as settings
+from queue_settings import Problem
+
+
+def parser(sub):
+    base = sub.add_parser("intake", help="inspect, review and admit a submission or amendment")
+    commands = base.add_subparsers(dest="operation", required=True)
+    listing = commands.add_parser("list", help="pending submissions and queue order")
+    listing.add_argument("--all", action="store_true", help="include completed and archived entries")
+    for action in ("show", "resume"):
+        p = commands.add_parser(action, help="inspect a queue entry" if action == "show" else "finish a pending admission")
+        p.add_argument("target")
+        if action == "show":
+            p.add_argument("--content", action="store_true")
+    for action in ("preview", "update"):
+        p = commands.add_parser(action, help="review a submission" if action == "preview" else "review an amendment")
+        p.add_argument("target", help="submission file" if action == "preview" else "queue name")
+        if action == "preview":
+            p.add_argument("--name")
+        else:
+            p.add_argument("--body", type=Path, help="replacement Markdown instructions")
+        p.add_argument("--artifacts", choices=("yes", "no"))
+        p.add_argument("--artifact-note", help="public execution guidance for the file router")
+        p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+        p.add_argument("--reason", default="", help="public reason, without private intake text")
+        p.add_argument("--content", action="store_true", help="include instructions in this local review")
+        where = p.add_mutually_exclusive_group()
+        where.add_argument("--first", action="store_true")
+        where.add_argument("--before")
+        where.add_argument("--after")
+        decision = p.add_mutually_exclusive_group()
+        decision.add_argument("--confirm", metavar="PREVIEW", help="apply after interactive approval")
+        if action == "preview":
+            decision.add_argument("--automatic", metavar="PREVIEW", help="watcher decision for an explicit auto drop")
+
+
+def listing(root, data, all_entries):
+    out = []
+    for e in state.everywhere(data):
+        archive = e.get("deadLetter", {}).get("archive")
+        if not all_entries and (archive or e["state"] in ("done", "removed")):
+            continue
+        plan = settings.effective(data, e)
+        out.append({"name": e["name"], "state": "archived" if archive else e["state"],
+                    "phase": e["state"], "kind": plan["kind"], "domain": plan["model"],
+                    "family": (e.get("family") or {}).get("key") or e["name"],
+                    "added": e.get("added"), "setAside": bool(e.get("deadLetter")),
+                    "pendingAdmission": bool(e.get("intake", {}).get("pending"))})
+    return {"inbox": inbox.inventory(root, data), "queue": out,
+            "activeFamily": data.get("families", {}).get("active"), "hold": data.get("hold")}
+
+
+def summary(api, data, entry):
+    plan, origins = settings.resolved(data, entry)
+    steps = api.steps_of(plan)
+    follow = api.steps_of({**plan, "generate": "none"}) if plan["generate"] != "none" else ()
+    return {"name": entry["name"], "copy": entry["copy"], "steps": list(steps),
+            "settings": plan, "origins": origins,
+            "afterGeneration": list(follow),
+            "phases": {phase: {k: plan[k] for k in keys} if phase + "-start" in (*steps, *follow) else None
+                       for phase, keys in settings.PHASE_KEYS.items()},
+            "settingsBy": entry.get("settingsBy", "legacy"), "activeFamily": data.get("families", {}).get("active"),
+            "queueHeld": bool(data.get("hold")), "family": (entry.get("family") or {}).get("key") or entry["name"],
+            "artifacts": entry.get("durableBrief", {}).get("artifacts", {"enabled": False})}
+
+
+def show(api, root, data, args):
+    import brief_lifecycle
+    entry = next((e for e in state.everywhere(data) if e["name"] == args.target), None)
+    if entry is None:
+        raise Problem("brief not found, use intake list --all")
+    rows = state.journal_rows(root)
+    obj = summary(api, data, entry)
+    obj.update({k: entry[k] for k in ("state", "done", "runs", "ranWith", "reviewNote", "added", "ended",
+                                      "deadLetter", "problem", "jobCheckpoint", "waiting", "attention", "landed",
+                                      "checkpoint", "awaiting", "generatedBy", "queued", "approvedBrief") if k in entry})
+    obj["lifecycle"] = brief_lifecycle.lifecycle(root, entry, rows)
+    obj["intake"] = entry.get("intake")
+    obj["decisions"] = [{k: row[k] for k in ("action", "time", "by", "reason", "position", "other", "settings",
+                                             "definitionSha256") if k in row} for row in rows
+                        if row.get("name") == args.target and row.get("action") in ("add", "set", "move")]
+    obj["placement"] = placement(data, entry)
+    if args.content:
+        source = root / entry["copy"]
+        inbox.safe_dir(root, source)
+        obj["body"] = db.strip_for_body(inbox.read(source).decode())
+    return obj
+
+
+def placement(data, entry):
+    names = [e["name"] for e in data["entries"] if e["state"] not in ("done", "removed")]
+    if entry["name"] not in names:
+        return None
+    index = names.index(entry["name"])
+    return {"position": index + 1, "after": names[index-1] if index else None,
+            "before": names[index+1] if index + 1 < len(names) else None}
+
+
+def authored(api, text):
+    """Consume queue directives only. Preserve unrelated front matter."""
+    if db.is_durable_text(text):
+        raise Problem("for a portable durable record use brief import-preview and add, preserving its identity")
+    over = api.front_matter(text)
+    if text.startswith("---\n"):
+        front = re.match(r"---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)", text, re.S)
+        if not front:
+            raise Problem("incomplete front matter")
+        kept, keys = [], []
+        for line in front[1].splitlines():
+            if not line.lstrip().startswith("queue."):
+                kept.append(line)
+                continue
+            key = line.strip().split(":", 1)[0][6:]
+            if key not in over or key in keys:
+                raise Problem(f"duplicate or malformed setting {key}")
+            keys.append(key)
+        text = ("---\n" + "\n".join(kept) + "\n---\n" if kept else "") + text[front.end():]
+    if not text.strip() or "\0" in text:
+        raise Problem("provide nonempty Markdown instructions without null bytes")
+    return text, over
+
+
+def new_document(api, root, data, args, source, name, raw, placement_info, overrides):
+    body, own = authored(api, raw.decode().replace("\r\n", "\n"))
+    declared = own.pop("artifacts", "no")
+    attach = args.artifacts or declared
+    if attach not in ("yes", "no", "true", "false"):
+        raise Problem("queue.artifacts must be yes or no")
+    guidance = own.pop("artifactNote", "")
+    text = args.artifact_note if args.artifact_note is not None else guidance
+    enabled = attach in ("yes", "true")
+    if args.artifact_note and not enabled:
+        raise Problem("artifact guidance needs --artifacts yes")
+    artifacts = brief_artifacts.plan(source, name, enabled, text)
+    family = overrides.pop("family", own.pop("family", None))
+    own.update(overrides)
+    inferred = api.generation_defaults(body, own)
+    generates = own.get("generate", "none") != "none"
+    planning = generates and own.get("generateKind") == "product-planning"
+    guess = "pull-requests" if not planning and (generates or api.pull_requests(body)) else "product"
+    settings.checked(own, root=root, source=source.name)
+    seed = {"name": name, "kind": guess, "settingsBy": "kind", "settings": own, "auto": inferred}
+    flat, origins = settings.resolved(data, seed)
+    if flat["proofMode"] == "whole-brief" or api.batch_rollout.ordinary(api, root, source, own):
+        raise Problem("whole-brief requires its existing roster review and batch admission")
+    for key in own:
+        if key not in inferred and origins.get(key) == "entry":
+            origins[key] = "review override" if key in overrides else "front matter"
+    if own.get("kind", "auto") == "auto":
+        origins["kind"] = "inferred from content"
+    review = {name: ("auto" if origins[k].startswith("opposing family") else flat[k])
+              for name, k in (("model", "review"), ("client", "reviewClient"), ("effort", "reviewEffort"))}
+    return db.build(brief_id=name, body=body, flat_settings=flat, origins=origins, root=root,
+                    raw_review=review, family=family, placement=placement_info, artifacts=artifacts,
+                    actor=api.who(), reason=args.reason or "Interactive intake")
+
+
+def attachment_source(root, entry):
+    submitted = entry.get("intake", {})
+    name = submitted.get("file", entry["name"] + ".md")
+    source = root / inbox.INBOX / submitted.get("mode", "manual") / name
+    inbox.safe_dir(root, source.parent)
+    if Path(name).name != name:
+        raise Problem("invalid submission filename")
+    return source
+
+
+def amend(api, root, data, args, entry, position, overrides):
+    if entry.get("intake", {}).get("pending"):
+        raise Problem("resume the previous intake before changing it")
+    if entry["state"] != "queued" or entry["done"] or entry["runs"]:
+        raise Problem("an execution has begun. Its approved input stays pinned. Inspect ranWith and use the phase controls")
+    if entry.get("wholeBrief") or entry.get("project") or entry.get("member") or entry.get("generatedBy"):
+        raise Problem("this entry belongs to a roster, project or generated handoff. Use its existing queue controls")
+    if not (overrides or args.body or position or args.artifacts or args.artifact_note is not None):
+        raise Problem("supply a setting, a position or replacement instructions")
+    if not args.reason.strip():
+        raise Problem("explain this change with --reason")
+    path = root / entry["copy"]
+    inbox.safe_dir(root, path)
+    raw = inbox.read(path)
+    if approved := entry.get("approvedBrief"):
+        import writer_runs
+        if db.sha256_bytes(writer_runs._brief_custody_bytes(raw)[0]) != approved["digest"]:
+            raise Problem("the checkout and selected writer input disagree. Preserve both for reconciliation")
+    if meta := entry.get("durableBrief"):
+        doc = db.read_admitted(path, meta["definitionSha256"])
+    else:
+        body, _ = authored(api, raw.decode().replace("\r\n", "\n"))
+        effective, origins = settings.resolved(data, entry)
+        doc = db.build(brief_id=entry["name"], body=body, flat_settings=effective, origins=origins,
+                       root=root, family=entry.get("family"), lineage={"kind": "legacy-import", "copyPath": entry["copy"]},
+                       actor=api.who(), reason="Record the previous settings before the reviewed update")
+    replacement = inbox.read(args.body).decode() if args.body else None
+    if replacement is not None:
+        replacement, extra = authored(api, replacement)
+        if extra:
+            raise Problem("change settings with --set, outside replacement instructions")
+    if "family" in overrides:
+        raise Problem("reassign family membership with the family controls")
+    meta = doc["definition"]["settings"].get("artifacts", {"enabled": False})
+    if args.artifacts == "no":
+        meta = {"enabled": False}
+    if args.artifacts == "yes" and not meta["enabled"]:
+        source = attachment_source(root, entry)
+        meta = brief_artifacts.plan(source, entry["name"], True)
+    if args.artifact_note is not None:
+        if not meta["enabled"]:
+            raise Problem("public guidance requires enabled attachments")
+        meta = {**meta, "text": args.artifact_note}
+    amended = db.amend(doc, expected=doc["definitionSha256"], actor=api.who(), reason=args.reason,
+                       artifacts=meta,
+                       body=replacement, settings_updates=overrides, placement_update=position,
+                       root=root, check_plan=True)
+    flat = db.extract_flat_settings(amended["definition"])
+    if flat["proofMode"] == "whole-brief" or (flat["generate"] != "none") != bool(entry.get("brief")):
+        raise Problem("a change of workflow needs a new submission")
+    return amended, raw
+
+
+def prepare(api, root, data, args):
+    """Build on a fresh in-memory queue. Never writes inputs, reserves work or creates a session."""
+    updating = args.operation == "update"
+    before = None
+    where, other = api.position(args)
+    position = {"position": where or "end", "other": other}
+    changes = settings.settings(args.set)
+    if len(changes) != len(args.set):
+        raise Problem("give each override once")
+    if other and not any(e["name"] == other and e["state"] not in ("done", "removed") for e in data["entries"]):
+        raise Problem("placement needs an unfinished neighbor in the queue")
+    note = None
+    if updating:
+        name = args.target
+        entry = api.movable(root, data, name)
+        previous = state.digest([entry, placement(data, entry)])
+        before = settings.effective(data, entry)
+        doc, raw = amend(api, root, data, args, entry, position if where else None, changes)
+        source, mode = root / entry["copy"], "manual"
+        prior = entry.get("intake") or {}
+        if where:
+            state.remove_entry(data, entry)
+            settings.placed(data["entries"], entry, where, other)
+        dest = entry["copy"] if entry.get("durableBrief") else f"briefs/accepted/{name}.md"
+        meta = db.queue_metadata(doc, copy_path=dest)
+        state.update_entry(entry, copy=dest, source=api.shown(root / dest), settingsBy="durable",
+                           durableBrief=meta, settings=meta["pinnedSettings"], kind=meta["pinnedSettings"]["kind"])
+    else:
+        mode, source = inbox.locate(root, args.target)
+        raw, note = inbox.inputs(source)
+        name = args.name or settings.name_for(source, set())
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
+            raise Problem("use a lowercase queue name with letters, digits and dashes")
+        for existing in state.everywhere(data):
+            meta = existing.get("intake") or {}
+            if meta.get("sourceSha256") == db.sha256_bytes(raw):
+                raise Problem(f"this submission already belongs to {existing['name']}")
+            if existing.get("beside") and Path(existing["beside"]).expanduser() == root / f"briefs/accepted/{name}.md":
+                raise Problem("that path is reserved by a pending generator")
+            if meta.get("file") == source.name or existing["name"] == name:
+                raise Problem(f"{name} already exists. Use intake update for an amendment")
+        doc = new_document(api, root, data, args, source, name, raw, position, changes)
+        dest, previous, prior = f"briefs/accepted/{name}.md", None, {}
+        inbox.safe_dir(root, root / dest)
+        entry = api.make_entry(root, data, root / dest, name, where, other, reviewed_text=doc["raw"])
+        if entry.get("brief") and not api.planned(entry):
+            state.update_entry(entry, routingFile=str(Path(entry["brief"]).with_suffix(".routing.json")))
+    inbox.safe_dir(root, root / dest)
+    if (root / dest) != source and (root / dest).exists():
+        raise Problem(f"{dest} already exists")
+    from checkpoint import MAX_BLOB
+    if len(doc["raw"].encode()) > MAX_BLOB:
+        raise Problem("the admitted record exceeds the checkpoint size limit")
+    db.validate_definition(doc["definition"], root=root, check_plan=True)
+    view = summary(api, data, entry)
+    # Fixed sessions are prerequisites. Check their availability without
+    # resolving a late-bound previous session or drifting to today's defaults.
+    rules = doc["definition"]["runtimeRules"]["phases"]
+    if any(r["enabled"] and r["session"]["rule"] == "fixed" for r in rules.values()):
+        status = db.portability_check(doc, root, queue_data=data)
+        for missing in status["missingPrerequisites"]:
+            if missing["kind"] in ("session", "flagged-session"):
+                raise Problem(f"{missing['phase']} session unavailable. {missing['detail']}")
+    if view["settings"]["generate"] != "none" and not api.planned(entry):
+        urls = api.pull_requests(doc["body"])
+        if not urls:
+            raise Problem("PR generation requires pull request URLs")
+        state.update_entry(entry, pullRequests=urls)
+    attachments = view["artifacts"]
+    if attachments["enabled"] and (root / attachments["router"]).parent.exists():
+        brief_artifacts.check(root, attachments)
+    body = doc["body"]
+    fingerprint = db.sha256_bytes(raw)
+    warnings = list(entry.get("warnings", []))
+    if not re.search(r"^##\s+Stopping point\s*$", body, re.I | re.M) and not entry.get("brief"):
+        warnings.append("No explicit stopping point")
+    if not updating and source.with_suffix(".artifacts").exists() and not view["artifacts"]["enabled"]:
+        warnings.append("Files are present but excluded. Select --artifacts yes to include them")
+    view.update(mode=mode, revision=doc["header"]["revision"], definitionSha256=doc["definitionSha256"],
+                placement=placement(data, entry), warnings=warnings, reason=args.reason, hasIntakeNote=note is not None,
+                headings=re.findall(r"^#{1,3}\s+(.+)$", brief_artifacts.strip_section(body), re.M)[:30],
+                changes={k: {"from": before[k], "to": v} for k, v in view["settings"].items()
+                         if before and before[k] != v})
+    # Exclude generated changelog timestamps; include the actual reviewed source and private note.
+    request = state.digest([args.operation, name, view, previous, fingerprint, source.name,
+                            db.sha256_bytes(note) if note is not None else None])
+    view["preview"] = request
+    if args.content:
+        view["body"] = body
+        if note is not None:
+            view["privateNote"] = note.decode()
+    received = datetime.fromtimestamp(source.stat().st_ctime, timezone.utc).isoformat()
+    intake = {"mode": prior.get("mode", mode), "sourceSha256": prior.get("sourceSha256", fingerprint),
+              "file": prior.get("file", source.name), "request": request,
+              "pending": True, "documentSha256": db.sha256_bytes(doc["raw"].encode()),
+              "replaces": fingerprint if source == root / dest else None}
+    if not updating or prior.get("received"):
+        intake["received"] = prior.get("received", received)
+    state.update_entry(entry, intake=intake)
+    return view, entry, doc, attachment_source(root, entry) if updating else source
+
+
+def generated(root, entry, body):
+    """The reviewer commissioned both the planner and the ensuing work."""
+    parent = db.read_admitted(root / entry["copy"], entry["durableBrief"]["definitionSha256"])
+    definition = parent["definition"]
+    flat = db.extract_flat_settings(definition)
+    flat["generate"] = "none"
+    doc = db.build(brief_id=entry["name"] + "-brief", body=body, flat_settings=flat,
+                   origins={**definition["settings"]["origins"], "generate": "workflow"},
+                   prompts={k: v for k, v in definition["prompts"].items() if k != "generate"},
+                   family=definition["identity"]["family"], root=root,
+                   artifacts=definition["settings"].get("artifacts"),
+                   defaults_snapshot=definition["settings"]["defaultsSnapshot"],
+                   lineage={"kind": "generated-child", "parentDefinitionSha256": parent["definitionSha256"]},
+                   actor="brief_queue.py", reason="Carry the approved plan through generation",
+                   at=entry["added"], changelog_kind="generated-handoff")
+    return doc["raw"]
+
+
+def cli(api, root, args):
+    from queue_lock import Busy
+    try:
+        return _cli(api, root, args)
+    except (Busy, OSError) as exc:
+        raise Problem(f"intake: {exc}") from None
+
+
+def _cli(api, root, args):
+    from intake_delivery import apply, finish
+    op = args.operation
+    if op in ("show", "list"):
+        home = state.watcher_root(root)
+        data = state.read(home)
+        result = listing(home, data, args.all) if op == "list" else show(api, home, data, args)
+    elif op == "resume":
+        result = finish(api, root, args.target)
+    elif args.confirm or getattr(args, "automatic", None):
+        result = apply(api, root, args, prepare)
+    else:
+        result = prepare(api, root, state.read(root), args)[0]
+    print(json.dumps(result, indent=2, ensure_ascii=False))

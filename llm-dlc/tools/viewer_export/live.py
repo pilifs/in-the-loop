@@ -960,7 +960,8 @@ class LivePublisher:
     ) -> dict[str, Any]:
         """Build a cheap v2 live-state roster from live.sqlite legs and lightweight queue.json."""
         q_doc = self._read_queue_lightweight() or {}
-        entries = [e for e in (q_doc.get("entries") or []) if isinstance(e, dict)]
+        entries = [e for e in (q_doc.get("entries") or []) if isinstance(e, dict)
+                   and not (isinstance(e.get("intake"), dict) and e["intake"].get("pending"))]
         fam = q_doc.get("families") if isinstance(q_doc.get("families"), dict) else {}
         hold_raw = q_doc.get("hold") if isinstance(q_doc.get("hold"), dict) else None
         hold_out = (

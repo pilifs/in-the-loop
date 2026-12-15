@@ -157,6 +157,7 @@ import session_costs
 import proving
 import rounds
 import worker_view
+import brief_artifacts
 
 REPO = Path(__file__).resolve().parents[2]
 INTERVAL = 1800
@@ -379,10 +380,14 @@ def claim_start_scope(run, folder, workspace, data, new, extra, prompt, given):
             if given_view:
                 # Before anything is generated: the checkout is made to hold only the view the round declared for
                 # this case (worker_view.py). When that cannot be done the run starts all the same, in a whole
-                # checkout, and its record says so: the round's receipt then reports the member as exposed.
+                # checkout, and its record says so. Keep any other brief's
+                # accepted instructions and attached inputs out even then.
                 tree = json.loads(given_view)
                 narrowed = ({"enforced": False, "why": tree["unresolved"], "view": tree.get("view")} if tree.get("unresolved")
                             else worker_view.materialize(run.root, folder, tree))
+                if not narrowed["enforced"] and any((folder / "briefs" / kind).exists()
+                                                    for kind in ("accepted", "artifacts")):
+                    raise Problem("cannot isolate brief inputs in this worker's narrowed checkout")
             if new:
                 # The phase is told what it may put on the line, from the declaration its landing is checked
                 # against (jobs/assembly_records.py, PHASE_RULES): in its first text, and in its continue message,
@@ -577,6 +582,16 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
                 raise Problem("the review workspace does not descend from the authorized parent")
         elif parents != [selected_parent]:
             raise Problem("the opened workspace does not have the authorized parent")
+    # The writer can retain the approved Markdown outside this checkout. Check
+    # the inputs in the actual leg's workspace just before reserving the leg.
+    queued_as = start_queue_record(a, data)
+    try:
+        attachments = (queued_as or {}).get("artifacts")
+        brief_artifacts.check(folder, attachments)
+        if ticket and attachments:
+            brief_artifacts.check(run.root, attachments, revision=private_head or selected_parent)
+    except (brief_artifacts.Problem, OSError) as exc:
+        raise Problem(str(exc)) from None
     client, resolved, fork_folder = start_client(run, a, data, new, folder)
     session = data.get("session") or a.session or str(uuid.uuid4())
     # A session that is continued near its compaction point is compacted before the leg's first text, not in the
@@ -613,7 +628,6 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
         cycles = data["cycles"]
         kept.append(f"cycles: {cycles}, as the leg before (--cycles N changes it, --cycles 0 removes the limit)")
     cycles = cycles or None  # 0 is no limit
-    queued_as = start_queue_record(a, data)
     queue = "off" if a.no_verification else "on" if is_default(run.root) else "off: this checkout is not the default workspace"
     if not new and not a.no_verification and not a.verification and data.get("verification") == "off":
         queue = "off"
@@ -1414,6 +1428,9 @@ def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
             looked = time.monotonic()
             if keeps_queue(run):
                 thing = queue_keeping.tend(run)
+                if thing is None:
+                    import brief_inbox
+                    thing = brief_inbox.notice(run.root)
         if thing is not None:
             if thing["kind"] in ("ended", "not-running"):
                 reconcile_capacity(run)
@@ -1922,6 +1939,10 @@ def phase_template(run: Run, args: argparse.Namespace, phase: str, path: str) ->
     source = args.input if phase == "generate" else args.brief
     try:
         doc = durable_brief.read_admitted(run.root / source, queued["definitionSha256"])
+        attached = doc["definition"]["settings"].get("artifacts")
+        if (attached or {}).get("enabled") and queued.get("artifacts") != attached:
+            raise Problem("brief artifacts do not match the admitted launch record")
+        brief_artifacts.check(run.root, attached)
         texts = doc["definition"]["prompts"].get(phase) or {}
         if not texts.get("first") or not texts.get("continue"):
             raise Problem(f"prompts.{phase}: the admitted brief is missing its first or continue text")

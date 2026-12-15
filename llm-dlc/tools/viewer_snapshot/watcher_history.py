@@ -25,14 +25,14 @@ def _object(raw):
     return value if isinstance(value, dict) else None
 
 
-def _journal(git, audit):
+def _journal(git, audit=None):
     paths = [p for p in git.list_paths(queue_state.JOURNAL, queue_state.JOURNAL_DIR)
              if p == queue_state.JOURNAL or p.endswith(".json")]
     paths.sort(key=lambda p: (p != queue_state.JOURNAL, p))
     events, problems = [], []
     for path, raw in git.read_many(paths).items():
         flat = path == queue_state.JOURNAL
-        if flat:
+        if flat and audit is not None:
             audit.input("queue", path, raw, origin="journal", format="frozen-jsonl")
         lines = enumerate(raw.splitlines(keepends=True), 1) if flat else [(1, raw)]
         for number, line in lines:
@@ -44,15 +44,17 @@ def _journal(git, audit):
             if not flat:
                 name = queue_state.JOURNAL_NAME.fullmatch(path.removeprefix(queue_state.JOURNAL_DIR + "/"))
                 valid = valid and name and name[4] == hashlib.sha256(line).hexdigest()[:12]
-            audit.input("queue", locator, line, "imported" if valid else "invalid",
-                        origin="journal", format="frozen-event" if flat else "journal-event",
-                        period=str(rows[0]["time"])[:7] if rows and rows[0].get("time") else None)
+            if audit is not None:
+                audit.input("queue", locator, line, "imported" if valid else "invalid",
+                            origin="journal", format="frozen-event" if flat else "journal-event",
+                            period=str(rows[0]["time"])[:7] if rows and rows[0].get("time") else None)
             if valid:
                 events.extend(rows)
             else:
                 problems.append({"path": locator, "why": "malformed journal or digest mismatch"})
     if not events:
-        audit.input("queue", queue_state.JOURNAL, None, "missing", origin="journal")
+        if audit is not None:
+            audit.input("queue", queue_state.JOURNAL, None, "missing", origin="journal")
         problems.append({"why": "no journal evidence"})
     return events, problems
 
@@ -120,7 +122,7 @@ def _rounds(git, audit, snapshot):
     return by_family, issues
 
 
-def _queue(git, journal_git, audit, root):
+def _queue(git, journal_git, audit, root, *, history=None):
     snapshot = None
     raw = (root / queue_state.QUEUE).read_bytes() if root and (root / queue_state.QUEUE).is_file() else None
     if raw is not None and readers.valid_queue(_object(raw)):
@@ -147,7 +149,11 @@ def _queue(git, journal_git, audit, root):
                                deadLetters=len(snapshot.get("deadLetter", [])) if snapshot else None))
     if not snapshot:
         return [], {}, None
-    bundle = readers.read_queue_bundle(git, root)
+    if history is None:
+        from brief_lifecycle import History
+        history = History(root)
+    history.reindex(events)
+    bundle = readers.read_queue_bundle(git, root, history=history)
     if not bundle["available"]:
         raise ValueError("frozen queue changed after validation")
     if replay["differences"]:
@@ -166,7 +172,9 @@ def _queue(git, journal_git, audit, root):
         if path and (not re.fullmatch(r"[^\x00-\x1f]+\.md", path)
                      or Path(path).is_absolute() or ".." in Path(path).parts):
             raise ValueError("unsafe case brief path")
-        audit.row("case", name, data, [source])
+        ref = audit.input("case", "phase records/" + name, wire.canonical_bytes(data["lifecycle"]),
+                          format="brief lifecycle/v1", origin="watcher", key=name)
+        audit.row("case", name, data, [source, ref])
     for kind in ("queue", "case", "family"):
         audit.complete(kind)
     return bundle["cases"], bundle["sessions"], source

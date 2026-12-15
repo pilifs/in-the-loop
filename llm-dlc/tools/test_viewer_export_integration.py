@@ -354,7 +354,8 @@ def _setup_fixture_repo(root: Path) -> tuple[commit_writer.Authority, str, Path,
     )
     _write_json(
         repo / "llm-dlc/loops/brief-kinds.json",
-        {"pull-requests": {"for": "PR proofs", "settings": {"model": "claude-opus-4-6"}}},
+        {"schema": "brief-kinds/v1", "kinds": {
+            "pull-requests": {"for": "PR proofs", "settings": {"model": "claude-opus-4-6"}}}},
     )
     _write_json(
         repo / "llm-dlc/site/copy.json", _copy_fixture("Factory intro"),
@@ -625,6 +626,15 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                 self.assertEqual(sess_a.data["archiveState"], "withheld")
                 self.assertIsNone(sess_a.data["publicUrl"])
 
+                # An execution starts while the checkpoint, journal, and queue stay put.
+                watch = repo / "llm-dlc/loop-summaries/single-single-case-a/watch.json"
+                _write_json(watch, {"legs": [{"started": "2026-12-10T09:10:30Z", "model": "astra"}]})
+                turn = eng.run_once(now="2026-12-10T09:11:00.000Z")
+                self.assertEqual(turn.status, "emitted")
+                case = rs.get_record("case", "case-a")
+                self.assertEqual(case.data["lifecycle"]["executions"][0]["model"], "astra")
+                self.assertEqual(turn.work["briefScans"], 0)
+
                 # 3. Missing queue.json -> marks unavailable, emits NO deletions, keeps valid data!
                 q_path = repo / "llm-dlc/loop-summaries/queue.json"
                 q_backup = q_path.read_text("utf-8")
@@ -633,7 +643,9 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                 self.assertEqual(rs.coverage()["queue"], "unavailable")
                 self.assertIsNotNone(rs.get_record("queue", "queue"))
                 self.assertIsNotNone(rs.get_record("case", "case-a"))
-                for damaged in ("{}", '{"entries":[{}]}'):
+                pending = json.loads(q_backup)
+                pending["entries"][0]["intake"] = {"pending": True}
+                for damaged in ("{}", '{"entries":[{}]}', json.dumps(pending)):
                     q_path.write_text(damaged)
                     eng.run_once()
                     self.assertEqual(rs.coverage()["case"], "unavailable")

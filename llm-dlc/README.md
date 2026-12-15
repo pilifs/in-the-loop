@@ -386,8 +386,10 @@ in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a 
   fetching anything.
 - **A queue of briefs** ([`tools/brief_queue.py`](tools/brief_queue.py)). Briefs the user queues run one after the
   other, each with its setup phase and then its domain run. The queue is data: `llm-dlc/loop-summaries/queue.json`,
-  with every change logged in the committed `loops/queue.jsonl`. A brief copied into the user's inbox
-  (`~/code/scripts/analysis/queue/`) is added in file-name order; `brief_queue.py add` adds any other. Each brief
+  with changes logged in `loops/queue-journal/` after the frozen `loops/queue.jsonl`.
+  [Brief intake](../briefs/README.md) accepts a file in `briefs/inbox/manual/` for interactive review.
+  Only an explicit `briefs/inbox/auto/` submission delegates that decision to the watcher.
+  The accepted record pins the plan and any attached files. Each ordinary legacy input
   takes the settings and the two texts of its kind, kept together in
   [`loops/brief-kinds.json`](loops/brief-kinds.json): a brief that proves pull requests has an Opus setup phase,
   Codex Astra at max effort and the "aspirational" texts of

@@ -1,0 +1,173 @@
+"""Publish the reviewed definition and journal before allowing a start.
+
+The queue intent includes the exact journal filenames. Only the short reservation
+needs the handover lock. Commit and readback can be retried on the same request.
+"""
+from __future__ import annotations
+
+import contextlib
+import copy
+from pathlib import Path
+
+import brief_artifacts as artifacts
+import brief_inbox as inbox
+import durable_brief as db
+import queue_state as state
+from queue_settings import Problem
+import writer_workspace
+
+
+def owner(api, root):
+    api.person_or_watcher("admitting a reviewed brief")
+    if root != state.watcher_root(root):
+        raise Problem("apply intake decisions in the default watcher checkout")
+
+
+def find(data, name):
+    entry = next((e for e in data["entries"] if e["name"] == name and e.get("intake")), None)
+    if not entry:
+        raise Problem(f"no reviewed admission for {name}")
+    return entry
+
+
+def stored(root, request):
+    return inbox.private(root) / (request + ".md")
+
+
+def journal(api, args, entry, view):
+    where, other = api.position(args)
+    name = entry["name"]
+    decision = {"time": api.now(), "by": api.who(), "name": name, "reason": args.reason,
+                "definitionSha256": view["definitionSha256"], "revision": view["revision"]}
+    order = {"position": where, "other": other} if where else {}
+    if args.operation == "preview":
+        return [{**decision, "action": "add", "copy": entry["copy"], "source": entry["copy"],
+                 "settingsBy": "durable", "kind": entry["kind"], "workflow": api.workflow_name(entry),
+                 "mode": view["mode"], "received": entry["intake"]["received"], **order}]
+    rows = [{**decision, "action": "set", "settings": {k: v["to"] for k, v in view["changes"].items()
+                                                      if k not in api.TEXT_KEYS}}]
+    if where:
+        rows.append({**decision, "action": "move", **order})
+    return rows
+
+
+def serial(api, root):
+    return api.locks.held(inbox.private(root) / "delivery.lock", name="brief intake", by=api.who(),
+                          what="publishing a reviewed brief", wait=api.LOCK_WAIT)
+
+
+def apply(api, root, args, prepare):
+    owner(api, root)
+    with serial(api, root):
+        return _apply(api, root, args, prepare)
+
+
+def _apply(api, root, args, prepare):
+    auto = getattr(args, "automatic", None)
+    expected = args.confirm or auto
+    data = state.read(root)
+    prior = next((e for e in data["entries"] if e.get("intake", {}).get("request") == expected), None)
+    if prior:
+        return _finish(api, root, prior["name"])
+    view, entry, doc, source = prepare(api, root, copy.deepcopy(data), args)
+    if view["preview"] != expected:
+        raise Problem("stale preview. Review the current submission, settings and position again")
+    if auto:
+        if view["mode"] != "auto" or not args.reason.strip():
+            raise Problem("automatic admission needs an explicit auto drop and a public reason")
+        row = next((r for r in inbox.inventory(root, data) if r["file"] == str(source.relative_to(root))), {})
+        if row.get("status") != "needs watcher assessment":
+            raise Problem("automatic submission is still settling or needs attention")
+        if view["warnings"]:
+            raise Problem("review these warnings with the user before confirming manually")
+    staged = stored(root, expected)
+    db.write_atomic(staged, doc["raw"])
+    metadata = view["artifacts"]
+    if metadata.get("enabled") and not (root / metadata["router"]).parent.exists():
+        artifacts.stage(inbox.private(root) / expected, source, metadata)
+    else:
+        artifacts.check(root, metadata)
+    # Serialize with the launch decision, not with the commit and the agent's review.
+    with api.handover_lock(root), api.queue_lock(root, "reserving a reviewed brief"):
+        state.recover_audit(root)
+        data = state.read(root)
+        before = copy.deepcopy(data)
+        current, entry, _, _ = prepare(api, root, data, args)
+        if current["preview"] != expected:
+            raise Problem("the reviewed plan changed before reservation. Preview it again")
+        marker = entry["intake"]
+        marker["documentSha256"] = db.sha256_bytes(doc["raw"].encode())
+        with contextlib.ExitStack() as stack:
+            if authority := writer_workspace.configured(root):
+                import writer_runs
+                selected = writer_runs.freeze_entry(authority, root, entry, staged)
+                stack.enter_context(writer_runs.intake_reservation(authority, entry))
+                state.update_entry(entry, approvedBrief=selected)
+            state.write(root, data, before=before, intake=marker, records=journal(api, args, entry, view))
+    return _finish(api, root, entry["name"])
+
+
+def verify(api, root, entry, paths, meta):
+    rev = state.Landed(root).commit
+    if not rev:
+        raise Problem("cannot verify the canonical intake commit. Resume after the line is available")
+    for path in paths:
+        raw = inbox.read(root / path)
+        if api.landed_bytes(root, path, rev) != raw:
+            raise Problem(f"{path} is not committed as reviewed. Admission remains pending")
+    artifacts.check(root, meta, revision=rev)
+    return rev
+
+
+def finish(api, root, name):
+    owner(api, root)
+    with serial(api, root):
+        return _finish(api, root, name)
+
+
+def _finish(api, root, name):
+    with api.queue_lock(root, "reading an intake receipt"):
+        state.recover_audit(root)
+        entry = find(state.read(root), name)
+    marker = entry["intake"]
+    if not marker.get("pending"):
+        return {"name": name, "alreadyAdmitted": True, "revision": marker["commit"]}
+    path = root / entry["copy"]
+    inbox.safe_dir(root, path)
+    payload = inbox.read(stored(root, marker["request"]))
+    if db.sha256_bytes(payload) != marker["documentSha256"]:
+        raise Problem("the saved intake definition changed")
+    doc = db.parse(payload.decode(), check_plan=True)
+    if db.queue_metadata(doc, copy_path=entry["copy"]) != entry["durableBrief"]:
+        raise Problem("the saved intake and queued definition disagree")
+    if path.exists() and inbox.read(path) != payload:
+        if db.sha256_bytes(inbox.read(path)) != marker["replaces"]:
+            raise Problem("the destination changed since review. Preserve it before resuming")
+    if not path.exists() or inbox.read(path) != payload:
+        db.write_atomic(path, payload.decode())
+    meta = entry["durableBrief"].get("artifacts")
+    if meta and meta["enabled"]:
+        directory = Path(meta["router"]).parent
+        target = root / directory
+        inbox.safe_dir(root, target)
+        if not target.exists():
+            staged = inbox.private(root) / marker["request"]
+            artifacts.check(staged, meta)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            (staged / directory).rename(target)
+    artifacts.check(root, meta)
+    paths = [entry["copy"], *marker["journal"]]
+    extra = [str(Path(meta["router"]).parent / p) for p in meta["pins"]] if meta and meta["enabled"] else []
+    api.commit(root, [*paths, *extra], f"Record the reviewed brief {name}",
+               f"Admit revision {doc['header']['revision']} of {name} with its frozen plan and queue decision.")
+    rev = verify(api, root, entry, paths, meta)
+    with api.locked(root, "accepting an intake receipt") as data:
+        current = find(data, name)
+        if current != entry or db.sha256_bytes(inbox.read(path)) != marker["documentSha256"]:
+            raise Problem("the pending entry changed during commit. Check it before resuming")
+        if authority := writer_workspace.configured(root):
+            import writer_runs
+            writer_runs.confirm_intake(authority, root, current)
+        state.update_entry(current, intake={**marker, "pending": False, "commit": rev})
+    return {"name": name, "copy": entry["copy"], "admitted": True, "commit": rev,
+            "definitionSha256": doc["definitionSha256"], "starts": 0}

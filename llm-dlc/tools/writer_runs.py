@@ -147,6 +147,8 @@ def replace_brief(authority, root, name, source, expected):
         if len(matches) != 1:
             raise WriterError("brief replacement needs one named queue entry")
         entry = matches[0]
+        if entry.get("intake"):
+            raise WriterError("use brief_queue.py intake update for a reviewed brief")
         old = entry.get("approvedBrief") or {"digest": hashlib.sha256(_brief_custody_bytes((root / entry["copy"]).read_bytes())[0]).hexdigest()}
         expected_ok = old["digest"] == expected or (old.get("definitionSha256") and old["definitionSha256"] == expected)
         if not expected_ok or any(step.endswith("-start") for step in entry.get("done", [])):
@@ -527,6 +529,8 @@ def blocked(authority, ledger, run, command):
         and (entry.get("hold") or entry.get("parked") or entry.get("state") in ("removed", "dead-letter"))
     ):
         return "queue held or prerequisite not met"
+    if entry and entry.get("intake", {}).get("pending"):
+        return "brief admission still needs the matching commit receipt"
     if entry and entry.get("budgetStop"):
         return "the case budget is stopped"
     if entry and data.get("assembly") and payload.get("phase") in ("domain", "generate", "setup"):
@@ -1148,3 +1152,41 @@ def _finish(authority, root, finished, acknowledge, advance, bind=False, carry=N
             if ledger.selected("run/" + run)["command"] == leg:
                 release_host_budget(root, run)
         return {**result, "receipt": fact}
+
+
+@contextlib.contextmanager
+def intake_reservation(authority, entry):
+    """Fence the queue save with the same lock as the launch reservation."""
+    name = entry["name"]
+    with authority.lock(), authority.ledger() as ledger:
+        launched = ledger.db.execute(
+            """SELECT 1 FROM commands WHERE kind='ContinueRun'
+            AND json_extract(payload,'$.entry')=? AND json_extract(payload,'$.memberGeneration')=?
+            AND state IN ('launching','launch_unknown','started','completed') LIMIT 1""",
+            (name, entry.get("generation") or 0),
+        ).fetchone()
+        if launched:
+            raise queue_state.Problem("the approved generation already has a launch reservation")
+        selected = ledger.selected("brief/" + name)
+        if selected["command"]:
+            prior = ledger.command(selected["command"])["payload"]["digest"]
+            if prior != (entry.get("approvedBrief") or {}).get("digest"):
+                raise queue_state.Problem("writer selection changed since the preview")
+        entry["intake"]["selection"] = selected["generation"]
+        yield
+
+
+def confirm_intake(authority, root, entry):
+    """Reconcile a previous writer selection only after a verified canonical commit."""
+    approved = entry.get("approvedBrief")
+    if not approved or freeze_entry(authority, root, entry) != approved:
+        raise queue_state.Problem("writer bytes disagree with the intake receipt")
+    group = "brief/" + entry["name"]
+    with authority.lock(), authority.ledger() as ledger:
+        selected = ledger.selected(group)
+        if selected["command"] and ledger.command(selected["command"])["payload"] == approved:
+            return
+        if entry["intake"].get("selection") != selected["generation"]:
+            raise queue_state.Problem("the brief selection changed during intake")
+        ledger.issue(authority.baseline()["repository"], key([group, selected["generation"], approved]),
+                     "ApproveBriefGeneration", group, approved, [], immediate=True, expected=selected["generation"])

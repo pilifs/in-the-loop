@@ -13,37 +13,35 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-14T23:38:57.150Z",
-  "duration_seconds": 604438,
+  "ended": "2026-12-15T00:13:07.108Z",
+  "duration_seconds": 606488,
   "stats": {
-    "turns": 55,
-    "api_calls": 2186,
-    "tool_calls": 4569,
-    "tool_errors": 83,
+    "turns": 56,
+    "api_calls": 2352,
+    "tool_calls": 4856,
+    "tool_errors": 88,
     "compactions": 7,
     "peak_context_tokens": 550056,
     "usage": {
-      "input_tokens": 5564393,
-      "output_tokens": 846584,
-      "cache_read_input_tokens": 674391735,
+      "input_tokens": 5786021,
+      "output_tokens": 898568,
+      "cache_read_input_tokens": 713832040,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2416,
-    "exec": 2048,
+    "Bash": 2547,
+    "exec": 2191,
     "apply_patch": 54,
+    "send_message": 22,
     "wait": 19,
-    "send_message": 13,
+    "followup_task": 8,
     "spawn_agent": 6,
     "send_message_to_user_async": 5,
-    "followup_task": 4,
     "request_user_input_async": 3,
     "list_agents": 1
   },
   "files_touched": [
-    "llm-dlc/loops/in-the-loop-run-operations-recovery-brief.md",
-    "llm-dlc/loops/in-the-loop-trace-byte-cache-brief.md",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/brief_queue.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/single_run.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/test_review_phase.py",
@@ -99,6 +97,8 @@
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_reviews.py",
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_shadow.py",
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_workspace.py",
+    "~/code/in-the-loop/llm-dlc/loops/in-the-loop-run-operations-recovery-brief.md",
+    "~/code/in-the-loop/llm-dlc/loops/in-the-loop-trace-byte-cache-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-two-drives-revised-brief.md"
   ],
   "context_windows": [
@@ -203,24 +203,24 @@
     {
       "index": 7,
       "started": "2026-12-14T23:13:06.591Z",
-      "ended": "2026-12-14T23:38:57.150Z",
-      "turns": 1,
-      "api_calls": 29,
+      "ended": "2026-12-15T00:13:07.108Z",
+      "turns": 2,
+      "api_calls": 195,
       "usage": {
-        "input_tokens": 108732,
-        "output_tokens": 11146,
-        "cache_read_input_tokens": 2226871,
+        "input_tokens": 330360,
+        "output_tokens": 63130,
+        "cache_read_input_tokens": 41667176,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 115256
+      "peak_context_tokens": 326364
     }
   ],
   "log": {
-    "sha256": "c41659282c33fdfe00af50f214786765ac1f521c383389a94862426279ca27cd",
-    "bytes": 28087997,
-    "lines": 17564,
+    "sha256": "ca56883fca3423bd16b17962d7f529cece04dfba05e4b44edaf8de1fe0b6d3c8",
+    "bytes": 30172390,
+    "lines": 18790,
     "gzip_bytes": null,
-    "cutId": "c798d71868f6ec3418aeb46e4d2b2b3a41f1ecfc5824cfcdb5192f7e25f2ae5f",
+    "cutId": "9856bb1c5e1e15f4788f4a51020dff62046d03d9911e31581f12f51f409f77b5",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2217,6 +2217,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261214-233422-resolve-344771adb2ff-j01-build-the-jars: passed: 1 passed step(s) in 6m52s, peak 3.8 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "c41659282c33fdfe00af50f214786765ac1f521c383389a94862426279ca27cd"
+    },
+    {
+      "change_id": "pkuvoplzpsvutpzxrrtrlsnqsyvqzovu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Review brief intake, pin supporting files and export execution history",
+      "body": "A manual drop stays out of the queue until a person reviews the proposed plan. An explicit auto drop delegates that choice to the watcher. Five skills use the same settings resolver and expose amendments, order and delivery history. The writer fences launch until the approved definition, attachment inventory and journal are committed together.\n\nThe optional v2 case lifecycle joins the queue journal to recorded execution legs and their own turn costs. Frozen and incremental reads use the same evidence. Install the compatible viewer consumer at 6e466350 before starting the upgraded exporter.\n\nAll 163 selected suites passed with 2,857 tests executed and two skipped. The 21 new regressions cover review, retries, launch reservations, attachment custody, historical gaps and incremental updates. An isolated writer admitted two revisions with a 1.5 MB input and refused same-size drift. A local viewer replay rendered 295 entries and 492 legs.",
+      "log_sha256": "ca56883fca3423bd16b17962d7f529cece04dfba05e4b44edaf8de1fe0b6d3c8"
     }
   ],
   "logs": {
@@ -3126,6 +3134,15 @@
       "lines": 17564,
       "gzip_bytes": null,
       "cutId": "c798d71868f6ec3418aeb46e4d2b2b3a41f1ecfc5824cfcdb5192f7e25f2ae5f",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "ca56883fca3423bd16b17962d7f529cece04dfba05e4b44edaf8de1fe0b6d3c8": {
+      "url": null,
+      "bytes": 30172390,
+      "lines": 18790,
+      "gzip_bytes": null,
+      "cutId": "9856bb1c5e1e15f4788f4a51020dff62046d03d9911e31581f12f51f409f77b5",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }

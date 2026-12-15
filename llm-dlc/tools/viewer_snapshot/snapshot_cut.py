@@ -128,6 +128,31 @@ def recheck(git, folder):
         check_anchor(git.repo_root, cut)
 
 
+def freeze_history(git, watcher, tmp, cut):
+    """Keep only per-run diagnostic fields, never whole watch files or session bindings."""
+    import brief_lifecycle
+    from viewer_export.readers import GitPinned, journal_events, valid_queue
+
+    entries = json.loads((tmp / "watcher" / queue_state.QUEUE).read_bytes())
+    if not valid_queue(entries):
+        raise ValueError("watcher queue unavailable or intake pending, retry capture")
+    events, _ = brief_lifecycle.by_entry(journal_events(GitPinned(git.repo_root, cut["line"])))
+    names = {run for e in queue_state.everywhere(entries)
+             for phase, run in brief_lifecycle.runs(e, events.get(e.get("name"), []))}
+    inputs = {}
+    for run in sorted(names):
+        for path in brief_lifecycle.paths(watcher, run):
+            if path.is_symlink() or not path.is_file():
+                continue
+            raw, mark = stable(path, lines=path.name.endswith(".jsonl"))
+            cut["watermarks"][str(path.relative_to(watcher))] = mark
+            try:
+                inputs.setdefault(run, {})[path.name] = brief_lifecycle.selected(raw, path.name, run)
+            except (AttributeError, TypeError, ValueError):
+                mark["disposition"] = "invalid"
+    put(tmp / "watcher/lifecycle.json", inputs)
+
+
 def capture(git, root, epoch, watcher=None, state=None, originals=None):
     folder = root / "capture"
     inputs = dict(sha=git.sha, epoch=wire.validate_epoch(epoch), schema=wire.SCHEMA,
@@ -178,6 +203,7 @@ def capture(git, root, epoch, watcher=None, state=None, originals=None):
             raise ValueError("journal diverged while sampling queue, retake capture")
         cut["line"] = end.line_sha
         cut["sampleJournal"] = end.journal_oid
+        freeze_history(git, watcher, tmp, cut)
         facts = state / "facts/publications.jsonl"
         if facts.is_file():
             _, marks["publicationFacts"] = stable(facts, lines=True)

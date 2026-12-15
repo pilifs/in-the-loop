@@ -1353,13 +1353,36 @@ def valid_queue(doc: Any) -> bool:
             for e in entries
         ):
             return False
+        # Acceptance can replace an existing public document. Treat the
+        # intermediate inventory as unavailable so it cannot erase older rows.
+        if any(isinstance(e.get("intake"), dict) and e["intake"].get("pending") for e in entries):
+            return False
     return all(isinstance(doc.get(field, {}), dict) for field in ("sessions", "families", "kinds"))
+
+
+def public_brief_path(value):
+    """Legacy paths and accepted documents only. No inbox, attachment or guidance."""
+    if not isinstance(value, str) or not value or value.endswith(".intake.md"):
+        return None
+    if value.startswith("briefs/") and not re.fullmatch(r"briefs/accepted/[a-z0-9][a-z0-9-]*\.md", value):
+        return None
+    if Path(value).is_absolute() or str(Path(value)) != value or ".." in Path(value).parts or re.search(r"[\x00-\x1f]", value):
+        return None
+    return value
+
+
+def journal_events(git):
+    # Reuse the snapshot validator, including each append's path digest.
+    from viewer_snapshot.watcher_history import _journal
+
+    return _journal(git)[0] if git is not None else []
 
 
 def read_queue_bundle(
     git: GitPinned | None,
     watcher_root: Path,
     *,
+    history=None,
     include_dev_only: bool = False,
     home_dir: str | None = None,
 ) -> dict[str, Any]:
@@ -1453,6 +1476,14 @@ def read_queue_bundle(
         if isinstance(fval, dict) and fval.get("entry"):
             flagged_by_entry[str(fval["entry"])] = "flagged"
 
+    if history is None:
+        import brief_lifecycle
+        journal = git
+        cut = Path(watcher_root).parent / "cut.json"
+        if git and cut.is_file() and (Path(watcher_root) / "lifecycle.json").is_file():
+            line = wire.validate_sha40(json.loads(cut.read_bytes())["line"])
+            journal = GitPinned(git.repo_root, line)
+        history = brief_lifecycle.History(watcher_root, journal_events(journal))
     cases_out: list[tuple[str, dict[str, Any]]] = []
     seen_cases: set[str] = set()
     for is_dead, src_list in ((False, entries), (True, dead)):
@@ -1495,7 +1526,7 @@ def read_queue_bundle(
                 "ended": e.get("ended"),
                 "family": _family_of(e),
                 "member": mem_out,
-                "brief": e.get("copy") or e.get("brief"),
+                "brief": public_brief_path(e.get("copy") or e.get("brief")),
                 "deadLetter": is_dead and not archived,
                 "flagged": flagged_val,
             }
@@ -1504,6 +1535,8 @@ def read_queue_bundle(
                 landed_raw = e.get("landed") if isinstance(e.get("landed"), dict) else {}
                 c_item["landed"] = {str(k): str(v) for k, v in landed_raw.items() if v is not None}
 
+            if history:
+                c_item["lifecycle"] = history.case(e)
             redacted_c, _ = wire.redact_payload(c_item, home=home_dir)
             cases_out.append((name, redacted_c))
 
@@ -1604,7 +1637,8 @@ def _strip_durable_envelope(text: str) -> str:
 
 
 def parse_brief(name: str, path: str, text: str) -> dict[str, Any]:
-    body = _strip_durable_envelope(text)
+    import brief_artifacts
+    body = brief_artifacts.strip_section(_strip_durable_envelope(text))
     lines = body.split("\n")
     title_line = next((ln for ln in lines if re.match(r"^#\s", ln)), f"# {name}")
     title = _strip_md(re.sub(r"^#\s+", "", title_line).strip())
@@ -1689,7 +1723,7 @@ def read_briefs(
     referenced_paths: set[str] = set()
     # 1. Case-referenced brief paths take precedence.
     for _cname, cdata in cases:
-        bpath = cdata.get("brief")
+        bpath = public_brief_path(cdata.get("brief"))
         if not isinstance(bpath, str) or not bpath:
             continue
         cname = str(cdata["name"])
@@ -2134,7 +2168,8 @@ def read_pinned_bundle(
     q_bundle: dict[str, Any] | None = None
     if want & {"queue", "family", "case", "session", "brief"}:
         q_bundle = read_queue_bundle(
-            git, wroot, include_dev_only=inputs.include_dev_only, home_dir=inputs.home_dir
+            git, wroot, history=None if "case" in want else False,
+            include_dev_only=inputs.include_dev_only, home_dir=inputs.home_dir
         )
         diagnostics.extend(q_bundle["notes"])
         if q_bundle["available"]:
