@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-14T17:31:37.257Z",
-  "ended": "2026-12-15T19:07:39.296Z",
-  "duration_seconds": 92162,
+  "ended": "2026-12-15T19:13:12.067Z",
+  "duration_seconds": 92495,
   "stats": {
     "turns": 9,
-    "api_calls": 1327,
-    "tool_calls": 2432,
-    "tool_errors": 43,
+    "api_calls": 1354,
+    "tool_calls": 2492,
+    "tool_errors": 46,
     "compactions": 4,
     "peak_context_tokens": 458311,
     "usage": {
-      "input_tokens": 1886729,
-      "output_tokens": 388147,
-      "cache_read_input_tokens": 354879222,
+      "input_tokens": 1912496,
+      "output_tokens": 399911,
+      "cache_read_input_tokens": 359984287,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1241,
-    "Bash": 1128,
-    "apply_patch": 25,
+    "exec": 1268,
+    "Bash": 1150,
+    "apply_patch": 36,
     "send_message": 21,
     "spawn_agent": 6,
     "followup_task": 5,
@@ -40,13 +40,19 @@
     "request_user_input_async": 1
   },
   "files_touched": [
+    "ARCHITECTURE.md",
     "CLAUDE.md",
+    "llm-dlc/specification.md",
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/sync_commands/writer.py",
     "llm-dlc/tools/test_queue_keeping.py",
     "llm-dlc/tools/test_writer_maintenance.py",
+    "llm-dlc/tools/test_writer_review.py",
     "llm-dlc/tools/test_writer_upcoming.py",
+    "llm-dlc/tools/writer_projections.py",
+    "llm-dlc/tools/writer_review_inputs.py",
+    "llm-dlc/tools/writer_reviews.py",
     "llm-dlc/tools/writer_service.py",
     "llm-dlc/tools/writer_upcoming.py",
     "verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
@@ -115,24 +121,24 @@
     {
       "index": 4,
       "started": "2026-12-15T18:46:20.268Z",
-      "ended": "2026-12-15T19:07:39.296Z",
+      "ended": "2026-12-15T19:13:12.067Z",
       "turns": 2,
-      "api_calls": 52,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 165123,
-        "output_tokens": 13731,
-        "cache_read_input_tokens": 6216392,
+        "input_tokens": 190890,
+        "output_tokens": 25495,
+        "cache_read_input_tokens": 11321457,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 174054
+      "peak_context_tokens": 199479
     }
   ],
   "log": {
-    "sha256": "757b8d5184351645b92bc5ca4a5f9c6d030584f31424b95e1cc88b9ce275ff39",
-    "bytes": 15377775,
-    "lines": 10469,
+    "sha256": "f6861003d1a268667c928accab9387800c034ac6e1df5bc049e550e934413e12",
+    "bytes": 15590063,
+    "lines": 10712,
     "gzip_bytes": null,
-    "cutId": "e6e974b1dd77f1689ce1332df45637eab669afa91ef4e65f59ce0aeb0caac0f3",
+    "cutId": "262647575c793b642083e68f5e00d01dcc9d734be1355a84b4c0a94c175eeae9",
     "generation": 1,
     "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3"
   },
@@ -409,6 +415,14 @@
       "summary": "Keep maintenance diagnostics tied to the current writer and code",
       "body": "Isolate the dated backlog preview by writer, ledger and control identity. Clear a prior handover intervention as soon as its candidate or restart condition changes while retaining the one-attempt limit. Reproduced both stale answers before fixing them. All 38 targeted observer, maintenance, backlog, private writer, workflow and gate tests passed along with test cost lint.",
       "log_sha256": "757b8d5184351645b92bc5ca4a5f9c6d030584f31424b95e1cc88b9ce275ff39"
+    },
+    {
+      "change_id": "vntkprtyzqwvnoszrypnqnyowoxyslzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Route linked caller receipts to their registered assessments",
+      "body": "Kafka and Guava each produced a receipt for an unregistered caller directory. Retain the caller and job identity on the assessment event, check the registered folder, source and pins at intake and coverage, and leave conflicting inputs visible. Both recorded receipts now reach their parents with unchanged digests. All 252 supporting comparisons matched their registered parents. The 41 targeted tests and cost lint passed, including job-first arrival and a conflict after publication.",
+      "log_sha256": "f6861003d1a268667c928accab9387800c034ac6e1df5bc049e550e934413e12"
     }
   ],
   "logs": {
@@ -715,6 +729,15 @@
       "lines": 10469,
       "gzip_bytes": null,
       "cutId": "e6e974b1dd77f1689ce1332df45637eab669afa91ef4e65f59ce0aeb0caac0f3",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "f6861003d1a268667c928accab9387800c034ac6e1df5bc049e550e934413e12": {
+      "url": null,
+      "bytes": 15590063,
+      "lines": 10712,
+      "gzip_bytes": null,
+      "cutId": "262647575c793b642083e68f5e00d01dcc9d734be1355a84b4c0a94c175eeae9",
       "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
       "generation": 1
     }

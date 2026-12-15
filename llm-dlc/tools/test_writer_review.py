@@ -576,6 +576,72 @@ class IntakeSignals(unittest.TestCase):
         self.assertFalse(writer_review_inputs.registration({**pair, "url": []}, Path(case)))
 
     @cost("tool")
+    def test_linked_caller_comparison_and_receipt_belong_to_the_assessment(self):
+        import writer_review_inputs
+
+        host = Outage(self)
+        pair = {"url": "https://github.com/fixture/project/pull/4", "schema": "project-pr-comparison/v1",
+                "kind": "landed", "entry": "fixture", "before": "1" * 40, "after": "2" * 40,
+                "assessment": "routing-1"}
+        case = str(project_pr.folder(pair))
+        child = case + "/callers/linked"
+        member = child + "/public/comparison.json"
+        caller = {"schema": "public-comparison/v1", "source": pair["url"],
+                  "revisions": {"parent": pair["before"], "fix": pair["after"]}}
+        job = "20261201-010203-linked"
+        path = f"verification/results/2026/12/01/{job}/result.json"
+        spec = {"case": pair["entry"], "labels": {"proof-case": [case]}}
+        result = {"id": job, "status": "passed", "sourceCommit": pair["after"],
+                  "job": {"path": "verification/jobs/linked.json", "spec": spec},
+                  "outputs": [{"path": f"{child}/runs/{job}/observation.json"}]}
+        raw = json.dumps(result)
+        expected = {"case": case, "job": job, "receipt": hashlib.sha256(raw.encode()).hexdigest(),
+                    "caller": child, "callerEntry": pair["entry"]}
+
+        def schedule(rev, *paths):
+            return writer_projections.schedule(host.authority, {"id": rev, "repository": "fixture",
+                "after": rev, "evidence": {"changedPaths": paths}})
+
+        first = host.fixture.commit("Collect linked observation", {path: raw})
+        submit(sync.services(), host.authority, "early", host.base, first)
+        self.assertEqual(subprocess.check_output(["git", "show", f"{LINE}:{path}"], cwd=host.root), raw.encode())
+        self.assertEqual(schedule(first, path)["reviews"], [expected])
+        with host.authority.ledger() as ledger:
+            evidence, = [r for r in ledger.lookup(commit=first) if r.get("job") == job]
+        self.assertEqual(writer_reviews.intake(host.authority, evidence)["member"], "comparison.json")
+        tip = host.fixture.commit("Register the caller", {case + "/comparison.json": json.dumps(pair),
+                                  case + "/plan.json": "{}", case + "/review.json": "{}", member: json.dumps(caller)})
+        submit(sync.services(), host.authority, "registered", first, tip)
+        self.assertEqual(schedule(tip, member)["reviews"], [{"case": case}])
+        self.assertEqual(schedule(tip, path)["reviews"], [expected])
+        self.assertEqual(writer_review_inputs.classify(host.authority, tip, child + "/public")["case"], case)
+        selected = writer_reviews.intake(host.authority, evidence)
+        other = writer_reviews.intake(host.authority, {**evidence, "callerEntry": "other"})
+        self.assertEqual(other["state"], "waiting")
+        # Even an otherwise matching publication cannot cover the receipt
+        # after a conflicting caller arrives on the line.
+        with host.authority.ledger() as ledger:
+            cmd = ledger.command(selected["reviewCommand"])
+        cmd.update(state="completed", answer={"revision": tip, "receipts": {job: {"receipt": expected["receipt"]}},
+                                             "files": {"review.json": hashlib.sha256(b"{}").hexdigest()}})
+        def covered(current):
+            with mock.patch.object(host.authority, "receipt", return_value={"after": cmd["answer"]["revision"]}):
+                return writer_reviews.covers(host.authority, cmd, evidence, current)
+
+        self.assertTrue(covered(tip))
+        for index, change in enumerate(({member: json.dumps({**caller, "source": "different"})},
+                                        {member: json.dumps(caller), child + "/plan.json": "{}"})):
+            previous = tip
+            tip = host.fixture.commit("Conflicting caller", change)
+            submit(sync.services(), host.authority, f"conflict-{index}", previous, tip)
+            self.assertFalse(covered(tip))
+            self.assertEqual(writer_reviews.intake(host.authority, evidence)["state"], "waiting")
+            answer = schedule(tip, *change, path)
+            self.assertEqual(answer["reviews"], [expected])
+            self.assertIn(child + "/public", [r["directory"] for r in answer["ambiguousInputs"]])
+            self.assertIn("candidate-page", answer["projections"])
+
+    @cost("tool")
     def test_disjoint_same_plan_arrivals_preserve_the_selected_receipt(self):
         from commit_writer import WriterError
 

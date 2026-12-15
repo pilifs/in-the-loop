@@ -69,14 +69,21 @@ def schedule(authority, event):
                 for out in result.get("outputs", ())
                 if (name := out.get("path", "")).startswith("verification/projects/") and "/runs/" in name
             }
-            labels = (result.get("job") or {}).get("spec", {}).get("labels") or {}
+            spec = (result.get("job") or {}).get("spec", {})
+            labels = spec.get("labels") or {}
             declared = labels.get("proof-case", []) if isinstance(labels, dict) else []
             for name in [declared] if isinstance(declared, str) else declared:
                 if isinstance(name, str) and name.startswith("verification/projects/"):
                     cases.add(name)
-            reviews.extend(
-                {"case": case, "job": job, "receipt": hashlib.sha256(raw).hexdigest()} for case in sorted(cases)
-            )
+            # Nested caller outputs belong to their assessment. Carry the
+            # original identity even when the receipt precedes registration.
+            receipt = hashlib.sha256(raw).hexdigest()
+            linked = {case: str(parent) for case in cases if (parent := writer_review_inputs.linked_assessment(case))}
+            for case in sorted(cases.difference(linked.values())):
+                record = {"case": linked.get(case, case), "job": job, "receipt": receipt}
+                if case in linked:
+                    record.update(caller=case, callerEntry=spec.get("case"))
+                reviews.append(record)
         elif path.startswith("verification/projects/") and path.endswith(("/comparison.json", "/plan.json")):
             registrations.append(path)
         if projection:

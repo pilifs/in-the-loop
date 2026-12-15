@@ -41,13 +41,30 @@ def registration(pair, case, *, legacy=False):
         return False
 
 
+def linked_assessment(directory):
+    """The named caller layout read by project_observations.attach."""
+    directory = Path(directory)
+    if directory.parent.name != "callers" or directory.parent.parent.parent.name != "assessments":
+        return None
+    try:
+        project_pr.assessment_key(directory.name)
+        project_pr.assessment_key(directory.parent.parent.name)
+    except project_pr.Problem:
+        return None
+    return directory.parent.parent
+
+
 def classify(authority, revision, case):
     """Recognize the pair itself first, even if an assessment happens to be called 'public'."""
     case = Path(case)
     member = str(case / "comparison.json")
-    parent = str(case.parent / "comparison.json")
+    linked = linked_assessment(case.parent) if case.name == "public" else None
+    owner = linked or case.parent
+    parent = str(owner / "comparison.json")
     plan = str(case / "plan.json")
     targets = [member, plan, parent] if case.name in SUPPORT else [member]
+    competing = [str(case.parent / f) for f in ("comparison.json", "plan.json")] if linked else []
+    targets.extend(competing)
     files = dict(entries(authority, revision, targets))
 
     def document(path):
@@ -67,15 +84,29 @@ def classify(authority, revision, case):
         return {"kind": "case", "case": str(case), "pair": doc}
     if not isinstance(doc, dict) or doc.get("schema") != "public-comparison/v1":
         return {"kind": "ambiguous", "reason": "comparison schema or registered folder mismatch"}
-    if case.name not in SUPPORT or parent not in files or plan in files:
+    if case.name not in SUPPORT or parent not in files or plan in files or any(p in files for p in competing):
         return {"kind": "ambiguous", "reason": "caller lacks a unique parent or has a competing plan"}
     pair = document(parent)
-    if (not registration(pair, case.parent) or not pair.get("before") or not pair.get("after")
+    if (not registration(pair, owner) or not pair.get("before") or not pair.get("after")
             or doc.get("source") != pair["url"]
             or doc.get("revisions") != {"parent": pair["before"], "fix": pair["after"]}):
         return {"kind": "ambiguous", "reason": "caller disagrees with its registered parent"}
-    return {"kind": "support", "case": str(case.parent), "schema": doc["schema"],
+    return {"kind": "support", "case": str(owner), "schema": doc["schema"],
+            **({"entry": pair.get("entry")} if linked else {}),
             "path": member, "blob": files[member][2], "parentBlob": files[parent][2]}
+
+
+def caller_problem(authority, revision, evidence):
+    """A job may arrive first. Validate its caller before registration and again before coverage."""
+    if "caller" not in evidence:
+        return None
+    found = classify(authority, revision, Path(evidence["caller"]) / "public")
+    if found["kind"] != "support":
+        return found.get("reason", "awaiting a registered caller")
+    if (found["case"] != evidence["case"] or not found.get("entry")
+            or found["entry"] != evidence.get("callerEntry")):
+        return "caller receipt disagrees with its registered assessment"
+    return None
 
 
 def changed_cases(authority, event, paths):
@@ -83,6 +114,9 @@ def changed_cases(authority, event, paths):
     revision, before = event["after"], event.get("before")
     cases, problems = set(), []
     for name in sorted({str(Path(path).parent) for path in paths}):
+        if linked_assessment(name):
+            problems.append({"directory": name, "reason": "unexpected registration inside a named caller"})
+            continue
         found = classify(authority, revision, name)
         if found["kind"] == "missing" and before:
             # Deletions still concern the old owner, even when both files disappeared together.

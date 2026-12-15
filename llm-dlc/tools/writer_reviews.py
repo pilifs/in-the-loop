@@ -449,6 +449,8 @@ def intake(authority, event):
     if missing:
         return {"state": "waiting", "reason": "awaiting canonical case " + case,
                 "member": missing, "revision": revision}
+    if reason := writer_review_inputs.caller_problem(authority, revision, event):
+        return {"state": "waiting", "reason": reason, "member": "comparison.json", "revision": revision}
     pair = found["pair"]
     jobs = (
         [
@@ -485,6 +487,9 @@ def covers(authority, cmd, evidence, tip):
         return False
     if job := evidence.get("job"):
         if not evidence.get("receipt") or answer["receipts"].get(job, {}).get("receipt") != evidence["receipt"]:
+            return False
+        if "caller" in evidence and any(writer_review_inputs.caller_problem(authority, rev, evidence)
+                                        for rev in {payload["source"], tip}):
             return False
     for revision in {tip} if evidence.get("job") else {tip, evidence["revision"]}:
         for name, field in (("comparison.json", "registration"), ("plan.json", "plan")):
