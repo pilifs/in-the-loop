@@ -824,6 +824,23 @@ raise SystemExit(bool(missing))
         self.assertIn("NullAway JSpecifyMode requires JDK 22+", failed["why"])
         self.assertEqual(failed["starts"], {"fetchRun": 1, "offline": 0})
 
+    def test_confirmed_404_negative_cache_skips_repeated_outside_misses_across_resolutions(self):
+        missing = "g/optional/1.0/optional-1.0.module"
+        with self.as_outside(absentTtl=3600):
+            first = self.resolve(self.operation(door={}, task=self.task(FIXTURE_OPTIONAL=missing), consumer="first"), n=1)
+            second_op = self.operation(door={}, task=self.task(FIXTURE_OPTIONAL=missing), consumer="second")
+            second_op["describes"] = {**second_op["describes"], "module": "second"}
+            second = self.resolve(second_op, n=2)
+        self.assertEqual((first["state"], second["state"]), ("ready", "ready"), (first.get("why"), second.get("why")))
+        # Upstream HTTP server saw the immutable 404 only once; the second resolution answered from Store.absent().
+        self.assertEqual(fixture.Quiet.seen.count("/" + missing), 1)
+        self.assertEqual(first["fetchRun"]["upstream"]["absent"], 1)
+        self.assertEqual(first["fetchRun"]["upstream"]["cachedAbsent"], 0)
+        self.assertEqual(second["fetchRun"]["upstream"]["absent"], 0)
+        self.assertEqual(second["fetchRun"]["upstream"]["cachedAbsent"], 1)
+        self.assertEqual(second["fetch"]["doorAsked"]["outside"], 0)
+        self.assertEqual(second["fetch"]["doorAsked"]["cachedAbsent"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

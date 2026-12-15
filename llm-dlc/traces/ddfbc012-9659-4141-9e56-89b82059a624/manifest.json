@@ -12,33 +12,34 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T07:07:31Z",
-  "duration_seconds": 6479,
+  "ended": "2026-12-15T07:14:49Z",
+  "duration_seconds": 6917,
   "stats": {
     "turns": 5,
-    "api_calls": 211,
-    "tool_calls": 384,
-    "tool_errors": 12,
-    "compactions": 1,
+    "api_calls": 240,
+    "tool_calls": 428,
+    "tool_errors": 13,
+    "compactions": 2,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 2179045,
-      "output_tokens": 175750,
-      "cache_read_input_tokens": 62646000,
+      "input_tokens": 2444236,
+      "output_tokens": 204877,
+      "cache_read_input_tokens": 65593328,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 162,
-    "Bash": 124,
-    "manage_task": 54,
-    "Edit": 31,
-    "update_steps": 9,
+    "Read": 181,
+    "Bash": 142,
+    "manage_task": 55,
+    "Edit": 36,
+    "update_steps": 10,
     "Write": 3,
     "AskUserQuestion": 1
   },
   "files_touched": [
     "ARCHITECTURE.md",
+    "jobs/README.md",
     "jobs/case_task.py",
     "jobs/pipeline.py",
     "jobs/profiles/spring-projects/spring-batch.json",
@@ -78,24 +79,38 @@
     {
       "index": 1,
       "started": "2026-12-15T06:03:41Z",
-      "ended": "2026-12-15T07:07:31Z",
+      "ended": "2026-12-15T07:08:17Z",
       "turns": 3,
-      "api_calls": 179,
+      "api_calls": 180,
       "usage": {
-        "input_tokens": 1158512,
-        "output_tokens": 106302,
-        "cache_read_input_tokens": 52749013,
+        "input_tokens": 1161020,
+        "output_tokens": 109108,
+        "cache_read_input_tokens": 53254168,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 507204
+      "peak_context_tokens": 507663
+    },
+    {
+      "index": 2,
+      "started": "2026-12-15T07:08:17Z",
+      "ended": "2026-12-15T07:14:49Z",
+      "turns": 0,
+      "api_calls": 28,
+      "usage": {
+        "input_tokens": 262683,
+        "output_tokens": 26321,
+        "cache_read_input_tokens": 2442173,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 126885
     }
   ],
   "log": {
-    "sha256": "d67d962f3f41eefb90295aaf7406fedd97d1cfcc218326af911e46b06890c5e4",
-    "bytes": 2813986,
-    "lines": 623,
+    "sha256": "97df8d5e92559a57271879b2af1190de18217d2db7b154bf45cccd7b4a4c6125",
+    "bytes": 3152245,
+    "lines": 702,
     "gzip_bytes": null,
-    "cutId": "f116d977d3bfc10531a17cc6f6e9766d0438243c2864ba991b87bc82ad9b714e",
+    "cutId": "63ea5d7662a2e41c3f9dfd6cc238925609b2c2d222f786c7fc8b82021772a8fa",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -268,6 +283,14 @@
       "summary": "Add prefix, age, disk-size, JSON audit, and queue-owner guards to prune_workspaces.py",
       "body": "Extend llm-dlc/tools/prune_workspaces.py (dry-run by default, person-only --delete) with --prefix (e.g. proof-line-), --older-than DAYS, per-workspace and total reclaimable disk-size accounting, --json audit output, and active_queue_owners protection reading llm-dlc/loop-summaries/queue.json so live proof-line-*, early-setup-*, and proving workspaces are never flagged as safe to delete. Verified: llm-dlc/tools/test_prune_workspaces.py (16 tests, 0 failures), and test_costs.py lint.",
       "log_sha256": "d67d962f3f41eefb90295aaf7406fedd97d1cfcc218326af911e46b06890c5e4"
+    },
+    {
+      "change_id": "utvwrwsvpnootomlwutrmutprsytommq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Cache confirmed 404 misses and route snapshot/release repository queries",
+      "body": "Add a TTL-bounded negative-miss cache (Store.absent/note_absent/clear_absent under store/absent/, default absentTtl=86400s) for confirmed HTTP 404/410 responses on immutable outside URLs and their sidecar checksums, never caching mutable paths, local mirrors, pinned files, or transient 401/403/429/5xx errors, and clearing entries if a URL is later pooled. Report cached misses via upstream.cachedAbsent and fetch.doorAsked.cachedAbsent without counting them as outside requests. Extend repositories_for_path (and fallback _from_first) to skip known release-only repositories for -SNAPSHOT paths and known snapshot-only repositories for immutable release artifacts while preserving module-level maven-metadata.xml routing. Verified with jobs/test_readiness.py, jobs/test_door.py (79 tests), llm-dlc/tools/test_architecture.py, and test_costs.py lint.",
+      "log_sha256": "97df8d5e92559a57271879b2af1190de18217d2db7b154bf45cccd7b4a4c6125"
     }
   ],
   "logs": {
@@ -403,6 +426,15 @@
       "lines": 623,
       "gzip_bytes": null,
       "cutId": "f116d977d3bfc10531a17cc6f6e9766d0438243c2864ba991b87bc82ad9b714e",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "97df8d5e92559a57271879b2af1190de18217d2db7b154bf45cccd7b4a4c6125": {
+      "url": null,
+      "bytes": 3152245,
+      "lines": 702,
+      "gzip_bytes": null,
+      "cutId": "63ea5d7662a2e41c3f9dfd6cc238925609b2c2d222f786c7fc8b82021772a8fa",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }

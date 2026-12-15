@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T00:54:34Z",
-  "ended": "2026-12-15T07:03:01Z",
-  "duration_seconds": 22107,
+  "ended": "2026-12-15T07:14:41Z",
+  "duration_seconds": 22807,
   "stats": {
     "turns": 7,
-    "api_calls": 340,
-    "tool_calls": 654,
-    "tool_errors": 69,
+    "api_calls": 357,
+    "tool_calls": 679,
+    "tool_errors": 78,
     "compactions": 4,
     "peak_context_tokens": 509446,
     "usage": {
-      "input_tokens": 3388715,
-      "output_tokens": 426184,
-      "cache_read_input_tokens": 96874572,
+      "input_tokens": 3481729,
+      "output_tokens": 431812,
+      "cache_read_input_tokens": 101461645,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 333,
-    "Bash": 200,
+    "Read": 334,
+    "Bash": 218,
     "Edit": 74,
-    "update_steps": 23,
-    "manage_task": 16,
+    "update_steps": 24,
+    "manage_task": 21,
     "Write": 8
   },
   "files_touched": [
@@ -169,24 +169,24 @@
     {
       "index": 4,
       "started": "2026-12-15T06:44:21Z",
-      "ended": "2026-12-15T07:03:01Z",
+      "ended": "2026-12-15T07:14:41Z",
       "turns": 0,
-      "api_calls": 71,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 555038,
-        "output_tokens": 52586,
-        "cache_read_input_tokens": 12688134,
+        "input_tokens": 648052,
+        "output_tokens": 58214,
+        "cache_read_input_tokens": 17275207,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 263655
+      "peak_context_tokens": 292446
     }
   ],
   "log": {
-    "sha256": "d9304a97f35f9421386d18cc3860d6a420e80102d2cac77d025dc82fa5b74a51",
-    "bytes": 6024652,
-    "lines": 1039,
+    "sha256": "c8420f1493de62b4f27486d1d096cfe39d67430e2ead6e30ce1459af3b68723e",
+    "bytes": 6121252,
+    "lines": 1085,
     "gzip_bytes": null,
-    "cutId": "6c184c87a957649b80c38486796729ed011b13b2308f5bfb1f926d79013cd20f",
+    "cutId": "b2c662b68eab9185ad70f6367abf853edb8e48473209c78b382ebf31b7fafdea",
     "generation": 1,
     "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2"
   },
@@ -423,6 +423,14 @@
       "summary": "Add prefix, age, disk-size, JSON audit, and queue-owner guards to prune_workspaces.py",
       "body": "Extend llm-dlc/tools/prune_workspaces.py (dry-run by default, person-only --delete) with --prefix (e.g. proof-line-), --older-than DAYS, per-workspace and total reclaimable disk-size accounting, --json audit output, and active_queue_owners protection reading llm-dlc/loop-summaries/queue.json so live proof-line-*, early-setup-*, and proving workspaces are never flagged as safe to delete. Verified: llm-dlc/tools/test_prune_workspaces.py (16 tests, 0 failures), and test_costs.py lint.",
       "log_sha256": "d9304a97f35f9421386d18cc3860d6a420e80102d2cac77d025dc82fa5b74a51"
+    },
+    {
+      "change_id": "utvwrwsvpnootomlwutrmutprsytommq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Cache confirmed 404 misses and route snapshot/release repository queries",
+      "body": "Add a TTL-bounded negative-miss cache (Store.absent/note_absent/clear_absent under store/absent/, default absentTtl=86400s) for confirmed HTTP 404/410 responses on immutable outside URLs and their sidecar checksums, never caching mutable paths, local mirrors, pinned files, or transient 401/403/429/5xx errors, and clearing entries if a URL is later pooled. Report cached misses via upstream.cachedAbsent and fetch.doorAsked.cachedAbsent without counting them as outside requests. Extend repositories_for_path (and fallback _from_first) to skip known release-only repositories for -SNAPSHOT paths and known snapshot-only repositories for immutable release artifacts while preserving module-level maven-metadata.xml routing. Verified with jobs/test_readiness.py, jobs/test_door.py (79 tests), llm-dlc/tools/test_architecture.py, and test_costs.py lint.",
+      "log_sha256": "c8420f1493de62b4f27486d1d096cfe39d67430e2ead6e30ce1459af3b68723e"
     }
   ],
   "logs": {
@@ -504,6 +512,15 @@
       "lines": 1039,
       "gzip_bytes": null,
       "cutId": "6c184c87a957649b80c38486796729ed011b13b2308f5bfb1f926d79013cd20f",
+      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
+      "generation": 1
+    },
+    "c8420f1493de62b4f27486d1d096cfe39d67430e2ead6e30ce1459af3b68723e": {
+      "url": null,
+      "bytes": 6121252,
+      "lines": 1085,
+      "gzip_bytes": null,
+      "cutId": "b2c662b68eab9185ad70f6367abf853edb8e48473209c78b382ebf31b7fafdea",
       "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
       "generation": 1
     }

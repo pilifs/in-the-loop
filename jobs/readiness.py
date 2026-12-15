@@ -787,6 +787,39 @@ class Store:
         tmp = kept.with_name(f".{name}.json.{secrets.token_hex(4)}")
         tmp.write_text(json.dumps(record) + "\n")
         os.replace(tmp, kept.with_name(name + ".json"))
+        self.clear_absent(url)
+
+    def _absent_at(self, url: str) -> Path:
+        name = hashlib.sha256(url.encode()).hexdigest()
+        return self.root / "absent" / name[:2] / f"{name}.json"
+
+    def absent(self, url: str, ttl: float | None = None) -> dict | None:
+        """A confirmed 404/410 recorded for an immutable outside URL on this runner, while within its TTL."""
+        ttl = fetch_rule()["absentTtl"] if ttl is None else ttl
+        if ttl <= 0:
+            return None
+        path = self._absent_at(url)
+        try:
+            record = json.loads(path.read_text())
+            if record.get("url") != url:
+                return None
+            if time.time() - float(record.get("seenAt") or 0) <= ttl:
+                return record
+        except (OSError, ValueError, TypeError):
+            pass
+        return None
+
+    def note_absent(self, url: str, status: int = 404) -> None:
+        """Record a confirmed 404/410 for an immutable outside URL so later resolutions do not repeat the miss."""
+        path = self._absent_at(url)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        record = {"url": url, "status": int(status), "seenAt": time.time(), "at": now()}
+        tmp = path.with_name(f".{path.name}.{secrets.token_hex(4)}")
+        tmp.write_text(json.dumps(record) + "\n")
+        os.replace(tmp, path)
+
+    def clear_absent(self, url: str) -> None:
+        self._absent_at(url).unlink(missing_ok=True)
 
     def _kept_at(self, url: str) -> Path:
         name = hashlib.sha256(url.encode()).hexdigest()
@@ -1024,7 +1057,8 @@ class Withheld(Exception):
         self.stage, self.outcome, self.why = stage, outcome, why
         self.asked = shown(asked)  # for `unauthorized-source`: the URL that was asked for and may not be fetched
         self.kept = None          # for `unverifiable`, when the caller gave a place aside: the file, which is never staged
-        self.status = None        # for `repository-unavailable` made by an HTTP status: the status
+        self.status = None        # for `repository-unavailable` or confirmed HTTP 404/410 `absent`: the HTTP status
+        self.cached = False       # True when an immutable `absent` was answered from the store's negative-miss cache
 
 
 def under_source(url: str, source: str) -> bool:
@@ -1200,7 +1234,7 @@ class _EveryHop(HTTPRedirectHandler):
 # this machine. A listed source may send a request on to another outside host (repo.spring.io to its storage):
 # that is followed and noted, not warned, since the source chose it.
 FETCH_RULE = {"gap": 0.2, "warnFiles": 1000, "warnBytes": 2 ** 30, "local": ["127.0.0.1", "localhost", "::1"], "slots": 10,
-              "unlisted": "warn"}
+              "unlisted": "warn", "absentTtl": 86400}
 UNLISTED_MODES = ("warn", "refuse")
 
 
@@ -1383,7 +1417,9 @@ def download(url: str, dest: Path, allow: list[str], timeout: float = 120, ends:
                 wait = _retry_after(e.headers)
                 e.close()
                 if e.code in (404, 410):
-                    raise Withheld("fetch", "absent", f"{url}: HTTP {e.code}") from None
+                    absent = Withheld("fetch", "absent", f"{url}: HTTP {e.code}")
+                    absent.status = e.code
+                    raise absent from None
                 if e.code in (429, 503) and attempt == 1:
                     time.sleep(wait)
                     continue
@@ -1519,6 +1555,7 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
     started = time.monotonic()
     dest = staging / rel
     pinned = next((k for k in ("sha512", "sha256") if (pin or {}).get(k)), None)
+    cacheable_absent = bool(store and not changing and outside(url) and not pinned)
     kept = store.pooled(url) if store and not changing else None
     if kept and pinned and digest(kept[0], pinned) != pin[pinned].lower():
         kept = None                # what the pool has from that address is not what this operation pins: the source is asked
@@ -1532,10 +1569,17 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
         vouched_beside(dest, kept[1]["verifiedBy"])
         return {"path": rel, "source": url, "bytes": kept[1]["bytes"], "verifiedBy": kept[1]["verifiedBy"], "reused": True,
                 "seconds": round(time.monotonic() - started, 3)}
+    if cacheable_absent and (was_absent := store.absent(url)):
+        err = Withheld("fetch", "absent", f"{url}: HTTP {was_absent.get('status', 404)} (cached absent)")
+        err.status = was_absent.get("status", 404)
+        err.cached = True
+        raise err
     try:
         try:
             size = download(url, arrived, allow)
         except Withheld as e:
+            if cacheable_absent and e.outcome == "absent" and e.status in (404, 410):
+                store.note_absent(url, e.status)
             # A file its repository may drop, which it had once and has no longer: what this runner kept of it then,
             # verified then, stands in, and the record says so. Only for "not here": a repository that could not be
             # asked is not one that dropped the file.
@@ -1558,10 +1602,15 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
             # A signature is asked for its `.sha1` alone (an older release has one): 590 of them in one fetch run of
             # Gradle's own build, and each further question would be answered "not here".
             for kind in VOUCHERS[:1] if door.signature(rel) else VOUCHERS:
+                sidecar = f"{url}.{kind}"
+                if cacheable_absent and store.absent(sidecar):
+                    continue
                 try:
-                    download(f"{url}.{kind}", vouching[kind], allow)
+                    download(sidecar, vouching[kind], allow)
                 except Withheld as e:
                     if e.outcome == "absent":
+                        if cacheable_absent and e.status in (404, 410):
+                            store.note_absent(sidecar, e.status)
                         continue
                     raise
                 expected = checksum(vouching[kind].read_text(errors="replace"), kind)
@@ -1604,8 +1653,10 @@ def _from_first(coordinate: tuple, repositories: list[str], fetch, content: dict
     """What `fetch(repository address)` gets from the first repository that has it. `absent` only when every
     repository answered and none has it; a repository that could not be asked makes the answer
     `repository-unavailable`."""
+    folder = "/".join([coordinate[0].replace(".", "/"), *coordinate[1:]]) + "/"
+    probe = f"{folder}{coordinate[1]}-{coordinate[2]}.pom"
     said = []
-    for repository in holding(repositories, "/".join([coordinate[0].replace(".", "/"), *coordinate[1:]]) + "/", content):
+    for repository in repositories_for_path(probe, holding(repositories, folder, content)):
         try:
             return fetch(repository.rstrip("/") + "/")
         except Withheld as e:
@@ -1900,11 +1951,51 @@ def lacks(e: "Withheld", url: str, content: dict | None) -> bool:
         url.startswith(base) and e.status in said["absent"] for base, said in (content or {}).items())
 
 
+RELEASE_ONLY_REPOSITORIES = frozenset({
+    "https://repo.maven.apache.org/maven2/",
+    "https://repo1.maven.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/release/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/plugins-release/",
+    "https://dl.google.com/dl/android/maven2/",
+    "https://maven.repository.redhat.com/ga/",
+    "https://repo.gradle.org/gradle/libs-releases/",
+    "https://releases.usethesource.io/maven/",
+})
+SNAPSHOT_ONLY_REPOSITORIES = frozenset({
+    "https://repo.spring.io/snapshot/",
+    "https://central.sonatype.com/repository/maven-snapshots/",
+    "https://oss.sonatype.org/content/repositories/snapshots/",
+    "https://s01.oss.sonatype.org/content/repositories/snapshots/",
+    "https://repository.apache.org/content/repositories/snapshots/",
+})
+
+
+def _repository_base(url: str) -> str:
+    parts = urlsplit(url)
+    path = parts.path.strip("/")
+    return f"{parts.scheme.lower()}://{parts.netloc.lower()}/" + (f"{path}/" if path else "")
+
+
 def repositories_for_path(path: str, repositories: list[str]) -> list[str]:
-    """A local Maven mirror can list only previously used versions. Read module version indexes
-    at the configured upstreams first. Artifacts and snapshot build metadata keep the declared order."""
+    """Route a repository path to the repositories that can serve it.
+
+    - `-SNAPSHOT` paths never exist in known release-only repositories (Maven Central, Gradle Plugin Portal, Spring
+      release/milestone, Google Maven, etc.), so those repositories are skipped.
+    - Immutable release artifact paths (non-`-SNAPSHOT`, non-`maven-metadata*`) never exist in known snapshot-only
+      repositories (`repo.spring.io/snapshot/`, Sonatype/Apache snapshot repos), so those repositories are skipped.
+    - A local Maven mirror can list only previously used versions, so module-level `maven-metadata.xml` reads remote
+      upstreams ahead of `file://`.
+    """
     parts = path.split("/")
-    if len(parts) >= 3 and parts[-1] == "maven-metadata.xml" and not parts[-2].endswith("-SNAPSHOT"):
+    is_snapshot = len(parts) >= 2 and parts[-2].endswith("-SNAPSHOT")
+    is_metadata = bool(parts) and parts[-1].startswith("maven-metadata")
+    if is_snapshot:
+        repositories = [base for base in repositories if _repository_base(base) not in RELEASE_ONLY_REPOSITORIES]
+    elif not is_metadata:
+        repositories = [base for base in repositories if _repository_base(base) not in SNAPSHOT_ONLY_REPOSITORIES]
+    if len(parts) >= 3 and parts[-1] == "maven-metadata.xml" and not is_snapshot:
         return sorted(repositories, key=lambda base: urlsplit(base).scheme == "file")
     return repositories
 
@@ -2538,7 +2629,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             except Withheld as e:
                 if lacks(e, url, content):
                     e.outcome = "absent"       # this repository's way of saying it has no such file, as the operation states
-                asked.append({"url": url, "outcome": e.outcome})
+                asked.append({"url": url, "outcome": "cached-absent" if e.cached else e.outcome})
                 if e.outcome == "absent":
                     continue
                 if e.outcome == "repository-unavailable":
@@ -2561,7 +2652,9 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         repository is one, counted, and listed where it left the machine."""
         rows = asked[since:]
         return {"asked": len(rows), "fetched": sum(a["outcome"] == "fetched" for a in rows), "reused": sum(a["outcome"] == "reused" for a in rows),
-                "absent": sum(a["outcome"] == "absent" for a in rows), "outside": [a for a in rows if outside(a["url"])]}
+                "absent": sum(a["outcome"] == "absent" for a in rows),
+                "cachedAbsent": sum(a["outcome"] == "cached-absent" for a in rows),
+                "outside": [a for a in rows if a["outcome"] not in ("reused", "cached-absent") and outside(a["url"])]}
 
     def lay(view: Path) -> dict:
         """A view of the base with what is staged so far laid over it: the files by their path in it."""
@@ -2875,12 +2968,15 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     receipt["resolution"] = how_it_ended(receipt, ceiling)
     again = [f for f in fetched if f.get("reused")]      # taken from the pool: this runner had fetched and verified them before
     asked = [f for f in fetched if not f.get("reused") and outside(f.get("source") or "file:")]     # what left this machine as requests
+    cached_absent = sum(a["outcome"] == "cached-absent" for a in asked_upstream)
     receipt["fetch"] = {"files": len(fetched), "bytes": sum(f["bytes"] for f in fetched), "seconds": round(sum(f["seconds"] for f in fetched), 3),
                         "reused": len(again), "reusedBytes": sum(f["bytes"] for f in again),
                         "outside": {"files": len(asked), "bytes": sum(f["bytes"] for f in asked)},
                         # Every question a door's upstream put to a repository in this resolution, the fetch run's and the
                         # rounds': the ones answered "not here" are requests too, and are counted where they left the machine.
-                        "doorAsked": {"questions": len(asked_upstream), "outside": sum(1 for a in asked_upstream if outside(a["url"]))},
+                        "doorAsked": {"questions": len(asked_upstream),
+                                      "outside": sum(1 for a in asked_upstream if a["outcome"] not in ("reused", "cached-absent") and outside(a["url"])),
+                                      **({"cachedAbsent": cached_absent} if cached_absent else {})},
                         "unlistedMode": NOTICED["mode"],
                         "unlisted": sorted(NOTICED["unlisted"].values(), key=lambda u: u["folder"]),
                         "redirects": NOTICED["redirects"][:200]}

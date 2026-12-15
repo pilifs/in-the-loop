@@ -291,6 +291,13 @@ would online, and the machine decides what it reaches:
   was fetched, and that it was verified then. A snapshot repository expires what it serves (the parent POM of
   three Jackson 3.1 pins was gone when their setup asked: VF-097 item 12). `python3 jobs/readiness.py
   keep-snapshots` keeps the snapshot files of the bundles already published on a machine, without a request.
+- **Confirmed misses and snapshot routing.** Confirmed HTTP `404`/`410` responses for immutable outside artifacts
+  (and their sidecar checksums, never `door.mutable` paths, local mirrors, pinned files, or `401`/`403`/`429`/`5xx`
+  errors) are cached under the store's `absent/` folder for `absentTtl` seconds (default 24 hours) and cleared if
+  the URL is later pooled; cached misses are reported in `upstream.cachedAbsent` and `fetch.doorAsked.cachedAbsent`
+  and do not leave the machine. `repositories_for_path` also skips known release-only repositories (Maven Central,
+  Gradle Plugin Portal, Spring release/milestone, Google Maven, etc.) for `-SNAPSHOT` paths and skips known
+  snapshot-only repositories (`repo.spring.io/snapshot/`, Sonatype/Apache snapshots) for immutable release paths.
 - **A job that runs on the bundle** gets the same closed door in every step, and the same settings in its home:
   its result says so (`readiness[].door`, and each step's `network.door`, which is what a probe in the step's
   own sandbox saw when it asked the door what it is: a step whose door cannot be shown so is not run).

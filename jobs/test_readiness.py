@@ -1057,5 +1057,158 @@ class TheJudgmentRule(unittest.TestCase):
             self.assertFalse(any(r["folder"] == "https://repo.example.org/" for r in pipeline.proposed_sources(config)), "allowed since: not proposed")
 
 
+class NegativeCacheAndRoutingTest(unittest.TestCase):
+    def test_repositories_for_path_skips_release_only_for_snapshots_and_snapshot_only_for_releases(self):
+        repositories = [
+            "file:///srv/mirror/",
+            "https://repo.maven.apache.org/maven2/",
+            "https://plugins.gradle.org/m2/",
+            "https://repo.spring.io/milestone/",
+            "https://repo.spring.io/snapshot/",
+            "https://central.sonatype.com/repository/maven-snapshots/",
+            "https://dl.google.com/dl/android/maven2/",
+        ]
+        # Snapshot artifacts and snapshot metadata never hit release-only repositories.
+        for snap in (
+            "org/springframework/spring-core/7.0.0-SNAPSHOT/spring-core-7.0.0-SNAPSHOT.pom",
+            "org/springframework/spring-core/7.0.0-SNAPSHOT/spring-core-7.0.0-20261214.120000-3.jar",
+            "org/springframework/spring-core/7.0.0-SNAPSHOT/maven-metadata.xml",
+        ):
+            self.assertEqual(
+                readiness.repositories_for_path(snap, repositories),
+                ["file:///srv/mirror/", "https://repo.spring.io/snapshot/", "https://central.sonatype.com/repository/maven-snapshots/"],
+                snap,
+            )
+        # Immutable release/milestone artifacts skip snapshot-only repositories.
+        for rel in (
+            "org/springframework/spring-core/7.0.0-M1/spring-core-7.0.0-M1.pom",
+            "org/junit/junit-bom/5.11.0/junit-bom-5.11.0.pom",
+        ):
+            self.assertEqual(
+                readiness.repositories_for_path(rel, repositories),
+                [
+                    "file:///srv/mirror/",
+                    "https://repo.maven.apache.org/maven2/",
+                    "https://plugins.gradle.org/m2/",
+                    "https://repo.spring.io/milestone/",
+                    "https://dl.google.com/dl/android/maven2/",
+                ],
+                rel,
+            )
+        # Module-level maven-metadata.xml still queries both release and snapshot upstreams ahead of file://.
+        meta = readiness.repositories_for_path("org/springframework/spring-core/maven-metadata.xml", repositories)
+        self.assertEqual(meta[-1], "file:///srv/mirror/")
+        self.assertEqual(set(meta), set(repositories))
+
+    def test_store_negative_miss_cache_records_expires_and_clears_on_pool(self):
+        url = "https://repo.maven.apache.org/maven2/g/missing/1.0/missing-1.0.module"
+        with tempfile.TemporaryDirectory() as d:
+            store = readiness.Store(Path(d))
+            self.assertIsNone(store.absent(url, ttl=60))
+            store.note_absent(url, 404)
+            hit = store.absent(url, ttl=60)
+            self.assertIsNotNone(hit)
+            self.assertEqual((hit["url"], hit["status"]), (url, 404))
+            self.assertIsNone(store.absent(url, ttl=0))
+            # Expired record is ignored.
+            record_path = store._absent_at(url)
+            expired = {**json.loads(record_path.read_text()), "seenAt": time.time() - 120}
+            record_path.write_text(json.dumps(expired))
+            self.assertIsNone(store.absent(url, ttl=60))
+            # Successful pooling clears any negative-miss record for that URL.
+            store.note_absent(url, 404)
+            sample = Path(d) / "sample.bin"
+            sample.write_bytes(b"ok\n")
+            store.pool(url, sample, "the repository's sha1")
+            self.assertIsNone(store.absent(url, ttl=60))
+
+    def test_fetch_file_caches_immutable_outside_404_and_never_caches_mutable_local_or_server_errors(self):
+        seen = []
+        body = b"artifact bytes\n"
+        sha256 = hashlib.sha256(body).hexdigest()
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                seen.append(self.path)
+                if self.path == "/g/sha256/1.0/sha256-1.0.jar":
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                elif self.path == "/g/sha256/1.0/sha256-1.0.jar.sha256":
+                    data = (sha256 + "\n").encode()
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
+                elif self.path.startswith("/g/flaky/"):
+                    self.send_response(503)
+                    self.send_header("Retry-After", "0")
+                    self.end_headers()
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        base = f"http://127.0.0.1:{server.server_address[1]}/"
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            store = readiness.Store(root / "store")
+            staging = root / "staging"
+            staging.mkdir()
+            as_outside = {"ITL_FETCH_RULE": json.dumps({"gap": 0, "local": [], "absentTtl": 3600}),
+                          "ITL_FETCH_QUEUE": str(root / "fetch-queue.lock")}
+            with unittest.mock.patch.dict(os.environ, as_outside):
+                # Immutable outside 404 is cached on first miss and skipped on second call.
+                missing = base + "g/opt/1.0/opt-1.0.module"
+                with self.assertRaises(readiness.Withheld) as first:
+                    readiness.fetch_file(missing, staging, "m2/g/opt/1.0/opt-1.0.module", [base], store)
+                self.assertEqual((first.exception.outcome, first.exception.cached), ("absent", False))
+                with self.assertRaises(readiness.Withheld) as second:
+                    readiness.fetch_file(missing, staging, "m2/g/opt/1.0/opt-1.0.module", [base], store)
+                self.assertEqual((second.exception.outcome, second.exception.cached), ("absent", True))
+                self.assertEqual(seen.count("/g/opt/1.0/opt-1.0.module"), 1)
+
+                # Mutable paths (snapshots/metadata) are never negative-cached.
+                snap = base + "g/snap/1.0-SNAPSHOT/snap-1.0-SNAPSHOT.pom"
+                for _ in range(2):
+                    with self.assertRaises(readiness.Withheld) as err:
+                        readiness.fetch_file(snap, staging, "m2/g/snap/1.0-SNAPSHOT/snap-1.0-SNAPSHOT.pom", [base], store, changing=True)
+                    self.assertEqual((err.exception.outcome, err.exception.cached), ("absent", False))
+                self.assertEqual(seen.count("/g/snap/1.0-SNAPSHOT/snap-1.0-SNAPSHOT.pom"), 2)
+
+                # Transient 503 errors are never negative-cached.
+                flaky = base + "g/flaky/1.0/flaky-1.0.pom"
+                with self.assertRaises(readiness.Withheld) as err:
+                    readiness.fetch_file(flaky, staging, "m2/g/flaky/1.0/flaky-1.0.pom", [base], store)
+                self.assertEqual(err.exception.outcome, "repository-unavailable")
+                self.assertIsNone(store.absent(flaky))
+
+                # Missing .sha1 sidecar on a .sha256-vouched immutable file is negative-cached.
+                sha256_url = base + "g/sha256/1.0/sha256-1.0.jar"
+                got = readiness.fetch_file(sha256_url, staging, "m2/g/sha256/1.0/sha256-1.0.jar", [base], store)
+                self.assertEqual(got["verifiedBy"], "the repository's sha256")
+                self.assertIsNotNone(store.absent(sha256_url + ".sha1"))
+
+            # Local repositories (not outside) are never negative-cached.
+            local_only = {"ITL_FETCH_RULE": json.dumps({"gap": 0, "local": ["127.0.0.1"], "absentTtl": 3600}),
+                          "ITL_FETCH_QUEUE": str(root / "fetch-queue.lock")}
+            with unittest.mock.patch.dict(os.environ, local_only):
+                local_missing = base + "g/local/1.0/local-1.0.module"
+                for _ in range(2):
+                    with self.assertRaises(readiness.Withheld) as err:
+                        readiness.fetch_file(local_missing, staging, "m2/g/local/1.0/local-1.0.module", [base], store)
+                    self.assertEqual((err.exception.outcome, err.exception.cached), ("absent", False))
+                self.assertIsNone(store.absent(local_missing))
+                self.assertEqual(seen.count("/g/local/1.0/local-1.0.module"), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
