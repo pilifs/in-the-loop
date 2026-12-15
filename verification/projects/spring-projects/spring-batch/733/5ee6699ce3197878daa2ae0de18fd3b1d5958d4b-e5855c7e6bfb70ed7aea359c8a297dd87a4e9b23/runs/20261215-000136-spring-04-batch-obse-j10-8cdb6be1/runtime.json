@@ -1,0 +1,45 @@
+{
+  "cache": "prepared",
+  "jdk": "8.0.512.0+9-tem",
+  "jdkReleaseSha256": "b965ee876a40eb8b76e7146403b3efc54e309ebd573064a18c7b87665ce4d89e",
+  "sha256": {
+    "dependencies/spring-aop-5.2.0.RELEASE.jar": "bb1d8d2fc3ced40ceed2a6c5fb0b86cca9be5e83453d14ee3e47af7286586a86",
+    "dependencies/spring-beans-5.2.0.RELEASE.jar": "7d8dab8ecc1b1575086603a204cf688ec8fd85ecaeeba00ba87cb1328c54c5ed",
+    "dependencies/spring-context-5.2.0.RELEASE.jar": "8cfa528363a4ef6aaecee09218e0c1d2d8bb3f04cd09ca3179d3e78cb3e4b253",
+    "dependencies/spring-core-5.2.0.RELEASE.jar": "3573bfb8809cbb62a125ef03583d2ba2be58c664eb59ee0ab40d1af138e7dede",
+    "dependencies/spring-expression-5.2.0.RELEASE.jar": "93d91bffd93ac0417ac24180979fcfefb01e9a39f25201049460bf1a61667559",
+    "dependencies/spring-jcl-5.2.0.RELEASE.jar": "8ebb7c28d760a976fcb94fbafdb98c8c71785ba7fbfbf7deb31770326d66cfeb",
+    "fix/spring-batch-infrastructure-J10-readers.jar": "d1235feca927747ab912b0bdb7f959a395d6e5504e1605691fb1ed962aa5cc4a",
+    "parent/spring-batch-infrastructure-J10-readers.jar": "6296071c4f298aee0d670bfed2fc7d3b31597065de3a52295576953b59be6307"
+  },
+  "deployments": {
+    "pins": {
+      "classpath": {
+        "fix": [
+          "fix/spring-batch-infrastructure-J10-readers.jar",
+          "dependencies/spring-context-5.2.0.RELEASE.jar",
+          "dependencies/spring-aop-5.2.0.RELEASE.jar",
+          "dependencies/spring-beans-5.2.0.RELEASE.jar",
+          "dependencies/spring-expression-5.2.0.RELEASE.jar",
+          "dependencies/spring-core-5.2.0.RELEASE.jar",
+          "dependencies/spring-jcl-5.2.0.RELEASE.jar"
+        ],
+        "parent": [
+          "parent/spring-batch-infrastructure-J10-readers.jar",
+          "dependencies/spring-context-5.2.0.RELEASE.jar",
+          "dependencies/spring-aop-5.2.0.RELEASE.jar",
+          "dependencies/spring-beans-5.2.0.RELEASE.jar",
+          "dependencies/spring-expression-5.2.0.RELEASE.jar",
+          "dependencies/spring-core-5.2.0.RELEASE.jar",
+          "dependencies/spring-jcl-5.2.0.RELEASE.jar"
+        ]
+      },
+      "providers": {
+        "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": 0,
+        "org.springframework.batch.item.file.FlatFileItemReader": 0,
+        "org.springframework.core.io.ByteArrayResource": 5
+      },
+      "compileAgainst": "fix"
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "3bd71f806d88349d2790718c6ec42c178de2ac946d52f257974bd661f34c6545",
+  "runtimeSha256": "c2b7e68585f7f86ad925ae539ec3291b403a956f56b12176d8b1f253e48388b1",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/LineHistory.java": "e0499adcfb90209d4bab45a427b62cea56e35f5f73cb53aa90e10613fa8a7c8c",
+    "caller/PublicCaller.java": "5d97b98006ac20bbc780962a738cef505cac497a8000b3c716bbcf73bf8fa82f"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "LineHistory.class": "fc103295fa91fa3800bd28e4458b3ecc8e8eb715aa51c7efadbaa73780e521f8",
+        "PublicCaller.class": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+        "UpgradeObservation.class": "ef23e90226d1d937b885b5c5e8e0029676e332539081ec864bdfd25811bb3d46"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "J10.1",
+          "outcome": {
+            "return": "[build, open, map(B,2), item=B, EOF, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J10.2",
+          "outcome": {
+            "return": "[build, open, map(B,1), item=B, EOF, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J10.3",
+          "outcome": {
+            "return": "[build, open, map(B,2), item=B, EOF, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J10.4",
+          "outcome": {
+            "return": "omitted=[build, open, map(B,2), item=B, EOF, close] / empty=[build, open, map(B,2), item=B, EOF, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J10.1",
+          "outcome": {
+            "return": "[build, open, map(#A,1), item=#A, map(B,2), item=B, EOF, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J10.2",
+          "outcome": {
+            "return": "[build, open, map(B,1), item=B, map(#A,2), item=#A, EOF, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J10.3",
+          "outcome": {
+            "return": "[build, open, map(B,2), item=B, EOF, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J10.4",
+          "outcome": {
+            "return": "omitted=[build, open, map(#A,1), item=#A, map(B,2), item=B, EOF, close] / empty=[build, open, map(#A,1), item=#A, map(B,2), item=B, EOF, close]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
