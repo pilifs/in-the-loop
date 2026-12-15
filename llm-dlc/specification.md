@@ -707,6 +707,10 @@ to the writer. Launch, polling and public delivery retain their own controls.
 Temporary writer workspaces and renderers use the worker's disk scratch. When `TMPDIR` is absent or points
 under `/tmp`, the writer uses `in-the-loop/writer-tmp` under the user's cache directory.
 
+#### Shared verification keeper
+
+The single-run and queue watcher share the same proposals, input checks and operation journal. The pipeline owns job eligibility, family selection, staging and release. The keeper serializes work on the default checkout and defers an action outside its scope. Calls carry the exact job selection or the request keys and requester digest. A completed submission is identified by its `keeper/ACTION/DIGEST` key, canonical ancestry and file inventory. The keeper records a failing follow-up check separately. A conflicting inventory, unavailable queue, unresolved submission or unknown runner start needs inspection. A watcher can inspect current issues without consuming notices through the work list. Normal watcher observations consume new notices and the originating run receives its own completed jobs. Operator-only source decisions stay open. See [collection and recovery](../jobs/README.md#the-family-gate).
+
 #### A private view of upcoming work
 
 Use `python3 llm-dlc/tools/sync.py writer upcoming` for up to twelve rows, decisions first. Add `--attention`, `--brief NAME`, `--run NAME`, `--job ID`, `--consumer NAME`, `--limit N` (1–100), `--item KEY` or `--json`. A filtered query also finds settled rows. The JSON contract `itl-writer-upcoming/v1` includes per-group omissions, observation time, source health, job and writer boundaries and a read-only inspection command per row. Conditional eligibility cannot reserve capacity.

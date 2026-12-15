@@ -1028,6 +1028,7 @@ def _locked_loop(run: Run) -> int:
     if (data.get("queue") or {}).get("openCases"):
         env["ITL_CASE_CONTINUE"] = str(run.continuation(data))
     env["FEATURE_LOOP_LEG"] = str(len(data.get("legs") or []))
+    env["FEATURE_LOOP_MEMBER_GENERATION"] = str(data.get("memberGeneration") or 0)
     if env.get("ITL_VIEWER_LIVE_SOCKET") or env.get("ITL_VIEWER_LIVE_SPOOL"):
         env.update(
             ITL_VIEWER_LIVE_CAUSE=data.get("launchIntent") or f"local:{run.name}:{len(data.get('legs') or [])}",

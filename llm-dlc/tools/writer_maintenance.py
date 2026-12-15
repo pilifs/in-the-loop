@@ -1,12 +1,28 @@
-"""Private health observations for the integration service."""
+"""Host-local verification delegation, independent of polling and the upcoming display."""
 
+from __future__ import annotations
+
+from collections import Counter
+import contextlib
+import fcntl
 import json
 import os
 from pathlib import Path
+import sqlite3
 import tempfile
 import time
 
+from commit_writer import Authority, BASE, WriterError, key
+from writer_ledger import Ledger
+
+SCOPE = "verification/maintenance"
+ACTIONS = ("collect", "resolve", "runner")
+MODES = ("watcher", "shadow", "execute")
+HISTORY = 128
+DEFAULT = {"verification": "watcher", "actions": [], "generation": 0}
+GRANT = "verification-grant.json"
 HEALTH = "maintenance-health.json"
+COMPARISON = "verification-observations.json"
 
 
 def read(path, default=None):
@@ -33,6 +49,98 @@ def write(path, data):
         os.close(fd)
 
 
+@contextlib.contextmanager
+def exclusive(path, *, wait=True):
+    with path.open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
+        yield
+
+
+def binding(authority):
+    stat = (authority.directory / "events.sqlite").stat()
+    return key([authority.ref(BASE), authority.mode(), str(authority.root.resolve()), stat.st_dev, stat.st_ino])
+
+
+def selected(authority):
+    """The selection and the local, non-portable opt-in must both survive."""
+    grant = read(authority.directory / GRANT)
+    if not grant:
+        return DEFAULT.copy()
+    with Ledger(authority.directory / "events.sqlite", readonly=True) as ledger:
+        selection = ledger.selected(SCOPE)
+        cmd = ledger.command(selection["command"])
+    if (not cmd or cmd["kind"] != "ConfigureVerification" or cmd["state"] != "completed"
+            or grant != {**selection, "binding": binding(authority)}
+            or cmd["payload"].get("binding") != grant["binding"]):
+        return {**DEFAULT, "reason": "grant-invalidated", "generation": selection["generation"]}
+    return {**cmd["payload"], "generation": selection["generation"]}
+
+
+def configure(authority, mode, actions):
+    import queue_lock
+    import queue_state
+
+    if mode not in MODES or not set(actions) <= set(ACTIONS):
+        raise WriterError("unknown maintenance setting")
+    if (mode == "execute") != bool(actions):
+        raise WriterError("name each delegated --action only in execute mode")
+    if queue_state.watcher_root(authority.root) != authority.root.resolve():
+        raise WriterError("configure verification from the integration checkout")
+    repository = authority.baseline()["repository"]
+    # Order matches admission. Finish an in-flight effect before revoking its owner.
+    with queue_lock.writer(authority.root), authority.lock(), authority.ledger() as ledger:
+        if mode != "watcher" and authority.mode()["mode"] != "active":
+            raise WriterError("verification delegation needs an active writer")
+        previous = ledger.selected(SCOPE)
+        payload = {"verification": mode, "actions": sorted(set(actions)), "binding": binding(authority)}
+        ledger.issue(repository, key([repository, SCOPE, previous, payload]), "ConfigureVerification",
+                     SCOPE, payload, [], immediate=True, expected=previous["generation"])
+        write(authority.directory / GRANT, {**ledger.selected(SCOPE), "binding": payload["binding"]})
+        return selected(authority)
+
+
+def _record(authority, generation, source, proposals, now):
+    """Retain only digests of matching observations and enumerated outcomes."""
+    path = authority.directory / COMPARISON
+    with exclusive(path.with_suffix(".lock")):
+        prior = read(path, [])
+        rows = [row for row in prior if row["generation"] == generation]
+        if not proposals:
+            proposals = [({"action": "idle", "key": None}, {})]
+        for proposal, outcome in proposals:
+            action = proposal["action"]
+            if action not in (*ACTIONS, "idle"):
+                continue
+            state = outcome.get("state")
+            row = {"generation": generation, "source": source, "at": now, "action": action,
+                   "input": key([action, proposal.get("key")]),
+                   "state": state if state in ("confirmed", "attempted", "deferred", "uncertain",
+                                               "failed", "blocked") else "observed"}
+            rows.append(row)
+        write(path, rows[-HISTORY:])
+
+
+def observed(root, proposal, outcome):
+    """The watcher's behavior and success never depend on diagnostic recording."""
+    try:
+        if not (root / ".git").is_dir() or not (root / ".git" / "itl-writer-v1" / GRANT).exists():
+            return
+        authority = Authority(root)
+        grant = selected(authority)
+        if grant["verification"] == "shadow":
+            _record(authority, grant["generation"], "watcher", [(proposal, outcome)], time.time())
+    except (ValueError, OSError, sqlite3.Error, KeyError, TypeError):
+        return
+
+
+def comparison(authority, generation):
+    rows = [r for r in read(authority.directory / COMPARISON, []) if r["generation"] == generation]
+    shadow = {r["input"] for r in rows if r["source"] == "shadow" and r["action"] != "idle"}
+    actual = {r["input"] for r in rows if r["source"] == "watcher"}
+    return {"samples": len(rows), "matched": len(shadow & actual), "shadowOnly": len(shadow - actual),
+            "watcherOnly": len(actual - shadow), "recent": rows[-12:]}
+
+
 def health(authority, *, now=None):
     now = time.time() if now is None else now
     try:
@@ -45,3 +153,44 @@ def health(authority, *, now=None):
     except (ValueError, KeyError, TypeError, OSError):
         pass
     return {"state": "unknown", "verification": "unknown", "polling": "unknown"}
+
+
+def status(authority):
+    import queue_state
+    authority = Authority(queue_state.watcher_root(authority.root))
+    grant = selected(authority)
+    return {"selection": grant, "health": health(authority),
+            "comparison": comparison(authority, grant["generation"])}
+
+
+def tend(authority, grant, code_ok):
+    """One authorized pass. Never select a brief, continue a run or dispatch a controller."""
+    import queue_keeping
+    import queue_state
+
+    mode = grant["verification"]
+    if mode == "watcher":
+        return {"state": "watcher"}
+    if (queue_state.watcher_root(authority.root) != authority.root.resolve()
+            or authority.mode()["mode"] != "active" or selected(authority) != grant):
+        return {"state": "stale-owner"}
+    if mode == "shadow":
+        snapshot = queue_keeping.queue(authority.root)
+        if snapshot is None:
+            return {"state": "pipeline-unavailable"}
+        proposed = queue_keeping.proposals(authority.root, snapshot, automatic=True)
+        _record(authority, grant["generation"], "shadow", [(p, {}) for p in proposed], time.time())
+        return {"state": "shadow", "proposed": len(proposed)}
+
+    def authorize(proposal):
+        # Called at each owner under the default workspace lock, including recovery.
+        return (proposal["action"] in grant["actions"] and selected(authority) == grant
+                and authority.mode()["mode"] == "active" and code_ok())
+
+    if not code_ok():
+        return {"state": "restart-required"}
+    result = queue_keeping.keep(authority.root, service=True, actions=grant["actions"], authorize=authorize)
+    outcomes = (result or {}).get("outcomes", [])
+    counts = Counter(row["state"] for row in outcomes)
+    return {"state": "attention" if set(counts) & {"failed", "blocked", "uncertain"} else "checked",
+            "outcomes": dict(counts)}

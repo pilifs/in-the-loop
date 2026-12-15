@@ -117,14 +117,25 @@ class Private(unittest.TestCase):
             return subprocess.CompletedProcess([], 0, json.dumps(batch))
         with (mock.patch.object(queue_keeping, "pipeline", side_effect=pipeline),
               mock.patch.object(queue_keeping, "release_staged") as release,
-              mock.patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 1, "", "stale")) as commit):
-            root = Path.cwd()
-            self.assertEqual(queue_keeping.commit_collection(root, "watcher")[2], "stale")
+              tempfile.TemporaryDirectory() as tmp):
+            root = Path(tmp)
+            for job in ("j1", "j2"):
+                dest = root / "verification/results" / job
+                dest.mkdir(parents=True)
+                (dest / "result.json").write_text("{}")
+            operation = mock.Mock(proposal={"jobs": ["j1", "j2"]})
+            commit = operation.admit
+            commit.side_effect = queue_keeping.Problem("stale")
+            with self.assertRaisesRegex(queue_keeping.Problem, "stale"):
+                queue_keeping.commit_collection(root, "watcher", operation=operation)
             commit.assert_called_once()
+            self.assertEqual(commit.call_args.args[0], ["verification/results/j1/result.json",
+                                                      "verification/results/j2/result.json"])
             release.assert_not_called()
             batch.update(uncommitted=batch["collected"], collected=[])
-            commit.return_value = subprocess.CompletedProcess([], 0)
-            self.assertEqual(queue_keeping.commit_collection(root, "watcher")[1:], (["j1", "j2"], None))
+            commit.side_effect = None
+            commit.return_value = ("admitted", None)
+            self.assertEqual(queue_keeping.commit_collection(root, "watcher", operation=operation)[1:], (["j1", "j2"], None))
             release.assert_called_once_with(root, ["j1", "j2"])
 
     def test_metrics_deadline_tracks_the_oldest_request_across_replay(self):

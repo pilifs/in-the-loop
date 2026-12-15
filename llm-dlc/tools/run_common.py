@@ -278,7 +278,8 @@ def view(root: Path) -> dict | None:
         document = json.loads(r.stdout)
     except ValueError:
         return None
-    if not isinstance(document, dict) or document.get("schema") != VIEW or document.get("idle") is None:
+    if (r.returncode or not isinstance(document, dict) or document.get("schema") != VIEW
+            or document.get("idle") is None or not isinstance(document.get("jobs"), list)):
         return None
     return document
 

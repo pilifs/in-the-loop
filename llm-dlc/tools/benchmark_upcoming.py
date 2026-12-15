@@ -29,9 +29,8 @@ def fixture(njobs, count):
         authority = Authority(root)
         base = authority.descriptor({"kind": "fixture"})
         authority.initialize(base, "upcoming-fixture")
-        queue = root / queue_state.QUEUE
-        queue.parent.mkdir(parents=True)
-        queue.write_text(json.dumps({"entries": [queue_state.new_entry("alpha"), queue_state.new_entry("beta")]}))
+        with queue_state.locked(root, "initialize isolated benchmark") as queue:
+            queue["entries"].extend(queue_state.new_entry(n) for n in ("alpha", "beta"))
         with authority.ledger() as ledger:
             authority.reconcile(ledger)
             with ledger.transaction():

@@ -1325,6 +1325,10 @@ collects, it touches `verification-collect-through` in the shared jj store. The 
 `collectionRequestedAt` in the job view. A pending result finished by that time wakes the collector
 on its next poll. This hint grants no access to the other workspace’s files.
 
+Both `single_run.py wait` and `brief_queue.py watch` ask the same keeper. Under the default workspace lock it checks the current pipeline again. The internal collection form `collect --json --keep-staged --keeper JOB...` requires a nonempty selection and rejects conflicting pending receipts or a dirty shared index. The report freezes individual files by digest. The matching internal resolver form `resolve --json --keeper DIGEST KEY...` binds the sorted requesters for the exact unanswered keys, honors family and source decisions and returns individual job and operation paths. A skipped source still needs the operator. The runner keeps its ordinary repository lock and resource gates.
+
+When a reply is lost, inspect `python3 jobs/pipeline.py status JOB`, `python3 jobs/pipeline.py report JOB` and the specific admission with `python3 llm-dlc/tools/sync.py writer receipt SUBMISSION`. A failed post-commit check can coexist with a verified admission. The keeper compares the immutable inventory before releasing. An uncertain submission or launch stays visible until matching evidence exists. A missing observation cannot resolve a decision. Check the setup marker's generation, leg and batch before continuing a stopped setup. Follow its resubmissions and distinguish held, missing, withheld and staged results from admission. Other active jobs can continue.
+
 The watcher uses `collect --json --keep-staged`. The report lists `stagedKept` and the view lists
 `stagedForRelease`, even after a stop just after admission. A later plain collect respects the hold.
 After committing, the keeper runs `collect --json --release-staged JOB...`. It compares the collected

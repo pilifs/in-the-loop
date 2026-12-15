@@ -858,6 +858,43 @@ class ARunnersCode(View):
             self.assertEqual(pipeline.job_format(d)["level"], 2)
 
     @cost("tool")
+    def test_keeper_inventory_excludes_deletions_unrelated_edits_and_other_attempts(self):
+        repo = self.repo()
+        (repo.dir / "files").mkdir()
+        original = repo.dir / "files/original.txt"
+        original.write_text("source")
+        first = repo.submit2("Directory output", "build", "--output", "files",
+                             "--run", "mv files/original.txt files/moved.txt")
+        second = repo.submit2("Unrelated", "build", "--run", "true")
+        repo.commit("two pending jobs")
+        pinned = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo.dir)
+        repo.pipeline("run", "--rev", "HEAD")
+        self.assertEqual(subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo.dir), pinned)
+        args = ("collect", "--json", "--keep-staged", "--keeper")
+        self.assertNotEqual(repo.pipeline(*args, check=False).returncode, 0)
+        index = repo.dir / "verification/results/index.json"
+        index.parent.mkdir(parents=True, exist_ok=True)
+        index.write_text("uncommitted index")
+        self.assertNotEqual(repo.pipeline(*args, first, check=False).returncode, 0)
+        self.assertEqual(index.read_text(), "uncommitted index")
+        index.unlink()
+        unrelated = repo.dir / "verification/jobs/unrelated.json"
+        unrelated.write_text("{}")
+        taken = json.loads(repo.pipeline(*args, first).stdout)
+        self.assertEqual(taken["stagedKept"], [first])
+        paths = taken["inventory"]
+        self.assertIn("files/moved.txt", paths)
+        self.assertIn("verification/results/index.json", paths)
+        self.assertNotIn("files/original.txt", paths)
+        self.assertNotIn("verification/jobs/unrelated.json", paths)
+        self.assertEqual(original.read_text(), "source")
+        self.assertTrue(all((repo.dir / name).is_file() for name in paths))
+        self.assertNotEqual(repo.pipeline(*args, second, check=False).returncode, 0)
+        recovered = json.loads(repo.pipeline(*args, first, second).stdout)
+        self.assertIn(first, [row["id"] for row in recovered["uncommitted"]])
+        self.assertIn(second, [row["id"] for row in recovered["collected"]])
+
+    @cost("tool")
     def test_keep_staged_defers_release_until_release_staged_and_batched_sources_match(self):
         import pipeline
         from unittest import mock

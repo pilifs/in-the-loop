@@ -12,30 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-14T17:31:37.257Z",
-  "ended": "2026-12-15T18:18:31.288Z",
-  "duration_seconds": 89214,
+  "ended": "2026-12-15T18:22:26.700Z",
+  "duration_seconds": 89449,
   "stats": {
     "turns": 7,
-    "api_calls": 1134,
-    "tool_calls": 2081,
-    "tool_errors": 37,
+    "api_calls": 1167,
+    "tool_calls": 2141,
+    "tool_errors": 38,
     "compactions": 3,
     "peak_context_tokens": 458311,
     "usage": {
-      "input_tokens": 1555955,
-      "output_tokens": 326331,
-      "cache_read_input_tokens": 302965880,
+      "input_tokens": 1611160,
+      "output_tokens": 333586,
+      "cache_read_input_tokens": 311402344,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1057,
-    "Bash": 972,
+    "exec": 1085,
+    "Bash": 1000,
+    "send_message": 21,
     "apply_patch": 19,
-    "send_message": 19,
     "spawn_agent": 6,
+    "followup_task": 4,
     "wait": 4,
-    "followup_task": 2,
     "list_agents": 1,
     "request_user_input_async": 1
   },
@@ -95,24 +95,24 @@
     {
       "index": 3,
       "started": "2026-12-15T15:03:06.941Z",
-      "ended": "2026-12-15T18:18:31.288Z",
+      "ended": "2026-12-15T18:22:26.700Z",
       "turns": 2,
-      "api_calls": 124,
+      "api_calls": 157,
       "usage": {
-        "input_tokens": 276004,
-        "output_tokens": 33029,
-        "cache_read_input_tokens": 18377130,
+        "input_tokens": 331209,
+        "output_tokens": 40284,
+        "cache_read_input_tokens": 26813594,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 229951
+      "peak_context_tokens": 282590
     }
   ],
   "log": {
-    "sha256": "f186874330f0e785db750b6d8593a7d80b9cf42938d445db45af434f270cc85b",
-    "bytes": 12621983,
-    "lines": 8880,
+    "sha256": "35ca8adaf0a6827e382a262a87423ee1a1b5c316c1283f20a59404eafeca4805",
+    "bytes": 13095751,
+    "lines": 9154,
     "gzip_bytes": null,
-    "cutId": "2b9eb58055503ab9c0d9f7fd8fe7d1fc2026ab007a88a70e773c4fe0f1511221",
+    "cutId": "64276d3deb605bb057dfbd932e076b4e98770529cc9427351f98042f470dc0df",
     "generation": 1,
     "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3"
   },
@@ -333,6 +333,14 @@
       "summary": "Show upcoming work from a private, expiring writer snapshot",
       "body": "Add a bounded observer and a read-only CLI with queue, job, run and delivery filters, explicit uncertainty and owner inspection. Eleven tests passed on disposable inputs. In two runs of 100 fresh CLI reads from a colocated workspace with 4000 jobs and 3300 deliveries, p95 was 189 and 225 ms. Neither read path called the pipeline. Both default displays were 1051 bytes.",
       "log_sha256": "f186874330f0e785db750b6d8593a7d80b9cf42938d445db45af434f270cc85b"
+    },
+    {
+      "change_id": "sqkoltlvvuoyonkpxwvwkstvpmlqqows",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Unify watcher verification and recover operations by receipt",
+      "body": "Both watchers recheck the work under one workspace lock. Freeze operation files, verify the admitted tree before release and keep owner notices across interruptions. Isolate authorized subsets and withhold uncertain starts. No service execution is enabled. The three original errors reproduced before the change. All 38 keeper and private tests, the real inventory case and 14 handover and review controls passed after supplying an empty pipeline in their disposable fixture. The benchmark now uses the queue store. The architecture and observer tests passed.",
+      "log_sha256": "35ca8adaf0a6827e382a262a87423ee1a1b5c316c1283f20a59404eafeca4805"
     }
   ],
   "logs": {
@@ -576,6 +584,15 @@
       "lines": 8880,
       "gzip_bytes": null,
       "cutId": "2b9eb58055503ab9c0d9f7fd8fe7d1fc2026ab007a88a70e773c4fe0f1511221",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "35ca8adaf0a6827e382a262a87423ee1a1b5c316c1283f20a59404eafeca4805": {
+      "url": null,
+      "bytes": 13095751,
+      "lines": 9154,
+      "gzip_bytes": null,
+      "cutId": "64276d3deb605bb057dfbd932e076b4e98770529cc9427351f98042f470dc0df",
       "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
       "generation": 1
     }
