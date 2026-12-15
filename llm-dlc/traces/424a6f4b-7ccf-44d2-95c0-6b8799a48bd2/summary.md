@@ -185,6 +185,12 @@ OpenAI's filter stopped pr-rxjava-8405-aaa43262486a-generate (Codex Astra 6.3 ul
 
 Co-Authored-By: Claude Opus 5.5 &lt;noreply@anthropic.com>
 
+### Harden writer batching edge cases across review admission and job collection
+
+change `lqpxqxxrxxzp` · [log `29c54a9bc234`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/29c54a9bc23447a085ade95c3af59d29a3bc5d666dfa97ea57f2941412c1956a.jsonl.gz)
+
+Check review-batch member receipt refs under admission_lock before ref creation so concurrent no-op publications return a transient stale block instead of failing git update-ref, and guard missing member receipts in apply_batch. Preserve explicit event targeting when group_reviews=True and move lease settlement outside _renew_while_active in writer_effects.work. Exclude staged-elsewhere results from local collection_due, batch_settling, and closing_phase, re-check collection_due inside tend_watch's writer lock, restrict batch_settling dependency checks to active non-superseded jobs, handle None collectionRequestedAt safely, and re-touch verification-collect-through when wait_for_batch sees a new awaitsCollect job set. Verified with test_writer_private, test_writer_review, test_queue_keeping, test_writer_gc, test_writer_unblock (40 tests), test_commit_writer, test_writer_metrics_report (14 tests), jobs/test_view.py -k staged_where_nobody (1 test), and lib/tools/test_costs.py lint.
+
 ### Promote Spring Batch and Spring Data Elasticsearch profiles and stop flagging per-case tests
 
 change `rtqxuqmwulvp` · [log `d9304a97f35f`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/d9304a97f35f9421386d18cc3860d6a420e80102d2cac77d025dc82fa5b74a51.jsonl.gz)
