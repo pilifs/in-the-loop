@@ -1,0 +1,262 @@
+{
+  "card": "S09",
+  "key": "backlog-s09-v1",
+  "prior": "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d",
+  "pins": {
+    "parent": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97",
+    "fix": "3e50a7f9cf103357d781483d41ec9c9386e69e9d"
+  },
+  "sourceCard": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "wave": "B",
+  "questions": [
+    "project:verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/review.json#q1",
+    "project:verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/review.json#q2",
+    "project:verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/review.json#q3",
+    "project:verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/review.json#q4",
+    "project:verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/review.json#general"
+  ],
+  "deployment": "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1/public/runtime.json",
+  "runtimeSha256": "1608ac786cbb1079ed770d03b787bbf295a6f10795dffeede3555f7850743a2b",
+  "points": "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1/public/comparison.json",
+  "pointsSha256": "2f515ac2c6db500aae330850912fb81dc8abcdbee73428bd32ba6bd5d30b78d7",
+  "callerSha256": "f59fe90e87c3e62f6b38534f068805bb4d14a3a09e5e798dca9faf212b62e10c",
+  "study": "verification/experiments/proof-backlog-stages-2-3/quantified/S09/Study.java",
+  "studySha256": "3696583175802b74bfaa2dbb03adfa981f6420989c2d6464b97b48d64834e29f",
+  "domain": "Call `ArrayUtils.lastIndexOf(double[],Double.NaN,int)`. For length 0\u20136 and every signed int start, use all finite values, signed zeroes, infinities and quiet NaNs of either sign and every payload. Exclude signaling NaNs explicitly. Snapshot raw bits at entry. Use exponent and fraction bits to find the greatest NaN index at or below the start, or \u22121 if none. Verify the selected index and every input bit after the call. Avoid overflow at the start-index extrema. Separately bind `lastIndexOf(float[],float,int)` and `lastIndexOf(double[],double,int,double)` with tolerance `0d` for the latter. Use the same domain rule for each width.",
+  "encoding": "Interpret signed slots as raw bits. Set only the quiet bit on signaling encodings before constructing the input. Every admitted encoding is unchanged. No signaling input reaches the subject.",
+  "independentControl": "S09.3",
+  "alternative": "Select the first NaN when the start admits two payloads.",
+  "startup": "Fresh default JVM per public replay with only the registered module openings. Native default initialization, no added premises or substitutions.",
+  "checks": [
+    {
+      "id": "exact",
+      "method": "exact",
+      "role": "primary",
+      "guard": "n >= 0 && n <= 6",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#exact(int,int,long,long,long,long,long,long)",
+      "descriptor": "(IIJJJJJJ)Z",
+      "slots": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "start",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "long"
+        },
+        {
+          "name": "b",
+          "type": "long"
+        },
+        {
+          "name": "c",
+          "type": "long"
+        },
+        {
+          "name": "d",
+          "type": "long"
+        },
+        {
+          "name": "e",
+          "type": "long"
+        },
+        {
+          "name": "f",
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "id": "floats",
+      "method": "floats",
+      "role": "primary",
+      "guard": "n >= 0 && n <= 6",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#floats(int,int,int,int,int,int,int,int)",
+      "descriptor": "(IIIIIIII)Z",
+      "slots": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "start",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "d",
+          "type": "int"
+        },
+        {
+          "name": "e",
+          "type": "int"
+        },
+        {
+          "name": "f",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "tolerance",
+      "method": "tolerance",
+      "role": "primary",
+      "guard": "n >= 0 && n <= 6",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#tolerance(int,int,long,long,long,long,long,long)",
+      "descriptor": "(IIJJJJJJ)Z",
+      "slots": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "start",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "long"
+        },
+        {
+          "name": "b",
+          "type": "long"
+        },
+        {
+          "name": "c",
+          "type": "long"
+        },
+        {
+          "name": "d",
+          "type": "long"
+        },
+        {
+          "name": "e",
+          "type": "long"
+        },
+        {
+          "name": "f",
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "method": "control",
+      "role": "positive",
+      "guard": "start == 3",
+      "point": [
+        3
+      ],
+      "expected": {
+        "parent": true,
+        "fix": true
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#control(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "start",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "method": "wrong",
+      "role": "negative",
+      "guard": "start == 2147483647",
+      "point": [
+        2147483647
+      ],
+      "expected": {
+        "parent": false,
+        "fix": false
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#wrong(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "start",
+          "type": "int"
+        }
+      ]
+    }
+  ],
+  "options": {
+    "engine": "native",
+    "gaps": "strict",
+    "unwind": 32,
+    "array": 96,
+    "seconds": 60
+  },
+  "product": "67dc6527157245a14a41cd4c30fe36ca45af3f581fe22d6415bcfdbf651eca47",
+  "roles": [
+    "observation",
+    "checker"
+  ],
+  "deploymentNames": [
+    "pins"
+  ],
+  "decision": "A strict complete non-vacuous proof or a model reproduced independently on both pins. Require agreement with the point histories and both checker controls per deployment. Leave the remainder of general open.",
+  "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S09",
+  "project": "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1",
+  "subjectId": "subject-8adc474d8f76",
+  "routingSha256": "a33153d3d885881db8e88865e7b1483874630d5bce008c22f2538d970e5a80f6",
+  "witnessReader": "ea72337b7131879331f6c349134fb1ef983f1e3c3a5bc570c21a8b10e76dcc83",
+  "companions": {},
+  "limits": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "26m",
+    "disk": "3G"
+  },
+  "replay": "Replay METHOD ARG... on each original classpath in a fresh JVM, decimal signed slots in declaration order. The unmodified observation and independent predicate include the registered history and post-state. Check both sides in summary.json."
+}

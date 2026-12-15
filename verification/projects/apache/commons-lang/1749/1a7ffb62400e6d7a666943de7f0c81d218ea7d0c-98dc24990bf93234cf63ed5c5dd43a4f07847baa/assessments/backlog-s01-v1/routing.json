@@ -1,0 +1,105 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1749",
+  "revisions": {
+    "parent": "1a7ffb62400e6d7a666943de7f0c81d218ea7d0c",
+    "fix": "98dc24990bf93234cf63ed5c5dd43a4f07847baa"
+  },
+  "trees": {
+    "parent": "ab5082ba00d86403573be69004560d06ee788eee",
+    "fix": "3cbd16ad210d686ec04626c788fe7fb5fee3e086"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-8adc474d8f76",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/apache/commons/lang3/BitField.java",
+          "blob": "91ed6ca007f1db2c027dedfb39a792be3ab40916",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-lang3",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "692ab5918bb20275eeab532ffa485c2a70c8a051"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/apache/commons/lang3/BitField.java",
+          "blob": "177a84d3f38fbcb315c38a3316c1484293b241f1",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-lang3",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "692ab5918bb20275eeab532ffa485c2a70c8a051"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-5a78ae0d60eb",
+      "subject": "published-test-tooling",
+      "consumer": "downstream consumers of the attached test JAR",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "the commons-lang3:tests test JAR, its member inventory and a consumer",
+      "rationale": [
+        "The declaring POM binds the test-jar goal to package test classes and resources."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/apache/commons/lang3/BitFieldTest.java",
+          "blob": "c91f925303cd042d7b1474941583a65087df12d9",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-lang3",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "692ab5918bb20275eeab532ffa485c2a70c8a051",
+            "testArchive": "tests"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/apache/commons/lang3/BitFieldTest.java",
+          "blob": "7c5fffd1f24b639b5c32e587b398396a5cdc5762",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-lang3",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "692ab5918bb20275eeab532ffa485c2a70c8a051",
+            "testArchive": "tests"
+          }
+        }
+      ],
+      "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

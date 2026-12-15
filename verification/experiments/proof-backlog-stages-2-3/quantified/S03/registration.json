@@ -1,0 +1,170 @@
+{
+  "card": "S03",
+  "key": "backlog-s03-v1",
+  "prior": "verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9",
+  "pins": {
+    "parent": "841736875c179084964a688753c3857003e709a1",
+    "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+  },
+  "sourceCard": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "wave": "A",
+  "questions": [
+    "project:verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/review.json#q1",
+    "project:verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/review.json#q2",
+    "project:verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/review.json#q3",
+    "project:verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/review.json#q4",
+    "project:verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/review.json#general"
+  ],
+  "deployment": "verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/assessments/backlog-s03-v1/public/runtime.json",
+  "runtimeSha256": "b1e6ee06b397bf0212bf61a0a6791d70fcc029499aba0050f976852195ffc2e6",
+  "points": "verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/assessments/backlog-s03-v1/public/comparison.json",
+  "pointsSha256": "9a2f2fbd7dce9c6882e45714f775f5e09880d109e5c841137b7ce6932afaabbb",
+  "callerSha256": "94d137c28ac99e2d8b95116166e6e8e6baabf3c24c8c3e777372cad8b98d616b",
+  "study": "verification/experiments/proof-backlog-stages-2-3/quantified/S03/Study.java",
+  "studySha256": "26cf759c597b5ed85f024ef7074be20a1939ea8da7bd46c606673193ab19d660",
+  "domain": "Construct `CharSequenceReader` over an immutable string of 0\u20137 arbitrary UTF-16 units. Reach each cursor `p` from 0 to length `n` by reading, then `mark(0)`. For every nonnegative Java long `r`, require `skip(r)` to return `k = min(r,n\u2212p)`. Compute remaining length before addition. Compare the suffix from `p+k` through EOF, then reset and compare the suffix from `p`. Preserve the original immediate next-read/reset trace on a fresh reader.",
+  "encoding": "Truncate arbitrary int slots to char. The first n slots form the immutable input. The mutable discriminator remains separate.",
+  "independentControl": "S03.3",
+  "alternative": "Reset returns to the post-skip cursor.",
+  "startup": "Fresh default JVM per public replay with only the registered module openings. Native default initialization, no added premises or substitutions.",
+  "checks": [
+    {
+      "id": "skip",
+      "method": "skip",
+      "role": "primary",
+      "guard": "n >= 0 && n <= 7 && p >= 0 && p <= n && r >= 0",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#skip(int,int,long,int,int,int,int,int,int,int)",
+      "descriptor": "(IIJIIIIIII)Z",
+      "slots": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "p",
+          "type": "int"
+        },
+        {
+          "name": "r",
+          "type": "long"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "d",
+          "type": "int"
+        },
+        {
+          "name": "e",
+          "type": "int"
+        },
+        {
+          "name": "f",
+          "type": "int"
+        },
+        {
+          "name": "g",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "method": "control",
+      "role": "positive",
+      "guard": "r == 1",
+      "point": [
+        1
+      ],
+      "expected": {
+        "parent": true,
+        "fix": true
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#control(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "r",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "method": "wrong",
+      "role": "negative",
+      "guard": "r == 1",
+      "point": [
+        1
+      ],
+      "expected": {
+        "parent": false,
+        "fix": false
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#wrong(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "r",
+          "type": "int"
+        }
+      ]
+    }
+  ],
+  "options": {
+    "engine": "native",
+    "gaps": "strict",
+    "unwind": 32,
+    "array": 96,
+    "seconds": 60
+  },
+  "product": "67dc6527157245a14a41cd4c30fe36ca45af3f581fe22d6415bcfdbf651eca47",
+  "roles": [
+    "observation",
+    "checker"
+  ],
+  "deploymentNames": [
+    "pins"
+  ],
+  "decision": "A strict complete non-vacuous proof or a model reproduced independently on both pins. Require agreement with the point histories and both checker controls per deployment. Leave the remainder of general open.",
+  "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S03",
+  "project": "verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/assessments/backlog-s03-v1",
+  "subjectId": "subject-f06d17a5d7fd",
+  "routingSha256": "616e84fab5f1fff8590586774859ceb5ca46419a5fd4093cf169aef180a86b9e",
+  "witnessReader": "ea72337b7131879331f6c349134fb1ef983f1e3c3a5bc570c21a8b10e76dcc83",
+  "companions": {},
+  "limits": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "26m",
+    "disk": "3G"
+  },
+  "replay": "Replay METHOD ARG... on each original classpath in a fresh JVM, decimal signed slots in declaration order. The unmodified observation and independent predicate include the registered history and post-state. Check both sides in summary.json."
+}

@@ -1,0 +1,82 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1718",
+  "revisions": {
+    "parent": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97",
+    "fix": "3e50a7f9cf103357d781483d41ec9c9386e69e9d"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "commons-lang-1718",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/d620cb9ff0bae704df84c1e90d03be7fa557317031f9365ef0e0d0d845015b96.json",
+      "receipt": "verification/readiness/receipts/d620cb9ff0bae704df84c1e90d03be7fa557317031f9365ef0e0d0d845015b96.json",
+      "receiptKey": "d620cb9ff0bae704df84c1e90d03be7fa557317031f9365ef0e0d0d845015b96",
+      "job": "20261201-043000-java-pr-fast-follow-commons-lang-1718-la-0d051405",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "5c8c86d8519b01debb87762453b4bab172e46d51691a3c50bbc5e7b6b990d4a7",
+      "testsExecuted": 716,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/artifacts-fix.json",
+          "sha256": "7de06bb3d54da2b73846a323aadbd6dde3be73c33e8f2f2c7e2192347a2d1a5c",
+          "contents": {
+            "case": "commons-lang-1718",
+            "changedSources": [
+              "org/apache/commons/lang3/ArrayUtils"
+            ],
+            "jars": [
+              {
+                "bytes": 736509,
+                "changedClasses": {
+                  "org/apache/commons/lang3/ArrayUtils$MathBridge.class": "7f5fd2173655b125506c445dca0d4381ca2f920e917f011b43fc117c57d5fe1c",
+                  "org/apache/commons/lang3/ArrayUtils.class": "fc88d76d84a35f65b86cbbb392f8fa15bc44f3ba15f1a391289fbaf0829178e3"
+                },
+                "name": "commons-lang3-3.21.0-SNAPSHOT.jar",
+                "sha256": "5489541c16fe228f13443d8c7bb951722da80b25c56b73412707cab4011b032c"
+              }
+            ],
+            "revision": "3e50a7f9cf103357d781483d41ec9c9386e69e9d",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/artifacts-parent.json",
+          "sha256": "2e958db06c48c9e7a4ee462305cfaa1936d48ac1ea80e56f3fb82097250c0e60",
+          "contents": {
+            "case": "commons-lang-1718",
+            "changedSources": [
+              "org/apache/commons/lang3/ArrayUtils"
+            ],
+            "jars": [
+              {
+                "bytes": 736300,
+                "changedClasses": {
+                  "org/apache/commons/lang3/ArrayUtils$MathBridge.class": "7f5fd2173655b125506c445dca0d4381ca2f920e917f011b43fc117c57d5fe1c",
+                  "org/apache/commons/lang3/ArrayUtils.class": "89f3f0cb8ad761079cacfe326555a0862f182a8fa752a770a7c0b35aa915dffa"
+                },
+                "name": "commons-lang3-3.21.0-SNAPSHOT.jar",
+                "sha256": "67fcc88af295c302dffa3e460b57ded6b10a3664bf25a5c6744c606e8f57d95f"
+              }
+            ],
+            "revision": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

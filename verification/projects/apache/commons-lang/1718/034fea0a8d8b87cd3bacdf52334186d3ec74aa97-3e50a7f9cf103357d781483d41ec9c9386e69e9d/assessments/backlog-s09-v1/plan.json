@@ -1,0 +1,206 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1718",
+  "revisions": {
+    "parent": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97",
+    "fix": "3e50a7f9cf103357d781483d41ec9c9386e69e9d"
+  },
+  "routingSha256": "a33153d3d885881db8e88865e7b1483874630d5bce008c22f2538d970e5a80f6",
+  "assessment": "backlog-s09-v1",
+  "brief": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "summary": "S09 \u00b7 A reverse search in a floating-point array should locate the last eligible NaN within the requested start bound.",
+  "entry": "Call `ArrayUtils.lastIndexOf(double[], Double.NaN, 3)` on the four-element fixture below. The third argument is an int index. Observe the returned position and, for nonnegative positions, inspect the actual element with Double.isNaN.",
+  "priorWork": "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/review.md supplies the original histories. Only the registered child domain is in scope.",
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.lang3.ArrayUtils",
+    "runtimeSha256": "1608ac786cbb1079ed770d03b787bbf295a6f10795dffeede3555f7850743a2b",
+    "attestFreshBuild": false
+  },
+  "campaign": "verification/experiments/proof-backlog-stages-2-3/quantified/S09/registration.json",
+  "claims": [
+    {
+      "id": "S09.1",
+      "role": "Intent",
+      "statement": "Parent returns \u22121; merge returns 2 and the element there is NaN.",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S09.3",
+      "domain": "Use [NaN,4,NaN,9].",
+      "basis": "Eligible indices are 0 through 3. The largest NaN index is 2. Primitive == never matches NaN.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Select the first NaN when the start admits two payloads.",
+        "observation": "Use [NaN,4,NaN,9]. Compare the complete registered return or exception.",
+        "independentControl": "S09.3"
+      },
+      "parentQuestions": [
+        "q1"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-1,false"
+        },
+        "fix": {
+          "return": "2,true"
+        }
+      }
+    },
+    {
+      "id": "S09.2",
+      "role": "Variation",
+      "statement": "Parent returns \u22121; merge returns 3.",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S09.3",
+      "domain": "Reverse only array order to [9,NaN,4,NaN].",
+      "basis": "The same two values are NaNs at indices 1 and 3 after reversal; backward search encounters 3 first.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Select the first NaN when the start admits two payloads.",
+        "observation": "Reverse only array order to [9,NaN,4,NaN]. Compare the complete registered return or exception.",
+        "independentControl": "S09.3"
+      },
+      "parentQuestions": [
+        "q2"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-1,false"
+        },
+        "fix": {
+          "return": "3,true"
+        }
+      }
+    },
+    {
+      "id": "S09.3",
+      "role": "Control",
+      "statement": "Both return 1.",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S09.3",
+      "domain": "Search for finite 4 on the original array from index 3.",
+      "basis": "There is one exact ordinary match in range.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Select the first NaN when the start admits two payloads.",
+        "observation": "Search for finite 4 on the original array from index 3. Compare the complete registered return or exception.",
+        "independentControl": "S09.3"
+      },
+      "parentQuestions": [
+        "q3"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "1,false"
+        },
+        "fix": {
+          "return": "1,false"
+        }
+      }
+    },
+    {
+      "id": "S09.4",
+      "role": "Challenge",
+      "statement": "Parent returns (\u22121,\u22121); merge returns (0,0).",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S09.3",
+      "domain": "Search the original array for NaN from index 1 through the double overload with tolerance 0.0, then replay its values as floats with the same integral start index.",
+      "basis": "On both representations only index 0 is a NaN in [0,1]. Zero tolerance leaves exact finite matches unchanged and the NaN path identifies NaNs explicitly.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Select the first NaN when the start admits two payloads.",
+        "observation": "Search the original array for NaN from index 1 through the double overload with tolerance 0.0, then replay its values as floats with the same integral start index. Compare the complete registered return or exception.",
+        "independentControl": "S09.3"
+      },
+      "parentQuestions": [
+        "q4"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-1,-1"
+        },
+        "fix": {
+          "return": "0,0"
+        }
+      }
+    },
+    {
+      "id": "S09.5",
+      "role": "Challenge",
+      "statement": "-1,true to 1,true",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S09.3",
+      "domain": "Read two distinct quiet NaNs at start MAX_INT, and compare the original payloads.",
+      "basis": "Read two distinct quiet NaNs at start MAX_INT, and compare the original payloads. The expected readback is computed from the card's independent model.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Select the first NaN when the start admits two payloads.",
+        "observation": "Read two distinct quiet NaNs at start MAX_INT, and compare the original payloads. Compare the complete registered return or exception.",
+        "independentControl": "S09.3"
+      },
+      "parentQuestions": [
+        "q1",
+        "q3"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-1,true"
+        },
+        "fix": {
+          "return": "1,true"
+        }
+      }
+    }
+  ]
+}

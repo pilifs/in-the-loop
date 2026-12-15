@@ -1,0 +1,163 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-io/pull/932",
+  "revisions": {
+    "parent": "841736875c179084964a688753c3857003e709a1",
+    "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+  },
+  "entry": "org.apache.commons.io.input.CharSequenceReader",
+  "questions": [
+    {
+      "id": "S03.1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use `n = Long.MAX_VALUE` at index 2.",
+      "prediction": "Parent: \u22121 skipped, then `b`. Landed: 1 skipped, then EOF. Reset yields `c` on both.",
+      "basis": "Only one character remains. On the parent, adding the request to index 2 wraps and narrowing the result yields index 1.",
+      "refutation": "A different count, next character, or restored position.",
+      "control": "S03.3",
+      "expected": {
+        "parent": {
+          "return": "-1,98,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      },
+      "parentQuestions": [
+        "q1"
+      ],
+      "subjectId": "subject-f06d17a5d7fd",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "domain": "Use `n = Long.MAX_VALUE` at index 2.",
+      "statement": "Parent: \u22121 skipped, then `b`. Landed: 1 skipped, then EOF. Reset yields `c` on both.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Reset returns to the post-skip cursor.",
+        "observation": "Use `n = Long.MAX_VALUE` at index 2. Compare the complete registered return or exception.",
+        "independentControl": "S03.3"
+      }
+    },
+    {
+      "id": "S03.2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the request to `Long.MAX_VALUE - 1`.",
+      "prediction": "Parent: \u22122 skipped, then `a`. Landed: 1 skipped, then EOF. Reset still yields `c`.",
+      "basis": "The overflowing parent sum now narrows to zero. The remaining extent stays one.",
+      "refutation": "The parent returns \u22121 again, or the landed reader rewinds.",
+      "control": "S03.3",
+      "expected": {
+        "parent": {
+          "return": "-2,97,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      },
+      "parentQuestions": [
+        "q2"
+      ],
+      "subjectId": "subject-f06d17a5d7fd",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "domain": "Change only the request to `Long.MAX_VALUE - 1`.",
+      "statement": "Parent: \u22122 skipped, then `a`. Landed: 1 skipped, then EOF. Reset still yields `c`.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Reset returns to the post-skip cursor.",
+        "observation": "Change only the request to `Long.MAX_VALUE - 1`. Compare the complete registered return or exception.",
+        "independentControl": "S03.3"
+      }
+    },
+    {
+      "id": "S03.3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "From the same mark request exactly 1.",
+      "prediction": "Both return 1, reach EOF and reset to `c`.",
+      "basis": "The exact remaining distance fits in both arithmetic types.",
+      "refutation": "A wrong count or position on either pin.",
+      "control": "S03.3",
+      "expected": {
+        "parent": {
+          "return": "1,-1,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      },
+      "parentQuestions": [
+        "q3"
+      ],
+      "subjectId": "subject-f06d17a5d7fd",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "domain": "From the same mark request exactly 1.",
+      "statement": "Both return 1, reach EOF and reset to `c`.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Reset returns to the post-skip cursor.",
+        "observation": "From the same mark request exactly 1. Compare the complete registered return or exception.",
+        "independentControl": "S03.3"
+      }
+    },
+    {
+      "id": "S03.4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Back the reader with `StringBuilder(\"abc\")`. After marking at index 2 shrink it to length 1, request the maximum skip, then restore `bc` and read.",
+      "prediction": "Both return 0 while the cursor lies beyond the current end. After regrowth the next character is `c`.",
+      "basis": "Changing the backing length does not move the saved cursor. Regrowth makes its position observable.",
+      "refutation": "A zero count followed by `b` or EOF after regrowth.",
+      "control": "S03.3",
+      "expected": {
+        "parent": {
+          "return": "0,99"
+        },
+        "fix": {
+          "return": "0,99"
+        }
+      },
+      "parentQuestions": [
+        "q4"
+      ],
+      "subjectId": "subject-f06d17a5d7fd",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "domain": "Back the reader with `StringBuilder(\"abc\")`. After marking at index 2 shrink it to length 1, request the maximum skip, then restore `bc` and read.",
+      "statement": "Both return 0 while the cursor lies beyond the current end. After regrowth the next character is `c`.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Reset returns to the post-skip cursor.",
+        "observation": "Back the reader with `StringBuilder(\"abc\")`. After marking at index 2 shrink it to length 1, request the maximum skip, then restore `bc` and read. Compare the complete registered return or exception.",
+        "independentControl": "S03.3"
+      }
+    }
+  ]
+}

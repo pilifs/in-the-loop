@@ -1,0 +1,185 @@
+{
+  "card": "S06",
+  "key": "backlog-s06-v1",
+  "prior": "examples/551-fastutil-overwrite-cursor",
+  "pins": {
+    "fix": "cbf3c2ec706d16c56e6896b13ef0b5361be981c8",
+    "parent": "a3d44187dca3deb185455274bb877703f2f541fe"
+  },
+  "sourceCard": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "wave": "A",
+  "questions": [
+    "observation:551:vigna/fastutil#384.1",
+    "observation:551:vigna/fastutil#384.2",
+    "observation:551:vigna/fastutil#384.3"
+  ],
+  "deployment": "verification/experiments/proof-backlog-stages-2-3/quantified/S06/public/runtime.json",
+  "runtimeSha256": "452f50fbe103f07e42a9e90ee40224075fe0b47f5d94984f63a2c605696eccb3",
+  "points": "verification/experiments/proof-backlog-stages-2-3/quantified/S06/public/comparison.json",
+  "pointsSha256": "6a03fb706273cf4606e2a130d88844ab2f13faab0d548ead25d35725e46bc8cf",
+  "callerSha256": "448fd37930569214076e7f4a2457fb30618cb3584b4ad187e23971dd9d17286f",
+  "study": "verification/experiments/proof-backlog-stages-2-3/quantified/S06/Study.java",
+  "studySha256": "9a68bd69723995a9b9400d65ad60f4a5dd2c0a4ce3e3cb25af95d9e722099317",
+  "domain": "Use two fresh `FastByteArrayOutputStream` receivers seeded identically with 0\u20135 arbitrary bytes. Set position `p` anywhere from 0 to current length `L`. Take an independent source of 0\u20134 arbitrary bytes and every legal offset and count `k`, including zero. Compare one bulk write with `k` ordered single-byte writes. An independent array model overlays the slice, expects position `p+k`, length `max(L,p+k)` and exact logical bytes. Repeat the comparison after one more arbitrary byte. Snapshot the source.",
+  "encoding": "Take the low eight bits of each independent slot. Both streams start at p. Overlay count may be zero. Inspect again after extra.",
+  "independentControl": "S06.3",
+  "alternative": "Overwriting three bytes always increases length by three.",
+  "startup": "Fresh default JVM per public replay with only the registered module openings. Native default initialization, no added premises or substitutions.",
+  "checks": [
+    {
+      "id": "overlay",
+      "method": "overlay",
+      "role": "primary",
+      "guard": "n >= 0 && n <= 5 && p >= 0 && p <= n && m >= 0 && m <= 4 && offset >= 0 && offset <= m && k >= 0 && k <= m - offset",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#overlay(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+      "descriptor": "(IIIIIIIIIIIIIII)Z",
+      "slots": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "p",
+          "type": "int"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        },
+        {
+          "name": "offset",
+          "type": "int"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "d",
+          "type": "int"
+        },
+        {
+          "name": "e",
+          "type": "int"
+        },
+        {
+          "name": "f",
+          "type": "int"
+        },
+        {
+          "name": "g",
+          "type": "int"
+        },
+        {
+          "name": "h",
+          "type": "int"
+        },
+        {
+          "name": "i",
+          "type": "int"
+        },
+        {
+          "name": "extra",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "method": "control",
+      "role": "positive",
+      "guard": "x == 8",
+      "point": [
+        8
+      ],
+      "expected": {
+        "parent": true,
+        "fix": true
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#control(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "x",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "method": "wrong",
+      "role": "negative",
+      "guard": "k == 3",
+      "point": [
+        3
+      ],
+      "expected": {
+        "parent": false,
+        "fix": false
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#wrong(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "k",
+          "type": "int"
+        }
+      ]
+    }
+  ],
+  "options": {
+    "engine": "native",
+    "gaps": "strict",
+    "unwind": 32,
+    "array": 96,
+    "seconds": 60
+  },
+  "product": "67dc6527157245a14a41cd4c30fe36ca45af3f581fe22d6415bcfdbf651eca47",
+  "roles": [
+    "observation",
+    "checker"
+  ],
+  "deploymentNames": [
+    "pins"
+  ],
+  "decision": "A strict complete non-vacuous proof or a model reproduced independently on both pins. Require agreement with the point histories and both checker controls per deployment. Leave the remainder of general open.",
+  "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S06",
+  "witnessReader": "ea72337b7131879331f6c349134fb1ef983f1e3c3a5bc570c21a8b10e76dcc83",
+  "companions": {},
+  "limits": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "26m",
+    "disk": "3G"
+  },
+  "replay": "Replay METHOD ARG... on each original classpath in a fresh JVM, decimal signed slots in declaration order. The unmodified observation and independent predicate include the registered history and post-state. Check both sides in summary.json."
+}

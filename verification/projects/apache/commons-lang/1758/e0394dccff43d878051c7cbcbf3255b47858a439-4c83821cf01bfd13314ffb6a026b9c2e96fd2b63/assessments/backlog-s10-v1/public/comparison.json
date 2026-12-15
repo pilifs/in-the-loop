@@ -1,0 +1,201 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-lang/pull/1758",
+  "revisions": {
+    "parent": "e0394dccff43d878051c7cbcbf3255b47858a439",
+    "fix": "4c83821cf01bfd13314ffb6a026b9c2e96fd2b63"
+  },
+  "entry": "org.apache.commons.lang3.StringUtils",
+  "questions": [
+    {
+      "id": "S10.1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use `a\ud83d\ude00bc`.",
+      "prediction": "Parent: `a`, D83D, `.`, `c`. Merge: `a.c`.",
+      "basis": "A budget of four leaves two prefix units and one suffix unit. The cut after the first surrogate would divide one code point.",
+      "refutation": "A retained half-pair on the merge, or different surviving characters.",
+      "control": "S10.3",
+      "expected": {
+        "parent": {
+          "return": "[97, 55357, 46, 99]"
+        },
+        "fix": {
+          "return": "[97, 46, 99]"
+        }
+      },
+      "parentQuestions": [
+        "q1"
+      ],
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "domain": "Use `a\ud83d\ude00bc`.",
+      "statement": "Parent: `a`, D83D, `.`, `c`. Merge: `a.c`.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Cut the prefix by units even when it ends with a high surrogate.",
+        "observation": "Use `a\ud83d\ude00bc`. Compare the complete registered return or exception.",
+        "independentControl": "S10.3"
+      }
+    },
+    {
+      "id": "S10.2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Reverse only the input\u2019s code-point order to `cb\ud83d\ude00a`.",
+      "prediction": "Both return `cb.a`.",
+      "basis": "The same cuts now fall after `b` and before `a`, both complete code points.",
+      "refutation": "Either revision loses or rearranges a visible character.",
+      "control": "S10.3",
+      "expected": {
+        "parent": {
+          "return": "[99, 98, 46, 97]"
+        },
+        "fix": {
+          "return": "[99, 98, 46, 97]"
+        }
+      },
+      "parentQuestions": [
+        "q2"
+      ],
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "domain": "Reverse only the input\u2019s code-point order to `cb\ud83d\ude00a`.",
+      "statement": "Both return `cb.a`.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Cut the prefix by units even when it ends with a high surrogate.",
+        "observation": "Reverse only the input\u2019s code-point order to `cb\ud83d\ude00a`. Compare the complete registered return or exception.",
+        "independentControl": "S10.3"
+      }
+    },
+    {
+      "id": "S10.3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Pass `abcde` with the same marker and budget.",
+      "prediction": "Both return `ab.e`.",
+      "basis": "With only one-unit code points the prefix and suffix each fit exactly.",
+      "refutation": "Either result differs.",
+      "control": "S10.3",
+      "expected": {
+        "parent": {
+          "return": "[97, 98, 46, 101]"
+        },
+        "fix": {
+          "return": "[97, 98, 46, 101]"
+        }
+      },
+      "parentQuestions": [
+        "q3"
+      ],
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "domain": "Pass `abcde` with the same marker and budget.",
+      "statement": "Both return `ab.e`.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Cut the prefix by units even when it ends with a high surrogate.",
+        "observation": "Pass `abcde` with the same marker and budget. Compare the complete registered return or exception.",
+        "independentControl": "S10.3"
+      }
+    },
+    {
+      "id": "S10.4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Keep a whole supplementary prefix but split the suffix: abbreviate `\ud83d\ude00abc\ud83d\ude00` with marker `..` and length 5. Read the result by `String.codePoints()`.",
+      "prediction": "Parent emits U+1F600, two dots, then U+DE00. Merge emits U+1F600 followed by two dots.",
+      "basis": "The three retained units allot two to the head and one to the tail. Dropping the partial tail leaves a four-unit result.",
+      "refutation": "The merged tail contains a surrogate code point, the retained face is lost, or its length exceeds five.",
+      "control": "S10.3",
+      "expected": {
+        "parent": {
+          "return": "[128512, 46, 46, 56832]"
+        },
+        "fix": {
+          "return": "[128512, 46, 46]"
+        }
+      },
+      "parentQuestions": [
+        "q4"
+      ],
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "domain": "Keep a whole supplementary prefix but split the suffix: abbreviate `\ud83d\ude00abc\ud83d\ude00` with marker `..` and length 5. Read the result by `String.codePoints()`.",
+      "statement": "Parent emits U+1F600, two dots, then U+DE00. Merge emits U+1F600 followed by two dots.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Cut the prefix by units even when it ends with a high surrogate.",
+        "observation": "Keep a whole supplementary prefix but split the suffix: abbreviate `\ud83d\ude00abc\ud83d\ude00` with marker `..` and length 5. Read the result by `String.codePoints()`. Compare the complete registered return or exception.",
+        "independentControl": "S10.3"
+      }
+    },
+    {
+      "id": "S10.5",
+      "role": "Remaining defect",
+      "args": [
+        "5"
+      ],
+      "history": "Abbreviate `abc\ud83d\ude00` with marker `.` and length 4. Inspect both endpoint code points.",
+      "prediction": "Parent produces `ab.` followed by a lone low surrogate. Merge should produce `ab.`, dropping the last character entirely even though `a.\ud83d\ude00` fits in four units.",
+      "basis": "The method\u2019s Javadoc describes room for the marker and the first and last characters. This fixture has room for both intact endpoints. The merged cut correction never reallocates a prefix unit to the suffix.",
+      "refutation": "The merge retains a, the dot and the full final face within four units.",
+      "control": "S10.3",
+      "expected": {
+        "parent": {
+          "return": "[97, 98, 46, 56832]"
+        },
+        "fix": {
+          "return": "[97, 98, 46]"
+        }
+      },
+      "parentQuestions": [
+        "q5"
+      ],
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "domain": "Abbreviate `abc\ud83d\ude00` with marker `.` and length 4. Inspect both endpoint code points.",
+      "statement": "Parent produces `ab.` followed by a lone low surrogate. Merge should produce `ab.`, dropping the last character entirely even though `a.\ud83d\ude00` fits in four units.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Cut the prefix by units even when it ends with a high surrogate.",
+        "observation": "Abbreviate `abc\ud83d\ude00` with marker `.` and length 4. Inspect both endpoint code points. Compare the complete registered return or exception.",
+        "independentControl": "S10.3"
+      }
+    }
+  ]
+}
