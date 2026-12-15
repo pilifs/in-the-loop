@@ -1,0 +1,155 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3206",
+  "assessment": "selector-controls",
+  "routingSha256": "9cd010d6ff162d430fcdde545982115c82260010829508d4c0e7949625d5cb6f",
+  "revisions": {
+    "parent": "e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f",
+    "fix": "69746441e1341434d0a795b568ff205c25f652f1"
+  },
+  "summary": "Spring Data Elasticsearch #3206 · Build an update referencing a stored script by name on the complete registered selector domain",
+  "claims": [
+    {
+      "id": "D07.law",
+      "role": "Intent",
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "formalRelation": "same-property",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "D07.3",
+      "basis": "An id selects a document and a name supplies the action. Neither inline source nor a body is needed for that reference. Compare with an independent public observation at every selector. Run false after the same call, under the same guard and bounds. Require a concrete admitted witness.",
+      "statement": "The builder must reject an id alone and preserve the id and either stored name without inline source or a document.",
+      "domain": "Choice 0 supplies only doc-7. Choices 1 and 2 add inc and decrement respectively. Expect [true,false,false] on the parent and [true,true,true] on the landing. Strict native check at unwind 32 and maximum array length 96. Commons 4.1.0-20260609.081930-180 from setup.",
+      "falsifier": "Any admitted selector returning false refutes the property on that revision.",
+      "observerChallenge": {
+        "alternative": "Accepting the guard allows an actionless update or loses the stored name.",
+        "observation": "Choice 0 supplies only doc-7. Choices 1 and 2 add inc and decrement respectively. Expect [true,false,false] on the parent and [true,true,true] on the landing.",
+        "independentControl": "D07.3 · An identifier alone specifies no update action."
+      }
+    },
+    {
+      "id": "D07.3",
+      "role": "Control",
+      "subjectId": "subject-15b69ce20579",
+      "domain": "Choice 0 supplies only doc-7. Choices 1 and 2 add inc and decrement respectively. Expect [true,false,false] on the parent and [true,true,true] on the landing. Strict native check at unwind 32 and maximum array length 96. Commons 4.1.0-20260609.081930-180 from setup.",
+      "statement": "Independently inspect ScriptData.scriptName() and script(). The id-only builder must reject the missing action on both revisions.",
+      "basis": "The separate Java driver requires agreement with a distinct public call at each selector and retains the original control.",
+      "falsifier": "A missing selector, an unexpected exception or disagreement with the public control.",
+      "control": "D07.3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "originalPlan": {
+    "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/plan.json",
+    "sha256": "967b87cdca816886ad3dde5f8f98b6b1a5485fbd12322f7d5a7a95548edb0921"
+  },
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "811ca7351f2052d001e6214582541ff41a4087dc88542a67a19022bccbb273bb",
+    "rules": [
+      {
+        "profile": "finite-selector/v1",
+        "claim": "D07.law",
+        "control": "D07.3",
+        "scope": "The builder must reject an id alone and preserve the id and either stored name without inline source or a document.",
+        "challenge": "Compare with an independent public observation at every selector. Run false after the same call, under the same guard and bounds. Require a concrete admitted witness.",
+        "collector": {
+          "job": "20261215-032603-spring-05-data-contr-d07-361a8cd6",
+          "source": "66f4ffbe372ae6705426352c593dbfca5626f5dc",
+          "receiptSha256": "c93455d8705783aa773029842b146e931bf9cde90248d53bd90fb24c94a21519",
+          "commands": [
+            "python3 verification/experiments/spring-05-data/execute.py verification/experiments/spring-05-data/checks/d07/task.json 9e6ec49e98bc5c6fcd350ddac5d2e83167537800e802d155226a741d9b7a19cc"
+          ],
+          "output": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/selector-controls/runs/20261215-032603-spring-05-data-contr-d07-361a8cd6/selectors.json",
+          "outputSha256": "05080988f13080ff340d0af28bb1d5ad241c13d22bf7749ab3db205618fd25fb"
+        },
+        "task": {
+          "path": "verification/experiments/spring-05-data/checks/d07/task.json",
+          "sha256": "9e6ec49e98bc5c6fcd350ddac5d2e83167537800e802d155226a741d9b7a19cc"
+        },
+        "driver": {
+          "path": "verification/experiments/spring-05-data/checks/d07/ScriptControl.java",
+          "sha256": "ffed9f8d2ed5ff5e3ca8d685f7b067091895669695d397edd6df5e3ea8257cd3"
+        },
+        "registration": {
+          "path": "verification/experiments/spring-05-data/checks/registration.json",
+          "sha256": "0e21b454fcdec9959c6052e23fb452b80a18cd816726c03b1e208657e80704b6"
+        },
+        "field": "property",
+        "class": "ScriptControl",
+        "guard": "choice >= 0 && choice <= 2",
+        "jdk": {
+          "id": "jdk-21.0.13-9-LTS",
+          "lockTree": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+        },
+        "callerClasses": {
+          "PublicCaller.class": "6f8d2756d9ddebe0fdde7b6a7ca780d3555e9a2a35f0120ac0c7cec09a08d64e",
+          "ScriptControl.class": "bbc723f5d174fd4cd8867e0d846ca5b4cbb6ac6e8a4dd4f7efe2be157e28ddfe",
+          "StoredAction.class": "15d96dbaf9e2535929700560b4e53a7bfc3fd90b4786f8e69b40b02c5dad0ee2"
+        },
+        "deployments": {
+          "parent": "ac0bd1c5e73759d4bba786f52ff03a314d230a9eeddb1e3b3ad4150e1fb33f8a",
+          "fix": "83283c4ef7d42385bfb5af76e60a9fb61787a4f4ae9222d5e2cdd95b81f65bd2"
+        },
+        "prediction": {
+          "parent": false,
+          "fix": true
+        },
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Only the enumerated choices and this pinned JVM are covered. No other names, path lengths, cluster calls or application deployments were tested."
+          ]
+        },
+        "role": "Intent",
+        "revisions": {
+          "parent": "e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f",
+          "fix": "69746441e1341434d0a795b568ff205c25f652f1"
+        },
+        "gradeRevision": "5fb06e71ef736f9daefa45f0aa196527d27e742c",
+        "grades": {
+          "path": "verification/experiments/spring-05-data/selector-grades.json",
+          "sha256": "3cf2f670008ea62cf74dc3689a6700e1e59a5e921a82e8c1878bd1f9e115eef0"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "New controls on the original selector domain. The first native receipts remain in the original review. No other inputs or schedules were inferred."
+  ],
+  "priorWork": "The control job recompiled the original predicate from a24b4abf16cb, checked the complete class inventory and supplied a second oracle. Registered in 66f4ffbe372a.",
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  }
+}

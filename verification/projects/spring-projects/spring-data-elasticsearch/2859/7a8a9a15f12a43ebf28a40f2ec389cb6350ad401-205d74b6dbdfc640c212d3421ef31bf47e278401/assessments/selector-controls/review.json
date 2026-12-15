@@ -1,0 +1,430 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/2859",
+  "kind": "landed",
+  "summary": "Spring Data Elasticsearch #2859 · Find a field by value in a query cache on the complete registered selector domain",
+  "revisions": {
+    "parent": "7a8a9a15f12a43ebf28a40f2ec389cb6350ad401",
+    "fix": "205d74b6dbdfc640c212d3421ef31bf47e278401"
+  },
+  "compare": "https://github.com/spring-projects/spring-data-elasticsearch/compare/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401...205d74b6dbdfc640c212d3421ef31bf47e278401",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "D01.law",
+      "role": "Intent",
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "formalRelation": "same-property",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "D01.3",
+      "basis": "Value keys describe one indexed field by name, type and enclosing path. A caller can query in either direction. Compare with an independent public observation at every selector. Run false after the same call, under the same guard and bounds. Require a concrete admitted witness.",
+      "statement": "Two new keyword fields named name must compare symmetrically, be equal exactly for matching paths and share a hash whenever equal.",
+      "domain": "Choice 0 selects authors twice and 1 selects authors and editors. Expect [false,true] on the parent and [true,true] on the landing. Strict native check at unwind 32 and maximum array length 96. Commons 3.3.0-20240516.231221-283 from setup.",
+      "falsifier": "Any admitted selector returning false refutes the property on that revision.",
+      "observerChallenge": {
+        "alternative": "Different objects are always unequal, even on a shared path.",
+        "observation": "Choice 0 selects authors twice and 1 selects authors and editors. Expect [false,true] on the parent and [true,true] on the landing.",
+        "independentControl": "D01.3 · Java equality is reflexive and excludes null."
+      },
+      "sides": {
+        "parent": {
+          "kind": "finite-selector/v1",
+          "conclusion": "matched",
+          "receipt": "runs/20261215-032603-spring-05-data-contr-d01-5b700b85/collector.json",
+          "qualificationSummary": "All 2 registered selectors were observed. The property was false at 0.",
+          "property": false
+        },
+        "fix": {
+          "kind": "finite-selector/v1",
+          "conclusion": "matched",
+          "receipt": "runs/20261215-032603-spring-05-data-contr-d01-5b700b85/collector.json",
+          "qualificationSummary": "All 2 registered selectors were observed. The property held at each selector.",
+          "property": true
+        }
+      }
+    },
+    {
+      "id": "D01.3",
+      "role": "Control",
+      "subjectId": "subject-15b69ce20579",
+      "domain": "Choice 0 selects authors twice and 1 selects authors and editors. Expect [false,true] on the parent and [true,true] on the landing. Strict native check at unwind 32 and maximum array length 96. Commons 3.3.0-20240516.231221-283 from setup.",
+      "statement": "For each selector also retrieve a fresh descriptor from a real map. Self lookup must succeed, self equality must hold and comparison with null must fail.",
+      "basis": "The separate Java driver requires agreement with a distinct public call at each selector and retains the original control.",
+      "falsifier": "A missing selector, an unexpected exception or disagreement with the public control.",
+      "control": "D01.3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "runs/20261215-032603-spring-05-data-contr-d01-5b700b85/collector.json"
+        },
+        "fix": {
+          "kind": "original observation control",
+          "conclusion": "matched",
+          "receipt": "runs/20261215-032603-spring-05-data-contr-d01-5b700b85/collector.json"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-032603-spring-05-data-contr-d01-5b700b85",
+      "state": "collected",
+      "status": "passed",
+      "sourceCommit": "66f4ffbe372ae6705426352c593dbfca5626f5dc",
+      "receiptSha256": "230a36d19ab48c8ed2db2244f50de59a17e22776a8f01169b6d3b0356114e12c",
+      "collector": "runs/20261215-032603-spring-05-data-contr-d01-5b700b85/collector.json",
+      "wallSeconds": 136.0,
+      "reusedObservation": true
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-05-data/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/2129c07961180caaff7a017ff7d7458bbc5fa44f39470a028c2b3b8f7b61eddf.json",
+        "job": "20261215-005647-spring-05-data-d01-landed-tests-2d4d82b0",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "D01.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite-selector/v1": 2,
+      "original observation control": 2
+    },
+    "timeToFirstUsefulSeconds": null,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The control job recompiled the original predicate from a24b4abf16cb, checked the complete class inventory and supplied a second oracle. Registered in 66f4ffbe372a.",
+  "planSha256": "ce1282947617171216f1602ce00ba9ddfa3f3aefef13a3cc21a042440deaa847",
+  "assessment": "selector-controls",
+  "previousAssessment": "../../review.md",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/2859",
+    "revisions": {
+      "parent": "7a8a9a15f12a43ebf28a40f2ec389cb6350ad401",
+      "fix": "205d74b6dbdfc640c212d3421ef31bf47e278401"
+    },
+    "trees": {
+      "parent": "01eb5b2943660e0a4d088ecf8bc7ab5a35a125bc",
+      "fix": "97c45252f6fb4e1e2e570eea163a8d04d16cb303"
+    },
+    "changedFiles": 1,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-15b69ce20579",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/springframework/data/elasticsearch/core/query/SimpleField.java",
+            "blob": "a0cad3961c0295efbe3ae268a38b43fa840ab702",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-data-elasticsearch",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "1e35a6d69ffd06d70871523ebd9e5334045c3174"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/springframework/data/elasticsearch/core/query/SimpleField.java",
+            "blob": "ee2e0473eaa94a4362a31e5ebdd46b9a99aa7faf",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-data-elasticsearch",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "1e35a6d69ffd06d70871523ebd9e5334045c3174"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "D01.law",
+      "domain": "Choice 0 selects authors twice and 1 selects authors and editors. Expect [false,true] on the parent and [true,true] on the landing. Strict native check at unwind 32 and maximum array length 96. Commons 3.3.0-20240516.231221-283 from setup.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Two new keyword fields named name must compare symmetrically, be equal exactly for matching paths and share a hash whenever equal.",
+      "basis": "Value keys describe one indexed field by name, type and enclosing path. A caller can query in either direction. Compare with an independent public observation at every selector. Run false after the same call, under the same guard and bounds. Require a concrete admitted witness.",
+      "falsifier": "Any admitted selector returning false refutes the property on that revision.",
+      "control": "D01.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite-selector/v1",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": false,
+        "fix": true
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-032603-spring-05-data-contr-d01-5b700b85/collector.json",
+          "observed": false
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-032603-spring-05-data-contr-d01-5b700b85/collector.json",
+          "observed": true
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "D01.3",
+      "domain": "Choice 0 selects authors twice and 1 selects authors and editors. Expect [false,true] on the parent and [true,true] on the landing. Strict native check at unwind 32 and maximum array length 96. Commons 3.3.0-20240516.231221-283 from setup.",
+      "role": "Control",
+      "population": "new",
+      "statement": "For each selector also retrieve a fresh descriptor from a real map. Self lookup must succeed, self equality must hold and comparison with null must fail.",
+      "basis": "The separate Java driver requires agreement with a distinct public call at each selector and retains the original control.",
+      "falsifier": "A missing selector, an unexpected exception or disagreement with the public control.",
+      "control": "D01.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "original observation control",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-032603-spring-05-data-contr-d01-5b700b85/collector.json"
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-032603-spring-05-data-contr-d01-5b700b85/collector.json"
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite-selector/v1": 1,
+    "original observation control": 1
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "D01.law",
+      "D01.3"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "2129c07961180caaff7a017ff7d7458bbc5fa44f39470a028c2b3b8f7b61eddf",
+        "jobReceiptSha256": "1abb8bd9c2c4991f858fdc5e70ef08ff0d87d219b0f10ca95062ebf393b094f7",
+        "revisions": {
+          "parent": "7a8a9a15f12a43ebf28a40f2ec389cb6350ad401",
+          "fix": "205d74b6dbdfc640c212d3421ef31bf47e278401"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "2129c07961180caaff7a017ff7d7458bbc5fa44f39470a028c2b3b8f7b61eddf",
+        "jobReceiptSha256": "1abb8bd9c2c4991f858fdc5e70ef08ff0d87d219b0f10ca95062ebf393b094f7",
+        "revisions": {
+          "parent": "7a8a9a15f12a43ebf28a40f2ec389cb6350ad401",
+          "fix": "205d74b6dbdfc640c212d3421ef31bf47e278401"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "2129c07961180caaff7a017ff7d7458bbc5fa44f39470a028c2b3b8f7b61eddf",
+        "jobReceiptSha256": "1abb8bd9c2c4991f858fdc5e70ef08ff0d87d219b0f10ca95062ebf393b094f7",
+        "revisions": {
+          "parent": "7a8a9a15f12a43ebf28a40f2ec389cb6350ad401",
+          "fix": "205d74b6dbdfc640c212d3421ef31bf47e278401"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "New controls on the original selector domain. The first native receipts remain in the original review. No other inputs or schedules were inferred.",
+  "firstEvidence": {
+    "version": "first-attempt-evidence/v1",
+    "implementationSha256": "811ca7351f2052d001e6214582541ff41a4087dc88542a67a19022bccbb273bb",
+    "results": [
+      {
+        "claim": "D01.law",
+        "profile": "finite-selector/v1",
+        "scope": "Two new keyword fields named name must compare symmetrically, be equal exactly for matching paths and share a hash whenever equal.",
+        "remaining": {
+          "symbolicInputs": [],
+          "schedules": [],
+          "environment": [
+            "Only the enumerated choices and this pinned JVM are covered. No other names, path lengths, cluster calls or application deployments were tested."
+          ]
+        },
+        "control": "D01.3",
+        "challenge": "Compare with an independent public observation at every selector. Run false after the same call, under the same guard and bounds. Require a concrete admitted witness.",
+        "job": "20261215-032603-spring-05-data-contr-d01-5b700b85",
+        "collector": "runs/20261215-032603-spring-05-data-contr-d01-5b700b85/collector.json",
+        "receiptSha256": "230a36d19ab48c8ed2db2244f50de59a17e22776a8f01169b6d3b0356114e12c",
+        "source": "66f4ffbe372ae6705426352c593dbfca5626f5dc",
+        "sides": {
+          "parent": {
+            "population": [
+              {
+                "selector": "0",
+                "property": false
+              },
+              {
+                "selector": "1",
+                "property": true
+              }
+            ],
+            "count": 2,
+            "status": "complete",
+            "property": false,
+            "deploymentSha256": "46f2eda35e791bdb9639ead7d73713d55d9fb67e824ad9e8be337bf505967d4c",
+            "control": "All selector results agreed with the separately registered source oracle.",
+            "strict": {
+              "stock": {
+                "status": "not requested"
+              },
+              "nativeHistorical": {
+                "status": "original JVM refutation"
+              },
+              "nativeCurrent": "original JVM refutation",
+              "producingRevision": "66f4ffbe372ae6705426352c593dbfca5626f5dc",
+              "soundness": "produced after both fixes",
+              "reason": null
+            }
+          },
+          "fix": {
+            "population": [
+              {
+                "selector": "0",
+                "property": true
+              },
+              {
+                "selector": "1",
+                "property": true
+              }
+            ],
+            "count": 2,
+            "status": "complete",
+            "property": true,
+            "deploymentSha256": "53cb2413ae367100361e6d0fe303729625e40b4ca2fb1e017d39257832d5c1b5",
+            "control": "All selector results agreed with the separately registered source oracle.",
+            "strict": {
+              "stock": {
+                "status": "not requested"
+              },
+              "nativeHistorical": {
+                "status": "qualified bounded proof"
+              },
+              "nativeCurrent": "qualified bounded proof",
+              "producingRevision": "66f4ffbe372ae6705426352c593dbfca5626f5dc",
+              "soundness": "produced after both fixes",
+              "reason": null
+            }
+          }
+        },
+        "measurement": "runs/20261215-032603-spring-05-data-contr-d01-5b700b85/selectors.json"
+      }
+    ]
+  },
+  "findings": []
+}
