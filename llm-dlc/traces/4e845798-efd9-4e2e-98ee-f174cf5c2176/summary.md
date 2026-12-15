@@ -715,6 +715,14 @@ Antigravity CLI rejects unsandboxed(...) permission rules as invalid, ignores th
 
 Verified with python3 -B llm-dlc/tools/test_agy.py (15/15), python3 -B llm-dlc/tools/test_architecture.py (6/6), python3 lib/tools/test_costs.py lint (agreed), python3 llm-dlc/tools/agent_client.py instructions --client agy (0 problems), and python3 lib/tools/test_costs.py run --changed (85/88 targets, 1,564 tests passed in sandbox; the 3 bwrap/loopback targets jobs/test_view.py, llm-dlc/tools/test_artifacts.py, and verification/test_workflow_replay.py passed outside the sandbox for 88/88 total).
 
+### Harden brief intake custody, state guards and viewer resilience
+
+change `moxvmvvpqqtp` · [log `50392516bf01`](https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/50392516bf01d83ff3d30750feb0db6437e3ca93b68e2b025b3b238a9a1cd130.jsonl.gz)
+
+Review follow-ups on top of brief-intake (pkuvoplz): refuse remove and hold on pending intake entries so valid_queue cannot be permanently bricked or stranded, surface pendingAdmission in queue status, extend the 16 MiB scoped snapshot path to intake updates on existing durable briefs under llm-dlc/loops/, harden front-matter parsing (CRLF --body, trailing whitespace, blank residual blocks, UTF-8 errors, self-commissioning warning recomputation), preserve opposing-family raw_review across updates, legacy imports and generated child handoffs, reject generateKind changes during intake update, handle cross-filesystem artifact installation and post-admission staging cleanup, reuse committed artifacts when re-enabling after inbox removal, close symmetric artifact custody checks across prompt_files, phase_template and _git_files, keep admission pending/duplicate visible inside QUIET_SECONDS, harden parse_brief against prose artifact-marker mentions and dirty_cases against missing store records, enforce queue-store ownership on brief_intake and intake_delivery in test_architecture.py, and document the intake wait event in orchestrate-run/SKILL.md.
+
+Verified with test_brief_artifacts, test_brief_intake, test_brief_lifecycle, test_architecture, test_retired, test_viewer_snapshot (with cache TMPDIR), test_costs.py lint, agent_client instruction parity checks for codex and agy, and test_costs.py run --changed --tier unit (142/143 clean in run plus test_viewer_snapshot 5/5 passing with cache TMPDIR).
+
 ### Queue the resolution of 2 readiness request(s) (verification pending)
 
 change `wmuptwvsmmwy` · [log `78cf55e06bc1`](https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/78cf55e06bc1e293d238af4a1ccef41fd63551e328a482f70c8ab4ab232a0cb7.jsonl.gz)
