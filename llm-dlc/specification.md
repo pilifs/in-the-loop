@@ -742,6 +742,10 @@ matching unclaimed intake with a verified review receipt. The review command fre
 as one generation. The writer validates the selection again at publication. An interrupted or superseded
 delivery leaves the previous complete review readable. Retrying uses the retained original job receipts.
 
+The admitted comparison schema and registered folder identify a project. An embedded public comparison under `public/` or `first-registration/` must match its parent, including the source and both pins. Ambiguous inputs remain visible in the projection result. Candidate page rendering is independent of case selection. The selected review must cover the exact earlier collector receipts.
+
+From integration an operator can preview historical supporting triggers with `sync.py writer reconcile-backlog --non-cases --dry-run`. Inspect the original event, admitted file, current parent and preserved rows before running `sync.py writer reconcile-backlog --non-cases --approve-plan SHA256` at a terminal with the returned `planSha256`. A changed plan requires another inspection. The disposition `inapplicable-trigger` retires that delivery only. It neither publishes a review nor changes an operator command. Ordinary backlog reconciliation never selects these triggers.
+
 Maintenance takes a snapshot of due intake before publishing. One review work unit leases the ready
 commands for the same repository brief named in the frozen plan. Commands without a recognized brief,
 legacy commands and direct publication can still run individually. A case that fails preparation keeps

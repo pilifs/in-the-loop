@@ -6,6 +6,7 @@ from commit_writer import BASE, JOURNAL, LINE, WriterError, key
 import queue_state
 from writer_ledger import snapshot
 import writer_reviews
+import writer_review_inputs
 
 
 def superseded(reason, receipt):
@@ -19,7 +20,7 @@ class Inspection:
         self.repo = authority.baseline()["repository"]
         self.entries = queue_state.read(authority.root)["entries"]
         self.open = ledger.db.execute(
-            """SELECT d.event,d.consumer,d.state,e.payload FROM deliveries d JOIN events e ON d.event=e.id
+            """SELECT d.event,d.consumer,d.state,d.tries,e.payload FROM deliveries d JOIN events e ON d.event=e.id
             WHERE d.state!='done' AND d.consumer IN ('launch','wake-queue','poll','review-intake') ORDER BY e.seq"""
         ).fetchall()
         self.leased = {json.loads(row["payload"]).get("command") for row in self.open if row["state"] == "leased"}
@@ -142,6 +143,70 @@ class Inspection:
                 if answer and answer.get("source") == cmd["payload"].get("source"):
                     return superseded("poll already has a receipt", {"command": cmd["id"], "answerSha256": key(answer)})
 
+    def non_case(self, event):
+        """A registration-only trigger must trace to this exact path in a landed descriptor."""
+        case, revision = event.get("case"), event.get("revision")
+        if (not isinstance(case, str) or not case.startswith("verification/projects/")
+                or not revision or event.get("repository") != self.repo
+                or event.get("schema") != "itl-writer-event/v1" or event.get("kind") != "ReviewEvidenceAvailable"
+                or event.get("aggregate") != "review/" + case or "job" in event or "receipt" in event
+                or self.ledger.selected(event["aggregate"])["command"]):
+            return None
+        if event["id"] != key([self.repo, event["kind"], event["aggregate"], event.get("cause")]):
+            return None
+        path = case + "/comparison.json"
+        sources = [source for source in self.ledger.lookup(commit=revision)
+                   if source["kind"] == "CommitLanded" and source["repository"] == self.repo
+                   and source["after"] == revision and path in source["evidence"].get("changedPaths", [])
+                   and event.get("cause") == key([source["id"], {"case": case}])]
+        if len(sources) != 1:
+            return None
+        source, = sources
+        descriptor = source["descriptor"]
+        doc, _ = self.authority.read(descriptor)
+        if (source != {**doc, "descriptor": descriptor, "id": key([self.repo, doc["line"], descriptor])}
+                or not self.authority.ancestor(descriptor, self.authority.ref(JOURNAL))
+                or not self.authority.ancestor(revision, self.tip)):
+            return None
+        original = writer_review_inputs.classify(self.authority, revision, case)
+        if original["kind"] != "support":
+            return None
+        current = writer_review_inputs.classify(self.authority, self.tip, case)
+        if (current["kind"] != "support" or original["case"] != current["case"]
+                or original["parentBlob"] != current["parentBlob"]):
+            return None
+        return {"state": "inapplicable-trigger", "reason": "supporting comparison belongs to the parent registration",
+                "source": source["id"], "revision": revision, "original": original, "current": current,
+                "selection": self.ledger.selected("review/" + original["case"])}
+
+    def non_case_plan(self):
+        deliveries, preserved = [], []
+        for row in self.open:
+            if row["consumer"] != "review-intake":
+                continue
+            item = {"event": row["event"], "consumer": row["consumer"]}
+            event = json.loads(row["payload"])
+            if row["state"] == "leased":
+                preserved.append({**item, "reason": "leased"})
+            elif row["event"] == event.get("id") and (receipt := self.non_case(event)):
+                deliveries.append({**item, **receipt, "previousState": row["state"], "claims": row["tries"]})
+            else:
+                preserved.append({**item, **self.outstanding(event)})
+        plan = {"commit": self.tip, "generation": self.authority.mode()["generation"],
+                "base": self.authority.ref(BASE), "journal": self.authority.ref(JOURNAL),
+                "commands": [], "deliveries": deliveries, "preserved": preserved, "externalActions": 0}
+        return {**plan, "planSha256": key(plan)}
+
+    def outstanding(self, event):
+        if event.get("job") and event.get("receipt"):
+            cmd = self.ledger.command(self.ledger.selected(event["aggregate"])["command"])
+            if cmd and cmd["kind"] == "PrepareReview":
+                answer = cmd["answer"] or {}
+                if (answer.get("receipts") or {}).get(event["job"], {}).get("receipt") != event["receipt"]:
+                    return {"reason": "selected review lacks the exact collector receipt",
+                            "owner": "review", "job": event["job"], "receipt": event["receipt"]}
+        return {"reason": "live or no matching successor receipt"}
+
     def plan(self):
         commands, deliveries, preserved = [], [], []
         obsolete = {}
@@ -163,25 +228,32 @@ class Inspection:
             elif receipt := self.delivery(row["consumer"], json.loads(row["payload"]), obsolete):
                 deliveries.append({**item, **receipt})
             else:
-                preserved.append({**item, "reason": "live or no matching successor receipt"})
+                preserved.append({**item, **self.outstanding(json.loads(row["payload"]))})
         return {"commit": self.tip, "generation": self.authority.mode()["generation"],
                 "base": self.authority.ref(BASE), "journal": self.authority.ref(JOURNAL),
                 "commands": commands, "deliveries": deliveries, "preserved": preserved, "externalActions": 0}
 
 
-def reconcile(authority, *, dry_run):
+def reconcile(authority, *, dry_run, non_cases=False, approve_plan=None):
+    if approve_plan is not None and (not non_cases or dry_run):
+        raise WriterError("--approve-plan requires --non-cases without --dry-run")
+    inspect = Inspection.non_case_plan if non_cases else Inspection.plan
     if queue_state.watcher_root(authority.root) != authority.root.resolve():
         raise WriterError("inspect the backlog from the integration checkout")
     with snapshot(authority) as ledger:
         ledger.db.execute("BEGIN")
-        plan = Inspection(authority, ledger).plan()
+        plan = inspect(Inspection(authority, ledger))
     if not dry_run and (plan["commands"] or plan["deliveries"]):
+        if non_cases and approve_plan != plan["planSha256"]:
+            raise WriterError("preview --non-cases --dry-run and approve that exact selection with --approve-plan")
         with (authority.effect_lock(), queue_state.queue_lock(authority.root, "reconcile operator backlog"),
               authority.lock(), authority.ledger() as ledger, ledger.transaction()):
-            if plan != Inspection(authority, ledger).plan():
+            if plan != inspect(Inspection(authority, ledger)):
                 raise WriterError("operator backlog changed during inspection. Review the new selection")
             for item in plan["deliveries"]:
-                if not ledger.cover(item["event"], item["consumer"], item):
+                detail = ({**item, "planSha256": plan["planSha256"], "tip": plan["commit"],
+                           "generation": plan["generation"]} if non_cases else item)
+                if not ledger.cover(item["event"], item["consumer"], detail):
                     raise WriterError("delivery changed during reconciliation")
             for item in plan["commands"]:
                 ledger.answer(item["command"], "cancelled", item)

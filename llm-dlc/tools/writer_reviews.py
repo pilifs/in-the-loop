@@ -19,6 +19,7 @@ import finding_confirmation
 import change_log
 import writer_effects
 import writer_outputs
+import writer_review_inputs
 from writer_workspace import scratch
 
 
@@ -190,7 +191,9 @@ def register(authority, pair, view, *, revision=None):
             if prior["source"] != revision and not authority.ancestor(prior["source"], revision):
                 raise WriterError("a newer assessment already owns this review")
             if prior["plan"] == snap["plan"] and set(prior["receipts"]) - set(snap["receipts"]):
-                raise WriterError("a previously collected receipt is missing from the proposed review")
+                missing = sorted(set(prior["receipts"]) - set(snap["receipts"]))
+                raise WriterError("a previously collected receipt is missing from the proposed review: "
+                                  + ", ".join(missing))
         payload = {
             "source": revision,
             "input": address,
@@ -435,13 +438,18 @@ def intake(authority, event):
     case = event["case"]
     if not case.startswith("verification/projects/") or ".." in Path(case).parts:
         raise WriterError("unexpected case path in collected evidence")
-    for member in ("comparison.json", "plan.json"):
-        if not authority.call("--literal-pathspecs", "ls-tree", revision, "--", case + "/" + member):
-            return {"state": "waiting", "reason": "awaiting canonical case " + case,
-                    "member": member, "revision": revision}
-    pair = json.loads(authority.call("cat-file", "blob", revision + ":" + case + "/comparison.json"))
-    if project_pr.folder(pair).as_posix() != case:
-        raise WriterError("collected result and registered case disagree")
+    found = writer_review_inputs.classify(authority, revision, case)
+    if found["kind"] in ("ambiguous", "support"):
+        # Historical caller triggers require explicit reconciliation. Never repurpose a receipt.
+        return {"state": "waiting", "reason": found.get("reason", "supporting caller needs disposition"),
+                "member": "comparison.json", "revision": revision}
+    missing = ("comparison.json" if found["kind"] == "missing" else
+               "plan.json" if not authority.call("--literal-pathspecs", "ls-tree", "-z", revision,
+                                                  "--", case + "/plan.json") else None)
+    if missing:
+        return {"state": "waiting", "reason": "awaiting canonical case " + case,
+                "member": missing, "revision": revision}
+    pair = found["pair"]
     jobs = (
         [
             {

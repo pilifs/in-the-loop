@@ -447,6 +447,8 @@ receipts. The release operator owns `writer work site` or `writer serve site` se
 receipt, generation and tip under lock. It neither launches controllers nor delivers notifications.
 Leases, ambiguous launches and outstanding reviews remain visible.
 
+[Review input classification](llm-dlc/tools/writer_review_inputs.py) binds a comparison to its registered project folder on the admitted tree. A public caller or first registration can notify its parent. It cannot open another review. Historical supporting triggers have a separate operator preview, `sync.py writer reconcile-backlog --non-cases --dry-run`. A matching plan digest permits the operator to mark those triggers inapplicable. The ledger keeps that disposition separate from coverage by a published review. Script scheduling compares literal paths and executable modes on both sides of the landing.
+
 [Retention](llm-dlc/tools/writer_gc.py) owns `sync.py writer gc [--dry-run] [--keep-days N]`.
 The integration operator previews a reconciled writer, then pauses it before applying. The writer
 measures age from its first recorded observation of eligibility. It verifies a private backup and

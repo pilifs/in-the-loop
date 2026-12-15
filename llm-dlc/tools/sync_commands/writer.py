@@ -213,6 +213,10 @@ def run(services: Services, argv: list[str]) -> int:
     prune.add_argument("--dry-run", action="store_true", help="list prunable heads without abandoning them")
     backlog = commands.add_parser("reconcile-backlog", help="retire operator work proven redundant by later receipts")
     backlog.add_argument("--dry-run", action="store_true", help="list superseded and unproven work without settling it")
+    backlog.add_argument("--non-cases", action="store_true",
+                         help="inspect supporting comparison triggers separately from operator backlog")
+    backlog.add_argument("--approve-plan", metavar="SHA256",
+                         help="operator approval of the exact --non-cases preview before applying")
     commands.add_parser("rebuild", help="rebuild read-only views from recorded facts without running effects")
     backup = commands.add_parser("backup", help="preserve the paused refs, command ledger and accepted cut bytes")
     backup.add_argument("--to", required=True)
@@ -410,7 +414,10 @@ def run(services: Services, argv: list[str]) -> int:
         elif args.action == "reconcile-backlog":
             import writer_backlog
 
-            result = writer_backlog.reconcile(writer, dry_run=args.dry_run)
+            if args.non_cases and not args.dry_run and not services.state.person_at_terminal():
+                raise WriterError("retiring historical review triggers requires the operator at their terminal")
+            result = writer_backlog.reconcile(writer, dry_run=args.dry_run, non_cases=args.non_cases,
+                                              approve_plan=args.approve_plan)
         elif args.action == "gc":
             import writer_gc
 

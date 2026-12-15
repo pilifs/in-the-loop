@@ -11,6 +11,7 @@ import sys
 from commit_writer import LINE, WriterError, key
 from promotion_records import layout
 from writer_workspace import scratch
+import writer_review_inputs
 
 
 METRICS_WINDOW = 30 * 60
@@ -26,29 +27,30 @@ SHARED_INPUTS = {
 }
 
 
+def script_paths(authority, revisions, paths, *, limit=150):
+    """Match jobs/script_inventory.py:scripts, including the old side of a removal or mode change."""
+    eligible = {p for p in paths if p.startswith("verification/")
+                and not p.startswith(("verification/jobs/", "verification/results/"))}
+    scripts = {p for p in eligible if p.endswith((".py", ".sh"))}
+    candidates = eligible - scripts
+    for revision in filter(None, revisions):
+        for name, (mode, kind, _) in writer_review_inputs.entries(authority, revision, candidates, limit=limit):
+            if mode == b"100755" and kind == b"blob":
+                scripts.add(name)
+    return scripts
+
+
 def _is_verification_script(authority, revisions, path):
-    """Match `jobs/script_inventory.py:scripts`: `.py`, `.sh`, or `100755` executable under `verification/`
-    excluding `verification/jobs/` and `verification/results/`."""
-    if not path.startswith("verification/") or path.startswith(("verification/jobs/", "verification/results/")):
-        return False
-    if path.endswith((".py", ".sh")):
-        return True
-    for rev in revisions:
-        if not rev:
-            continue
-        try:
-            if authority.call("ls-tree", rev, "--", path).strip().startswith("100755 "):
-                return True
-        except Exception:
-            continue
-    return False
+    return path in script_paths(authority, revisions, [path])
 
 
 def schedule(authority, event):
     revision = event["after"]
     paths = event["evidence"].get("changedPaths", [])
     projection = event.get("submission", "").startswith("projection/")
-    reviews, consumers = [], set()
+    reviews, consumers, registrations = [], set(), []
+    if not projection and script_paths(authority, (revision, event.get("before")), paths):
+        consumers.add("script-inventory")
     for path in paths:
         if (found := layout.result_id_of(path)) and found[1] == "result.json":
             # An output below the receipt directory may itself be named result.json.
@@ -76,7 +78,7 @@ def schedule(authority, event):
                 {"case": case, "job": job, "receipt": hashlib.sha256(raw).hexdigest()} for case in sorted(cases)
             )
         elif path.startswith("verification/projects/") and path.endswith(("/comparison.json", "/plan.json")):
-            reviews.append({"case": str(Path(path).parent)})
+            registrations.append(path)
         if projection:
             # Number allocation can change VF-065 citations independently of the original landing.
             if path == "verification/findings.md":
@@ -84,8 +86,6 @@ def schedule(authority, event):
             continue
         if path.startswith(("verification/test-costs/", "lib/tests/")):
             consumers.add("test-costs")
-        if _is_verification_script(authority, (revision, event.get("before")), path):
-            consumers.add("script-inventory")
         if (path in ("verification/review-candidates.json", "verification/findings.md")
                 or path.startswith("verification/projects/") and path.endswith(("/review.json", "/comparison.json", "/plan.json"))):
             consumers.add("candidate-page")
@@ -93,6 +93,8 @@ def schedule(authority, event):
             consumers.add("finding-numbers")
         if SESSION_INPUT.fullmatch(path) or path in SHARED_INPUTS:
             consumers.add("metrics")
+    changed, problems = writer_review_inputs.changed_cases(authority, event, registrations)
+    reviews.extend(changed)
     # Additional caller, control and observation files are named by approved decisions.
     # Do not reschedule the renderer for its own output or for every job collection.
     if not projection and "candidate-page" not in consumers and any(
@@ -110,6 +112,7 @@ def schedule(authority, event):
         if installed(ledger):
             consumers.add("public-projection")
         for record in reviews:
+            prior_changes = ledger.db.total_changes
             ledger.fact(
                 event["repository"],
                 "ReviewEvidenceAvailable",
@@ -118,6 +121,8 @@ def schedule(authority, event):
                 {**record, "revision": revision},
                 ["review-intake"],
             )
+            if ledger.db.total_changes == prior_changes:
+                continue  # Replaying an indexed cause cannot wake an already parked owner.
             ledger.db.execute(
                 """UPDATE deliveries SET due=0,state='pending' WHERE consumer='review-intake'
                 AND state IN ('retry','waiting') AND event IN (SELECT id FROM events WHERE json_extract(payload,'$.aggregate')=?)""",
@@ -138,7 +143,8 @@ def schedule(authority, event):
                 ledger.db.execute("""UPDATE deliveries SET due=created+?
                     WHERE event=? AND consumer='metrics' AND state='pending' AND tries=0 AND due=0""",
                     (METRICS_WINDOW, request["id"]))
-    return {"reviews": reviews, "projections": sorted(consumers)}
+    return {"reviews": reviews, "projections": sorted(consumers),
+            **({"ambiguousInputs": problems} if problems else {})}
 
 
 def _materialize_candidates(authority, revision, directory):
