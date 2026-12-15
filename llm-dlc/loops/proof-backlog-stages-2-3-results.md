@@ -70,7 +70,67 @@ side-by-history predictions. The strict experiments below stay separate from the
 The [remaining jobs](../../verification/experiments/proof-backlog-stages-2-3/mirrors.manifest.json)
 run on prepared `46be4ee88251bed6e0c23ff549f67240e569cf7e`. They use the repository's ordinary
 task route with Git transport directed to the setup mirrors. The decoder control was collected in
-`80633d5141`. The scorecard remains open while the numbered inputs and R03, R04 and G01 settle.
+`80633d5141`. The seven input checks passed at the readable level. The Spring results below are from collector
+`efd72be46f`. The [supplement](../../verification/experiments/proof-backlog-stages-2-3/supplement.manifest.json)
+at `84a91ed8bfb3` keeps the original receipts intact. Its two tasks supply missing evidence.
+
+### Spring outcomes and mutation controls
+
+| Obligation | Previous blocker | Frozen result | Checker seconds |
+| --- | --- | --- | ---: |
+| [R03 preservation](../../examples/305-spring-boot-e8de5a6d-outcome-enum-keeps-mvc-outcome-tags/claims/outcome-preservation.json) | Interface input | Established for null or a fixed status over all Java ints | 0.053 |
+| R03 finite labels, before | Interface input | Established, returns a non-null tag with key `outcome` and one of six values | 0.031 |
+| R03 finite labels, after | Interface input | Established at the same scope | 0.032 |
+| R03 mutant | Interface input | Open after the interpreter rejected the status 200 witness | 0.062 |
+| [R04 preservation](../../examples/306-spring-framework-db9a10bf-pattern-match-prefix-startswith/claims/simple-match-preservation.json) | Separate dependency closures | Established on 5.3.6 and 5.3.7 with independently nullable strings of 0–6 UTF-16 units | 12.276 |
+| R04 mutant | Nullable string inputs | No graded verdict. The runner rejected a typed string before JVM replay | 1.142 |
+
+**R03** used the original JDK 8 source slices with real initialization, unwind 16 and separate
+classpath bindings. The historical M6 correspondence has its original scope. Both JDK 21 and 25
+gave all 27 expected results on each original, including null and both int extrema. Status 199
+gave INFORMATIONAL, 200 gave SUCCESS, and the mutant changed only 200 to INFORMATIONAL.
+That still belongs to the six allowed labels. Membership cannot establish preservation.
+
+The checker found 200. The [interpreter comparison](../../lib/src/equivalence.rs#L2199)
+read both outcomes as `<io.micrometer.core.instrument.ImmutableTag>`. Comparing those two
+strings loses the tag values. The [proof harness](../../lib/src/harness/mod.rs#L3614) compares
+objects by equality here. Both closures load the same micrometer-core JAR
+`9aacd657e0904f0b9c2f5bccbc92456b73debd2106cf0232b33f86dea57ab1c7`.
+The bound ImmutableTag class (`cd786dc8728e69a3136bfb9004b6f5503c9e683b60e29bba012f966d5fa78eb8`)
+compares key and value through getKey, getValue and Objects.equals. The two independent
+[driver](../../examples/305-spring-boot-e8de5a6d-outcome-enum-keeps-mvc-outcome-tags/replay/driver/)
+readbacks expose exactly the disagreement that the interpreter missed. Retain the three positive
+proofs and the Java control at their own grades. Revisit the strict mutation only when replay
+distinguishes the returned tag fields. Its execution is `20261215T102318Z-8003335a`.
+
+**R04** used unwind 16 and array bound 6. The two releases agreed with the independent
+[glob oracle](../../examples/306-spring-framework-db9a10bf-pattern-match-prefix-startswith/controls/oracle.py)
+on all 40 probes on both JDKs. Both `abc*` probes reach the prefix check. Changing `abcdef` to
+`xbcdef` turns true into false. Dropping the prefix test changed six answers on each JDK, including
+that false case. The mutation's execution `20261215T102321Z-b6edf62c` has a null receipt status.
+Its raw pair result has a violation. [Qualification](../../examples/tools/targets/qualification.py#L36)
+interprets a structured string as an array alias. It refused `[97,42]` against `[20]` before
+running Java. The [preserved models](../../verification/experiments/proof-backlog-stages-2-3/wildcard-models.json)
+also contain the full unshrunk input. Reopen formal mutation qualification only once typed
+UTF-16 values reach the normal replay route losslessly.
+
+The [independent readback](../../verification/experiments/proof-backlog-stages-2-3/wildcard_readback.py)
+in collector `4426704d4d0e` checked both exact models against the original classpath digests.
+All eight fresh JVM calls confirmed the predicted split. The independent oracle and 5.3.7
+returned false, the mutant true, on both JDKs for both models. This isolates the replay
+reader failure. Credit preservation and the concrete negative check. The numbered mutant
+receipt still has no formal verdict.
+
+### Commons Numbers preparation
+
+All four [G01 tasks](../../examples/105-commons-numbers-223-pow-of-minus-two-to-the-31/target.json)
+stopped before the checker. The Git mirror and JDK 11 were readable, but the isolated Maven
+repository lacked `org.apache.commons:commons-parent:pom:105`. The first stopped execution was
+`20261215T102310Z-5d0debdb`. The supplemental operation `42ac06bf21b4` requests both pinned
+builds and the runtime dependency plugin behind a Maven Central mirror. The linked job requires a
+closed mirror and retains strict checksums, fresh per-side repositories and the unchanged guard,
+including negative exponents. Only a prepared build justifies this start. Keep the historical
+standalone JBMC proof and prior native results separate.
 
 ## Frozen pilot
 
@@ -92,3 +152,26 @@ S11 uses the predecessor's [resolution adapter](../../verification/experiments/p
 with its current project work key and retained archive inventory. Running the standard rebuild on
 this position would lose the required UnsafeApi identity. Point and strict evidence are graded separately.
 A manifest can be written before the job is submitted. Use the source commit in the roster to order starts.
+
+## Interim accounting before the Stage 2 checkpoint
+
+The roster currently counts the six positive R proofs as checker results. The two
+Spring mutation receipts remain open. Both negative checks were independently reproduced on both JDKs.
+Four G01 preparations reached no checker. None is a failed proof. The pending resolution
+job is `20261215-135502-resolve-42ac06bf21b4-g01-core-build-buil`.
+
+| Group | Original cases | Eligible cases | Registered | Reached checker | Completed cases | New proof starts on claims | Established | Refuted | Open after start |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| R | 5 | 5 | 5 | 5 | 5 | 8 of 9 | 6 | 0 | 2 |
+| G | 4 | 4 | 4 | 3 | 3 | 7 of 11 | 6 | 1 | 0 |
+| S | 12 | 12 | 12 | 0 | 0 | 0 of 50 primary | 0 | 0 | 0 |
+
+R02 parent is the ninth priority claim. Its earlier refutation needed only fresh JVM replay.
+R03 finite membership on each side counts as a separate original claim. The two R mutations
+and G03 wrong-array, weak and G04 extra-write controls are separate from these denominators.
+The first four G01 tasks remain in the denominator. Durations in the roster are seconds.
+Job costs sum elapsed times across parallel workers, including preparation. Step CPU and
+peak memory are runner measurements. Solver time is available separately for the native
+numbered attempts. No per-agent spend metric was available. The `unresolved` list provides
+the first blocker, job and execution to reopen with the command above. The `publisher`
+entries record staged output digests. Publication and landing belong to the watcher.

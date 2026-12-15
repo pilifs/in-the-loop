@@ -1,14 +1,38 @@
 """Render this campaign's roster from existing batch maps and admitted outputs, to stdout only."""
 import json
 from pathlib import Path
-import sys
 import tempfile
 
-from backlog23_reopen import HERE, INDEX, ROOT, PRODUCT, check, counts, digest, read, rows
+from backlog23_reopen import HERE, INDEX, ROOT, PRODUCT, blockers, check, counts, digest, read, rows, costs, wildcard
 import result_inputs
 
 START = ("backlog-23-product", "backlog-23-numbered-pin", "backlog-23-solver", "backlog-23-stage2",
-         "backlog-23-numbered", "backlog-23-mirrors")
+         "backlog-23-numbered", "backlog-23-mirrors", "backlog-23-supplement")
+
+
+def staged_reviews(cards, jobs):
+    """Keep publisher digests when the review is still staged on the producer's machine."""
+    by_key = {p["key"]:p for p in cards.values() if "publicJob" in p}
+    for path in (ROOT/"verification/.state/staged-reviews").glob("*/receipt.json"):
+        stage = read(path)
+        manifest = stage["manifest"]
+        p = by_key.get(manifest.get("assessment"))
+        if not p or p["publicJob"] not in jobs:
+            continue
+        job = p["publicJob"]
+        if job not in manifest["receipts"]:
+            continue
+        check(jobs[job]["receiptSha256"] == manifest["receipts"][job]["receipt"], path)
+        report = ROOT/stage["report"]
+        check(report.parent.relative_to(path.parent).as_posix() == p["projectAssessment"], path)
+        for name,sha in manifest["files"].items():
+            check(digest(report.parent/name)==sha, name)
+        review = read(report.with_suffix(".json"))
+        check(review["revisions"] == p["pins"], report)
+        p["publisher"] = dict(state=stage["state"], staged=path.parent.name,
+                              prepared=stage["prepared"], canonical=stage["canonicalCommit"],
+                              report=p["projectAssessment"]+"/review.md", reviewSha256=manifest["files"]["review.json"],
+                              registration=manifest["registration"], findings=[x["id"] for x in review["findings"]])
 
 
 def job_row(authority, job, batch, key, work, extra):
@@ -21,6 +45,9 @@ def job_row(authority, job, batch, key, work, extra):
                   attention=r["attention"],start=r["startedAt"],end=r["finishedAt"])
     if r["status"]!="passed":
         record["firstBlocker"]=str(r["attention"])[:520]
+    record["specSha256"]=r["job"]["sha256"]
+    record["queueSeconds"]=(r.get("timing",{}).get("queueWait") or {}).get("seconds")
+    record["readiness"]=[x["key"] for x in r.get("readiness") or []]
     record.update(extra)
     record["outputs"]={o["path"]:o["sha256"] for o in r["outputs"] if o["path"].endswith(
         ("/summary.json","/execution.json","/observations.json","/control.json","/checked-product.txt",
@@ -42,6 +69,8 @@ def job_row(authority, job, batch, key, work, extra):
                     record["mismatches"]=[x["id"]+"-"+x["side"] for x in history if x.get("prediction")!="matched"]
             if path.endswith("/control.json") and key=="decoder-control":
                 record["control"]=read(base/path)["totals"]
+            if path.endswith("/control.json") and key=="wildcard-readback" and r["status"]=="passed":
+                record["wildcard"]=wildcard(base/path)
             if path.endswith("/grid.json"):
                 table=read(base/path)
                 check(len(table)==84 and {r["code"] for r in table}==set(range(84)),path)
@@ -61,6 +90,7 @@ def collate(work):
     index=read(INDEX)
     cards={p["id"]:p for p in index["positions"]}
     plans=list(START)
+    public_waves={}
     for card,p in cards.items():
         if "projectAssessment" in p:
             case=ROOT/p["projectAssessment"]
@@ -68,10 +98,12 @@ def collate(work):
             name=entry+"-proof"
             if (ROOT/"verification/batches"/(name+".json")).exists():
                 plans.append(name)
+                public_waves[name]=p["wave"]
                 p["publicJob"]=read(ROOT/"verification/batches"/(name+".json"))["rows"]["review"]["current"]
         if p["stage"]==3:
             p["manifest"]=str(HERE.relative_to(ROOT)/("wave-"+p["wave"].lower()+".manifest.json"))
         p.pop("measurement",None)
+        p.pop("priorMeasurements",None)
     for wave in ("a","b"):
         name="backlog-23-wave-"+wave
         if (ROOT/"verification/batches"/(name+".json")).exists():
@@ -94,11 +126,36 @@ def collate(work):
                     continue
                 if before:
                     check(record["receiptSha256"]==before["receiptSha256"],job+" was replaced")
+                record["wave"]=cards[key]["wave"] if key in cards else public_waves.get(name)
                 checked[job]=record
                 for card,measurement in results.items():
-                    check("measurement" not in cards[card],card+" has two attempts. Reconcile before scoring.")
+                    if "measurement" in cards[card]:
+                        prior=cards[card]["measurement"]
+                        check(card=="G01" and name=="backlog-23-supplement" and
+                              all(not c["attempted"] for c in prior["obligations"]), card+" has competing measurements")
+                        cards[card]["priorMeasurements"]=[prior]
+                        record.update(retryOf=prior["job"],delta="Resolve the missing parent POM and build dependencies via the closed Maven mirror.")
+
                     cards[card]["measurement"]=measurement
-    index.update(jobs=checked,outstanding=waiting,product=PRODUCT)
+    for row in read(ROOT/"verification/setups/backlog-23-numbered/tasks.manifest.json")["rows"]:
+        key=row["override"]["needs"][0]["readiness"]
+        path="verification/readiness/receipts/"+key+".json"
+        found=authority.command("cat-file","blob",authority.ref(result_inputs.LINE)+":"+path)
+        if found.returncode:
+            check(any(p["row"]==row["row"] for p in waiting), path)
+            continue
+        receipt=json.loads(found.stdout)
+        check(receipt["key"]==key,path)
+        job=receipt["resolvedBy"]["job"]
+        extra=dict(operation=key, level=receipt["level"], state=receipt["state"])
+        checked[job],_=job_row(authority,job,"resolutions",row["row"],work,extra)
+    check(set(index["jobs"]) <= set(checked), "lost prior job")
+    staged_reviews(cards,checked)
+    for card in cards.values():
+        if "publisher" in card:
+            card["publisher"] = card.pop("publisher")
+    index.update(jobs=checked,outstanding=waiting,product=PRODUCT,costs=costs(checked),
+                 unresolved=blockers(index["positions"]))
     index["totals"]={g:counts(index["positions"],g) for g in "RGS"}
     return index
 
