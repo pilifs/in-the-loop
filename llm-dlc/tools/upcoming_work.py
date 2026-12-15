@@ -236,6 +236,10 @@ def queue_rows(root, data, jobs, now):
         for phase, run_id in (entry.get("runs") or {}).items():
             if name(run_id):
                 owners[run_id] = dict(brief=key, generation=tracking, family=family, phase=name(phase))
+                # A foreground handoff consumes the setup permit, but jobs
+                # originating there retain its immutable generation.
+                if phase == "setup" and run_id == preparation.get("run"):
+                    owners[run_id]["preparationGeneration"] = generation(preparation.get("generation"))
         run_id, status = queue.due_run(root, data, entry)
         if not run_id and preparation.get("state") in early_setup.BUSY:
             run_id = preparation.get("run")
@@ -248,6 +252,8 @@ def queue_rows(root, data, jobs, now):
         leg = len(record.get("legs") or []) if record else None
         if run:
             runs[run_id] = leg
+            if run_id in owners and (scope := record.get("scope")):
+                owners[run_id]["scopeGeneration"] = generation(scope.get("generation"))
         fields = dict(brief=key, order=order, family=family, generation=tracking, phase=name(entry["state"]),
                       round=generation(member.get("round") or (entry.get("awaiting") or {}).get("round")),
                       nextStep=step, run=name(run_id), leg=leg, preparation=name(preparation.get("state")),
@@ -367,13 +373,22 @@ def job_rows(root, view, now, owners, runs, service):
     runner = view.get("runner") or {}
     runner_state = ("other workspace" if runner.get("elsewhere") else "local" if runner.get("atWork")
                     else "stopped" if runner.get("atWork") is False else "unknown")
-    automatic = set(service.get("actions", [])) if service.get("verification") == "execute" else set()
-    def actor(action):
-        return "maintenance" if action in automatic else "watcher"
+    index = {job["id"]: job for job in view["jobs"]}
+    automatic = set(service.get("actions", [])) if (service.get("verification") == "execute"
+                and service.get("state") == "active" and not service.get("restart")) else set()
+    delegated = {}
+    if automatic:
+        for proposal in keeper.proposals(root, view):
+            action = proposal["action"]
+            if action in automatic and (scope := keeper.delegated(root, proposal, index, view)):
+                delegated[action] = set(scope["jobs"])
+
+    def actor(action, identities):
+        return "maintenance" if identities and set(identities) <= delegated.get(action, set()) else "watcher"
 
     local = [row for row in view["jobs"] if keeper._local_finish(row)]
     deadline = None
-    staging = root / "verification/.state/assembly-staging"
+    staging = Path((view.get("snapshot") or {}).get("stateDir") or root / "verification/.state") / "assembly-staging"
     staged = next(staging.glob("*/*/result.json"), None)
     if local or staged or view.get("collectedNotCommitted") or view.get("stagedForRelease"):
         stamp = datetime.fromtimestamp(now, timezone.utc)
@@ -383,13 +398,13 @@ def job_rows(root, view, now, owners, runs, service):
         if settling:
             deadline = min(datetime.fromisoformat(j["result"]["finishedAt"]).timestamp()
                            for j in local) + keeper.COLLECTION_WINDOW
-        rows.append(item("jobs/collection", "waiting" if settling else "next", actor("collect"),
+        waiting = [j["id"] for j in local] + (view.get("stagedForRelease") or []) + (view.get("collectedNotCommitted") or [])
+        rows.append(item("jobs/collection", "waiting" if settling else "next", actor("collect", waiting),
                          "scheduled" if settling else "due",
                          "oldest success deadline" if settling else "collect or reconcile staged results",
                          JOBS, dueAt=deadline, finished=len(local), unreleased=len(view.get("stagedForRelease") or []),
                          uncommitted=len(view.get("collectedNotCommitted") or [])))
     requests = {r["key"]: r for r in view.get("readiness", [])}
-    index = {job["id"]: job for job in view["jobs"]}
     for op, request in requests.items():
         if not request.get("unanswered") or not name(op):
             continue
@@ -398,7 +413,7 @@ def job_rows(root, view, now, owners, runs, service):
         held = bool(view.get("drain") or waiting and all(i in index and (index[i].get("supersededBy")
                     or keeper.job_batch.family_gate.held(view.get("families"), index[i])) for i in waiting))
         rows.append(item("readiness/" + op, "attention" if decision else "waiting" if held else "next",
-                         "person" if decision else actor("resolve"), "blocked" if decision else "unanswered",
+                         "person" if decision else actor("resolve", waiting), "blocked" if decision else "unanswered",
                          "source decision" if decision else "family or drain gate" if held else "admit resolution",
                          "python3 jobs/pipeline.py sources" if decision else JOBS,
                          readiness=op, requestedBy=len(request.get("wantedBy") or [])))
@@ -408,10 +423,13 @@ def job_rows(root, view, now, owners, runs, service):
             raise ValueError("invalid job identity")
         labels = job.get("labels") or {}
         submitted = job.get("submitted") or {}
-        producer = _one(labels, "proof-producer") or name(submitted.get("run"))
+        producer, batch = keeper._identity(job)
+        producer = name(producer)
+        batch_row = name(job["batch"].get("row")) if isinstance(job.get("batch"), dict) else None
         member, prep_gen = _one(labels, "proof-generation"), _one(labels, "early-setup")
         owner = owners.get(producer, {})
-        stale = bool(owner and ((member and member != owner["generation"]) or
+        expected = owner.get("scopeGeneration") or owner.get("generation")
+        stale = bool(owner and ((member and member != str(expected)) or
                                (prep_gen and prep_gen != owner.get("preparationGeneration"))))
         if stale:
             owner = {}
@@ -440,7 +458,7 @@ def job_rows(root, view, now, owners, runs, service):
             if location == "staged-elsewhere":
                 who, reason = "other workspace", "collect there"
             else:
-                group, who = ("waiting" if deadline else "next"), actor("collect")
+                group, who = ("waiting" if deadline else "next"), actor("collect", [identity])
                 reason = "success batch" if deadline else "collect now"
         elif state == "running":
             if not claim or not (claim.get("pid") or claim.get("alive")):
@@ -461,18 +479,18 @@ def job_rows(root, view, now, owners, runs, service):
             else:
                 group = "next"
                 if runner_state == "stopped":
-                    who, reason = actor("runner"), "runner needed"
+                    who, reason = actor("runner", [identity]), "runner needed"
         elif state == "deferred":
             reason = "runner capacity or gate"
         elif readiness:
-            who = "person" if any(requests.get(r, {}).get("sourcesNotAllowed") for r in readiness) else actor("resolve")
+            who = "person" if any(requests.get(r, {}).get("sourcesNotAllowed") for r in readiness) else actor("resolve", [identity])
             reason = "readiness"
         elif prerequisites:
             reason = "prerequisite"
         rows.append(item("job/" + identity, group, who, state, reason, f"{JOBS} {identity}",
                          job=identity, producer=producer, run=producer, brief=owner.get("brief"),
                          generation=member or owner.get("generation"), family=_one(labels, "proof-family") or owner.get("family"),
-                         phase=owner.get("phase"), batch=name(job.get("batch")), preparationGeneration=prep_gen,
+                         phase=owner.get("phase"), batch=name(batch), batchRow=batch_row, preparationGeneration=prep_gen,
                          leg=generation(submitted.get("leg")), currentLeg=None if stale else runs.get(producer),
                          attempt=name(attempt.get("id")), attemptNumber=generation(attempt.get("number")),
                          where=location, status=name(result.get("status")), dependencies=prerequisites[:12],

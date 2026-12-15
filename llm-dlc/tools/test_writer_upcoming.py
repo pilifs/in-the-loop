@@ -95,6 +95,14 @@ class Projection(unittest.TestCase):
             self.assertEqual(row["batchCounts"], {"passed": 1, "withheld": 1})
             self.assertEqual(row["group"], "attention")
             self.assertNotIn("fixed session", json.dumps(row))
+            entry["preparation"] = {"state": "consumed", "run": "prep", "generation": "boot-generation"}
+            _, _, owners, runs = work.queue_rows(root, {"entries": [entry], "defaults": {}}, view, 0)
+            receipt = {"id": "resolved", "state": "collected", "result": {"status": "passed"},
+                       "batch": {"id": "first", "row": "package"}, "submitted": {"run": "single-prep"},
+                       "labels": {"early-setup": ["boot-generation"]}}
+            observed = work.job_rows(root, {"jobs": [receipt]}, 0, owners, runs, {})[0][0]
+            self.assertEqual((observed["group"], observed["run"], observed["brief"], observed["batch"],
+                              observed["batchRow"]), ("settled", "prep", "sample", "first", "package"))
             run.update(legs=[{}, {}])
             self.assertEqual(observe()["state"], "unknown")
 
@@ -135,6 +143,17 @@ class Projection(unittest.TestCase):
             self.assertNotIn("private-url", json.dumps(rows))
             here["purpose"] = "resolve"
             self.assertEqual(observe()["jobs/collection"]["state"], "due")
+            service = {"verification": "execute", "actions": ["collect"], "state": "active"}
+            def owner():
+                return next(row["owner"] for row in work.job_rows(Path(folder), view, 80, {}, {}, service)[0]
+                            if row.get("job") == "here")
+            self.assertEqual(owner(), "watcher")
+            here["submitted"] = {"run": "single-sample"}
+            current = run_record.Run(Path(folder), "sample")
+            current.update(verification="on")
+            self.assertEqual(owner(), "maintenance")
+            current.update(stopAsked={"leg": 1})
+            self.assertEqual(owner(), "watcher")
 
     def test_individual_review_outcomes_gap_expiry_and_no_raw_details(self):
         with tempfile.TemporaryDirectory() as folder, writer_ledger.Ledger(Path(folder) / "db") as ledger:

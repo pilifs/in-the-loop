@@ -152,22 +152,31 @@ def closing_phase(root, jobs):
     """A stopped phase can land or resume as soon as its last staged jobs are collected."""
     import run_record
 
-    finished, active = set(), set()
+    finished, active = {}, set()
     for row in jobs:
         if row.get("supersededBy") or row["state"] not in OUTSTANDING:
             continue
-        owner = (row.get("labels") or {}).get("proof-producer")
-        if isinstance(owner, list) and len(owner) == 1 and isinstance(owner[0], str):
-            # A finished result elsewhere neither belongs to this collector
-            # nor prevents it from flushing its own part of the stopped run.
-            if _local_finish(row):
-                finished.add(owner[0])
-            elif row["state"] != "finished":
-                active.add(owner[0])
-    for name in finished - active:
-        if run_record.NAME.fullmatch(name):
-            loop = run_record.Run(root, name).read().get("loop") or {}
-            if loop.get("ended"):
+        owner, _ = _identity(row)
+        if not owner or not run_record.NAME.fullmatch(owner):
+            continue
+        if _local_finish(row):
+            finished.setdefault(owner, set()).add(row["id"])
+        elif row["state"] != "finished":
+            active.add(owner)
+    for name, results in finished.items():
+        run = run_record.Run(root, name)
+        record = run.read()
+        if not (record.get("loop") or {}).get("ended"):
+            continue
+        if name not in active:
+            return True
+        if record.get("setup"):
+            # A second batch of the same stopped setup can still be running.
+            # Only the live marker and its resubmission chain select this wait.
+            batch = setup_batch(run, {"jobs": jobs})
+            if batch and any(j["job"] in results for j in batch["jobs"]) and all(
+                    j["job"] in results or j["state"] in ("held", "missing", "collected", "recorded-elsewhere")
+                    for j in batch["jobs"]):
                 return True
     return False
 

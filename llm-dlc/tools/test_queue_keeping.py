@@ -635,6 +635,12 @@ class KeeperDecisions(unittest.TestCase):
         self.assertEqual(queue_keeping.setup_wait(self.run, self.status)[1], "jobs")
         self.row.update(state="collected", result={"status": "withheld"})
         self.assertEqual(queue_keeping.setup_wait(self.run, self.status)[0]["jobs"][0]["status"], "withheld")
+        self.run.update(loop={"ended": True})
+        self.status["jobs"][1].update(submitted={"run": "single-boot"})
+        self.row.update(state="finished", result={"status": "passed"})
+        self.assertTrue(queue_keeping.closing_phase(self.root, self.status["jobs"]))
+        marker.write_text(json.dumps({**data, "generation": "2", "leg": 2}))
+        self.assertFalse(queue_keeping.closing_phase(self.root, self.status["jobs"]))
 
     def test_explicit_flush_and_service_serialize_their_final_observations(self):
         from concurrent.futures import ThreadPoolExecutor
