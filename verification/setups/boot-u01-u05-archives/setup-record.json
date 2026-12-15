@@ -1,0 +1,1440 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "boot-u01-u05-archives",
+  "request": "verification/setups/boot-u01-u05-archives/request.json",
+  "folder": "verification/setups/boot-u01-u05-archives",
+  "askedBy": "the setup agent of llm-dlc/loops/boot-u01-u05-archives.md (Claude Opus 5.5), following the /run-setup skill's steps",
+  "lock": {
+    "path": "verification/setups/boot-u01-u05-archives/input-lock.json",
+    "state": "pinned",
+    "entries": 11
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "asked": [
+    {
+      "case": "U01",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52253",
+      "revisions": {
+        "parent": "f1bbcc46885e5355368e45b8786538004328d666",
+        "fix": "686fa06c0e1d285a87dc13c8669f04b1fb7716f3"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U02",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52299",
+      "revisions": {
+        "parent": "1ddecc2ae6b619886f44021a713df4e568d61dfe",
+        "fix": "b6f10bcb78056d3e7e821acdc5eff9ed8a9ce09c"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U03",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52298",
+      "revisions": {
+        "parent": "e0b90288665c06d4bead5624c61a32c2fa495895",
+        "fix": "0ca82d92a8be36c463f562d0739e5fa8952cf7bc"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U04",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52254",
+      "revisions": {
+        "parent": "0ca82d92a8be36c463f562d0739e5fa8952cf7bc",
+        "fix": "1ddecc2ae6b619886f44021a713df4e568d61dfe"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U05",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52255",
+      "revisions": {
+        "parent": "5b1c53df9816de2afbab721bcdbb6f7f092d5c0b",
+        "fix": "7814f5327a8ee30be2012969b579c64eb18d6355"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [
+    {
+      "case": "U01",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "c6ce7d34aa23ea1a51ddafd53607eb00603c8977b6ef8dcbab74eebd07c74981",
+      "operation": "verification/readiness/c6ce7d34aa23ea1a51ddafd53607eb00603c8977b6ef8dcbab74eebd07c74981.json",
+      "job": {
+        "id": "20261215-060922-boot-u01-u05-archive-u01-landed-tests-0319a2a5",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/c6ce7d34aa23ea1a51ddafd53607eb00603c8977b6ef8dcbab74eebd07c74981.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 842,
+        "bytes": 380751252,
+        "seconds": 204.116,
+        "reused": 745,
+        "reusedBytes": 365694194,
+        "outside": {
+          "files": 97,
+          "bytes": 15057058
+        },
+        "doorAsked": {
+          "questions": 1259,
+          "outside": 412
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.48/io.spring.javaformat.gradle.plugin-0.0.48.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.48/io.spring.javaformat.gradle.plugin-0.0.48.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-framework-bom/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-framework-bom/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-framework-bom/7.0.10-SNAPSHOT/spring-framework-bom-7.0.10-20261016.104357-125.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-framework-bom/7.0.10-SNAPSHOT/spring-framework-bom-7.0.10-20261016.104357-125.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-framework-bom/7.0.10-SNAPSHOT/spring-framework-bom-7.0.10-20261016.104357-125.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-framework-bom/7.0.10-SNAPSHOT/spring-framework-bom-7.0.10-20261016.104357-125.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context/7.0.10-SNAPSHOT/spring-context-7.0.10-20261016.104357-125.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/7.0.10-SNAPSHOT/spring-context-7.0.10-20261016.104357-125.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context/7.0.10-SNAPSHOT/spring-context-7.0.10-20261016.104357-125.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/7.0.10-SNAPSHOT/spring-context-7.0.10-20261016.104357-125.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core/7.0.10-SNAPSHOT/spring-core-7.0.10-20261016.104357-125.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/7.0.10-SNAPSHOT/spring-core-7.0.10-20261016.104357-125.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core/7.0.10-SNAPSHOT/spring-core-7.0.10-20261016.104357-125.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/7.0.10-SNAPSHOT/spring-core-7.0.10-20261016.104357-125.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-web/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-web/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-web/7.0.10-SNAPSHOT/spring-web-7.0.10-20261016.104357-125.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-web/7.0.10-SNAPSHOT/spring-web-7.0.10-20261016.104357-125.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-web/7.0.10-SNAPSHOT/spring-web-7.0.10-20261016.104357-125.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-web/7.0.10-SNAPSHOT/spring-web-7.0.10-20261016.104357-125.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation/1.16.8-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation/1.16.8-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation/1.16.8-SNAPSHOT/micrometer-observation-1.16.8-20261015.224611-45.pom",
+            "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation/1.16.8-SNAPSHOT/micrometer-observation-1.16.8-20261015.224611-45.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-beans/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-aop/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-expression/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-beans/7.0.10-SNAPSHOT/spring-beans-7.0.10-20261016.104357-125.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/7.0.10-SNAPSHOT/spring-beans-7.0.10-20261016.104357-125.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-aop/7.0.10-SNAPSHOT/spring-aop-7.0.10-20261016.104357-125.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/7.0.10-SNAPSHOT/spring-aop-7.0.10-20261016.104357-125.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-expression/7.0.10-SNAPSHOT/spring-expression-7.0.10-20261016.104357-125.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/7.0.10-SNAPSHOT/spring-expression-7.0.10-20261016.104357-125.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-beans/7.0.10-SNAPSHOT/spring-beans-7.0.10-20261016.104357-125.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/7.0.10-SNAPSHOT/spring-beans-7.0.10-20261016.104357-125.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-aop/7.0.10-SNAPSHOT/spring-aop-7.0.10-20261016.104357-125.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/7.0.10-SNAPSHOT/spring-aop-7.0.10-20261016.104357-125.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-expression/7.0.10-SNAPSHOT/spring-expression-7.0.10-20261016.104357-125.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/7.0.10-SNAPSHOT/spring-expression-7.0.10-20261016.104357-125.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-commons/1.16.8-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-commons/1.16.8-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-commons/1.16.8-SNAPSHOT/micrometer-commons-1.16.8-20261015.224611-46.pom",
+            "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-commons/1.16.8-SNAPSHOT/micrometer-commons-1.16.8-20261015.224611-46.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context/7.0.10-SNAPSHOT/spring-context-7.0.10-20261016.104357-125.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/7.0.10-SNAPSHOT/spring-context-7.0.10-20261016.104357-125.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-web/7.0.10-SNAPSHOT/spring-web-7.0.10-20261016.104357-125.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-web/7.0.10-SNAPSHOT/spring-web-7.0.10-20261016.104357-125.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-aop/7.0.10-SNAPSHOT/spring-aop-7.0.10-20261016.104357-125.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/7.0.10-SNAPSHOT/spring-aop-7.0.10-20261016.104357-125.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-beans/7.0.10-SNAPSHOT/spring-beans-7.0.10-20261016.104357-125.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/7.0.10-SNAPSHOT/spring-beans-7.0.10-20261016.104357-125.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-context/7.0.10-SNAPSHOT/spring-context-7.0.10-20261016.104357-125.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/60/60f9e3cf244daefc69cddbd4c1210ed53e4e62bf?…",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-expression/7.0.10-SNAPSHOT/spring-expression-7.0.10-20261016.104357-125.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/7.0.10-SNAPSHOT/spring-expression-7.0.10-20261016.104357-125.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-web/7.0.10-SNAPSHOT/spring-web-7.0.10-20261016.104357-125.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/a2/a2264ba493404d715d38add3f97d902e934080cb?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-aop/7.0.10-SNAPSHOT/spring-aop-7.0.10-20261016.104357-125.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/54/54692d52efab0270b77c9056ed1bcac136faed2d?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-beans/7.0.10-SNAPSHOT/spring-beans-7.0.10-20261016.104357-125.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/58/585b003184b65dbae41eecca570a84ce672bcce5?…",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core/7.0.10-SNAPSHOT/spring-core-7.0.10-20261016.104357-125.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/7.0.10-SNAPSHOT/spring-core-7.0.10-20261016.104357-125.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-expression/7.0.10-SNAPSHOT/spring-expression-7.0.10-20261016.104357-125.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/8c/8c67aef46aacf022a503af6eecab7aeba5ca827d?…",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-observation/1.16.8-SNAPSHOT/micrometer-observation-1.16.8-20261015.224611-45.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-observation/1.16.8-SNAPSHOT/micrometer-observation-1.16.8-20261015.224611-45.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-commons/1.16.8-SNAPSHOT/micrometer-commons-1.16.8-20261015.224611-46.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-commons/1.16.8-SNAPSHOT/micrometer-commons-1.16.8-20261015.224611-46.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-core/7.0.10-SNAPSHOT/spring-core-7.0.10-20261016.104357-125.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/ce/ced5dc8eaa64056ad5f5bbc16e791d9cfe72fc12?…",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-test/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-test/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-test/7.0.10-SNAPSHOT/spring-test-7.0.10-20261016.104357-125.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-test/7.0.10-SNAPSHOT/spring-test-7.0.10-20261016.104357-125.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-test/7.0.10-SNAPSHOT/spring-test-7.0.10-20261016.104357-125.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-test/7.0.10-SNAPSHOT/spring-test-7.0.10-20261016.104357-125.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-test/7.0.10-SNAPSHOT/spring-test-7.0.10-20261016.104357-125.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-test/7.0.10-SNAPSHOT/spring-test-7.0.10-20261016.104357-125.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-test/7.0.10-SNAPSHOT/spring-test-7.0.10-20261016.104357-125.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/63/637004a7a33c285190cd810b97baef5914ad2a8a?…",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-bom/1.16.8-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-bom/1.16.8-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-bom/2025.0.8-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-bom/2025.0.8-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/amqp/spring-amqp-bom/4.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/amqp/spring-amqp-bom/4.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-bom/2025.1.8-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-bom/2025.1.8-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/integration/spring-integration-bom/7.0.7-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/integration/spring-integration-bom/7.0.7-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/pulsar/spring-pulsar-bom/2.0.8-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/pulsar/spring-pulsar-bom/2.0.8-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/restdocs/spring-restdocs-bom/4.0.2-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/restdocs/spring-restdocs-bom/4.0.2-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/security/spring-security-bom/7.0.8-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/security/spring-security-bom/7.0.8-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/batch/spring-batch-bom/6.0.6-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-bom/6.0.6-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/ws/spring-ws-bom/5.0.3-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/ws/spring-ws-bom/5.0.3-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-bom/1.16.8-SNAPSHOT/micrometer-bom-1.16.8-20261015.224611-46.pom",
+            "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-bom/1.16.8-SNAPSHOT/micrometer-bom-1.16.8-20261015.224611-46.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-bom/2025.0.8-SNAPSHOT/reactor-bom-2025.0.8-20261012.055651-14.pom",
+            "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-bom/2025.0.8-SNAPSHOT/reactor-bom-2025.0.8-20261012.055651-14.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/amqp/spring-amqp-bom/4.0.6-SNAPSHOT/spring-amqp-bom-4.0.6-20261016.144827-35.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/amqp/spring-amqp-bom/4.0.6-SNAPSHOT/spring-amqp-bom-4.0.6-20261016.144827-35.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-bom/2025.1.8-SNAPSHOT/spring-data-bom-2025.1.8-20261014.082804-7.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-bom/2025.1.8-SNAPSHOT/spring-data-bom-2025.1.8-20261014.082804-7.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/integration/spring-integration-bom/7.0.7-SNAPSHOT/spring-integration-bom-7.0.7-20261015.183952-40.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/integration/spring-integration-bom/7.0.7-SNAPSHOT/spring-integration-bom-7.0.7-20261015.183952-40.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/pulsar/spring-pulsar-bom/2.0.8-SNAPSHOT/spring-pulsar-bom-2.0.8-20261022.145735-76.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/pulsar/spring-pulsar-bom/2.0.8-SNAPSHOT/spring-pulsar-bom-2.0.8-20261022.145735-76.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/restdocs/spring-restdocs-bom/4.0.2-SNAPSHOT/spring-restdocs-bom-4.0.2-20261019.123850-19.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/restdocs/spring-restdocs-bom/4.0.2-SNAPSHOT/spring-restdocs-bom-4.0.2-20261019.123850-19.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/security/spring-security-bom/7.0.8-SNAPSHOT/spring-security-bom-7.0.8-20261014.180739-31.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/security/spring-security-bom/7.0.8-SNAPSHOT/spring-security-bom-7.0.8-20261014.180739-31.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/batch/spring-batch-bom/6.0.6-SNAPSHOT/spring-batch-bom-6.0.6-20261016.122746-35.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-bom/6.0.6-SNAPSHOT/spring-batch-bom-6.0.6-20261016.122746-35.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/ws/spring-ws-bom/5.0.3-SNAPSHOT/spring-ws-bom-5.0.3-20261026.080423-53.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/ws/spring-ws-bom/5.0.3-SNAPSHOT/spring-ws-bom-5.0.3-20261026.080423-53.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/projectreactor/reactor-bom/2025.0.8-SNAPSHOT/reactor-bom-2025.0.8-20261012.055651-14.module",
+            "to": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-bom/2025.0.8-SNAPSHOT/reactor-bom-2025.0.8-20261012.055651-14.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/amqp/spring-amqp-bom/4.0.6-SNAPSHOT/spring-amqp-bom-4.0.6-20261016.144827-35.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/amqp/spring-amqp-bom/4.0.6-SNAPSHOT/spring-amqp-bom-4.0.6-20261016.144827-35.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/integration/spring-integration-bom/7.0.7-SNAPSHOT/spring-integration-bom-7.0.7-20261015.183952-40.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/integration/spring-integration-bom/7.0.7-SNAPSHOT/spring-integration-bom-7.0.7-20261015.183952-40.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/pulsar/spring-pulsar-bom/2.0.8-SNAPSHOT/spring-pulsar-bom-2.0.8-20261022.145735-76.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/pulsar/spring-pulsar-bom/2.0.8-SNAPSHOT/spring-pulsar-bom-2.0.8-20261022.145735-76.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/security/spring-security-bom/7.0.8-SNAPSHOT/spring-security-bom-7.0.8-20261014.180739-31.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/security/spring-security-bom/7.0.8-SNAPSHOT/spring-security-bom-7.0.8-20261014.180739-31.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-redis/4.0.8-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-redis/4.0.8-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-redis/4.0.8-SNAPSHOT/spring-data-redis-4.0.8-20261015.100000-21.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-redis/4.0.8-SNAPSHOT/spring-data-redis-4.0.8-20261015.100000-21.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/build/spring-data-parent/4.0.8-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/build/spring-data-parent/4.0.8-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/build/spring-data-parent/4.0.8-SNAPSHOT/spring-data-parent-4.0.8-20261014.082742-20.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/build/spring-data-parent/4.0.8-SNAPSHOT/spring-data-parent-4.0.8-20261014.082742-20.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/build/spring-data-build/4.0.8-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/build/spring-data-build/4.0.8-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/build/spring-data-build/4.0.8-SNAPSHOT/spring-data-build-4.0.8-20261014.082742-20.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/build/spring-data-build/4.0.8-SNAPSHOT/spring-data-build-4.0.8-20261014.082742-20.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-tracing-bom/1.6.8-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-tracing-bom/1.6.8-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/micrometer/micrometer-tracing-bom/1.6.8-SNAPSHOT/micrometer-tracing-bom-1.6.8-20261015.212202-17.pom",
+            "to": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-tracing-bom/1.6.8-SNAPSHOT/micrometer-tracing-bom-1.6.8-20261015.212202-17.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core-test/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core-test/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core-test/7.0.10-SNAPSHOT/spring-core-test-7.0.10-20261016.104357-125.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core-test/7.0.10-SNAPSHOT/spring-core-test-7.0.10-20261016.104357-125.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core-test/7.0.10-SNAPSHOT/spring-core-test-7.0.10-20261016.104357-125.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core-test/7.0.10-SNAPSHOT/spring-core-test-7.0.10-20261016.104357-125.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-tx/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-tx/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context-support/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context-support/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-oxm/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-oxm/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-tx/7.0.10-SNAPSHOT/spring-tx-7.0.10-20261016.104357-125.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-tx/7.0.10-SNAPSHOT/spring-tx-7.0.10-20261016.104357-125.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context-support/7.0.10-SNAPSHOT/spring-context-support-7.0.10-20261016.104357-125.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context-support/7.0.10-SNAPSHOT/spring-context-support-7.0.10-20261016.104357-125.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-oxm/7.0.10-SNAPSHOT/spring-oxm-7.0.10-20261016.104357-125.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-oxm/7.0.10-SNAPSHOT/spring-oxm-7.0.10-20261016.104357-125.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-tx/7.0.10-SNAPSHOT/spring-tx-7.0.10-20261016.104357-125.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-tx/7.0.10-SNAPSHOT/spring-tx-7.0.10-20261016.104357-125.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context-support/7.0.10-SNAPSHOT/spring-context-support-7.0.10-20261016.104357-125.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context-support/7.0.10-SNAPSHOT/spring-context-support-7.0.10-20261016.104357-125.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-oxm/7.0.10-SNAPSHOT/spring-oxm-7.0.10-20261016.104357-125.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-oxm/7.0.10-SNAPSHOT/spring-oxm-7.0.10-20261016.104357-125.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-keyvalue/4.0.8-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-keyvalue/4.0.8-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-keyvalue/4.0.8-SNAPSHOT/spring-data-keyvalue-4.0.8-20261014.082734-8.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-keyvalue/4.0.8-SNAPSHOT/spring-data-keyvalue-4.0.8-20261014.082734-8.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-commons/4.0.8-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-commons/4.0.8-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-commons/4.0.8-SNAPSHOT/spring-data-commons-4.0.8-20261014.082740-8.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-commons/4.0.8-SNAPSHOT/spring-data-commons-4.0.8-20261014.082740-8.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-redis/4.0.8-SNAPSHOT/spring-data-redis-4.0.8-20261015.100000-21.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-redis/4.0.8-SNAPSHOT/spring-data-redis-4.0.8-20261015.100000-21.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-context-support/7.0.10-SNAPSHOT/spring-context-support-7.0.10-20261016.104357-125.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-context-support/7.0.10-SNAPSHOT/spring-context-support-7.0.10-20261016.104357-125.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-keyvalue/4.0.8-SNAPSHOT/spring-data-keyvalue-4.0.8-20261014.082734-8.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-keyvalue/4.0.8-SNAPSHOT/spring-data-keyvalue-4.0.8-20261014.082734-8.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-core-test/7.0.10-SNAPSHOT/spring-core-test-7.0.10-20261016.104357-125.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-core-test/7.0.10-SNAPSHOT/spring-core-test-7.0.10-20261016.104357-125.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-redis/4.0.8-SNAPSHOT/spring-data-redis-4.0.8-20261015.100000-21.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/6a/6a7b3269de37da6ad033686a9272129407df36ff?…",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-tx/7.0.10-SNAPSHOT/spring-tx-7.0.10-20261016.104357-125.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-tx/7.0.10-SNAPSHOT/spring-tx-7.0.10-20261016.104357-125.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-oxm/7.0.10-SNAPSHOT/spring-oxm-7.0.10-20261016.104357-125.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-oxm/7.0.10-SNAPSHOT/spring-oxm-7.0.10-20261016.104357-125.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/data/spring-data-commons/4.0.8-SNAPSHOT/spring-data-commons-4.0.8-20261014.082740-8.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/data/spring-data-commons/4.0.8-SNAPSHOT/spring-data-commons-4.0.8-20261014.082740-8.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-tx/7.0.10-SNAPSHOT/spring-tx-7.0.10-20261016.104357-125.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/2d/2d73d70b80f50d2ed5d624cefff9a036fbc0d58b?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-commons/4.0.8-SNAPSHOT/spring-data-commons-4.0.8-20261014.082740-8.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/dd/dd49ce3e531a9725cade3fd4b7354536a9ed32df?…",
+            "code": 302
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-webmvc/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-webmvc/7.0.10-SNAPSHOT/maven-metadata.xml",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-webmvc/7.0.10-SNAPSHOT/spring-webmvc-7.0.10-20261016.104357-125.pom",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-webmvc/7.0.10-SNAPSHOT/spring-webmvc-7.0.10-20261016.104357-125.pom",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-webmvc/7.0.10-SNAPSHOT/spring-webmvc-7.0.10-20261016.104357-125.module",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-webmvc/7.0.10-SNAPSHOT/spring-webmvc-7.0.10-20261016.104357-125.module",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/org/springframework/spring-webmvc/7.0.10-SNAPSHOT/spring-webmvc-7.0.10-20261016.104357-125.jar",
+            "to": "https://repo.maven.apache.org/maven2/org/springframework/spring-webmvc/7.0.10-SNAPSHOT/spring-webmvc-7.0.10-20261016.104357-125.jar",
+            "code": 303
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-webmvc/7.0.10-SNAPSHOT/spring-webmvc-7.0.10-20261016.104357-125.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/8c/8c4d03fe975817a74fa0622219ae163b2f98b7fb?…",
+            "code": 302
+          }
+        ],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 61,
+      "lock": [
+        "revision:spring-boot@686fa06c0e1d285a87dc13c8669f04b1fb7716f3",
+        "revision:spring-boot@f1bbcc46885e5355368e45b8786538004328d666",
+        "tool:gradle-9.8.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "52a917296f80f6619a5edb56f0ed26b882a60e52d8e9b4a03f76ed497fa9d7a4",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "loader/spring-boot-loader": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-loader-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/loader/zip/ZipContent$Entry.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 29
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "loader/spring-boot-loader": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-loader-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/loader/zip/ZipContent$Entry.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
+      "case": "U02",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "cfb2bd879573a1ce98138b8b20711d74f552e0d3420c1b5314be058c5f0cdffc",
+      "operation": "verification/readiness/cfb2bd879573a1ce98138b8b20711d74f552e0d3420c1b5314be058c5f0cdffc.json",
+      "job": {
+        "id": "20261215-060922-boot-u01-u05-archive-u02-landed-tests-c06574e6",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/cfb2bd879573a1ce98138b8b20711d74f552e0d3420c1b5314be058c5f0cdffc.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 811,
+        "bytes": 380506563,
+        "seconds": 5.209,
+        "reused": 811,
+        "reusedBytes": 380506563,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 840,
+          "outside": 24
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.48/io.spring.javaformat.gradle.plugin-0.0.48.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.48/io.spring.javaformat.gradle.plugin-0.0.48.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "code": 303
+          }
+        ],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 73,
+      "lock": [
+        "revision:spring-boot@1ddecc2ae6b619886f44021a713df4e568d61dfe",
+        "revision:spring-boot@b6f10bcb78056d3e7e821acdc5eff9ed8a9ce09c",
+        "tool:gradle-9.8.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "616f70b744763196cb5b0ef1eeb6e0d6baa60ef64fc3abaf04dfa6def85a835f",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "loader/spring-boot-loader": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-loader-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/loader/zip/ZipContent$Entry.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 36
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "loader/spring-boot-loader": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-loader-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/loader/zip/ZipContent$Entry.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
+      "case": "U03",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "680e9ab354f5e67660de0f9b887fd1a662f8c22a990a76a05cc8aeee5b21f187",
+      "operation": "verification/readiness/680e9ab354f5e67660de0f9b887fd1a662f8c22a990a76a05cc8aeee5b21f187.json",
+      "job": {
+        "id": "20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/680e9ab354f5e67660de0f9b887fd1a662f8c22a990a76a05cc8aeee5b21f187.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 811,
+        "bytes": 380506563,
+        "seconds": 4.212,
+        "reused": 811,
+        "reusedBytes": 380506563,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 840,
+          "outside": 24
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.48/io.spring.javaformat.gradle.plugin-0.0.48.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.48/io.spring.javaformat.gradle.plugin-0.0.48.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "code": 303
+          }
+        ],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 65,
+      "lock": [
+        "revision:spring-boot@0ca82d92a8be36c463f562d0739e5fa8952cf7bc",
+        "revision:spring-boot@e0b90288665c06d4bead5624c61a32c2fa495895",
+        "tool:gradle-9.8.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "616f70b744763196cb5b0ef1eeb6e0d6baa60ef64fc3abaf04dfa6def85a835f",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "loader/spring-boot-loader": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-loader-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/loader/zip/ZipContent$Entry.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 32
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "loader/spring-boot-loader": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-loader-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/loader/zip/ZipContent$Entry.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
+      "case": "U04",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "6b745a1c8477217cbe8bf5d23f0ff13491a6dc2fb954f4739cec7cee260d7ef7",
+      "operation": "verification/readiness/6b745a1c8477217cbe8bf5d23f0ff13491a6dc2fb954f4739cec7cee260d7ef7.json",
+      "job": {
+        "id": "20261215-060922-boot-u01-u05-archive-u04-landed-tests-1a87c7b6",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/6b745a1c8477217cbe8bf5d23f0ff13491a6dc2fb954f4739cec7cee260d7ef7.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 811,
+        "bytes": 380506563,
+        "seconds": 4.883,
+        "reused": 811,
+        "reusedBytes": 380506563,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 840,
+          "outside": 24
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.48/io.spring.javaformat.gradle.plugin-0.0.48.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.48/io.spring.javaformat.gradle.plugin-0.0.48.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "code": 303
+          }
+        ],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 69,
+      "lock": [
+        "revision:spring-boot@0ca82d92a8be36c463f562d0739e5fa8952cf7bc",
+        "revision:spring-boot@1ddecc2ae6b619886f44021a713df4e568d61dfe",
+        "tool:gradle-9.8.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "616f70b744763196cb5b0ef1eeb6e0d6baa60ef64fc3abaf04dfa6def85a835f",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "loader/spring-boot-loader": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-loader-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/loader/zip/ZipContent$Entry.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 33
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "loader/spring-boot-loader": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-loader-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/loader/zip/ZipContent$Entry.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    },
+    {
+      "case": "U05",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "29f25ece46967535926f14f0fdcb18237097b8a7d85b2822626e40f21c2fbb54",
+      "operation": "verification/readiness/29f25ece46967535926f14f0fdcb18237097b8a7d85b2822626e40f21c2fbb54.json",
+      "job": {
+        "id": "20261215-060922-boot-u01-u05-archive-u05-landed-tests-77718002",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/29f25ece46967535926f14f0fdcb18237097b8a7d85b2822626e40f21c2fbb54.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 811,
+        "bytes": 380506563,
+        "seconds": 3.288,
+        "reused": 811,
+        "reusedBytes": 380506563,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 840,
+          "outside": 24
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.48/io.spring.javaformat.gradle.plugin-0.0.48.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.48/io.spring.javaformat.gradle.plugin-0.0.48.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "code": 303
+          }
+        ],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 87,
+      "lock": [
+        "revision:spring-boot@5b1c53df9816de2afbab721bcdbb6f7f092d5c0b",
+        "revision:spring-boot@7814f5327a8ee30be2012969b579c64eb18d6355",
+        "tool:gradle-9.8.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "616f70b744763196cb5b0ef1eeb6e0d6baa60ef64fc3abaf04dfa6def85a835f",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "loader/spring-boot-loader": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-loader-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/loader/zip/ZipEndOfCentralDirectoryRecord$Located.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 42
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "loader/spring-boot-loader": {
+              "entries": 0,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-loader-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/loader/zip/ZipEndOfCentralDirectoryRecord$Located.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      }
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "setup agent of boot-u01-u05-archives (Claude Opus 5.5)",
+      "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels U01-U05",
+      "why": "The brief is a Brief Workflow entry of kind pull-requests (queue journal 2026-12-14T13:15:08Z, added with generate=none), identical to the run input ac477575, not a Proof Workflow brief or an imported whole brief: it has no .routing.json sibling in the repository, and the pack's optional whole-brief import (boot-u01-u05-archives.import.json) was not used. Its line about registering missing comparisons applies to an imported whole brief. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares the pins and tasks by case label, as spring-03-boot did.",
+      "at": "2026-12-15T06:09:38+00:00",
+      "n": 1
+    },
+    {
+      "by": "setup agent of boot-u01-u05-archives (Claude Opus 5.5)",
+      "what": "Every case uses the task template at tests-run with the runtime closure of loader/spring-boot-loader",
+      "why": "All five landings change org.springframework.boot.loader.zip (ZipContent, and for U05 ZipEndOfCentralDirectoryRecord) in loader/spring-boot-loader, and each changes ZipContentTests, so the template runs a landed regression class at the fix and, where the parent holds it, at the parent. The brief asks for the original module on each side with an independently compiled caller, the ordered classpath and artifact digests; the closure keeps the module jar and its resolved runtime scope by digest. Read a caller's class path with python3 jobs/classpath.py write RECEIPT --module loader/spring-boot-loader, never by hand. U03's fix and U04's parent are the same commit (0ca82d92), as are U04's fix and U02's parent (1ddecc2a); each case is still built in its own task, as the brief asks reuse only where pins and inputs match.",
+      "at": "2026-12-15T06:09:38+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent of boot-u01-u05-archives (Claude Opus 5.5)",
+      "what": "Signatures are checked against the keys the S01-S50 Spring Boot setup retained; no key was looked up",
+      "why": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys is the folder a Spring Boot batch's setup retained, as spring-03-boot used. The pin job found all eight distinct revisions unsigned (signature state missing), so each is pinned by its commit id alone; none failed to verify.",
+      "at": "2026-12-15T06:13:58+00:00",
+      "n": 3
+    },
+    {
+      "by": "setup agent of boot-u01-u05-archives (Claude Opus 5.5)",
+      "what": "The five receipts are accepted at tests-run as they stand, including a runtime closure of 0 entries for loader/spring-boot-loader on every side",
+      "why": "At each of the eight pins the module's main dependencies are compileOnly(org.springframework:spring-core) alone (loader/spring-boot-loader/build.gradle at 686fa06c, read from the local mirror), so its resolved runtime scope is empty: 0 entries is the module's real closure, not a missing one. The module jar itself (spring-boot-loader-4.0.10-SNAPSHOT.jar at the fix of U01) is bound to the build each resolution proved, by its bytes, and the binding control on ZipContent$Entry.class holds. A caller's class path for the brief's observations is that jar plus the caller's own classes, written with python3 jobs/classpath.py write KEY --module loader/spring-boot-loader. Each job passed with tests that ran at the fix and at the parent (61, 73, 65, 69 and 87 tests executed for U01-U05), so no case needs a fallback or a released-input stand-in.",
+      "rely": "may",
+      "at": "2026-12-15T08:59:20+00:00",
+      "n": 4
+    }
+  ],
+  "rely": {
+    "may": [
+      "U01 landed-tests: ready at `tests-run` by receipt `c6ce7d34aa23`: the task ran through with no network on the base and the bundle the receipt names, and 61 test(s) executed.",
+      "U01 landed-tests: at the fix, the runtime closure was kept: loader/spring-boot-loader: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write c6ce7d34aa23 --module MODULE`), not by hand.",
+      "U01 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U01 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U01 landed-tests: at the parent, the runtime closure was kept: loader/spring-boot-loader: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write c6ce7d34aa23 --module MODULE`), not by hand.",
+      "U01 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U01 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U01 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U02 landed-tests: ready at `tests-run` by receipt `cfb2bd879573`: the task ran through with no network on the base and the bundle the receipt names, and 73 test(s) executed.",
+      "U02 landed-tests: at the fix, the runtime closure was kept: loader/spring-boot-loader: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write cfb2bd879573 --module MODULE`), not by hand.",
+      "U02 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U02 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U02 landed-tests: at the parent, the runtime closure was kept: loader/spring-boot-loader: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write cfb2bd879573 --module MODULE`), not by hand.",
+      "U02 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U02 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U02 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U03 landed-tests: ready at `tests-run` by receipt `680e9ab354f5`: the task ran through with no network on the base and the bundle the receipt names, and 65 test(s) executed.",
+      "U03 landed-tests: at the fix, the runtime closure was kept: loader/spring-boot-loader: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 680e9ab354f5 --module MODULE`), not by hand.",
+      "U03 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U03 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U03 landed-tests: at the parent, the runtime closure was kept: loader/spring-boot-loader: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 680e9ab354f5 --module MODULE`), not by hand.",
+      "U03 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U03 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U03 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U04 landed-tests: ready at `tests-run` by receipt `6b745a1c8477`: the task ran through with no network on the base and the bundle the receipt names, and 69 test(s) executed.",
+      "U04 landed-tests: at the fix, the runtime closure was kept: loader/spring-boot-loader: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 6b745a1c8477 --module MODULE`), not by hand.",
+      "U04 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U04 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U04 landed-tests: at the parent, the runtime closure was kept: loader/spring-boot-loader: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 6b745a1c8477 --module MODULE`), not by hand.",
+      "U04 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U04 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U04 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U05 landed-tests: ready at `tests-run` by receipt `29f25ece4696`: the task ran through with no network on the base and the bundle the receipt names, and 87 test(s) executed.",
+      "U05 landed-tests: at the fix, the runtime closure was kept: loader/spring-boot-loader: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 29f25ece4696 --module MODULE`), not by hand.",
+      "U05 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U05 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U05 landed-tests: at the parent, the runtime closure was kept: loader/spring-boot-loader: 0 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 29f25ece4696 --module MODULE`), not by hand.",
+      "U05 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U05 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U05 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "The five receipts are accepted at tests-run as they stand, including a runtime closure of 0 entries for loader/spring-boot-loader on every side (setup agent of boot-u01-u05-archives (Claude Opus 5.5): At each of the eight pins the module's main dependencies are compileOnly(org.springframework:spring-core) alone (loader/spring-boot-loader/build.gradle at 686fa06c, read from the local mirror), so its resolved runtime scope is empty: 0 entries is the module's real closure, not a missing one. The module jar itself (spring-boot-loader-4.0.10-SNAPSHOT.jar at the fix of U01) is bound to the build each resolution proved, by its bytes, and the binding control on ZipContent$Entry.class holds. A caller's class path for the brief's observations is that jar plus the caller's own classes, written with python3 jobs/classpath.py write KEY --module loader/spring-boot-loader. Each job passed with tests that ran at the fix and at the parent (61, 73, 65, 69 and 87 tests executed for U01-U05), so no case needs a fallback or a released-input stand-in.)"
+    ],
+    "mayNot": [
+      "revision `f1bbcc46885e5355368e45b8786538004328d666` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `686fa06c0e1d285a87dc13c8669f04b1fb7716f3` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `1ddecc2ae6b619886f44021a713df4e568d61dfe` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `b6f10bcb78056d3e7e821acdc5eff9ed8a9ce09c` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `e0b90288665c06d4bead5624c61a32c2fa495895` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `0ca82d92a8be36c463f562d0739e5fa8952cf7bc` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `5b1c53df9816de2afbab721bcdbb6f7f092d5c0b` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `7814f5327a8ee30be2012969b579c64eb18d6355` of spring-boot is pinned by its id alone: unsigned (no signature)."
+    ]
+  }
+}

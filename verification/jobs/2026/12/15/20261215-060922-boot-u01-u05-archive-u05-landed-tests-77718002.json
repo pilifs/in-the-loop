@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-060922-boot-u01-u05-archive-u05-landed-tests-77718002",
+  "title": "U05: landed-tests on the prepared inputs",
+  "description": "A task of the setup boot-u01-u05-archives (request verification/setups/boot-u01-u05-archives/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/29f25ece46967535926f14f0fdcb18237097b8a7d85b2822626e40f21c2fbb54.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "boot-u01-u05-archives"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "U05",
+  "batch": {
+    "id": "boot-u01-u05-archives",
+    "row": "U05-landed-tests",
+    "work": "777180029af9d77200ede851e2225cdc408527486104de9c077783af15b1c84a"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u01-u05-archives.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "at": "2026-12-15T06:09:22+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "29f25ece46967535926f14f0fdcb18237097b8a7d85b2822626e40f21c2fbb54"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u01-u05-archives/cases/U05.json fix verification/setups/boot-u01-u05-archives/out/U05/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/boot-u01-u05-archives/out/U05/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u01-u05-archives/cases/U05.json parent verification/setups/boot-u01-u05-archives/out/U05/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u01-u05-archives/cases/U05.json transplant verification/setups/boot-u01-u05-archives/out/U05/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/boot-u01-u05-archives/out/U05/landed-tests/tests-fix.json",
+    "verification/setups/boot-u01-u05-archives/out/U05/landed-tests/artifacts-fix.json",
+    "verification/setups/boot-u01-u05-archives/out/U05/landed-tests/tests-parent.json",
+    "verification/setups/boot-u01-u05-archives/out/U05/landed-tests/artifacts-parent.json",
+    "verification/setups/boot-u01-u05-archives/out/U05/landed-tests/tests-transplant.json"
+  ]
+}
