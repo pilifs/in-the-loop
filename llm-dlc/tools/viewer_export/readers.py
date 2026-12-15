@@ -1642,13 +1642,18 @@ def parse_brief(name: str, path: str, text: str) -> dict[str, Any]:
     try:
         body = brief_artifacts.strip_section(stripped)
     except brief_artifacts.Problem:
-        # Prose discussing brief_artifacts markers must not abort export of all briefs.
-        body = re.sub(
-            re.escape(brief_artifacts.START) + r".*?" + re.escape(brief_artifacts.END),
-            "",
-            stripped,
-            flags=re.DOTALL,
-        )
+        # A marker quoted in prose is harmless. After a standalone opener
+        # with no closing marker, keep the rest out of headings and lead text.
+        visible = []
+        depth = 0
+        for line in stripped.splitlines():
+            if line.strip() == brief_artifacts.START:
+                depth += 1
+            elif line.strip() == brief_artifacts.END:
+                depth = max(0, depth - 1)
+            elif not depth:
+                visible.append(line)
+        body = "\n".join(visible)
     lines = body.split("\n")
     title_line = next((ln for ln in lines if re.match(r"^#\s", ln)), f"# {name}")
     title = _strip_md(re.sub(r"^#\s+", "", title_line).strip())

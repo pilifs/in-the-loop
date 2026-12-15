@@ -264,6 +264,7 @@ def prepare(api, root, data, args):
     """Build on a fresh in-memory queue. Never writes inputs, reserves work or creates a session."""
     updating = args.operation == "update"
     before = None
+    approved_pins = None
     where, other = api.position(args)
     position = {"position": where or "end", "other": other}
     changes = settings.settings(args.set)
@@ -277,9 +278,15 @@ def prepare(api, root, data, args):
         entry = api.movable(root, data, name)
         previous = state.digest([entry, placement(data, entry)])
         before = settings.effective(data, entry)
+        prior = entry.get("intake") or {}
+        # Inclusion may change. The same brief must keep its original files,
+        # even when an intervening revision omitted the entire router.
+        approved_pins = prior.get("artifactPinsSha256")
+        previous_files = (entry.get("durableBrief") or {}).get("artifacts") or {}
+        if previous_files.get("enabled"):
+            approved_pins = state.digest(previous_files["pins"])
         doc, raw = amend(api, root, data, args, entry, position if where else None, changes)
         source, mode = root / entry["copy"], "manual"
-        prior = entry.get("intake") or {}
         if where:
             state.remove_entry(data, entry)
             settings.placed(data["entries"], entry, where, other)
@@ -303,9 +310,10 @@ def prepare(api, root, data, args):
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
             raise Problem("use a lowercase queue name with letters, digits and dashes")
         accepted_target = (root / f"briefs/accepted/{name}.md").resolve()
+        source_sha = db.sha256_bytes(raw)
         for existing in state.everywhere(data):
             meta = existing.get("intake") or {}
-            if meta.get("sourceSha256") == db.sha256_bytes(raw):
+            if meta.get("sourceSha256") == source_sha:
                 raise Problem(f"this submission already belongs to {existing['name']}")
             if existing.get("beside"):
                 beside_path = Path(existing["beside"]).expanduser()
@@ -345,8 +353,19 @@ def prepare(api, root, data, args):
             raise Problem("PR generation requires pull request URLs")
         state.update_entry(entry, pullRequests=urls)
     attachments = view["artifacts"]
-    if attachments["enabled"] and (root / attachments["router"]).parent.exists():
-        brief_artifacts.check(root, attachments)
+    if attachments["enabled"]:
+        pins = state.digest(attachments["pins"])
+        if approved_pins and pins != approved_pins:
+            raise Problem("attachments differ from the approved files. A different file set needs a successor submission")
+        if (root / attachments["router"]).parent.exists():
+            brief_artifacts.check(root, attachments)
+            if updating and not approved_pins:
+                # Older disabled records may lack an inventory fingerprint.
+                # A checkout alone cannot establish a previous approval.
+                if not prior.get("commit"):
+                    raise Problem("cannot verify earlier attachments. Use a successor submission")
+                brief_artifacts.check(root, attachments, revision=prior["commit"])
+        approved_pins = pins
     body = doc["body"]
     fingerprint = db.sha256_bytes(raw)
     warnings = list(entry.get("warnings", []))
@@ -372,6 +391,8 @@ def prepare(api, root, data, args):
               "file": prior.get("file", source.name), "request": request,
               "pending": True, "documentSha256": db.sha256_bytes(doc["raw"].encode()),
               "replaces": fingerprint if source == root / dest else None}
+    if approved_pins:
+        intake["artifactPinsSha256"] = approved_pins
     if not updating or prior.get("received"):
         intake["received"] = prior.get("received", received)
     state.update_entry(entry, intake=intake)

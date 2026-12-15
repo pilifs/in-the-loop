@@ -104,6 +104,10 @@ class Lifecycle(unittest.TestCase):
         prose = f"# Note\nDiscusses `{brief_artifacts.START}` in prose.\n"
         parsed_prose = readers.parse_brief("case-b", path, prose)
         self.assertEqual(parsed_prose["title"], "Note")
+        partial = prose + f"{brief_artifacts.START}\n## private heading\nprivate attachment"
+        excerpt = readers.parse_brief("case-c", path, partial)
+        self.assertIn("Discusses", str(excerpt["lead"]))
+        self.assertNotIn("private", json.dumps(excerpt))
 
     def test_only_changed_evidence_reopens_and_dry_runs_do_not_consume_it(self):
         index = life.History(self.root)

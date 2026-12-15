@@ -8,7 +8,6 @@ from __future__ import annotations
 import contextlib
 import copy
 from pathlib import Path
-import shutil
 
 import brief_artifacts as artifacts
 import brief_inbox as inbox
@@ -32,7 +31,31 @@ def find(data, name):
 
 
 def stored(root, request):
-    return inbox.private(root) / (request + ".md")
+    if not isinstance(request, str) or not db.HEX64.fullmatch(request):
+        raise Problem("invalid intake request identity")
+    path = inbox.private(root) / (request + ".md")
+    inbox.safe_dir(root, path)
+    return path
+
+
+def cleanup(root, marker, meta):
+    """Only reclaim verified staging copies. Leave unrelated files and changes alone."""
+    document = stored(root, marker["request"])
+    stage = document.with_suffix("")
+    files = {document: marker["documentSha256"]}
+    if meta and meta["enabled"] and stage.exists():
+        folder = stage / Path(meta["router"]).parent
+        files.update({folder / name: digest for name, digest in meta["pins"].items()})
+    for path, digest in files.items():
+        with contextlib.suppress(OSError, Problem):
+            inbox.safe_dir(root, path)
+            if db.sha256_bytes(inbox.read(path)) != digest:
+                continue
+            path.unlink()
+            for parent in path.parents:
+                if not parent.is_relative_to(stage):
+                    break
+                parent.rmdir()
 
 
 def journal(api, args, entry, view):
@@ -168,9 +191,7 @@ def _finish(api, root, name):
             import writer_runs
             writer_runs.confirm_intake(authority, root, current)
         state.update_entry(current, intake={**marker, "pending": False, "commit": rev})
-    with contextlib.suppress(OSError):
-        stored(root, marker["request"]).unlink(missing_ok=True)
-    with contextlib.suppress(OSError):
-        shutil.rmtree(inbox.private(root) / marker["request"], ignore_errors=True)
+    with contextlib.suppress(OSError, Problem):
+        cleanup(root, marker, meta)
     return {"name": name, "copy": entry["copy"], "admitted": True, "commit": rev,
             "definitionSha256": doc["definitionSha256"], "starts": 0}
