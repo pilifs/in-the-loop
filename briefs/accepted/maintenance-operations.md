@@ -456,15 +456,15 @@ Hand the watcher a staged pilot plan. Start with corrected classification and re
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `92b5f2a28f47930ce80e7853c120eb7a0c96b458`
 
-Not yet executed.
+Domain run maintenance-operations landed at 92b5f2a28f47930ce80e7853c120eb7a0c96b458.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
-| domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `dace6fcc-516` | unknown | `yypzmopqptqv` |
-| review | 1 | original | running | agy / gemini-4-neon (xhigh) | `029b5685-639` | unknown | `ttszwzqpuxlw` |
-| final | 1 | original | running | codex / gpt-6.3-astra (ultra) | `dace6fcc-516` | unknown | `rtyslutwqrzz` |
+| domain | 1 | original | established | codex / gpt-6.3-astra (ultra) | `dace6fcc-516` | $49.60 | `92b5f2a28f47` |
+| review | 1 | original | established | agy / gemini-4-neon (xhigh) | `029b5685-639` | $4.50 | `92b5f2a28f47` |
+| final | 1 | original | established | codex / gpt-6.3-astra (ultra) | `dace6fcc-516` | $7.64 | `92b5f2a28f47` |
 
 ### Runtime Bindings
 
@@ -472,9 +472,9 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | running | previous | phase-start | `dace6fcc-5162-4f37-90bf-d02a496ffdb1` | — |
-| review | running | previous | phase-start | `029b5685-639c-4802-9f10-08b49720162b` | — |
-| final | running | fixed | phase-start | `dace6fcc-5162-4f37-90bf-d02a496ffdb1` | — |
+| domain | completed | previous | phase-start | `dace6fcc-5162-4f37-90bf-d02a496ffdb1` | — |
+| review | completed | previous | phase-start | `029b5685-639c-4802-9f10-08b49720162b` | — |
+| final | completed | fixed | phase-start | `dace6fcc-5162-4f37-90bf-d02a496ffdb1` | — |
 
 ### Durable Changelog
 
@@ -484,6 +484,7 @@ Not yet executed.
 | 2026-12-15T17:24:08Z | 1 → 2 | settings-change | Codex thread 01a252e4-85e7-7873-b8c8-5e8a76d69744 | body, identity.lineage.kind | Add the December 15 reviewed landing and stale family-turn recovery incident to maintenance validation |
 | 2026-12-15T17:56:52Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.holdAfter, settings.origins.holdAfter | The user asked the queue to hold after maintenance-operations. |
 | 2026-12-15T18:59:21Z | 3 → 3 | review-notes | maintenance-operations-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from maintenance-operations-review |
+| 2026-12-15T19:17:24Z | 3 → 3 | result-recorded | brief_queue.py | result-recorded | Landed maintenance-operations at 92b5f2a28f47930ce80e7853c120eb7a0c96b458 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -516,6 +517,68 @@ Not yet executed.
     "ev-deb7a262454ab1ec": {
       "at": "2026-12-15T17:24:08Z",
       "kind": "settings-change"
+    },
+    "land-bind-566e9c60e2aa40": {
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "566e9c60e2aa40"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-74bbea1deb562c": {
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "74bbea1deb562c"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-fc2d178ff1c95b": {
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "fc2d178ff1c95b"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-74bbea1deb562c": {
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-566e9c60e2aa40": {
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "566e9c60e2aa40"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-74bbea1deb562c": {
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "74bbea1deb562c"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-fc2d178ff1c95b": {
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "fc2d178ff1c95b"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-1bbb14202a19b0": {
       "at": "2026-12-15T19:01:47Z",
@@ -686,90 +749,157 @@ Not yet executed.
       "priorDefinitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
       "priorRevision": 3,
       "reason": "Recorded pre-landing review & fixer notes from maintenance-operations-review"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ],
+      "changes": [],
+      "eventId": "land-res-74bbea1deb562c",
+      "eventRef": "land-res-74bbea1deb562c",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "newRevision": 3,
+      "priorDefinitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "priorRevision": 3,
+      "reason": "Landed maintenance-operations at 92b5f2a28f47930ce80e7853c120eb7a0c96b458"
     }
   ],
   "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ],
+      "consumedRevision": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ],
+      "publicationState": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ],
+      "resultRevision": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ],
+      "status": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ],
+      "summary": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+    "consumedRevision": 3,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "92b5f2a28f47930ce80e7853c120eb7a0c96b458",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run maintenance-operations landed at 92b5f2a28f47930ce80e7853c120eb7a0c96b458."
   },
   "runs": [
     {
-      "at": "2026-12-15T18:03:16Z",
+      "at": "2026-12-15T19:17:24Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "yypzmopqptqvztuqruvutsnpmstvurks",
       "briefRevision": 3,
       "causalOrder": [
-        "2026-12-15T18:03:16Z",
-        "0-launch",
-        "4cca14e7041854"
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "74bbea1deb562c"
       ],
       "client": "codex",
       "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
       "effort": "ultra",
-      "eventId": "launch-run-4cca14e7041854",
+      "endedAt": "2026-12-15T18:47:59Z",
+      "eventId": "land-run-74bbea1deb562c",
+      "landedRevision": "92b5f2a28f47930ce80e7853c120eb7a0c96b458",
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "runId": "maintenance-operations",
       "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
       "startedAt": "2026-12-15T18:03:16Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-maintenance-operations/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 49.601
+      },
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-15T18:48:33Z",
+      "at": "2026-12-15T19:17:24Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "ttszwzqpuxlwvyxkowotkkqzzkvkyyru",
       "briefRevision": 3,
       "causalOrder": [
-        "2026-12-15T18:48:33Z",
-        "0-launch",
-        "6a207953b1bfea"
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "566e9c60e2aa40"
       ],
       "client": "agy",
       "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
       "effort": "xhigh",
-      "eventId": "launch-run-6a207953b1bfea",
+      "endedAt": "2026-12-15T19:01:06Z",
+      "eventId": "land-run-566e9c60e2aa40",
+      "landedRevision": "92b5f2a28f47930ce80e7853c120eb7a0c96b458",
       "model": "gemini-4-neon",
       "phase": "review",
       "runId": "maintenance-operations-review",
       "session": "029b5685-639c-4802-9f10-08b49720162b",
       "startedAt": "2026-12-15T18:48:33Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-maintenance-operations-review/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 4.5034
+      },
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-15T19:01:47Z",
+      "at": "2026-12-15T19:17:24Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "rtyslutwqrzzmpkmmtmkypzuyxruuxyy",
       "briefRevision": 3,
       "causalOrder": [
-        "2026-12-15T19:01:47Z",
-        "0-launch",
-        "1bbb14202a19b0"
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "fc2d178ff1c95b"
       ],
       "client": "codex",
       "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
       "effort": "ultra",
-      "eventId": "launch-run-1bbb14202a19b0",
+      "endedAt": "2026-12-15T19:16:12Z",
+      "eventId": "land-run-fc2d178ff1c95b",
+      "landedRevision": "92b5f2a28f47930ce80e7853c120eb7a0c96b458",
       "model": "gpt-6.3-astra",
       "phase": "final",
       "runId": "maintenance-operations-final",
       "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
       "startedAt": "2026-12-15T19:01:47Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-maintenance-operations-final/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 7.6435
+      },
       "workspace": "foundation-domain-streams"
     }
   ],
@@ -787,19 +917,19 @@ Not yet executed.
       "state": "inactive"
     },
     {
-      "at": "2026-12-15T18:03:16Z",
+      "at": "2026-12-15T19:17:24Z",
       "attempt": 1,
       "baseRevision": "yypzmopqptqvztuqruvutsnpmstvurks",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-15T18:03:16Z",
-        "0-launch",
-        "4cca14e7041854"
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "74bbea1deb562c"
       ],
       "client": "codex",
       "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
       "effort": "ultra",
-      "eventId": "launch-bind-4cca14e7041854",
+      "eventId": "land-bind-74bbea1deb562c",
       "handover": {
         "basis": "the usage of its last model call",
         "contextTokens": 52037,
@@ -820,6 +950,7 @@ Not yet executed.
           "memory": "20G"
         }
       },
+      "landedRevision": "92b5f2a28f47930ce80e7853c120eb7a0c96b458",
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "requestedSession": "previous",
@@ -837,23 +968,23 @@ Not yet executed.
       "revision": 3,
       "run": "maintenance-operations",
       "selectionRule": "previous",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-15T18:48:33Z",
+      "at": "2026-12-15T19:17:24Z",
       "attempt": 1,
       "baseRevision": "ttszwzqpuxlwvyxkowotkkqzzkvkyyru",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-15T18:48:33Z",
-        "0-launch",
-        "6a207953b1bfea"
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "566e9c60e2aa40"
       ],
       "client": "agy",
       "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
       "effort": "xhigh",
-      "eventId": "launch-bind-6a207953b1bfea",
+      "eventId": "land-bind-566e9c60e2aa40",
       "handover": {
         "basis": "the usage of its last model call",
         "contextTokens": 105323,
@@ -874,6 +1005,7 @@ Not yet executed.
           "memory": "20G"
         }
       },
+      "landedRevision": "92b5f2a28f47930ce80e7853c120eb7a0c96b458",
       "model": "gemini-4-neon",
       "phase": "review",
       "requestedSession": "previous",
@@ -891,23 +1023,23 @@ Not yet executed.
       "revision": 3,
       "run": "maintenance-operations-review",
       "selectionRule": "previous",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-15T19:01:47Z",
+      "at": "2026-12-15T19:17:24Z",
       "attempt": 1,
       "baseRevision": "rtyslutwqrzzmpkmmtmkypzuyxruuxyy",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-15T19:01:47Z",
-        "0-launch",
-        "1bbb14202a19b0"
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "fc2d178ff1c95b"
       ],
       "client": "codex",
       "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
       "effort": "ultra",
-      "eventId": "launch-bind-1bbb14202a19b0",
+      "eventId": "land-bind-fc2d178ff1c95b",
       "hostAdmission": {
         "admitted": {
           "cycles": 1,
@@ -919,6 +1051,7 @@ Not yet executed.
           "memory": "20G"
         }
       },
+      "landedRevision": "92b5f2a28f47930ce80e7853c120eb7a0c96b458",
       "model": "gpt-6.3-astra",
       "phase": "final",
       "resolvedSession": {
@@ -935,7 +1068,7 @@ Not yet executed.
       "revision": 3,
       "run": "maintenance-operations-final",
       "selectionRule": "fixed",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     }
   ],
