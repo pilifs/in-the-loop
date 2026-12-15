@@ -1,0 +1,314 @@
+{
+  "wire_version": 1,
+  "verdict": "verified",
+  "target": "org.springframework.util.PatternMatchUtils#simpleMatch(java.lang.String, java.lang.String)",
+  "domain": "pattern: String of ≤ 6 code units, or null × str: String of ≤ 6 code units, or null",
+  "counterexample": null,
+  "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over pattern: String of ≤ 6 code units, or null × str: String of ≤ 6 code units, or null in 11.5 s; loops unwound 16 times with unwinding assertions",
+  "problem": null,
+  "statement": "verifier/work/pair/RegressionPair.java",
+  "findings": [],
+  "output": "note: checked as a property of the pair of versions: RegressionPair.agree (verifier/work/pair/RegressionPair.java) calls the previous version's org.springframework.util.PatternMatchUtils#simpleMatch(java.lang.String, java.lang.String), relocated under `before`, and then the new one's on the same inputs, each on its own dependency closure, each array argument a copy of its own, and returns whether they returned equal results or threw exceptions of classes of one name, implementing the same interfaces, that extend classes of one name up to Object (a copy's class being its own); an exception's message, cause and own fields are not compared. Each starts as if it ran alone: the scope, the previous version and the new one each from a fresh state of the static fields, the classes' initialization and the default locale\n✓ org.springframework.util.PatternMatchUtils#simpleMatch(java.lang.String, java.lang.String): the two versions agree on every input (the pair's property, below)\n✓ RegressionPair#agree satisfies `result` on every input (jvmcontract's own checker (CaDiCaL): 1 properties proved over pattern: String of ≤ 6 code units, or null × str: String of ≤ 6 code units, or null in 11.5 s; loops unwound 16 times with unwinding assertions)\n",
+  "work": "verifier/work",
+  "search": {
+    "engine": "native",
+    "checker": "jvmcontract's own checker (CaDiCaL)",
+    "seconds": 11.495781009,
+    "properties": 1,
+    "unwind": 16,
+    "max_array_length": 6,
+    "stage": null,
+    "native": {
+      "paths": 201,
+      "merges": 0,
+      "solver_calls": 753,
+      "solving_seconds": 10.235517272,
+      "gates_evaluated": 894707,
+      "evaluating_seconds": 0.02434954,
+      "divisions": 0,
+      "divisions_built": 0,
+      "multiplications": 0,
+      "multiplications_built": 0,
+      "variables": 201545,
+      "clauses": 692170,
+      "seconds": 11.4760486,
+      "loading_seconds": 0.000620857,
+      "decoding_seconds": 0.000078828,
+      "encoding_seconds": 0.802496448,
+      "witness_seconds": 0.0
+    },
+    "gap_mode": "strict",
+    "deadline_seconds": 600.0,
+    "runs": [
+      {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 11.476,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+          "loading": 0.001,
+          "lowering": 0.0,
+          "symbolic": 0.437,
+          "encoding": 0.802,
+          "solving": 10.236,
+          "trace": 0.0,
+          "other": 0.0
+        },
+        "formula": {
+          "variables": 201545,
+          "clauses": 692170
+        }
+      }
+    ]
+  },
+  "stated": {
+    "kind": "property",
+    "domain": {
+      "parameters": [
+        {
+          "name": "pattern",
+          "type": "java.lang.String",
+          "kind": "value",
+          "null": true,
+          "max_length": 6
+        },
+        {
+          "name": "str",
+          "type": "java.lang.String",
+          "kind": "value",
+          "null": true,
+          "max_length": 6
+        }
+      ],
+      "shared_arrays": false,
+      "text": "pattern: String of ≤ 6 code units, or null × str: String of ≤ 6 code units, or null"
+    },
+    "assumptions": [
+      {
+        "kind": "initialization",
+        "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+        "basis": "engine"
+      }
+    ],
+    "observations": {
+      "result": "the result and the parameters, against result",
+      "exceptions": "none may be thrown"
+    },
+    "bounds": {
+      "unwind": 16,
+      "max_array_length": null,
+      "complete": true,
+      "max_value_length": 6
+    },
+    "models": {
+      "used": true,
+      "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+      "classes": 40,
+      "jdk": "25.0.5",
+      "values": [
+        {
+          "source": "jvmcontract String model 14: lib/src/bmc (Engine::string_method, on a String receiver whatever class the call names; Engine::concatenation; strings; locale; regex's split and matches; bytes' getBytes), lib/models (java.util.stream, for chars), lib/src/interp (JStr); snapshot sha256 81c91ecd5e8063ac321a932f8ce2c812b60bef0cc0cbe5a138e2f8ce8b234a01",
+          "jdk": "25.0.5",
+          "level": "tested",
+          "leaves_out": [
+            "every String method that has no record in values::OPERATIONS (the records include length, isEmpty, charAt, codePointAt, the char-array slice constructor, getChars on proven ranges, toCharArray, concat, equals, hashCode, startsWith, endsWith, the four indexOf, lastIndexOf of a character, the two substring, trim, intern of a known canonical literal, toLowerCase on ASCII with and without a Locale, split at one character, the native concrete zero-limit split, chars, getBytes of UTF-8 by the charset or one of its names and of US-ASCII by the charset, matches of a constant regular expression and toString), and any concatenation but the compiler's of Strings, chars, ints, shorts, bytes and constants: each is a named gap",
+            "the content of a long, a floating-point number or a boolean made into a String (their formatting), which has none: asking for it ends the path with no verdict. An int, a short or a byte in the compiler's concatenation, or appended to a StringBuilder, is its decimal digits",
+            "the content of a concatenation that could pass 256 code units (bmc::MAX_STRING_CONTENT): a named limit, never a truncated String",
+            "intern on a runtime String whose canonical literal is unknown, and the identity of a String made at run time beyond its being a fresh object"
+          ]
+        }
+      ]
+    },
+    "checker": {
+      "engine": "native",
+      "name": "jvmcontract's own checker (CaDiCaL)",
+      "solver": "CaDiCaL 1.9.5 (bundled)",
+      "fallback": null,
+      "sat": {
+        "solver": "CaDiCaL",
+        "version": "1.9.5",
+        "source": "bundled by the Rust crate cadical 0.1.16",
+        "configuration": [
+          "CaDiCaL's default options",
+          "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+          "the run's deadline through CaDiCaL's terminate callback",
+          "native per-call conflict limits, with deterministic termination polls for scheduling"
+        ]
+      }
+    },
+    "gap_mode": "strict",
+    "confirmation": null,
+    "vacuity": {
+      "status": "non-vacuous",
+      "basis": "harness",
+      "text": "Nothing skips an input in the domain before the calls, so the verdict is about every one of them."
+    }
+  },
+  "pair": {
+    "verdict": "verified",
+    "target": "RegressionPair#agree",
+    "domain": "pattern: String of ≤ 6 code units, or null × str: String of ≤ 6 code units, or null",
+    "assume": null,
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": null,
+    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over pattern: String of ≤ 6 code units, or null × str: String of ≤ 6 code units, or null in 11.5 s; loops unwound 16 times with unwinding assertions",
+    "problem": null,
+    "statement": "verifier/work/pair-work/harness/PropertyHarness.java",
+    "findings": [],
+    "output": "✓ RegressionPair#agree satisfies `result` on every input (jvmcontract's own checker (CaDiCaL): 1 properties proved over pattern: String of ≤ 6 code units, or null × str: String of ≤ 6 code units, or null in 11.5 s; loops unwound 16 times with unwinding assertions)\n",
+    "work": "verifier/work/pair-work",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 11.495781009,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 6,
+      "stage": null,
+      "native": {
+        "paths": 201,
+        "merges": 0,
+        "solver_calls": 753,
+        "solving_seconds": 10.235517272,
+        "gates_evaluated": 894707,
+        "evaluating_seconds": 0.02434954,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 201545,
+        "clauses": 692170,
+        "seconds": 11.4760486,
+        "loading_seconds": 0.000620857,
+        "decoding_seconds": 0.000078828,
+        "encoding_seconds": 0.802496448,
+        "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 600.0,
+          "seconds": 11.476,
+          "ended": "verified",
+          "ending": "verified",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 0.437,
+            "encoding": 0.802,
+            "solving": 10.236,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 201545,
+            "clauses": 692170
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 11.505,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 11.476,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.029
+      }
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "pattern",
+            "type": "java.lang.String",
+            "kind": "value",
+            "null": true,
+            "max_length": 6
+          },
+          {
+            "name": "str",
+            "type": "java.lang.String",
+            "kind": "value",
+            "null": true,
+            "max_length": 6
+          }
+        ],
+        "shared_arrays": false,
+        "text": "pattern: String of ≤ 6 code units, or null × str: String of ≤ 6 code units, or null"
+      },
+      "assumptions": [
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 16,
+        "max_array_length": null,
+        "complete": true,
+        "max_value_length": 6
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "25.0.5",
+        "values": [
+          {
+            "source": "jvmcontract String model 14: lib/src/bmc (Engine::string_method, on a String receiver whatever class the call names; Engine::concatenation; strings; locale; regex's split and matches; bytes' getBytes), lib/models (java.util.stream, for chars), lib/src/interp (JStr); snapshot sha256 81c91ecd5e8063ac321a932f8ce2c812b60bef0cc0cbe5a138e2f8ce8b234a01",
+            "jdk": "25.0.5",
+            "level": "tested",
+            "leaves_out": [
+              "every String method that has no record in values::OPERATIONS (the records include length, isEmpty, charAt, codePointAt, the char-array slice constructor, getChars on proven ranges, toCharArray, concat, equals, hashCode, startsWith, endsWith, the four indexOf, lastIndexOf of a character, the two substring, trim, intern of a known canonical literal, toLowerCase on ASCII with and without a Locale, split at one character, the native concrete zero-limit split, chars, getBytes of UTF-8 by the charset or one of its names and of US-ASCII by the charset, matches of a constant regular expression and toString), and any concatenation but the compiler's of Strings, chars, ints, shorts, bytes and constants: each is a named gap",
+              "the content of a long, a floating-point number or a boolean made into a String (their formatting), which has none: asking for it ends the path with no verdict. An int, a short or a byte in the compiler's concatenation, or appended to a StringBuilder, is its decimal digits",
+              "the content of a concatenation that could pass 256 code units (bmc::MAX_STRING_CONTENT): a named limit, never a truncated String",
+              "intern on a runtime String whose canonical literal is unknown, and the identity of a String made at run time beyond its being a fresh object"
+            ]
+          }
+        ]
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null,
+      "vacuity": {
+        "status": "non-vacuous",
+        "basis": "harness",
+        "text": "Nothing skips an input in the domain before the calls, so the verdict is about every one of them."
+      }
+    }
+  }
+}

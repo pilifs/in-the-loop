@@ -1,0 +1,157 @@
+{
+  "wire_version": 1,
+  "verdict": "unverifiable",
+  "target": "org.springframework.boot.actuate.metrics.web.servlet.WebMvcTags#outcome(javax.servlet.http.HttpServletResponse)",
+  "domain": "response: an implementation of HttpServletResponse that answers getStatus() (an int) with one value on every call, and no other abstract method, or null",
+  "counterexample": null,
+  "proof": null,
+  "problem": "The tool's own checker's counterexample outcome(response=HttpServletResponse{getStatus()=200}) does not reproduce: both versions give <io.micrometer.core.instrument.ImmutableTag> in the interpreter. A method the target calls is probably missing from JBMC's class path (its models cover little of the JDK beyond java.lang.Math and the integer wrappers) and was treated as returning an arbitrary value",
+  "statement": "verifier/work/harness/EquivalenceHarness.java",
+  "findings": [
+    {
+      "rule_id": "unverifiable",
+      "message": "org.springframework.boot.actuate.metrics.web.servlet.WebMvcTags#outcome(javax.servlet.http.HttpServletResponse) cannot be verified: The tool's own checker's counterexample outcome(response=HttpServletResponse{getStatus()=200}) does not reproduce: both versions give <io.micrometer.core.instrument.ImmutableTag> in the interpreter. A method the target calls is probably missing from JBMC's class path (its models cover little of the JDK beyond java.lang.Math and the integer wrappers) and was treated as returning an arbitrary value",
+      "uri": null,
+      "line": 166
+    }
+  ],
+  "output": "✗ org.springframework.boot.actuate.metrics.web.servlet.WebMvcTags#outcome(javax.servlet.http.HttpServletResponse) cannot be verified: The tool's own checker's counterexample outcome(response=HttpServletResponse{getStatus()=200}) does not reproduce: both versions give <io.micrometer.core.instrument.ImmutableTag> in the interpreter. A method the target calls is probably missing from JBMC's class path (its models cover little of the JDK beyond java.lang.Math and the integer wrappers) and was treated as returning an arbitrary value\n",
+  "work": "verifier/work",
+  "search": {
+    "engine": "native",
+    "checker": "jvmcontract's own checker (CaDiCaL)",
+    "seconds": 0.011917407,
+    "properties": 1,
+    "unwind": 16,
+    "max_array_length": 8,
+    "stage": "[-100000:100000]",
+    "native": {
+      "paths": 9,
+      "merges": 0,
+      "solver_calls": 20,
+      "solving_seconds": 0.000318058,
+      "gates_evaluated": 415,
+      "evaluating_seconds": 0.000021329,
+      "divisions": 0,
+      "divisions_built": 0,
+      "multiplications": 0,
+      "multiplications_built": 0,
+      "variables": 487,
+      "clauses": 1360,
+      "seconds": 0.010994894,
+      "loading_seconds": 0.00133147,
+      "decoding_seconds": 0.000209173,
+      "encoding_seconds": 0.000546941,
+      "witness_seconds": 0.000011771
+    },
+    "gap_mode": "strict",
+    "deadline_seconds": 600.0,
+    "runs": [
+      {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.011,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+          "loading": 0.001,
+          "lowering": 0.0,
+          "symbolic": 0.009,
+          "encoding": 0.001,
+          "solving": 0.0,
+          "trace": 0.0,
+          "other": 0.0
+        },
+        "formula": {
+          "variables": 487,
+          "clauses": 1360
+        }
+      }
+    ],
+    "phases": {
+      "seconds": 0.056,
+      "setup": 0.0,
+      "harness": 0.0,
+      "gaps": 0.0,
+      "contracts": 0.0,
+      "runs": 0.011,
+      "replay": 0.007,
+      "jvm": 0.0,
+      "other": 0.037
+    }
+  },
+  "replay": {
+    "by": "interpreter",
+    "reproduced": false
+  },
+  "stated": {
+    "kind": "regression",
+    "domain": {
+      "parameters": [
+        {
+          "name": "response",
+          "type": "javax.servlet.http.HttpServletResponse",
+          "kind": "object",
+          "null": true,
+          "components": [
+            "getStatus(): int"
+          ]
+        }
+      ],
+      "shared_arrays": false,
+      "text": "response: an implementation of HttpServletResponse that answers getStatus() (an int) with one value on every call, and no other abstract method, or null",
+      "input_objects": [
+        1,
+        1
+      ]
+    },
+    "assumptions": [
+      {
+        "kind": "environment",
+        "text": "response is an implementation of javax.servlet.http.HttpServletResponse the check gives: getStatus() returns one value, the same on every call, and throws nothing, and it answers no other abstract method; both versions are given one of the same values, and an implementation that answers a call another way (a value that changes between calls, an exception) is outside the statement",
+        "basis": "harness"
+      },
+      {
+        "kind": "initialization",
+        "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+        "basis": "engine"
+      }
+    ],
+    "observations": {
+      "result": "the result, equal in both versions",
+      "exceptions": "whether it throws, and which of 15 exception classes it throws (NumberFormatException, ArithmeticException, NullPointerException and the rest; another class counts as the first of them it is an instance of), the same in both versions; the message and the exception's state are not compared"
+    },
+    "bounds": {
+      "unwind": 16,
+      "max_array_length": null,
+      "complete": false
+    },
+    "models": {
+      "used": true,
+      "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+      "classes": 40,
+      "jdk": "25.0.5"
+    },
+    "checker": {
+      "engine": "native",
+      "name": "jvmcontract's own checker (CaDiCaL)",
+      "solver": "CaDiCaL 1.9.5 (bundled)",
+      "fallback": null,
+      "sat": {
+        "solver": "CaDiCaL",
+        "version": "1.9.5",
+        "source": "bundled by the Rust crate cadical 0.1.16",
+        "configuration": [
+          "CaDiCaL's default options",
+          "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+          "the run's deadline through CaDiCaL's terminate callback",
+          "native per-call conflict limits, with deterministic termination polls for scheduling"
+        ]
+      }
+    },
+    "gap_mode": "strict",
+    "confirmation": null
+  }
+}

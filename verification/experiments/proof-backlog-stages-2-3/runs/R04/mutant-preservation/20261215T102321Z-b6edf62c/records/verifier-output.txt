@@ -1,0 +1,8 @@
+note: checked as a property of the pair of versions: RegressionPair.agree (verifier/work/pair/RegressionPair.java) calls the previous version's org.springframework.util.PatternMatchUtils#simpleMatch(java.lang.String, java.lang.String), relocated under `before`, and then the new one's on the same inputs, each array argument a copy of its own, and returns whether they returned equal results or threw exceptions of classes of one name, implementing the same interfaces, that extend classes of one name up to Object (a copy's class being its own); an exception's message, cause and own fields are not compared. Each starts as if it ran alone: the scope, the previous version and the new one each from a fresh state of the static fields, the classes' initialization and the default locale
+✗ org.springframework.util.PatternMatchUtils#simpleMatch(java.lang.String, java.lang.String): the two versions differ on simpleMatch(pattern="a*", str="\u0014") (the pair's property, below, returns false on it)
+✗ Property of RegressionPair#agree violated: `result`:
+  agree(pattern="a*", str="\u0014")
+    outcome: false
+  (found by jvmcontract's own checker (CaDiCaL) in 0.4 s searching inputs in [-100000:100000] as agree(pattern="\u0014*\u0014*\u0014*", str="\u8014\u0014\u0014\u0014\u0014\u0014"), shrunk to the input above in 28 interpreter runs, replayed in the interpreter; domain pattern: String of ≤ 6 code units, or null × str: String of ≤ 6 code units, or null)
+
+The input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.

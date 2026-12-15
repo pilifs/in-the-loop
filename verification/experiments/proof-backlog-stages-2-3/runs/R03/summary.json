@@ -1,0 +1,76 @@
+{
+  "card": "R03",
+  "job": "20261215-100400-backlog-23-mirrors-r03-be5a4cc6",
+  "source": "46be4ee88251bed6e0c23ff549f67240e569cf7e",
+  "product": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e",
+  "tasks": {
+    "preservation": {
+      "inputsKey": "fd59002cddc097ff5c1c10d2e6341552d9cbd5d1430933d55229f8fde97d0d77",
+      "claim": "98f4a389c1ccd7ff",
+      "expected": "established",
+      "execution": "20261215T102309Z-60c413b6",
+      "started": true,
+      "seconds": 0.053,
+      "usage": {
+        "cpuSeconds": 0.0498,
+        "peakRssBytes": 65298432,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+      },
+      "firstBlocker": null,
+      "status": "established",
+      "receipt": "preservation/20261215T102309Z-60c413b6/result.json",
+      "sha256": "e53fe69547add28253418b380d062e491d78f42af64cb0d8b2f709cd1f4cdd34"
+    },
+    "finite-outcome-before": {
+      "inputsKey": "9d78b1c576839528a5f171e0fe4159152673deaf82ea6f2753146984341c7df3",
+      "claim": "46b0bb5f1f51a112",
+      "expected": "established",
+      "execution": "20261215T102316Z-b5b90593",
+      "started": true,
+      "seconds": 0.031,
+      "usage": {
+        "cpuSeconds": 0.0274,
+        "peakRssBytes": 77250560,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+      },
+      "firstBlocker": null,
+      "status": "established",
+      "receipt": "finite-outcome-before/20261215T102316Z-b5b90593/result.json",
+      "sha256": "edd77ab1553e20b60d7bf4e642329bfc3440e5cf66c48f17a5d6f8328d512779"
+    },
+    "finite-outcome-after": {
+      "inputsKey": "f4d21d2fa558eba46dbb182fd69a11fb990d903c386cd153f17038d40dac79d8",
+      "claim": "46b0bb5f1f51a112",
+      "expected": "established",
+      "execution": "20261215T102317Z-969d0a10",
+      "started": true,
+      "seconds": 0.032,
+      "usage": {
+        "cpuSeconds": 0.0261,
+        "peakRssBytes": 77250560,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+      },
+      "firstBlocker": null,
+      "status": "established",
+      "receipt": "finite-outcome-after/20261215T102317Z-969d0a10/result.json",
+      "sha256": "9d796537037e5b3cc43a838da896adecd7d3a8a056441aaebcd973b6a8f005c7"
+    },
+    "mutant-preservation": {
+      "inputsKey": "17554e4ab539a36b8637a0803083f5131af2bd0b8817c863e760a3803e6a95c1",
+      "claim": "98f4a389c1ccd7ff",
+      "expected": "refuted",
+      "execution": "20261215T102318Z-8003335a",
+      "started": true,
+      "seconds": 0.062,
+      "usage": {
+        "cpuSeconds": 0.0605,
+        "peakRssBytes": 77250560,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+      },
+      "firstBlocker": "The tool's own checker's counterexample outcome(response=HttpServletResponse{getStatus()=200}) does not reproduce: both versions give <io.micrometer.core.instrument.ImmutableTag> in the interpreter. A method the target calls is probably missing from JBMC's class path (its models cover little of the JDK beyond java.lang.Math and the integer wrappers) and was treated as returning an arbitrary value",
+      "status": "unresolved",
+      "receipt": "mutant-preservation/20261215T102318Z-8003335a/result.json",
+      "sha256": "bdf5f6d91a0675d82e64018807756be77b331e6eca446b485df9d4a76e8a5b34"
+    }
+  }
+}

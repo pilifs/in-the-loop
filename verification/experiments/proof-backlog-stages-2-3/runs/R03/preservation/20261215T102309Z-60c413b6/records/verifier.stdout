@@ -1,0 +1,174 @@
+{
+  "wire_version": 1,
+  "verdict": "verified",
+  "target": "org.springframework.boot.actuate.metrics.web.servlet.WebMvcTags#outcome(javax.servlet.http.HttpServletResponse)",
+  "domain": "response: an implementation of HttpServletResponse that answers getStatus() (an int) with one value on every call, and no other abstract method, or null",
+  "counterexample": null,
+  "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over response: an implementation of HttpServletResponse that answers getStatus() (an int) with one value on every call, and no other abstract method, or null in 0.0 s; loops unwound 16 times with unwinding assertions",
+  "problem": null,
+  "statement": "verifier/work/harness/EquivalenceHarness.java",
+  "findings": [],
+  "output": "✓ org.springframework.boot.actuate.metrics.web.servlet.WebMvcTags#outcome(javax.servlet.http.HttpServletResponse) behaves as before on every input (jvmcontract's own checker (CaDiCaL): 1 properties proved over response: an implementation of HttpServletResponse that answers getStatus() (an int) with one value on every call, and no other abstract method, or null in 0.0 s; loops unwound 16 times with unwinding assertions)\n  not vacuous: outcome(response=HttpServletResponse{getStatus()=15}) reaches the calls\n",
+  "work": "verifier/work",
+  "search": {
+    "engine": "native",
+    "checker": "jvmcontract's own checker (CaDiCaL)",
+    "seconds": 0.013401967,
+    "properties": 1,
+    "unwind": 16,
+    "max_array_length": 8,
+    "stage": null,
+    "native": {
+      "paths": 8,
+      "merges": 0,
+      "solver_calls": 37,
+      "solving_seconds": 0.00410235,
+      "gates_evaluated": 1366,
+      "evaluating_seconds": 0.000044504,
+      "divisions": 1,
+      "divisions_built": 1,
+      "multiplications": 0,
+      "multiplications_built": 0,
+      "variables": 4001,
+      "clauses": 13546,
+      "seconds": 0.012625539,
+      "loading_seconds": 0.000650991,
+      "decoding_seconds": 0.000191091,
+      "encoding_seconds": 0.002490306,
+      "witness_seconds": 0.0
+    },
+    "gap_mode": "strict",
+    "deadline_seconds": 600.0,
+    "runs": [
+      {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.013,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+          "loading": 0.001,
+          "lowering": 0.0,
+          "symbolic": 0.005,
+          "encoding": 0.002,
+          "solving": 0.004,
+          "trace": 0.0,
+          "other": 0.0
+        },
+        "formula": {
+          "variables": 4001,
+          "clauses": 13546
+        }
+      },
+      {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 599.987,
+        "seconds": 0.003,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+          "loading": 0.0,
+          "lowering": 0.0,
+          "symbolic": 0.003,
+          "encoding": 0.0,
+          "solving": 0.0,
+          "trace": 0.0,
+          "other": 0.0
+        },
+        "formula": {
+          "variables": 69,
+          "clauses": 106
+        }
+      }
+    ],
+    "phases": {
+      "seconds": 0.046,
+      "setup": 0.0,
+      "harness": 0.0,
+      "gaps": 0.0,
+      "contracts": 0.0,
+      "runs": 0.016,
+      "replay": 0.0,
+      "jvm": 0.0,
+      "other": 0.03
+    }
+  },
+  "stated": {
+    "kind": "regression",
+    "domain": {
+      "parameters": [
+        {
+          "name": "response",
+          "type": "javax.servlet.http.HttpServletResponse",
+          "kind": "object",
+          "null": true,
+          "components": [
+            "getStatus(): int"
+          ]
+        }
+      ],
+      "shared_arrays": false,
+      "text": "response: an implementation of HttpServletResponse that answers getStatus() (an int) with one value on every call, and no other abstract method, or null",
+      "input_objects": [
+        1,
+        1
+      ]
+    },
+    "assumptions": [
+      {
+        "kind": "environment",
+        "text": "response is an implementation of javax.servlet.http.HttpServletResponse the check gives: getStatus() returns one value, the same on every call, and throws nothing, and it answers no other abstract method; both versions are given one of the same values, and an implementation that answers a call another way (a value that changes between calls, an exception) is outside the statement",
+        "basis": "harness"
+      },
+      {
+        "kind": "initialization",
+        "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+        "basis": "engine"
+      }
+    ],
+    "observations": {
+      "result": "the result, equal in both versions",
+      "exceptions": "whether it throws, and which of 15 exception classes it throws (NumberFormatException, ArithmeticException, NullPointerException and the rest; another class counts as the first of them it is an instance of), the same in both versions; the message and the exception's state are not compared"
+    },
+    "bounds": {
+      "unwind": 16,
+      "max_array_length": null,
+      "complete": true
+    },
+    "models": {
+      "used": true,
+      "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+      "classes": 40,
+      "jdk": "25.0.5"
+    },
+    "checker": {
+      "engine": "native",
+      "name": "jvmcontract's own checker (CaDiCaL)",
+      "solver": "CaDiCaL 1.9.5 (bundled)",
+      "fallback": null,
+      "sat": {
+        "solver": "CaDiCaL",
+        "version": "1.9.5",
+        "source": "bundled by the Rust crate cadical 0.1.16",
+        "configuration": [
+          "CaDiCaL's default options",
+          "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+          "the run's deadline through CaDiCaL's terminate callback",
+          "native per-call conflict limits, with deterministic termination polls for scheduling"
+        ]
+      }
+    },
+    "gap_mode": "strict",
+    "confirmation": null,
+    "vacuity": {
+      "status": "non-vacuous",
+      "basis": "probe",
+      "text": "Some input in the domain reaches the calls: the tool's own checker found outcome(response=HttpServletResponse{getStatus()=15}).",
+      "witness": "outcome(response=HttpServletResponse{getStatus()=15})"
+    }
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "655d4a95f7fa5de0",
+    "format": 1,
+    "example": "306",
+    "statement": {
+      "approach": "target",
+      "task": "mutant-preservation",
+      "kind": "equivalence",
+      "relation": "preservation",
+      "target": "org.springframework.util.PatternMatchUtils#simpleMatch(Ljava/lang/String;Ljava/lang/String;)Z",
+      "revisions": [
+        "release-after",
+        "mutant"
+      ],
+      "expected": "refuted",
+      "gaps": "strict",
+      "claim": {
+        "task": "mutant-preservation",
+        "kind": "equivalence",
+        "relation": "preservation",
+        "target": "org.springframework.util.PatternMatchUtils#simpleMatch(Ljava/lang/String;Ljava/lang/String;)Z",
+        "file": "claims/simple-match-preservation.json",
+        "sha256": "a1687c4fcd05a1a1a47b8d0ef383c4490e1e247c2d673cca7c12f84ec3d17073",
+        "property": "simple-match-decision-preserved",
+        "claimKind": "preservation",
+        "statement": "Decision preservation of PatternMatchUtils.simpleMatch(String pattern, String str) between spring-core 5.3.6 and 5.3.7 (the commits 27bfcbbc and db9a10bf, whose PatternMatchUtils.java the two releases carry unchanged): for every pattern and every str, each null or a String of at most 6 UTF-16 code units, every code unit any of the 65,536 values (an isolated surrogate, a NUL and '*' included), both revisions return the same boolean, or throw the same exception class. No allowed-change region: the patch is meant to change no decision. Nothing about case, locale or Unicode normalization is claimed; the method compares code units, and so does the claim.",
+        "assume": null,
+        "assert": null,
+        "throws": [],
+        "nullable": [
+          "pattern",
+          "str"
+        ],
+        "mayAlias": [],
+        "observations": [
+          "result",
+          "exception"
+        ],
+        "assumptions": [
+          {
+            "text": "maxArrayLength bounds each String's length in UTF-16 code units, as the tool's own checker reads it for a String parameter (lib/README.md: a String of at most the check's bound of code units, never cut to it).",
+            "basis": "The bound is part of the claim, frozen here before any attempt. 6 holds every probe shape of the brief except abcdef and xbcdef (replay only): a prefix of 3 before a star and 3 after it, two stars, and a supplementary character's surrogate pair beside a star. A proof over unbounded strings, by induction, is a separate and stronger claim."
+          },
+          {
+            "text": "unwind 16 covers the loop and the recursion at this bound: each recursive call drops at least one code unit of pattern (the prefix branch drops firstIndex >= 1, the leading-star branches drop the star or more), so the recursion is at most 7 deep, and the while loop over str.indexOf(part) runs at most 7 times per call.",
+            "basis": "Read from the method's source at both revisions (the recursion and loop structure is identical: the patch changes one expression). An unwinding the check can't complete leaves the attempt unresolved, never established."
+          },
+          {
+            "text": "The JDK's String methods simpleMatch calls (indexOf, substring, startsWith, endsWith, equals, length, isEmpty) behave as java.lang.String specifies, on the JDK each attempt names.",
+            "basis": "Both revisions call the same JDK; the claim compares them, and needs no model of these methods beyond what the checker states it reproduces, models or refuses (a gap under gaps strict is a refusal, not an assumption)."
+          }
+        ],
+        "allowedChange": null,
+        "bounds": {
+          "unwind": 16,
+          "maxArrayLength": 6
+        },
+        "explicitBounds": {
+          "maxArrayLength": 6,
+          "unwind": 16
+        },
+        "defaultBounds": [],
+        "models": [],
+        "plan": null,
+        "contracts": null,
+        "gaps": "strict",
+        "parent": null,
+        "controls": [
+          {
+            "id": "glob-oracle",
+            "kind": "oracle",
+            "path": "controls/oracle.py",
+            "sha256": "3d05048ef5ecbb6ed83027eafe55484f689454bbc33fd847f673e3984054ef6e"
+          },
+          {
+            "id": "simple-match-driver",
+            "kind": "driver",
+            "path": "replay/driver/inloop/p306/SimpleMatchDriver.java",
+            "sha256": "10a3b5ab4d540c53c88016650bde0a55b085d254f3422a1d03e92aa4f957ee5d"
+          },
+          {
+            "id": "simple-match-probes",
+            "kind": "probe",
+            "path": "replay/probes.json",
+            "sha256": "8b93ee3749c64689adece5462e7bb24e191f3e861152e02bc7ce903678264218"
+          },
+          {
+            "id": "drop-prefix-mutant",
+            "kind": "mutation",
+            "path": "controls/drop-prefix.patch",
+            "sha256": "f80139f3d9096689d7ea56b439ea5b192f6366355c5b3389f29a858697aa4734"
+          }
+        ],
+        "key": "51d7f1127b4df870"
+      }
+    },
+    "scope": {
+      "maxArrayLength": 6,
+      "intendedInputs": null
+    },
+    "inputs": {
+      "patch": null,
+      "before": null,
+      "after": null,
+      "dependencies": "pinned in target.dependencies"
+    },
+    "target": {
+      "task": "mutant-preservation",
+      "sidecar": "4c040b837cc2f6943d2256d776f9ae05d56c43819790ad270cee6df634afd17a",
+      "revisions": {
+        "release-after": "b1280ffeaaa3d666606fbe92f34219303fa5bbd7",
+        "mutant": "b1280ffeaaa3d666606fbe92f34219303fa5bbd7"
+      },
+      "dependencies": [
+        {
+          "revision": "release-after",
+          "position": 0,
+          "role": "driver",
+          "sha256": "e86c2ba709619d343f8fadf3c3d0212cab2f59cc8c262e8034c037ea385d5656"
+        },
+        {
+          "revision": "release-after",
+          "position": 1,
+          "role": "original",
+          "sha256": "cfb42af01d4796e567f0e64be439712551e0909f576ecae61dacf502f6b1a3e8",
+          "coordinates": "org.springframework:spring-core:5.3.7"
+        },
+        {
+          "revision": "release-after",
+          "position": 2,
+          "role": "dependency",
+          "sha256": "f7422de77287703879f04ad32df4fe8e24eee882654da34cd10121aaca1ef6aa",
+          "coordinates": "org.springframework:spring-jcl:5.3.7"
+        },
+        {
+          "revision": "mutant",
+          "position": 0,
+          "role": "driver",
+          "sha256": "e86c2ba709619d343f8fadf3c3d0212cab2f59cc8c262e8034c037ea385d5656"
+        },
+        {
+          "revision": "mutant",
+          "position": 1,
+          "role": "original",
+          "sha256": "329cbf4b83b1e7601a6bc57a160d4ef2e4cfa7c113c3e93d3d79145725545ff2"
+        },
+        {
+          "revision": "mutant",
+          "position": 2,
+          "role": "dependency",
+          "sha256": "f7422de77287703879f04ad32df4fe8e24eee882654da34cd10121aaca1ef6aa",
+          "coordinates": "org.springframework:spring-jcl:5.3.7"
+        }
+      ],
+      "jdks": [
+        "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "openjdk version \"25.0.5\" 2026-10-20 LTS"
+      ],
+      "files": {
+        "claims/simple-match-preservation.json": "a1687c4fcd05a1a1a47b8d0ef383c4490e1e247c2d673cca7c12f84ec3d17073",
+        "controls/drop-prefix.patch": "f80139f3d9096689d7ea56b439ea5b192f6366355c5b3389f29a858697aa4734",
+        "controls/oracle.py": "3d05048ef5ecbb6ed83027eafe55484f689454bbc33fd847f673e3984054ef6e",
+        "replay/driver/inloop/p306/SimpleMatchDriver.java": "10a3b5ab4d540c53c88016650bde0a55b085d254f3422a1d03e92aa4f957ee5d",
+        "replay/probes.json": "8b93ee3749c64689adece5462e7bb24e191f3e861152e02bc7ce903678264218"
+      },
+      "claimKey": "51d7f1127b4df870"
+    }
+  },
+  "attempt": {
+    "id": "20261215T102321Z-b6edf62c",
+    "claim": "655d4a95f7fa5de0",
+    "startedAt": "2026-12-15T10:23:21+00:00",
+    "seconds": 1.4,
+    "engine": "native",
+    "options": [
+      "equivalence",
+      "--before",
+      "prepare/release-after/lib/org.springframework/spring-core-5.3.7.jar",
+      "--after",
+      "prepare/mutant/mutant/spring-core-5.3.7.jar",
+      "--target",
+      "org.springframework.util.PatternMatchUtils#simpleMatch(java.lang.String, java.lang.String)",
+      "--classpath",
+      "prepare/mutant/lib/org.springframework/spring-jcl-5.3.7.jar",
+      "--nullable",
+      "pattern",
+      "--nullable",
+      "str",
+      "--engine",
+      "native",
+      "--gaps",
+      "strict",
+      "--unwind",
+      "16",
+      "--max-array-length",
+      "6",
+      "--timeout",
+      "600",
+      "--work",
+      "verifier/work",
+      "--report",
+      "verifier/report",
+      "--json"
+    ],
+    "tools": {
+      "java": "openjdk version \"21.0.13\" 2026-10-20 LTS; openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "jvmcontract": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e"
+    },
+    "bytecode": {
+      "before": {
+        "sha256": "f566d535cea67dea486f525e582e6aa864efeb5c07d3f3fe0924dde4d41dddf4",
+        "files": 1
+      },
+      "after": {
+        "sha256": "5ef859edc989e11e9c4fb57606774cc36121145af7097da427697a83da10463e",
+        "files": 1
+      }
+    },
+    "pipeline": {
+      "jobId": "20261215-100400-backlog-23-mirrors-r04-53838ff8",
+      "sourceCommit": "46be4ee88251bed6e0c23ff549f67240e569cf7e",
+      "workdir": "/srv/in-the-loop/proof-data/work/20261215-100400-backlog-23-mirrors-r04-53838ff8/20261215-100400-backlog-23-mirrors-r04-53838ff8.001.db445c/work"
+    },
+    "execution": {
+      "status": "invalid-output",
+      "exitCode": 1,
+      "reason": "the verifier exited with code 1, but its output shows no violation the runner can read and no reason it cannot be verified"
+    },
+    "stages": [
+      {
+        "name": "jvm-control release-after on JDK 21",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.064,
+        "stdout": "records/control-release-after-jdk21.stdout",
+        "stderr": "records/control-release-after-jdk21.stderr"
+      },
+      {
+        "name": "jvm-control release-after on JDK 25",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.064,
+        "stdout": "records/control-release-after-jdk25.stdout",
+        "stderr": "records/control-release-after-jdk25.stderr"
+      },
+      {
+        "name": "jvm-control mutant on JDK 21",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.064,
+        "stdout": "records/control-mutant-jdk21.stdout",
+        "stderr": "records/control-mutant-jdk21.stderr"
+      },
+      {
+        "name": "jvm-control mutant on JDK 25",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.064,
+        "stdout": "records/control-mutant-jdk25.stdout",
+        "stderr": "records/control-mutant-jdk25.stderr"
+      },
+      {
+        "name": "verifier mutant on JDK 25",
+        "status": "exited",
+        "exitCode": 1,
+        "seconds": 1.142,
+        "stdout": "records/verifier.stdout",
+        "stderr": "records/verifier.stderr"
+      }
+    ],
+    "workspace": null,
+    "exploration": {
+      "unwind": 16,
+      "maxArrayLength": 6,
+      "complete": false
+    }
+  },
+  "conclusion": {
+    "claim": "655d4a95f7fa5de0",
+    "attempt": "20261215T102321Z-b6edf62c",
+    "status": null,
+    "vacuous": false,
+    "expectation": "not-evaluable",
+    "obligations": [],
+    "label": "⚠ No verdict: the verifier exited with code 1, but its output shows no violation the runner can read and no reason it cannot be verified",
+    "obligationKeys": {}
+  },
+  "evidence": {
+    "existingTests": null,
+    "before": {
+      "file": "target.json",
+      "startLine": 30,
+      "code": "\"release-after\": {"
+    },
+    "after": {
+      "file": "target.json",
+      "startLine": 36,
+      "code": "\"mutant\": {"
+    },
+    "casesTotal": null,
+    "purityViolations": [],
+    "trustedCalls": [],
+    "sarif": null,
+    "output": "records/verifier-output.txt",
+    "statement": null,
+    "counterexamples": [],
+    "proof": null,
+    "problem": "the verifier exited with code 1, but its output shows no violation the runner can read and no reason it cannot be verified",
+    "domain": null,
+    "replay": null
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "records/execution.json",
+        "sha256": "884419386a1bf76d94f1be9c01b546be4070301ce78b7b7662b4d3357f15ef49",
+        "bytes": 82230
+      },
+      {
+        "path": "records/verifier-output.txt",
+        "sha256": "36306f0e6fe87e0f085dd3af4346bf9fa6b7e795e0b1e7a1bc3680df6af5678f",
+        "bytes": 1714
+      },
+      {
+        "path": "records/streams.json",
+        "sha256": "c261e0d570d46ceb3f74fbb8a723e4fc55b154ae5ba4e37a9538af7b81146a79",
+        "bytes": 4137
+      },
+      {
+        "path": "records/control-release-after-jdk21.stdout",
+        "sha256": "a4d58e887dbdd220d9999dc8253d106e14a7c88120101540a240da48ba50d7b5",
+        "bytes": 3410
+      },
+      {
+        "path": "records/control-release-after-jdk21.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/controls.json",
+        "sha256": "082acc34aeb30374d178d35a5d5d5563d7f1c29f0c368a6fbd1e485217217233",
+        "bytes": 44407
+      },
+      {
+        "path": "records/control-release-after-jdk25.stdout",
+        "sha256": "a4d58e887dbdd220d9999dc8253d106e14a7c88120101540a240da48ba50d7b5",
+        "bytes": 3410
+      },
+      {
+        "path": "records/control-release-after-jdk25.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/control-mutant-jdk21.stdout",
+        "sha256": "4b991de2684e9e23cc55024c2a062154bd5e370fd958dd95dd4fab454929dc2e",
+        "bytes": 3404
+      },
+      {
+        "path": "records/control-mutant-jdk21.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/control-mutant-jdk25.stdout",
+        "sha256": "4b991de2684e9e23cc55024c2a062154bd5e370fd958dd95dd4fab454929dc2e",
+        "bytes": 3404
+      },
+      {
+        "path": "records/control-mutant-jdk25.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/verifier.stdout",
+        "sha256": "0705a37ad64ca8600d10cb8af71fd7edb99ddf9dda90d5930e4aff15586cf52a",
+        "bytes": 17677
+      },
+      {
+        "path": "records/verifier.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/verifier.json",
+        "sha256": "d880cac4a2dc01416a8cce0a40b102334bbaa983f637af44293b5aea946ee865",
+        "bytes": 35305
+      }
+    ]
+  }
+}

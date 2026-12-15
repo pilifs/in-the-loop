@@ -1,0 +1,456 @@
+{
+  "schema": "target-execution/v1",
+  "id": "20261215T102307Z-030febf5",
+  "task": "preservation",
+  "claimKey": "51d7f1127b4df870",
+  "revisions": [
+    "release-before",
+    "release-after"
+  ],
+  "startedAt": "2026-12-15T10:23:07.012542+00:00",
+  "retryOf": null,
+  "retryBinding": null,
+  "budget": {
+    "checkerSeconds": 600
+  },
+  "strategy": {
+    "engine": "native",
+    "gaps": "strict"
+  },
+  "host": {
+    "machine": "x86_64",
+    "kernel": "7.0.0-43-generic",
+    "node": "claude-vm"
+  },
+  "job": "20261215-100400-backlog-23-mirrors-r04-53838ff8",
+  "sourceCommit": "46be4ee88251bed6e0c23ff549f67240e569cf7e",
+  "cache": "fresh verifier work directory",
+  "stages": [
+    {
+      "stage": "planned",
+      "elapsedSeconds": 0.0
+    },
+    {
+      "stage": "revision-prepared",
+      "elapsedSeconds": 0.8581
+    },
+    {
+      "stage": "artifacts-ready",
+      "elapsedSeconds": 1.605
+    },
+    {
+      "stage": "controls-returned",
+      "elapsedSeconds": 2.131
+    },
+    {
+      "stage": "invocation-bound",
+      "elapsedSeconds": 2.2548
+    },
+    {
+      "stage": "checker-returned",
+      "elapsedSeconds": 14.5324
+    },
+    {
+      "stage": "receipt-published",
+      "elapsedSeconds": 14.7316
+    }
+  ],
+  "status": "completed",
+  "lastCompletedStage": "receipt-published",
+  "bindings": {
+    "release-before": {
+      "revision": "83c6d100950221189d5d6001d3b2e806213f3a98",
+      "target": {
+        "class": "org.springframework.util.PatternMatchUtils",
+        "method": "simpleMatch",
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Z",
+        "loadedFrom": "lib/org.springframework/spring-core-5.3.6.jar",
+        "classSha256": "4391ec8db4945332e0373219320cd1e7b67f3294fbb9ca5a31da6f14f69f1fbc"
+      },
+      "jdk": {
+        "feature": "21",
+        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "e86c2ba709619d343f8fadf3c3d0212cab2f59cc8c262e8034c037ea385d5656",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from replay/driver"
+        },
+        {
+          "path": "lib/org.springframework/spring-core-5.3.6.jar",
+          "sha256": "7d789153c82b2225f640261b2644fb60decafc6d5c01b9386f3e4e978231f46c",
+          "role": "original",
+          "coordinates": "org.springframework:spring-core:5.3.6",
+          "origin": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/5.3.6/spring-core-5.3.6.jar"
+        },
+        {
+          "path": "lib/org.springframework/spring-jcl-5.3.6.jar",
+          "sha256": "9d56d08d322314793842355b79f860adad3688c6035ef9eded63fd9a0d29c489",
+          "role": "dependency",
+          "coordinates": "org.springframework:spring-jcl:5.3.6",
+          "origin": "https://repo.maven.apache.org/maven2/org/springframework/spring-jcl/5.3.6/spring-jcl-5.3.6.jar"
+        }
+      ]
+    },
+    "release-after": {
+      "revision": "b1280ffeaaa3d666606fbe92f34219303fa5bbd7",
+      "target": {
+        "class": "org.springframework.util.PatternMatchUtils",
+        "method": "simpleMatch",
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Z",
+        "loadedFrom": "lib/org.springframework/spring-core-5.3.7.jar",
+        "classSha256": "0c1ac5ea56849798dbfaab8947e77be665eb44add955001e3b8fa1bec7ade442"
+      },
+      "jdk": {
+        "feature": "21",
+        "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+        "home": "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "release": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        }
+      },
+      "classpath": [
+        {
+          "path": "driver.jar",
+          "sha256": "e86c2ba709619d343f8fadf3c3d0212cab2f59cc8c262e8034c037ea385d5656",
+          "role": "driver",
+          "coordinates": null,
+          "origin": "built from replay/driver"
+        },
+        {
+          "path": "lib/org.springframework/spring-core-5.3.7.jar",
+          "sha256": "cfb42af01d4796e567f0e64be439712551e0909f576ecae61dacf502f6b1a3e8",
+          "role": "original",
+          "coordinates": "org.springframework:spring-core:5.3.7",
+          "origin": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/5.3.7/spring-core-5.3.7.jar"
+        },
+        {
+          "path": "lib/org.springframework/spring-jcl-5.3.7.jar",
+          "sha256": "f7422de77287703879f04ad32df4fe8e24eee882654da34cd10121aaca1ef6aa",
+          "role": "dependency",
+          "coordinates": "org.springframework:spring-jcl:5.3.7",
+          "origin": "https://repo.maven.apache.org/maven2/org/springframework/spring-jcl/5.3.7/spring-jcl-5.3.7.jar"
+        }
+      ]
+    }
+  },
+  "bindingId": "43865b20efa610834d881370e1bb434c140831e761ff9d8bee5d2683f22e1a84",
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+    "equivalence",
+    "--before",
+    "prepare/release-before/lib/org.springframework/spring-core-5.3.6.jar",
+    "--after",
+    "prepare/release-after/lib/org.springframework/spring-core-5.3.7.jar",
+    "--target",
+    "org.springframework.util.PatternMatchUtils#simpleMatch(java.lang.String, java.lang.String)",
+    "--classpath",
+    "prepare/release-after/lib/org.springframework/spring-jcl-5.3.7.jar",
+    "--before-classpath",
+    "prepare/release-before/lib/org.springframework/spring-jcl-5.3.6.jar",
+    "--nullable",
+    "pattern",
+    "--nullable",
+    "str",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--unwind",
+    "16",
+    "--max-array-length",
+    "6",
+    "--timeout",
+    "600",
+    "--work",
+    "verifier/work",
+    "--report",
+    "verifier/report",
+    "--json"
+  ],
+  "checker": {
+    "jvmcontract": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e",
+    "commit": "46be4ee88251bed6e0c23ff549f67240e569cf7e",
+    "libTree": "c547288867c13e395b351e6b2923b36570cfc359",
+    "command": "equivalence",
+    "jdk": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+    "jdkFeature": "25",
+    "jdkHome": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "jdkRelease": {
+      "JAVA_VERSION": "25.0.5",
+      "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-25.0.5+8",
+      "OS_ARCH": "x86_64"
+    },
+    "engine": "native",
+    "gaps": "strict",
+    "bounds": {
+      "unwind": 16,
+      "maxArrayLength": 6
+    },
+    "timeout": 600,
+    "scope": {
+      "label": "original-bytecode",
+      "meaning": "the selected method's original bytecode, as published or built from the pinned source, called directly; the adapter and driver are not on the verifier's classpath",
+      "method": "org.springframework.util.PatternMatchUtils#simpleMatch(Ljava/lang/String;Ljava/lang/String;)Z",
+      "revisions": {
+        "release-before": {
+          "commit": "83c6d100950221189d5d6001d3b2e806213f3a98",
+          "loadedFrom": "lib/org.springframework/spring-core-5.3.6.jar",
+          "classSha256": "4391ec8db4945332e0373219320cd1e7b67f3294fbb9ca5a31da6f14f69f1fbc",
+          "origin": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/5.3.6/spring-core-5.3.6.jar",
+          "parameters": {
+            "names": [
+              "pattern",
+              "str"
+            ],
+            "recordedIn": "LocalVariableTable"
+          }
+        },
+        "release-after": {
+          "commit": "b1280ffeaaa3d666606fbe92f34219303fa5bbd7",
+          "loadedFrom": "lib/org.springframework/spring-core-5.3.7.jar",
+          "classSha256": "0c1ac5ea56849798dbfaab8947e77be665eb44add955001e3b8fa1bec7ade442",
+          "origin": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/5.3.7/spring-core-5.3.7.jar",
+          "parameters": {
+            "names": [
+              "pattern",
+              "str"
+            ],
+            "recordedIn": "LocalVariableTable"
+          }
+        }
+      },
+      "adapter": "not on the verifier's classpath: the verifier calls the selected original method itself; the adapter serves the concrete controls",
+      "models": [],
+      "assumptions": [
+        {
+          "text": "maxArrayLength bounds each String's length in UTF-16 code units, as the tool's own checker reads it for a String parameter (lib/README.md: a String of at most the check's bound of code units, never cut to it).",
+          "basis": "The bound is part of the claim, frozen here before any attempt. 6 holds every probe shape of the brief except abcdef and xbcdef (replay only): a prefix of 3 before a star and 3 after it, two stars, and a supplementary character's surrogate pair beside a star. A proof over unbounded strings, by induction, is a separate and stronger claim."
+        },
+        {
+          "text": "unwind 16 covers the loop and the recursion at this bound: each recursive call drops at least one code unit of pattern (the prefix branch drops firstIndex >= 1, the leading-star branches drop the star or more), so the recursion is at most 7 deep, and the while loop over str.indexOf(part) runs at most 7 times per call.",
+          "basis": "Read from the method's source at both revisions (the recursion and loop structure is identical: the patch changes one expression). An unwinding the check can't complete leaves the attempt unresolved, never established."
+        },
+        {
+          "text": "The JDK's String methods simpleMatch calls (indexOf, substring, startsWith, endsWith, equals, length, isEmpty) behave as java.lang.String specifies, on the JDK each attempt names.",
+          "basis": "Both revisions call the same JDK; the claim compares them, and needs no model of these methods beyond what the checker states it reproduces, models or refuses (a gap under gaps strict is a refusal, not an assumption)."
+        }
+      ]
+    },
+    "classpath": {
+      "release-before": [
+        {
+          "path": "lib/org.springframework/spring-core-5.3.6.jar",
+          "sha256": "7d789153c82b2225f640261b2644fb60decafc6d5c01b9386f3e4e978231f46c",
+          "role": "original"
+        },
+        {
+          "path": "lib/org.springframework/spring-jcl-5.3.6.jar",
+          "sha256": "9d56d08d322314793842355b79f860adad3688c6035ef9eded63fd9a0d29c489",
+          "role": "dependency"
+        }
+      ],
+      "release-after": [
+        {
+          "path": "lib/org.springframework/spring-core-5.3.7.jar",
+          "sha256": "cfb42af01d4796e567f0e64be439712551e0909f576ecae61dacf502f6b1a3e8",
+          "role": "original"
+        },
+        {
+          "path": "lib/org.springframework/spring-jcl-5.3.7.jar",
+          "sha256": "f7422de77287703879f04ad32df4fe8e24eee882654da34cd10121aaca1ef6aa",
+          "role": "dependency"
+        }
+      ]
+    },
+    "checkedEntry": "org.springframework.util.PatternMatchUtils#simpleMatch(Ljava/lang/String;Ljava/lang/String;)Z",
+    "entryBindings": {
+      "release-before": {
+        "entry": "org.springframework.util.PatternMatchUtils#simpleMatch(Ljava/lang/String;Ljava/lang/String;)Z",
+        "classSha256": "4391ec8db4945332e0373219320cd1e7b67f3294fbb9ca5a31da6f14f69f1fbc",
+        "loadedFrom": "lib/org.springframework/spring-core-5.3.6.jar",
+        "subject": "org.springframework.util.PatternMatchUtils#simpleMatch(Ljava/lang/String;Ljava/lang/String;)Z",
+        "subjectClassSha256": "4391ec8db4945332e0373219320cd1e7b67f3294fbb9ca5a31da6f14f69f1fbc"
+      },
+      "release-after": {
+        "entry": "org.springframework.util.PatternMatchUtils#simpleMatch(Ljava/lang/String;Ljava/lang/String;)Z",
+        "classSha256": "0c1ac5ea56849798dbfaab8947e77be665eb44add955001e3b8fa1bec7ade442",
+        "loadedFrom": "lib/org.springframework/spring-core-5.3.7.jar",
+        "subject": "org.springframework.util.PatternMatchUtils#simpleMatch(Ljava/lang/String;Ljava/lang/String;)Z",
+        "subjectClassSha256": "0c1ac5ea56849798dbfaab8947e77be665eb44add955001e3b8fa1bec7ade442"
+      }
+    },
+    "recipe": {
+      "kind": "direct-method",
+      "command": "equivalence",
+      "subject": "org.springframework.util.PatternMatchUtils#simpleMatch(Ljava/lang/String;Ljava/lang/String;)Z",
+      "checkedEntry": "org.springframework.util.PatternMatchUtils#simpleMatch(Ljava/lang/String;Ljava/lang/String;)Z",
+      "arguments": [
+        {
+          "field": "nullable",
+          "flag": "--nullable",
+          "value": "pattern"
+        },
+        {
+          "field": "nullable",
+          "flag": "--nullable",
+          "value": "str"
+        },
+        {
+          "field": "engine",
+          "flag": "--engine",
+          "value": "native"
+        },
+        {
+          "field": "gaps",
+          "flag": "--gaps",
+          "value": "strict"
+        },
+        {
+          "field": "bounds.unwind",
+          "flag": "--unwind",
+          "value": "16"
+        },
+        {
+          "field": "bounds.maxArrayLength",
+          "flag": "--max-array-length",
+          "value": "6"
+        }
+      ],
+      "checkerDefaults": {
+        "observations": {
+          "values": [
+            "result",
+            "exception"
+          ],
+          "evidence": "stated.observations"
+        },
+        "mayAlias": {
+          "values": [],
+          "evidence": "stated.domain"
+        },
+        "assume": {
+          "value": true,
+          "evidence": "absence of a precondition in stated.assumptions"
+        },
+        "authoredQualifications": [
+          {
+            "text": "maxArrayLength bounds each String's length in UTF-16 code units, as the tool's own checker reads it for a String parameter (lib/README.md: a String of at most the check's bound of code units, never cut to it).",
+            "basis": "The bound is part of the claim, frozen here before any attempt. 6 holds every probe shape of the brief except abcdef and xbcdef (replay only): a prefix of 3 before a star and 3 after it, two stars, and a supplementary character's surrogate pair beside a star. A proof over unbounded strings, by induction, is a separate and stronger claim."
+          },
+          {
+            "text": "unwind 16 covers the loop and the recursion at this bound: each recursive call drops at least one code unit of pattern (the prefix branch drops firstIndex >= 1, the leading-star branches drop the star or more), so the recursion is at most 7 deep, and the while loop over str.indexOf(part) runs at most 7 times per call.",
+            "basis": "Read from the method's source at both revisions (the recursion and loop structure is identical: the patch changes one expression). An unwinding the check can't complete leaves the attempt unresolved, never established."
+          },
+          {
+            "text": "The JDK's String methods simpleMatch calls (indexOf, substring, startsWith, endsWith, equals, length, isEmpty) behave as java.lang.String specifies, on the JDK each attempt names.",
+            "basis": "Both revisions call the same JDK; the claim compares them, and needs no model of these methods beyond what the checker states it reproduces, models or refuses (a gap under gaps strict is a refusal, not an assumption)."
+          }
+        ]
+      },
+      "preparation": "Bind each original class and the ordered classpath of its revision by digest."
+    },
+    "commits": {
+      "release-before": "83c6d100950221189d5d6001d3b2e806213f3a98",
+      "release-after": "b1280ffeaaa3d666606fbe92f34219303fa5bbd7"
+    },
+    "environment": {
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "TZ": "UTC",
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "JVMCONTRACT_JBMC_MEMORY_MB": "7168",
+      "JVMCONTRACT_JAVA_OPTS": "-Xmx4608m",
+      "JVMCONTRACT_JAR_RELEASE": "25"
+    },
+    "cwd": "the attempt directory",
+    "classes": {
+      "release-before": {
+        "jar": "prepare/release-before/lib/org.springframework/spring-core-5.3.6.jar",
+        "sha256": "7d789153c82b2225f640261b2644fb60decafc6d5c01b9386f3e4e978231f46c",
+        "entries": 987
+      },
+      "release-after": {
+        "jar": "prepare/release-after/lib/org.springframework/spring-core-5.3.7.jar",
+        "sha256": "cfb42af01d4796e567f0e64be439712551e0909f576ecae61dacf502f6b1a3e8",
+        "entries": 987
+      }
+    },
+    "probe": {
+      "release-before": {
+        "argv": [
+          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+          "gaps",
+          "--target",
+          "org.springframework.util.PatternMatchUtils#simpleMatch(java.lang.String, java.lang.String)",
+          "--classes",
+          "prepare/release-before/lib/org.springframework/spring-core-5.3.6.jar",
+          "--classpath",
+          "prepare/release-before/lib/org.springframework/spring-jcl-5.3.6.jar",
+          "--json"
+        ],
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.032,
+        "stdout": "verifier/probe-release-before.stdout",
+        "stderr": "verifier/probe-release-before.stderr",
+        "gaps": []
+      },
+      "release-after": {
+        "argv": [
+          "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+          "gaps",
+          "--target",
+          "org.springframework.util.PatternMatchUtils#simpleMatch(java.lang.String, java.lang.String)",
+          "--classes",
+          "prepare/release-after/lib/org.springframework/spring-core-5.3.7.jar",
+          "--classpath",
+          "prepare/release-after/lib/org.springframework/spring-jcl-5.3.7.jar",
+          "--json"
+        ],
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.016,
+        "stdout": "verifier/probe-release-after.stdout",
+        "stderr": "verifier/probe-release-after.stderr",
+        "gaps": []
+      }
+    },
+    "usage": {
+      "cpuSeconds": 12.7778,
+      "peakRssBytes": 155881472,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    }
+  },
+  "budgetExhausted": false,
+  "usage": {
+    "cpuSeconds": 12.7778,
+    "peakRssBytes": 155881472,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+  },
+  "checkerEvidence": "checker.json",
+  "checkerStatus": "exited",
+  "checkerSeconds": 12.276,
+  "missing": [],
+  "receipt": "receipts/preservation/20261215T102307Z-030febf5/result.json",
+  "preparedClaim": "3954a776650e56ab",
+  "firstBlocker": null,
+  "endedAt": "2026-12-15T10:23:21.744304+00:00"
+}
