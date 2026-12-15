@@ -241,6 +241,37 @@ def phase_checks(authority, scope, incoming, expected):
     )
 
 
+class SourceConflict(WriterError):
+    """Only an authored conflict can be handed to the watcher for judgment."""
+
+    def __init__(self, paths, updates):
+        super().__init__("merge needs judgment in " + ", ".join(paths[:8]))
+        self.updates = updates
+
+
+def _write_inputs(folder, updates):
+    for path, text in updates.items():
+        file = folder / path
+        if file.is_symlink() or not file.resolve().is_relative_to(folder):
+            raise WriterError("invalid merge output " + path)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text)
+
+
+def _check_render(folder, updates):
+    import merge_resolution as resolver
+
+    for path, text in updates.items():
+        target = folder / path
+        if (target.is_symlink() or not target.resolve().is_relative_to(folder)
+                or target.read_bytes() != text.encode()):
+            raise WriterError("renderer changed a merged input: " + path)
+    for path in jj(folder, "diff", "--name-only", snapshot=True).splitlines():
+        if path not in updates and (resolver.kind(path) in ("work", "findings", "journal")
+                                     or resolver.MANIFEST.fullmatch(path)):
+            raise WriterError("renderer changed a source file: " + path)
+
+
 def merge_candidate(root, expected, incoming, message):
     """Resolve the pinned parents in disposable scratch, never in a producer checkout."""
     import merge_resolution as resolver
@@ -274,21 +305,19 @@ def merge_candidate(root, expected, incoming, message):
 
     # A colocated scratch allows the legacy renderers to use Git when needed.
     with preparation(root, parents, sparse=tuple(updates) or (resolver.FINDINGS,)) as folder:
-        for path, text in updates.items():
-            file = folder / path
-            if file.is_symlink() or not file.resolve().is_relative_to(folder):
-                raise WriterError("invalid merge output " + path)
-            file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_text(text)
+        _write_inputs(folder, updates)
         conflicts = resolver.conflicted(folder)
         if conflicts:
-            unknown = [p for p in conflicts if resolver.kind(p) == "work" or resolver.MANIFEST.fullmatch(p)]
-            if unknown:
-                raise WriterError("unresolved producer conflict: " + ", ".join(unknown[:8]))
+            if manifests := [p for p in conflicts if resolver.MANIFEST.fullmatch(p)]:
+                raise WriterError("unresolved trace bindings: " + ", ".join(manifests[:8]))
+            if decisions := set(conflicts).intersection(("llm-dlc/allowlist.json", "llm-dlc/reviewed-findings.json")):
+                raise WriterError("redaction decisions require separate review: " + ", ".join(sorted(decisions)))
+            if source := [p for p in conflicts if resolver.kind(p) == "work"]:
+                raise SourceConflict(source, updates)
             jj(folder, "sparse", "reset", snapshot=True)
             report = resolver.resolve(folder)
             if report["left"]:
-                raise WriterError("unresolved producer conflict: " + ", ".join(report["left"][:8]))
+                raise WriterError("unresolved generated files: " + ", ".join(report["left"][:8]))
             if any("reason" in row for row in report["files"].values()):
                 raise WriterError("a generated file renderer failed")
             if "regenerate" in report:
@@ -299,15 +328,7 @@ def merge_candidate(root, expected, incoming, message):
                     again = resolver.regenerate(folder)
                     if not again or again.returncode:
                         raise WriterError("trace regeneration failed")
-            for path, text in updates.items():
-                target = folder / path
-                if (target.is_symlink() or not target.resolve().is_relative_to(folder)
-                        or target.read_bytes() != text.encode()):
-                    raise WriterError("renderer changed a merged input: " + path)
-            for path in jj(folder, "diff", "--name-only", snapshot=True).splitlines():
-                if path not in updates and (resolver.kind(path) in ("work", "findings", "journal")
-                                             or resolver.MANIFEST.fullmatch(path)):
-                    raise WriterError("renderer changed a source file: " + path)
+            _check_render(folder, updates)
         args = [arg for paragraph in message for arg in ("-m", paragraph)]
         jj(folder, "describe", *args, snapshot=True)
         return jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id")
@@ -328,7 +349,90 @@ def check_selection(authority, selected):
             return "producer head or ownership changed"
 
 
-def land_candidate(services, authority, target, message=None, *, dry_run=False):
+RESOLUTION_PREFIX = "watcher-merge-"
+RESOLUTION_MARKER = ".jj/itl-watcher-merge"
+
+
+def _resolution(authority, expected, incoming, *, updates=None):
+    """Keep one working merge per pinned handoff. Never replay a renderer over a watcher's edits."""
+    import fcntl
+    import landing
+    import merge_resolution as resolver
+
+    root = authority.root
+    name = RESOLUTION_PREFIX + incoming
+    folder = root.with_name(root.name + "-" + name)
+    result = {"state": "needs-resolution", "workspace": name, "folder": str(folder), "incoming": incoming}
+    # Only another request for this same producer waits for checkout and rendering.
+    with (authority.directory / (name + ".lock")).open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        existing = run_common.jj(root, "workspace", "root", "--name", name, snapshot=False)
+        creating = existing.returncode != 0
+        if creating:
+            if updates is None:
+                raise WriterError(f"cannot find the previous resolution workspace {name}")
+            with landing.sync_lock(root):
+                jj(root, "workspace", "add", "--name", name, "--colocate", "--sparse-patterns", "empty",
+                   "-r", expected, "-r", incoming, str(folder), snapshot=True)
+            (folder / RESOLUTION_MARKER).write_text(f"{expected} {incoming}\n")
+        elif Path(existing.stdout.strip()) != folder or folder.is_symlink():
+            raise WriterError(f"unexpected location for resolution workspace {name}")
+
+        parents = run_common.working_parents(folder)
+        if len(parents) == 1:
+            result.update(state="needs-admission", candidate=parents[0])
+            parents = authority.call("show", "-s", "--format=%P", parents[0]).decode().split()
+        if (len(parents) != 2 or parents[1] != incoming or not authority.ancestor(parents[0], authority.ref(LINE))
+                or parents != (folder / RESOLUTION_MARKER).read_text().split()):
+            raise WriterError(f"resolution workspace {name} no longer has the pinned parents")
+        result["before"] = parents[0]
+        result["landFromIntegration"] = f"python3 llm-dlc/tools/sync.py writer land-candidate {name} --prepare-on-conflict"
+        if "candidate" in result:
+            return result
+
+        if creating:
+            # Materialize outside the integration lock. Apply the same checked unions as a clean landing.
+            jj(folder, "sparse", "reset", snapshot=True)
+            _write_inputs(folder, updates)
+            report = resolver.resolve(folder)
+            _check_render(folder, updates)
+            settled = [p for p, row in report["files"].items() if row["outcome"] == "resolved"]
+            result["settledByRule"] = sorted(set(updates).union(settled))
+        else:
+            # An interrupted checkout can still have the initial empty sparse pattern.
+            if not jj(folder, "sparse", "list"):
+                jj(folder, "sparse", "reset", snapshot=True)
+            report = resolver.resolve(folder, dry_run=True)
+        result["conflicts"] = {p: row["sides"] for p, row in report["files"].items()
+                               if row["kind"] == "work" and row["outcome"] == "left"}
+        pending = {p for p, row in report["files"].items() if row["outcome"] == "planned"}
+        result["pendingGenerated"] = sorted(pending.union(report["left"]) - result["conflicts"].keys())
+        return result
+
+
+def _retire_resolution(authority, name, folder, incoming, receipt):
+    """Release a clean writer checkout. Keep its registration, ignored files and receipt for replay."""
+    if (not folder or not name.startswith(RESOLUTION_PREFIX) or receipt["state"] not in ("accepted", "satisfied")
+            or folder != authority.root.with_name(authority.root.name + "-" + name) or folder.is_symlink()
+            or not (folder / RESOLUTION_MARKER).is_file()):
+        return receipt
+    try:
+        parents = authority.call("show", "-s", "--format=%P", incoming).decode().split()
+        if (len(parents) != 2 or name != RESOLUTION_PREFIX + parents[1]
+                or parents != (folder / RESOLUTION_MARKER).read_text().split()
+                or not authority.ancestor(incoming, receipt["after"])
+                or run_common.working_parents(folder) != [incoming]
+                or jj(folder, "diff", "--name-only", snapshot=True)):
+            return {**receipt, "resolutionWorkspace": "retained"}
+        if jj(folder, "sparse", "list"):
+            jj(folder, "sparse", "set", "--clear", snapshot=True)
+        return {**receipt, "resolutionWorkspace": "retired"}
+    except (OSError, WriterError, run_common.Problem):
+        # Admission is durable even if the local view could not be retired.
+        return {**receipt, "resolutionWorkspace": "retained"}
+
+
+def land_candidate(services, authority, target, message=None, *, dry_run=False, prepare_on_conflict=False):
     """Admit one immutable producer head, rebuilding only the merge on a lost race."""
     import early_setup
     import queue_state
@@ -360,11 +464,14 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False):
     incoming = resolve()
     submission = "land-candidate/" + incoming
     if prior := authority.receipt(submission):
-        return prior
+        return prior if dry_run else _retire_resolution(authority, target, folder, incoming, prior)
     old = authority.ref(LINE)
     check_owners(authority, old, incoming)
     if dry_run:
         return {"state": "planned", "before": old, "incoming": incoming, "submission": submission}
+    if (prepare_on_conflict and RESOLUTION_PREFIX + incoming in workspaces
+            and not authority.ancestor(incoming, old)):
+        return _resolution(authority, old, incoming)
     mode = authority.mode()
     selection = {"incoming": incoming, "mode": mode}
     if folder:
@@ -376,7 +483,16 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False):
         old = authority.ref(LINE)
         candidate = incoming
         if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
-            candidate = merge_candidate(root, old, incoming, message or [generated_subject("Merge", target)])
+            try:
+                candidate = merge_candidate(root, old, incoming, message or [generated_subject("Merge", target)])
+            except SourceConflict as conflict:
+                if not prepare_on_conflict:
+                    raise WriterError(f"{conflict}. The watcher can retry land-candidate {incoming} "
+                                      "--prepare-on-conflict from integration") from None
+                if reason := check_selection(authority, selection):
+                    raise WriterError(reason)
+                check_owners(authority, old, incoming)
+                return _resolution(authority, old, incoming, updates=conflict.updates)
 
         def fence(request):
             if resolve() != incoming or authority.mode() != mode:
@@ -385,7 +501,7 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False):
         result = submit(services, authority, submission, old, candidate, producer_root=folder,
                         producer=attributed(services, incoming), fence=fence, predecessor=previous, selection=selection)
         if result["state"] != "stale":
-            return result
+            return _retire_resolution(authority, target, folder, incoming, result)
         previous = result["attempt"]
         if candidate != incoming:
             abandon_candidate(root, candidate)

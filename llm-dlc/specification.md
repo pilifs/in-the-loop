@@ -620,14 +620,28 @@ Both revisions supplied to `submit` are full Git commit IDs. An optional `--atte
 `--only PATH ...` declares the permitted paths. A stale response identifies both tips. Revalidate the change
 against the observed tip and submit a new attempt under the same logical key.
 
-From integration, `sync.py writer land-candidate WORKSPACE|REV [--message TEXT] [--dry-run]`
-selects the committed producer revision. A workspace needs one committed head, which can itself
-be a merge. A preview creates no candidate. The writer prepares a private merge against the
-canonical line, joining cut-only bindings even when text merged cleanly. Contradictory metadata,
-competing edits under one finding heading or any remaining source conflict stop the request.
-At most three attempts use the same producer. Each replacement names its predecessor. A stale
-attempt can discard its own merge. A failed candidate leaves the producer available.
-The admission fence checks the workspace again. Review and proof owners require the queue.
+From integration, `sync.py writer land-candidate WORKSPACE|REV [--message TEXT] [--dry-run | --prepare-on-conflict]` selects the committed producer revision.
+A workspace needs one committed head, which can itself be a merge.
+`--dry-run` reports the selection without attempting the merge.
+The writer prepares a private merge against the canonical line, joining cut-only bindings even when text merged cleanly.
+Contradictory metadata and competing edits under one finding heading stop the request.
+The admission fence rechecks the selected head, writer generation and ownership.
+Review, early setup and proof owners require the queue, including when a candidate carries their work as an ancestor.
+
+`--prepare-on-conflict` admits a clean handoff normally.
+On a source conflict it returns `needs-resolution` with the pinned `before` and `incoming` revisions, a watcher workspace and folder, the conflicts with both sides, and any generated files still pending.
+The initial report lists inputs settled by rule.
+The workspace parents preserve the exact handoff while the producer continues.
+Repeating the command with the original incoming SHA finds the same work without rerunning renderers over edits.
+After the watcher commits the merge, this lookup returns `needs-admission` with the candidate SHA.
+Both pending states exit 1 and leave the canonical line alone.
+The watcher submits the committed resolution with `land-candidate` from integration.
+Each submission allows three attempts with the same incoming commit, each replacement naming its predecessor.
+Only the disposable merge for a stale attempt can be discarded.
+A new source conflict can therefore be resolved on top of the last committed resolution.
+On acceptance by workspace name, the writer clears the sparse patterns only for its own clean resolution checkout with the recorded parents.
+The workspace stays registered for receipt replay. A changed checkout is retained.
+[Watcher procedure](operating-notes.md#a-landing-that-conflicts)
 
 `sync.py writer receipt KEY` reads the durable acceptance. `writer resume ATTEMPT` evaluates a recorded attempt
 again after a custody failure. Admission checks newly exposed Git objects and decisions using checkpoint policy,
