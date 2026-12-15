@@ -1,0 +1,99 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "0ba498fb8dce3bf8252376b77f19c8ffacb5ec768807a898aaeaf4b058cebef1",
+  "runtimeSha256": "d63fed1ed34f4c1e2513ad500f3ffd7b242286a41aedb336e0016bdd7dc8a9eb",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "2f833c127b86b4a294314b397b1996c15e6ae31d1ee50ece28ad7680e608d5c4"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "983b715b338ab071929493a4ad8e587d0a047501447800b18bc5672bcdc7e8d8",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "S12.1",
+          "outcome": {
+            "return": "print threw java.lang.ArithmeticException cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "S12.2",
+          "outcome": {
+            "return": "print threw java.lang.ArithmeticException cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "S12.3",
+          "outcome": {
+            "return": "-1us"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "S12.4",
+          "outcome": {
+            "return": "+999ns print threw java.lang.ArithmeticException cause=null / +1000ns print threw java.lang.ArithmeticException cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "S12.5",
+          "outcome": {
+            "return": "-999ns print threw java.lang.ArithmeticException cause=null / -1000ns print threw java.lang.ArithmeticException cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "S12.1",
+          "outcome": {
+            "return": "9223372036854775807us"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "S12.2",
+          "outcome": {
+            "return": "-9223372036854775808us"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "S12.3",
+          "outcome": {
+            "return": "-1us"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "S12.4",
+          "outcome": {
+            "return": "+999ns 9223372036854775807us parsedAsEndpoint=true / +1000ns print threw java.lang.ArithmeticException cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "S12.5",
+          "outcome": {
+            "return": "-999ns -9223372036854775808us parsedAsEndpoint=true / -1000ns print threw java.lang.ArithmeticException cause=null"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
