@@ -707,6 +707,12 @@ to the writer. Launch, polling and public delivery retain their own controls.
 Temporary writer workspaces and renderers use the worker's disk scratch. When `TMPDIR` is absent or points
 under `/tmp`, the writer uses `in-the-loop/writer-tmp` under the user's cache directory.
 
+#### A private view of upcoming work
+
+Use `python3 llm-dlc/tools/sync.py writer upcoming` for up to twelve rows, decisions first. Add `--attention`, `--brief NAME`, `--run NAME`, `--job ID`, `--consumer NAME`, `--limit N` (1–100), `--item KEY` or `--json`. A filtered query also finds settled rows. The JSON contract `itl-writer-upcoming/v1` includes per-group omissions, observation time, source health, job and writer boundaries and a read-only inspection command per row. Conditional eligibility cannot reserve capacity.
+
+The integration service replaces an owner-only `upcoming.sqlite` under the local writer directory. Readers use immutable, read-only connections. Deleting this file loses no decisions, permissions or evidence. Keep it out of repository exports and backup restores. There is at most one refresh in flight. At the default interval the observer coalesces changes for 15 seconds and rechecks job history within 60 seconds even without a signal. A moving observation gets one retry. A changed boundary or partial source degrades the result and 120 seconds expires it. An unknown identity, absent compulsory input or unsafe file yields no forecast. Stale and unknown answers exit 1. Use `brief_queue.py intake list`, `jobs/pipeline.py status ID` or `sync.py writer status --event EVENT` for current authority. Agent queries never trigger a refresh.
+
 The metrics worker uses `release render --sessions SID ...` on the pinned tree for the union of sessions
 changed since its last successful input. A later delivery already covered by that input can finish without
 another render. Archive measurements supply compressed sizes for previously admitted cuts with a null size.

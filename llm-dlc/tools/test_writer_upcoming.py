@@ -1,0 +1,291 @@
+"""Observer contract on disposable writer refs, queue files, clocks and spools."""
+import argparse
+import json
+import subprocess
+from pathlib import Path
+import sqlite3
+import sys
+import tempfile
+import time
+import unittest
+from unittest import mock
+
+import benchmark_upcoming
+import brief_queue
+import queue_state
+import run_record
+import upcoming_work as work
+import writer_ledger
+import writer_upcoming as upcoming
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+
+def options(*args):
+    parser = argparse.ArgumentParser()
+    upcoming.configure(parser.add_subparsers(dest="action"))
+    return parser.parse_args(["upcoming", *args])
+
+
+class Projection(unittest.TestCase):
+    def test_queue_policy_families_holds_preparations_capacity_and_dead_letters(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            one, two, three = [queue_state.new_entry(k) for k in ("first", "prepare", "third")]
+            two["settings"] = {"earlySetup": "yes", "setup": "claude-opus-5-5"}
+            data = {"entries": [one, two, three], "defaults": {}, "families": {"active": "first"},
+                    "deadLetter": [{"name": "archive", "deadLetter": {"archive": True}},
+                                   {"name": "active", "deadLetter": {"blocker": {"kind": "test"}}}]}
+            def observe():
+                return {j["brief"]: j for j in work.queue_rows(root, data, None, 0)[0]}
+            with mock.patch.object(brief_queue, "cmd_next", side_effect=AssertionError("dispatch")):
+                rows = observe()
+                self.assertEqual(brief_queue.lane(data)[0]["name"], rows["first"]["brief"])
+                self.assertTrue(rows["first"]["eligible"])
+                self.assertEqual(rows["prepare"]["reason"], "advance setup")
+                self.assertEqual(rows["third"]["dependency"], "first")
+                self.assertNotIn("archive", rows)
+                self.assertEqual(rows["active"]["group"], "attention")
+                data["hold"] = {"reason": "secret text"}
+                self.assertFalse(any(r.get("eligible") for r in observe().values()))
+                del data["hold"]
+                data["earlySetup"] = {"maxEarlySetups": 0}
+                self.assertEqual(observe()["prepare"]["setupGate"], "concurrency limit")
+                data["families"]["active"] = "third"
+                self.assertTrue(observe()["third"]["eligible"])
+                three["intake"] = {"pending": True}
+                self.assertEqual(observe()["third"]["reason"], "admission incomplete")
+
+    def test_stale_workspace_is_rechecked_against_current_ancestry_without_clearing_a_hold(self):
+        with tempfile.TemporaryDirectory() as directory:
+            entry = queue_state.new_entry("case")
+            entry["settings"] = {"setup": "none", "workspace": "studio"}
+            entry["problem"] = "domain-start: " + brief_queue.landing.unlanded_workspace("studio")
+            data = {"entries": [entry], "defaults": {}}
+            def observe():
+                return work.queue_rows(Path(directory), data, None, 0)[0][0]
+            with mock.patch.object(brief_queue.landing, "merged_in", return_value=False) as landed:
+                self.assertEqual(observe()["reason"], "land workspace owner first")
+                landed.return_value = True
+                self.assertEqual(observe()["reason"], "workspace cleared, recheck start")
+                data["hold"] = {"why": "do not copy"}
+                self.assertEqual(observe()["reason"], "queue hold")
+                self.assertIn("problem", entry)
+
+    def test_setup_uses_its_marker_and_current_leg_with_resubmissions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            entry = queue_state.new_entry("sample")
+            entry.update(state="setup", runs={"setup": "prep"}, done=["setup-start"])
+            run = run_record.Run(root, "prep")
+            run.update(session="fixed session", setup=True, legs=[{}], loop={"ended": "then"})
+            marker = root / "verification/.state/setup-waits/single-prep.json"
+            marker.parent.mkdir(parents=True)
+            marker.write_text(json.dumps({"leg": 1, "batch": "first", "rows": {"step": "old", "two": "refused"}}))
+            view = {"jobs": [{"id": "other", "state": "running"}, {"id": "old", "state": "queued", "supersededBy": ["new"]},
+                             {"id": "new", "state": "collected", "result": {"status": "passed"}},
+                             {"id": "refused", "state": "collected", "result": {"status": "withheld"}}]}
+            def observe():
+                return work.queue_rows(root, {"entries": [entry], "defaults": {}}, view, 0)[0][0]
+            row = observe()
+            self.assertEqual(row["batchCounts"], {"passed": 1, "withheld": 1})
+            self.assertEqual(row["group"], "attention")
+            self.assertNotIn("fixed session", json.dumps(row))
+            run.update(legs=[{}, {}])
+            self.assertEqual(observe()["state"], "unknown")
+
+    def test_project_choice_respects_controller_limit_and_budget_before_host_capacity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            entry = queue_state.new_entry("generation")
+            entry.update(project="verification/projects/o/r/1", settings={"generate": "claude-opus-5-5"})
+            data = {"entries": [entry], "defaults": {}, "assembly": {"maxStarts": 0}}
+            rows = work.queue_rows(Path(directory), data, None, 0)[0]
+            self.assertEqual(rows[0]["reason"], "budget limit")
+            data["assembly"]["maxStarts"] = 10
+            cap = {"domain": "available", "setup": "cpu"}
+            with mock.patch.object(work, "_capacity", return_value=cap):
+                self.assertEqual(work.queue_rows(Path(directory), data, None, 0)[0][0]["reason"], "host cpu")
+
+    def test_deadlines_remote_and_missing_claims_source_decisions_and_generation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            here = {"id": "here", "state": "finished",
+                    "result": {"status": "passed", "finishedAt": "1970-01-01T00:01:00+00:00"}}
+            ready = {"key": "key", "unanswered": True, "wantedBy": ["queued"], "sourcesNotAllowed": ["private-url"]}
+            view = {"readiness": [ready], "runner": {"elsewhere": {"pid": 10}},
+                    "jobs": [here, {"id": "there", "state": "finished", "result": {"where": "staged-elsewhere"}},
+                             {"id": "running", "state": "running"}, {"id": "queued", "state": "waiting"},
+                             {"id": "superseded", "state": "queued", "supersededBy": ["here"]},
+                             {"id": "moved", "state": "queued",
+                              "labels": {"proof-producer": ["prep"], "proof-generation": ["stale"]}}]}
+            def observe():
+                rows, meta = work.job_rows(Path(folder), view, 80, {"prep": {"generation": "new"}}, {}, {})
+                self.assertEqual(meta["runner"], "other workspace")
+                return {r["id"]: r for r in rows}
+            rows = observe()
+            self.assertEqual(rows["jobs/collection"]["dueAt"], 1860)
+            self.assertEqual(rows["job/there"]["owner"], "other workspace")
+            self.assertEqual(rows["job/running"]["reason"], "claim unavailable")
+            self.assertEqual(rows["job/moved"]["group"], "attention")
+            self.assertEqual(rows["job/superseded"]["group"], "settled")
+            self.assertEqual(rows["readiness/key"]["owner"], "person")
+            self.assertNotIn("private-url", json.dumps(rows))
+            here["purpose"] = "resolve"
+            self.assertEqual(observe()["jobs/collection"]["state"], "due")
+
+    def test_individual_review_outcomes_gap_expiry_and_no_raw_details(self):
+        with tempfile.TemporaryDirectory() as folder, writer_ledger.Ledger(Path(folder) / "db") as ledger:
+            events = []
+            for i in range(4):
+                events.append(ledger.fact("sample", "PrepareReview", "review/one", str(i),
+                                          {"payload": {"brief": "batch.md", "private": "inbox-note"}}, ["review"]))
+            leases = ledger.claim_reviews(10, now=100)
+            ledger.settle(leases[1], "done", {"state": "covered"}, now=102)
+            ledger.settle(leases[2], "retry", {"reason": "raw-error"}, delay=100, now=102)
+            ledger.settle(leases[3], "blocked", {"reason": "raw-error"}, now=102)
+            rows, summary = work.writer_rows(ledger, 115, "active")
+            self.assertEqual([r["state"] for r in rows], ["expired", "covered", "retry", "blocked"])
+            self.assertEqual(summary["consumers"][0]["nextOutstanding"], events[0]["id"])
+            self.assertIsNone(summary["consumers"][0]["settledThrough"])
+            self.assertEqual(rows[2]["dueAt"], 202)
+            self.assertEqual(work.writer_rows(ledger, 105, "active")[0][0]["state"], "leased")
+            for secret in ("inbox-note", "raw-error", leases[0]["token"]):
+                self.assertNotIn(secret, json.dumps(rows))
+
+
+class PrivateCache(unittest.TestCase):
+    @cost("tool")
+    def test_cache_reads_are_private_atomic_filtered_and_never_trigger_refresh(self):
+        with benchmark_upcoming.fixture(20, 40) as (writer, jobs):
+            head = subprocess.check_output(["git", "rev-parse", "refs/itl/writer/v1/line"], cwd=writer.root, text=True)
+            self.assertEqual(head.strip(), jobs["snapshot"]["revision"])
+            clock = time.time()
+            read = lambda *args: upcoming.read(writer, options(*args), clock=lambda: clock)
+            self.assertEqual(read()["state"], "unknown")
+            self.assertFalse((writer.directory / upcoming.CACHE).exists())
+            supplier = mock.Mock(return_value=jobs)
+            self.assertTrue(upcoming._refresh(writer, clock=lambda: clock, read_jobs=supplier))
+            path = writer.directory / upcoming.CACHE
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            self.assertNotIn(b"private-placeholder", path.read_bytes())
+            with mock.patch.object(upcoming, "_read_jobs", side_effect=AssertionError), mock.patch.object(
+                    upcoming, "refresh", side_effect=AssertionError):
+                doc = read("--limit", "1")
+                self.assertEqual(doc["state"], "observed")
+                self.assertEqual(sum(doc["omitted"].values()), 4)
+                first = doc["items"][0]
+                self.assertEqual(read("--item", first["key"])["items"], [first])
+                self.assertEqual(read("--job", jobs["jobs"][1]["id"])["items"][0]["state"], "collected")
+                self.assertEqual(read("--brief", "alpha")["items"][0]["order"], 1)
+                self.assertTrue(all(r["consumer"] == "metrics" for r in read("--consumer", "metrics")["items"]))
+            queue = writer.root / queue_state.QUEUE
+            data = json.loads(queue.read_text())
+            data["entries"].reverse()
+            queue.write_text(json.dumps(data))
+            self.assertIn("queue", read()["reasons"])
+            self.assertTrue(upcoming._refresh(writer, clock=lambda: clock, read_jobs=supplier))
+            self.assertEqual(read("--brief", "alpha")["items"][0]["order"], 2)
+            self.assertEqual(supplier.call_count, 1)
+            clock -= 1
+            self.assertEqual(read()["state"], "unknown")
+            clock += 200
+            self.assertIn("expired", read()["reasons"])
+            queue.unlink()
+            self.assertEqual(read()["state"], "unknown")
+
+    @cost("tool")
+    def test_idle_refresh_coalesces_until_lease_expiry_and_spool_finish(self):
+        with benchmark_upcoming.fixture(0, 1) as (writer, jobs):
+            head = subprocess.check_output(["git", "rev-parse", "refs/itl/writer/v1/line"], cwd=writer.root, text=True)
+            self.assertEqual(head.strip(), jobs["snapshot"]["revision"])
+            now = time.time()
+            with writer.ledger() as ledger:
+                ledger.claim("metrics", seconds=5, now=now)
+            view = mock.Mock(return_value=jobs)
+            def refresh():
+                self.assertTrue(upcoming._refresh(writer, read_jobs=view, clock=lambda: now))
+            read = lambda: upcoming.read(writer, options("--consumer", "metrics"), clock=lambda: now)
+            refresh()
+            identity = (writer.directory / upcoming.CACHE).stat().st_ino
+            now += 2
+            refresh()
+            self.assertEqual(identity, (writer.directory / upcoming.CACHE).stat().st_ino)
+            self.assertEqual(read()["items"][0]["state"], "leased")
+            now += 4
+            self.assertIn("deadline", read()["reasons"])
+            refresh()
+            self.assertEqual(read()["items"][0]["state"], "expired")
+            self.assertEqual(view.call_count, 1)
+            (writer.root / "verification/.state/results/finish").mkdir(parents=True)
+            self.assertIn("jobs", read()["reasons"])
+            refresh()
+            self.assertEqual(view.call_count, 2)
+            now += 61
+            refresh()
+            self.assertEqual(view.call_count, 3)
+
+    @cost("tool")
+    def test_continuous_movement_discards_publication_with_bounded_retry(self):
+        with benchmark_upcoming.fixture(0, 1) as (writer, jobs):
+            head = subprocess.check_output(["git", "rev-parse", "refs/itl/writer/v1/line"], cwd=writer.root, text=True)
+            self.assertEqual(head.strip(), jobs["snapshot"]["revision"])
+            self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs))
+            path = writer.directory / upcoming.CACHE
+            before = path.read_bytes()
+            spool = writer.root / "verification/.state/results"
+            spool.mkdir(parents=True)
+            calls = []
+            def racing(root):
+                calls.append(1)
+                (spool / str(len(calls))).mkdir()
+                return jobs
+            self.assertFalse(upcoming._refresh(writer, read_jobs=racing))
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(path.read_bytes(), before)
+            self.assertEqual(upcoming.read(writer, options())["state"], "stale")
+
+    @cost("tool")
+    def test_read_refuses_permission_change_mixed_version_and_pause_generation(self):
+        with benchmark_upcoming.fixture(0, 1) as (writer, jobs):
+            head = subprocess.check_output(["git", "rev-parse", "refs/itl/writer/v1/line"], cwd=writer.root, text=True)
+            self.assertEqual(head.strip(), jobs["snapshot"]["revision"])
+            self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs))
+            path = writer.directory / upcoming.CACHE
+            path.chmod(0o644)
+            self.assertEqual(upcoming.read(writer, options())["state"], "unknown")
+            path.chmod(0o600)
+            with mock.patch.object(upcoming, "IMPLEMENTATION", "another"):
+                self.assertEqual(upcoming.read(writer, options())["state"], "unknown")
+            writer.set_mode("paused")
+            self.assertEqual(upcoming.read(writer, options())["state"], "unknown")
+
+    @cost("tool")
+    def test_ledger_without_new_event_restore_and_broken_pipeline(self):
+        with benchmark_upcoming.fixture(0, 1) as (writer, jobs):
+            head = subprocess.check_output(["git", "rev-parse", "refs/itl/writer/v1/line"], cwd=writer.root, text=True)
+            self.assertEqual(head.strip(), jobs["snapshot"]["revision"])
+            read = lambda: upcoming.read(writer, options())
+            self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: None))
+            self.assertEqual(read()["sources"]["jobs"], "unavailable")
+            self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs))
+            with writer.ledger() as ledger:
+                ledger.claim("metrics")
+                self.assertIn("ledger", read()["reasons"])
+            index = writer.directory / "events.sqlite"
+            replacement = index.with_suffix(".new")
+            replacement.write_bytes(index.read_bytes())
+            replacement.replace(index)
+            self.assertEqual(read()["state"], "unknown")
+            path = writer.directory / upcoming.CACHE
+            with sqlite3.connect(path) as db:
+                db.execute("UPDATE header SET meta='{}'")
+            self.assertEqual(read()["state"], "unknown")
+            path.unlink()
+            with writer.ledger() as ledger:
+                self.assertEqual(ledger.status()[0]["state"], "leased")
+
+
+if __name__ == "__main__":
+    unittest.main()

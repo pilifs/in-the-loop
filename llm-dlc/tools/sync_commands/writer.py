@@ -148,6 +148,8 @@ def _prune_heads(writer, *, dry_run=False):
 def run(services: Services, argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="sync.py writer", description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
+    import writer_upcoming
+    writer_upcoming.configure(commands)
     init = commands.add_parser("init", help="install an explicitly selected checked integration baseline")
     init.add_argument("--base", required=True)
     init.add_argument("--repository")
@@ -244,6 +246,8 @@ def run(services: Services, argv: list[str]) -> int:
     args = parser.parse_args(argv)
     try:
         writer = Authority(services.repo.REPO)
+        if args.action == "upcoming":
+            return writer_upcoming.run(writer, args)
         if args.action == "observe-operations":
             import operation_events
             import writer_attention
@@ -357,6 +361,13 @@ def run(services: Services, argv: list[str]) -> int:
                     if args.consumer == "poll" and writer.mode()["mode"] == "active":
                         writer_polls.due(writer, args.interval)
                     if args.consumer == "maintenance":
+                        import writer_maintenance
+                        writer.baseline()
+                        writer_maintenance.write(writer.directory / writer_maintenance.HEALTH, {
+                            "schema": "maintenance-health/v1", "state": "active", "heartbeat": time.time(),
+                            "interval": args.interval, "verification": "watcher", "operation": "deliveries",
+                        })
+                        writer_upcoming.refresh(writer, wait=args.once)
                         rows = writer_effects.maintenance(services, writer)
                     else:
                         rows = writer_effects.consume(services, writer, args.consumer, 1)
