@@ -325,11 +325,15 @@ The user's decision of 2026-11-28, taken when delayed setup was given sources to
 dependencies are what a repository is for, and how many files a build needs is not what is limited. How many
 requests are open at once is.
 
-- **One queue per host across the machine.** Brief 19 allows unrelated repositories to proceed together.
-  Each host serves one request at a time across jobs, checkouts and workers. The shared completion clock
-  in [readiness](../jobs/readiness.py) is held just while reading and updating it. Two
-  requests to one host are 0.2 seconds apart (`fetch_gap`). A folder and the machine's own loopback take no
-  turn (`fetch_local`).
+- **Bounded per-host concurrency across the machine** (updated by brief 19, and by the user on 2026-12-15).
+  Unrelated repositories proceed together, and each host's concurrency and spacing are bounded across jobs,
+  checkouts and workers in [readiness](../jobs/readiness.py): up to 6 concurrent requests with no artificial gap
+  (`fetch_cdn_per_host = 6`, `fetch_cdn_gap = 0.0`) for known CDNs (`fetch_cdn_hosts`), and 1 request at a time
+  0.2 seconds apart (`fetch_per_host = 1`, `fetch_gap = 0.2`) for other outside hosts, with per-host overrides
+  (`fetch_host_limits`, `fetch_host_gaps`). Any HTTP 429 or 503 dynamically throttles that host across every
+  process on the machine (dropping to 1 on 429 or halving on 503 with at least a 0.5s gap during cooldown) and
+  ramps back up cleanly once the cooldown passes. A folder and the machine's own loopback take no turn
+  (`fetch_local`).
 - **Outside the list, judgment, a warning and a proposal** (the user, 2026-11-29, replacing "only the sources the
   user allowed"). The list (`fetch_allow`, and the grants `python3 jobs/pipeline.py sources` shows) is what the
   user has vouched for, not the edge of what may be fetched. An agent may name an https source outside it when it

@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-15T07:02:30.800Z",
-  "duration_seconds": 2399087,
+  "ended": "2026-12-15T07:18:28.861Z",
+  "duration_seconds": 2400046,
   "stats": {
-    "turns": 879,
-    "api_calls": 10340,
-    "tool_calls": 8937,
+    "turns": 880,
+    "api_calls": 10345,
+    "tool_calls": 8941,
     "tool_errors": 85,
     "compactions": 37,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 124313,
-      "output_tokens": 6981435,
-      "cache_read_input_tokens": 3291110100,
-      "cache_creation_input_tokens": 19726164
+      "input_tokens": 124325,
+      "output_tokens": 6983372,
+      "cache_read_input_tokens": 3293347362,
+      "cache_creation_input_tokens": 19729889
     }
   },
   "tools": {
-    "Bash": 8091,
+    "Bash": 8095,
     "SendMessage": 290,
     "Edit": 133,
     "Read": 115,
@@ -716,24 +716,24 @@
     {
       "index": 37,
       "started": "2026-12-14T23:11:32.084Z",
-      "ended": "2026-12-15T07:02:30.800Z",
-      "turns": 20,
-      "api_calls": 201,
+      "ended": "2026-12-15T07:18:28.861Z",
+      "turns": 21,
+      "api_calls": 206,
       "usage": {
-        "input_tokens": 460,
-        "output_tokens": 179376,
-        "cache_read_input_tokens": 52592096,
-        "cache_creation_input_tokens": 406781
+        "input_tokens": 472,
+        "output_tokens": 181313,
+        "cache_read_input_tokens": 54829358,
+        "cache_creation_input_tokens": 410506
       },
-      "peak_context_tokens": 445613
+      "peak_context_tokens": 449798
     }
   ],
   "log": {
-    "sha256": "530a7a1d1da4839964efce656a980aeec77b239ba8a242b00b7e4acc45799792",
-    "bytes": 48189589,
-    "lines": 46989,
+    "sha256": "984d441f8154431d5fc3870ea7aa86a04bce3ccdcf834637a0d7dcf1c0fde2e0",
+    "bytes": 48207013,
+    "lines": 47009,
     "gzip_bytes": null,
-    "cutId": "511d477f4c7f78c941fa7b6f6dc46d58dd742b0bd433812e99f80319a730ea05",
+    "cutId": "caf271a5430199d2139a3b49281b36f58be62420a9deb3504ae3d5f857f1883b",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -43763,6 +43763,14 @@
       "summary": "Add prefix, age, disk-size, JSON audit, and queue-owner guards to prune_workspaces.py",
       "body": "Extend llm-dlc/tools/prune_workspaces.py (dry-run by default, person-only --delete) with --prefix (e.g. proof-line-), --older-than DAYS, per-workspace and total reclaimable disk-size accounting, --json audit output, and active_queue_owners protection reading llm-dlc/loop-summaries/queue.json so live proof-line-*, early-setup-*, and proving workspaces are never flagged as safe to delete. Verified: llm-dlc/tools/test_prune_workspaces.py (16 tests, 0 failures), and test_costs.py lint.",
       "log_sha256": "530a7a1d1da4839964efce656a980aeec77b239ba8a242b00b7e4acc45799792"
+    },
+    {
+      "change_id": "rrwxzuwqkqyonqnwvuopltkrorwkkmzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add dynamic per-host fetch concurrency (up to 6 for CDNs) and per-host gaps",
+      "body": "Replace readiness.turn()'s single exclusive per-host lock and fixed 0.2s gap with a cross-process bounded per-host semaphore and per-host configurable gaps across all jobs on the machine. Default known CDNs (Maven Central, Gradle Plugin Portal, repo.spring.io, Google Maven, Gradle distributions, GitHub, etc.) to cdnPerHost=6 with cdnGap=0.0s while keeping non-CDN hosts conservative at perHost=1 with gap=0.2s, with hostLimits/hostGaps overrides wired from runner settings (fetch_per_host, fetch_cdn_per_host, fetch_cdn_gap, fetch_cdn_hosts, fetch_host_limits, fetch_host_gaps, fetch_absent_ttl) through ITL_FETCH_RULE. Record HTTP 429/503 responses in shared queue state (fetch-queue.lock.hosts) to immediately throttle that host across all processes (dropping to 1 on 429 or halving on 503 with >=0.5s gap during cooldown) and smoothly ramp back up via note_host_ok once cooldown passes. Update ARCHITECTURE.md, jobs/README.md, jobs/door.py, and llm-dlc/operating-notes.md. Verified with jobs/test_readiness.py, jobs/test_door.py (82 tests), jobs/test_workloads.py, llm-dlc/tools/test_architecture.py, and test_costs.py lint.",
+      "log_sha256": "984d441f8154431d5fc3870ea7aa86a04bce3ccdcf834637a0d7dcf1c0fde2e0"
     }
   ],
   "logs": {
@@ -54479,6 +54487,15 @@
       "lines": 46989,
       "gzip_bytes": null,
       "cutId": "511d477f4c7f78c941fa7b6f6dc46d58dd742b0bd433812e99f80319a730ea05",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "984d441f8154431d5fc3870ea7aa86a04bce3ccdcf834637a0d7dcf1c0fde2e0": {
+      "url": null,
+      "bytes": 48207013,
+      "lines": 47009,
+      "gzip_bytes": null,
+      "cutId": "caf271a5430199d2139a3b49281b36f58be62420a9deb3504ae3d5f857f1883b",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

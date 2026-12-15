@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T00:54:34Z",
-  "ended": "2026-12-15T07:14:41Z",
-  "duration_seconds": 22807,
+  "ended": "2026-12-15T07:16:05Z",
+  "duration_seconds": 22891,
   "stats": {
     "turns": 7,
-    "api_calls": 357,
-    "tool_calls": 679,
-    "tool_errors": 78,
+    "api_calls": 361,
+    "tool_calls": 684,
+    "tool_errors": 80,
     "compactions": 4,
     "peak_context_tokens": 509446,
     "usage": {
-      "input_tokens": 3481729,
-      "output_tokens": 431812,
-      "cache_read_input_tokens": 101461645,
+      "input_tokens": 3491817,
+      "output_tokens": 435268,
+      "cache_read_input_tokens": 102627611,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 334,
-    "Bash": 218,
+    "Bash": 222,
     "Edit": 74,
-    "update_steps": 24,
+    "update_steps": 25,
     "manage_task": 21,
     "Write": 8
   },
@@ -169,24 +169,24 @@
     {
       "index": 4,
       "started": "2026-12-15T06:44:21Z",
-      "ended": "2026-12-15T07:14:41Z",
+      "ended": "2026-12-15T07:16:05Z",
       "turns": 0,
-      "api_calls": 88,
+      "api_calls": 92,
       "usage": {
-        "input_tokens": 648052,
-        "output_tokens": 58214,
-        "cache_read_input_tokens": 17275207,
+        "input_tokens": 658140,
+        "output_tokens": 61670,
+        "cache_read_input_tokens": 18441173,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 292446
+      "peak_context_tokens": 294813
     }
   ],
   "log": {
-    "sha256": "c8420f1493de62b4f27486d1d096cfe39d67430e2ead6e30ce1459af3b68723e",
-    "bytes": 6121252,
-    "lines": 1085,
+    "sha256": "14d98c8017be100e73e7f91a06ee2e3c317b80d31e40610d23b71dbf8a6025b2",
+    "bytes": 6134514,
+    "lines": 1095,
     "gzip_bytes": null,
-    "cutId": "b2c662b68eab9185ad70f6367abf853edb8e48473209c78b382ebf31b7fafdea",
+    "cutId": "c10f72ee93c520e30dd69736787775c64d5927caf886a85ab5b653c5def565f5",
     "generation": 1,
     "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2"
   },
@@ -431,6 +431,14 @@
       "summary": "Cache confirmed 404 misses and route snapshot/release repository queries",
       "body": "Add a TTL-bounded negative-miss cache (Store.absent/note_absent/clear_absent under store/absent/, default absentTtl=86400s) for confirmed HTTP 404/410 responses on immutable outside URLs and their sidecar checksums, never caching mutable paths, local mirrors, pinned files, or transient 401/403/429/5xx errors, and clearing entries if a URL is later pooled. Report cached misses via upstream.cachedAbsent and fetch.doorAsked.cachedAbsent without counting them as outside requests. Extend repositories_for_path (and fallback _from_first) to skip known release-only repositories for -SNAPSHOT paths and known snapshot-only repositories for immutable release artifacts while preserving module-level maven-metadata.xml routing. Verified with jobs/test_readiness.py, jobs/test_door.py (79 tests), llm-dlc/tools/test_architecture.py, and test_costs.py lint.",
       "log_sha256": "c8420f1493de62b4f27486d1d096cfe39d67430e2ead6e30ce1459af3b68723e"
+    },
+    {
+      "change_id": "rrwxzuwqkqyonqnwvuopltkrorwkkmzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add dynamic per-host fetch concurrency (up to 6 for CDNs) and per-host gaps",
+      "body": "Replace readiness.turn()'s single exclusive per-host lock and fixed 0.2s gap with a cross-process bounded per-host semaphore and per-host configurable gaps across all jobs on the machine. Default known CDNs (Maven Central, Gradle Plugin Portal, repo.spring.io, Google Maven, Gradle distributions, GitHub, etc.) to cdnPerHost=6 with cdnGap=0.0s while keeping non-CDN hosts conservative at perHost=1 with gap=0.2s, with hostLimits/hostGaps overrides wired from runner settings (fetch_per_host, fetch_cdn_per_host, fetch_cdn_gap, fetch_cdn_hosts, fetch_host_limits, fetch_host_gaps, fetch_absent_ttl) through ITL_FETCH_RULE. Record HTTP 429/503 responses in shared queue state (fetch-queue.lock.hosts) to immediately throttle that host across all processes (dropping to 1 on 429 or halving on 503 with >=0.5s gap during cooldown) and smoothly ramp back up via note_host_ok once cooldown passes. Update ARCHITECTURE.md, jobs/README.md, jobs/door.py, and llm-dlc/operating-notes.md. Verified with jobs/test_readiness.py, jobs/test_door.py (82 tests), jobs/test_workloads.py, llm-dlc/tools/test_architecture.py, and test_costs.py lint.",
+      "log_sha256": "14d98c8017be100e73e7f91a06ee2e3c317b80d31e40610d23b71dbf8a6025b2"
     }
   ],
   "logs": {
@@ -521,6 +529,15 @@
       "lines": 1085,
       "gzip_bytes": null,
       "cutId": "b2c662b68eab9185ad70f6367abf853edb8e48473209c78b382ebf31b7fafdea",
+      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
+      "generation": 1
+    },
+    "14d98c8017be100e73e7f91a06ee2e3c317b80d31e40610d23b71dbf8a6025b2": {
+      "url": null,
+      "bytes": 6134514,
+      "lines": 1095,
+      "gzip_bytes": null,
+      "cutId": "c10f72ee93c520e30dd69736787775c64d5927caf886a85ab5b653c5def565f5",
       "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
       "generation": 1
     }

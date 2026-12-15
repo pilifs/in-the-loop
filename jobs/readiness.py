@@ -1216,13 +1216,15 @@ class _EveryHop(HTTPRedirectHandler):
 
 
 # How this machine asks a repository outside it (llm-dlc/operating-notes.md, "Fetches of a build's inputs go through
-# one queue"; updated by brief 19). One request at a time per host, whichever job, checkout or store
-# it is made for: a new one begins as the one before it ends, so that the number of files a build needs decides
-# how long fetching takes and never how many connections are open. `gap`: seconds between two requests to one
-# host. `warnFiles`, `warnBytes`: above either, a resolution says so and goes on. `local`: the hosts that are this
-# machine itself, which take no turn and are not counted. `slots`: how many fetch runs that may ask outside go on
-# at once on the machine (`fetch_slot`). The runner's settings replace them (ITL_FETCH_RULE, from fetch_gap,
-# fetch_warn_files, fetch_warn_bytes, fetch_local and fetch_slots).
+# one queue"; updated by brief 19 and on 2026-12-15). Bounded concurrency per host across every job, checkout or
+# store on the machine: up to `cdnPerHost` (6) concurrent requests with `cdnGap` (0.0s) for known CDNs (`cdnHosts`),
+# and `perHost` (1) at a time with `gap` (0.2s) for other outside hosts, with per-host overrides (`hostLimits`,
+# `hostGaps`). Any HTTP 429 or 503 dynamically throttles that host across all processes (dropping to 1 on 429 or
+# halving on 503, with a minimum 0.5s gap during cooldown) and ramps back up cleanly once the cooldown passes.
+# `absentTtl`: seconds to cache confirmed HTTP 404/410 misses for immutable outside URLs. `warnFiles`, `warnBytes`:
+# above either, a resolution says so and goes on. `local`: the hosts that are this machine itself, which take no turn
+# and are not counted. `slots`: how many fetch runs that may ask outside go on at once on the machine (`fetch_slot`).
+# The runner's settings replace them (ITL_FETCH_RULE).
 #
 # `unlisted` says what a request to an outside source that no allowed folder covers does (the user, 2026-11-29):
 # "warn", the default, lets it go ahead when it is https, records it (`noticed`) so that its receipt warns and the
@@ -1233,9 +1235,42 @@ class _EveryHop(HTTPRedirectHandler):
 # address, an unlisted source that is not https, and an answer from outside that sends the request back into
 # this machine. A listed source may send a request on to another outside host (repo.spring.io to its storage):
 # that is followed and noted, not warned, since the source chose it.
-FETCH_RULE = {"gap": 0.2, "warnFiles": 1000, "warnBytes": 2 ** 30, "local": ["127.0.0.1", "localhost", "::1"], "slots": 10,
-              "unlisted": "warn", "absentTtl": 86400}
+CDN_HOSTS = [
+    "repo.maven.apache.org",
+    "repo1.maven.org",
+    "plugins.gradle.org",
+    "repo.spring.io",
+    "dl.google.com",
+    "services.gradle.org",
+    "repo.gradle.org",
+    "maven.repository.redhat.com",
+    "central.sonatype.com",
+    "storage.googleapis.com",
+    "ajax.googleapis.com",
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+]
+FETCH_RULE = {
+    "gap": 0.2,
+    "perHost": 1,
+    "cdnPerHost": 6,
+    "cdnGap": 0.0,
+    "cdnHosts": list(CDN_HOSTS),
+    "hostLimits": {},
+    "hostGaps": {},
+    "warnFiles": 1000,
+    "warnBytes": 2 ** 30,
+    "local": ["127.0.0.1", "localhost", "::1"],
+    "slots": 10,
+    "unlisted": "warn",
+    "absentTtl": 86400,
+}
 UNLISTED_MODES = ("warn", "refuse")
+BACKOFF_WINDOW_MIN = 60.0       # minimum cooldown after a 429/503 before ramping concurrency back up
+BACKOFF_GAP_MIN = 0.5           # minimum per-host gap while throttled
+BACKOFF_RECOVER_CLEAN = 8       # clean responses after cooldown before incrementing concurrency by 1
+BACKOFF_STALE_SECONDS = 300.0   # drop an expired throttle state automatically after this quiet window
 
 
 def fetch_rule() -> dict:
@@ -1243,8 +1278,36 @@ def fetch_rule() -> dict:
         said = json.loads(os.environ.get("ITL_FETCH_RULE") or "{}")
     except ValueError:
         said = {}
-    return {**FETCH_RULE, **{k: v for k, v in (said.items() if isinstance(said, dict) else ()) if k in FETCH_RULE and (
-        v in UNLISTED_MODES if k == "unlisted" else type(v) in ((list,) if k == "local" else (int, float)))}}
+    rule = {
+        **FETCH_RULE,
+        "local": list(FETCH_RULE["local"]),
+        "cdnHosts": list(FETCH_RULE["cdnHosts"]),
+        "hostLimits": dict(FETCH_RULE["hostLimits"]),
+        "hostGaps": dict(FETCH_RULE["hostGaps"]),
+    }
+    if not isinstance(said, dict):
+        return rule
+    for k, v in said.items():
+        if k not in FETCH_RULE:
+            continue
+        if k == "unlisted":
+            if v in UNLISTED_MODES:
+                rule[k] = v
+        elif k in ("local", "cdnHosts"):
+            if isinstance(v, list) and all(isinstance(x, str) for x in v):
+                rule[k] = list(v)
+        elif k == "hostLimits":
+            if isinstance(v, dict):
+                rule[k] = {str(h).lower(): max(1, int(n)) for h, n in v.items() if type(n) in (int, float) and n >= 1}
+        elif k == "hostGaps":
+            if isinstance(v, dict):
+                rule[k] = {str(h).lower(): max(0.0, float(n)) for h, n in v.items() if type(n) in (int, float) and n >= 0}
+        elif k in ("perHost", "cdnPerHost", "slots"):
+            if type(v) in (int, float) and v >= 1:
+                rule[k] = int(v)
+        elif type(v) in (int, float):
+            rule[k] = v
+    return rule
 
 
 # What this process fetched from outside its allowed folders, and the redirects its sources sent it on: read into
@@ -1288,17 +1351,135 @@ def fetch_queue() -> Path:
     return Path(os.environ.get("ITL_FETCH_QUEUE") or Path(pwd.getpwuid(os.getuid()).pw_dir) / ".cache/in-the-loop/fetch-queue.lock")
 
 
+def _base_host_policy(host: str, rule: dict | None = None) -> tuple[int, float]:
+    """Configured (concurrency limit, gap seconds) for `host` before dynamic throttle adjustments."""
+    rule = fetch_rule() if rule is None else rule
+    key = (host or "").lower()
+    is_cdn = key in {h.lower() for h in rule["cdnHosts"]}
+    host_limits = {h.lower(): v for h, v in rule["hostLimits"].items()}
+    host_gaps = {h.lower(): v for h, v in rule["hostGaps"].items()}
+    limit = max(1, int(host_limits[key])) if key in host_limits else max(1, int(rule["cdnPerHost"] if is_cdn else rule["perHost"]))
+    gap = max(0.0, float(host_gaps[key])) if key in host_gaps else max(0.0, float(rule["cdnGap"] if is_cdn else rule["gap"]))
+    return limit, gap
+
+
+def _hosts_file(queue_path: Path | None = None) -> Path:
+    path = fetch_queue() if queue_path is None else queue_path
+    return path.with_name(f"{path.name}.hosts")
+
+
+def _read_host_throttle(host: str, queue_path: Path | None = None) -> dict | None:
+    hosts_path = _hosts_file(queue_path)
+    if not hosts_path.exists():
+        return None
+    try:
+        data = json.loads(hosts_path.read_text() or "{}")
+    except (OSError, ValueError):
+        return None
+    entry = data.get((host or "").lower()) if isinstance(data, dict) else None
+    return entry if isinstance(entry, dict) else None
+
+
+def host_policy(host: str, rule: dict | None = None, queue_path: Path | None = None) -> tuple[int, float]:
+    """Effective (concurrency limit, gap seconds) for `host`, combining static CDN/per-host config with any active
+    cross-process throttle state from recent HTTP 429/503 responses."""
+    base_limit, base_gap = _base_host_policy(host, rule)
+    state = _read_host_throttle(host, queue_path)
+    if not state:
+        return base_limit, base_gap
+    now_ts = time.time()
+    until = float(state.get("until") or 0)
+    if now_ts - until >= BACKOFF_STALE_SECONDS:
+        return base_limit, base_gap
+    limit = min(base_limit, max(1, int(state.get("limit") or 1)))
+    gap = max(base_gap, float(state.get("gap") or 0)) if now_ts < until else base_gap
+    return limit, gap
+
+
+def note_host_throttle(host: str, status: int, wait: float, rule: dict | None = None, queue_path: Path | None = None,
+                       cooldown: float | None = None) -> dict:
+    """Record an HTTP 429/503 from `host` in the shared queue state so every process on the machine immediately
+    reduces concurrency and spaces requests to that host."""
+    key = (host or "").lower()
+    base_limit, base_gap = _base_host_policy(key, rule)
+    hosts_path = _hosts_file(queue_path)
+    hosts_path.parent.mkdir(parents=True, exist_ok=True)
+    now_ts = time.time()
+    window = max(wait * 2.0, BACKOFF_WINDOW_MIN) if cooldown is None else max(0.0, float(cooldown))
+    with open(hosts_path, "a+") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        held.seek(0)
+        try:
+            data = json.loads(held.read() or "{}")
+        except ValueError:
+            data = {}
+        if not isinstance(data, dict):
+            data = {}
+        prev = data.get(key) if isinstance(data.get(key), dict) else {}
+        current = min(base_limit, max(1, int(prev.get("limit") or base_limit)))
+        new_limit = 1 if status == 429 else max(1, current // 2)
+        entry = {"limit": new_limit, "gap": max(base_gap, BACKOFF_GAP_MIN), "until": now_ts + window,
+                 "clean": 0, "status": int(status), "updatedAt": now_ts}
+        data[key] = entry
+        held.seek(0)
+        held.truncate()
+        held.write(json.dumps(data))
+    return entry
+
+
+def note_host_ok(host: str, rule: dict | None = None, queue_path: Path | None = None) -> None:
+    """Step a previously throttled host back toward its configured limit once its cooldown has passed."""
+    key = (host or "").lower()
+    hosts_path = _hosts_file(queue_path)
+    if not hosts_path.exists() or _read_host_throttle(key, queue_path) is None:
+        return
+    base_limit, _ = _base_host_policy(key, rule)
+    now_ts = time.time()
+    with open(hosts_path, "a+") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        held.seek(0)
+        try:
+            data = json.loads(held.read() or "{}")
+        except ValueError:
+            data = {}
+        if not isinstance(data, dict) or not isinstance(data.get(key), dict):
+            return
+        entry = data[key]
+        until = float(entry.get("until") or 0)
+        if now_ts < until:
+            return
+        limit = max(1, int(entry.get("limit") or 1))
+        if now_ts - until >= BACKOFF_STALE_SECONDS or limit >= base_limit:
+            data.pop(key, None)
+        else:
+            clean = int(entry.get("clean") or 0) + 1
+            if clean >= BACKOFF_RECOVER_CLEAN:
+                limit += 1
+                clean = 0
+            if limit >= base_limit:
+                data.pop(key, None)
+            else:
+                data[key] = {**entry, "limit": limit, "clean": clean, "updatedAt": now_ts}
+        held.seek(0)
+        held.truncate()
+        held.write(json.dumps(data))
+
+
 @contextlib.contextmanager
 def turn(url: str):
-    """This request's turn in the machine's queue. A request to this machine itself (a folder, loopback) takes none."""
+    """This request's turn in the machine's queue, bounded per host across processes. A request to this machine
+    itself (a folder, loopback) takes none."""
     if not outside(url):
         yield
         return
-    path, host = fetch_queue(), urlsplit(url).hostname or ""
+    path, host = fetch_queue(), (urlsplit(url).hostname or "").lower()
     path.parent.mkdir(parents=True, exist_ok=True)
-    host_lock = path.with_name(f"{path.name}.{hashlib.sha256(host.encode()).hexdigest()}")
+    host_digest = hashlib.sha256(host.encode()).hexdigest()
 
-    def clock(finish=False):
+    def slot_file(n: int) -> Path:
+        return path.with_name(f"{path.name}.{host_digest}" + ("" if n == 1 else f".{n}"))
+
+    def clock(finish: bool = False, reserve: float | None = None) -> float:
         # Keep the existing shared clock readable by older runners. Its lock never spans network I/O.
         with open(path, "a+") as held:
             fcntl.flock(held, fcntl.LOCK_EX)
@@ -1307,22 +1488,61 @@ def turn(url: str):
                 last = json.loads(held.read() or "{}")
             except ValueError:
                 last = {}
-            if finish:
-                last[host] = time.time()
+            if not isinstance(last, dict):
+                last = {}
+            prev = float(last.get(host) or 0)
+            now_ts = time.time()
+            if reserve is not None:
+                start = max(now_ts, prev + reserve)
+                if start - now_ts > 60:
+                    start = now_ts + 60
+                last[host] = start
                 held.seek(0)
                 held.truncate()
                 held.write(json.dumps(last))
-            return float(last.get(host) or 0)
+                return start - now_ts
+            if finish:
+                last[host] = max(prev, now_ts)
+                held.seek(0)
+                held.truncate()
+                held.write(json.dumps(last))
+            return prev
 
-    with open(host_lock, "a") as held:
-        fcntl.flock(held, fcntl.LOCK_EX)
-        wait = clock() + fetch_rule()["gap"] - time.time()
-        if 0 < wait <= 60:
-            time.sleep(wait)
+    held_slot = None
+    while held_slot is None:
+        limit, gap = host_policy(host, queue_path=path)
+        if limit <= 1:
+            candidate = open(slot_file(1), "a")
+            try:
+                fcntl.flock(candidate, fcntl.LOCK_EX)
+                held_slot = candidate
+            except Exception:
+                candidate.close()
+                raise
+            limit, gap = host_policy(host, queue_path=path)
+        else:
+            for n in range(1, limit + 1):
+                candidate = open(slot_file(n), "a")
+                try:
+                    fcntl.flock(candidate, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    held_slot = candidate
+                    break
+                except OSError:
+                    candidate.close()
+            if held_slot is None:
+                time.sleep(0.02)
+
+    try:
+        if gap > 0:
+            wait = (clock() + gap - time.time()) if limit <= 1 else clock(reserve=gap)
+            if 0 < wait <= 60:
+                time.sleep(wait)
+        yield
+    finally:
         try:
-            yield
+            clock(finish=True)
         finally:
-            clock(True)
+            held_slot.close()
 
 
 @contextlib.contextmanager
@@ -1405,24 +1625,33 @@ def download(url: str, dest: Path, allow: list[str], timeout: float = 120, ends:
                     with build_opener(ProxyHandler({}), hops).open(url, timeout=timeout) as response, open(tmp, "wb") as out:
                         shutil.copyfileobj(response, out)
                         said, got = str(response.headers.get("Content-Length") or "").strip(), out.tell()
+                        final_url = response.geturl()
                         if ends is not None:
-                            ends[:] = [response.geturl()]
+                            ends[:] = [final_url]
                     if said.isdigit() and int(said) != got:
                         # The client reads a body in pieces and takes a connection that closed early for its end: said here.
                         raise Withheld("fetch", "repository-unavailable", f"{url}: the answer was cut short ({got:,} of {int(said):,} bytes)")
+                if outside(final_url):
+                    note_host_ok(urlsplit(final_url).hostname or "")
                 break
             except Withheld:
                 raise
             except urllib.error.HTTPError as e:
                 wait = _retry_after(e.headers)
+                throttled_url = getattr(e, "url", None) or url
                 e.close()
                 if e.code in (404, 410):
+                    if outside(throttled_url):
+                        note_host_ok(urlsplit(throttled_url).hostname or "")
                     absent = Withheld("fetch", "absent", f"{url}: HTTP {e.code}")
                     absent.status = e.code
                     raise absent from None
-                if e.code in (429, 503) and attempt == 1:
-                    time.sleep(wait)
-                    continue
+                if e.code in (429, 503):
+                    if outside(throttled_url):
+                        note_host_throttle(urlsplit(throttled_url).hostname or "", e.code, wait)
+                    if attempt == 1:
+                        time.sleep(wait)
+                        continue
                 refused = Withheld("fetch", "repository-unavailable", f"{url}: HTTP {e.code}" + (
                     ", twice: the repository asks this client to stop, and it is not asked a third time" if e.code in (429, 503) else ""))
                 refused.status = e.code

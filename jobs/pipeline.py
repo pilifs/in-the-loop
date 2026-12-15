@@ -197,10 +197,18 @@ DEFAULTS = {
         # The scheduler does not count them: a resolution job spends most of its life offline.
         "fetch_allow": [],            # URL prefixes; empty: this runner fetches nothing
         "fetch_slots": 10,
-        # How a resolution asks a repository outside the machine (jobs/readiness.py, FETCH_RULE): every request waits
-        # its turn in one queue for the whole machine, fetch_gap seconds after the last one to the same host; a
+        # How a resolution asks a repository outside the machine (jobs/readiness.py, FETCH_RULE): bounded per-host
+        # concurrency across the machine (up to fetch_cdn_per_host for known CDNs with fetch_cdn_gap, and
+        # fetch_per_host with fetch_gap for other hosts, with per-host overrides and dynamic 429/503 backoff); a
         # resolution that asks for more than fetch_warn_files files or fetch_warn_bytes says so and is not stopped.
         "fetch_gap": 0.2,
+        "fetch_per_host": 1,
+        "fetch_cdn_per_host": 6,
+        "fetch_cdn_gap": 0.0,
+        "fetch_cdn_hosts": list(readiness.CDN_HOSTS),
+        "fetch_host_limits": {},
+        "fetch_host_gaps": {},
+        "fetch_absent_ttl": 86400,
         "fetch_warn_files": 1000,
         "fetch_warn_bytes": "1G",
         "fetch_local": ["127.0.0.1", "localhost", "::1"],   # hosts that are this machine itself: no turn in the queue, not counted
@@ -786,6 +794,13 @@ def load_config(args=None):
     runner["machine_name"] = str(runner.get("machine_name") or "").strip() or socket.gethostname()
     runner["fetch_slots"] = int(runner["fetch_slots"])
     runner["fetch_gap"] = float(runner["fetch_gap"])
+    runner["fetch_per_host"] = max(1, int(runner["fetch_per_host"]))
+    runner["fetch_cdn_per_host"] = max(1, int(runner["fetch_cdn_per_host"]))
+    runner["fetch_cdn_gap"] = max(0.0, float(runner["fetch_cdn_gap"]))
+    runner["fetch_cdn_hosts"] = [str(host).lower() for host in runner["fetch_cdn_hosts"]]
+    runner["fetch_host_limits"] = {str(h).lower(): max(1, int(v)) for h, v in (runner.get("fetch_host_limits") or {}).items()}
+    runner["fetch_host_gaps"] = {str(h).lower(): max(0.0, float(v)) for h, v in (runner.get("fetch_host_gaps") or {}).items()}
+    runner["fetch_absent_ttl"] = max(0.0, float(runner["fetch_absent_ttl"]))
     runner["fetch_warn_files"] = int(runner["fetch_warn_files"])
     runner["fetch_warn_bytes"] = parse_bytes(str(runner["fetch_warn_bytes"]))
     runner["fetch_local"] = [str(host) for host in runner["fetch_local"]]

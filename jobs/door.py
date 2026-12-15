@@ -12,7 +12,8 @@ door answers each path from, in order:
   held      what the task's prepared inputs already hold (the view of its base: a Maven-layout folder, or the file
             store of a Gradle cache), served as it is and never copied;
   upstream  the operation's repositories, asked by the resolver that owns the door, under its rules (the sources the
-            machine allows, one request at a time per host, each file against the repository's own checksum).
+            machine allows, bounded per-host concurrency with dynamic 429/503 backoff, each file against the
+            repository's own checksum).
             A file a repository has with nothing to vouch for it reaches the tool that asked, is counted apart
             (`unverified`) and is never staged.
 

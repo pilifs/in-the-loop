@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T07:14:49Z",
-  "duration_seconds": 6917,
+  "ended": "2026-12-15T07:19:57Z",
+  "duration_seconds": 7225,
   "stats": {
     "turns": 5,
-    "api_calls": 240,
-    "tool_calls": 428,
+    "api_calls": 258,
+    "tool_calls": 462,
     "tool_errors": 13,
     "compactions": 2,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 2444236,
-      "output_tokens": 204877,
-      "cache_read_input_tokens": 65593328,
+      "input_tokens": 2562399,
+      "output_tokens": 232174,
+      "cache_read_input_tokens": 68386215,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 181,
-    "Bash": 142,
+    "Read": 195,
+    "Bash": 153,
     "manage_task": 55,
-    "Edit": 36,
-    "update_steps": 10,
+    "Edit": 44,
+    "update_steps": 11,
     "Write": 3,
     "AskUserQuestion": 1
   },
@@ -41,6 +41,7 @@
     "ARCHITECTURE.md",
     "jobs/README.md",
     "jobs/case_task.py",
+    "jobs/door.py",
     "jobs/pipeline.py",
     "jobs/profiles/spring-projects/spring-batch.json",
     "jobs/profiles/spring-projects/spring-data-elasticsearch.json",
@@ -54,6 +55,8 @@
     "jobs/test_readiness.py",
     "jobs/test_setup.py",
     "jobs/test_template.py",
+    "jobs/workloads/resolution.py",
+    "llm-dlc/operating-notes.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/project_review.py",
     "llm-dlc/tools/prune_workspaces.py",
@@ -93,24 +96,24 @@
     {
       "index": 2,
       "started": "2026-12-15T07:08:17Z",
-      "ended": "2026-12-15T07:14:49Z",
+      "ended": "2026-12-15T07:19:57Z",
       "turns": 0,
-      "api_calls": 28,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 262683,
-        "output_tokens": 26321,
-        "cache_read_input_tokens": 2442173,
+        "input_tokens": 380846,
+        "output_tokens": 53618,
+        "cache_read_input_tokens": 5235060,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 126885
+      "peak_context_tokens": 185232
     }
   ],
   "log": {
-    "sha256": "97df8d5e92559a57271879b2af1190de18217d2db7b154bf45cccd7b4a4c6125",
-    "bytes": 3152245,
-    "lines": 702,
+    "sha256": "965056e17102aaa7088ed3b0f7b0aada28ac255b2c7cb9b254c5d3e651201726",
+    "bytes": 3312666,
+    "lines": 758,
     "gzip_bytes": null,
-    "cutId": "63ea5d7662a2e41c3f9dfd6cc238925609b2c2d222f786c7fc8b82021772a8fa",
+    "cutId": "6c322fcc85d465a0968b4baa7a530302081009b0482ab3abddaefbe9977bdbf5",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -291,6 +294,14 @@
       "summary": "Cache confirmed 404 misses and route snapshot/release repository queries",
       "body": "Add a TTL-bounded negative-miss cache (Store.absent/note_absent/clear_absent under store/absent/, default absentTtl=86400s) for confirmed HTTP 404/410 responses on immutable outside URLs and their sidecar checksums, never caching mutable paths, local mirrors, pinned files, or transient 401/403/429/5xx errors, and clearing entries if a URL is later pooled. Report cached misses via upstream.cachedAbsent and fetch.doorAsked.cachedAbsent without counting them as outside requests. Extend repositories_for_path (and fallback _from_first) to skip known release-only repositories for -SNAPSHOT paths and known snapshot-only repositories for immutable release artifacts while preserving module-level maven-metadata.xml routing. Verified with jobs/test_readiness.py, jobs/test_door.py (79 tests), llm-dlc/tools/test_architecture.py, and test_costs.py lint.",
       "log_sha256": "97df8d5e92559a57271879b2af1190de18217d2db7b154bf45cccd7b4a4c6125"
+    },
+    {
+      "change_id": "rrwxzuwqkqyonqnwvuopltkrorwkkmzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add dynamic per-host fetch concurrency (up to 6 for CDNs) and per-host gaps",
+      "body": "Replace readiness.turn()'s single exclusive per-host lock and fixed 0.2s gap with a cross-process bounded per-host semaphore and per-host configurable gaps across all jobs on the machine. Default known CDNs (Maven Central, Gradle Plugin Portal, repo.spring.io, Google Maven, Gradle distributions, GitHub, etc.) to cdnPerHost=6 with cdnGap=0.0s while keeping non-CDN hosts conservative at perHost=1 with gap=0.2s, with hostLimits/hostGaps overrides wired from runner settings (fetch_per_host, fetch_cdn_per_host, fetch_cdn_gap, fetch_cdn_hosts, fetch_host_limits, fetch_host_gaps, fetch_absent_ttl) through ITL_FETCH_RULE. Record HTTP 429/503 responses in shared queue state (fetch-queue.lock.hosts) to immediately throttle that host across all processes (dropping to 1 on 429 or halving on 503 with >=0.5s gap during cooldown) and smoothly ramp back up via note_host_ok once cooldown passes. Update ARCHITECTURE.md, jobs/README.md, jobs/door.py, and llm-dlc/operating-notes.md. Verified with jobs/test_readiness.py, jobs/test_door.py (82 tests), jobs/test_workloads.py, llm-dlc/tools/test_architecture.py, and test_costs.py lint.",
+      "log_sha256": "965056e17102aaa7088ed3b0f7b0aada28ac255b2c7cb9b254c5d3e651201726"
     }
   ],
   "logs": {
@@ -435,6 +446,15 @@
       "lines": 702,
       "gzip_bytes": null,
       "cutId": "63ea5d7662a2e41c3f9dfd6cc238925609b2c2d222f786c7fc8b82021772a8fa",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "965056e17102aaa7088ed3b0f7b0aada28ac255b2c7cb9b254c5d3e651201726": {
+      "url": null,
+      "bytes": 3312666,
+      "lines": 758,
+      "gzip_bytes": null,
+      "cutId": "6c322fcc85d465a0968b4baa7a530302081009b0482ab3abddaefbe9977bdbf5",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }

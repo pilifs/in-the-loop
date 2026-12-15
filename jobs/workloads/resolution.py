@@ -32,10 +32,23 @@ def step_env(runner, job, result, work, env) -> None:
         env.update(ITL_DOWNLOAD_STATE=str(runner.state), ITL_DOWNLOAD_CLAIM=claim["generation"])
     early = (getattr(runner, "running", {}).get(job["id"]) or {}).get("earlySetup", False)
     env["ITL_FETCH_ALLOW"] = json.dumps(runner.runner["fetch_allow"])
-    # How it asks: the gap between two requests to one host, and above what a resolution warns (readiness.FETCH_RULE).
-    env["ITL_FETCH_RULE"] = json.dumps({"gap": runner.runner["fetch_gap"], "warnFiles": runner.runner["fetch_warn_files"],
-                                        "warnBytes": runner.runner["fetch_warn_bytes"], "local": runner.runner["fetch_local"],
-                                        "slots": runner.runner["fetch_slots"] - int(early), "unlisted": runner.runner["fetch_unlisted"]})
+    # How it asks: per-host concurrency, per-host gaps, miss-cache TTL, and warning thresholds (readiness.FETCH_RULE).
+    default_rule = core.readiness.FETCH_RULE
+    env["ITL_FETCH_RULE"] = json.dumps({
+        "gap": runner.runner["fetch_gap"],
+        "perHost": runner.runner.get("fetch_per_host", default_rule["perHost"]),
+        "cdnPerHost": runner.runner.get("fetch_cdn_per_host", default_rule["cdnPerHost"]),
+        "cdnGap": runner.runner.get("fetch_cdn_gap", default_rule["cdnGap"]),
+        "cdnHosts": runner.runner.get("fetch_cdn_hosts", default_rule["cdnHosts"]),
+        "hostLimits": runner.runner.get("fetch_host_limits", default_rule["hostLimits"]),
+        "hostGaps": runner.runner.get("fetch_host_gaps", default_rule["hostGaps"]),
+        "absentTtl": runner.runner.get("fetch_absent_ttl", default_rule["absentTtl"]),
+        "warnFiles": runner.runner["fetch_warn_files"],
+        "warnBytes": runner.runner["fetch_warn_bytes"],
+        "local": runner.runner["fetch_local"],
+        "slots": runner.runner["fetch_slots"] - int(early),
+        "unlisted": runner.runner["fetch_unlisted"],
+    })
     # The stand-ins a person approved for repositories that are gone (`pipeline.py sources replace`), by the address
     # an operation names: the resolver and the door ask them in the repository's place (readiness.replacements).
     if runner.runner.get("fetch_replace"):

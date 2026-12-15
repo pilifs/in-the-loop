@@ -25,11 +25,12 @@ when the case has no explicit JAR list. Its
 can choose a named scope and attached artifacts.
 
 The [door](jobs/door.py) coalesces concurrent reads of the same file. The [resolver](jobs/readiness.py)
-serializes external requests per host across workspaces, caches confirmed HTTP 404/410 misses for immutable
-outside URLs (`absent/`) and routes `-SNAPSHOT` and immutable release paths away from incompatible repositories,
-records all refused paths seen in a round and retains the original source URL for every file needing a digest. It
-can carry verified Gradle distributions and isolated build-logic cache entries across the fetch boundary. Project
-outputs still require a closed-door run.
+bounds external requests per host across workspaces (up to `cdnPerHost=6` concurrent requests with `cdnGap=0`
+for known CDNs, `perHost=1` with `gap=0.2s` for other hosts, per-host overrides, and shared dynamic backoff on
+HTTP 429/503), caches confirmed HTTP 404/410 misses for immutable outside URLs (`absent/`) and routes `-SNAPSHOT`
+and immutable release paths away from incompatible repositories, records all refused paths seen in a round and
+retains the original source URL for every file needing a digest. It can carry verified Gradle distributions and
+isolated build-logic cache entries across the fetch boundary. Project outputs still require a closed-door run.
 
 A [whole-brief setup](llm-dlc/tools/batch_commands.py) can submit one shared request with
 `brief_queue.py batch submit ENTRY setup all FILE`. Each position retains its own source allowance,

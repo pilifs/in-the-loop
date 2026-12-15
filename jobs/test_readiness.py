@@ -1210,5 +1210,153 @@ class NegativeCacheAndRoutingTest(unittest.TestCase):
                 self.assertEqual(seen.count("/g/local/1.0/local-1.0.module"), 2)
 
 
+class DynamicHostConcurrencyTest(unittest.TestCase):
+    def test_host_policy_distinguishes_cdns_non_cdns_and_explicit_overrides(self):
+        with tempfile.TemporaryDirectory() as d:
+            queue = Path(d) / "queue.lock"
+            with unittest.mock.patch.dict(os.environ, {"ITL_FETCH_QUEUE": str(queue), "ITL_FETCH_RULE": "{}"}):
+                self.assertEqual(readiness.host_policy("repo.maven.apache.org"), (6, 0.0))
+                self.assertEqual(readiness.host_policy("repo.spring.io"), (6, 0.0))
+                self.assertEqual(readiness.host_policy("custom.internal.example"), (1, 0.2))
+            overrides = {
+                "perHost": 2,
+                "cdnPerHost": 4,
+                "cdnGap": 0.05,
+                "hostLimits": {"repo.spring.io": 3, "custom.internal.example": 5},
+                "hostGaps": {"repo.spring.io": 0.1, "custom.internal.example": 0.0},
+            }
+            with unittest.mock.patch.dict(os.environ, {"ITL_FETCH_QUEUE": str(queue), "ITL_FETCH_RULE": json.dumps(overrides)}):
+                self.assertEqual(readiness.host_policy("repo.maven.apache.org"), (4, 0.05))
+                self.assertEqual(readiness.host_policy("repo.spring.io"), (3, 0.1))
+                self.assertEqual(readiness.host_policy("custom.internal.example"), (5, 0.0))
+                self.assertEqual(readiness.host_policy("other.example"), (2, 0.2))
+            # Invalid/boolean values are ignored rather than corrupting the policy.
+            bad = {"perHost": True, "cdnPerHost": 0, "hostLimits": {"a.example": True}, "hostGaps": {"a.example": -1}}
+            with unittest.mock.patch.dict(os.environ, {"ITL_FETCH_QUEUE": str(queue), "ITL_FETCH_RULE": json.dumps(bad)}):
+                rule = readiness.fetch_rule()
+                self.assertEqual((rule["perHost"], rule["cdnPerHost"], rule["hostLimits"], rule["hostGaps"]), (1, 6, {}, {}))
+
+    def test_turn_bounds_cdn_and_custom_host_concurrency_and_respects_per_host_gap(self):
+        with tempfile.TemporaryDirectory() as d:
+            queue = Path(d) / "queue.lock"
+            rule = {"gap": 0.0, "perHost": 1, "cdnPerHost": 6, "cdnGap": 0.0, "local": [],
+                    "hostLimits": {"paced.example": 2}, "hostGaps": {"paced.example": 0.08}}
+            with unittest.mock.patch.dict(os.environ, {"ITL_FETCH_QUEUE": str(queue), "ITL_FETCH_RULE": json.dumps(rule)}):
+                # CDN host allows up to 6 concurrent requests across threads.
+                lock = threading.Lock()
+                active, peak = [0], [0]
+
+                def work(url, hold):
+                    with readiness.turn(url):
+                        with lock:
+                            active[0] += 1
+                            peak[0] = max(peak[0], active[0])
+                        time.sleep(hold)
+                        with lock:
+                            active[0] -= 1
+
+                started = time.monotonic()
+                threads = [threading.Thread(target=work, args=(f"https://repo.maven.apache.org/maven2/f{i}", 0.18)) for i in range(9)]
+                for t in threads:
+                    t.start()
+                for t in threads:
+                    t.join(30)
+                elapsed = time.monotonic() - started
+                self.assertGreaterEqual(peak[0], 3, "CDN host should run multiple requests concurrently")
+                self.assertLessEqual(peak[0], 6, "CDN host must not exceed cdnPerHost=6")
+                self.assertLess(elapsed, 1.0, f"9 requests at 0.18s each with limit 6 should finish in ~0.36s, took {elapsed:.2f}s")
+
+                # Non-CDN host stays strictly serialized at perHost=1.
+                active[0] = peak[0] = 0
+                threads = [threading.Thread(target=work, args=(f"https://plain.example/f{i}", 0.06)) for i in range(3)]
+                for t in threads:
+                    t.start()
+                for t in threads:
+                    t.join(30)
+                self.assertEqual(peak[0], 1)
+
+                # Custom host with limit=2 and gap=0.08 keeps concurrency <= 2 and spaces starts by >= gap.
+                starts = []
+                active[0] = peak[0] = 0
+
+                def paced(url):
+                    with readiness.turn(url):
+                        with lock:
+                            active[0] += 1
+                            peak[0] = max(peak[0], active[0])
+                            starts.append(time.monotonic())
+                        time.sleep(0.05)
+                        with lock:
+                            active[0] -= 1
+
+                threads = [threading.Thread(target=paced, args=(f"https://paced.example/f{i}",)) for i in range(4)]
+                for t in threads:
+                    t.start()
+                for t in threads:
+                    t.join(30)
+                starts.sort()
+                self.assertLessEqual(peak[0], 2)
+                self.assertTrue(all(b - a >= 0.06 for a, b in zip(starts, starts[1:])), starts)
+
+    def test_http_429_and_503_trigger_shared_dynamic_backoff_and_clean_recovery(self):
+        calls = [0]
+
+        class ThrottleOnce(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                calls[0] += 1
+                if self.path == "/rate-limit" and calls[0] == 1:
+                    self.send_response(429)
+                    self.send_header("Retry-After", "0")
+                    self.end_headers()
+                    return
+                body = b"ok\n"
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), ThrottleOnce)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        base = f"http://127.0.0.1:{server.server_address[1]}/"
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            queue = root / "queue.lock"
+            rule = {"gap": 0.0, "cdnPerHost": 6, "cdnGap": 0.0, "cdnHosts": ["127.0.0.1"], "local": []}
+            with unittest.mock.patch.dict(os.environ, {"ITL_FETCH_QUEUE": str(queue), "ITL_FETCH_RULE": json.dumps(rule)}):
+                self.assertEqual(readiness.host_policy("127.0.0.1"), (6, 0.0))
+                # First request receives 429, records machine-wide throttle, retries and succeeds.
+                readiness.download(base + "rate-limit", root / "out" / "f1", [base])
+                self.assertEqual(calls[0], 2)
+                limit, gap = readiness.host_policy("127.0.0.1")
+                self.assertEqual(limit, 1)
+                self.assertGreaterEqual(gap, readiness.BACKOFF_GAP_MIN)
+
+                # Simulate 503 halving from 6 -> 3 -> 1 on another CDN host.
+                readiness.note_host_throttle("cdn.example", 503, 1.0, rule={**readiness.fetch_rule(), "cdnHosts": ["cdn.example"]}, queue_path=queue)
+                self.assertEqual(readiness.host_policy("cdn.example", rule={**readiness.fetch_rule(), "cdnHosts": ["cdn.example"]}, queue_path=queue)[0], 3)
+                readiness.note_host_throttle("cdn.example", 503, 1.0, rule={**readiness.fetch_rule(), "cdnHosts": ["cdn.example"]}, queue_path=queue)
+                self.assertEqual(readiness.host_policy("cdn.example", rule={**readiness.fetch_rule(), "cdnHosts": ["cdn.example"]}, queue_path=queue)[0], 1)
+
+                # Expire cooldown on 127.0.0.1 and verify clean responses ramp concurrency smoothly back to 6.
+                hosts_file = readiness._hosts_file(queue)
+                state = json.loads(hosts_file.read_text())
+                state["127.0.0.1"]["until"] = time.time() - 1.0
+                hosts_file.write_text(json.dumps(state))
+                self.assertEqual(readiness.host_policy("127.0.0.1"), (1, 0.0))
+                for _ in range(readiness.BACKOFF_RECOVER_CLEAN):
+                    readiness.note_host_ok("127.0.0.1")
+                self.assertEqual(readiness.host_policy("127.0.0.1"), (2, 0.0))
+                for _ in range(readiness.BACKOFF_RECOVER_CLEAN * 4):
+                    readiness.note_host_ok("127.0.0.1")
+                self.assertEqual(readiness.host_policy("127.0.0.1"), (6, 0.0))
+                self.assertNotIn("127.0.0.1", json.loads(hosts_file.read_text()))
+
+
 if __name__ == "__main__":
     unittest.main()

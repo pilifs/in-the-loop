@@ -505,11 +505,16 @@ to a host outside, allowed or not, since a source outside is asked by its own ad
 takes its turn and is counted (name it among the operation's `repositories`). A local mirror may send on to
 another address of the machine, and an outside source to another allowed one.
 
-**External repository requests take turns per host** across the machine. The shared
-[queue](../llm-dlc/operating-notes.md#fetches-of-a-builds-inputs-go-through-one-queue) records the last
-completion by host. Each host has its own lock. Other hosts and staged reads can proceed concurrently. Two requests to one host are `fetch_gap` seconds apart (0.2). A folder (`file://`) and the hosts
-in `fetch_local` (the machine's loopback) take no turn. A repository that answers 429 or 503 is asked once
-more, after its `Retry-After` (two minutes at most), and a second refusal ends the resolution as
+**External repository requests use bounded per-host concurrency** across the machine. The shared
+[queue](../llm-dlc/operating-notes.md#fetches-of-a-builds-inputs-go-through-one-queue) bounds concurrent requests
+per host with cross-process lock slots: up to `fetch_cdn_per_host` (6) concurrent requests with `fetch_cdn_gap`
+(0.0s) for known CDNs (`fetch_cdn_hosts`: Maven Central, Gradle Plugin Portal, `repo.spring.io`, Google Maven,
+Gradle distributions, GitHub, etc.), and `fetch_per_host` (1) at a time `fetch_gap` seconds apart (0.2s) for
+other outside hosts, with per-host overrides (`fetch_host_limits`, `fetch_host_gaps`). A folder (`file://`) and
+the hosts in `fetch_local` (the machine's loopback) take no turn. A repository that answers 429 or 503 dynamically
+throttles that host across all processes on the machine (dropping to 1 on 429 or halving on 503 with at least a
+0.5s gap during cooldown, ramping back up cleanly after cooldown), is asked once more after its `Retry-After`
+(two minutes at most), and a second refusal ends the resolution as
 `repository-unavailable`. A receipt says what left the machine (`fetch.outside`: files and bytes, not counting
 what the pool gave). A resolution that asks outside for more than `fetch_warn_files` (1,000) or
 `fetch_warn_bytes` (1 GiB) is not stopped: its receipt has a line under `warnings`, and its job's result
