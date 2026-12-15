@@ -19,6 +19,12 @@ BUSY = {"reserved", "running", "waiting", "stopped"}
 OPEN = BUSY | {"ready", "blocked"}
 TERMINAL = {"consumed", "cancelled", "stale"}
 PREFIX = "early-setup-"
+WORKSPACE = re.compile(r"^early-setup-[0-9a-f]{32}$")
+
+
+def is_workspace(name: str | None) -> bool:
+    """Whether NAME matches the generated early-setup workspace shape (`early-setup-<32-hex>`)."""
+    return bool(name and WORKSPACE.fullmatch(name))
 
 
 def policy(data):
@@ -225,7 +231,7 @@ def launch_refusal(root, data, entry, name, ticket, workspace=None):
     """Rechecked under the writer lock at the final launch boundary, also on continuation."""
     p = (entry or {}).get("preparation") or {}
     if not ticket:
-        if ((workspace or "").startswith(PREFIX) or name == p.get("run")):
+        if is_workspace(workspace) or name == p.get("run"):
             return "missing early setup authorization"
         return None
     if (not p or p["state"] not in BUSY or p["run"] != name or permit(p) != ticket

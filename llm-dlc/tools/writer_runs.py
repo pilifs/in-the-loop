@@ -293,7 +293,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     workspace = getattr(args, "workspace", None) or record.get("workspace")
     import early_setup
     preparation = queue.get("earlySetup")
-    if preparation or (workspace or "").startswith(early_setup.PREFIX):
+    if preparation or early_setup.is_workspace(workspace):
         if queue.get("phase") != "setup" or not workspace:
             raise WriterError("invalid advance setup phase")
         if why := early_setup.launch_refusal(run.root, data, entry, run.name, preparation, workspace):

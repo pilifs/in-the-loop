@@ -549,3 +549,27 @@ class HostBudgetQueueReads(unittest.TestCase):
             with patch("subprocess.run", side_effect=[listed, zero_head]):
                 with self.assertRaisesRegex(q.proof_line.QueueReadError, "empty root commit"):
                     budget.workspace_head("prep-test")
+
+    def test_early_setup_workspace_shape_matches_only_32_hex_generations(self):
+        valid = "early-setup-" + "0123456789abcdef" * 2
+        self.assertTrue(early_setup.is_workspace(valid))
+        for other in (
+            None,
+            "",
+            "early-setup",
+            "early-setup-",
+            "early-setup-queue-read-fix",
+            "early-setup-deadbeef",
+            "early-setup-" + "a" * 31,
+            "early-setup-" + "a" * 33,
+            "early-setup-" + "A" * 32,
+        ):
+            self.assertFalse(early_setup.is_workspace(other), repr(other))
+        data = {"entries": []}
+        self.assertEqual(
+            early_setup.launch_refusal(Path("."), data, {}, "ordinary-run", None, valid),
+            "missing early setup authorization",
+        )
+        self.assertIsNone(
+            early_setup.launch_refusal(Path("."), data, {}, "ordinary-run", None, "early-setup-queue-read-fix"),
+        )

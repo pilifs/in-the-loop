@@ -77,8 +77,10 @@ def review_owner(root, workspace):
 
 
 def private_phase(root):
+    import early_setup
+
     name = jj(root, "workspace", "list", "-T", "if(current_workspace, name)")
-    if name.startswith("early-setup-"):
+    if early_setup.is_workspace(name):
         return {"workspace": name, "earlySetup": True}
     return {"workspace": name} if name.startswith("proof-line-") else review_owner(root, name)
 
@@ -308,6 +310,7 @@ def merge_candidate(root, expected, incoming, message):
 
 
 def check_selection(authority, selected):
+    import early_setup
     import queue_state
 
     root = authority.root
@@ -315,13 +318,15 @@ def check_selection(authority, selected):
         return "integration workspace or writer generation changed"
     if name := selected.get("workspace"):
         folder = jj(root, "workspace", "root", "--name", name)
-        if (name.startswith(("proof-line-", "early-setup-")) or review_owner(root, name) or str(folder) != selected["folder"]
+        if (name.startswith("proof-line-") or early_setup.is_workspace(name) or review_owner(root, name)
+                or str(folder) != selected["folder"]
                 or run_common.working_parents(Path(folder)) != [selected["incoming"]]):
             return "producer head or ownership changed"
 
 
 def land_candidate(services, authority, target, message=None, *, dry_run=False):
     """Admit one immutable producer head, rebuilding only the merge on a lost race."""
+    import early_setup
     import queue_state
     from sync_commands.writer import attributed, check_owners, submit
 
@@ -333,7 +338,8 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False):
 
     def resolve():
         if target in workspaces:
-            if not folder or target == "default" or target.startswith(("proof-line-", "early-setup-")) or review_owner(root, target):
+            if (not folder or target == "default" or target.startswith("proof-line-")
+                    or early_setup.is_workspace(target) or review_owner(root, target)):
                 raise WriterError("this workspace requires its watcher's scoped landing")
             if jj(root, "workspace", "root", "--name", target) != str(folder):
                 raise WriterError("producer workspace changed")
@@ -406,8 +412,8 @@ def land(run, workspace, message, authority, *, attempts=1):
     try:
         if result is None:
             scope = None
-            if workspace.startswith("early-setup-"):
-                import early_setup
+            import early_setup
+            if early_setup.is_workspace(workspace):
                 if not early_setup.authorized(root, workspace, name, incoming):
                     raise WriterError("advance setup requires its foreground queue landing")
                 scope = {"workspace": workspace, "earlySetup": True}

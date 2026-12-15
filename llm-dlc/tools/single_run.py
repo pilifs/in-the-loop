@@ -600,7 +600,7 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
     # the inputs in the actual leg's workspace just before reserving the leg.
     queued_as = start_queue_record(a, data)
     import early_setup
-    if (workspace or "").startswith(early_setup.PREFIX) or (queued_as or {}).get("earlySetup"):
+    if early_setup.is_workspace(workspace) or (queued_as or {}).get("earlySetup"):
         if not queued_as or queued_as.get("phase") != "setup" or not ((extra or {}).get("setup") or data.get("setup")):
             raise Problem("an advance preparation workspace is reserved for its setup phase")
         queue_data = queue_state.read(run.root)
