@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-15T03:50:48.977Z",
-  "duration_seconds": 619550,
+  "ended": "2026-12-15T04:01:49.773Z",
+  "duration_seconds": 620211,
   "stats": {
     "turns": 65,
-    "api_calls": 2754,
-    "tool_calls": 5563,
-    "tool_errors": 94,
+    "api_calls": 2792,
+    "tool_calls": 5638,
+    "tool_errors": 97,
     "compactions": 8,
     "peak_context_tokens": 550152,
     "usage": {
-      "input_tokens": 6274795,
-      "output_tokens": 1013554,
-      "cache_read_input_tokens": 839403686,
+      "input_tokens": 6354469,
+      "output_tokens": 1026118,
+      "cache_read_input_tokens": 849028152,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2887,
-    "exec": 2527,
+    "Bash": 2924,
+    "exec": 2565,
     "apply_patch": 54,
     "send_message": 38,
     "followup_task": 21,
@@ -42,6 +42,8 @@
     "list_agents": 2
   },
   "files_touched": [
+    "llm-dlc/loops/in-the-loop-run-operations-recovery-brief.md",
+    "llm-dlc/loops/in-the-loop-trace-byte-cache-brief.md",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/brief_queue.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/single_run.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/test_review_phase.py",
@@ -97,8 +99,6 @@
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_reviews.py",
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_shadow.py",
     "~/code/in-the-loop-writer-throughput/llm-dlc/tools/writer_workspace.py",
-    "~/code/in-the-loop/llm-dlc/loops/in-the-loop-run-operations-recovery-brief.md",
-    "~/code/in-the-loop/llm-dlc/loops/in-the-loop-trace-byte-cache-brief.md",
     "~/code/scripts/analysis/in-the-loop-proof-storage-two-drives-revised-brief.md"
   ],
   "context_windows": [
@@ -217,24 +217,24 @@
     {
       "index": 8,
       "started": "2026-12-15T02:28:45.358Z",
-      "ended": "2026-12-15T03:50:48.977Z",
+      "ended": "2026-12-15T04:01:49.773Z",
       "turns": 1,
-      "api_calls": 174,
+      "api_calls": 212,
       "usage": {
-        "input_tokens": 243023,
-        "output_tokens": 46310,
-        "cache_read_input_tokens": 26346057,
+        "input_tokens": 322697,
+        "output_tokens": 58874,
+        "cache_read_input_tokens": 35970523,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 232708
+      "peak_context_tokens": 269012
     }
   ],
   "log": {
-    "sha256": "15ab98166e7b1b50dd73a0cafe55ef0b3760c305f78a1822d99294343630305c",
-    "bytes": 34710001,
-    "lines": 21864,
+    "sha256": "d9b96882e555fb81004e2b336ba3b01cdd0de687b16eee9c75d4a5856f95a63a",
+    "bytes": 35067399,
+    "lines": 22153,
     "gzip_bytes": null,
-    "cutId": "710e80b469db87345fc1fbcb40a153649780b786f868da77d77459aa36420db7",
+    "cutId": "f6bcfdcea1fe86a98b0f7fb4922cc3d23db277b60398ea22e8391fb0e553ebb4",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2271,6 +2271,14 @@
       "summary": "Recheck setup and family ownership when claiming work",
       "body": "Publish foreground priority after the queue saves its turn. Recheck family permissions under the runner lock and keep a parked consumer from owning an active job's shared readiness resolution. Count the same set-aside controllers in scheduling and status. Recover a session even when its first leg has already ended and keep draining setups visible in the Viewer.\n\nAll 2,647 affected tests passed across 149 Python files. Extended in-process regressions cover a late park, mixed readiness owners, an interrupted turn and a set-aside controller. The isolated writer rehearsal continued a private setup, retried an interrupted landing by name and delivered its notes once.",
       "log_sha256": "15ab98166e7b1b50dd73a0cafe55ef0b3760c305f78a1822d99294343630305c"
+    },
+    {
+      "change_id": "ywvyvxyvxzqwkvzkptrmxwmyrvkvwzuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Render trace file lists relative to the session’s recorded workspace",
+      "body": "The same reviewer log acquired two descriptions because a side checkout stripped its own prefix from twelve edited paths. Use the recorded workspace at capture. For an existing identical cut the private writer can recognize the exact producer-relative spelling and retry the usual manifest union with the original paths. Preserve every log binding, publication check and refusal for unrelated differences.\n\nThe affected Python selection passed all 2,566 tests across 147 files. A scratch merge with the integration line preserved 243 log entries and 146 published locations across two shared manifests, passed integrity checks and passed the combined intake and scheduling tests.",
+      "log_sha256": "d9b96882e555fb81004e2b336ba3b01cdd0de687b16eee9c75d4a5856f95a63a"
     }
   ],
   "logs": {
@@ -3225,6 +3233,15 @@
       "lines": 21864,
       "gzip_bytes": null,
       "cutId": "710e80b469db87345fc1fbcb40a153649780b786f868da77d77459aa36420db7",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "d9b96882e555fb81004e2b336ba3b01cdd0de687b16eee9c75d4a5856f95a63a": {
+      "url": null,
+      "bytes": 35067399,
+      "lines": 22153,
+      "gzip_bytes": null,
+      "cutId": "f6bcfdcea1fe86a98b0f7fb4922cc3d23db277b60398ea22e8391fb0e553ebb4",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }

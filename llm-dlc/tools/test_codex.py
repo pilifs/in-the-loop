@@ -109,6 +109,15 @@ class View(unittest.TestCase):
         self.assertEqual(s["stats"]["tool_errors"], 1)  # the command's exit 2
         self.assertEqual(s["tools"], {"Bash": 1, "apply_patch": 1, "exec": 1})
         self.assertEqual(s["files_touched"], ["b.py", "greet.py"])
+        # A second checkout capturing the same session must render the same file list.
+        from unittest.mock import patch, Mock
+        raw = b"\n".join(json.dumps(e).encode() for e in self.view)
+        with patch.object(sync, "sid_of", return_value=SID), patch.object(sync.agy_transcript, "subagent_files", return_value=[]):
+            _, other, _, _ = sync.sync_session(
+                Path("fixture"), Mock(string=lambda path: "/another-checkout"), "open",
+                prior={"workspace": "/repo"}, save=False,
+                capture=lambda *args: (raw, {"sha256": "a" * 64}))
+        self.assertEqual(other["files_touched"], s["files_touched"])
         # OpenAI's input includes the cached tokens; Claude's keys keep them apart
         self.assertEqual(s["stats"]["usage"], {"input_tokens": 400, "cache_read_input_tokens": 1800,
                                                "cache_creation_input_tokens": 0, "output_tokens": 70})
