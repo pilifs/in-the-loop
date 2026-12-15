@@ -72,9 +72,9 @@
   "launcher": "examples/tools/targets/java/schedules/ScheduleMain.java",
   "launcherSha256": "85b5c2c17f29b21a27dbc02e8b8371b974b102a5ad3ea2186f67900b2dfe63ff",
   "checker": "lib/python/schedule_cover.py",
-  "checkerSha256": "cc573cffe5894f6215c226259ba214eb1a9c183c82c05bb00a28f094e985d8aa",
+  "checkerSha256": "cc573cffe5899b5fa477a4bc60d2a5d61c24d93217c813bc5b88592ff574d590",
   "reviewRow": "llm-dlc/tools/project_schedule_cover.py",
-  "reviewRowSha256": "7a7bfe0516608b263d1208b8d69713c474bd24fa2ed449a742b72b285c1b8008",
+  "reviewRowSha256": "7a7bfe051660aeb9b030d6495a294f73a019342702993405fba920d109fc132c",
   "explorerDiffAgainstDaca331e46": "",
   "sharedFilesChanged": 0,
   "patchesDrivenByThisCaseInAssessorV3": [
@@ -116,13 +116,13 @@
    "replayedByTheExplorerItself": true,
    "firstStop": "450 runs made and a further order still asked for"
   },
-  "why": "On the merged archive, OnePlaceAdds (T1.12) is completely covered in 7 runs with only the two registered observations and 17 race obligations verified by lib/python/schedule_cover.py, and both controls (T1.16 zero-place, T1.17 unlimited) are also completely covered in 7 runs each. On the original parent, running each backtrack request on arrival (shallowest first) lets the explorer's own search reach created=2 idle=2 fifo=[B,A] at run 7 (diverging from run 0 at position 54, A's unlock in size()) and again at run 8 (position 516, addLast's lock acquisition), and replay run 7's schedule a second time itself before stopping at the preregistered 450-run bound. Reported apart from unchanged transfers because Commons Pool asked for both v3 patches."
+  "why": "On the merged archive, OnePlaceAdds (T1.12) is completely covered in 7 runs with only the two registered observations and 17 race obligations verified by lib/python/schedule_cover.py, and both controls (T1.16 zero-place, T1.17 unlimited) are also completely covered in 7 runs each. On the original parent, running each backtrack request on arrival (shallowest first) lets the explorer's own search reach created=2 idle=2 fifo=[B,A] at run 7 (diverging from run 0 at position 54, A's unlock in size()) and again at run 8 (position 516, addLast's lock acquisition), and replay run 7 once after reaching the preregistered 450-run bound. Reported apart from unchanged transfers because Commons Pool asked for both v3 patches."
  },
  "evidenceKinds": {
   "finiteOriginalJvm": "Sixteen caller histories on each pin, one JVM a history and side (32 of 32 observations matched as registered).",
   "legalModelWitness": "none: no model of the pool was written",
   "exhaustiveScCoverage": "Three complete explorations of the landed archive (T1.12, T1.16, T1.17), 7 runs and 17 race obligations each, accepted by lib/python/schedule_cover.py. None of the parent archive: all three parent explorations stopped at their preregistered run limits (450, 150, 300).",
-  "scheduleCounterexample": "T1.12/parent (created=2 idle=2 fifo=[B,A] discovered by the explorer at run 7 of 450, 1,207 transitions, and replayed a second time by the explorer itself) and T1.17/parent (created=0 idle=0 fifo=[] discovered at run 0 of 300, 128 transitions, and replayed a second time by the explorer itself).",
+  "scheduleCounterexample": "T1.12/parent (created=2 idle=2 fifo=[B,A] discovered by the explorer at run 7 of 450, 1,207 transitions, and replayed once by the explorer) and T1.17/parent (created=0 idle=0 fifo=[] discovered at run 0 of 300, 128 transitions, and replayed once by the explorer).",
   "javaMemoryModel": "none",
   "induction": "none: two actors, one call each, one initial state"
  },
@@ -542,7 +542,9 @@
   "planRevision": 1,
   "startedAt": "2026-12-15T05:05:33+00:00",
   "finishedAt": "2026-12-15T05:24:09+00:00",
-  "elapsedSeconds": 1092.6,
+  "elapsedSeconds": 1116.0,
+  "stepWallSeconds": 1092.6,
+  "stepTimeoutSeconds": 8400,
   "cpuSeconds": 2903.2,
   "peakMemoryBytes": 928071680,
   "summary": "passed: 1 passed step(s) in 18m12s, peak 885.1 MiB (estimated 35m00s, 4.0 GiB); 30 output file(s) changed",
@@ -612,7 +614,7 @@
  ],
  "agentCost": {
   "known": false,
-  "where": "Recorded on the single-parent queue entry 14b-transfer-10-round-3-single-parent (which executed both t1-commons-pool--schedule-cover-2 and t6-junit--schedule-cover-2 in one session)."
+  "where": "Both cases shared the Brief 14b session. The available records give no per-case agent cost."
  },
  "review": "review.md",
  "notes": "evidence-notes.md"

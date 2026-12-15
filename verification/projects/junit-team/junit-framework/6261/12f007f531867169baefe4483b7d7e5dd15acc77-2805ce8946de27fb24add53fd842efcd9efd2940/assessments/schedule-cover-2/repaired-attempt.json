@@ -90,9 +90,9 @@
   "launcher": "examples/tools/targets/java/schedules/ScheduleMain.java",
   "launcherSha256": "85b5c2c17f29b21a27dbc02e8b8371b974b102a5ad3ea2186f67900b2dfe63ff",
   "checker": "lib/python/schedule_cover.py",
-  "checkerSha256": "cc573cffe5894f6215c226259ba214eb1a9c183c82c05bb00a28f094e985d8aa",
+  "checkerSha256": "cc573cffe5899b5fa477a4bc60d2a5d61c24d93217c813bc5b88592ff574d590",
   "reviewRow": "llm-dlc/tools/project_schedule_cover.py",
-  "reviewRowSha256": "7a7bfe0516608b263d1208b8d69713c474bd24fa2ed449a742b72b285c1b8008",
+  "reviewRowSha256": "7a7bfe051660aeb9b030d6495a294f73a019342702993405fba920d109fc132c",
   "explorerDiffAgainstDaca331e46": "",
   "sharedFilesChanged": 0,
   "patchesDrivenByThisCaseInAssessorV3": [
@@ -163,7 +163,7 @@
  "evidenceKinds": {
   "finiteOriginalJvm": "Thirteen caller histories on each pin, one JVM a history and side (26 of 26 observations matched as registered).",
   "legalModelWitness": "None. No model is built.",
-  "replayOnOriginalJava": "T6.8/parent blocked self-wait terminal discovered at run 0 and replayed a second time on the original classes by the explorer itself (862 transitions, 2,728 instructions), plus T6.1's live debugger-observed self-wait history.",
+  "replayOnOriginalJava": "T6.8/parent blocked self-wait terminal discovered at run 0 and replayed once on the original classes by the explorer (862 transitions, 2,728 instructions), plus T6.1's live debugger-observed self-wait history.",
   "exhaustiveScCoverageOfOriginalBytecode": "T6.8/fix (1 run, 2,559 transitions, 9,034 instructions, complete, accepted by lib/python/schedule_cover.py) and T6.8/parent (1 run, 862 transitions, complete). T6.15 stopped at its preregistered 300-run bound on both sides.",
   "javaMemoryModel": "None: the explorer runs under sequential consistency.",
   "inductive": "None."
@@ -368,6 +368,7 @@
        "run": 5,
        "transitions": 1322,
        "stoodAfterTransition": 891,
+       "gateUnparkAt": 897,
        "outcomeStoredAt": 938,
        "unparkAt": 1014,
        "parkEndedAt": 1260,
@@ -435,6 +436,7 @@
        "run": 5,
        "transitions": 1226,
        "stoodAfterTransition": 865,
+       "gateUnparkAt": 871,
        "outcomeStoredAt": 912,
        "unparkAt": 988,
        "parkEndedAt": 1187,
@@ -483,7 +485,9 @@
   "planRevision": 1,
   "startedAt": "2026-12-15T05:05:33+00:00",
   "finishedAt": "2026-12-15T05:23:53+00:00",
-  "elapsedSeconds": 1076.3,
+  "elapsedSeconds": 1100.0,
+  "stepWallSeconds": 1076.3,
+  "stepTimeoutSeconds": 8400,
   "cpuSeconds": 3818.6,
   "peakMemoryBytes": 6516142080,
   "summary": "passed: 1 passed step(s) in 17m56s, peak 6.1 GiB (estimated 35m00s, 8.0 GiB); 22 output file(s) changed",
@@ -521,11 +525,11 @@
   "observer": [
    {
     "path": "public/caller/PublicCaller.java",
-    "lines": 513
+    "lines": 129
    },
    {
     "path": "public/caller/PendingValueRequests.java",
-    "lines": 470
+    "lines": 854
    }
   ],
   "proposals": []
@@ -550,7 +554,7 @@
  ],
  "agentCost": {
   "known": false,
-  "where": "Recorded on the single-parent queue entry 14b-transfer-10-round-3-single-parent (which executed both t1-commons-pool--schedule-cover-2 and t6-junit--schedule-cover-2 in one session)."
+  "where": "Both cases shared the Brief 14b session. The available records give no per-case agent cost."
  },
  "review": "review.md",
  "notes": "evidence-notes.md"
