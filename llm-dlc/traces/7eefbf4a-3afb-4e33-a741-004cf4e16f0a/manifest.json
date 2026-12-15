@@ -12,24 +12,24 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-15T18:58:49Z",
-  "duration_seconds": 238588,
+  "ended": "2026-12-15T18:59:22Z",
+  "duration_seconds": 238621,
   "stats": {
     "turns": 21,
-    "api_calls": 615,
-    "tool_calls": 1010,
+    "api_calls": 617,
+    "tool_calls": 1012,
     "tool_errors": 42,
     "compactions": 5,
     "peak_context_tokens": 510136,
     "usage": {
-      "input_tokens": 6406781,
-      "output_tokens": 600026,
-      "cache_read_input_tokens": 162374789,
+      "input_tokens": 6415399,
+      "output_tokens": 603154,
+      "cache_read_input_tokens": 163124249,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 442,
+    "Bash": 444,
     "Read": 401,
     "manage_task": 119,
     "Edit": 47,
@@ -153,24 +153,24 @@
     {
       "index": 5,
       "started": "2026-12-15T16:13:09Z",
-      "ended": "2026-12-15T18:58:49Z",
+      "ended": "2026-12-15T18:59:22Z",
       "turns": 2,
-      "api_calls": 65,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 518665,
-        "output_tokens": 72024,
-        "cache_read_input_tokens": 13161176,
+        "input_tokens": 527283,
+        "output_tokens": 75152,
+        "cache_read_input_tokens": 13910636,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 375277
+      "peak_context_tokens": 381844
     }
   ],
   "log": {
-    "sha256": "7311df176408ba3aab4fc3319fbd7bec4a1de4ecdc56b029b1bea6adaa6246d0",
-    "bytes": 7973984,
-    "lines": 1746,
+    "sha256": "60f36a7dd1665f8eef1e01882aae31a5d5afc04d25fbe1f35a8b8f530426df27",
+    "bytes": 7994484,
+    "lines": 1750,
     "gzip_bytes": null,
-    "cutId": "28faf1bd7a0c5675ae0fa42463906adacbe522da23e944604e9eef5276ec74f3",
+    "cutId": "50451b2bf765e3b02bbb1f16f70b170913a7b6f42b2288a2fdb8ea4179060c7b",
     "generation": 1,
     "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
   },
@@ -327,6 +327,14 @@
       "summary": "Harden delegated keeper subsetting, recovery, mail, and open setup ownership",
       "body": "Fix four pre-landing edge cases in maintenance-operations: (1) preserve non-local-finish jobs and assembly-staging checks in queue_keeping.delegated() so waiting dependents and active siblings of a stopped run are evaluated accurately when splitting out-of-scope finishes; (2) distinguish reconcilable submission/spawning pending markers from pre-submission crash markers in queue_keeping.keep(), re-read a pre-lock None view under the workspace lock, and guard rows.get() in _owner_allowed(); (3) keep service-collected mail in state['mail'] when collect(run) hits a collectionError or queueError; (4) retain brief/phase ownership in upcoming_work.queue_rows() for ready/blocked open preparations and handle falsy 0 scopeGeneration. Updated lib/tests/costs.json and added regression tests. Verified with 81 tests across test_queue_keeping, test_writer_{upcoming,maintenance,private,review,backlog,workflows,gates}, 52 tests across jobs/test_view and test_capture_store, rehearse_keeper.py, maintenance_replay.py, test_script_inventory.py, and test_costs.py lint.",
       "log_sha256": "7311df176408ba3aab4fc3319fbd7bec4a1de4ecdc56b029b1bea6adaa6246d0"
+    },
+    {
+      "change_id": "rtyslutwqrzzmpkmmtmkypzuyxruuxyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for maintenance-operations",
+      "body": "Attached pre-landing Review & Fixer Notes for maintenance-operations (2620fdbdf2a7..bd7a878f1080) via brief_records.py review-notes, documenting fixes committed in zvosxvxluwsv (b5fb7d233107), targeted verification results, and follow-up notes.",
+      "log_sha256": "60f36a7dd1665f8eef1e01882aae31a5d5afc04d25fbe1f35a8b8f530426df27"
     }
   ],
   "logs": {
@@ -465,6 +473,15 @@
       "lines": 1746,
       "gzip_bytes": null,
       "cutId": "28faf1bd7a0c5675ae0fa42463906adacbe522da23e944604e9eef5276ec74f3",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "60f36a7dd1665f8eef1e01882aae31a5d5afc04d25fbe1f35a8b8f530426df27": {
+      "url": null,
+      "bytes": 7994484,
+      "lines": 1750,
+      "gzip_bytes": null,
+      "cutId": "50451b2bf765e3b02bbb1f16f70b170913a7b6f42b2288a2fdb8ea4179060c7b",
       "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
       "generation": 1
     }

@@ -476,13 +476,27 @@ Not yet executed.
 | 2026-12-15T16:06:23Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | The user chose Astra 6.3 at ultra for the domain with handover at 550k, two review cycles, and placed it next after proof-backlog-stages-2-3… |
 | 2026-12-15T17:24:08Z | 1 → 2 | settings-change | Codex thread 01a252e4-85e7-7873-b8c8-5e8a76d69744 | body, identity.lineage.kind | Add the December 15 reviewed landing and stale family-turn recovery incident to maintenance validation |
 | 2026-12-15T17:56:52Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.holdAfter, settings.origins.holdAfter | The user asked the queue to hold after maintenance-operations. |
+| 2026-12-15T18:59:21Z | 3 → 3 | review-notes | maintenance-operations-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from maintenance-operations-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-15T18:59:21Z",
+      "causalOrder": [
+        "2026-12-15T18:59:21Z",
+        "review-notes-maintenance-operations-review-5b064453f1c3"
+      ],
+      "eventId": "review-notes-maintenance-operations-review-5b064453f1c3",
+      "kind": "review-notes",
+      "reviewRun": "maintenance-operations-review",
+      "sha256": "5b064453f1c37cbd061b056c95935c8516c37629ceb7695a353bccf8b97d65dd",
+      "text": "## Review & Fixer Notes\n\nReviewed commits `2620fdbdf2a7..bd7a878f1080` (`wvywoxqs..ttszwzqp`, 7 commits, 48 files) against `briefs/accepted/maintenance-operations.md`.\n\n- **Fixes applied:**\n  - `zvosxvxluwsv` (`b5fb7d233107`) — *Harden delegated keeper subsetting, recovery, mail, and open setup ownership*:\n    1. `llm-dlc/tools/queue_keeping.py` (`delegated`): kept non-`_local_finish` jobs in `selected[\"jobs\"]` and checked `assembly-staging` for `allowed` IDs so an out-of-scope urgent finish neither hides waiting dependents (`batch_settling`) nor falsely triggers `closing_phase` when an authorized stopped run still has active siblings.\n    2. `llm-dlc/tools/queue_keeping.py` (`keep`, `_owner_allowed`): distinguished reconcilable `submission`/`spawning` pending markers from pre-submission crash markers (clearing stale markers when no plan remains and allowing `delegated()` subsetting on mixed authorized/unauthorized work), re-read `queue(root)` under the workspace lock if pre-lock `status` was `None`, and guarded `rows.get(job)` in `_owner_allowed`.\n    3. `llm-dlc/tools/queue_keeping.py` (`keep`): retained `state[\"mail\"][run.name]` when `collectionError` or `queueError` occurs so `collect(run)` raising `Problem` does not discard earlier service-collected job deliveries.\n    4. `llm-dlc/tools/upcoming_work.py` (`queue_rows`, `job_rows`): populated `owners` for all `early_setup.OPEN` states (`ready` and `blocked` in addition to `BUSY`) so open early-setup jobs retain brief/phase/generation linkage, and checked `scopeGeneration is not None` instead of `or`.\n    5. Added unit regression tests in `llm-dlc/tools/test_queue_keeping.py` and `llm-dlc/tools/test_writer_upcoming.py` (removing a duplicate `cost_tier` import in the latter) and updated `lib/tests/costs.json`.\n  - **Verification run:** 81/81 passed across `test_queue_keeping.py`, `test_writer_upcoming.py`, `test_writer_maintenance.py`, `test_writer_private.py`, `test_writer_review.py`, `test_writer_backlog.py`, `test_writer_workflows.py`, and `test_writer_gates.py`; 52/52 passed across `jobs/test_view.py` and `llm-dlc/tools/test_capture_store.py`; `python3 -B llm-dlc/tools/rehearse_keeper.py` and `python3 -B llm-dlc/tools/maintenance_replay.py` passed; `python3 lib/tools/test_costs.py lint`, `python3 jobs/test_script_inventory.py` (9/9), `python3 llm-dlc/tools/retired.py check`, `python3 llm-dlc/tools/finding_numbers.py check`, and `python3 llm-dlc/tools/agent_client.py instructions --client codex` all passed.\n\n- **Notes / follow-ups:**\n  1. **Append-only change note digest** (`itl/changes/2026/12/maintenance-operations-f2acf92c040cb183.md`): Records the SHA-256 of `llm-dlc/tools/queue_keeping.py` from `bd7a878f1080` (`fca32ef4...`) before fix `b5fb7d233107` (`c06b78b0...`); left untouched because `itl/changes/` notes are append-only.\n  2. **Backlog preview cache key** (`llm-dlc/tools/writer_upcoming.py:167-172`): Module-global `_preview` caches the 30-minute operator backlog summary by `boundary[\"base\"]` without `writer.directory`; benign for a single integration service process, worth keying by repository if shared across multiple writers in one process.\n  3. **Deeply nested caller files** (`llm-dlc/tools/writer_review_inputs.py:70`): Across all 252 `public/comparison.json` and `first-registration/comparison.json` files at HEAD, 250 classify as `support` and 2 nested `assessments/routing-1/callers/<name>/public/comparison.json` files (Kafka #24425 and Guava #8921) classify as `ambiguous` because their immediate parent lacks `comparison.json`; left as safe conservative behavior.\n  4. **Minor cleanups deferred:** `llm-dlc/tools/test_writer_maintenance.py:22-25` has a harmless duplicate `cost_tier` import, and `llm-dlc/tools/writer_service.py:236` retains `self.report[\"intervention\"]` if a checkout reverts to `self.loaded` and later encounters a different restart reason. Both are minor and left untouched.\n  5. **Operator rollout gates** (`llm-dlc/loops/maintenance-operations-results.md`): Live verification remains `watcher`-only by default, historical `--non-cases` repair remains preview-only, and live enablement/rollback stay with the operator after landing."
+    }
+  ],
   "appliedEvents": {
     "ev-43c47b9db1100376": {
       "at": "2026-12-15T16:06:23Z",
@@ -495,6 +509,14 @@ Not yet executed.
     "ev-deb7a262454ab1ec": {
       "at": "2026-12-15T17:24:08Z",
       "kind": "settings-change"
+    },
+    "review-notes-maintenance-operations-review-5b064453f1c3": {
+      "at": "2026-12-15T18:59:21Z",
+      "causalOrder": [
+        "2026-12-15T18:59:21Z",
+        "review-notes-maintenance-operations-review-5b064453f1c3"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "maintenance-operations",
@@ -583,6 +605,26 @@ Not yet executed.
       "priorDefinitionSha256": "b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910",
       "priorRevision": 2,
       "reason": "The user asked the queue to hold after maintenance-operations."
+    },
+    {
+      "actor": "maintenance-operations-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-15T18:59:21Z",
+      "causalOrder": [
+        "2026-12-15T18:59:21Z",
+        "review-notes-maintenance-operations-review-5b064453f1c3"
+      ],
+      "changes": [],
+      "eventId": "review-notes-maintenance-operations-review-5b064453f1c3",
+      "eventRef": "maintenance-operations-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "newRevision": 3,
+      "priorDefinitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "priorRevision": 3,
+      "reason": "Recorded pre-landing review & fixer notes from maintenance-operations-review"
     }
   ],
   "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
