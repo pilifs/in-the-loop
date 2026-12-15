@@ -40,7 +40,7 @@ def status(entry):
     p = entry.get("preparation") or {}
     return {k: p[k] for k in ("state", "run", "workspace", "generation", "started", "readyAt", "foregroundAt",
                              "consumedAt", "invalidatedAt", "cancelledAt", "blockedAt", "reason", "jobs",
-                             "draining", "attention", "settings", "attempt") if k in p} or None
+                             "draining", "attention", "queueReadRetry", "settings", "attempt") if k in p} or None
 
 
 def head(data):
@@ -191,13 +191,17 @@ def change(e, state, **extra):
     p = e["preparation"]
     if state not in OPEN | TERMINAL:
         raise Problem("unknown early setup state")
-    store.update_entry(e, preparation={**p, "state": state, **extra})
+    updated = {**p, "state": state, **extra}
+    for key in ("queueReadRetry", "blockedAt"):
+        if key in extra and extra[key] is None:
+            updated.pop(key, None)
+    store.update_entry(e, preparation=updated)
 
 
 def invalidate(e, reason, *, cancel=False):
     p = e["preparation"]
     field = "cancelledAt" if cancel else "invalidatedAt"
-    change(e, "cancelled" if cancel else "stale", reason=reason, retry=False,
+    change(e, "cancelled" if cancel else "stale", reason=reason, retry=False, queueReadRetry=None,
            draining=p["state"] in BUSY, **{field: store.audit_time()})
 
 

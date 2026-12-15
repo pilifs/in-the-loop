@@ -176,12 +176,18 @@ def jj(where: Path, *args: str, snapshot: bool = True) -> subprocess.CompletedPr
                           capture_output=True, text=True)
 
 
+JJ_ROOT_COMMIT = "0" * 40
+
+
 def working_parents(where: Path) -> list[str]:
     """The committed parents of @ in jj's recorded order, without snapshotting its files."""
     result = jj(where, "log", "--no-graph", "-r", "@", "-T", 'parents.map(|p| p.commit_id()).join("\n")', snapshot=False)
     parents = result.stdout.split()
-    if result.returncode or not parents:
-        raise Problem(f"the line's last commit could not be read: {result.stderr.strip()[-300:] or 'jj named none'}")
+    if result.returncode or not parents or any(p == JJ_ROOT_COMMIT for p in parents):
+        why = ("jj resolved @- to the empty root commit"
+               if any(p == JJ_ROOT_COMMIT for p in parents)
+               else (result.stderr.strip()[-300:] or "jj named none"))
+        raise Problem(f"the line's last commit could not be read: {why}")
     return parents
 
 

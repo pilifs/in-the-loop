@@ -418,3 +418,134 @@ class Advance(unittest.TestCase):
         self.prepare("two")
         # Legacy names with underscores or uppercase still produce schema-valid run names.
         self.assertRegex(early_dispatch._run_name("My_Legacy.Brief--", "c" * 32), run_record.NAME)
+
+    def test_failed_queue_read_retries_without_blocking_or_losing_permit_or_slot(self):
+        run = self.prepare()
+        permit = early_setup.permit(self.entry("one")["preparation"])
+        self.ended(run)
+        self.budget.jobs_by_run[run] = {"outstanding": ["pin-job"]}
+        self.poll()
+        self.assertEqual(self.entry("one")["preparation"]["state"], "waiting")
+        self.assertEqual(self.entry("one")["preparation"]["jobs"], ["pin-job"])
+        self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [permit])
+
+        # A transient pipeline.py view failure (such as git ls-tree against jj's empty root commit)
+        # must keep the preparation active with its permit and slot intact so no later brief steals it.
+        err = q.proof_line.QueueReadError(
+            "the job queue could not be read (python3 jobs/pipeline.py view): unavailable: "
+            "git ls-tree -r --name-only 0000000000000000000000000000000000000000 -- verification/jobs/"
+        )
+        with patch.object(self.budget, "jobs", side_effect=err):
+            first = self.poll()
+            self.assertTrue(first)
+            prep = self.entry("one")["preparation"]
+            self.assertEqual(prep["state"], "waiting")
+            self.assertEqual(prep["jobs"], ["pin-job"])
+            self.assertTrue(prep["queueReadRetry"])
+            self.assertIn("retrying job queue read:", prep["attention"])
+            self.assertNotIn("blockedAt", prep)
+            self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [permit])
+            self.assertEqual(early_setup.summary(q.read(self.root))["active"], ["one"])
+            self.assertTrue(q.read(self.root)["assemblyLedger"]["phases"][run]["open"])
+            self.assertEqual(len(self.starts), 1, "later brief must not steal the early-setup slot")
+            # Repeating the same transient failure produces no duplicate queue-change commit.
+            self.assertEqual(self.poll(), [])
+            self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [permit])
+
+        # Returning None from budget.jobs is also a retryable observation failure.
+        with patch.object(self.budget, "jobs", return_value=None):
+            self.poll()
+            self.assertEqual(self.entry("one")["preparation"]["state"], "waiting")
+            self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [permit])
+
+        # Once the queue read succeeds, the retry flag clears and the preparation advances normally.
+        self.budget.jobs_by_run[run] = {"outstanding": [], "returnedSince": ["pin-job"]}
+        self.poll()
+        prep = self.entry("one")["preparation"]
+        self.assertEqual(prep["state"], "stopped")
+        self.assertNotIn("queueReadRetry", prep)
+        self.assertIn("start " + run, prep["attention"])
+        self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [permit])
+
+    def test_failed_queue_read_after_first_leg_and_at_foreground_handoff_keeps_preparation(self):
+        # First-leg end followed immediately by a queue-read failure moves running -> waiting,
+        # releases host session capacity, keeps permit and slot, and does not block.
+        run = self.prepare()
+        permit = early_setup.permit(self.entry("one")["preparation"])
+        self.ended(run)
+        with patch.object(self.budget, "jobs", side_effect=q.proof_line.QueueReadError("view unavailable")):
+            self.poll()
+        prep = self.entry("one")["preparation"]
+        self.assertEqual(prep["state"], "waiting")
+        self.assertTrue(prep["queueReadRetry"])
+        self.assertNotIn(run, self.budget.active)
+        self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [permit])
+        self.assertEqual(early_setup.summary(q.read(self.root))["active"], ["one"])
+        # Once readable, accept succeeds cleanly.
+        self.budget.jobs_by_run[run] = {"outstanding": [], "attempts": {}, "returnedSince": []}
+        self.assertEqual(early_dispatch.accept(q, self.root, run)["prepared"], run)
+
+        # At foreground handoff (take), a transient queue-read failure must not block a ready preparation.
+        with q.locked(self.root) as data:
+            queue_state.transition(data["entries"][0], "remove", "person", "finished active")
+        with patch.object(self.budget, "jobs", side_effect=q.proof_line.QueueReadError("view unavailable")):
+            waiting = q.cmd_next(self.root, False)
+        self.assertEqual(waiting.get("waitingFor"), run)
+        self.assertEqual(self.entry("one")["preparation"]["state"], "ready")
+        # Next call adopts and consumes normally once the queue is readable.
+        q.cmd_next(self.root, False)
+        self.assertEqual(self.entry("one")["preparation"]["state"], "consumed")
+
+    def test_manual_retry_restores_waiting_permit_and_reserve_rejects_root_commit(self):
+        # Never reserve a preparation pinned to jj's empty root commit.
+        with patch.object(q, "line", return_value=q.run_common.JJ_ROOT_COMMIT):
+            self.assertEqual(self.poll(), [])
+            self.assertFalse(self.starts)
+        run = self.prepare()
+        permit = early_setup.permit(self.entry("one")["preparation"])
+        self.ended(run)
+        self.budget.jobs_by_run[run] = {"outstanding": ["pin-job"]}
+        self.poll()
+        # Simulate a preparation that was previously marked blocked while waiting on a job.
+        with q.locked(self.root) as data:
+            early_dispatch._block(data["entries"][1], "stale blocker")
+        self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [])
+        self.control("--retry", "one")
+        prep = self.entry("one")["preparation"]
+        self.assertEqual(prep["state"], "waiting")
+        self.assertEqual(prep["jobs"], ["pin-job"])
+        self.assertNotIn("blockedAt", prep)
+        self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [permit])
+
+
+class HostBudgetQueueReads(unittest.TestCase):
+    def test_host_budget_jobs_does_not_cache_unavailable_view_and_rejects_root_workspace_head(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            budget = object.__new__(q.proof_line.HostBudget)
+            budget.root = root
+            (root / ".jj").mkdir()
+            run_record.Run(root, "prep-test").update(workspace="early-setup-" + "a" * 32)
+
+            unavailable = subprocess.CompletedProcess([], 0, json.dumps({
+                "snapshot": {"views": {"queue": "unavailable: git ls-tree 0000..."}, "queueHeads": []},
+                "jobs": [],
+            }), "")
+            available = subprocess.CompletedProcess([], 0, json.dumps({
+                "snapshot": {"views": {"queue": "available"}, "queueHeads": ["c" * 40]},
+                "jobs": [],
+            }), "")
+            with patch("subprocess.run", side_effect=[unavailable, available]) as sub:
+                with self.assertRaises(q.proof_line.QueueReadError):
+                    budget.jobs("prep-test")
+                self.assertIsNone(getattr(budget, "_view", None))
+                with patch.object(budget, "workspace_head", return_value="c" * 40):
+                    self.assertEqual(budget.jobs("prep-test")["outstanding"], [])
+                self.assertEqual(sub.call_count, 2)
+
+            listed = subprocess.CompletedProcess([], 0, "early-setup-" + "a" * 32 + "\n", "")
+            zero_head = subprocess.CompletedProcess([], 0, q.run_common.JJ_ROOT_COMMIT + "\n", "")
+            with patch("subprocess.run", side_effect=[listed, zero_head]):
+                with self.assertRaisesRegex(q.proof_line.QueueReadError, "empty root commit"):
+                    budget.workspace_head("prep-test")

@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-15T07:53:33Z",
-  "duration_seconds": 464184,
+  "ended": "2026-12-15T07:58:49Z",
+  "duration_seconds": 464500,
   "stats": {
-    "turns": 31,
-    "api_calls": 1042,
-    "tool_calls": 2047,
-    "tool_errors": 120,
+    "turns": 32,
+    "api_calls": 1052,
+    "tool_calls": 2059,
+    "tool_errors": 122,
     "compactions": 9,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 8836099,
-      "output_tokens": 1186526,
-      "cache_read_input_tokens": 299514231,
+      "input_tokens": 8870888,
+      "output_tokens": 1195359,
+      "cache_read_input_tokens": 302947153,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 883,
-    "Bash": 763,
-    "Edit": 249,
+    "Read": 887,
+    "Bash": 769,
+    "Edit": 251,
     "update_steps": 69,
     "manage_task": 60,
     "Write": 9,
@@ -342,24 +342,24 @@
     {
       "index": 9,
       "started": "2026-12-15T07:09:19Z",
-      "ended": "2026-12-15T07:53:33Z",
-      "turns": 2,
-      "api_calls": 64,
+      "ended": "2026-12-15T07:58:49Z",
+      "turns": 3,
+      "api_calls": 74,
       "usage": {
-        "input_tokens": 701742,
-        "output_tokens": 79754,
-        "cache_read_input_tokens": 14413077,
+        "input_tokens": 736531,
+        "output_tokens": 88587,
+        "cache_read_input_tokens": 17845999,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 332507
+      "peak_context_tokens": 356648
     }
   ],
   "log": {
-    "sha256": "16a2b1412db26a9f3913cc62f051eb061795ac7e5f39fd195e871fcdcdcff9ec",
-    "bytes": 12836000,
-    "lines": 3280,
+    "sha256": "6f6efc71ec8cd7b5a552617b12cf9957a4a6debd75e7e49ce969babacaf53204",
+    "bytes": 12906464,
+    "lines": 3304,
     "gzip_bytes": null,
-    "cutId": "dd4c419cc3f63dd868d686ef1413f0b95e3b08e35da0ae3d6d227566ce6800e1",
+    "cutId": "0b8cc303aef49ccd373840f4a660808c675245ddc0290b98527baf38710d2200",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -1651,6 +1651,14 @@
       "summary": "Detect and unshallow shallow mirrors in setup.py and fix Gradle rebuild error text (Slice 3.3)",
       "body": "Add setup.is_shallow() using git rev-parse --is-shallow-repository during obtain, track, and pin: automatically unshallow shallow mirrors within allowed sources when source.url is present (recording how='unshallowed'), or emit a dedicated shallow-clone blocker when history past the shallow boundary is missing. Fix pin's rebuild diagnostic to name gradle.properties for Gradle rebuilds instead of 'its root POM'. Verified with jobs/test_setup.py (38 tests) and test_costs.py lint.",
       "log_sha256": "16a2b1412db26a9f3913cc62f051eb061795ac7e5f39fd195e871fcdcdcff9ec"
+    },
+    {
+      "change_id": "rwkwvyqwomnonkxmvssokorzknwkmrmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep early setup permits across transient queue-read failures and ignore jj's empty root commit",
+      "body": "Exclude jj's virtual empty root commit (0000...0000) from pipeline queue scans and workspace resolution, and retry failed job-queue reads in early setup without blocking or revoking permits.\n\nRoot cause observed on boot-u06-u10-json-conversion: jj workspace add creates a new workspace in two jj operations (~50 ms apart); during the first operation, the workspace's working copy has jj's virtual root() commit (0000...0000) as its parent. When jobs/pipeline.py view ran parents(working_copies()) during a concurrent workspace creation, git ls-tree failed on 0000...0000, making HostBudget.jobs() raise ValueError. early_dispatch._look() treated that queue-read error as a preparation block, dropping boot-u06's permit, closing its phase, and freeing the early-setup slot for boot-u11 while boot-u06's pin job stayed held.\n\nChanges:\n- jobs/pipeline.py: exclude root() and JJ_ROOT_COMMIT in default_rev(), queue_revs(), and recorded_on_heads().\n- llm-dlc/tools/run_common.py and single_run.py: reject JJ_ROOT_COMMIT in working_parents() and workspace_folder(), forget and remove any newly added workspace that fails parent verification, and pass --start-revision through when opening a non-ticket workspace.\n- llm-dlc/tools/proof_line.py: introduce QueueReadError (subclass of ValueError), avoid caching unavailable views in HostBudget._view, and raise QueueReadError if workspace_head() resolves to JJ_ROOT_COMMIT or fails.\n- llm-dlc/tools/early_setup.py, early_dispatch.py, and llm-dlc/early-setup.md: reject JJ_ROOT_COMMIT when reserving or verifying a preparation; treat failed job-queue reads during poll() and foreground take() as pending retries rather than blocks (recording queueReadRetry and portable attention text while staying in BUSY so permits, early-setup slots, jobs, and open ledger phases remain intact, with no duplicate commits on repeated identical errors); restore owned blocked preparations with queued jobs back to waiting on preparation --retry.\n- Added unit and real-jj regression tests in jobs/test_view.py, llm-dlc/tools/test_early_setup.py, test_run_common.py, and test_single_run.py, and updated lib/tests/costs.json.\n\nVerification:\n- test_early_setup, test_run_common, test_brief_lifecycle, test_single_run.BriefNamed, test_architecture, test_family_gate (59/59) and jobs/test_view root-commit + CollectorAncestry tests (4/4) on aca4df77ca7b; full test_costs.py run --changed --tier unit (156/156 files, 2,142 tests) and full test_view (26/26), test_proof_line, test_single_run (122/122) verified on identical changes.\n- test_costs.py lint: clean.",
+      "log_sha256": "6f6efc71ec8cd7b5a552617b12cf9957a4a6debd75e7e49ce969babacaf53204"
     }
   ],
   "logs": {
@@ -2350,6 +2358,15 @@
       "lines": 3280,
       "gzip_bytes": null,
       "cutId": "dd4c419cc3f63dd868d686ef1413f0b95e3b08e35da0ae3d6d227566ce6800e1",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "6f6efc71ec8cd7b5a552617b12cf9957a4a6debd75e7e49ce969babacaf53204": {
+      "url": null,
+      "bytes": 12906464,
+      "lines": 3304,
+      "gzip_bytes": null,
+      "cutId": "0b8cc303aef49ccd373840f4a660808c675245ddc0290b98527baf38710d2200",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

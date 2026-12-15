@@ -201,6 +201,15 @@ class WhatARecordSaysOfThisMachine(unittest.TestCase):
         for literal, _ in run_common.home_forms():
             self.assertNotIn(literal, json.dumps(run_common.portable_value(record["blocker"], self.root)))
 
+    def test_working_parents_rejects_the_empty_jj_root_commit(self):
+        fake = subprocess.CompletedProcess([], 0, run_common.JJ_ROOT_COMMIT + "\n", "")
+        with mock.patch.object(run_common, "jj", return_value=fake):
+            with self.assertRaisesRegex(run_common.Problem, "empty root commit"):
+                run_common.working_parents(Path(self.root))
+        good = subprocess.CompletedProcess([], 0, "a" * 40 + "\n", "")
+        with mock.patch.object(run_common, "jj", return_value=good):
+            self.assertEqual(run_common.working_parents(Path(self.root)), ["a" * 40])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -131,6 +131,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import signal
 import sqlite3
 import subprocess
@@ -204,12 +205,14 @@ def workspace_folder(run: Run, name: str, revision: str | None = None) -> tuple[
     there is none. (the folder, whether it was made now)."""
     if not NAME.fullmatch(name):
         raise Problem(f"a workspace's name is lower-case letters, digits and dashes: {name!r}")
+    if revision == run_common.JJ_ROOT_COMMIT:
+        raise Problem(f"cannot open workspace {name} at jj's empty root commit")
     known = run_common.workspaces(run.root)
     if name in known:
         if known[name] is None or not known[name].is_dir():
             raise Problem(f"jj knows the workspace {name} but not its folder: `jj workspace forget {name}`, or give another name")
-        if revision and run_common.working_parents(known[name]) != [revision]:
-            parents = run_common.working_parents(known[name])
+        parents = run_common.working_parents(known[name])
+        if revision and parents != [revision]:
             dirty = run_common.jj(known[name], "diff", "--name-only")
             if dirty.returncode or dirty.stdout.strip() or len(parents) != 1 or not landing.is_ancestor(run.root, parents[0], revision):
                 raise Problem("the producer workspace needs its owner before it can open the selected parent")
@@ -221,9 +224,19 @@ def workspace_folder(run: Run, name: str, revision: str | None = None) -> tuple[
     folder = base.parent / f"{base.name}-{name}"
     if folder.exists():
         raise Problem(f"{folder} already exists, but no jj workspace is at it: delete it first, or give another name")
+    if revision is None:
+        run_common.working_parents(run.root)
     r = run_common.jj(run.root, "workspace", "add", "--name", name, "-r", revision or "@-", str(folder))
     if r.returncode != 0:
         raise Problem(f"could not add the workspace {name}: {r.stderr.strip()}")
+    try:
+        parents = run_common.working_parents(folder)
+        if revision and re.fullmatch(r"[0-9a-f]{40}", revision) and parents != [revision]:
+            raise run_common.Problem(f"workspace {name} opened on {parents[0][:12]} instead of {revision[:12]}")
+    except run_common.Problem as exc:
+        run_common.jj(run.root, "workspace", "forget", name, snapshot=False)
+        shutil.rmtree(folder, ignore_errors=True)
+        raise Problem(f"workspace {name} did not open at a valid parent commit: {exc}") from None
     return folder, True
 
 
@@ -561,9 +574,10 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
     brief = brief_named(run, a.brief, workspace) if a.brief else data.get("brief")
     workspace_began = time.time()
     is_review = bool((extra or {}).get("review") or data.get("review"))
-    selected_parent = ticket[1]["payload"]["parent"] if ticket else None
+    selected_parent = ticket[1]["payload"]["parent"] if ticket else getattr(a, "start_revision", None)
     private_head = ticket[1]["payload"].get("privateHead") if ticket else None
-    folder, made = ((workspace_folder(run, workspace, None if (is_review or private_head) else selected_parent) if ticket else workspace_folder(run, workspace))
+    folder, made = ((workspace_folder(run, workspace, None if (is_review or private_head) else selected_parent)
+                     if (ticket or selected_parent) else workspace_folder(run, workspace))
                     if workspace else (run.root, False))
     workspace_seconds = time.time() - workspace_began
     claimed, narrowed, prompt, given = claim_start_scope(run, folder, workspace, data, new, extra, prompt, given)
