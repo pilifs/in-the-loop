@@ -12,19 +12,19 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T06:44:25Z",
-  "duration_seconds": 5093,
+  "ended": "2026-12-15T06:44:49Z",
+  "duration_seconds": 5117,
   "stats": {
     "turns": 4,
-    "api_calls": 134,
-    "tool_calls": 276,
+    "api_calls": 135,
+    "tool_calls": 278,
     "tool_errors": 9,
     "compactions": 1,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 1777825,
-      "output_tokens": 129877,
-      "cache_read_input_tokens": 30018667,
+      "input_tokens": 1779914,
+      "output_tokens": 131803,
+      "cache_read_input_tokens": 30369702,
       "cache_creation_input_tokens": 0
     }
   },
@@ -32,7 +32,7 @@
     "Read": 136,
     "Bash": 88,
     "manage_task": 31,
-    "Edit": 15,
+    "Edit": 17,
     "update_steps": 4,
     "AskUserQuestion": 1,
     "Write": 1
@@ -45,6 +45,8 @@
     "jobs/replay_storage.py",
     "jobs/setup.py",
     "jobs/storage.md",
+    "jobs/test_case_task.py",
+    "jobs/test_readiness.py",
     "jobs/test_setup.py",
     "~/.gemini/antigravity-cli/brain/ddfbc012-9659-4141-9e56-89b82059a624/setup-improvements-plan.md"
   ],
@@ -66,24 +68,24 @@
     {
       "index": 1,
       "started": "2026-12-15T06:03:41Z",
-      "ended": "2026-12-15T06:44:25Z",
+      "ended": "2026-12-15T06:44:49Z",
       "turns": 2,
-      "api_calls": 102,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 757292,
-        "output_tokens": 60429,
-        "cache_read_input_tokens": 20121680,
+        "input_tokens": 759381,
+        "output_tokens": 62355,
+        "cache_read_input_tokens": 20472715,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 351037
+      "peak_context_tokens": 353124
     }
   ],
   "log": {
-    "sha256": "df90556419a7b07bf9c0f92d5747e2f1896f40c7d98d93ad55153f5381354882",
-    "bytes": 2371919,
-    "lines": 426,
+    "sha256": "69ee94f2a38e206861efa9ac60c27082b3cbbb82c53ff6a096f07c3716a6b1e9",
+    "bytes": 2378999,
+    "lines": 429,
     "gzip_bytes": null,
-    "cutId": "1117ca82c15ad1d087fd8f1d5fb2bbfb4dc991111be8b0d580fc196e2901fa27",
+    "cutId": "ca64a4b54e16b9d8ffd415d53f6d4ff65e65e9f053896a34528c91728ecf6e36",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -184,6 +186,14 @@
       "summary": "Record advance setup activity",
       "body": "Record only the selected preparations. The ordinary queue retains its turn.",
       "log_sha256": "df90556419a7b07bf9c0f92d5747e2f1896f40c7d98d93ad55153f5381354882"
+    },
+    {
+      "change_id": "uoyvsulqpmvwquswlyvtvzmqrmkmuyss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261215-061504-resolve-29f25ece4696-u05-build-the-jars: passed: 1 passed step(s) in 10m36s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-061504-resolve-680e9ab354f5-u03-build-the-jars: passed: 1 passed step(s) in 10m27s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.",
+      "log_sha256": "69ee94f2a38e206861efa9ac60c27082b3cbbb82c53ff6a096f07c3716a6b1e9"
     }
   ],
   "logs": {
@@ -238,6 +248,15 @@
       "lines": 426,
       "gzip_bytes": null,
       "cutId": "1117ca82c15ad1d087fd8f1d5fb2bbfb4dc991111be8b0d580fc196e2901fa27",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "69ee94f2a38e206861efa9ac60c27082b3cbbb82c53ff6a096f07c3716a6b1e9": {
+      "url": null,
+      "bytes": 2378999,
+      "lines": 429,
+      "gzip_bytes": null,
+      "cutId": "ca64a4b54e16b9d8ffd415d53f6d4ff65e65e9f053896a34528c91728ecf6e36",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }
