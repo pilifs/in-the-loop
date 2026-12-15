@@ -35369,6 +35369,12 @@ change `zxsornukwpzv` · [log `530a7a1d1da4`](https://terminalvalue.net/raw-trac
 
 Extend project_review.verify_supporting_providers so a supporting provider from a rebuilt-inputs tree (bundle=None, seen on spring-04-batch J01) qualifies when its file SHA-256 resides inside an operation.door.held tree whose tree digest is verified by both the readiness receipt and the collected observation job's reads and still matches on disk. Bundle-backed providers keep their exact (bundle, sha256) check, and missing/mismatched read attestations or tampered held files remain rejected. Independently audited the five unreviewed Spring-series shared-code commits (981688ed10, c3a9894244, 1926543abe, 73bf0ca864, 08d1c621e2): all other changes verified sound. Verified: llm-dlc/tools/test_project_classpath.py, llm-dlc/tools/test_architecture.py (12 tests, 0 failures), and test_costs.py lint.
 
+### Add prefix, age, disk-size, JSON audit, and queue-owner guards to prune_workspaces.py
+
+change `xuvnvxzuvzyx` · [log `530a7a1d1da4`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/530a7a1d1da4839964efce656a980aeec77b239ba8a242b00b7e4acc45799792.jsonl.gz)
+
+Extend llm-dlc/tools/prune_workspaces.py (dry-run by default, person-only --delete) with --prefix (e.g. proof-line-), --older-than DAYS, per-workspace and total reclaimable disk-size accounting, --json audit output, and active_queue_owners protection reading llm-dlc/loop-summaries/queue.json so live proof-line-*, early-setup-*, and proving workspaces are never flagged as safe to delete. Verified: llm-dlc/tools/test_prune_workspaces.py (16 tests, 0 failures), and test_costs.py lint.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/530a7a1d1da4839964efce656a980aeec77b239ba8a242b00b7e4acc45799792.jsonl.gz) has every step in between: reasoning, tool calls and their results.
