@@ -1,0 +1,120 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-batch/pull/5282",
+  "revisions": {
+    "parent": "ed3b2a9f55f811ce7b589559150a16626633c44e",
+    "fix": "28b7509e25bc29282a7eafc66efd51f174670457"
+  },
+  "entry": "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader",
+  "questions": [
+    {
+      "id": "J06.1",
+      "role": "Intent",
+      "basis": "No resource was handed out, so cleanup has nothing to release.",
+      "deployment": "pins",
+      "control": "J06.3",
+      "expected": {
+        "parent": {
+          "return": "Gson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+        },
+        "fix": {
+          "return": "Gson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader",
+        "com.google.gson.Gson",
+        "org.springframework.core.io.AbstractResource"
+      ],
+      "args": [
+        "gson"
+      ],
+      "history": "Fail acquisition on the Gson reader.",
+      "prediction": "Both expose `e` on open after one attempt. Close throws `NullPointerException` → returns normally.",
+      "refutation": "A second attempt, loss of `e`, or a merge cleanup exception."
+    },
+    {
+      "id": "J06.2",
+      "role": "Variation",
+      "basis": "The acquisition failure precedes parser-specific work.",
+      "deployment": "pins",
+      "control": "J06.3",
+      "expected": {
+        "parent": {
+          "return": "Jackson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+        },
+        "fix": {
+          "return": "Jackson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.core.io.AbstractResource"
+      ],
+      "args": [
+        "jackson"
+      ],
+      "history": "Change only the reader provider to `JacksonJsonObjectReader<Map>(Map.class)`.",
+      "prediction": "Same `e` on open and same `NullPointerException` → normal close.",
+      "refutation": "Only one provider tolerates cleanup."
+    },
+    {
+      "id": "J06.3",
+      "role": "Control",
+      "basis": "An empty array has no items, but its stream is owned by the reader.",
+      "deployment": "pins",
+      "control": "J06.3",
+      "expected": {
+        "parent": {
+          "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+        },
+        "fix": {
+          "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader",
+        "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader",
+        "com.google.gson.Gson",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.core.io.AbstractResource"
+      ],
+      "args": [
+        "empty"
+      ],
+      "history": "For each provider open an in-memory `[]` with a stream that records whether it was closed. Read once and close.",
+      "prediction": "Both read `null`, finish normally and leave the stream closed.",
+      "refutation": "A phantom item or a leaked stream."
+    },
+    {
+      "id": "J06.4",
+      "role": "Challenge",
+      "basis": "The public wrapper reports each phase separately. An opening error cannot require a second failure.",
+      "deployment": "pins",
+      "control": "J06.3",
+      "expected": {
+        "parent": {
+          "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false)"
+        },
+        "fix": {
+          "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader",
+        "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader",
+        "org.springframework.batch.infrastructure.item.json.JsonItemReader",
+        "com.google.gson.Gson",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.core.io.AbstractResource"
+      ],
+      "args": [
+        "wrapper"
+      ],
+      "history": "Wrap each failing provider in `new JsonItemReader<>(resource, provider)`. Open with an empty `ExecutionContext`, then close separately.",
+      "prediction": "Both opens throw `ItemStreamException` caused by `e`. Close throws `ItemStreamException` caused by `NullPointerException` → returns normally.",
+      "refutation": "Wrong cause, swallowed opening failure or a second exception on the merge."
+    }
+  ]
+}

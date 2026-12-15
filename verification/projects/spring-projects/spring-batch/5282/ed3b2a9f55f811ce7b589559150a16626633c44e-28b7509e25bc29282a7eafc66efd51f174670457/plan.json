@@ -13,9 +13,9 @@
     "kind": "public-comparison",
     "asset": "verification/projects/spring-projects/spring-batch/5282/ed3b2a9f55f811ce7b589559150a16626633c44e-28b7509e25bc29282a7eafc66efd51f174670457/public",
     "module": "spring-batch-infrastructure",
-    "provider": "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader",
+    "provider": "org.springframework.batch.infrastructure.item.json.JsonObjectReader",
     "setupTask": "landed-tests",
-    "runtimeSha256": "c8ec36367c5c8f311ef9cf0a022268d91cb37524c04fa8c5aa065080f354127c",
+    "runtimeSha256": "07c04c6b51f23f3a4b47f7bda96285e1815b56914eedd316e1d1e48de7afcd69",
     "attestFreshBuild": false
   },
   "environments": {
@@ -54,6 +54,7 @@
         }
       },
       "callProviders": [
+        "org.springframework.batch.infrastructure.item.json.JsonObjectReader",
         "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader",
         "com.google.gson.Gson",
         "org.springframework.core.io.AbstractResource"
@@ -71,7 +72,23 @@
       "requiresRoles": [
         "compile",
         "observation"
-      ]
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": "2b9f7e56591e75f829f7e0aa9e3873e585338d00bb4cc2fb828e8e7f1693934c",
+          "com.google.gson.Gson": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        },
+        "fix": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": "624dba9b7ec199fd4667132892dae9a94ee066d16b02c47191bede6d0bde2516",
+          "com.google.gson.Gson": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        }
+      }
     },
     {
       "id": "J06.2",
@@ -88,6 +105,7 @@
         }
       },
       "callProviders": [
+        "org.springframework.batch.infrastructure.item.json.JsonObjectReader",
         "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader",
         "tools.jackson.databind.json.JsonMapper",
         "org.springframework.core.io.AbstractResource"
@@ -105,7 +123,23 @@
       "requiresRoles": [
         "compile",
         "observation"
-      ]
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": "5b7b88eab356bafe7096e9d8a6de1e340c274afa9565da86ac9a0864c0cd6cf1",
+          "tools.jackson.databind.json.JsonMapper": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        },
+        "fix": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": "c1872c2a94e9f0471be46852aa46c14777bd807e3da8b6b43f808f6149bb7c97",
+          "tools.jackson.databind.json.JsonMapper": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        }
+      }
     },
     {
       "id": "J06.3",
@@ -122,6 +156,7 @@
         }
       },
       "callProviders": [
+        "org.springframework.batch.infrastructure.item.json.JsonObjectReader",
         "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader",
         "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader",
         "com.google.gson.Gson",
@@ -141,7 +176,27 @@
       "requiresRoles": [
         "compile",
         "observation"
-      ]
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": "2b9f7e56591e75f829f7e0aa9e3873e585338d00bb4cc2fb828e8e7f1693934c",
+          "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": "5b7b88eab356bafe7096e9d8a6de1e340c274afa9565da86ac9a0864c0cd6cf1",
+          "com.google.gson.Gson": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+          "tools.jackson.databind.json.JsonMapper": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        },
+        "fix": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": "624dba9b7ec199fd4667132892dae9a94ee066d16b02c47191bede6d0bde2516",
+          "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": "c1872c2a94e9f0471be46852aa46c14777bd807e3da8b6b43f808f6149bb7c97",
+          "com.google.gson.Gson": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+          "tools.jackson.databind.json.JsonMapper": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        }
+      }
     },
     {
       "id": "J06.4",
@@ -158,6 +213,7 @@
         }
       },
       "callProviders": [
+        "org.springframework.batch.infrastructure.item.json.JsonObjectReader",
         "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader",
         "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader",
         "org.springframework.batch.infrastructure.item.json.JsonItemReader",
@@ -178,9 +234,34 @@
       "requiresRoles": [
         "compile",
         "observation"
-      ]
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": "2b9f7e56591e75f829f7e0aa9e3873e585338d00bb4cc2fb828e8e7f1693934c",
+          "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": "5b7b88eab356bafe7096e9d8a6de1e340c274afa9565da86ac9a0864c0cd6cf1",
+          "org.springframework.batch.infrastructure.item.json.JsonItemReader": "dfa766de1d6b38a7261deadf49a6c6d900e901c62ee7d053d2d0b94324c91851",
+          "com.google.gson.Gson": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+          "tools.jackson.databind.json.JsonMapper": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        },
+        "fix": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": "624dba9b7ec199fd4667132892dae9a94ee066d16b02c47191bede6d0bde2516",
+          "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": "c1872c2a94e9f0471be46852aa46c14777bd807e3da8b6b43f808f6149bb7c97",
+          "org.springframework.batch.infrastructure.item.json.JsonItemReader": "dfa766de1d6b38a7261deadf49a6c6d900e901c62ee7d053d2d0b94324c91851",
+          "com.google.gson.Gson": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+          "tools.jackson.databind.json.JsonMapper": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        }
+      }
     }
   ],
   "questions": [],
-  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219."
+  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219.",
+  "limitations": [
+    "Record both failure phases with reference identity for e. The successful empty-array control reads the final closed flag without imposing a close count. No malformed input or failure after acquisition."
+  ]
 }
