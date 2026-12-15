@@ -1,0 +1,644 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5393",
+  "kind": "landed",
+  "summary": "Spring Batch #5393 · Keep nullable numeric record fields distinct from zero",
+  "revisions": {
+    "parent": "899411a7bfc4da01ed8260c7c709c61d1488deac",
+    "fix": "5ef9af379755ce6d5ec34945e72f98cc085f3a13"
+  },
+  "compare": "https://github.com/spring-projects/spring-batch/compare/899411a7bfc4da01ed8260c7c709c61d1488deac...5ef9af379755ce6d5ec34945e72f98cc085f3a13",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "J03.1",
+      "role": "Intent",
+      "basis": "An empty numeric token converts to an absent boxed value. The record accepts null.",
+      "deployment": "pins",
+      "control": "J03.3",
+      "expected": {
+        "parent": {
+          "return": "java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null"
+        },
+        "fix": {
+          "return": "User(null,foo)"
+        }
+      },
+      "domain": "Map `[\"\",\"foo\"]` with names `[\"id\",\"name\"]`.",
+      "statement": "`IllegalArgumentException` naming `id` → `User(null,\"foo\")`.",
+      "falsifier": "The merge rejects the field, inserts zero or loses `\"foo\"`.",
+      "observerChallenge": {
+        "alternative": "The merge rejects the field, inserts zero or loses `\"foo\"`.",
+        "observation": "Map `[\"\",\"foo\"]` with names `[\"id\",\"name\"]`. `IllegalArgumentException` naming `id` → `User(null,\"foo\")`.",
+        "independentControl": "J03.3 — Supply `[\"0\",\"foo\"]` in original order. The explicit numeric zero is present."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J03.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J03.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "User(null,foo)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J03.2",
+      "role": "Variation",
+      "basis": "The mapper documents matching by component name.",
+      "deployment": "pins",
+      "control": "J03.3",
+      "expected": {
+        "parent": {
+          "return": "java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null"
+        },
+        "fix": {
+          "return": "User(null,foo)"
+        }
+      },
+      "domain": "Reverse only the order of the named pairs to `name=\"foo\"` followed by `id=\"\"`.",
+      "statement": "Same `id` conversion rejection → `User(null,\"foo\")`.",
+      "falsifier": "Mapping follows physical position or a different field fails.",
+      "observerChallenge": {
+        "alternative": "Mapping follows physical position or a different field fails.",
+        "observation": "Reverse only the order of the named pairs to `name=\"foo\"` followed by `id=\"\"`. Same `id` conversion rejection → `User(null,\"foo\")`.",
+        "independentControl": "J03.3 — Supply `[\"0\",\"foo\"]` in original order. The explicit numeric zero is present."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J03.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J03.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "User(null,foo)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J03.3",
+      "role": "Control",
+      "basis": "The explicit numeric zero is present.",
+      "deployment": "pins",
+      "control": "J03.3",
+      "expected": {
+        "parent": {
+          "return": "User(0,foo)"
+        },
+        "fix": {
+          "return": "User(0,foo)"
+        }
+      },
+      "domain": "Supply `[\"0\",\"foo\"]` in original order.",
+      "statement": "Both return `User(0,\"foo\")`.",
+      "falsifier": "Either treats zero as absent or changes the name.",
+      "observerChallenge": {
+        "alternative": "Either treats zero as absent or changes the name.",
+        "observation": "Supply `[\"0\",\"foo\"]` in original order. Both return `User(0,\"foo\")`.",
+        "independentControl": "Supply `[\"0\",\"foo\"]` in original order. The explicit numeric zero is present."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J03.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "User(0,foo)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J03.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "User(0,foo)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J03.4",
+      "role": "Challenge",
+      "basis": "Each canonical constructor call uses that row alone.",
+      "deployment": "pins",
+      "control": "J03.3",
+      "expected": {
+        "parent": {
+          "return": "first=User(7,foo) / second=java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null / retained=User(7,foo)"
+        },
+        "fix": {
+          "return": "first=User(7,foo) / second=User(null,foo), distinct=true / retained=User(7,foo)"
+        }
+      },
+      "domain": "Reuse one mapper on `id=\"7\"` then `id=\"\"`, retaining the first record. Keep `name=\"foo\"` throughout.",
+      "statement": "Both retain `User(7,\"foo\")`. Second mapping rejects `id` → yields a distinct `User(null,\"foo\")`.",
+      "falsifier": "The merge leaks `7` into the second record or changes the first.",
+      "observerChallenge": {
+        "alternative": "The merge leaks `7` into the second record or changes the first.",
+        "observation": "Reuse one mapper on `id=\"7\"` then `id=\"\"`, retaining the first record. Keep `name=\"foo\"` throughout. Both retain `User(7,\"foo\")`. Second mapping rejects `id` → yields a distinct `User(null,\"foo\")`.",
+        "independentControl": "J03.3 — Supply `[\"0\",\"foo\"]` in original order. The explicit numeric zero is present."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J03.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first=User(7,foo) / second=java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null / retained=User(7,foo)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J03.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first=User(7,foo) / second=User(null,foo), distinct=true / retained=User(7,foo)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-000136-spring-04-batch-obse-j03-8c054d1f",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "aad0ecde59dfe4c0aec6b170b8602f10555a9c68",
+      "finishedAt": "2026-12-15T00:18:39+00:00",
+      "receiptSha256": "d6ec51befbc9068b202d1dfb12fa844bbc09fc324b3f4d910d5dd96d05dc94a8",
+      "specification": "../../../../../jobs/2026/12/15/20261215-000136-spring-04-batch-obse-j03-8c054d1f.json",
+      "wallSeconds": 164.7,
+      "evidence": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/fresh-builds.json": [
+      "fix spring-batch-infrastructure-6.0.4-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-batch-infrastructure-6.0.4-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/spring-04-batch/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/f76e462322b34d8f4f1837e1e86a7cc1edc944a564f6f0866994e5fe4bdb7913.json",
+        "job": "20261214-210208-spring-04-batch-j03-landed-tests-7e6cc74f",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "J03.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 1023.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219.",
+  "planSha256": "c2b6c65de46d273b9fd2be8f6760a85df8b54f9cadcf9181e33f91cbc867768c",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-batch/pull/5393",
+    "revisions": {
+      "parent": "899411a7bfc4da01ed8260c7c709c61d1488deac",
+      "fix": "5ef9af379755ce6d5ec34945e72f98cc085f3a13"
+    },
+    "trees": {
+      "parent": "427b706142ec0c9256f48df3ea4a7c8a17e4e53a",
+      "fix": "f2479776cb97b54e1a502f401f2b8b0b34b431c8"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-debf5a4aefc3",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/mapping/RecordFieldSetMapper.java",
+            "blob": "13227ec96eed175be993ce7018c9bf3b823d895c",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/mapping/RecordFieldSetMapper.java",
+            "blob": "5bccf26adc84cf3b9be4cd75b75d88c60bfaa017",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-a53ab0510fc6",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/file/mapping/RecordFieldSetMapperTests.java",
+            "blob": "081a7abb32da08388af8a86ce11ca3f2655d3939",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/file/mapping/RecordFieldSetMapperTests.java",
+            "blob": "41d815563bea4ea6010d78f4d6864667cfbd70f4",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "J03.1",
+      "domain": "Map `[\"\",\"foo\"]` with names `[\"id\",\"name\"]`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "`IllegalArgumentException` naming `id` → `User(null,\"foo\")`.",
+      "basis": "An empty numeric token converts to an absent boxed value. The record accepts null.",
+      "falsifier": "The merge rejects the field, inserts zero or loses `\"foo\"`.",
+      "control": "J03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null"
+        },
+        "fix": {
+          "return": "User(null,foo)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "observed": {
+            "return": "java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "observed": {
+            "return": "User(null,foo)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J03.2",
+      "domain": "Reverse only the order of the named pairs to `name=\"foo\"` followed by `id=\"\"`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Same `id` conversion rejection → `User(null,\"foo\")`.",
+      "basis": "The mapper documents matching by component name.",
+      "falsifier": "Mapping follows physical position or a different field fails.",
+      "control": "J03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null"
+        },
+        "fix": {
+          "return": "User(null,foo)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "observed": {
+            "return": "java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "observed": {
+            "return": "User(null,foo)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J03.3",
+      "domain": "Supply `[\"0\",\"foo\"]` in original order.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return `User(0,\"foo\")`.",
+      "basis": "The explicit numeric zero is present.",
+      "falsifier": "Either treats zero as absent or changes the name.",
+      "control": "J03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "User(0,foo)"
+        },
+        "fix": {
+          "return": "User(0,foo)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "observed": {
+            "return": "User(0,foo)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "observed": {
+            "return": "User(0,foo)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J03.4",
+      "domain": "Reuse one mapper on `id=\"7\"` then `id=\"\"`, retaining the first record. Keep `name=\"foo\"` throughout.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both retain `User(7,\"foo\")`. Second mapping rejects `id` → yields a distinct `User(null,\"foo\")`.",
+      "basis": "Each canonical constructor call uses that row alone.",
+      "falsifier": "The merge leaks `7` into the second record or changes the first.",
+      "control": "J03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "first=User(7,foo) / second=java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null / retained=User(7,foo)"
+        },
+        "fix": {
+          "return": "first=User(7,foo) / second=User(null,foo), distinct=true / retained=User(7,foo)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "observed": {
+            "return": "first=User(7,foo) / second=java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null / retained=User(7,foo)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j03-8c054d1f/observations.json",
+          "observed": {
+            "return": "first=User(7,foo) / second=User(null,foo), distinct=true / retained=User(7,foo)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "J03.1",
+      "J03.2",
+      "J03.3",
+      "J03.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "f76e462322b34d8f4f1837e1e86a7cc1edc944a564f6f0866994e5fe4bdb7913",
+        "jobReceiptSha256": "46202e005f053858e13df067af9ce03b00f1020c50e45b2b7b17db059a934a0d",
+        "revisions": {
+          "parent": "899411a7bfc4da01ed8260c7c709c61d1488deac",
+          "fix": "5ef9af379755ce6d5ec34945e72f98cc085f3a13"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "f76e462322b34d8f4f1837e1e86a7cc1edc944a564f6f0866994e5fe4bdb7913",
+        "jobReceiptSha256": "46202e005f053858e13df067af9ce03b00f1020c50e45b2b7b17db059a934a0d",
+        "revisions": {
+          "parent": "899411a7bfc4da01ed8260c7c709c61d1488deac",
+          "fix": "5ef9af379755ce6d5ec34945e72f98cc085f3a13"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}

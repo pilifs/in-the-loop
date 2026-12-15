@@ -1,0 +1,962 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5367",
+  "kind": "landed",
+  "summary": "Spring Batch #5367 · Combining statuses must leave an existing reference intact",
+  "revisions": {
+    "parent": "2dd83d7342fe29e37147ecde4c389dacbdde906c",
+    "fix": "c91b8ac7b34b9738b2aba93ebe28b4024062545b"
+  },
+  "compare": "https://github.com/spring-projects/spring-batch/compare/2dd83d7342fe29e37147ecde4c389dacbdde906c...c91b8ac7b34b9738b2aba93ebe28b4024062545b",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "J02.1",
+      "role": "Intent",
+      "basis": "An immutable status must preserve all existing aliases. Equal descriptions need no concatenation.",
+      "deployment": "pins",
+      "control": "J02.3",
+      "expected": {
+        "parent": {
+          "return": "FAILED(d,e) / a=FAILED(d,e) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "domain": "Combine `a.and(b)` with duplicate descriptions.",
+      "statement": "Result has `(\"FAILED\",\"d\",e)` on both. The alias to `a` changes from carrying `e` on the parent to retaining `null` on the merge. `b` keeps `e` on both.",
+      "falsifier": "The merge contaminates `a`, loses `e` or duplicates the description.",
+      "observerChallenge": {
+        "alternative": "The merge contaminates `a`, loses `e` or duplicates the description.",
+        "observation": "Combine `a.and(b)` with duplicate descriptions. Result has `(\"FAILED\",\"d\",e)` on both. The alias to `a` changes from carrying `e` on the parent to retaining `null` on the merge. `b` keeps `e` on both.",
+        "independentControl": "J02.3 — Call `a.and(null)`. The null identity rule is explicit in `and` documentation."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J02.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "FAILED(d,e) / a=FAILED(d,e) / b=FAILED(d,e)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J02.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J02.2",
+      "role": "Variation",
+      "basis": "The second operand contributes neither a new description nor a failure.",
+      "deployment": "pins",
+      "control": "J02.3",
+      "expected": {
+        "parent": {
+          "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "domain": "Reverse only the operands to `b.and(a)`.",
+      "statement": "Both yield `(\"FAILED\",\"d\",e)` with `b` still carrying `e` and `a` still clear.",
+      "falsifier": "A missing failure or a change to either operand.",
+      "observerChallenge": {
+        "alternative": "A missing failure or a change to either operand.",
+        "observation": "Reverse only the operands to `b.and(a)`. Both yield `(\"FAILED\",\"d\",e)` with `b` still carrying `e` and `a` still clear.",
+        "independentControl": "J02.3 — Call `a.and(null)`. The null identity rule is explicit in `and` documentation."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J02.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J02.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J02.3",
+      "role": "Control",
+      "basis": "The null identity rule is explicit in `and` documentation.",
+      "deployment": "pins",
+      "control": "J02.3",
+      "expected": {
+        "parent": {
+          "return": "FAILED(d,null), same=true / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "FAILED(d,null), same=true / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "domain": "Call `a.and(null)`.",
+      "statement": "Both return the same `a` with `(\"FAILED\",\"d\",null)`.",
+      "falsifier": "Replacement or any changed field.",
+      "observerChallenge": {
+        "alternative": "Replacement or any changed field.",
+        "observation": "Call `a.and(null)`. Both return the same `a` with `(\"FAILED\",\"d\",null)`.",
+        "independentControl": "Call `a.and(null)`. The null identity rule is explicit in `and` documentation."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J02.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "FAILED(d,null), same=true / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J02.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "FAILED(d,null), same=true / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J02.4",
+      "role": "Challenge",
+      "basis": "A later operation on a shared input must leave an earlier immutable result usable.",
+      "deployment": "pins",
+      "control": "J02.3",
+      "expected": {
+        "parent": {
+          "return": "first=FAILED(d,e) then FAILED(d,f), second=FAILED(d,f) / a=FAILED(d,f) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "first=FAILED(d,e) then FAILED(d,e), second=FAILED(d,f) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "domain": "Compute `first = a.and(b)`, then combine the original `a` with a fresh twin of `b` carrying a different exception `f`.",
+      "statement": "`first.getExitException()` changes to `f` on the parent → still `e` on the merge. The second result carries `f` on both.",
+      "falsifier": "The merge rewrites `first` or returns the old failure in the second result.",
+      "observerChallenge": {
+        "alternative": "The merge rewrites `first` or returns the old failure in the second result.",
+        "observation": "Compute `first = a.and(b)`, then combine the original `a` with a fresh twin of `b` carrying a different exception `f`. `first.getExitException()` changes to `f` on the parent → still `e` on the merge. The second result carries `f` on both.",
+        "independentControl": "J02.3 — Call `a.and(null)`. The null identity rule is explicit in `and` documentation."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J02.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first=FAILED(d,e) then FAILED(d,f), second=FAILED(d,f) / a=FAILED(d,f) / b=FAILED(d,e)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J02.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first=FAILED(d,e) then FAILED(d,e), second=FAILED(d,f) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J02.5",
+      "role": "Remaining defect",
+      "basis": "The public replacement contract preserves other properties, but both revisions call the two-argument constructor.",
+      "deployment": "pins",
+      "control": "J02.3",
+      "expected": {
+        "parent": {
+          "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "domain": "On a fresh `b`, read `b.replaceExitCode(\"STOPPED\")`.",
+      "statement": "Predict both return `(\"STOPPED\",\"d\",null)` while `b` retains `e`. The promised preservation of the other properties would require `e` in the result.",
+      "falsifier": "Either replacement retains `e`, or the observed state differs from the prediction.",
+      "observerChallenge": {
+        "alternative": "Either replacement retains `e`, or the observed state differs from the prediction.",
+        "observation": "On a fresh `b`, read `b.replaceExitCode(\"STOPPED\")`. Predict both return `(\"STOPPED\",\"d\",null)` while `b` retains `e`. The promised preservation of the other properties would require `e` in the result.",
+        "independentControl": "J02.3 — Call `a.and(null)`. The null identity rule is explicit in `and` documentation."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J02.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J02.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J02.6",
+      "role": "Remaining defect",
+      "basis": "Only the description is being extended. The public contract preserves the other properties, but both branches for new text construct a two-argument status.",
+      "deployment": "pins",
+      "control": "J02.3",
+      "expected": {
+        "parent": {
+          "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "domain": "On a fresh b with failure e, call addExitDescription with the distinct string detail. Read the result and both aliases.",
+      "statement": "Predict FAILED, description ‘d; detail’ and no exception on both revisions. The original b should retain e. The documented same-properties contract requires e on the returned status too.",
+      "falsifier": "Either returned status preserves e, the text differs, or an input changes.",
+      "observerChallenge": {
+        "alternative": "Either returned status preserves e, the text differs, or an input changes.",
+        "observation": "On a fresh b with failure e, call addExitDescription with the distinct string detail. Read the result and both aliases. Predict FAILED, description ‘d; detail’ and no exception on both revisions. The original b should retain e. The documented same-properties contract requires e on the returned status too.",
+        "independentControl": "J02.3 — Call `a.and(null)`. The null identity rule is explicit in `and` documentation."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J02.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J02.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-000136-spring-04-batch-obse-j02-29565841",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "aad0ecde59dfe4c0aec6b170b8602f10555a9c68",
+      "finishedAt": "2026-12-15T00:19:16+00:00",
+      "receiptSha256": "e18f3f350385093173b8df10140dea46e73daa9cd41ea48dc758bca1ebfe2f08",
+      "specification": "../../../../../jobs/2026/12/15/20261215-000136-spring-04-batch-obse-j02-29565841.json",
+      "wallSeconds": 197.0,
+      "evidence": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261215-000136-spring-04-batch-obse-j02-29565841/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261215-000136-spring-04-batch-obse-j02-29565841/fresh-builds.json": [
+      "fix spring-batch-core-6.0.4-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "fix spring-batch-infrastructure-6.0.4-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-batch-core-6.0.4-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-batch-infrastructure-6.0.4-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/spring-04-batch/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/37d89595f00d11568172c73362e6fdfa145c80d355fc7c80afeb0feb0a235db7.json",
+        "job": "20261214-210208-spring-04-batch-j02-landed-tests-b816702d",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "J02.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12
+    },
+    "timeToFirstUsefulSeconds": 1060.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219.",
+  "planSha256": "0d94223e4d4a08676ff6d8ec807b0cd314144f01fca2043aa3ae4864bed47b60",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "e42e9e1680785e9a31e002fbcba2f55ec4245fc2382587f39aa9e24a5d876620"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-batch/pull/5367",
+    "revisions": {
+      "parent": "2dd83d7342fe29e37147ecde4c389dacbdde906c",
+      "fix": "c91b8ac7b34b9738b2aba93ebe28b4024062545b"
+    },
+    "trees": {
+      "parent": "a4cd80acc40c553569f4cc1b00c39488f4042ea5",
+      "fix": "af7da8a25a3ed980f2f67ca2f1f7cffd4b85f859"
+    },
+    "changedFiles": 3,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-e1906849876c",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-core/src/main/java/org/springframework/batch/core/ExitStatus.java",
+            "blob": "1303f854681726510ebd6cb7a5cdb82149e5c7b3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-core",
+              "type": "jar",
+              "path": "spring-batch-core/pom.xml",
+              "blob": "30777ff31c60a32b6f86e503ff894b5531494a3c"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-core/src/main/java/org/springframework/batch/core/ExitStatus.java",
+            "blob": "0200839a77a619360b5d759859fcb8524a6ee47b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-core",
+              "type": "jar",
+              "path": "spring-batch-core/pom.xml",
+              "blob": "30777ff31c60a32b6f86e503ff894b5531494a3c"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-e24975dbe866",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-core/src/test/java/org/springframework/batch/core/ExitStatusTests.java",
+            "blob": "17a736d1db107baccb4ab003cfbc414e7c740576",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-core",
+              "type": "jar",
+              "path": "spring-batch-core/pom.xml",
+              "blob": "30777ff31c60a32b6f86e503ff894b5531494a3c"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-core/src/test/java/org/springframework/batch/core/ExitStatusTests.java",
+            "blob": "ab6fa6769e29234217adceaf2a6085544faae234",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-core",
+              "type": "jar",
+              "path": "spring-batch-core/pom.xml",
+              "blob": "30777ff31c60a32b6f86e503ff894b5531494a3c"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-bcf25441d3b9",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-samples/src/main/java/org/springframework/batch/samples/chunking/local/LocalChunkingJobConfiguration.java",
+            "blob": "8032429f442846a1aea5d3672c7168b7ce7fa001",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-samples",
+              "type": "jar",
+              "path": "spring-batch-samples/pom.xml",
+              "blob": "e921c2d9f90155eb78c7ee9805beb0da74f9eadc"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-samples/src/main/java/org/springframework/batch/samples/chunking/local/LocalChunkingJobConfiguration.java",
+            "blob": "0ca3dbbed2842d2a51dc7758e2125a5789acda38",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-samples",
+              "type": "jar",
+              "path": "spring-batch-samples/pom.xml",
+              "blob": "e921c2d9f90155eb78c7ee9805beb0da74f9eadc"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "J02.1",
+      "domain": "Combine `a.and(b)` with duplicate descriptions.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Result has `(\"FAILED\",\"d\",e)` on both. The alias to `a` changes from carrying `e` on the parent to retaining `null` on the merge. `b` keeps `e` on both.",
+      "basis": "An immutable status must preserve all existing aliases. Equal descriptions need no concatenation.",
+      "falsifier": "The merge contaminates `a`, loses `e` or duplicates the description.",
+      "control": "J02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "FAILED(d,e) / a=FAILED(d,e) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "observed": {
+            "return": "FAILED(d,e) / a=FAILED(d,e) / b=FAILED(d,e)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "observed": {
+            "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J02.2",
+      "domain": "Reverse only the operands to `b.and(a)`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both yield `(\"FAILED\",\"d\",e)` with `b` still carrying `e` and `a` still clear.",
+      "basis": "The second operand contributes neither a new description nor a failure.",
+      "falsifier": "A missing failure or a change to either operand.",
+      "control": "J02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "observed": {
+            "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "observed": {
+            "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J02.3",
+      "domain": "Call `a.and(null)`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return the same `a` with `(\"FAILED\",\"d\",null)`.",
+      "basis": "The null identity rule is explicit in `and` documentation.",
+      "falsifier": "Replacement or any changed field.",
+      "control": "J02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "FAILED(d,null), same=true / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "FAILED(d,null), same=true / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "observed": {
+            "return": "FAILED(d,null), same=true / a=FAILED(d,null) / b=FAILED(d,e)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "observed": {
+            "return": "FAILED(d,null), same=true / a=FAILED(d,null) / b=FAILED(d,e)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J02.4",
+      "domain": "Compute `first = a.and(b)`, then combine the original `a` with a fresh twin of `b` carrying a different exception `f`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "`first.getExitException()` changes to `f` on the parent → still `e` on the merge. The second result carries `f` on both.",
+      "basis": "A later operation on a shared input must leave an earlier immutable result usable.",
+      "falsifier": "The merge rewrites `first` or returns the old failure in the second result.",
+      "control": "J02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "first=FAILED(d,e) then FAILED(d,f), second=FAILED(d,f) / a=FAILED(d,f) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "first=FAILED(d,e) then FAILED(d,e), second=FAILED(d,f) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "observed": {
+            "return": "first=FAILED(d,e) then FAILED(d,f), second=FAILED(d,f) / a=FAILED(d,f) / b=FAILED(d,e)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "observed": {
+            "return": "first=FAILED(d,e) then FAILED(d,e), second=FAILED(d,f) / a=FAILED(d,null) / b=FAILED(d,e)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J02.5",
+      "domain": "On a fresh `b`, read `b.replaceExitCode(\"STOPPED\")`.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Predict both return `(\"STOPPED\",\"d\",null)` while `b` retains `e`. The promised preservation of the other properties would require `e` in the result.",
+      "basis": "The public replacement contract preserves other properties, but both revisions call the two-argument constructor.",
+      "falsifier": "Either replacement retains `e`, or the observed state differs from the prediction.",
+      "control": "J02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "observed": {
+            "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "observed": {
+            "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J02.6",
+      "domain": "On a fresh b with failure e, call addExitDescription with the distinct string detail. Read the result and both aliases.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Predict FAILED, description ‘d; detail’ and no exception on both revisions. The original b should retain e. The documented same-properties contract requires e on the returned status too.",
+      "basis": "Only the description is being extended. The public contract preserves the other properties, but both branches for new text construct a two-argument status.",
+      "falsifier": "Either returned status preserves e, the text differs, or an input changes.",
+      "control": "J02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "observed": {
+            "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+          "observed": {
+            "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 6
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "J02.1",
+      "J02.2",
+      "J02.3",
+      "J02.4",
+      "J02.5",
+      "J02.6"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "37d89595f00d11568172c73362e6fdfa145c80d355fc7c80afeb0feb0a235db7",
+        "jobReceiptSha256": "02ea21c3b04d2dfc10f27efa4d54df1fadefe915afa2d2731e129fda18d29370",
+        "revisions": {
+          "parent": "2dd83d7342fe29e37147ecde4c389dacbdde906c",
+          "fix": "c91b8ac7b34b9738b2aba93ebe28b4024062545b"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "37d89595f00d11568172c73362e6fdfa145c80d355fc7c80afeb0feb0a235db7",
+        "jobReceiptSha256": "02ea21c3b04d2dfc10f27efa4d54df1fadefe915afa2d2731e129fda18d29370",
+        "revisions": {
+          "parent": "2dd83d7342fe29e37147ecde4c389dacbdde906c",
+          "fix": "c91b8ac7b34b9738b2aba93ebe28b4024062545b"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": [
+    {
+      "id": "RC-352996179f",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "J02.5",
+      "role": "Remaining defect",
+      "statement": "Predict both return `(\"STOPPED\",\"d\",null)` while `b` retains `e`. The promised preservation of the other properties would require `e` in the result.",
+      "domain": "On a fresh `b`, read `b.replaceExitCode(\"STOPPED\")`.",
+      "observed": {
+        "parent": {
+          "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+        "fix": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json"
+      },
+      "observedSha256": "4005dd5296ff2dd4a0f17700c0ecfd1e3b08d12e7f5089ac4c1d0c7e5cfe4431",
+      "expected": {
+        "parent": {
+          "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      }
+    },
+    {
+      "id": "RC-5481539ce2",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "J02.6",
+      "role": "Remaining defect",
+      "statement": "Predict FAILED, description ‘d; detail’ and no exception on both revisions. The original b should retain e. The documented same-properties contract requires e on the returned status too.",
+      "domain": "On a fresh b with failure e, call addExitDescription with the distinct string detail. Read the result and both aliases.",
+      "observed": {
+        "parent": {
+          "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json",
+        "fix": "runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json"
+      },
+      "observedSha256": "e8f97e2c848ac928bf2d8c440dedee0e80aff195d0144ef682c377658d7f0f9f",
+      "expected": {
+        "parent": {
+          "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      }
+    }
+  ]
+}

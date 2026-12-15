@@ -1,0 +1,86 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "d9e2d2470269219793bd2bda7f4af12b5b819115588fcc1e85056d5fad2a395d",
+  "runtimeSha256": "7cc4efbf95ddeabdc46400bd9a386bbdc2310f52aa4a998d4b0def7c4654083e",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/LineHistory.java": "e0499adcfb90209d4bab45a427b62cea56e35f5f73cb53aa90e10613fa8a7c8c",
+    "caller/PublicCaller.java": "d8291375c13f909d08b0202c218b3b1851961a177655934da4cedce9b1820c4f"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "LineHistory.class": "c981ce7c74df86fe57b914f7530303e592bc0e4c3b2d2cd7cc39a03a26036568",
+        "PublicCaller$Row.class": "bb00d0e3a0e4a15f79d6186de4be6b7ce188012e4e33ba288b812005c26bc9a2",
+        "PublicCaller.class": "1b62a1c814069ce3cc0bb8ac6f100884a93942e0e59982d2dcf0e7f454874e86",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "J04.1",
+          "outcome": {
+            "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J04.2",
+          "outcome": {
+            "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J04.3",
+          "outcome": {
+            "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J04.4",
+          "outcome": {
+            "return": "[build, open, token=A, custom=A, item=Row[value=custom], EOF, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J04.1",
+          "outcome": {
+            "return": "[build threw java.lang.IllegalStateException(Either a TargetType or FieldSetMapper can be set, can't be both.), cause=null]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J04.2",
+          "outcome": {
+            "return": "[build threw java.lang.IllegalStateException(Either a TargetType or FieldSetMapper can be set, can't be both.), cause=null]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J04.3",
+          "outcome": {
+            "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J04.4",
+          "outcome": {
+            "return": "[build, open, token=A, custom=A, item=Row[value=custom], EOF, close]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

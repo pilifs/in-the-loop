@@ -1,0 +1,84 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "5c9f034543aaacdf5ec31c95e08e9bd96dcc0ab51b4472ffa2a1805f70e898e7",
+  "runtimeSha256": "fcef18a601443877b42b95aa851cab5325c4c1cdfceb1bc28a058850c0ed6e04",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "a01683d8f15c88e47d921db3570f61765c52a885475118c317e55d9c0cccd35f"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1.class": "367263c9167455e58341d16f1bb83e042f0c3bb565af04ceb634808d3b02502c",
+        "PublicCaller.class": "1aa893036e833fcef483834209f810ceb3d785ddc9ccc53c0516946facf0f3c6",
+        "UpgradeObservation.class": "d0fd2a503a3190073cb47a88a81a46ad56c5bd333e39833d0b3623d6644e3f9c"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "J05.1",
+          "outcome": {
+            "return": "[write[1, 3]] / c={} / d={}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J05.2",
+          "outcome": {
+            "return": "[write[3, 1]] / c={} / d={}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J05.3",
+          "outcome": {
+            "return": "[write[1, 3]] / c={} / d={}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J05.4",
+          "outcome": {
+            "return": "[write[1, 3]] / c={} / d={}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J05.1",
+          "outcome": {
+            "return": "[open(c), write[1, 3], update(c), close] / c={} / d={}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J05.2",
+          "outcome": {
+            "return": "[open(c), write[3, 1], update(c), close] / c={} / d={}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J05.3",
+          "outcome": {
+            "return": "[write[1, 3]] / c={} / d={}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J05.4",
+          "outcome": {
+            "return": "[open(c), write[1, 3], update(d), close] / c={} / d={seen=2}"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

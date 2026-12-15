@@ -1394,6 +1394,15 @@ Streams that remember a failure and rethrow the same instance make the first cas
 
 [Minimal Java reproduction and source explanation](projects/spring-projects/spring-boot/52528/26538599508a0a95c00c41298f8f2356a5a0436b-a8113be3b9b1263fbebafcf50c6c17d9341c68e6/evidence-notes.md) · [Review and control](projects/spring-projects/spring-boot/52528/26538599508a0a95c00c41298f8f2356a5a0436b-a8113be3b9b1263fbebafcf50c6c17d9341c68e6/review.md)
 
+**34. Spring Batch [#5367](https://github.com/spring-projects/spring-batch/pull/5367). Two ExitStatus copy operations drop the exception.** Confirmed on parent `2dd83d7342fe` and landing `c91b8ac7b34b`. Open for the user to report or dismiss.
+
+- Start each call with a fresh `b = new ExitStatus("FAILED", "d", e)` and a distinct exception `e`. Each method promises to preserve properties other than the one it changes. Both return values lose the failure while `b.getExitException() == e` stays true.
+- **J02.5** (`RC-352996179f`) calls `b.replaceExitCode("STOPPED")`. It returns code `STOPPED`, description `d` and a null exception.
+- **J02.6** (`RC-5481539ce2`) calls `b.addExitDescription("detail")`. It returns code `FAILED`, description `d; detail` and a null exception.
+- Both methods call a two-argument constructor on these paths. The merge repairs a separate aliasing error in `and`. No later release was tested.
+
+[Java reproduction and code paths](projects/spring-projects/spring-batch/5367/2dd83d7342fe29e37147ecde4c389dacbdde906c-c91b8ac7b34b9738b2aba93ebe28b4024062545b/evidence-notes.md) · [Review and controls](projects/spring-projects/spring-batch/5367/2dd83d7342fe29e37147ecde4c389dacbdde906c-c91b8ac7b34b9738b2aba93ebe28b4024062545b/review.md)
+
 #### Candidates to sort
 
 - **Unmerged proposal, [lz4-java #181](https://github.com/lz4/lz4-java/pull/181).** At `d0106013` a default writer stores `0a2acfb9` for one zero byte. Its default reader expects `ba2acfb9` and throws “Stream is corrupted” at refill line 261 instead of returning 0 then EOF. The reader also rejects identical files from the base and the released 1.7.1 and 1.8.0 controls. The boolean overload accepts them. Double close and concatenation reduce to that same first read under both JNI and Java-only loading. This is a candidate for the archived proposal alone. [Reproduction, artifact and command](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/evidence-notes.md) · [Original-JVM evidence](projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/compatibility/matrix.json)

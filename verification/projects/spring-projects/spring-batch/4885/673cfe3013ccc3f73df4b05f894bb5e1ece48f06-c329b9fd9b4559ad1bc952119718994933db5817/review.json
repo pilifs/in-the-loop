@@ -1,0 +1,644 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-batch/pull/4885",
+  "kind": "landed",
+  "summary": "Spring Batch #4885 · Reject ambiguous flat-file mapping at build time",
+  "revisions": {
+    "parent": "673cfe3013ccc3f73df4b05f894bb5e1ece48f06",
+    "fix": "c329b9fd9b4559ad1bc952119718994933db5817"
+  },
+  "compare": "https://github.com/spring-projects/spring-batch/compare/673cfe3013ccc3f73df4b05f894bb5e1ece48f06...c329b9fd9b4559ad1bc952119718994933db5817",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "J04.1",
+      "role": "Intent",
+      "basis": "Issue #4757 reports the ignored mapper. The two possible mappings deliberately disagree.",
+      "deployment": "pins",
+      "control": "J04.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        },
+        "fix": {
+          "return": "[build threw java.lang.IllegalStateException(Either a TargetType or FieldSetMapper can be set, can't be both.), cause=null]"
+        }
+      },
+      "domain": "Configure both options in the stated order.",
+      "statement": "Build and read `Row(\"A\")`, then `null` → `IllegalStateException` at build identifying the two conflicting options. Zero custom calls on both.",
+      "falsifier": "The merge builds, rejects only when reading, or reports a tokenizer error.",
+      "observerChallenge": {
+        "alternative": "The merge builds, rejects only when reading, or reports a tokenizer error.",
+        "observation": "Configure both options in the stated order. Build and read `Row(\"A\")`, then `null` → `IllegalStateException` at build identifying the two conflicting options. Zero custom calls on both.",
+        "independentControl": "J04.3 — Omit the custom mapper. The single token names the sole record component."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J04.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J04.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[build threw java.lang.IllegalStateException(Either a TargetType or FieldSetMapper can be set, can't be both.), cause=null]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J04.2",
+      "role": "Variation",
+      "basis": "The ambiguity depends on which options are present.",
+      "deployment": "pins",
+      "control": "J04.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        },
+        "fix": {
+          "return": "[build threw java.lang.IllegalStateException(Either a TargetType or FieldSetMapper can be set, can't be both.), cause=null]"
+        }
+      },
+      "domain": "Reverse only the two mapping setter calls.",
+      "statement": "Same `Row(\"A\")`, then `null` → same build failure, with zero custom calls.",
+      "falsifier": "Reversing the setters allows the merge to build or calls the custom mapper on the parent.",
+      "observerChallenge": {
+        "alternative": "Reversing the setters allows the merge to build or calls the custom mapper on the parent.",
+        "observation": "Reverse only the two mapping setter calls. Same `Row(\"A\")`, then `null` → same build failure, with zero custom calls.",
+        "independentControl": "J04.3 — Omit the custom mapper. The single token names the sole record component."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J04.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J04.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[build threw java.lang.IllegalStateException(Either a TargetType or FieldSetMapper can be set, can't be both.), cause=null]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J04.3",
+      "role": "Control",
+      "basis": "The single token names the sole record component.",
+      "deployment": "pins",
+      "control": "J04.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        },
+        "fix": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        }
+      },
+      "domain": "Omit the custom mapper.",
+      "statement": "Both build, return `Row(\"A\")` and reach EOF.",
+      "falsifier": "A false conflict or missing value.",
+      "observerChallenge": {
+        "alternative": "A false conflict or missing value.",
+        "observation": "Omit the custom mapper. Both build, return `Row(\"A\")` and reach EOF.",
+        "independentControl": "Omit the custom mapper. The single token names the sole record component."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J04.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J04.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J04.4",
+      "role": "Challenge",
+      "basis": "A sole explicit mapper controls every data line. Its distinct value identifies the active path.",
+      "deployment": "pins",
+      "control": "J04.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, custom=A, item=Row[value=custom], EOF, close]"
+        },
+        "fix": {
+          "return": "[build, open, token=A, custom=A, item=Row[value=custom], EOF, close]"
+        }
+      },
+      "domain": "Keep the custom mapper alone and count calls through EOF.",
+      "statement": "Both build, return `Row(\"custom\")`, then `null`, and invoke the mapper exactly once.",
+      "falsifier": "A silent fallback to the raw value or an extra invocation at EOF.",
+      "observerChallenge": {
+        "alternative": "A silent fallback to the raw value or an extra invocation at EOF.",
+        "observation": "Keep the custom mapper alone and count calls through EOF. Both build, return `Row(\"custom\")`, then `null`, and invoke the mapper exactly once.",
+        "independentControl": "J04.3 — Omit the custom mapper. The single token names the sole record component."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J04.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[build, open, token=A, custom=A, item=Row[value=custom], EOF, close]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J04.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[build, open, token=A, custom=A, item=Row[value=custom], EOF, close]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-000136-spring-04-batch-obse-j04-6f3aacc2",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "aad0ecde59dfe4c0aec6b170b8602f10555a9c68",
+      "finishedAt": "2026-12-15T00:18:44+00:00",
+      "receiptSha256": "619e30816c4996540226fdc246e6b00c55fe40403cc2063da044891f89b0c57f",
+      "specification": "../../../../../jobs/2026/12/15/20261215-000136-spring-04-batch-obse-j04-6f3aacc2.json",
+      "wallSeconds": 177.9,
+      "evidence": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/fresh-builds.json": [
+      "fix spring-batch-infrastructure-6.0.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-batch-infrastructure-6.0.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/spring-04-batch/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/0ee8f651fa2212bdedd3af047f28c1e2ebbadcbc8bfd13352dfaba9ae4606411.json",
+        "job": "20261214-210208-spring-04-batch-j04-landed-tests-fc5d378d",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "J04.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 1028.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "EW-1 uses identical LineHistory.java in the J04 and J10 caller folders. Each case compiles its own copy and adapter. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219.",
+  "planSha256": "e7a3b802671fa4624700d3ed1b94ca9c81897e1e1e57ab11d8183f55d53bf4b4",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-batch/pull/4885",
+    "revisions": {
+      "parent": "673cfe3013ccc3f73df4b05f894bb5e1ece48f06",
+      "fix": "c329b9fd9b4559ad1bc952119718994933db5817"
+    },
+    "trees": {
+      "parent": "4427424af00cb26095152c7d821f653929acfe94",
+      "fix": "88666a3f828fe6d4734629694f0d9edfcced1912"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-debf5a4aefc3",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder.java",
+            "blob": "ab8601b18c055819a2bb0e7cfebd557721d798e3",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "e283ca5c8f4b149ce17090afc1a98d5a0e3d59f1"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder.java",
+            "blob": "e52d4dbde9a20e44a00c01be525cdadb7568cc97",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "e283ca5c8f4b149ce17090afc1a98d5a0e3d59f1"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-a53ab0510fc6",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-infrastructure/src/test/java/org/springframework/batch/item/file/builder/FlatFileItemReaderBuilderTests.java",
+            "blob": "d1890ef3837ff60124b12b8068cd0837e40e4a27",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "e283ca5c8f4b149ce17090afc1a98d5a0e3d59f1"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-infrastructure/src/test/java/org/springframework/batch/item/file/builder/FlatFileItemReaderBuilderTests.java",
+            "blob": "e64ec68e5d5b2f263be59376b1cc96e5a6cab404",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "e283ca5c8f4b149ce17090afc1a98d5a0e3d59f1"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "J04.1",
+      "domain": "Configure both options in the stated order.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Build and read `Row(\"A\")`, then `null` → `IllegalStateException` at build identifying the two conflicting options. Zero custom calls on both.",
+      "basis": "Issue #4757 reports the ignored mapper. The two possible mappings deliberately disagree.",
+      "falsifier": "The merge builds, rejects only when reading, or reports a tokenizer error.",
+      "control": "J04.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        },
+        "fix": {
+          "return": "[build threw java.lang.IllegalStateException(Either a TargetType or FieldSetMapper can be set, can't be both.), cause=null]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "observed": {
+            "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "observed": {
+            "return": "[build threw java.lang.IllegalStateException(Either a TargetType or FieldSetMapper can be set, can't be both.), cause=null]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J04.2",
+      "domain": "Reverse only the two mapping setter calls.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Same `Row(\"A\")`, then `null` → same build failure, with zero custom calls.",
+      "basis": "The ambiguity depends on which options are present.",
+      "falsifier": "Reversing the setters allows the merge to build or calls the custom mapper on the parent.",
+      "control": "J04.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        },
+        "fix": {
+          "return": "[build threw java.lang.IllegalStateException(Either a TargetType or FieldSetMapper can be set, can't be both.), cause=null]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "observed": {
+            "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "observed": {
+            "return": "[build threw java.lang.IllegalStateException(Either a TargetType or FieldSetMapper can be set, can't be both.), cause=null]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J04.3",
+      "domain": "Omit the custom mapper.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both build, return `Row(\"A\")` and reach EOF.",
+      "basis": "The single token names the sole record component.",
+      "falsifier": "A false conflict or missing value.",
+      "control": "J04.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        },
+        "fix": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "observed": {
+            "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "observed": {
+            "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J04.4",
+      "domain": "Keep the custom mapper alone and count calls through EOF.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both build, return `Row(\"custom\")`, then `null`, and invoke the mapper exactly once.",
+      "basis": "A sole explicit mapper controls every data line. Its distinct value identifies the active path.",
+      "falsifier": "A silent fallback to the raw value or an extra invocation at EOF.",
+      "control": "J04.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, custom=A, item=Row[value=custom], EOF, close]"
+        },
+        "fix": {
+          "return": "[build, open, token=A, custom=A, item=Row[value=custom], EOF, close]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "observed": {
+            "return": "[build, open, token=A, custom=A, item=Row[value=custom], EOF, close]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j04-6f3aacc2/observations.json",
+          "observed": {
+            "return": "[build, open, token=A, custom=A, item=Row[value=custom], EOF, close]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "J04.1",
+      "J04.2",
+      "J04.3",
+      "J04.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "0ee8f651fa2212bdedd3af047f28c1e2ebbadcbc8bfd13352dfaba9ae4606411",
+        "jobReceiptSha256": "fcb4a1b0211c3d244fe5273d4dcb6b1d31ce54d8f7ec2d1bd04dd00e65300140",
+        "revisions": {
+          "parent": "673cfe3013ccc3f73df4b05f894bb5e1ece48f06",
+          "fix": "c329b9fd9b4559ad1bc952119718994933db5817"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "0ee8f651fa2212bdedd3af047f28c1e2ebbadcbc8bfd13352dfaba9ae4606411",
+        "jobReceiptSha256": "fcb4a1b0211c3d244fe5273d4dcb6b1d31ce54d8f7ec2d1bd04dd00e65300140",
+        "revisions": {
+          "parent": "673cfe3013ccc3f73df4b05f894bb5e1ece48f06",
+          "fix": "c329b9fd9b4559ad1bc952119718994933db5817"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}

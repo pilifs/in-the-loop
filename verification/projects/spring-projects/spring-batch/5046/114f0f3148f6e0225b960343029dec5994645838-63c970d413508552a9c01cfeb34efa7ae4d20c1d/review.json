@@ -1,0 +1,681 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5046",
+  "kind": "landed",
+  "summary": "Spring Batch #5046 · Forward the stream lifecycle through a mapping writer",
+  "revisions": {
+    "parent": "114f0f3148f6e0225b960343029dec5994645838",
+    "fix": "63c970d413508552a9c01cfeb34efa7ae4d20c1d"
+  },
+  "compare": "https://github.com/spring-projects/spring-batch/compare/114f0f3148f6e0225b960343029dec5994645838...63c970d413508552a9c01cfeb34efa7ae4d20c1d",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "J05.1",
+      "role": "Intent",
+      "basis": "The decorator contract includes downstream state management. The lengths follow directly from the two strings.",
+      "deployment": "pins",
+      "control": "J05.3",
+      "expected": {
+        "parent": {
+          "return": "[write[1, 3]] / c={} / d={}"
+        },
+        "fix": {
+          "return": "[open(c), write[1, 3], update(c), close] / c={} / d={}"
+        }
+      },
+      "domain": "Use the stream-capable downstream.",
+      "statement": "`[write(1,3)]` → `[open(c),write(1,3),update(c),close]`, exactly once each.",
+      "falsifier": "Missing, duplicate or reordered calls, or a substituted context.",
+      "observerChallenge": {
+        "alternative": "Missing, duplicate or reordered calls, or a substituted context.",
+        "observation": "Use the stream-capable downstream. `[write(1,3)]` → `[open(c),write(1,3),update(c),close]`, exactly once each.",
+        "independentControl": "J05.3 — Supply a plain recording `ItemWriter<Integer>` without stream methods. An ordinary writer offers no lifecycle callbacks."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J05.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write[1, 3]] / c={} / d={}"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J05.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[open(c), write[1, 3], update(c), close] / c={} / d={}"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J05.2",
+      "role": "Variation",
+      "basis": "A pointwise mapping retains encounter order.",
+      "deployment": "pins",
+      "control": "J05.3",
+      "expected": {
+        "parent": {
+          "return": "[write[3, 1]] / c={} / d={}"
+        },
+        "fix": {
+          "return": "[open(c), write[3, 1], update(c), close] / c={} / d={}"
+        }
+      },
+      "domain": "Reverse only the chunk to `[\"bbb\",\"a\"]`.",
+      "statement": "`[write(3,1)]` → `[open(c),write(3,1),update(c),close]`.",
+      "falsifier": "Sorted, stale or reversed lengths.",
+      "observerChallenge": {
+        "alternative": "Sorted, stale or reversed lengths.",
+        "observation": "Reverse only the chunk to `[\"bbb\",\"a\"]`. `[write(3,1)]` → `[open(c),write(3,1),update(c),close]`.",
+        "independentControl": "J05.3 — Supply a plain recording `ItemWriter<Integer>` without stream methods. An ordinary writer offers no lifecycle callbacks."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J05.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write[3, 1]] / c={} / d={}"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J05.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[open(c), write[3, 1], update(c), close] / c={} / d={}"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J05.3",
+      "role": "Control",
+      "basis": "An ordinary writer offers no lifecycle callbacks.",
+      "deployment": "pins",
+      "control": "J05.3",
+      "expected": {
+        "parent": {
+          "return": "[write[1, 3]] / c={} / d={}"
+        },
+        "fix": {
+          "return": "[write[1, 3]] / c={} / d={}"
+        }
+      },
+      "domain": "Supply a plain recording `ItemWriter<Integer>` without stream methods.",
+      "statement": "Only `[write(1,3)]` reaches the downstream on both and the caller finishes normally.",
+      "falsifier": "A cast failure, skipped write or duplicate write.",
+      "observerChallenge": {
+        "alternative": "A cast failure, skipped write or duplicate write.",
+        "observation": "Supply a plain recording `ItemWriter<Integer>` without stream methods. Only `[write(1,3)]` reaches the downstream on both and the caller finishes normally.",
+        "independentControl": "Supply a plain recording `ItemWriter<Integer>` without stream methods. An ordinary writer offers no lifecycle callbacks."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J05.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write[1, 3]] / c={} / d={}"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J05.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write[1, 3]] / c={} / d={}"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J05.4",
+      "role": "Challenge",
+      "basis": "The checkpoint belongs to the argument of update. Reading both contexts exposes a cached open argument.",
+      "deployment": "pins",
+      "control": "J05.3",
+      "expected": {
+        "parent": {
+          "return": "[write[1, 3]] / c={} / d={}"
+        },
+        "fix": {
+          "return": "[open(c), write[1, 3], update(d), close] / c={} / d={seen=2}"
+        }
+      },
+      "domain": "Pass a different context `d` at update. Have the downstream write the number of items to key `seen` on its update argument.",
+      "statement": "Parent leaves both empty. Merge stores `2` in `d` alone, with event order `open(c),write(1,3),update(d),close`.",
+      "falsifier": "A missing count, a write into `c`, or an incorrect downstream count.",
+      "observerChallenge": {
+        "alternative": "A missing count, a write into `c`, or an incorrect downstream count.",
+        "observation": "Pass a different context `d` at update. Have the downstream write the number of items to key `seen` on its update argument. Parent leaves both empty. Merge stores `2` in `d` alone, with event order `open(c),write(1,3),update(d),close`.",
+        "independentControl": "J05.3 — Supply a plain recording `ItemWriter<Integer>` without stream methods. An ordinary writer offers no lifecycle callbacks."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J05.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[write[1, 3]] / c={} / d={}"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J05.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[open(c), write[1, 3], update(d), close] / c={} / d={seen=2}"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-000136-spring-04-batch-obse-j05-5afe164f",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "aad0ecde59dfe4c0aec6b170b8602f10555a9c68",
+      "finishedAt": "2026-12-15T00:18:44+00:00",
+      "receiptSha256": "360b28e64bab7249a2998dd8af7c29ef7c14199d0ba2947fb8396e232fbaf744",
+      "specification": "../../../../../jobs/2026/12/15/20261215-000136-spring-04-batch-obse-j05-5afe164f.json",
+      "wallSeconds": 170.3,
+      "evidence": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/fresh-builds.json": [
+      "fix spring-batch-infrastructure-6.0.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-batch-infrastructure-6.0.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/spring-04-batch/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/c8bffbecc0833bc4ed4f30b922cd044948bf718960df2f04e4e390f72a3a5f21.json",
+        "job": "20261214-210208-spring-04-batch-j05-landed-tests-8aadddbd",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "J05.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 1028.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219.",
+  "planSha256": "e08bc0ba8b1f2e2084c455c2a4f52034b79667d7fe5bb4114837498446814ef7",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-batch/pull/5046",
+    "revisions": {
+      "parent": "114f0f3148f6e0225b960343029dec5994645838",
+      "fix": "63c970d413508552a9c01cfeb34efa7ae4d20c1d"
+    },
+    "trees": {
+      "parent": "60351d7a35804b80552af0066de6b4684fdad7dd",
+      "fix": "04728a35726b04c6efe0ed13712c1f06dbbd43e2"
+    },
+    "changedFiles": 3,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The pinned Antora component publishes this AsciiDoc page or partial."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-docs/modules/ROOT/pages/readers-and-writers/item-reader-writer-implementations.adoc",
+            "blob": "573f9e133144530605139cdb2ba632770b8efb8d",
+            "mode": "100644",
+            "componentDescriptor": {
+              "path": "spring-batch-docs/antora.yml",
+              "blob": "78f3aa524fc794d1393f96dd21954706e44e81f3"
+            },
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-docs/modules/ROOT/pages/readers-and-writers/item-reader-writer-implementations.adoc",
+            "blob": "3a31e7d4c8f136a2040eeebacd4dc11a2369f5e0",
+            "mode": "100644",
+            "componentDescriptor": {
+              "path": "spring-batch-docs/antora.yml",
+              "blob": "78f3aa524fc794d1393f96dd21954706e44e81f3"
+            },
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-debf5a4aefc3",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/MappingItemWriter.java",
+            "blob": "0d035f83ce6a209103b60082e182da8502246a02",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "c9d390a8ef02cf3cc213bd376dd2b31eb674a164"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/MappingItemWriter.java",
+            "blob": "a92aae6a7ebedbd7f21b6892f3e25152dbc17c84",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "c9d390a8ef02cf3cc213bd376dd2b31eb674a164"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-a53ab0510fc6",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/support/MappingItemWriterTests.java",
+            "blob": "ee85a221c1c718d1f5ee21e8993ebaac374ed620",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "c9d390a8ef02cf3cc213bd376dd2b31eb674a164"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/support/MappingItemWriterTests.java",
+            "blob": "a7f674e5933a9686c71f0e0f32fb5a6463efdc44",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "c9d390a8ef02cf3cc213bd376dd2b31eb674a164"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "J05.1",
+      "domain": "Use the stream-capable downstream.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "`[write(1,3)]` → `[open(c),write(1,3),update(c),close]`, exactly once each.",
+      "basis": "The decorator contract includes downstream state management. The lengths follow directly from the two strings.",
+      "falsifier": "Missing, duplicate or reordered calls, or a substituted context.",
+      "control": "J05.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[write[1, 3]] / c={} / d={}"
+        },
+        "fix": {
+          "return": "[open(c), write[1, 3], update(c), close] / c={} / d={}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "observed": {
+            "return": "[write[1, 3]] / c={} / d={}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "observed": {
+            "return": "[open(c), write[1, 3], update(c), close] / c={} / d={}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J05.2",
+      "domain": "Reverse only the chunk to `[\"bbb\",\"a\"]`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "`[write(3,1)]` → `[open(c),write(3,1),update(c),close]`.",
+      "basis": "A pointwise mapping retains encounter order.",
+      "falsifier": "Sorted, stale or reversed lengths.",
+      "control": "J05.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[write[3, 1]] / c={} / d={}"
+        },
+        "fix": {
+          "return": "[open(c), write[3, 1], update(c), close] / c={} / d={}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "observed": {
+            "return": "[write[3, 1]] / c={} / d={}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "observed": {
+            "return": "[open(c), write[3, 1], update(c), close] / c={} / d={}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J05.3",
+      "domain": "Supply a plain recording `ItemWriter<Integer>` without stream methods.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Only `[write(1,3)]` reaches the downstream on both and the caller finishes normally.",
+      "basis": "An ordinary writer offers no lifecycle callbacks.",
+      "falsifier": "A cast failure, skipped write or duplicate write.",
+      "control": "J05.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[write[1, 3]] / c={} / d={}"
+        },
+        "fix": {
+          "return": "[write[1, 3]] / c={} / d={}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "observed": {
+            "return": "[write[1, 3]] / c={} / d={}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "observed": {
+            "return": "[write[1, 3]] / c={} / d={}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J05.4",
+      "domain": "Pass a different context `d` at update. Have the downstream write the number of items to key `seen` on its update argument.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent leaves both empty. Merge stores `2` in `d` alone, with event order `open(c),write(1,3),update(d),close`.",
+      "basis": "The checkpoint belongs to the argument of update. Reading both contexts exposes a cached open argument.",
+      "falsifier": "A missing count, a write into `c`, or an incorrect downstream count.",
+      "control": "J05.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[write[1, 3]] / c={} / d={}"
+        },
+        "fix": {
+          "return": "[open(c), write[1, 3], update(d), close] / c={} / d={seen=2}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "observed": {
+            "return": "[write[1, 3]] / c={} / d={}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j05-5afe164f/observations.json",
+          "observed": {
+            "return": "[open(c), write[1, 3], update(d), close] / c={} / d={seen=2}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "J05.1",
+      "J05.2",
+      "J05.3",
+      "J05.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "c8bffbecc0833bc4ed4f30b922cd044948bf718960df2f04e4e390f72a3a5f21",
+        "jobReceiptSha256": "9eaebb860e8adcccc76656c248c3565252ff7dcf73161184d17662f4fbc4af95",
+        "revisions": {
+          "parent": "114f0f3148f6e0225b960343029dec5994645838",
+          "fix": "63c970d413508552a9c01cfeb34efa7ae4d20c1d"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "c8bffbecc0833bc4ed4f30b922cd044948bf718960df2f04e4e390f72a3a5f21",
+        "jobReceiptSha256": "9eaebb860e8adcccc76656c248c3565252ff7dcf73161184d17662f4fbc4af95",
+        "revisions": {
+          "parent": "114f0f3148f6e0225b960343029dec5994645838",
+          "fix": "63c970d413508552a9c01cfeb34efa7ae4d20c1d"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}
