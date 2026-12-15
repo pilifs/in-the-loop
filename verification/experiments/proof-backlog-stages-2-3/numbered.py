@@ -20,6 +20,15 @@ def select(case):
     # The hook only supplies the Git transport, and the readiness operation binds its exact revisions.
     runtime_upstream.REMOTE = original
     print(case, expected, "via the setup mirror", mirror.name, setup["revisions"], flush=True)
+    if case == "G01" and sys.argv[2:] == ["--prepared-central"]:
+        # Only the transport changes. Maven still gets a fresh repository per pinned build,
+        # the target's settings and arguments, and every checksum checked.
+        require(setup["task"] == "core-build" and spec["repositories"] == [runtime_upstream.runtime_maven.CENTRAL],
+                "unexpected Maven source")
+        door = os.environ["ITL_READINESS_DOOR"]
+        require(door.startswith("http://127.0.0.1:") and os.environ["ITL_READINESS_PHASE"] == "offline",
+                "closed Maven mirror required")
+        runtime_upstream.runtime_maven.CENTRAL = door
 
 
 if __name__=="__main__":

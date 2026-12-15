@@ -12,30 +12,35 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-14T17:31:37.257Z",
-  "ended": "2026-12-15T10:18:33.663Z",
-  "duration_seconds": 60416,
+  "ended": "2026-12-15T13:54:20.486Z",
+  "duration_seconds": 73363,
   "stats": {
-    "turns": 3,
-    "api_calls": 652,
-    "tool_calls": 1223,
-    "tool_errors": 23,
-    "compactions": 1,
-    "peak_context_tokens": 456367,
+    "turns": 5,
+    "api_calls": 735,
+    "tool_calls": 1375,
+    "tool_errors": 27,
+    "compactions": 2,
+    "peak_context_tokens": 458311,
     "usage": {
-      "input_tokens": 886204,
-      "output_tokens": 192610,
-      "cache_read_input_tokens": 188630571,
+      "input_tokens": 1083297,
+      "output_tokens": 219327,
+      "cache_read_input_tokens": 200279699,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 623,
-    "Bash": 591,
+    "exec": 701,
+    "Bash": 662,
     "send_message": 5,
     "spawn_agent": 3,
+    "wait": 2,
+    "apply_patch": 1,
     "followup_task": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "verification/experiments/proof-backlog-stages-2-3/numbered.py",
+    "verification/experiments/proof-backlog-stages-2-3/wildcard_readback.py"
+  ],
   "context_windows": [
     {
       "index": 0,
@@ -54,24 +59,38 @@
     {
       "index": 1,
       "started": "2026-12-14T18:31:40.961Z",
-      "ended": "2026-12-15T10:18:33.663Z",
+      "ended": "2026-12-15T10:21:55.568Z",
       "turns": 2,
-      "api_calls": 305,
+      "api_calls": 309,
       "usage": {
-        "input_tokens": 471136,
-        "output_tokens": 108943,
-        "cache_read_input_tokens": 91608390,
+        "input_tokens": 473134,
+        "output_tokens": 114893,
+        "cache_read_input_tokens": 93436269,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 456367
+      "peak_context_tokens": 458311
+    },
+    {
+      "index": 2,
+      "started": "2026-12-15T10:21:55.573Z",
+      "ended": "2026-12-15T13:54:20.486Z",
+      "turns": 2,
+      "api_calls": 79,
+      "usage": {
+        "input_tokens": 195095,
+        "output_tokens": 20767,
+        "cache_read_input_tokens": 9821249,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 205460
     }
   ],
   "log": {
-    "sha256": "6970593f2523f09bf92a384a178f9e81656e296069d4e2e1bcd35cbf98bc1c07",
-    "bytes": 7486436,
-    "lines": 5114,
+    "sha256": "e4c0cb12224613f773cc1ef06208c5ba3a47da5647984f86c4c8fe97cba559af",
+    "bytes": 9004971,
+    "lines": 5735,
     "gzip_bytes": null,
-    "cutId": "a20339a725fac55e5c54da381e8430545df8fa147c65a7a5d349160be53183ef",
+    "cutId": "a178eedceb248f8617e9a4b7752381be7d1b20739385c1cd6ee661f2d9674268",
     "generation": 1,
     "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3"
   },
@@ -196,6 +215,14 @@
       "summary": "Bind wave manifests and reopen the partial job ledger",
       "body": "The original comparison workers own the public histories. Keep the separate proof batches unsubmitted until their checkpoints, and bind the Agrona adapter to its two exact resolution archives. The dry runs validated both six-job proof manifests and the retained comparison. Reopened thirteen collector receipts, matching six and twelve Jackson predictions. The affected test selector found no further suites.",
       "log_sha256": "6970593f2523f09bf92a384a178f9e81656e296069d4e2e1bcd35cbf98bc1c07"
+    },
+    {
+      "change_id": "kpqvrkxsvxmyztrnvymlxypttsourptr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restore Commons Numbers inputs and replay the wildcard models (verification pending)",
+      "body": "The first G01 preparation stopped at the commons-parent 105 POM before any checker launch. Bind the two original Maven builds to the setup mirror. For R04 the numbered reader rejected a typed string as an alias. Read both original and minimized UTF-16 inputs against the identical release and mutant providers on JDK 21 and 25 without repeating a proof. All 897 tests in 44 affected suites passed. Jobs 20261215-094000-backlog-23-numbered-g01-core-build-1839d37e, 20261215-134900-backlog-23-supplemen-g01-03115cd2, 20261215-134900-backlog-23-supplemen-wildcard-readback-784a84f7.",
+      "log_sha256": "e4c0cb12224613f773cc1ef06208c5ba3a47da5647984f86c4c8fe97cba559af"
     }
   ],
   "logs": {
@@ -331,6 +358,15 @@
       "lines": 5114,
       "gzip_bytes": null,
       "cutId": "a20339a725fac55e5c54da381e8430545df8fa147c65a7a5d349160be53183ef",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "e4c0cb12224613f773cc1ef06208c5ba3a47da5647984f86c4c8fe97cba559af": {
+      "url": null,
+      "bytes": 9004971,
+      "lines": 5735,
+      "gzip_bytes": null,
+      "cutId": "a178eedceb248f8617e9a4b7752381be7d1b20739385c1cd6ee661f2d9674268",
       "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
       "generation": 1
     }

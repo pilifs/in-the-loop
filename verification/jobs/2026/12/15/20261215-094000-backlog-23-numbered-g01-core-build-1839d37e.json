@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-094000-backlog-23-numbered-g01-core-build-1839d37e",
+  "title": "g01: core-build on the prepared inputs",
+  "description": "A task of the setup backlog-23-numbered (request verification/setups/backlog-23-numbered/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/42ac06bf21b4da268f4c910e26d27b2edd48437af451c57c890c6f28eb0a0b2e.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "backlog-23-numbered"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level builds",
+  "case": "g01",
+  "batch": {
+    "id": "backlog-23-numbered",
+    "row": "g01-core-build",
+    "work": "1839d37e3f34ddf38c388b5959153ad2f3511e6f9e1ddbfa42dbb97174ea1b95"
+  },
+  "submitted": {
+    "by": "proof-backlog-stages-2-3 domain",
+    "at": "2026-12-15T09:40:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "42ac06bf21b4da268f4c910e26d27b2edd48437af451c57c890c6f28eb0a0b2e"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "8m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "core-before",
+      "run": "mkdir -p verification/setups/backlog-23-numbered/out/g01/core-build && export ITL_READINESS_OUT=\"$PWD/verification/setups/backlog-23-numbered/out/g01/core-build\" && set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/11.0.33.0+10-tem\"\nexport PATH=\"$JAVA_HOME/bin:$HOME/.sdkman/candidates/maven/3.10.0/bin:$PATH\"\nwork=$(mktemp -d)\ngit init -q \"$work/src\"\ncd \"$work/src\"\ngit fetch -q --depth 1 \"$HOME/.cache/in-the-loop/git-mirrors/commons-numbers.git\" e7c172d2f4c7d171fed9060e77b5f91a20c36c91\ngit checkout -q --detach FETCH_HEAD\ntest \"$(git rev-parse HEAD)\" = e7c172d2f4c7d171fed9060e77b5f91a20c36c91\nmvn -s \"$ITL_READINESS_MAVEN_SETTINGS\" --strict-checksums -Dmaven.repo.local=\"$work/repo\" --batch-mode --no-transfer-progress --projects commons-numbers-core -Dmaven.test.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dpmd.skip=true -Dcpd.skip=true -Dspotbugs.skip=true -Djapicmp.skip=true -Danimal.sniffer.skip=true -Djacoco.skip=true -Dmaven.javadoc.skip=true -Dmaven.source.skip=true package\nmvn -s \"$ITL_READINESS_MAVEN_SETTINGS\" --strict-checksums -Dmaven.repo.local=\"$work/repo\" --batch-mode --no-transfer-progress -f commons-numbers-core/pom.xml -Dmaven.test.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dpmd.skip=true -Dcpd.skip=true -Dspotbugs.skip=true -Djapicmp.skip=true -Danimal.sniffer.skip=true -Djacoco.skip=true -Dmaven.javadoc.skip=true -Dmaven.source.skip=true org.apache.maven.plugins:maven-dependency-plugin:3.9.0:build-classpath -Dmdep.outputFile=\"$work/classpath.txt\" -DincludeScope=runtime\ntest -f \"$work/classpath.txt\"\ngit diff --quiet HEAD --",
+      "phase": "build"
+    },
+    {
+      "name": "core-after",
+      "run": "mkdir -p verification/setups/backlog-23-numbered/out/g01/core-build && export ITL_READINESS_OUT=\"$PWD/verification/setups/backlog-23-numbered/out/g01/core-build\" && set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/11.0.33.0+10-tem\"\nexport PATH=\"$JAVA_HOME/bin:$HOME/.sdkman/candidates/maven/3.10.0/bin:$PATH\"\nwork=$(mktemp -d)\ngit init -q \"$work/src\"\ncd \"$work/src\"\ngit fetch -q --depth 1 \"$HOME/.cache/in-the-loop/git-mirrors/commons-numbers.git\" 8cfc04e8719d00bde40b3faba19180cc92e20f9e\ngit checkout -q --detach FETCH_HEAD\ntest \"$(git rev-parse HEAD)\" = 8cfc04e8719d00bde40b3faba19180cc92e20f9e\nmvn -s \"$ITL_READINESS_MAVEN_SETTINGS\" --strict-checksums -Dmaven.repo.local=\"$work/repo\" --batch-mode --no-transfer-progress --projects commons-numbers-core -Dmaven.test.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dpmd.skip=true -Dcpd.skip=true -Dspotbugs.skip=true -Djapicmp.skip=true -Danimal.sniffer.skip=true -Djacoco.skip=true -Dmaven.javadoc.skip=true -Dmaven.source.skip=true package\nmvn -s \"$ITL_READINESS_MAVEN_SETTINGS\" --strict-checksums -Dmaven.repo.local=\"$work/repo\" --batch-mode --no-transfer-progress -f commons-numbers-core/pom.xml -Dmaven.test.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dpmd.skip=true -Dcpd.skip=true -Dspotbugs.skip=true -Djapicmp.skip=true -Danimal.sniffer.skip=true -Djacoco.skip=true -Dmaven.javadoc.skip=true -Dmaven.source.skip=true org.apache.maven.plugins:maven-dependency-plugin:3.9.0:build-classpath -Dmdep.outputFile=\"$work/classpath.txt\" -DincludeScope=runtime\ntest -f \"$work/classpath.txt\"\ngit diff --quiet HEAD --",
+      "phase": "build"
+    }
+  ],
+  "outputs": []
+}
