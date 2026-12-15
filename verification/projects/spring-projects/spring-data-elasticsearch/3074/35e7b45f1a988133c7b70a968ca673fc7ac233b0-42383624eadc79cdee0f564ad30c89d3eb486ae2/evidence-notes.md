@@ -1,0 +1,9 @@
+# Nested sort aliases and an index-only suffix have different outcomes
+
+[Caller](public/caller/PublicCaller.java) · [Registered histories](plan.json) · [JVM readbacks](runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json) · [Executed classpath](runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/runtime.json) · [Review](review.md)
+
+A single [model and reader](public/caller/PublicCaller.java) observes the first converted sort, including precedence. D05.4 repeats the update on the same instance and reads both orders again. The landing caches that a query has been converted. Repeating the call therefore checks the state visible to a caller and does not demonstrate a second independent translation.
+
+The [new order mapping](https://github.com/spring-projects/spring-data-elasticsearch/blob/42383624eadc79cdee0f564ad30c89d3eb486ae2/src/main/java/org/springframework/data/elasticsearch/core/convert/MappingElasticsearchConverter.java#L1290-L1311) translates both known names and preserves direction, ignore-case and null placement. For `title.raw`, the [recursion](https://github.com/spring-projects/spring-data-elasticsearch/blob/42383624eadc79cdee0f564ad30c89d3eb486ae2/src/main/java/org/springframework/data/elasticsearch/core/convert/MappingElasticsearchConverter.java#L1436-L1464) finds `title` but no nested Java entity for its string value. It returns just `title`. The parent leaves the original sort untouched.
+
+To reproduce D05.5, use `Query.findAll()`, append `Sort.by(Sort.Order.asc("title.raw"))`, call `converter.updateQuery(query, Book.class)`, and read the first order’s property. The same three caller arguments are [registered in D06.5](../../3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/public/comparison.json) on a different pair of revisions. The fixtures were compiled separately. The selected subfield exists only by assumption in the index. The test observes no cluster request.

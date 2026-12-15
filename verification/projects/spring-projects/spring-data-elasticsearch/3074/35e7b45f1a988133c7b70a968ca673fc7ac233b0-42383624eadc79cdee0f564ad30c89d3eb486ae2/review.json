@@ -1,0 +1,784 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3074",
+  "kind": "landed",
+  "summary": "Spring Data Elasticsearch #3074 · Map both segments of a nested sort key",
+  "revisions": {
+    "parent": "35e7b45f1a988133c7b70a968ca673fc7ac233b0",
+    "fix": "42383624eadc79cdee0f564ad30c89d3eb486ae2"
+  },
+  "compare": "https://github.com/spring-projects/spring-data-elasticsearch/compare/35e7b45f1a988133c7b70a968ca673fc7ac233b0...42383624eadc79cdee0f564ad30c89d3eb486ae2",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "D05.1",
+      "role": "Intent",
+      "basis": "Each `@Field` supplies one stored segment. Title is the tie breaker.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[sortAuthor.sortName ASC, title DESC]"
+        },
+        "fix": {
+          "return": "[sort_author.sort_name ASC, title DESC]"
+        }
+      },
+      "domain": "Sort by `[sortAuthor.sortName ASC, title DESC]`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "`[sortAuthor.sortName ASC, title DESC]` → `[sort_author.sort_name ASC, title DESC]`.",
+      "falsifier": "One segment stays in Java spelling, the direction changes or title becomes primary.",
+      "observerChallenge": {
+        "alternative": "One segment stays in Java spelling, the direction changes or title becomes primary.",
+        "observation": "Sort by `[sortAuthor.sortName ASC, title DESC]`. `[sortAuthor.sortName ASC, title DESC]` → `[sort_author.sort_name ASC, title DESC]`.",
+        "independentControl": "D05.3 · Sort by `title DESC` alone. A field with no alias is already in stored spelling."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "D05.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[sortAuthor.sortName ASC, title DESC]"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "D05.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[sort_author.sort_name ASC, title DESC]"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "D05.2",
+      "role": "Variation",
+      "basis": "Switching precedence does not change either key’s identity or direction.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[title DESC, sortAuthor.sortName ASC]"
+        },
+        "fix": {
+          "return": "[title DESC, sort_author.sort_name ASC]"
+        }
+      },
+      "domain": "Reverse only the order of the two keys. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "`[title DESC, sortAuthor.sortName ASC]` → `[title DESC, sort_author.sort_name ASC]`.",
+      "falsifier": "A key moves, disappears or maps only when first.",
+      "observerChallenge": {
+        "alternative": "A key moves, disappears or maps only when first.",
+        "observation": "Reverse only the order of the two keys. `[title DESC, sortAuthor.sortName ASC]` → `[title DESC, sort_author.sort_name ASC]`.",
+        "independentControl": "D05.3 · Sort by `title DESC` alone. A field with no alias is already in stored spelling."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "D05.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[title DESC, sortAuthor.sortName ASC]"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "D05.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[title DESC, sort_author.sort_name ASC]"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "D05.3",
+      "role": "Control",
+      "basis": "A field with no alias is already in stored spelling.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[title DESC]"
+        },
+        "fix": {
+          "return": "[title DESC]"
+        }
+      },
+      "domain": "Sort by `title DESC` alone. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "Both expose `[title DESC]`.",
+      "falsifier": "A changed property or direction.",
+      "observerChallenge": {
+        "alternative": "A changed property or direction.",
+        "observation": "Sort by `title DESC` alone. Both expose `[title DESC]`.",
+        "independentControl": "D05.3 · Sort by `title DESC` alone. A field with no alias is already in stored spelling."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "D05.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[title DESC]"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "D05.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[title DESC]"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "D05.4",
+      "role": "Challenge",
+      "basis": "Field translation should not alter comparison options. Reprocessing a converted query should be idempotent.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[sortAuthor.sortName ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE] then [sortAuthor.sortName ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE]"
+        },
+        "fix": {
+          "return": "[sort_author.sort_name ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE] then [sort_author.sort_name ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE]"
+        }
+      },
+      "domain": "On the intent query set `ignoreCase()` and `nullsLast()` on the first `Sort.Order`. Inspect both orders after a second `updateQuery`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "Each revision keeps its intent sequence, with ignore-case true and `NULLS_LAST` on the first order only.",
+      "falsifier": "Correct field names paired with missing flags, or an order duplicated on the second call.",
+      "observerChallenge": {
+        "alternative": "Correct field names paired with missing flags, or an order duplicated on the second call.",
+        "observation": "On the intent query set `ignoreCase()` and `nullsLast()` on the first `Sort.Order`. Inspect both orders after a second `updateQuery`. Each revision keeps its intent sequence, with ignore-case true and `NULLS_LAST` on the first order only.",
+        "independentControl": "D05.3 · Sort by `title DESC` alone. A field with no alias is already in stored spelling."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "D05.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[sortAuthor.sortName ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE] then [sortAuthor.sortName ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE]"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "D05.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[sort_author.sort_name ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE] then [sort_author.sort_name ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE]"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "D05.5",
+      "role": "Remaining defect",
+      "basis": "Issue #3081 reports a related regression. The landed recursion returns the scalar field when there is no nested entity.",
+      "deployment": "pins",
+      "control": "D05.3",
+      "expected": {
+        "parent": {
+          "return": "[title.raw ASC]"
+        },
+        "fix": {
+          "return": "[title ASC]"
+        }
+      },
+      "domain": "Request only `title.raw ASC` with `raw` defined in the index as a keyword subfield and no Java child beneath String `title`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "statement": "Predict `[title.raw ASC]` → `[title ASC]`. This would remove the selected subfield.",
+      "falsifier": "The merged converter retains the complete `title.raw` key.",
+      "observerChallenge": {
+        "alternative": "The merged converter retains the complete `title.raw` key.",
+        "observation": "Request only `title.raw ASC` with `raw` defined in the index as a keyword subfield and no Java child beneath String `title`. Predict `[title.raw ASC]` → `[title ASC]`. This would remove the selected subfield.",
+        "independentControl": "D05.3 · Sort by `title DESC` alone. A field with no alias is already in stored spelling."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "D05.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[title.raw ASC]"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "D05.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[title ASC]"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-023957-spring-05-data-obser-d05-8ed08d89",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "a24b4abf16cbe45faa0f2d659fe17f8ef3fe0bb4",
+      "finishedAt": "2026-12-15T03:10:29+00:00",
+      "receiptSha256": "0112e1efab8e7dc10f456f3d6bac69d3f27ee6218c7a3ece30dd0c1b7304780f",
+      "specification": "../../../../../jobs/2026/12/15/20261215-023957-spring-05-data-obser-d05-8ed08d89.json",
+      "wallSeconds": 117.2,
+      "evidence": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/fresh-builds.json": [
+      "fix spring-data-elasticsearch-5.5.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-data-elasticsearch-5.5.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/spring-05-data/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/e4a9536c96d9875f0103d1e4a72e30a151b29998876983893fac028629a2b742.json",
+        "job": "20261215-005647-spring-05-data-d05-landed-tests-98b90f53",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "D05.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10
+    },
+    "timeToFirstUsefulSeconds": 1832.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Fresh caller inputs. No prior comparison or result reused. Setup from verification/setups/spring-05-data at 7c86cd3e.",
+  "planSha256": "1eeb9a06f74a0b65d10a42bf66a9ee228deef9127795dec32b7543170a4bddd3",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "148bb855a68bc60c73016882ef4d2c0ab59def98c8eeae3cbc04694e596e5fa1"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3074",
+    "revisions": {
+      "parent": "35e7b45f1a988133c7b70a968ca673fc7ac233b0",
+      "fix": "42383624eadc79cdee0f564ad30c89d3eb486ae2"
+    },
+    "trees": {
+      "parent": "ce1a7be32046031f58b9f5842d01179fdf04b5db",
+      "fix": "debeb5eeb1f446a69ce7a985cef56d62054bbf44"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-15b69ce20579",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/springframework/data/elasticsearch/core/convert/MappingElasticsearchConverter.java",
+            "blob": "f196263d228cf0ec3248dfbadf97c21facf419f1",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-data-elasticsearch",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "843be40fcc7aa351a9a8c6ba003942428fd0c16b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/springframework/data/elasticsearch/core/convert/MappingElasticsearchConverter.java",
+            "blob": "d33cef5c34db5ba1fbe1d07d5d0340dec36f8c4b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-data-elasticsearch",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "843be40fcc7aa351a9a8c6ba003942428fd0c16b"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-8350ce5561cb",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/springframework/data/elasticsearch/core/query/RepositoryPartQueryIntegrationTests.java",
+            "blob": "65485868f439150daee2d20fd88564819fcee1e4",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-data-elasticsearch",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "843be40fcc7aa351a9a8c6ba003942428fd0c16b"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/springframework/data/elasticsearch/core/query/RepositoryPartQueryIntegrationTests.java",
+            "blob": "e73fe780c5d2e47c0b0c6480812f2522aacf878a",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-data-elasticsearch",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "843be40fcc7aa351a9a8c6ba003942428fd0c16b"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "D05.1",
+      "domain": "Sort by `[sortAuthor.sortName ASC, title DESC]`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "`[sortAuthor.sortName ASC, title DESC]` → `[sort_author.sort_name ASC, title DESC]`.",
+      "basis": "Each `@Field` supplies one stored segment. Title is the tie breaker.",
+      "falsifier": "One segment stays in Java spelling, the direction changes or title becomes primary.",
+      "control": "D05.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[sortAuthor.sortName ASC, title DESC]"
+        },
+        "fix": {
+          "return": "[sort_author.sort_name ASC, title DESC]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "observed": {
+            "return": "[sortAuthor.sortName ASC, title DESC]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "observed": {
+            "return": "[sort_author.sort_name ASC, title DESC]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "D05.2",
+      "domain": "Reverse only the order of the two keys. Commons 3.5.0-20250516.105206-276 from setup.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "`[title DESC, sortAuthor.sortName ASC]` → `[title DESC, sort_author.sort_name ASC]`.",
+      "basis": "Switching precedence does not change either key’s identity or direction.",
+      "falsifier": "A key moves, disappears or maps only when first.",
+      "control": "D05.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[title DESC, sortAuthor.sortName ASC]"
+        },
+        "fix": {
+          "return": "[title DESC, sort_author.sort_name ASC]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "observed": {
+            "return": "[title DESC, sortAuthor.sortName ASC]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "observed": {
+            "return": "[title DESC, sort_author.sort_name ASC]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "D05.3",
+      "domain": "Sort by `title DESC` alone. Commons 3.5.0-20250516.105206-276 from setup.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both expose `[title DESC]`.",
+      "basis": "A field with no alias is already in stored spelling.",
+      "falsifier": "A changed property or direction.",
+      "control": "D05.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[title DESC]"
+        },
+        "fix": {
+          "return": "[title DESC]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "observed": {
+            "return": "[title DESC]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "observed": {
+            "return": "[title DESC]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "D05.4",
+      "domain": "On the intent query set `ignoreCase()` and `nullsLast()` on the first `Sort.Order`. Inspect both orders after a second `updateQuery`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Each revision keeps its intent sequence, with ignore-case true and `NULLS_LAST` on the first order only.",
+      "basis": "Field translation should not alter comparison options. Reprocessing a converted query should be idempotent.",
+      "falsifier": "Correct field names paired with missing flags, or an order duplicated on the second call.",
+      "control": "D05.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[sortAuthor.sortName ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE] then [sortAuthor.sortName ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE]"
+        },
+        "fix": {
+          "return": "[sort_author.sort_name ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE] then [sort_author.sort_name ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "observed": {
+            "return": "[sortAuthor.sortName ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE] then [sortAuthor.sortName ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "observed": {
+            "return": "[sort_author.sort_name ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE] then [sort_author.sort_name ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "D05.5",
+      "domain": "Request only `title.raw ASC` with `raw` defined in the index as a keyword subfield and no Java child beneath String `title`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Predict `[title.raw ASC]` → `[title ASC]`. This would remove the selected subfield.",
+      "basis": "Issue #3081 reports a related regression. The landed recursion returns the scalar field when there is no nested entity.",
+      "falsifier": "The merged converter retains the complete `title.raw` key.",
+      "control": "D05.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "[title.raw ASC]"
+        },
+        "fix": {
+          "return": "[title ASC]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "observed": {
+            "return": "[title.raw ASC]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+          "observed": {
+            "return": "[title ASC]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 5
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "D05.1",
+      "D05.2",
+      "D05.3",
+      "D05.4",
+      "D05.5"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "e4a9536c96d9875f0103d1e4a72e30a151b29998876983893fac028629a2b742",
+        "jobReceiptSha256": "56ef4bf17e85550b1747a0b5a81877c6de71fa031a86c7aadd9c9f8bce2aebc2",
+        "revisions": {
+          "parent": "35e7b45f1a988133c7b70a968ca673fc7ac233b0",
+          "fix": "42383624eadc79cdee0f564ad30c89d3eb486ae2"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "e4a9536c96d9875f0103d1e4a72e30a151b29998876983893fac028629a2b742",
+        "jobReceiptSha256": "56ef4bf17e85550b1747a0b5a81877c6de71fa031a86c7aadd9c9f8bce2aebc2",
+        "revisions": {
+          "parent": "35e7b45f1a988133c7b70a968ca673fc7ac233b0",
+          "fix": "42383624eadc79cdee0f564ad30c89d3eb486ae2"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Fresh Book and Author metadata. Read in-memory Sort.Order values. On the flagged history retain both first and second updates. The title.raw subfield is an index assumption. Commons 3.5.0-20250516.105206-276 from setup. No server execution or later revision is covered.",
+  "findings": [
+    {
+      "id": "RC-5e04555af4",
+      "kind": "remaining-defect",
+      "shape": "changed",
+      "claim": "D05.5",
+      "role": "Remaining defect",
+      "statement": "Predict `[title.raw ASC]` → `[title ASC]`. This would remove the selected subfield.",
+      "domain": "Request only `title.raw ASC` with `raw` defined in the index as a keyword subfield and no Java child beneath String `title`. Commons 3.5.0-20250516.105206-276 from setup.",
+      "observed": {
+        "parent": {
+          "return": "[title.raw ASC]"
+        },
+        "fix": {
+          "return": "[title ASC]"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json",
+        "fix": "runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json"
+      },
+      "observedSha256": "54bf839cf3f5bacc6d2e54dc343340359a92b90f67a284c14a35260b16cfc86d",
+      "expected": {
+        "parent": {
+          "return": "[title.raw ASC]"
+        },
+        "fix": {
+          "return": "[title ASC]"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,603 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3002",
+  "kind": "landed",
+  "summary": "Spring Data Elasticsearch #3002 · Keep latitude and longitude independently parseable",
+  "revisions": {
+    "parent": "61176940cbb3c4bdbaa8ee4d932c9b55e48f8c85",
+    "fix": "7f5bfffc348786a80444e9e16247a9dc657693f0"
+  },
+  "compare": "https://github.com/spring-projects/spring-data-elasticsearch/compare/61176940cbb3c4bdbaa8ee4d932c9b55e48f8c85...7f5bfffc348786a80444e9e16247a9dc657693f0",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "D02.1",
+      "role": "Intent",
+      "basis": "In the single-character grid, `z` selects the last longitude and latitude bins. Their lower edges are 135° and 45°. The public order is latitude first.",
+      "deployment": "pins",
+      "control": "D02.3",
+      "expected": {
+        "parent": {
+          "return": "45,000000,135,000000 | tokens=4, rejected, restored=true"
+        },
+        "fix": {
+          "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+        }
+      },
+      "domain": "German formatting locale and `z`. Commons 3.4.0-20241115.090322-277 from setup.",
+      "statement": "`45,000000,135,000000` → `45.000000,135.000000`.",
+      "falsifier": "Multiple separators, switched axes or different component values on the merge.",
+      "observerChallenge": {
+        "alternative": "Multiple separators, switched axes or different component values on the merge.",
+        "observation": "German formatting locale and `z`. `45,000000,135,000000` → `45.000000,135.000000`.",
+        "independentControl": "D02.3 · Change only the formatting locale from German to US for `z`. The existing decimal-point convention stays interoperable."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "D02.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "45,000000,135,000000 | tokens=4, rejected, restored=true"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "D02.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "D02.2",
+      "role": "Variation",
+      "basis": "This cell has the same latitude bin and the first longitude bin. Its west edge is −180°.",
+      "deployment": "pins",
+      "control": "D02.3",
+      "expected": {
+        "parent": {
+          "return": "45,000000,-180,000000 | tokens=4, rejected, restored=true"
+        },
+        "fix": {
+          "return": "45.000000,-180.000000 | tokens=2, parsed=[45.0, -180.0], restored=true"
+        }
+      },
+      "domain": "Change only the hash to `b`. Commons 3.4.0-20241115.090322-277 from setup.",
+      "statement": "`45,000000,-180,000000` → `45.000000,-180.000000`.",
+      "falsifier": "A missing sign, changed latitude or locale-sensitive merged output.",
+      "observerChallenge": {
+        "alternative": "A missing sign, changed latitude or locale-sensitive merged output.",
+        "observation": "Change only the hash to `b`. `45,000000,-180,000000` → `45.000000,-180.000000`.",
+        "independentControl": "D02.3 · Change only the formatting locale from German to US for `z`. The existing decimal-point convention stays interoperable."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "D02.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "45,000000,-180,000000 | tokens=4, rejected, restored=true"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "D02.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "45.000000,-180.000000 | tokens=2, parsed=[45.0, -180.0], restored=true"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "D02.3",
+      "role": "Control",
+      "basis": "The existing decimal-point convention stays interoperable.",
+      "deployment": "pins",
+      "control": "D02.3",
+      "expected": {
+        "parent": {
+          "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+        },
+        "fix": {
+          "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+        }
+      },
+      "domain": "Change only the formatting locale from German to US for `z`. Commons 3.4.0-20241115.090322-277 from setup.",
+      "statement": "Both yield `45.000000,135.000000`.",
+      "falsifier": "The US representation changes on either side.",
+      "observerChallenge": {
+        "alternative": "The US representation changes on either side.",
+        "observation": "Change only the formatting locale from German to US for `z`. Both yield `45.000000,135.000000`.",
+        "independentControl": "D02.3 · Change only the formatting locale from German to US for `z`. The existing decimal-point convention stays interoperable."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "D02.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "D02.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "D02.4",
+      "role": "Challenge",
+      "basis": "The consumer validates arity and numeric meaning independently of display formatting.",
+      "deployment": "pins",
+      "control": "D02.3",
+      "expected": {
+        "parent": {
+          "return": "45,000000,135,000000 | tokens=4, rejected, restored=true"
+        },
+        "fix": {
+          "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], matchesPoint=true, restored=true"
+        }
+      },
+      "domain": "Feed the German `z` result to a consumer requiring exactly two numeric tokens, then compare values in order with `toPoint(\"z\")`. Commons 3.4.0-20241115.090322-277 from setup.",
+      "statement": "Four tokens rejected → two accepted, equal to `[getLat(),getLon()]` or `[45,135]`.",
+      "falsifier": "The merged string has two tokens but cannot reconstruct the same ordered point.",
+      "observerChallenge": {
+        "alternative": "The merged string has two tokens but cannot reconstruct the same ordered point.",
+        "observation": "Feed the German `z` result to a consumer requiring exactly two numeric tokens, then compare values in order with `toPoint(\"z\")`. Four tokens rejected → two accepted, equal to `[getLat(),getLon()]` or `[45,135]`.",
+        "independentControl": "D02.3 · Change only the formatting locale from German to US for `z`. The existing decimal-point convention stays interoperable."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "D02.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "45,000000,135,000000 | tokens=4, rejected, restored=true"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "D02.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], matchesPoint=true, restored=true"
+          },
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-023957-spring-05-data-obser-d02-0a2e12c1",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "a24b4abf16cbe45faa0f2d659fe17f8ef3fe0bb4",
+      "finishedAt": "2026-12-15T03:10:22+00:00",
+      "receiptSha256": "05b416224bf9305f4d9d5bb2c4c78a1608edb89c32b7139ab069a48e1e783040",
+      "specification": "../../../../../jobs/2026/12/15/20261215-023957-spring-05-data-obser-d02-0a2e12c1.json",
+      "wallSeconds": 112.6,
+      "evidence": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/fresh-builds.json": [
+      "fix spring-data-elasticsearch-5.4.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-data-elasticsearch-5.4.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/spring-05-data/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/3ec7efccd615b1608cd02bbf23fa0eb5e11784d58a0ffff19879a420fc3456a6.json",
+        "job": "20261215-005647-spring-05-data-d02-landed-tests-dfda3534",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "D02.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 1825.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Fresh caller inputs. No prior comparison or result reused. Setup from verification/setups/spring-05-data at 7c86cd3e.",
+  "planSha256": "f810f64ece9255cc9b3d295bfbdd23f590878ec093cd1101dddb5d65e039a774",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3002",
+    "revisions": {
+      "parent": "61176940cbb3c4bdbaa8ee4d932c9b55e48f8c85",
+      "fix": "7f5bfffc348786a80444e9e16247a9dc657693f0"
+    },
+    "trees": {
+      "parent": "b485aa5d03f3bbb51eabfa5661c5a2214c1f3c26",
+      "fix": "f25048d1b01908f3fa42e8981200dbaec3565e41"
+    },
+    "changedFiles": 1,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-15b69ce20579",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/springframework/data/elasticsearch/utils/geohash/Geohash.java",
+            "blob": "410f0677823bdd6f502537c8690a7bd101d9a4a8",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-data-elasticsearch",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "bee20b1be47a21251f2f9398aca20a1f9c58703e"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/springframework/data/elasticsearch/utils/geohash/Geohash.java",
+            "blob": "cc1f74e10dea32e53b807059ba6b13a53d202003",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-data-elasticsearch",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "bee20b1be47a21251f2f9398aca20a1f9c58703e"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "D02.1",
+      "domain": "German formatting locale and `z`. Commons 3.4.0-20241115.090322-277 from setup.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "`45,000000,135,000000` → `45.000000,135.000000`.",
+      "basis": "In the single-character grid, `z` selects the last longitude and latitude bins. Their lower edges are 135° and 45°. The public order is latitude first.",
+      "falsifier": "Multiple separators, switched axes or different component values on the merge.",
+      "control": "D02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "45,000000,135,000000 | tokens=4, rejected, restored=true"
+        },
+        "fix": {
+          "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "observed": {
+            "return": "45,000000,135,000000 | tokens=4, rejected, restored=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "observed": {
+            "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "D02.2",
+      "domain": "Change only the hash to `b`. Commons 3.4.0-20241115.090322-277 from setup.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "`45,000000,-180,000000` → `45.000000,-180.000000`.",
+      "basis": "This cell has the same latitude bin and the first longitude bin. Its west edge is −180°.",
+      "falsifier": "A missing sign, changed latitude or locale-sensitive merged output.",
+      "control": "D02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "45,000000,-180,000000 | tokens=4, rejected, restored=true"
+        },
+        "fix": {
+          "return": "45.000000,-180.000000 | tokens=2, parsed=[45.0, -180.0], restored=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "observed": {
+            "return": "45,000000,-180,000000 | tokens=4, rejected, restored=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "observed": {
+            "return": "45.000000,-180.000000 | tokens=2, parsed=[45.0, -180.0], restored=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "D02.3",
+      "domain": "Change only the formatting locale from German to US for `z`. Commons 3.4.0-20241115.090322-277 from setup.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both yield `45.000000,135.000000`.",
+      "basis": "The existing decimal-point convention stays interoperable.",
+      "falsifier": "The US representation changes on either side.",
+      "control": "D02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+        },
+        "fix": {
+          "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "observed": {
+            "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "observed": {
+            "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "D02.4",
+      "domain": "Feed the German `z` result to a consumer requiring exactly two numeric tokens, then compare values in order with `toPoint(\"z\")`. Commons 3.4.0-20241115.090322-277 from setup.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Four tokens rejected → two accepted, equal to `[getLat(),getLon()]` or `[45,135]`.",
+      "basis": "The consumer validates arity and numeric meaning independently of display formatting.",
+      "falsifier": "The merged string has two tokens but cannot reconstruct the same ordered point.",
+      "control": "D02.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "45,000000,135,000000 | tokens=4, rejected, restored=true"
+        },
+        "fix": {
+          "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], matchesPoint=true, restored=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "observed": {
+            "return": "45,000000,135,000000 | tokens=4, rejected, restored=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-023957-spring-05-data-obser-d02-0a2e12c1/observations.json",
+          "observed": {
+            "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], matchesPoint=true, restored=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "D02.1",
+      "D02.2",
+      "D02.3",
+      "D02.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "3ec7efccd615b1608cd02bbf23fa0eb5e11784d58a0ffff19879a420fc3456a6",
+        "jobReceiptSha256": "a0f498258f665f5364c35a132c2dbc11d91a1481dbdb589e3398a862dd9fbe48",
+        "revisions": {
+          "parent": "61176940cbb3c4bdbaa8ee4d932c9b55e48f8c85",
+          "fix": "7f5bfffc348786a80444e9e16247a9dc657693f0"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "3ec7efccd615b1608cd02bbf23fa0eb5e11784d58a0ffff19879a420fc3456a6",
+        "jobReceiptSha256": "a0f498258f665f5364c35a132c2dbc11d91a1481dbdb589e3398a862dd9fbe48",
+        "revisions": {
+          "parent": "61176940cbb3c4bdbaa8ee4d932c9b55e48f8c85",
+          "fix": "7f5bfffc348786a80444e9e16247a9dc657693f0"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Use only the FORMAT locale in a fresh JVM. Check separators before parsing. The two named geohash cells do not settle other precisions or locales. Commons 3.4.0-20241115.090322-277 from setup. No server execution or later revision is covered.",
+  "findings": []
+}
