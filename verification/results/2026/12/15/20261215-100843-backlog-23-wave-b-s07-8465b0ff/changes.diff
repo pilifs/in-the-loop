@@ -1,0 +1,2715 @@
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S07/pins/fix/capped.json
+@@ -0,0 +1,176 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#capped(int,int,long)",
++    "domain": "g: int × p: int × r: long",
++    "assume": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++    "statement": "/tmp/jvmcontract-property-584-1797345544441000791-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#capped(int,int,long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++        "uri": null,
++        "line": 28
++      }
++    ],
++    "output": "✗ Study#capped(int,int,long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
++    "work": "/tmp/jvmcontract-property-584-1797345544441000791-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.006256386,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 9,
++        "merges": 0,
++        "solver_calls": 8,
++        "solving_seconds": 0.000531678,
++        "gates_evaluated": 886,
++        "evaluating_seconds": 0.000019806,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 734,
++        "clauses": 1944,
++        "seconds": 0.005797616,
++        "loading_seconds": 0.000453353,
++        "decoding_seconds": 0.000108713,
++        "encoding_seconds": 0.000526,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21",
++          "kind": "jdk-constructor",
++          "call": "java.io.FilterReader.<init>(java.io.Reader)",
++          "sites": [
++            "Study$Capped.<init>:9"
++          ],
++          "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.006,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.004,
++            "encoding": 0.001,
++            "solving": 0.001,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 734,
++            "clauses": 1944
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.016,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.006,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.01
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "g",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "p",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "r",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "g: int × p: int × r: long"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "17.0.21"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S07/pins/fix/control.json
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#control(int)",
++    "domain": "r: int",
++    "assume": "r == 1",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++    "statement": "/tmp/jvmcontract-property-586-1797345544493866484-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#control(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++        "uri": null,
++        "line": 40
++      }
++    ],
++    "output": "✗ Study#control(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
++    "work": "/tmp/jvmcontract-property-586-1797345544493866484-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.004924699,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 2,
++        "merges": 0,
++        "solver_calls": 3,
++        "solving_seconds": 0.00003179,
++        "gates_evaluated": 220,
++        "evaluating_seconds": 5.76e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 313,
++        "clauses": 842,
++        "seconds": 0.004452002,
++        "loading_seconds": 0.00049632,
++        "decoding_seconds": 0.000078417,
++        "encoding_seconds": 0.00016039,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21",
++          "kind": "jdk-constructor",
++          "call": "java.io.FilterReader.<init>(java.io.Reader)",
++          "sites": [
++            "Study$Capped.<init>:9"
++          ],
++          "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.004,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.004,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 313,
++            "clauses": 842
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.014,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.004,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.01
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "r",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "r: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "r == 1",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "17.0.21"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S07/pins/fix/full.json
+@@ -0,0 +1,176 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#full(int,int,long)",
++    "domain": "g: int × p: int × r: long",
++    "assume": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++    "statement": "/tmp/jvmcontract-property-583-1797345544409407955-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#full(int,int,long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++        "uri": null,
++        "line": 27
++      }
++    ],
++    "output": "✗ Study#full(int,int,long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
++    "work": "/tmp/jvmcontract-property-583-1797345544409407955-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.006501667,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 7,
++        "merges": 0,
++        "solver_calls": 6,
++        "solving_seconds": 0.000081653,
++        "gates_evaluated": 669,
++        "evaluating_seconds": 0.000011791,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 672,
++        "clauses": 1758,
++        "seconds": 0.005946154,
++        "loading_seconds": 0.000689472,
++        "decoding_seconds": 0.000112052,
++        "encoding_seconds": 0.000417619,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21",
++          "kind": "jdk-constructor",
++          "call": "java.io.FilterReader.<init>(java.io.Reader)",
++          "sites": [
++            "org.apache.commons.io.input.ProxyReader.<init>:45"
++          ],
++          "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.006,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.001,
++            "lowering": 0.0,
++            "symbolic": 0.005,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 672,
++            "clauses": 1758
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.019,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.006,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.012
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "g",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "p",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "r",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "g: int × p: int × r: long"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "17.0.21"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S07/pins/fix/marked.json
+@@ -0,0 +1,182 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#marked(int,int,int,long)",
++    "domain": "g: int × p: int × a: int × r: long",
++    "assume": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0 && a >= 0 && a <= 6",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++    "statement": "/tmp/jvmcontract-property-585-1797345544462117995-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#marked(int,int,int,long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++        "uri": null,
++        "line": 30
++      }
++    ],
++    "output": "✗ Study#marked(int,int,int,long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
++    "work": "/tmp/jvmcontract-property-585-1797345544462117995-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.006723513,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 8,
++        "merges": 0,
++        "solver_calls": 7,
++        "solving_seconds": 0.000093775,
++        "gates_evaluated": 286,
++        "evaluating_seconds": 9.659e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 293,
++        "clauses": 618,
++        "seconds": 0.00623189,
++        "loading_seconds": 0.000643518,
++        "decoding_seconds": 0.000115016,
++        "encoding_seconds": 0.000241903,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21",
++          "kind": "jdk-constructor",
++          "call": "java.io.FilterReader.<init>(java.io.Reader)",
++          "sites": [
++            "org.apache.commons.io.input.ProxyReader.<init>:45"
++          ],
++          "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.006,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.001,
++            "lowering": 0.0,
++            "symbolic": 0.005,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 293,
++            "clauses": 618
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.02,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.006,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.013
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "g",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "p",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "a",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "r",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "g: int × p: int × a: int × r: long"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0 && a >= 0 && a <= 6",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "17.0.21"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S07/pins/fix/wrong.json
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#wrong(int)",
++    "domain": "r: int",
++    "assume": "r == 3",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++    "statement": "/tmp/jvmcontract-property-587-1797345544515157014-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#wrong(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++        "uri": null,
++        "line": 42
++      }
++    ],
++    "output": "✗ Study#wrong(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
++    "work": "/tmp/jvmcontract-property-587-1797345544515157014-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.007016423,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 2,
++        "merges": 0,
++        "solver_calls": 1,
++        "solving_seconds": 0.000030197,
++        "gates_evaluated": 63,
++        "evaluating_seconds": 3.537e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 64,
++        "clauses": 94,
++        "seconds": 0.006554276,
++        "loading_seconds": 0.000683864,
++        "decoding_seconds": 0.000077945,
++        "encoding_seconds": 0.000051756,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21",
++          "kind": "jdk-constructor",
++          "call": "java.io.FilterReader.<init>(java.io.Reader)",
++          "sites": [
++            "Study$Capped.<init>:9"
++          ],
++          "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.007,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.001,
++            "lowering": 0.0,
++            "symbolic": 0.006,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 64,
++            "clauses": 94
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.018,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.007,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.011
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "r",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "r: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "r == 3",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "17.0.21"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S07/pins/parent/capped.json
+@@ -0,0 +1,176 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#capped(int,int,long)",
++    "domain": "g: int × p: int × r: long",
++    "assume": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++    "statement": "/tmp/jvmcontract-property-579-1797345544313276948-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#capped(int,int,long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++        "uri": null,
++        "line": 28
++      }
++    ],
++    "output": "✗ Study#capped(int,int,long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
++    "work": "/tmp/jvmcontract-property-579-1797345544313276948-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.006640628,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 9,
++        "merges": 0,
++        "solver_calls": 8,
++        "solving_seconds": 0.000545345,
++        "gates_evaluated": 886,
++        "evaluating_seconds": 0.000016923,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 734,
++        "clauses": 1944,
++        "seconds": 0.00623155,
++        "loading_seconds": 0.000480524,
++        "decoding_seconds": 0.000092583,
++        "encoding_seconds": 0.000355608,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21",
++          "kind": "jdk-constructor",
++          "call": "java.io.FilterReader.<init>(java.io.Reader)",
++          "sites": [
++            "Study$Capped.<init>:9"
++          ],
++          "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.006,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.005,
++            "encoding": 0.0,
++            "solving": 0.001,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 734,
++            "clauses": 1944
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.016,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.006,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.01
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "g",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "p",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "r",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "g: int × p: int × r: long"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "17.0.21"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S07/pins/parent/control.json
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#control(int)",
++    "domain": "r: int",
++    "assume": "r == 1",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++    "statement": "/tmp/jvmcontract-property-581-1797345544356578009-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#control(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++        "uri": null,
++        "line": 40
++      }
++    ],
++    "output": "✗ Study#control(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
++    "work": "/tmp/jvmcontract-property-581-1797345544356578009-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.003733574,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 2,
++        "merges": 0,
++        "solver_calls": 3,
++        "solving_seconds": 0.000026319,
++        "gates_evaluated": 220,
++        "evaluating_seconds": 6.652e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 313,
++        "clauses": 842,
++        "seconds": 0.003368309,
++        "loading_seconds": 0.000442236,
++        "decoding_seconds": 0.000072437,
++        "encoding_seconds": 0.000172864,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21",
++          "kind": "jdk-constructor",
++          "call": "java.io.FilterReader.<init>(java.io.Reader)",
++          "sites": [
++            "Study$Capped.<init>:9"
++          ],
++          "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.003,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.003,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 313,
++            "clauses": 842
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.014,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.003,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.011
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "r",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "r: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "r == 1",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "17.0.21"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S07/pins/parent/full.json
+@@ -0,0 +1,176 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#full(int,int,long)",
++    "domain": "g: int × p: int × r: long",
++    "assume": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++    "statement": "/tmp/jvmcontract-property-578-1797345544291939942-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#full(int,int,long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++        "uri": null,
++        "line": 27
++      }
++    ],
++    "output": "✗ Study#full(int,int,long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
++    "work": "/tmp/jvmcontract-property-578-1797345544291939942-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.00566663,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 7,
++        "merges": 0,
++        "solver_calls": 6,
++        "solving_seconds": 0.000074478,
++        "gates_evaluated": 669,
++        "evaluating_seconds": 0.000017684,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 672,
++        "clauses": 1758,
++        "seconds": 0.005231374,
++        "loading_seconds": 0.000441129,
++        "decoding_seconds": 0.000086863,
++        "encoding_seconds": 0.000309019,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21",
++          "kind": "jdk-constructor",
++          "call": "java.io.FilterReader.<init>(java.io.Reader)",
++          "sites": [
++            "org.apache.commons.io.input.ProxyReader.<init>:45"
++          ],
++          "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.005,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.004,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 672,
++            "clauses": 1758
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.014,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.005,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.009
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "g",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "p",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "r",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "g: int × p: int × r: long"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "17.0.21"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S07/pins/parent/marked.json
+@@ -0,0 +1,182 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#marked(int,int,int,long)",
++    "domain": "g: int × p: int × a: int × r: long",
++    "assume": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0 && a >= 0 && a <= 6",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++    "statement": "/tmp/jvmcontract-property-580-1797345544335197280-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#marked(int,int,int,long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++        "uri": null,
++        "line": 30
++      }
++    ],
++    "output": "✗ Study#marked(int,int,int,long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
++    "work": "/tmp/jvmcontract-property-580-1797345544335197280-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.005966613,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 8,
++        "merges": 0,
++        "solver_calls": 7,
++        "solving_seconds": 0.000049834,
++        "gates_evaluated": 286,
++        "evaluating_seconds": 0.000011051,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 293,
++        "clauses": 618,
++        "seconds": 0.005598081,
++        "loading_seconds": 0.000544139,
++        "decoding_seconds": 0.000083377,
++        "encoding_seconds": 0.000150888,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21",
++          "kind": "jdk-constructor",
++          "call": "java.io.FilterReader.<init>(java.io.Reader)",
++          "sites": [
++            "org.apache.commons.io.input.ProxyReader.<init>:45"
++          ],
++          "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.006,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.001,
++            "lowering": 0.0,
++            "symbolic": 0.005,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 293,
++            "clauses": 618
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.016,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.006,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.01
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "g",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "p",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "a",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "r",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "g: int × p: int × a: int × r: long"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0 && a >= 0 && a <= 6",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "17.0.21"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S07/pins/parent/wrong.json
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#wrong(int)",
++    "domain": "r: int",
++    "assume": "r == 3",
++    "assert": "!result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++    "statement": "/tmp/jvmcontract-property-582-1797345544377712947-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#wrong(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
++        "uri": null,
++        "line": 42
++      }
++    ],
++    "output": "✗ Study#wrong(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
++    "work": "/tmp/jvmcontract-property-582-1797345544377712947-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.006306981,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 2,
++        "merges": 0,
++        "solver_calls": 1,
++        "solving_seconds": 0.000022372,
++        "gates_evaluated": 63,
++        "evaluating_seconds": 3.807e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 64,
++        "clauses": 94,
++        "seconds": 0.005861085,
++        "loading_seconds": 0.000684577,
++        "decoding_seconds": 0.000076333,
++        "encoding_seconds": 0.000049923,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21",
++          "kind": "jdk-constructor",
++          "call": "java.io.FilterReader.<init>(java.io.Reader)",
++          "sites": [
++            "Study$Capped.<init>:9"
++          ],
++          "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.006,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.001,
++            "lowering": 0.0,
++            "symbolic": 0.005,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 64,
++            "clauses": 94
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.019,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.006,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.013
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "r",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "r: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "r == 3",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against !result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "17.0.21"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S07/summary.json
+@@ -0,0 +1,958 @@
++{
++  "card": "S07",
++  "registration": "b1c4affa3279f4243ea309a2ec39deb76cab4d4c92fb2ddb6e2bd25708e668ba",
++  "job": "20261215-100843-backlog-23-wave-b-s07-8465b0ff",
++  "source": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
++  "deployments": {
++    "pins": {
++      "parent": {
++        "classpath": [
++          {
++            "file": "commons-io-2.23.0-SNAPSHOT.jar",
++            "sha256": "acc7044d601b86f4366548c519ddbd86fe2d5b73322478b3ab5a2e6235c1455b"
++          }
++        ],
++        "providers": {
++          "org.apache.commons.io.input.BoundedReader": [
++            0,
++            "4c572e26290c22448995921dfdf4201f72a27290b181e2532145be22f733d815"
++          ]
++        },
++        "checks": [
++          {
++            "id": "full",
++            "role": "primary",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.022,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#full(int,int,long)",
++              "--classes",
++              "/tmp/tmpm_as0zgm/pins/parent/classes",
++              "--classpath",
++              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-parent/commons-io-2.23.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "full.json",
++            "sha256": "246308e118435a442237bf7943f0b6b1636877594dd296d7cc2edc61075a10fa",
++            "usage": {
++              "cpuSeconds": 0.0178,
++              "peakRssBytes": 60665856,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++          },
++          {
++            "id": "capped",
++            "role": "primary",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.021,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#capped(int,int,long)",
++              "--classes",
++              "/tmp/tmpm_as0zgm/pins/parent/classes",
++              "--classpath",
++              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-parent/commons-io-2.23.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "capped.json",
++            "sha256": "09590192c248fd1d1c4e5987f1abf4f0aacda553ac142f668639c39ed84e6248",
++            "usage": {
++              "cpuSeconds": 0.0194,
++              "peakRssBytes": 60665856,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++          },
++          {
++            "id": "marked",
++            "role": "secondary",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.021,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#marked(int,int,int,long)",
++              "--classes",
++              "/tmp/tmpm_as0zgm/pins/parent/classes",
++              "--classpath",
++              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-parent/commons-io-2.23.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0 && a >= 0 && a <= 6",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "marked.json",
++            "sha256": "115d100d946e188c39c6c0f92579593309af2b6f61557a902dcf623eb9374948",
++            "usage": {
++              "cpuSeconds": 0.02,
++              "peakRssBytes": 60665856,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++          },
++          {
++            "id": "control",
++            "role": "positive",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.021,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#control(int)",
++              "--classes",
++              "/tmp/tmpm_as0zgm/pins/parent/classes",
++              "--classpath",
++              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-parent/commons-io-2.23.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "r == 1",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "control.json",
++            "sha256": "9373b8c3eee935fc8c680061e74859c0ff7c05c23ff836d0dcfcfe722d95ade6",
++            "usage": {
++              "cpuSeconds": 0.0173,
++              "peakRssBytes": 60665856,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++          },
++          {
++            "id": "wrong",
++            "role": "negative",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.031,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#wrong(int)",
++              "--classes",
++              "/tmp/tmpm_as0zgm/pins/parent/classes",
++              "--classpath",
++              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-parent/commons-io-2.23.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "r == 3",
++              "--assert",
++              "!result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "wrong.json",
++            "sha256": "34f08fb9bfb509a66fc3b5c306115b3b787653a8528f506273f6eae29dc35135",
++            "usage": {
++              "cpuSeconds": 0.0228,
++              "peakRssBytes": 60665856,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++          }
++        ],
++        "flags": [],
++        "predicateClasses": {
++          "Study$Capped.class": "c0e2913e3c68c60f2cdd2626c2ff860f093b588fea76fe53eb88be42abe5f0d8",
++          "Study.class": "a9cc734343bb9d0ac269bc49ad13bdcaaeea36d12d413d7b8e12a60eb4f63833"
++        },
++        "replayClasses": {
++          "HistoryReadback.class": "ceea11902abee38a063395ae698c826ba4b7ab41ee528c72d2542c116b7a8344",
++          "PublicCaller$1.class": "aafdf1c355bcb9220bd089b30c02d358ea351086df243fc675a920976237efd8",
++          "PublicCaller.class": "97c3342e40ee938c8d7274410d8b4d4e8cd1aba222d50c04675d1aeeb983a078",
++          "Readback.class": "b48a8fc4ba6799015e9d031e97d88b4a4f8e5fd74ad60153bf64740b0ab330f3",
++          "Replay.class": "17dd75013946e9d089fa6ae1ae9d4fd88726959636e3b6cae230668f6784718e"
++        },
++        "points": [
++          {
++            "id": "S07.1",
++            "args": [
++              "intent"
++            ],
++            "expected": {
++              "return": "5/-1/5"
++            },
++            "actual": {
++              "return": "5/-1/5"
++            },
++            "match": true
++          },
++          {
++            "id": "S07.3",
++            "args": [
++              "control"
++            ],
++            "expected": {
++              "return": "1/1/2/-1;request3=1/-1/-1/-1"
++            },
++            "actual": {
++              "return": "1/1/2/-1;request3=1/-1/-1/-1"
++            },
++            "match": true
++          },
++          {
++            "id": "S07.5",
++            "args": [
++              "challenge"
++            ],
++            "expected": {
++              "return": "0/1/-1;4/4"
++            },
++            "actual": {
++              "return": "0/1/-1;4/4"
++            },
++            "match": true
++          },
++          {
++            "id": "S07.2",
++            "args": [
++              "four"
++            ],
++            "expected": {
++              "return": "4/-1/4"
++            },
++            "actual": {
++              "return": "4/-1/4"
++            },
++            "match": true
++          },
++          {
++            "id": "S07.4",
++            "args": [
++              "capped"
++            ],
++            "expected": {
++              "return": "1/-1/-1/-1"
++            },
++            "actual": {
++              "return": "1/-1/-1/-1"
++            },
++            "match": true
++          },
++          {
++            "id": "control",
++            "args": [
++              1
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "wrong",
++            "args": [
++              3
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          }
++        ],
++        "boundaries": [
++          {
++            "id": "full",
++            "args": [
++              0,
++              0,
++              0
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "full",
++            "args": [
++              3,
++              0,
++              5
++            ],
++            "expected": {
++              "return": "false"
++            },
++            "actual": {
++              "return": "false"
++            },
++            "match": true
++          },
++          {
++            "id": "capped",
++            "args": [
++              0,
++              0,
++              0
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "capped",
++            "args": [
++              3,
++              0,
++              3
++            ],
++            "expected": {
++              "return": "false"
++            },
++            "actual": {
++              "return": "false"
++            },
++            "match": true
++          },
++          {
++            "id": "marked",
++            "args": [
++              5,
++              0,
++              2,
++              4
++            ],
++            "expected": {
++              "return": "false"
++            },
++            "actual": {
++              "return": "false"
++            },
++            "match": true
++          },
++          {
++            "id": "marked",
++            "args": [
++              6,
++              6,
++              6,
++              0
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          }
++        ],
++        "pointSeconds": 0.6508
++      },
++      "fix": {
++        "classpath": [
++          {
++            "file": "commons-io-2.23.0-SNAPSHOT.jar",
++            "sha256": "82a92fb64d84989329ddb93f6df0b470c612fd17ec3f6b43defb7144377adfcc"
++          }
++        ],
++        "providers": {
++          "org.apache.commons.io.input.BoundedReader": [
++            0,
++            "29db73f51ef61adcaa749ad68a63521ea0affe0639a24f1a0dec7366ddd4dc3f"
++          ]
++        },
++        "checks": [
++          {
++            "id": "full",
++            "role": "primary",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.031,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#full(int,int,long)",
++              "--classes",
++              "/tmp/tmpm_as0zgm/pins/fix/classes",
++              "--classpath",
++              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-fix/commons-io-2.23.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "full.json",
++            "sha256": "b6eb61bae3bd0232e068b3967326e3dc8adeadcefa2522d85e7b2da5cacd4a27",
++            "usage": {
++              "cpuSeconds": 0.0228,
++              "peakRssBytes": 60665856,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++          },
++          {
++            "id": "capped",
++            "role": "primary",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.021,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#capped(int,int,long)",
++              "--classes",
++              "/tmp/tmpm_as0zgm/pins/fix/classes",
++              "--classpath",
++              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-fix/commons-io-2.23.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "capped.json",
++            "sha256": "dc1c803366ba99ee3729d7c266b4b96dabf2c54cdd6e9c86cc177136069c5b81",
++            "usage": {
++              "cpuSeconds": 0.0201,
++              "peakRssBytes": 60665856,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++          },
++          {
++            "id": "marked",
++            "role": "secondary",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.031,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#marked(int,int,int,long)",
++              "--classes",
++              "/tmp/tmpm_as0zgm/pins/fix/classes",
++              "--classpath",
++              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-fix/commons-io-2.23.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0 && a >= 0 && a <= 6",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "marked.json",
++            "sha256": "c4d5c634ada2603e128b5ab0a1a5a9f112a7f047297953bb8d27c745edc7b28e",
++            "usage": {
++              "cpuSeconds": 0.0236,
++              "peakRssBytes": 60665856,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++          },
++          {
++            "id": "control",
++            "role": "positive",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.021,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#control(int)",
++              "--classes",
++              "/tmp/tmpm_as0zgm/pins/fix/classes",
++              "--classpath",
++              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-fix/commons-io-2.23.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "r == 1",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "control.json",
++            "sha256": "95d3455c9be103b2b6a1222ab4ec44ddbf7ca4f5652e9a185c3152f8eff118da",
++            "usage": {
++              "cpuSeconds": 0.0176,
++              "peakRssBytes": 60665856,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++          },
++          {
++            "id": "wrong",
++            "role": "negative",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.031,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#wrong(int)",
++              "--classes",
++              "/tmp/tmpm_as0zgm/pins/fix/classes",
++              "--classpath",
++              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-fix/commons-io-2.23.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "r == 3",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "wrong.json",
++            "sha256": "6ff243f07d0ede542596227a25752d1554ddd1c3c22cdd54f257181d5171386a",
++            "usage": {
++              "cpuSeconds": 0.0221,
++              "peakRssBytes": 60665856,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
++          }
++        ],
++        "flags": [],
++        "predicateClasses": {
++          "Study$Capped.class": "c0e2913e3c68c60f2cdd2626c2ff860f093b588fea76fe53eb88be42abe5f0d8",
++          "Study.class": "a9cc734343bb9d0ac269bc49ad13bdcaaeea36d12d413d7b8e12a60eb4f63833"
++        },
++        "replayClasses": {
++          "HistoryReadback.class": "ceea11902abee38a063395ae698c826ba4b7ab41ee528c72d2542c116b7a8344",
++          "PublicCaller$1.class": "aafdf1c355bcb9220bd089b30c02d358ea351086df243fc675a920976237efd8",
++          "PublicCaller.class": "97c3342e40ee938c8d7274410d8b4d4e8cd1aba222d50c04675d1aeeb983a078",
++          "Readback.class": "b48a8fc4ba6799015e9d031e97d88b4a4f8e5fd74ad60153bf64740b0ab330f3",
++          "Replay.class": "17dd75013946e9d089fa6ae1ae9d4fd88726959636e3b6cae230668f6784718e"
++        },
++        "points": [
++          {
++            "id": "S07.1",
++            "args": [
++              "intent"
++            ],
++            "expected": {
++              "return": "3/-1/3"
++            },
++            "actual": {
++              "return": "3/-1/3"
++            },
++            "match": true
++          },
++          {
++            "id": "S07.3",
++            "args": [
++              "control"
++            ],
++            "expected": {
++              "return": "1/1/2/-1;request3=1/1/2/-1"
++            },
++            "actual": {
++              "return": "1/1/2/-1;request3=1/1/2/-1"
++            },
++            "match": true
++          },
++          {
++            "id": "S07.5",
++            "args": [
++              "challenge"
++            ],
++            "expected": {
++              "return": "0/1/-1;4/4"
++            },
++            "actual": {
++              "return": "0/1/-1;4/4"
++            },
++            "match": true
++          },
++          {
++            "id": "S07.2",
++            "args": [
++              "four"
++            ],
++            "expected": {
++              "return": "3/-1/3"
++            },
++            "actual": {
++              "return": "3/-1/3"
++            },
++            "match": true
++          },
++          {
++            "id": "S07.4",
++            "args": [
++              "capped"
++            ],
++            "expected": {
++              "return": "1/1/2/-1"
++            },
++            "actual": {
++              "return": "1/1/2/-1"
++            },
++            "match": true
++          },
++          {
++            "id": "control",
++            "args": [
++              1
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "wrong",
++            "args": [
++              3
++            ],
++            "expected": {
++              "return": "false"
++            },
++            "actual": {
++              "return": "false"
++            },
++            "match": true
++          }
++        ],
++        "boundaries": [
++          {
++            "id": "full",
++            "args": [
++              0,
++              0,
++              0
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "full",
++            "args": [
++              3,
++              0,
++              5
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "capped",
++            "args": [
++              0,
++              0,
++              0
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "capped",
++            "args": [
++              3,
++              0,
++              3
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "marked",
++            "args": [
++              5,
++              0,
++              2,
++              4
++            ],
++            "expected": {
++              "return": "false"
++            },
++            "actual": {
++              "return": "false"
++            },
++            "match": true
++          },
++          {
++            "id": "marked",
++            "args": [
++              6,
++              6,
++              6,
++              0
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          }
++        ],
++        "pointSeconds": 0.5979
++      }
++    }
++  },
++  "guardReader": "32c5be4fbcfdfafa5c66b6bcd683f107afe0a046d47d44c488ca80a889985fb7",
++  "product": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e",
++  "jdk": {
++    "name": "17.0.21.0+9-tem",
++    "release": "9568390645661374febde48f3c7a019f21cb116d6e4c627de29c119aa7bd0efc"
++  }
++}

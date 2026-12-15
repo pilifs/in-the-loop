@@ -1,0 +1,373 @@
+{
+  "schema": "project-execution/v1",
+  "job": "20261215-095519-pr-agrona-385-99503f-review-dedde2d1",
+  "url": "https://github.com/aeron-io/agrona/pull/385",
+  "revisions": {
+    "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+    "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
+  },
+  "planSha256": "696eb7588e31993b6775955526784006bd81826d45d77ccc810adad7a3dbbacc",
+  "handoffSha256": "c29aca037bd3a912251016849329a7c02b5731cb4c48a129a929f404c9d4c28d",
+  "roleAdmission": {
+    "eligible": [
+      "S11.1-array",
+      "S11.3-array",
+      "S11.1-absolute",
+      "S11.3-absolute",
+      "S11.1-relative",
+      "S11.3-relative",
+      "S11.1-agrona",
+      "S11.3-agrona",
+      "S11.2-array",
+      "S11.4-array",
+      "S11.2-absolute",
+      "S11.4-absolute",
+      "S11.2-relative",
+      "S11.4-relative",
+      "S11.2-agrona",
+      "S11.4-agrona"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
+        "jobReceiptSha256": "006d631cb93b54be374bc0806b222ec815559eb1e674750d8ce19583fa85d8ba",
+        "revisions": {
+          "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+          "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
+        "jobReceiptSha256": "006d631cb93b54be374bc0806b222ec815559eb1e674750d8ce19583fa85d8ba",
+        "revisions": {
+          "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+          "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
+        "jobReceiptSha256": "006d631cb93b54be374bc0806b222ec815559eb1e674750d8ce19583fa85d8ba",
+        "revisions": {
+          "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+          "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "adapterSha256": "9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e",
+  "selectionSha256": "f96133f021e9a4140a767c18cb33a680c0cdd38646e67a4427c0a37ab6fb8aa9",
+  "workKey": "c32d7b65c79724ecc0f8160bc1a82f278ffb2fdc7ea358ef4ae7fe0caefce3b2",
+  "rows": [
+    {
+      "claim": "S11.1-array",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33] -> [31, 32, 33]"
+      }
+    },
+    {
+      "claim": "S11.3-array",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]"
+      }
+    },
+    {
+      "claim": "S11.1-absolute",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+      }
+    },
+    {
+      "claim": "S11.3-absolute",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+      }
+    },
+    {
+      "claim": "S11.1-relative",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
+      }
+    },
+    {
+      "claim": "S11.3-relative",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3"
+      }
+    },
+    {
+      "claim": "S11.1-agrona",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+      }
+    },
+    {
+      "claim": "S11.3-agrona",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+      }
+    },
+    {
+      "claim": "S11.2-array",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31] -> [33, 32, 31]"
+      }
+    },
+    {
+      "claim": "S11.4-array",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]"
+      }
+    },
+    {
+      "claim": "S11.2-absolute",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31]@0/3 -> [33, 32, 31]@0/3"
+      }
+    },
+    {
+      "claim": "S11.4-absolute",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+      }
+    },
+    {
+      "claim": "S11.2-relative",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31]@1/3 -> [33, 32, 31]@1/3"
+      }
+    },
+    {
+      "claim": "S11.4-relative",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
+      }
+    },
+    {
+      "claim": "S11.2-agrona",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src 3:[33, 32, 31] -> 3:[33, 32, 31]"
+      }
+    },
+    {
+      "claim": "S11.4-agrona",
+      "side": "parent",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+      }
+    },
+    {
+      "claim": "S11.1-array",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]"
+      }
+    },
+    {
+      "claim": "S11.3-array",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]"
+      }
+    },
+    {
+      "claim": "S11.1-absolute",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+      }
+    },
+    {
+      "claim": "S11.3-absolute",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+      }
+    },
+    {
+      "claim": "S11.1-relative",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
+      }
+    },
+    {
+      "claim": "S11.3-relative",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3"
+      }
+    },
+    {
+      "claim": "S11.1-agrona",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+      }
+    },
+    {
+      "claim": "S11.3-agrona",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+      }
+    },
+    {
+      "claim": "S11.2-array",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31] -> [33, 32, 31]"
+      }
+    },
+    {
+      "claim": "S11.4-array",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]"
+      }
+    },
+    {
+      "claim": "S11.2-absolute",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31]@0/3 -> [33, 32, 31]@0/3"
+      }
+    },
+    {
+      "claim": "S11.4-absolute",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+      }
+    },
+    {
+      "claim": "S11.2-relative",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31]@1/3 -> [33, 32, 31]@1/3"
+      }
+    },
+    {
+      "claim": "S11.4-relative",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
+      }
+    },
+    {
+      "claim": "S11.2-agrona",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[33, 32, 31] -> 3:[33, 32, 31]"
+      }
+    },
+    {
+      "claim": "S11.4-agrona",
+      "side": "fix",
+      "kind": "finite",
+      "outcome": {
+        "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+      }
+    }
+  ],
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/agrona-2.7.0-SNAPSHOT.jar",
+          "sha256": "1a698663fcb8c433f192186fbe4f0cea71600349f8cbc77b68ccc0ec33ca1445"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/agrona-2.7.0-SNAPSHOT.jar",
+          "sha256": "c286064b4d81ee1dd5413ec08fefcf5e7eab727d3d8557f66c4a025ee07122a8"
+        }
+      ]
+    }
+  },
+  "resolution": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
+  "freshBuilds": "fresh-builds.json",
+  "observations": "observations.json",
+  "jdk": "25.0.5"
+}
