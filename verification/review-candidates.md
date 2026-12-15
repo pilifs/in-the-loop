@@ -6,13 +6,13 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**145 candidates** from 80 reviews of 73 pull requests: 36 regression candidate(s) on a merged revision, 85 more to classify, 8 classified, 12 in the register, 4 registered prediction(s) that nothing observed.
+**153 candidates** from 86 reviews of 78 pull requests: 38 regression candidate(s) on a merged revision, 87 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (36)
+### Changed by the merge, not yet classified (38)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -150,6 +150,14 @@ The merge changed each of these. One classified a regression is ready to be conf
   The lazy owner changes from text/html to text/x-demo. Expect the view to return null then text/x-demo on the parent, and text/html twice on the landing. Under live view semantics each revision misses one read.
   Parent `6e3602f4a3d2` returned `view=null -> text/x-demo / owner=text/html -> text/x-demo / previous=text/html original=text/html`. Merge `aaca41eb4262` returned `view=text/html -> text/html / owner=text/html -> text/x-demo / previous=text/html original=text/html`.
   [Review](projects/spring-projects/spring-boot/52282/6e3602f4a3d208d15e48e250d28653c85d324d76-aaca41eb4262b0570d610d97e30857fb3cb17089/review.md#remaining-defect--b085) · [Evidence](projects/spring-projects/spring-boot/52282/6e3602f4a3d208d15e48e250d28653c85d324d76-aaca41eb4262b0570d610d97e30857fb3cb17089/runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json)
+- <a id="rc-f31935a20c"></a>**`RC-f31935a20c`** · [spring-projects/spring-data-elasticsearch #3023](https://github.com/spring-projects/spring-data-elasticsearch/pull/3023) · `D10.5` (Variation) · the fix side did not behave as predicted
+  Predict [null,ok] on the parent and ["",ok] on the landing.
+  Parent `5f297f1dc3da` returned `[null, "ok"]`. Merge `944e7e81ddf0` returned `["bronze", "ok"]`, predicted to return `["", "ok"]`.
+  [Review](projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/review.md#variation--d105) · [Evidence](projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/runs/20261215-023957-spring-05-data-obser-d10-2714da52/observations.json) · not in the [newest review](projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/assessments/alias-fallback/review.md) of this pair of revisions
+- <a id="rc-17e5939e0e"></a>**`RC-17e5939e0e`** · [spring-projects/spring-data-elasticsearch #3082](https://github.com/spring-projects/spring-data-elasticsearch/pull/3082) · `D06.6` (Remaining defect) · registered as a defect; the two revisions differ
+  The desired key is sort_author.variant.sortName. Predict truncation to sort_author.variant on the parent and an incorrect alias sort_author.variant.sort_name on the landing.
+  Parent `2366f67bba24` returned `[sort_author.variant ASC]`. Merge `1ae6301c2f7a` returned `[sort_author.variant.sort_name ASC]`.
+  [Review](projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/review.md#remaining-defect--d066) · [Evidence](projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/runs/20261215-023957-spring-05-data-obser-d06-b1975f6c/observations.json)
 - <a id="rc-5a79621490"></a>**`RC-5a79621490`** · [spring-projects/spring-framework #37865](https://github.com/spring-projects/spring-framework/pull/37865) · `C02.5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent should return true with `[]`. At this landing expect `ConcurrentModificationException` with `[Keep]` on a fail-fast OpenJDK iterator. Desired result is true with `[]` on both.
   Parent `968d10cb65b8` returned `return=true keys=[] present=false size=0 KEY=null KEEP=null`. Merge `6f5ec3a05eef` returned `throws=java.util.ConcurrentModificationException cause=none keys=[Keep] present=false size=1 KEY=null KEEP=y`.
@@ -423,7 +431,7 @@ Nobody has decided what these are.
   Parent `340b50c30ef3` violated the property at `3`, `4`, `6`, `7`, `8`. Submitted revision `b263d66d990f` violated the property at `6`, `7`, `8`.
   [Review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md#formal-obligation--all-padding) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-fix.json) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-parent.json) · not in the [newest review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/review.md) of this pair of revisions
 
-### Questions for the maintainers (23)
+### Questions for the maintainers (25)
 
 - <a id="rc-025dfb9d52"></a>**`RC-025dfb9d52`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · a question for the maintainers
   Should the String API state that a custom table with non-UTF-8 wire symbols can lose information even when the byte API is invertible?
@@ -491,6 +499,12 @@ Nobody has decided what these are.
 - <a id="rc-2edfbeb071"></a>**`RC-2edfbeb071`** · [spring-projects/spring-boot #52282](https://github.com/spring-projects/spring-boot/pull/52282) · a question for the maintainers
   Should unmodifiableMappings(lazyCopy(DEFAULT)) reflect the lazy owner’s first write, or is it intended to keep the mappings visible at construction? This decides whether the second HTML lookup in B08.5 is a defect.
   [Review](projects/spring-projects/spring-boot/52282/6e3602f4a3d208d15e48e250d28653c85d324d76-aaca41eb4262b0570d610d97e30857fb3cb17089/review.md)
+- <a id="rc-12311ac8e3"></a>**`RC-12311ac8e3`** · [spring-projects/spring-data-elasticsearch #3023](https://github.com/spring-projects/spring-data-elasticsearch/pull/3023) · a question for the maintainers
+  When rating-score is absent, should a property annotated @ScriptedField(name="rating-score") keep a value mapped from a separate field called score, or does an explicit script alias exclude that fallback?
+  [Review](projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/assessments/alias-fallback/review.md)
+- <a id="rc-dbd3250ddb"></a>**`RC-dbd3250ddb`** · [spring-projects/spring-data-elasticsearch #3082](https://github.com/spring-projects/spring-data-elasticsearch/pull/3082) · a question for the maintainers
+  For an index-only object below a mapped property, must the converter preserve every remaining path segment literally once Java metadata runs out? D06.6 distinguishes that contract from continuing alias lookup in the last known Java entity.
+  [Review](projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/review.md)
 - <a id="rc-e1b6b375c1"></a>**`RC-e1b6b375c1`** · [stleary/json-java #1083](https://github.com/stleary/json-java/pull/1083) · a question for the maintainers
   Does the isolated predicate receive an independently qualified strict verdict on the exact registered deployment?
   [Review](projects/stleary/json-java/1083/b55c69e65034e0531f643ae5670d645b15a1f721-18e8ef6e610108be1558bfbfa148744d00d88f25/assessments/fragment-spelling-registered/review.md)
@@ -619,6 +633,26 @@ VF-065 holds these already.
   Parent `2dd83d7342fe` returned `FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)`. Merge `c91b8ac7b34b` returned `FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)`.
   [Review](projects/spring-projects/spring-batch/5367/2dd83d7342fe29e37147ecde4c389dacbdde906c-c91b8ac7b34b9738b2aba93ebe28b4024062545b/review.md#remaining-defect--j026) · [Evidence](projects/spring-projects/spring-batch/5367/2dd83d7342fe29e37147ecde4c389dacbdde906c-c91b8ac7b34b9738b2aba93ebe28b4024062545b/runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json)
   In the register: [VF-065](findings.md), entry 34.
+- <a id="rc-a327f59881"></a>**`RC-a327f59881`** · [spring-projects/spring-data-elasticsearch #3172](https://github.com/spring-projects/spring-data-elasticsearch/pull/3172) · `D04.5` (Remaining defect) · registered as a defect; the two revisions differ
+  Predict equal keys on both, with equal hashes and hit 7 → unequal hashes and miss. No key changes after insertion.
+  Parent `9aa65560cc9e` returned `field=b, equals=true/true, equalHash=true, self=7, fresh=7`. Merge `c0dd082f4e28` returned `field=b, equals=true/true, equalHash=false, self=7, fresh=null`.
+  [Review](projects/spring-projects/spring-data-elasticsearch/3172/9aa65560cc9e4c865c6f5ddc4d11170424917a8f-c0dd082f4e28a2cf13ee656f11036946e9d5c8bc/review.md#remaining-defect--d045) · [Evidence](projects/spring-projects/spring-data-elasticsearch/3172/9aa65560cc9e4c865c6f5ddc4d11170424917a8f-c0dd082f4e28a2cf13ee656f11036946e9d5c8bc/runs/20261215-023957-spring-05-data-obser-d04-6b4c6045/observations.json)
+  In the register: [VF-065](findings.md), entry 35.
+- <a id="rc-8b3cb068e7"></a>**`RC-8b3cb068e7`** · [spring-projects/spring-data-elasticsearch #3172](https://github.com/spring-projects/spring-data-elasticsearch/pull/3172) · `D04.6` (Remaining defect) · registered as a defect; the two revisions differ
+  Both keys should compare equal both ways. Predict equal hashes and lookup 7 on the parent, differing hashes and a miss on the landing.
+  Parent `9aa65560cc9e` returned `negated=true, equals=true/true, equalHash=true, self=7, fresh=7`. Merge `c0dd082f4e28` returned `negated=true, equals=true/true, equalHash=false, self=7, fresh=null`.
+  [Review](projects/spring-projects/spring-data-elasticsearch/3172/9aa65560cc9e4c865c6f5ddc4d11170424917a8f-c0dd082f4e28a2cf13ee656f11036946e9d5c8bc/review.md#remaining-defect--d046) · [Evidence](projects/spring-projects/spring-data-elasticsearch/3172/9aa65560cc9e4c865c6f5ddc4d11170424917a8f-c0dd082f4e28a2cf13ee656f11036946e9d5c8bc/runs/20261215-023957-spring-05-data-obser-d04-6b4c6045/observations.json)
+  In the register: [VF-065](findings.md), entry 35.
+- <a id="rc-53fe4f09ad"></a>**`RC-53fe4f09ad`** · [spring-projects/spring-data-elasticsearch #3337](https://github.com/spring-projects/spring-data-elasticsearch/pull/3337) · `D08.5` (Remaining defect) · registered as a defect; the two revisions differ
+  Predict success at 643933000 ns → `DateTimeParseException` for the same saved value.
+  Parent `cc7bd2b729ef` returned `2026-08-28T02:58:45.643933Z -> second=1787885925, nano=643933000, next=2026-08-28T02:58:45.643933Z`. Merge `cd1bd5246635` returned `2026-08-28T02:58:45.643933Z -> java.time.format.DateTimeParseException, cause=null, next=2026-08-28T02:58:45.643933000Z`.
+  [Review](projects/spring-projects/spring-data-elasticsearch/3337/cc7bd2b729efbe05092fff16e91ef94feccdd189-cd1bd5246635e01033a37b3bd6d5ffadd25deba9/review.md#remaining-defect--d085) · [Evidence](projects/spring-projects/spring-data-elasticsearch/3337/cc7bd2b729efbe05092fff16e91ef94feccdd189-cd1bd5246635e01033a37b3bd6d5ffadd25deba9/runs/20261215-023957-spring-05-data-obser-d08-af0b657a/observations.json)
+  In the register: [VF-065](findings.md), entry 36.
+- <a id="rc-5e04555af4"></a>**`RC-5e04555af4`** · [spring-projects/spring-data-elasticsearch #3074](https://github.com/spring-projects/spring-data-elasticsearch/pull/3074) · `D05.5` (Remaining defect) · registered as a defect; the two revisions differ
+  Predict `[title.raw ASC]` → `[title ASC]`. This would remove the selected subfield.
+  Parent `35e7b45f1a98` returned `[title.raw ASC]`. Merge `42383624eadc` returned `[title ASC]`.
+  [Review](projects/spring-projects/spring-data-elasticsearch/3074/35e7b45f1a988133c7b70a968ca673fc7ac233b0-42383624eadc79cdee0f564ad30c89d3eb486ae2/review.md#remaining-defect--d055) · [Evidence](projects/spring-projects/spring-data-elasticsearch/3074/35e7b45f1a988133c7b70a968ca673fc7ac233b0-42383624eadc79cdee0f564ad30c89d3eb486ae2/runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json)
+  In the register: [VF-065](findings.md), entry 37.
 
 ## Registered predictions that nothing observed
 
