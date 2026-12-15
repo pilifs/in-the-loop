@@ -114,6 +114,11 @@ class Investigation(sample.Checkout):
         self.assertEqual(row["observedSha256"], before)
         self.assertEqual(fc.assessment(row)["status"], "unresolved")
         self.assertTrue(row["stale"])
+        self.receipt.unlink()
+        with self.assertRaisesRegex(ValueError, "missing evidence"):
+            self.save(proposal(self.a))
+        self.save(proposal(self.a, public=False, withdrawn=True))
+        self.assertIsNone(fc.assessment(self.one("q6")))
 
     def test_scoped_selection_sees_earlier_and_contrary_claims_and_never_reads_a_sibling_project(self):
         self.save(proposal(self.a))
@@ -197,6 +202,12 @@ class Investigation(sample.Checkout):
             self.save(proposal(self.b))
         self.save(proposal(self.a), proposal(self.b))
         self.assertEqual(fc.assessment(self.one("q5"))["primary"], self.b)
+        # The second member's match still prevents a fresh draft for the primary.
+        tracked = dict(docs[1], upstream="tracked", issues=["https://example.org/issues/14"])
+        with self.assertRaisesRegex(ValueError, "upstream match"):
+            self.save(dict(docs[0], action="draft-issue", upstream="no-match"), tracked)
+        self.save(docs[0], tracked)
+        self.assertEqual(fc.assessment(self.one("q6"))["issues"], tracked["issues"])
 
     def test_a_human_report_preserves_its_link_and_an_agent_cannot_reset_it(self):
         saved = self.save(proposal(self.a))
@@ -222,6 +233,11 @@ class Investigation(sample.Checkout):
             with self.assertRaises(ValueError):
                 decisions.apply(self.root, bad_req, saved, human=True)
         group = dict(primary=self.a, members=[self.a, self.b], groupReason="Same obligation and repair")
+        regrouped = {**group, "primary": self.b}
+        with self.assertRaisesRegex(ValueError, "filing choice"):
+            self.save(proposal(self.a, **regrouped), proposal(self.b, **regrouped, action="draft-issue", upstream="no-match"))
+        self.save(proposal(self.a, **regrouped), proposal(self.b, **regrouped))
+        self.assertEqual(fc.assessment(self.one("q5"))["issues"], [link])
         grouped = self.save(proposal(self.a, **group), proposal(self.b, **group))
         partial = {**request, "edits": [{"subject": self.a, "previous": fc.digest(grouped[self.a]),
                                          "choice": {"choice": "declined", "why": "Not filing", "issue": None}}]}

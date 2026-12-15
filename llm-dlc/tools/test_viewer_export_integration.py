@@ -566,6 +566,25 @@ class TestContinuousFactoryIntegration(unittest.TestCase):
                 self.assertEqual(rows[0]["assessment"]["issues"], later["issues"])
                 self.assertEqual(len(rows[0]["assessment"]["history"]), 2)
 
+                # A newer claim may not reuse permission to display text or
+                # values from the previously assessed version of the claim.
+                review, = (repo / "verification/projects").rglob("review.json")
+                original = review.read_bytes()
+                revised = json.loads(original)
+                claim = revised["claims"][1]
+                claim["statement"] = "unreviewed replacement"
+                claim["expected"] = {"fix": "unreviewed prediction"}
+                claim["sides"]["fix"]["observation"] = "unreviewed result"
+                _write_json(review, revised)
+                checkpoint("replacement")
+                rows, _ = projected()
+                self.assertNotIn("unreviewed", json.dumps(rows))
+                self.assertIsNotNone(rows[0]["pr"])
+                self.assertFalse(any(rows[0]["links"].values()))
+                self.assertFalse(any(rows[0]["assessment"]["receipts"].values()))
+                self.assertEqual(rows[0]["assessment"]["review"], "needs-review")
+                self.assertTrue(rows[0]["assessment"]["history"])
+                review.write_bytes(original)
                 _write_json(repo / control, {"value": "changed"})
                 checkpoint("external-control")
                 rows, audit = projected()

@@ -233,8 +233,10 @@ def preview(root, proposals, drafts=None, output=None, *, repo=None):
         if row["id"] in updated:
             row["decision"] = updated[row["id"]]
             fc.attach(root, row, cache=cache)
-            if row.get("confirmation"):
-                projected[row["id"]] = fc.assessment(row)
+    fc.share_report_links(view["candidates"])
+    for row in view["candidates"]:
+        if row.get("confirmation"):
+            projected[row["id"]] = fc.assessment(row)
     for d in docs:
         key = fc.identity(d)
         markdown[key] = reports.assessment(d)

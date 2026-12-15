@@ -261,6 +261,7 @@ def joined(root: Path, since: str | None = None, *, folder=None) -> dict:
         row["state"] = ("registered" if entry is not None else "not-observed" if row["shape"] == UNOBSERVED else
                         "classified" if decision.get("classification") and not stale else "to-classify")
         confirmation.attach(root, row, cache=cache)
+    confirmation.share_report_links(rows)
     known = {row["id"] for row in rows}
     orphans = {ident: decision for ident, decision in made.items() if ident not in known and not ident.startswith("proof-")} if not since and not folder else {}
     return {"candidates": rows, "orphans": orphans, "problems": problems}

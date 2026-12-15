@@ -212,6 +212,28 @@ def as_text(value):
     return value if isinstance(value, str) or value is None else json.dumps(value, ensure_ascii=False, sort_keys=True)
 
 
+def share_report_links(rows):
+    """Carry exact upstream matches across visible witnesses, never a member's verdict or consent."""
+    by_id = {r["id"]: r for r in rows}
+    for row in rows:
+        row.pop("reportLinks", None)
+        d = row.get("confirmation")
+        if not d or not d["public"] or not d.get("members"):
+            continue
+        issues, fixes = [], []
+        for ident in d["members"]:
+            other = by_id.get(ident, {})
+            member = other.get("confirmation") or {}
+            if (not member.get("public") or member.get("withdrawn") or member.get("primary") != d["primary"]
+                    or set(member.get("members", [])) != set(d["members"])):
+                break
+            issues.extend(member["issues"])
+            issues.extend(c["issue"] for c in other["decision"].get("choices", []) if c.get("issue"))
+            fixes.extend(member["fixes"])
+        else:
+            row["reportLinks"] = {"issues": list(dict.fromkeys(issues)), "fixes": list(dict.fromkeys(fixes))}
+
+
 def assessment(row):
     """Only public, explicitly selected fields. Working notes and draft text have no path here."""
     d = row.get("confirmation")
@@ -233,17 +255,26 @@ def assessment(row):
         public["issues"] = list(dict.fromkeys(public["issues"] + filed))
         if d["upstream"] in ("no-match", "unchecked", "unavailable"):
             public["upstream"] = "tracked"
+    shared = row.get("reportLinks")
+    if shared and (shared["issues"] or shared["fixes"]):
+        public.update(shared, action="link-only")
+        if public["upstream"] in ("no-match", "unchecked", "unavailable"):
+            public["upstream"] = "tracked" if shared["issues"] else "unchecked"
     if row["choice"] != "pending" or filed:
         public["action"] = "link-only" if filed else "hold"
     if stale:
         public.update(review="needs-review", action="hold", summary="Evidence changed. The earlier decision needs review.")
-    expected = row.get("expected") or {}
+    # The reviewed material is in the binding. A replacement claim must not
+    # put new expectations, receipt links or role text into a historical page.
+    approved = row["decision"]["assessments"][-1]["binding"] if stale else row
+    expected = {} if stale else row.get("expected") or {}
     return dict(public, version=1, status=status(d, stale=stale), at=d["date"], history=history,
                 choice=row["choice"], primary=d.get("primary", row["id"]), members=d.get("members", [row["id"]]),
                 checks=[{k: check[k] for k in ("target", "result", "detail")} for check in d["checks"]],
-                receipts=resolved_receipts(row), role=row.get("role") or row["kind"],
+                receipts=dict.fromkeys(SIDES) if stale else resolved_receipts(row),
+                role=approved.get("role") or approved["kind"],
                 expected={k: as_text(expected.get(k)) for k in SIDES},
-                polarity=row.get("triggerReason") or row["polarity"])
+                polarity=approved.get("triggerReason") or approved["polarity"])
 
 
 def coverage(rows):
@@ -278,7 +309,9 @@ def coverage_text(rows):
 def inputs_for(root, row, proposal, *, cache=None):
     bound = evidence(root, row, proposal, cache=cache)
     missing = [p for p, value in bound["files"].items() if value is None]
-    if missing:
+    # A missing receipt must never keep a withdrawn record public. Its absence
+    # is part of the binding and will be compared again by the writer.
+    if missing and not proposal.get("withdrawn"):
         raise ValueError("missing evidence: " + ", ".join(missing))
     if row:
         if row["pullRequest"] != "landed" and proposal["origin"] != "proposal-only":

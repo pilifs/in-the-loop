@@ -82,13 +82,15 @@ def public_assessment(row, links, visible, inputs, session_lookup):
     if not projected:
         return None
     result = dict(projected, receipts=links)
-    if (result["primary"] not in visible or not set(result["members"]) <= visible
-            or any(row.get("evidence", {}).get(side) and not links.get(side) for side in ("parent", "fix"))):
-        # Group membership and conclusions need a fresh decision after an input
-        # ceases to be public. In particular never expose a withdrawn alias.
+    hidden_member = result["primary"] not in visible or not set(result["members"]) <= visible
+    missing_receipt = any(row.get("evidence", {}).get(side) and not links.get(side) for side in ("parent", "fix"))
+    if hidden_member or missing_receipt:
         result.update(status="unresolved", review="needs-review", action="hold",
-                      summary="Evidence changed. The earlier decision needs review.",
-                      primary=row["id"], members=[row["id"]])
+                      summary="Evidence changed. The earlier decision needs review.")
+    # Missing evidence affects one witness. Keep membership consistent for the
+    # other witnesses unless an alias itself is no longer public.
+    if hidden_member:
+        result.update(primary=row["id"], members=[row["id"]])
     for role in ("discoverySession", "confirmationSession"):
         sid = row["confirmation"].get(role)
         if isinstance(sid, str) and re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", sid):

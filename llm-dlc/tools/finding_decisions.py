@@ -86,10 +86,13 @@ def files(request):
     return out
 
 
-def validate_groups(decisions, changed):
+def validate_groups(decisions, changed, *, choosing=()):
     for ident in changed:
         item = latest(decisions[ident])["proposal"]
         members = item.get("members", [ident])
+        drafting = ident not in choosing and item["action"] in reports.DRAFTS
+        if drafting and ident != item.get("primary", ident):
+            raise ValueError("only the primary member can propose a draft")
         for member in members:
             other = latest(decisions.get(member, {})).get("proposal")
             if not other or (other.get("primary", member), sorted(other.get("members", [member]))) != (
@@ -99,6 +102,11 @@ def validate_groups(decisions, changed):
                 raise ValueError("split withdrawn or private members out of a public group")
             if len(members) > 1 and other.get("groupReason") != item.get("groupReason"):
                 raise ValueError("group requires one shared obligation, explanation and remedy")
+            if drafting:
+                choices = decisions[member].get("choices", [])
+                if (other["issues"] or other["fixes"] or (choices and choices[-1]["choice"] != "pending")
+                        or any(c.get("issue") for c in choices)):
+                    raise ValueError("a group member already has a filing choice or an upstream match: " + member)
 
 
 def apply(root, request, old, *, rows=None, repo=None, human=False):
@@ -172,7 +180,7 @@ def apply(root, request, old, *, rows=None, repo=None, human=False):
     for ident, (members, ch) in choice_by_subject.items():
         if any(choice_by_subject.get(m, (None, None))[1] != ch for m in members):
             raise ValueError("apply the same filing choice to every member of the group")
-    validate_groups(new, subjects)
+    validate_groups(new, subjects, choosing=choice_by_subject)
     return new
 
 

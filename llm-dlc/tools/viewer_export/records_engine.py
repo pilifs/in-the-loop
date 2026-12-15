@@ -790,7 +790,7 @@ class RecordsEngine:
                         del_list.append(("usage-day", key, batch_source["at"]))
             for rel, cursor in new_cursors.items():
                 self.store.set_file_cursor(rel, **cursor)
-            if issue_inputs is not None and coverage.get("issue") == "complete":
+            if issue_inputs is not None and iss_cov == "complete":
                 self.store._set_meta(db, "issue_mode", issue_mode)
                 self.store._set_meta_json(db, "issue_paths", sorted(issue_inputs.paths))
                 self.store._set_meta_json(db, "issue_sessions", sorted(issue_inputs.sessions))

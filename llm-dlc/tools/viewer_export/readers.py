@@ -696,6 +696,10 @@ def read_issues(
         # A previously public URL must still be addressable on a stale pin.
         # Retain its public project identity without disclosing replacement evidence.
         up = parse_upstream(row.get("url")) if public or cid in confirmation.PUBLIC_HISTORY else None
+        stale = row.get("needsReview", row.get("stale", False))
+        if stale:
+            public = False
+            links[cid] = {"parent": None, "fix": None}
         pr_obj = (
             {
                 "url": up["url"],
@@ -730,12 +734,12 @@ def read_issues(
         item: dict[str, Any] = {
             "id": cid,
             "pr": pr_obj,
-            "change": change_id(up) if up else None,
+            "change": change_id(up) if up and not stale else None,
             "section": finding_records.section(row),
             "statement": statement if public else "",
             "observed": obs_out,
             "links": {
-                "review": row.get("review"),
+                "review": None if stale else row.get("review"),
                 "evidence": links[cid]["fix"] or links[cid]["parent"],
             },
             "classification": None if decision else dec.get("classification"),
@@ -751,7 +755,7 @@ def read_issues(
                 row, links[cid], visible, inputs, session_lookup)
             if projected is not None:
                 item["assessment"] = projected
-        if include_dev_only:
+        if include_dev_only and not stale:
             item["claimId"] = row.get("claim")
             item["role"] = row.get("role")
             item["heading"] = _one_line(f"{row.get('kind', '')}: {row.get('shape', '')}")

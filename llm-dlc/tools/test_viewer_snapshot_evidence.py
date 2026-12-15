@@ -188,12 +188,28 @@ class Evidence(unittest.TestCase):
             },
             "decision": {"assessments": [{"proposal": {"date": "2026-12-14", "summary": "Positive claim", "public": True}}]},
         }
+        primary, other = sample_row["id"], "RC-1234567890"
+        members = [primary, other]
+        sample_row["confirmation"].update(primary=primary, members=members)
         downgraded = finding_records.public_assessment(
-            sample_row, {"parent": None, "fix": None}, {sample_row["id"]}, finding_records.Inputs(), None
+            sample_row, {"parent": None, "fix": None}, set(members), finding_records.Inputs(), None
         )
         self.assertEqual(downgraded["status"], "unresolved")
         self.assertEqual(downgraded["review"], "needs-review")
         self.assertEqual(downgraded["summary"], "Evidence changed. The earlier decision needs review.")
+        # Both public witnesses must still agree about their group. The viewer
+        # can count the surviving witness even when the primary lost its evidence.
+        receipts = dict.fromkeys(("parent", "fix"), PR + "runs/other.json")
+        sibling = dict(sample_row, id=other, evidence=receipts)
+        active = finding_records.public_assessment(sibling, receipts, set(members), finding_records.Inputs(), None)
+        self.assertEqual(active["status"], "external")
+        for result in (downgraded, active):
+            self.assertEqual((result["primary"], result["members"]), (primary, members))
+        # Actual removal takes precedence over retaining the primary alias.
+        private = finding_records.public_assessment(sibling, receipts, {other}, finding_records.Inputs(), None)
+        self.assertEqual((private["primary"], private["members"], private["status"]),
+                         (other, [other], "unresolved"))
+        self.assertNotIn(primary, wire.canonical_json(private))
 
     def test_prefix_collision_stops_ambiguous_identity(self):
         docs = {PR + suffix + "/review.json": {**review(), "url": "https://github.com/acme/demo/commit/"
