@@ -416,6 +416,8 @@ single-parent heads outside the canonical ancestry, workspaces and named refs.
 From integration, `sync.py writer land-candidate WORKSPACE|REV` selects one committed producer head.
 `--dry-run` previews that selection without trying the merge.
 [Merge preparation](llm-dlc/tools/writer_workspace.py) joins both trace inventories, merges findings by heading and the frozen queue journal by append order, and rerenders conflicted derived files.
+For the same admitted brief, [durable_brief.py](llm-dlc/tools/durable_brief.py) joins independent delivery events by ID and renders the notes and changelog in causal order.
+The reviewed head stays pinned. Conflicting events, changed definitions or competing updates to the same run or result collection stop the merge.
 The watcher uses `--prepare-on-conflict` for ad hoc landings and owns routine resolutions in a separate workspace pinned to both commits.
 It consults the producer or user when the changes require a choice of behavior.
 The watcher tests and commits the merge there and submits that committed head from integration.

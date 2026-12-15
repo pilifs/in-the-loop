@@ -274,6 +274,7 @@ def _check_render(folder, updates):
 
 def merge_candidate(root, expected, incoming, message):
     """Resolve the pinned parents in disposable scratch, never in a producer checkout."""
+    import durable_brief
     import merge_resolution as resolver
     import sync
     from writer_checks import Evidence
@@ -288,13 +289,29 @@ def merge_candidate(root, expected, incoming, message):
     }
     # jj can merge different lines of a single authored entry without flagging a conflict.
     base = authority.call("merge-base", *parents).decode().strip()
-    for path in (resolver.FINDINGS, resolver.queue_state.JOURNAL):
+    def briefs(rev):
+        names = authority.call("diff", "--name-only", "--no-renames", "-z", base, rev, "--",
+                               "briefs/accepted/*.md", "llm-dlc/loops/*.md")
+        return set(filter(None, names.decode().split("\0")))
+
+    shared = briefs(expected) & briefs(incoming)
+    for path in (resolver.FINDINGS, resolver.queue_state.JOURNAL, *sorted(shared)):
         def read(rev):
             member = RevisionPath(authority, rev) / path
             return member.read_bytes() if member.is_file() else None
 
         before, left, right = map(read, (base, *parents))
         if left == right or before in (left, right):
+            continue
+        if path in shared:
+            if not before or not durable_brief.is_durable_text(before.decode()):
+                continue  # ordinary Markdown still uses jj's source merge
+            if left is None or right is None:
+                raise WriterError(f"competing deletion at {path}")
+            try:
+                updates[path] = durable_brief.merge_deliveries(before.decode(), left.decode(), right.decode())
+            except (durable_brief.Problem, ValueError, TypeError, KeyError, AttributeError) as exc:
+                raise WriterError(f"cannot reconcile brief deliveries at {path}: {exc}") from None
             continue
         if left is None or right is None:
             raise WriterError(f"competing deletion at {path}")

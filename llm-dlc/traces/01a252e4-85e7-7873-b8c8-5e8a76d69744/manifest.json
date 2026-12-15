@@ -13,26 +13,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-15T17:24:09.233Z",
-  "duration_seconds": 668351,
+  "ended": "2026-12-15T17:25:31.263Z",
+  "duration_seconds": 668433,
   "stats": {
     "turns": 74,
-    "api_calls": 3515,
-    "tool_calls": 6964,
+    "api_calls": 3523,
+    "tool_calls": 6981,
     "tool_errors": 121,
     "compactions": 11,
     "peak_context_tokens": 550152,
     "usage": {
-      "input_tokens": 7374429,
-      "output_tokens": 1251064,
-      "cache_read_input_tokens": 1007687800,
+      "input_tokens": 7380430,
+      "output_tokens": 1253746,
+      "cache_read_input_tokens": 1009786537,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3548,
-    "exec": 3218,
-    "apply_patch": 68,
+    "Bash": 3556,
+    "exec": 3226,
+    "apply_patch": 69,
     "send_message": 63,
     "followup_task": 26,
     "wait": 19,
@@ -52,7 +52,9 @@
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/writer_commit.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/writer_projections.py",
     "~/.cache/in-the-loop/writer-tmp/review-unit.12tjHgqO/llm-dlc/tools/writer_runs.py",
+    "~/code/in-the-loop-brief-record-merge/ARCHITECTURE.md",
     "~/code/in-the-loop-brief-record-merge/llm-dlc/tools/durable_brief.py",
+    "~/code/in-the-loop-brief-record-merge/llm-dlc/tools/test_durable_brief.py",
     "~/code/in-the-loop-brief-record-merge/llm-dlc/tools/writer_workspace.py",
     "~/code/in-the-loop-viewer-contract-pin/llm-dlc/tools/test_viewer_export_protocol.py",
     "~/code/in-the-loop-viewer-export/llm-dlc/tools/test_viewer_export_integration.py",
@@ -269,24 +271,24 @@
     {
       "index": 11,
       "started": "2026-12-15T08:46:13.343Z",
-      "ended": "2026-12-15T17:24:09.233Z",
+      "ended": "2026-12-15T17:25:31.263Z",
       "turns": 3,
-      "api_calls": 143,
+      "api_calls": 151,
       "usage": {
-        "input_tokens": 251593,
-        "output_tokens": 57446,
-        "cache_read_input_tokens": 23788376,
+        "input_tokens": 257594,
+        "output_tokens": 60128,
+        "cache_read_input_tokens": 25887113,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 259955
+      "peak_context_tokens": 265789
     }
   ],
   "log": {
-    "sha256": "288f97e6ae00a84c9261d89d2a2769a7f29e2f18c2ba161dfeac220f634e2b39",
-    "bytes": 44668888,
-    "lines": 27870,
+    "sha256": "1010922c99a073d4859d38caff52ec99b28660636c87dc810df90c222376a801",
+    "bytes": 44729361,
+    "lines": 27943,
     "gzip_bytes": null,
-    "cutId": "fdcf274f4eaf75f93519e04c916c579742636c2c55ec61045d8a46e728553d3e",
+    "cutId": "5ce1790e1197f312d325ca0aa3e5d9841d6bbf1db7bf1b11668801ebc51ffdb4",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2643,6 +2645,14 @@
       "summary": "Record the reviewed brief maintenance-operations",
       "body": "Admit revision 2 of maintenance-operations with its frozen plan and queue decision.",
       "log_sha256": "288f97e6ae00a84c9261d89d2a2769a7f29e2f18c2ba161dfeac220f634e2b39"
+    },
+    {
+      "change_id": "lnkokoprxllwuqvlpmutomlqmtrwtzuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge independent brief deliveries at the reviewed head",
+      "body": "A watcher recording a launch and a reviewer adding notes can both change one durable brief. Join the applied events, annotations and changelog by event ID, retaining causal order and the one-sided launch records. Require a matching canonical definition and refuse incompatible edits. The queue still admits only the exact reviewed head.\n\nRehearsed the writer merge of 3669cfe8 into 83cec098. The resulting proof-backlog brief matches 76e5505d byte for byte, with 11 events, 3 runs and 2 annotations. Scoped ownership and integrity passed across 22 commits and 21 bindings. Five focused tests and the test inventory lint passed.",
+      "log_sha256": "1010922c99a073d4859d38caff52ec99b28660636c87dc810df90c222376a801"
     }
   ],
   "logs": {
@@ -2736,6 +2746,15 @@
       "gzip_bytes": 1099294,
       "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/0fe7979e154bd3998c7ef5d320842661d937820e86568969f161cb9899e23f55.jsonl.gz"
     },
+    "1010922c99a073d4859d38caff52ec99b28660636c87dc810df90c222376a801": {
+      "bytes": 44729361,
+      "lines": 27943,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5ce1790e1197f312d325ca0aa3e5d9841d6bbf1db7bf1b11668801ebc51ffdb4",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
     "11770ba1cb6496f29aff20472d16a2767b3dcf3c448a2531b34dceb6e3a10269": {
       "bytes": 17824944,
       "lines": 10116,
@@ -2808,6 +2827,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa9e57112540fb68d501843ba1ee1c733b68344d0463b1d5ef822eea509e4995",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "288f97e6ae00a84c9261d89d2a2769a7f29e2f18c2ba161dfeac220f634e2b39": {
+      "bytes": 44668888,
+      "lines": 27870,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fdcf274f4eaf75f93519e04c916c579742636c2c55ec61045d8a46e728553d3e",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     },
@@ -3770,15 +3798,6 @@
       "lines": 1978,
       "gzip_bytes": 695911,
       "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/fc522e7e9ff5a6591a744339247a7acd0fa5b3255219d9db45149eb1cb6826d2.jsonl.gz"
-    },
-    "288f97e6ae00a84c9261d89d2a2769a7f29e2f18c2ba161dfeac220f634e2b39": {
-      "url": null,
-      "bytes": 44668888,
-      "lines": 27870,
-      "gzip_bytes": null,
-      "cutId": "fdcf274f4eaf75f93519e04c916c579742636c2c55ec61045d8a46e728553d3e",
-      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
-      "generation": 1
     }
   },
   "redaction_policy": 11,

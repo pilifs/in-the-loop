@@ -342,6 +342,28 @@ class FormatDigestAndValidation(unittest.TestCase):
             )
         self.assertTrue(any("effort" in c["field"] for c in ctx.exception.conflicts))
 
+    def test_review_notes_merge_with_launch_without_changing_reviewed_inputs(self):
+        base = _sample_doc()
+        launch, _ = durable_brief.deliver_event(base, {
+            "eventId": "launch", "kind": "run-recorded", "at": "2026-12-15T16:08:27Z",
+            "payload": {"phase": "review", "runId": "review", "status": "started"}})
+        reviewed, _ = durable_brief.add_review_notes(base, "review", "Checked", "2026-12-15T16:15:49Z")
+        expected, _ = durable_brief.add_review_notes(launch, "review", "Checked", "2026-12-15T16:15:49Z")
+
+        def merge(a, b):
+            return durable_brief.merge_deliveries(base["raw"], a["raw"], b["raw"])
+
+        self.assertEqual(merge(launch, reviewed), expected["raw"])
+        self.assertEqual(merge(reviewed, launch), expected["raw"])
+        self.assertEqual(merge(expected, reviewed), expected["raw"])
+        changed = copy.deepcopy(reviewed)
+        changed["delivery"]["annotations"][0]["text"] = "different content under the same event ID"
+        changed["raw"] = durable_brief.render(changed)
+        with self.assertRaises(durable_brief.ConflictError):
+            merge(expected, changed)
+        with self.assertRaises(durable_brief.ConflictError):
+            merge(launch, _sample_doc(body="Different instructions."))
+
     def test_idempotent_and_causal_delayed_event_delivery(self):
         doc = _sample_doc(brief_id="delivery-order")
         corr = {
