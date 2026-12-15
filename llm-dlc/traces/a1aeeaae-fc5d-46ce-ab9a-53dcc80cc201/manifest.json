@@ -12,29 +12,34 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-15T07:38:11.597Z",
-  "ended": "2026-12-15T08:37:04.534Z",
-  "duration_seconds": 3533,
+  "ended": "2026-12-15T09:07:23.999Z",
+  "duration_seconds": 5352,
   "stats": {
-    "turns": 8,
-    "api_calls": 146,
-    "tool_calls": 145,
+    "turns": 11,
+    "api_calls": 224,
+    "tool_calls": 229,
     "tool_errors": 1,
-    "compactions": 0,
-    "peak_context_tokens": 388523,
+    "compactions": 1,
+    "peak_context_tokens": 464897,
     "usage": {
-      "input_tokens": 300,
-      "output_tokens": 120851,
-      "cache_read_input_tokens": 39799091,
-      "cache_creation_input_tokens": 369368
+      "input_tokens": 460,
+      "output_tokens": 188314,
+      "cache_read_input_tokens": 59234858,
+      "cache_creation_input_tokens": 627957
     }
   },
   "tools": {
-    "Bash": 139,
-    "Edit": 4,
+    "Bash": 215,
+    "Edit": 12,
     "TaskStop": 1,
     "ToolSearch": 1
   },
   "files_touched": [
+    "~/code/in-the-loop-setup-review-fixes-2/jobs/case_task.py",
+    "~/code/in-the-loop-setup-review-fixes-2/jobs/setup.py",
+    "~/code/in-the-loop-setup-review-fixes-2/jobs/test_case_task.py",
+    "~/code/in-the-loop-setup-review-fixes-2/jobs/test_setup.py",
+    "~/code/in-the-loop-setup-review-fixes-2/llm-dlc/tools/test_single_run.py",
     "~/code/in-the-loop-setup-review-fixes/jobs/readiness.py",
     "~/code/in-the-loop-setup-review-fixes/llm-dlc/operating-notes.md",
     "~/code/in-the-loop-setup-review-fixes/llm-dlc/tools/prune_workspaces.py"
@@ -43,24 +48,38 @@
     {
       "index": 0,
       "started": "2026-12-15T07:38:11.597Z",
-      "ended": "2026-12-15T08:37:04.534Z",
-      "turns": 8,
-      "api_calls": 146,
+      "ended": "2026-12-15T08:48:06.047Z",
+      "turns": 10,
+      "api_calls": 171,
       "usage": {
-        "input_tokens": 300,
-        "output_tokens": 120851,
-        "cache_read_input_tokens": 39799091,
-        "cache_creation_input_tokens": 369368
+        "input_tokens": 352,
+        "output_tokens": 141962,
+        "cache_read_input_tokens": 50313512,
+        "cache_creation_input_tokens": 444385
       },
-      "peak_context_tokens": 388523
+      "peak_context_tokens": 464897
+    },
+    {
+      "index": 1,
+      "started": "2026-12-15T08:48:06.852Z",
+      "ended": "2026-12-15T09:07:23.999Z",
+      "turns": 1,
+      "api_calls": 53,
+      "usage": {
+        "input_tokens": 108,
+        "output_tokens": 46352,
+        "cache_read_input_tokens": 8921346,
+        "cache_creation_input_tokens": 183572
+      },
+      "peak_context_tokens": 204837
     }
   ],
   "log": {
-    "sha256": "f29981a6bf6ed1c6b8d4444c9dd77cd5b10e84300ca16feb6f14c7be402b9a86",
-    "bytes": 1011251,
-    "lines": 689,
+    "sha256": "2c994d380c2084967c5076059bc9fa0f7cf3e3d05a810c76d5faf421f848ad7b",
+    "bytes": 1551553,
+    "lines": 1105,
     "gzip_bytes": null,
-    "cutId": "4d71a210dd0e79468cc579a0fcba184bfb16449c58e8724c888e89c2e9622ff9",
+    "cutId": "6e64148368ad706785ae12b244db72061efcb8d7399808afdae1b120fa1a48b4",
     "generation": 1,
     "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201"
   },
@@ -97,6 +116,14 @@
       "summary": "Record advance setup activity",
       "body": "Record only the selected preparations. The ordinary queue retains its turn.",
       "log_sha256": "f29981a6bf6ed1c6b8d4444c9dd77cd5b10e84300ca16feb6f14c7be402b9a86"
+    },
+    {
+      "change_id": "mzysuukkqpqurqlomvrxslvquutvmmty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix defects found reviewing the setup slices b9723a20ea..58afd70b24",
+      "body": "Multi-release exact sources (Slice 4.3): jobs/case_task.py from_sources passed a module's versioned roots (src/main/java11/...) to the same javac call as its base root, so every class a versioned root overrides was a duplicate class and the step failed. Each versioned root is now compiled on its own, with --release N against the base classes, into META-INF/versions/N/; the archive's manifest says Multi-Release: true, and exactSources.multiRelease counts the files per release. A JDK older than the highest release stops the step by name. The new tool-tier test (AStep.test_from_sources_compiles_a_multi_release_root_apart_into_its_versions_folder) fails on the old code with 'duplicate class: g.Reader'.\n\nInput-lock fallback (Slice 5.2): read_lock's fallback for a lagging queue view held the pins.json and released-*.json bytes only to the digest the lock itself names, and read them from the working copy, where both can be edited, so a lock and a pins.json edited together were accepted. The bytes are now held to the digest the job's own result.json recorded (staged, collected, or at HEAD), as output_of and as_written do, and with no result of the job in the checkout the fallback takes nothing. The test now lays the result and checks that such an edit is refused; the old code accepts it.\n\nSetup-wait gate (Slice 5.2): single_run.setup_wait_gate and families.stand counted every unsettled row of the batch a setup agent waits on, including a job the queue cannot find and one waiting for an answer the user owes. Neither settles by itself, so the setup run could never be continued: start refused without --force, and the queue's stand said 'jobs' for ever. Both now ask the new queue_keeping.setup_wait, which says 'jobs' only while a job can still settle by itself and 'watcher' otherwise. The new unit test fails on the old code.\n\nVerified: each new or changed test fails on the reviewed code and passes with the fix. test_costs.py run --changed passed 152 of 152 suites, and test_costs.py lint is clean (two new rows spliced into lib/tests/costs.json).",
+      "log_sha256": "2c994d380c2084967c5076059bc9fa0f7cf3e3d05a810c76d5faf421f848ad7b"
     }
   ],
   "logs": {
@@ -124,6 +151,15 @@
       "lines": 689,
       "gzip_bytes": null,
       "cutId": "4d71a210dd0e79468cc579a0fcba184bfb16449c58e8724c888e89c2e9622ff9",
+      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
+      "generation": 1
+    },
+    "2c994d380c2084967c5076059bc9fa0f7cf3e3d05a810c76d5faf421f848ad7b": {
+      "url": null,
+      "bytes": 1551553,
+      "lines": 1105,
+      "gzip_bytes": null,
+      "cutId": "6e64148368ad706785ae12b244db72061efcb8d7399808afdae1b120fa1a48b4",
       "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
       "generation": 1
     }

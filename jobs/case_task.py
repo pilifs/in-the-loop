@@ -2004,15 +2004,41 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
             made.append(target)
     classes = work / "classes"
     classes.mkdir()
-    (work / "sources.txt").write_text("\n".join(str(p) for p in [*sources, *made]) + "\n")
-    flags = ["--release", str(release)] if release else []
-    if release and release_of(java_home)["feature"] == 8:
-        flags = ["-source", str(release), "-target", str(release)]
-    cmd = [java_home / "bin/javac", *flags, "-proc:none", "-g", "-parameters", "-nowarn", "-encoding", "UTF-8",
-           "-d", classes, *(["-cp", os.pathsep.join(str(j) for j in sorted(jars.glob("*.jar")))] if any(jars.glob("*.jar")) else []), f"@{work / 'sources.txt'}"]
-    print("javac: " + " ".join(str(c) for c in cmd)[:2000])
-    sys.stdout.flush()
-    code = run(cmd, cwd=module).returncode
+    # A multi-release module's versioned roots (`src/main/java11/...`) hold classes of the same names as its base
+    # root's, which they override from that release on: in one javac call with the base each such class is a
+    # duplicate. Each root is compiled on its own instead, with `--release N` against the base's classes, into the
+    # archive's `META-INF/versions/N/`, as the project's build lays it out, and the archive says it is multi-release.
+    versioned: dict[int, list[Path]] = {}
+    base_sources = []
+    for p in sources:
+        at = re.search(r"(?:^|/)src/main/java([1-9][0-9]*)/", next((p.relative_to(b).as_posix() for b in (root, root.resolve()) if p.is_relative_to(b)), p.as_posix()))
+        (versioned.setdefault(int(at[1]), []) if at else base_sources).append(p)
+    feature = release_of(java_home)["feature"]
+    if versioned and feature < max(versioned):
+        raise Stop(f"the multi-release source root(s) for release(s) {sorted(versioned)} need a JDK of release {max(versioned)} or later; "
+                   f"the step's javac is release {feature}")
+    dependency_jars = [str(j) for j in sorted(jars.glob("*.jar"))]
+    code = 0
+    if base_sources or made:
+        (work / "sources.txt").write_text("\n".join(str(p) for p in [*base_sources, *made]) + "\n")
+        flags = ["--release", str(release)] if release else []
+        if release and feature == 8:
+            flags = ["-source", str(release), "-target", str(release)]
+        cmd = [java_home / "bin/javac", *flags, "-proc:none", "-g", "-parameters", "-nowarn", "-encoding", "UTF-8",
+               "-d", classes, *(["-cp", os.pathsep.join(dependency_jars)] if dependency_jars else []), f"@{work / 'sources.txt'}"]
+        print("javac: " + " ".join(str(c) for c in cmd)[:2000])
+        sys.stdout.flush()
+        code = run(cmd, cwd=module).returncode
+    for n in sorted(versioned):
+        if code:
+            break
+        listed = work / f"sources-{n}.txt"
+        listed.write_text("\n".join(str(p) for p in versioned[n]) + "\n")
+        cmd = [java_home / "bin/javac", "--release", str(n), "-proc:none", "-g", "-parameters", "-nowarn", "-encoding", "UTF-8",
+               "-d", classes / "META-INF/versions" / str(n), "-cp", os.pathsep.join([str(classes), *dependency_jars]), f"@{listed}"]
+        print(f"javac (release {n}): " + " ".join(str(c) for c in cmd)[:2000])
+        sys.stdout.flush()
+        code = run(cmd, cwd=module).returncode
     print(f"build-exit={code}")
     for name in main_modules:
         resources = root / name / "src/main/resources"
@@ -2020,6 +2046,12 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
             if any((classes / p.relative_to(resources)).exists() for p in resources.rglob("*") if p.is_file()):
                 raise Stop("changed modules contain conflicting resources")
             shutil.copytree(resources, classes, dirs_exist_ok=True)
+    if versioned and code == 0:
+        manifest = classes / "META-INF/MANIFEST.MF"
+        text = manifest.read_text(errors="replace") if manifest.is_file() else "Manifest-Version: 1.0\n"
+        if not re.search(r"(?im)^Multi-Release:\s*true\s*$", text):
+            text = text.rstrip("\r\n") + "\nMulti-Release: true\n\n"
+        manifest.write_text(text)
     side = "fix" if step == "source-fix" else "parent"
     keep = Path(os.environ.get("CASE_JARS_TO") or out / "artifacts") / side
     shutil.rmtree(keep, ignore_errors=True)
@@ -2049,6 +2081,7 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
         **({"subsetFiles": [p.relative_to(root.resolve()).as_posix() for p in sources]} if evidence_class == "source-subset" else {}),
         "generated": [p.relative_to(generated).as_posix() for p in made], "dependencies": [f"{d['groupId']}:{d['artifactId']}:{d['version']}" for d in stated],
         **({"sourceJars": extra_jar_names} if extra_jar_names else {}),
+        **({"multiRelease": {str(n): len(versioned[n]) for n in sorted(versioned)}} if versioned else {}),
         "conditions": conditions}
     kept["profile"] = profile
     (out / f"artifacts-{side}.json").write_text(json.dumps(kept, indent=1, sort_keys=True) + "\n")

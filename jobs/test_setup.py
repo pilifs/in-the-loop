@@ -1750,9 +1750,26 @@ class ScopedSetupRecord(unittest.TestCase):
             }
             (root / folder / "input-lock.json").write_text(json.dumps(lock, indent=1) + "\n")
             stale_view = {"jobs": [{"id": "job-pin-1", "state": "queued"}], "runner": {}}
+            result = root / "verification/results/job-pin-1/result.json"
             with unittest.mock.patch.object(setup, "ROOT", root):
+                # With no result of the job in this checkout, nothing says what it wrote: the lock is not taken.
+                with self.assertRaisesRegex(setup.Problem, "has written no "):
+                    setup.read_lock(req, f"{folder}/request.json", stale_view)
+                result.parent.mkdir(parents=True)
+                result.write_text(json.dumps({"id": "job-pin-1", "status": "passed", "outputs": [{"path": f"{folder}/pins.json", "sha256": setup.sha256(pins_raw)}]}))
                 got = setup.read_lock(req, f"{folder}/request.json", stale_view)
                 self.assertEqual(got, lock)
+                # The applied pins.json and the lock edited together, the lock's digest made to match the edited
+                # bytes: the job's own result still records what it wrote, and the pair is refused.
+                edited = {**pins, "entries": [{**pins["entries"][0], "mirror": "edited"}]}
+                edited_raw = (json.dumps(edited, indent=1) + "\n").encode()
+                (root / folder / "pins.json").write_bytes(edited_raw)
+                (root / folder / "input-lock.json").write_text(json.dumps({**lock, "entries": edited["entries"],
+                                                                           "from": [{**lock["from"][0], "sha256": setup.sha256(edited_raw)}]}, indent=1) + "\n")
+                with self.assertRaisesRegex(setup.Problem, "has written no "):
+                    setup.read_lock(req, f"{folder}/request.json", stale_view)
+                (root / folder / "pins.json").write_bytes(pins_raw)
+                (root / folder / "input-lock.json").write_text(json.dumps(lock, indent=1) + "\n")
                 # Tampering with input-lock.json is still refused even under a stale view.
                 bad_lock = {**lock, "entries": [{"id": "source:s", "kind": "git-mirror", "name": "s", "mirror": "tampered", "how": "held", "url": "https://github.com/o/r.git"}]}
                 (root / folder / "input-lock.json").write_text(json.dumps(bad_lock, indent=1) + "\n")

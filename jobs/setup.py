@@ -2168,9 +2168,34 @@ def lock_problems(lock) -> list[str]:
     return found
 
 
+def _recorded_output_digest(job_id: str, path: str) -> str | None:
+    """The digest the job's own result recorded for `path` when the runner captured it, from whichever copy of its
+    `result.json` this checkout holds (staged, collected in the working copy, or at HEAD)."""
+    folders = result_folders(job_id)
+    copies = [ROOT / "verification/.state/results" / job_id / "result.json", *(ROOT / f / "result.json" for f in folders)]
+    raws = [c.read_bytes() for c in copies if c.is_file()]
+    raws += [raw for f in folders if (raw := shown("HEAD", f"{f}/result.json")) is not None]
+    for raw in raws:
+        try:
+            said = json.loads(raw)
+        except ValueError:
+            continue
+        if not isinstance(said, dict) or said.get("id") not in (None, job_id):
+            continue
+        output = next((o for o in said.get("outputs") or [] if isinstance(o, dict) and o.get("path") == path), None)
+        if output and output.get("sha256"):
+            return output["sha256"]
+    return None
+
+
 def _locate_pinned_output(job_id: str, path: str, expected_sha: str) -> bytes | None:
     """Locate output bytes for a pinned job (`pins.json` or `released-*.json`) matching `expected_sha` directly on
-    disk, in staged results, or in git HEAD when `queue_view()` transiently lags right after `setup.py lock`."""
+    disk, in staged results, or in git HEAD when `queue_view()` transiently lags right after `setup.py lock`.
+    The lock's own digest is not enough: a passed job's output is applied to the working copy, where a hand can
+    reach it, and so can the lock's. The bytes are held, as `as_written` holds them, to the digest the job's own
+    result recorded, and nothing is found where no result of the job says what it wrote."""
+    if _recorded_output_digest(job_id, path) != expected_sha:
+        return None
     candidates: list[Path] = [
         ROOT / path,
         ROOT / "verification/.state/results" / job_id / "outputs" / path,
@@ -2193,8 +2218,9 @@ def _locate_pinned_output(job_id: str, path: str, expected_sha: str) -> bytes | 
 
 
 def _verify_lock_against_disk(request: dict, request_path: str, lock: dict) -> bool:
-    """Cryptographically verify an already-composed `input-lock.json` directly against its SHA-256-matched pin and
-    released-input outputs when `queue_view()` transiently reports the pin job as unsettled right after `lock`."""
+    """Verify an already-composed `input-lock.json` directly against its pin and released-input outputs, each held
+    to the digest its job's own result recorded, when `queue_view()` transiently reports the pin job as unsettled
+    right after `lock`."""
     asked = inputs_digest(request)
     if (lock.get("request") or {}).get("inputs") != asked or lock.get("state") != "pinned":
         return False
