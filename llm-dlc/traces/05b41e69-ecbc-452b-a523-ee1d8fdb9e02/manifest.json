@@ -1,0 +1,85 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "05b41e69-ecbc-452b-a523-ee1d8fdb9e02",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `llm-dlc/loops/boot-u01-u05-archives.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`, whose c",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.347"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-15T06:07:46.701Z",
+  "ended": "2026-12-15T06:09:43.366Z",
+  "duration_seconds": 117,
+  "stats": {
+    "turns": 1,
+    "api_calls": 22,
+    "tool_calls": 23,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 109970,
+    "usage": {
+      "input_tokens": 44,
+      "output_tokens": 9546,
+      "cache_read_input_tokens": 1879358,
+      "cache_creation_input_tokens": 96079
+    }
+  },
+  "tools": {
+    "Bash": 23
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-15T06:07:46.701Z",
+      "ended": "2026-12-15T06:09:43.366Z",
+      "turns": 1,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 44,
+        "output_tokens": 9546,
+        "cache_read_input_tokens": 1879358,
+        "cache_creation_input_tokens": 96079
+      },
+      "peak_context_tokens": 109970
+    }
+  ],
+  "log": {
+    "sha256": "4288fcd82982273eba10ade49bc6e4007d7c9d76c081a1c1536c3743c2679b74",
+    "bytes": 213902,
+    "lines": 98,
+    "gzip_bytes": null,
+    "cutId": "5a662cb24fd4217cb831b5c9176012f11514ea038eda2fe803af07e785119c6c",
+    "generation": 1,
+    "stream": "05b41e69-ecbc-452b-a523-ee1d8fdb9e02"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wypzrpwouutrykytxxvpyzzqqxwuttnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Setup request and pin job for boot-u01-u05-archives (verification pending)",
+      "body": "One setup request for the five Spring Boot ZIP-reader pull requests of llm-dlc/loops/boot-u01-u05-archives.md (U01 #52253, U02 #52299, U03 #52298, U04 #52254, U05 #52255): both pins of each, the task template landed-tests at tests-run with the runtime closure of loader/spring-boot-loader, resolved from the S batch's mirror on this machine, then Maven Central, the Gradle plugin portal and repo.spring.io. Seven of the eight distinct commits are not yet in the bare mirror, so the pin job fetches them. Two judgment calls are recorded (no routing index or comparison registration; the module and level).\n\nPin job: 20261215-060922-boot-u01-u05-archive-pin-c9f3e62b (batch boot-u01-u05-archives-pin).",
+      "log_sha256": "4288fcd82982273eba10ade49bc6e4007d7c9d76c081a1c1536c3743c2679b74"
+    }
+  ],
+  "logs": {
+    "4288fcd82982273eba10ade49bc6e4007d7c9d76c081a1c1536c3743c2679b74": {
+      "url": null,
+      "bytes": 213902,
+      "lines": 98,
+      "gzip_bytes": null,
+      "cutId": "5a662cb24fd4217cb831b5c9176012f11514ea038eda2fe803af07e785119c6c",
+      "stream": "05b41e69-ecbc-452b-a523-ee1d8fdb9e02",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

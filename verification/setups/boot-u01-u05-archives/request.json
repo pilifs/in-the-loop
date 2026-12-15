@@ -1,0 +1,189 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "boot-u01-u05-archives",
+  "created": "2026-12-15T06:09:22+00:00",
+  "title": "Setup for boot-u01-u05-archives: both pins of five merged Spring Boot pull requests to the nested-jar ZIP reader, built with the runtime closure of loader/spring-boot-loader, and their landed ZipContentTests run at the fix and at the parent",
+  "askedBy": "the setup agent of llm-dlc/loops/boot-u01-u05-archives.md (Claude Opus 5.5), following the /run-setup skill's steps",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "sources": [
+    {
+      "name": "spring-boot",
+      "url": "https://github.com/spring-projects/spring-boot.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git"
+    }
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign, as in spring-03-boot: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the Gradle distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "BOOTU01_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "cases": [
+    {
+      "case": "U01",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52253",
+      "revisions": {
+        "parent": "f1bbcc46885e5355368e45b8786538004328d666",
+        "fix": "686fa06c0e1d285a87dc13c8669f04b1fb7716f3"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "loader/spring-boot-loader"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "U02",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52299",
+      "revisions": {
+        "parent": "1ddecc2ae6b619886f44021a713df4e568d61dfe",
+        "fix": "b6f10bcb78056d3e7e821acdc5eff9ed8a9ce09c"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "loader/spring-boot-loader"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "U03",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52298",
+      "revisions": {
+        "parent": "e0b90288665c06d4bead5624c61a32c2fa495895",
+        "fix": "0ca82d92a8be36c463f562d0739e5fa8952cf7bc"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "loader/spring-boot-loader"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "U04",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52254",
+      "revisions": {
+        "parent": "0ca82d92a8be36c463f562d0739e5fa8952cf7bc",
+        "fix": "1ddecc2ae6b619886f44021a713df4e568d61dfe"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "loader/spring-boot-loader"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "U05",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52255",
+      "revisions": {
+        "parent": "5b1c53df9816de2afbab721bcdbb6f7f092d5c0b",
+        "fix": "7814f5327a8ee30be2012969b579c64eb18d6355"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "loader/spring-boot-loader"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    }
+  ],
+  "tools": []
+}

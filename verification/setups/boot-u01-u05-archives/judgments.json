@@ -1,0 +1,14 @@
+[
+  {
+    "by": "setup agent of boot-u01-u05-archives (Claude Opus 5.5)",
+    "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels U01-U05",
+    "why": "The brief is a Brief Workflow entry of kind pull-requests (queue journal 2026-12-14T13:15:08Z, added with generate=none), identical to the run input ac477575, not a Proof Workflow brief or an imported whole brief: it has no .routing.json sibling in the repository, and the pack's optional whole-brief import (boot-u01-u05-archives.import.json) was not used. Its line about registering missing comparisons applies to an imported whole brief. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares the pins and tasks by case label, as spring-03-boot did.",
+    "at": "2026-12-15T06:09:38+00:00"
+  },
+  {
+    "by": "setup agent of boot-u01-u05-archives (Claude Opus 5.5)",
+    "what": "Every case uses the task template at tests-run with the runtime closure of loader/spring-boot-loader",
+    "why": "All five landings change org.springframework.boot.loader.zip (ZipContent, and for U05 ZipEndOfCentralDirectoryRecord) in loader/spring-boot-loader, and each changes ZipContentTests, so the template runs a landed regression class at the fix and, where the parent holds it, at the parent. The brief asks for the original module on each side with an independently compiled caller, the ordered classpath and artifact digests; the closure keeps the module jar and its resolved runtime scope by digest. Read a caller's class path with python3 jobs/classpath.py write RECEIPT --module loader/spring-boot-loader, never by hand. U03's fix and U04's parent are the same commit (0ca82d92), as are U04's fix and U02's parent (1ddecc2a); each case is still built in its own task, as the brief asks reuse only where pins and inputs match.",
+    "at": "2026-12-15T06:09:38+00:00"
+  }
+]
