@@ -789,6 +789,26 @@ change `nlmuwworrxlt` · [log `1b4945316cf6`](https://terminalvalue.net/raw-trac
 
 Jobs: 20261215-010323-resolve-002f936aa5fe-d03-build-the-jars, 20261215-010323-resolve-09163a30e1f1-d08-build-the-jars, 20261215-010323-resolve-18f5cac7bc84-d04-build-the-jars, 20261215-010323-resolve-2129c0796118-d01-build-the-jars, 20261215-010323-resolve-3ec7efccd615-d02-build-the-jars, 20261215-010323-resolve-4bde3ec916a0-d10-build-the-jars, 20261215-010323-resolve-5655c28e9cdd-d09-build-the-jars, 20261215-010323-resolve-b757d6487270-d06-build-the-jars, 20261215-010323-resolve-c256ac187dfe-d07-build-the-jars, 20261215-010323-resolve-e4a9536c96d9-d05-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: 002f936aa5fe for 20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4; 09163a30e1f1 for 20261215-005647-spring-05-data-d08-landed-tests-ce48a2bc; 18f5cac7bc84 for 20261215-005647-spring-05-data-d04-landed-tests-5b1ec5e1; 2129c0796118 for 20261215-005647-spring-05-data-d01-landed-tests-2d4d82b0; 3ec7efccd615 for 20261215-005647-spring-05-data-d02-landed-tests-dfda3534; 4bde3ec916a0 for 20261215-005647-spring-05-data-d10-landed-tests-d85b2896; 5655c28e9cdd for 20261215-005647-spring-05-data-d09-landed-tests-0989117f; b757d6487270 for 20261215-005647-spring-05-data-d06-landed-tests-3f995727; c256ac187dfe for 20261215-005647-spring-05-data-d07-landed-tests-dfd2f54b; e4a9536c96d9 for 20261215-005647-spring-05-data-d05-landed-tests-98b90f53. Admitted by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.
 
+### Harden early-setup permit handover, recovery, resolution and export
+
+change `quysoqlkzusk` · [log `e3692d8a5f59`](https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/e3692d8a5f593079eadb97db57e1b385b7692c3fe43419ad743c35b836156551.jsonl.gz)
+
+Fix permit revocation during foreground family turn handover by allowing on-disk enabled preparations to promote across lanes in turn() and refreshing the family gate after Working.save(). Allow next --finished RUN to fall through to setup-land after adoption instead of short-circuiting as alreadyFinished, settle open ledger phases and host budget on preparation --skip, and verify controller ownership and non-dead-letter status on preparation --retry.
+
+Exclude quiescent dead-lettered preparations from occupying maxEarlySetups and maxPreparedAhead slots, skip past uncommitted briefs during candidate scans, sanitize generated prep run names, exclude deleted setup-record.json files (--diff-filter=ACMR) and symlinks in _ready_files() and early_setup.inputs(), guard early-setup-* workspaces in writer_workspace.land_candidate() and check_selection(), and strip earlySetup in legacy generated_settings().
+
+In jobs/pipeline.py, reject malformed early-setup consumers without downgrading them to untagged resolutions, preserve assembly_records scopes across mixed normal consumers, catch empty readiness label lists in foreground_resolutions(), and apply a consistent gate snapshot and earlyReason labels in the runner loop. Keep draining early setups visible in viewer_export/live.py, check dead-letter entries for default queue.earlySetup limits in readers.py, show early-setup status in brief_queue.py list/status, and add llm-dlc/early-setup.md to test_architecture.py PAGES.
+
+Verified 149/149 changed unit test files (2,076 tests executed, 0 failures), 105/105 focused early-setup/gate/lifecycle/intake/architecture tests, 12/12 writer tool-tier tests, test_costs.py lint, retired.py check, and codex/agy instruction parity.
+
+### Recheck setup and family ownership when claiming work
+
+change `szvtsxktrywt` · [log `1925d7691ea3`](https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/1925d7691ea30edf4beb2f9151156970f622b6fe3b0851de3d7fc40a45aef723.jsonl.gz)
+
+Publish foreground priority after the queue saves its turn. Recheck family permissions under the runner lock and keep a parked consumer from owning an active job's shared readiness resolution. Count the same set-aside controllers in scheduling and status. Recover a session even when its first leg has already ended and keep draining setups visible in the Viewer.
+
+All 2,647 affected tests passed across 149 Python files. Extended in-process regressions cover a late park, mixed readiness owners, an interrupted turn and a set-aside controller. The isolated writer rehearsal continued a private setup, retried an interrupted landing by name and delivered its notes once.
+
 ### Record the watcher’s decisions and queue log for spring-05-data
 
 change `nqrkkqwlklnk` · [log `acbea5db3856`](https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/acbea5db38569bbe11f66385fb8237bd5666e2d76b88d55045a225577536040e.jsonl.gz)
