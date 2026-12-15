@@ -468,10 +468,62 @@ def blockers(positions):
 PRODUCT=read(HERE/"product.json")
 
 
+def public_controls(index, work):
+    """Join independently collected JVM observations to registered points, by question and side."""
+    for p in index["positions"]:
+        public = index["jobs"].get(p.get("publicJob"))
+        if not public or not public.get("histories"):
+            continue
+        name, = [n for n in public["outputs"] if n.endswith("/observations.json")]
+        path = work/public["path"]/"outputs"/name
+        check(digest(path) == public["outputs"][name], path)
+        observed = read(path)
+        comparison = ROOT/p["projectAssessment"]/"public/comparison.json"
+        # project_worker writes the parsed comparison with project_evidence.write.
+        # The retained Agrona adapter copies the registration byte for byte.
+        expected_digest = digest(comparison) if p["id"]=="S11" else hashlib.sha256(
+            (json.dumps(read(comparison),indent=2,ensure_ascii=False)+"\n").encode()).hexdigest()
+        check(expected_digest == observed["comparisonSha256"], comparison)
+        questions = read(comparison)["questions"]
+        expected = {(q["id"],s):q["expected"][s] for q in questions for s in SIDES}
+        observations = observed["deployments"]["pins"]["observations"]
+        actual = {(row["id"],row["side"]):row["outcome"] for row in observations}
+        check(actual.keys()==expected.keys() and len(actual)==len(observations)==public["histories"], path)
+        misses = sorted(k+"-"+s for (k,s),v in actual.items() if v != expected[k,s])
+        check(misses == sorted(public["mismatches"]), path)
+        if p["stage"] == 3 and p.get("measurement") and not p["measurement"].get("firstBlocker"):
+            measurement = p["measurement"]
+            receipt = index["jobs"][measurement["job"]]
+            summary = read(work/receipt["path"]/"outputs"/measurement["summary"])
+            for (k,s),v in actual.items():
+                points = summary["deployments"]["pins"][s]["points"]
+                point, = [q for q in points if q["id"]==k]
+                check(point["actual"]==v, f"{p['id']} {k} {s} conflicts with the public review")
+
+
+def sequence(index, authority):
+    """Use the actual source commits. A manifest timestamp can precede a proof by hours."""
+    for wave, gate in (("A","stage2"), ("B","waveA")):
+        launched = {j["source"] for j in index["jobs"].values() if j.get("wave")==wave}
+        if not launched:
+            continue
+        commit = index["checkpoints"][gate]["revision"]
+        previous = json.loads(authority.call("cat-file","blob",commit+":"+str(INDEX.relative_to(ROOT))))
+        check(authority.ancestor(index["frozen"],commit) and not previous["outstanding"], gate)
+        check(not any(j.get("wave")==wave for j in previous["jobs"].values()), gate)
+        for source in launched:
+            check(commit!=source and authority.ancestor(commit,source), "premature start in wave "+wave)
+        originals = {p["id"]:p["registration"] for p in previous["positions"]}
+        check(originals=={p["id"]:p["registration"] for p in index["positions"]}, "registration drift")
+        for job,record in previous["jobs"].items():
+            check(index["jobs"][job]["receiptSha256"]==record["receiptSha256"], job)
+
+
 def verify(index, work):
     by_card={p["id"]:p for p in index["positions"]}
     check(len(by_card)==len(index["positions"])==21, "position count")
     authority=result_inputs.Authority(ROOT)
+    sequence(index,authority)
     for p in by_card.values():
         if p.get("registration"):
             check(digest(ROOT/p["registration"]["path"])==p["registration"]["sha256"], p["id"])
@@ -487,17 +539,23 @@ def verify(index, work):
         check(job==pin["job"] and result["sourceCommit"]==record["source"] and result["status"]==record["status"],job)
         check(result["usage"] == record["steps"] and result.get("preparationSeconds") == record["preparation"]
               and result["wallSeconds"] == record["wallSeconds"] and result["job"]["sha256"] == record["specSha256"], job)
-        if record.get("wildcard"):
+        if record.get("histories") or record.get("measurements") or record.get("wildcard") or record.get("control"):
             result_inputs.export(ROOT,record["source"],work,[pin])
+        if record.get("control"):
+            path = work/folder/"outputs"/HERE.relative_to(ROOT)/"runs/decoder-control/control.json"
+            check(read(path)["totals"] == record["control"] ==
+                  "slices=78 masks=2048 eof=5578 badText=5448 rejectedExtra=true", path)
+        if record.get("wildcard"):
             path = work/folder/"outputs"/HERE.relative_to(ROOT)/"runs/wildcard-readback/control.json"
             check(wildcard(path) == record["wildcard"], job)
         if record.get("measurements"):
-            result_inputs.export(ROOT,record["source"],work,[pin])
             reopened=dict(rows(result,work/folder/"outputs"))
             check(set(reopened)==set(record["measurements"]),job)
             for c,values in reopened.items():
                 card = by_card[c]
                 check(values in [card.get("measurement"), *card.get("priorMeasurements",[])], c)
+    public_controls(index,work)
+    check(digest(ROOT/index["numberedRecord"]["path"])==index["numberedRecord"]["sha256"],"setup record differs")
     totals={group:counts(index["positions"],group) for group in "RGS"}
     check(totals==index["totals"], "scorecard mismatch")
     check(costs(index["jobs"]) == index["costs"], "resource totals mismatch")

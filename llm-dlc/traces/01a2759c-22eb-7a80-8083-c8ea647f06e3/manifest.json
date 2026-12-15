@@ -12,30 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-14T17:31:37.257Z",
-  "ended": "2026-12-15T14:13:15.053Z",
-  "duration_seconds": 74498,
+  "ended": "2026-12-15T14:37:12.374Z",
+  "duration_seconds": 75935,
   "stats": {
     "turns": 5,
-    "api_calls": 861,
-    "tool_calls": 1618,
-    "tool_errors": 30,
+    "api_calls": 928,
+    "tool_calls": 1738,
+    "tool_errors": 32,
     "compactions": 2,
     "peak_context_tokens": 458311,
     "usage": {
-      "input_tokens": 1181328,
-      "output_tokens": 252409,
-      "cache_read_input_tokens": 233021328,
+      "input_tokens": 1217451,
+      "output_tokens": 266039,
+      "cache_read_input_tokens": 254352325,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 825,
-    "Bash": 771,
-    "apply_patch": 9,
+    "exec": 891,
+    "Bash": 821,
+    "apply_patch": 12,
     "send_message": 5,
     "wait": 4,
     "spawn_agent": 3,
-    "followup_task": 1
+    "followup_task": 1,
+    "request_user_input_async": 1
   },
   "files_touched": [
     "verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
@@ -76,24 +77,24 @@
     {
       "index": 2,
       "started": "2026-12-15T10:21:55.573Z",
-      "ended": "2026-12-15T14:13:15.053Z",
+      "ended": "2026-12-15T14:37:12.374Z",
       "turns": 2,
-      "api_calls": 205,
+      "api_calls": 272,
       "usage": {
-        "input_tokens": 293126,
-        "output_tokens": 53849,
-        "cache_read_input_tokens": 42562878,
+        "input_tokens": 329249,
+        "output_tokens": 67479,
+        "cache_read_input_tokens": 63893875,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 302378
+      "peak_context_tokens": 337963
     }
   ],
   "log": {
-    "sha256": "f7e95ab7ee9fe8581945e932c2589bdb91e45ef1ddb6da5c489ec1b0db88f440",
-    "bytes": 9889150,
-    "lines": 6733,
+    "sha256": "289b7e23ff0bc4873515292a9efb2aa664685d2b77827226f445943b0b2e68bc",
+    "bytes": 10243687,
+    "lines": 7260,
     "gzip_bytes": null,
-    "cutId": "3bb010ebc500b8b4f1ebf544c62f7118615654ddd8e4cfc5f6052a01f10483fb",
+    "cutId": "1ef2733862bc73e82131c50b9a27283c283e04072eca1e9c485f89d5c08cb934",
     "generation": 1,
     "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3"
   },
@@ -266,6 +267,14 @@
       "summary": "Measure the first six quantified successors (verification pending)",
       "body": "Begin wave A after the Stage 2 checkpoint 69c32d7b3937. S01 through S06 have separate original JVM histories and strict checks, including both Guava deployments. All four manifests validated against the registered pairs, no previous submissions were present, and the affected test selection found no suites. Jobs 20261215-095515-pr-commons-lang-1749-review-137e5677, 20261215-095516-pr-commons-collect-7-review-93880be3, 20261215-095516-pr-commons-io-932-22-review-7137aeef, 20261215-100843-backlog-23-wave-a-s01-a39af819, 20261215-100843-backlog-23-wave-a-s02-5a71a10e, 20261215-100843-backlog-23-wave-a-s03-ab739820, 20261215-100843-backlog-23-wave-a-s04-626a5115, 20261215-100843-backlog-23-wave-a-s05-8972980e, 20261215-100843-backlog-23-wave-a-s06-372546ca.",
       "log_sha256": "f7e95ab7ee9fe8581945e932c2589bdb91e45ef1ddb6da5c489ec1b0db88f440"
+    },
+    {
+      "change_id": "morvmowxvonktsxpsoqvklkrnmuvtotn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal wave A with four symbolic decisions",
+      "body": "All nine jobs on f3555b3d28cf passed. Seven strict fix proofs and seven independently reproduced parent failures cover S03–S06 including both Guava builds. Long.numberOfTrailingZeros and TreeMap construction block S01 and S02. Verified every registered comparison, all 52 extra boundaries, the independent public histories and the receipt chain. The roster regenerates byte for byte. No affected suites selected. Private project review staging remains pending after the approval review refused it. The evidence and costs are in the campaign report.",
+      "log_sha256": "289b7e23ff0bc4873515292a9efb2aa664685d2b77827226f445943b0b2e68bc"
     }
   ],
   "logs": {
@@ -455,6 +464,15 @@
       "lines": 6733,
       "gzip_bytes": null,
       "cutId": "3bb010ebc500b8b4f1ebf544c62f7118615654ddd8e4cfc5f6052a01f10483fb",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "289b7e23ff0bc4873515292a9efb2aa664685d2b77827226f445943b0b2e68bc": {
+      "url": null,
+      "bytes": 10243687,
+      "lines": 7260,
+      "gzip_bytes": null,
+      "cutId": "1ef2733862bc73e82131c50b9a27283c283e04072eca1e9c485f89d5c08cb934",
       "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
       "generation": 1
     }

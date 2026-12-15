@@ -244,3 +244,47 @@ reachable Java input contradicts is quarantined. A throw can support the list-co
 only at the registered oversized copy, with the same exception in the exact model, the
 predicate replay and the independent public readback. Each original registration is unchanged.
 These extra calls carry no symbolic credit.
+
+## Wave A checkpoint
+
+**Four of six landed primary properties were proved.** All four cover symbolic inputs.
+The [Stage 2 scorecard](proof-backlog-stages-2-3-roster.json) at `69c32d7b39370cf757ae77475c26fd459e3ac0a4`
+precedes the nine jobs at `f3555b3d28cfe062cc71ec7c0fd7b54cdde789dd`. Collector
+`f3bf34bcb7` holds all nine. The audit checks ancestry against each job's actual source
+and opens the previous roster. Job IDs use manifest creation times, which predate submission.
+
+| Case and predicates | Parent | Fix | Primary seconds, parent / fix | Decisive observation or first blocker |
+| --- | --- | --- | ---: | --- |
+| [S01](../../verification/experiments/proof-backlog-stages-2-3/quantified/S01/registration.json) highByte, highNibble | Both open | Both open | 0.044 / 0.052 | Constructing BitField at line 86 needs `Long.numberOfTrailingZeros(long)`. The 127 point fails to reach either control in the checker. Both widths need this operation. |
+| [S02](../../verification/experiments/proof-backlog-stages-2-3/quantified/S02/registration.json) lookup | Open | Open | 0.022 / 0.031 | MapUtils initialization at line 87 needs `TreeMap()` before the call. Retry when supported with initialization intact, using the equal-value callback control first. |
+| [S03](../../verification/experiments/proof-backlog-stages-2-3/quantified/S03/registration.json) skip | Refuted | Established | 1.551 / 1.156 | Two zero units, cursor 1 and MAX_LONG give −1 on the parent and 1 on the fix. Fix suffix is EOF, reset suffix is zero then EOF. |
+| [S04](../../verification/experiments/proof-backlog-stages-2-3/quantified/S04/registration.json) copy | Refuted | Established | 0.053 / 0.142 | An empty list with destination [0] throws ArrayIndexOutOfBoundsException during the parent copy. The fix returns that destination and the list stays empty after mutation. |
+| [S05](../../verification/experiments/proof-backlog-stages-2-3/quantified/S05/registration.json) whole and range on JRE and Android | Four refuted | Four established | 154.572 / 77.257 | [0,0,−1] at MIN_INT rotates to [0,−1,0] on both parents and [−1,0,0] on both fixes. Both overloads reproduce it with the full three-cell range. |
+| [S06](../../verification/experiments/proof-backlog-stages-2-3/quantified/S06/registration.json) overlay | Refuted | Established | 1.337 / 1.678 | One zero byte overwritten by zero at 0 leaves position 0 on the parent. A further zero yields length 1 against 2 on the single-write path. Both fix paths reach length 2. |
+
+All six were eligible, registered, attempted and completed. On each side ten primary
+method and deployment combinations reached the checker. The parents have seven refutations
+and three opens. The fixes have seven proofs and three opens. Both sides decided the same
+four cases. Five of seven positive controls proved on each side and five of seven false
+controls failed as intended on each. S01 and S02 blocked the others. S04's parent rejects
+the copy before the tail is readable, as registered. The fix preserved 77 in the tail.
+No false control passed. Every accepted model was read back on both JVM deployments.
+The independent project workers agreed on all 26 side histories for S01–S03. The strict
+workers matched all 60 public histories across the seven deployment pairs, all 28 control
+points and 52 additional predicate calls. Existing observation-only records keep their grade.
+
+The proofs use the same strict native engine, unwind 32, maximum array length 96, 60 s
+per call, and no assumed gaps. S03 ranges over all nonnegative longs, lengths through 7,
+every cursor and arbitrary UTF-16 code units. The new property excludes mutable input.
+S04 ranges over independent int arrays through 5 and 7 cells, the empty case, every legal
+result index and every changed value. S05 ranges over seven lengths, 84 nonempty subranges,
+arbitrary int elements and all signed int distances on both deployments. S06 covers all byte
+contents, lengths through 5 and 4 respectively, positions, legal slices including zero and
+one further byte. Low bits of independent signed slots cover every char or byte. The new
+domains leave all broader historical questions open.
+
+The nine jobs used 1,027 summed elapsed seconds, 351.0 preparation seconds, 650.9 step
+seconds and 809.9 step CPU seconds. Largest step memory was 1,454,206,976 bytes. The 48
+checker calls used 238.874 s, of which 232.108 s were for Guava. The proof workers' JVM
+points took 7.386 s and their model replays 3.383 s. No repeat jobs. Public comparison
+and formal proof grades remain separate. The project review receipts still await staging.
