@@ -1,0 +1,394 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "930ed6c3276c6d14330640c1b3be0094cba09abcee0fcce7ce2df72151009775",
+  "runtimeSha256": "5d3062d497291307d91ac8f56c784f8295c571333e35ee9d8b4730f87560f16f",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "d7762fa157fad0b20765e71feae97b15106fbf2587fe885c692eb4c2cf17db62"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Action.class": "31345568b8a9ec614f5369506b82fe9b6c56b2e4e69b9e9958b92a5132a23e90",
+        "PublicCaller$Input$1.class": "c24bccf75e2c2ec5e842d5e0951313e9c46f78d6d3d45e0c2885276791cc4f63",
+        "PublicCaller$Input.class": "d5e45827d605a783a151074321fc7b8bebbaeaca55ecea8254820b28a60bcfd0",
+        "PublicCaller.class": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "J06.1",
+          "outcome": {
+            "return": "Gson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+          },
+          "classBindings": {
+            "org.springframework.batch.infrastructure.item.json.JsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JsonObjectReader.class",
+              "sha256": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.class",
+              "sha256": "2b9f7e56591e75f829f7e0aa9e3873e585338d00bb4cc2fb828e8e7f1693934c",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "com.google.gson.Gson": {
+              "entry": "com/google/gson/Gson.class",
+              "sha256": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+              "provider": "gson-2.13.2.jar",
+              "classpathEntry": "dependencies/gson-2.13.2.jar"
+            },
+            "org.springframework.core.io.AbstractResource": {
+              "entry": "org/springframework/core/io/AbstractResource.class",
+              "sha256": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a",
+              "provider": "spring-core-7.0.8-SNAPSHOT.jar",
+              "classpathEntry": "dependencies/spring-core-7.0.8-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J06.2",
+          "outcome": {
+            "return": "Jackson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+          },
+          "classBindings": {
+            "org.springframework.batch.infrastructure.item.json.JsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JsonObjectReader.class",
+              "sha256": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JacksonJsonObjectReader.class",
+              "sha256": "5b7b88eab356bafe7096e9d8a6de1e340c274afa9565da86ac9a0864c0cd6cf1",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "tools.jackson.databind.json.JsonMapper": {
+              "entry": "tools/jackson/databind/json/JsonMapper.class",
+              "sha256": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+              "provider": "jackson-databind-3.0.4.jar",
+              "classpathEntry": "dependencies/jackson-databind-3.0.4.jar"
+            },
+            "org.springframework.core.io.AbstractResource": {
+              "entry": "org/springframework/core/io/AbstractResource.class",
+              "sha256": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a",
+              "provider": "spring-core-7.0.8-SNAPSHOT.jar",
+              "classpathEntry": "dependencies/spring-core-7.0.8-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J06.3",
+          "outcome": {
+            "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+          },
+          "classBindings": {
+            "org.springframework.batch.infrastructure.item.json.JsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JsonObjectReader.class",
+              "sha256": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.class",
+              "sha256": "2b9f7e56591e75f829f7e0aa9e3873e585338d00bb4cc2fb828e8e7f1693934c",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JacksonJsonObjectReader.class",
+              "sha256": "5b7b88eab356bafe7096e9d8a6de1e340c274afa9565da86ac9a0864c0cd6cf1",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "com.google.gson.Gson": {
+              "entry": "com/google/gson/Gson.class",
+              "sha256": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+              "provider": "gson-2.13.2.jar",
+              "classpathEntry": "dependencies/gson-2.13.2.jar"
+            },
+            "tools.jackson.databind.json.JsonMapper": {
+              "entry": "tools/jackson/databind/json/JsonMapper.class",
+              "sha256": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+              "provider": "jackson-databind-3.0.4.jar",
+              "classpathEntry": "dependencies/jackson-databind-3.0.4.jar"
+            },
+            "org.springframework.core.io.AbstractResource": {
+              "entry": "org/springframework/core/io/AbstractResource.class",
+              "sha256": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a",
+              "provider": "spring-core-7.0.8-SNAPSHOT.jar",
+              "classpathEntry": "dependencies/spring-core-7.0.8-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J06.4",
+          "outcome": {
+            "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false)"
+          },
+          "classBindings": {
+            "org.springframework.batch.infrastructure.item.json.JsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JsonObjectReader.class",
+              "sha256": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.class",
+              "sha256": "2b9f7e56591e75f829f7e0aa9e3873e585338d00bb4cc2fb828e8e7f1693934c",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JacksonJsonObjectReader.class",
+              "sha256": "5b7b88eab356bafe7096e9d8a6de1e340c274afa9565da86ac9a0864c0cd6cf1",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "org.springframework.batch.infrastructure.item.json.JsonItemReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JsonItemReader.class",
+              "sha256": "dfa766de1d6b38a7261deadf49a6c6d900e901c62ee7d053d2d0b94324c91851",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "com.google.gson.Gson": {
+              "entry": "com/google/gson/Gson.class",
+              "sha256": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+              "provider": "gson-2.13.2.jar",
+              "classpathEntry": "dependencies/gson-2.13.2.jar"
+            },
+            "tools.jackson.databind.json.JsonMapper": {
+              "entry": "tools/jackson/databind/json/JsonMapper.class",
+              "sha256": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+              "provider": "jackson-databind-3.0.4.jar",
+              "classpathEntry": "dependencies/jackson-databind-3.0.4.jar"
+            },
+            "org.springframework.core.io.AbstractResource": {
+              "entry": "org/springframework/core/io/AbstractResource.class",
+              "sha256": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a",
+              "provider": "spring-core-7.0.8-SNAPSHOT.jar",
+              "classpathEntry": "dependencies/spring-core-7.0.8-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J06.1",
+          "outcome": {
+            "return": "Gson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+          },
+          "classBindings": {
+            "org.springframework.batch.infrastructure.item.json.JsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JsonObjectReader.class",
+              "sha256": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.class",
+              "sha256": "624dba9b7ec199fd4667132892dae9a94ee066d16b02c47191bede6d0bde2516",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "com.google.gson.Gson": {
+              "entry": "com/google/gson/Gson.class",
+              "sha256": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+              "provider": "gson-2.13.2.jar",
+              "classpathEntry": "dependencies/gson-2.13.2.jar"
+            },
+            "org.springframework.core.io.AbstractResource": {
+              "entry": "org/springframework/core/io/AbstractResource.class",
+              "sha256": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a",
+              "provider": "spring-core-7.0.8-SNAPSHOT.jar",
+              "classpathEntry": "dependencies/spring-core-7.0.8-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J06.2",
+          "outcome": {
+            "return": "Jackson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+          },
+          "classBindings": {
+            "org.springframework.batch.infrastructure.item.json.JsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JsonObjectReader.class",
+              "sha256": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JacksonJsonObjectReader.class",
+              "sha256": "c1872c2a94e9f0471be46852aa46c14777bd807e3da8b6b43f808f6149bb7c97",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "tools.jackson.databind.json.JsonMapper": {
+              "entry": "tools/jackson/databind/json/JsonMapper.class",
+              "sha256": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+              "provider": "jackson-databind-3.0.4.jar",
+              "classpathEntry": "dependencies/jackson-databind-3.0.4.jar"
+            },
+            "org.springframework.core.io.AbstractResource": {
+              "entry": "org/springframework/core/io/AbstractResource.class",
+              "sha256": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a",
+              "provider": "spring-core-7.0.8-SNAPSHOT.jar",
+              "classpathEntry": "dependencies/spring-core-7.0.8-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J06.3",
+          "outcome": {
+            "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+          },
+          "classBindings": {
+            "org.springframework.batch.infrastructure.item.json.JsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JsonObjectReader.class",
+              "sha256": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.class",
+              "sha256": "624dba9b7ec199fd4667132892dae9a94ee066d16b02c47191bede6d0bde2516",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JacksonJsonObjectReader.class",
+              "sha256": "c1872c2a94e9f0471be46852aa46c14777bd807e3da8b6b43f808f6149bb7c97",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "com.google.gson.Gson": {
+              "entry": "com/google/gson/Gson.class",
+              "sha256": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+              "provider": "gson-2.13.2.jar",
+              "classpathEntry": "dependencies/gson-2.13.2.jar"
+            },
+            "tools.jackson.databind.json.JsonMapper": {
+              "entry": "tools/jackson/databind/json/JsonMapper.class",
+              "sha256": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+              "provider": "jackson-databind-3.0.4.jar",
+              "classpathEntry": "dependencies/jackson-databind-3.0.4.jar"
+            },
+            "org.springframework.core.io.AbstractResource": {
+              "entry": "org/springframework/core/io/AbstractResource.class",
+              "sha256": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a",
+              "provider": "spring-core-7.0.8-SNAPSHOT.jar",
+              "classpathEntry": "dependencies/spring-core-7.0.8-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J06.4",
+          "outcome": {
+            "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false)"
+          },
+          "classBindings": {
+            "org.springframework.batch.infrastructure.item.json.JsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JsonObjectReader.class",
+              "sha256": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.class",
+              "sha256": "624dba9b7ec199fd4667132892dae9a94ee066d16b02c47191bede6d0bde2516",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JacksonJsonObjectReader.class",
+              "sha256": "c1872c2a94e9f0471be46852aa46c14777bd807e3da8b6b43f808f6149bb7c97",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "org.springframework.batch.infrastructure.item.json.JsonItemReader": {
+              "entry": "org/springframework/batch/infrastructure/item/json/JsonItemReader.class",
+              "sha256": "dfa766de1d6b38a7261deadf49a6c6d900e901c62ee7d053d2d0b94324c91851",
+              "provider": "spring-batch-infrastructure-6.0.4-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar"
+            },
+            "com.google.gson.Gson": {
+              "entry": "com/google/gson/Gson.class",
+              "sha256": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+              "provider": "gson-2.13.2.jar",
+              "classpathEntry": "dependencies/gson-2.13.2.jar"
+            },
+            "tools.jackson.databind.json.JsonMapper": {
+              "entry": "tools/jackson/databind/json/JsonMapper.class",
+              "sha256": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+              "provider": "jackson-databind-3.0.4.jar",
+              "classpathEntry": "dependencies/jackson-databind-3.0.4.jar"
+            },
+            "org.springframework.core.io.AbstractResource": {
+              "entry": "org/springframework/core/io/AbstractResource.class",
+              "sha256": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a",
+              "provider": "spring-core-7.0.8-SNAPSHOT.jar",
+              "classpathEntry": "dependencies/spring-core-7.0.8-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
