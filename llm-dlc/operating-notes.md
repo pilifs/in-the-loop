@@ -880,6 +880,22 @@ workspace view, generated inventory or publication is late, look up its individu
 consumer. After a lost launcher acknowledgement, use `sync.py writer status --run NAME` to find the existing
 reservation and its leg ID. A pending renderer can use its retained proof inputs. [Writer recovery](specification.md#review-and-run-receipts)
 
+Check blocked deliveries separately from the count of outstanding work. A busy maintenance worker can
+finish later reviews while one earlier event stays blocked. This lists only the consumer, full event ID
+and attempt count, including both review intake and publication.
+
+```sh
+python3 llm-dlc/tools/sync.py writer status |
+  jq -r '.deliveries[] | select(.state == "blocked") | [.consumer, .event, .tries] | @tsv'
+```
+
+Inspect the event with `sync.py writer status --event EVENT`. After correcting a publisher error, stop
+the old worker, refresh the integration checkout to the landed fix and reopen just the affected delivery
+with `sync.py writer retry EVENT CONSUMER`. Check that the retry succeeded and restart maintenance from
+that checkout. A restart alone leaves blocked events in place. For a review, check the completed command
+and its publication receipt. A satisfied receipt can mean the existing files already matched. If the
+command was superseded, follow the successor to its own receipt.
+
 For a host switch, use the same frozen revision for the shadow and the first local baseline. Let processes
 using the former tools finish before activating the new version. Record the baseline, cursor, polling mode
 and backup digest. Run the consumers using the integration checkout. An expired lease can be retried against

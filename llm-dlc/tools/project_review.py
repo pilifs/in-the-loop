@@ -1006,7 +1006,39 @@ def publish_current(root, pair, view):
         return result
 
 
-def render_candidate(root, pair, view):
+def _runtime_projection(root, pair, plan, view):
+    from review_preparation import runtime_descriptor, runtime_paths
+
+    extra = runtime_descriptor(root, pair, plan)
+    job = next((j for j in view["jobs"] if j["id"] == extra["job"]), {})
+    prior = runtime_paths(pair, plan)
+    resolution = JobOutput(root, extra["job"], None if prior else job.get("result"))
+    public = resolution.output(extra["receipt"])
+    if digest(public) != extra["sha256"]:
+        raise Problem("additional runtime receipt differs from the frozen registration")
+    receipt = json.loads(public)
+    subject = receipt["operation"]["describes"]
+    if (job_setup.shows_ready(receipt, extra["key"], "builds") or subject["revisions"] != plan["revisions"]
+            or subject["case"] != pair["setup"]["case"] or receipt["resolvedBy"]["job"] != extra["job"]):
+        raise Problem("additional runtime receipt does not qualify this comparison")
+    projection = {**extra, "jobReceiptSha256": digest(resolution.raw), "case": subject["case"],
+                  "revisions": subject["revisions"], "level": receipt["level"], "state": receipt["state"],
+                  "lock": receipt["lock"], "outputs": receipt["offline"]["outputs"]}
+    if prior:
+        if (resolution.receipt.get("status") != "passed" or receipt["state"] != "ready"
+                or projection != load(within(root, str(prior[1])))):
+            raise Problem("supplemental runtime differs from the original verified projection")
+    return projection
+
+
+def _write_review_record(path, record):
+    # A verified historical review may use a different JSON member order.
+    if path.is_file() and json.dumps(load(path), sort_keys=True) == json.dumps(record, sort_keys=True):
+        return
+    write(path, record)
+
+
+def render_candidate(root, pair, view, *, runtime_root=None):
     directory = root / folder(pair)
     if load(directory / "plan.json").get("route", {}).get("kind") == "lean-kernel":
         import project_lean
@@ -1047,22 +1079,12 @@ def render_candidate(root, pair, view):
                 raise Problem("the original input lock differs from the supplemental handoff")
             review["originalSetup"] = {**original, "record": relative(within(root, original["record"]), directory),
                                        "lock": relative(path, directory)}
-    if extra := plan.get("route", {}).get("runtimeReceipt"):
-        job = next((j for j in view["jobs"] if j["id"] == extra["job"]), {})
-        resolution = JobOutput(root, extra["job"], job.get("result"))
-        public = resolution.output(extra["receipt"])
-        if digest(public) != extra["sha256"]:
-            raise Problem("additional runtime receipt differs from the frozen registration")
-        receipt = json.loads(public)
-        subject = receipt["operation"]["describes"]
-        if (job_setup.shows_ready(receipt, extra["key"], "builds") or subject["revisions"] != plan["revisions"]
-                or subject["case"] != pair["setup"]["case"] or receipt["resolvedBy"]["job"] != extra["job"]):
-            raise Problem("additional runtime receipt does not qualify this comparison")
-        projection = {**extra, "jobReceiptSha256": digest(resolution.raw), "case": subject["case"],
-                      "revisions": subject["revisions"], "level": receipt["level"], "state": receipt["state"],
-                      "lock": receipt["lock"], "outputs": receipt["offline"]["outputs"]}
-        write(directory / "runtime-setup.json", projection)
-        review["runtimeSetup"] = {"key": extra["key"], "record": "runtime-setup.json"}
+    runtime = plan.get("route", {}).get("runtimeReceipt")
+    record = _write_review_record if isinstance(runtime, str) else write
+    if runtime is not None:
+        projection = _runtime_projection(runtime_root or root, pair, plan, view)
+        record(directory / "runtime-setup.json", projection)
+        review["runtimeSetup"] = {"key": projection["key"], "record": "runtime-setup.json"}
     if limitation := plan.get("setupLimitation"):
         refs = []
         for item in limitation.get("receipts", []):
@@ -1129,6 +1151,6 @@ def render_candidate(root, pair, view):
                 raise Problem("the collector view predates a published receipt for this assessment")
 
     review["findings"] = review_findings.findings(review)
-    write(directory / "review.json", review)
+    record(directory / "review.json", review)
     atomic_text(directory / "review.md", render(review, directory.relative_to(root)))
     return review
