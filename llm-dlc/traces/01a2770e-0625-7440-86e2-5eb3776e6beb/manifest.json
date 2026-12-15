@@ -12,65 +12,67 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T00:19:12.609Z",
-  "ended": "2026-12-15T02:00:55.570Z",
-  "duration_seconds": 6103,
+  "ended": "2026-12-15T03:01:34.742Z",
+  "duration_seconds": 9742,
   "stats": {
-    "turns": 4,
-    "api_calls": 244,
-    "tool_calls": 431,
-    "tool_errors": 7,
+    "turns": 5,
+    "api_calls": 284,
+    "tool_calls": 497,
+    "tool_errors": 10,
     "compactions": 0,
-    "peak_context_tokens": 393421,
+    "peak_context_tokens": 441325,
     "usage": {
-      "input_tokens": 397622,
-      "output_tokens": 73003,
-      "cache_read_input_tokens": 64769462,
+      "input_tokens": 450785,
+      "output_tokens": 82171,
+      "cache_read_input_tokens": 81651639,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 216,
-    "Bash": 180,
-    "apply_patch": 20,
-    "followup_task": 5,
+    "exec": 249,
+    "Bash": 207,
+    "apply_patch": 23,
+    "followup_task": 8,
     "spawn_agent": 5,
     "wait": 3,
     "send_message": 2
   },
   "files_touched": [
-    "/srv/in-the-loop/proof-inventory/ARCHITECTURE.md",
-    "/srv/in-the-loop/proof-inventory/llm-dlc/proof-backlog.md",
-    "/srv/in-the-loop/proof-inventory/llm-dlc/tools/backlog_links.py",
-    "/srv/in-the-loop/proof-inventory/llm-dlc/tools/backlog_projects.py",
-    "/srv/in-the-loop/proof-inventory/llm-dlc/tools/backlog_targets.py",
-    "/srv/in-the-loop/proof-inventory/llm-dlc/tools/proof_backlog.py",
-    "/srv/in-the-loop/proof-inventory/llm-dlc/tools/test_backlog_projects.py",
-    "/srv/in-the-loop/proof-inventory/llm-dlc/tools/test_proof_backlog.py",
-    "/srv/in-the-loop/proof-inventory/verification/README.md",
-    "revisiting-the-proof-backlog.md"
+    "ARCHITECTURE.md",
+    "llm-dlc/proof-backlog.md",
+    "llm-dlc/tools/backlog_campaigns.py",
+    "llm-dlc/tools/backlog_links.py",
+    "llm-dlc/tools/backlog_projects.py",
+    "llm-dlc/tools/backlog_targets.py",
+    "llm-dlc/tools/proof_backlog.py",
+    "llm-dlc/tools/test_backlog_campaigns.py",
+    "llm-dlc/tools/test_backlog_projects.py",
+    "llm-dlc/tools/test_proof_backlog.py",
+    "verification/README.md",
+    "~/code/in-the-loop/revisiting-the-proof-backlog.md"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-15T00:19:12.609Z",
-      "ended": "2026-12-15T02:00:55.570Z",
-      "turns": 4,
-      "api_calls": 244,
+      "ended": "2026-12-15T03:01:34.742Z",
+      "turns": 5,
+      "api_calls": 284,
       "usage": {
-        "input_tokens": 397622,
-        "output_tokens": 73003,
-        "cache_read_input_tokens": 64769462,
+        "input_tokens": 450785,
+        "output_tokens": 82171,
+        "cache_read_input_tokens": 81651639,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 393421
+      "peak_context_tokens": 441325
     }
   ],
   "log": {
-    "sha256": "aca9f78a5c70ce26079ab8ba28636d870d67fdfeb0ad4acbac47ad6a4d994a83",
-    "bytes": 3547860,
-    "lines": 1820,
+    "sha256": "9c2bc8a5696b32b8ec2d6a274ffaa7a87b063a0bef1b6d0fa9c903edd72d1888",
+    "bytes": 4018610,
+    "lines": 2132,
     "gzip_bytes": null,
-    "cutId": "5b7f1ba936f5128289a1c4c8993ef0547d5482cb8ce3a48ed85bba7181da075f",
+    "cutId": "19a1ea9ac3318b0ada28201caa3d1c689b0ee303feea0e263998a119dbd555db",
     "generation": 1,
     "stream": "01a2770e-0625-7440-86e2-5eb3776e6beb"
   },
@@ -107,23 +109,57 @@
       "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
       "body": "Jobs: 20261215-020705-resolve-891245a704ec-d08-rebuild-its-unr, 20261215-020705-resolve-a684ccd249c3-d04-rebuild-its-unr. Each makes ready, once, what the jobs that wait for it asked for: 891245a704ec for 20261215-005647-spring-05-data-d08-rebuilt-inputs-4fd70476; a684ccd249c3 for 20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269. Admitted by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "aca9f78a5c70ce26079ab8ba28636d870d67fdfeb0ad4acbac47ad6a4d994a83"
+    },
+    {
+      "change_id": "prrkptnuwpuozxzzyponzymnrtoztmpp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile historical proofs and observations in a read-only inventory",
+      "body": "Add proof_backlog.py with Markdown and JSON views over numbered tasks, project reviews, JVM histories and the three-engine casebook. Keep historical grades, compare later evidence at its registered scope, identify held comparisons and distinguish matched controls from unrelated successful histories.\n\nTwo independent reads at 83ced782bfb1 returned identical inventories with 3,507 unique records and no diagnostics. The changed-test run passed 761 tests in 35 suites with no skips. Cost lint, retirement checks and documentation links passed.",
+      "log_sha256": "2e124024c512b8f11a558ef5006cac439521d29240772850fa3b463e16223b30"
+    },
+    {
+      "change_id": "wrzontxptukprmwovlnlyvunlqyprrxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Match proof backlog holds and evidence to their exact scope",
+      "body": "Recognize a later release of the same generation and blocker without clearing a subsequent hold or a separate owner deferral. Resilience4j #2506 had a released hold. Its open schedule questions still belong to the concurrency owner.\n\nCheck the registered fixture and ordered libraries for historical Java proofs, bind the startup witness to the original deployment, and require the strict caller controls to test their registered input. Join duplicate selector records and flag unmatched qualifications and invalid submission dates.\n\nThe changed run passed 15 tests with retries disabled. The observation and pack readers passed ten more. Two inventory reads agreed on 3,507 unique rows, seven held comparisons, eleven held assessments, nine replay leads and 83 test-backed candidates. Cost lint and retirement checks passed.",
+      "log_sha256": "9c2bc8a5696b32b8ec2d6a274ffaa7a87b063a0bef1b6d0fa9c903edd72d1888"
     }
   ],
   "logs": {
-    "7ca972b285ce018a8e9490ecb5699cb0892129efa4d76739f9fb95dba6734976": {
+    "2e124024c512b8f11a558ef5006cac439521d29240772850fa3b463e16223b30": {
+      "bytes": 3429002,
+      "lines": 1644,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "ba30311e13769df1fc9b7b4a4c7ae4c06ec9329f91b728f991d75742e4f1fe54",
+      "stream": "01a2770e-0625-7440-86e2-5eb3776e6beb",
+      "generation": 1
+    },
+    "7ca972b285ce018a8e9490ecb5699cb0892129efa4d76739f9fb95dba6734976": {
       "bytes": 1943410,
       "lines": 602,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "e3ed8bd9631ead20e09b799f633cc6c8612ef8123b9453dab156cf64691f87db",
       "stream": "01a2770e-0625-7440-86e2-5eb3776e6beb",
       "generation": 1
     },
-    "aca9f78a5c70ce26079ab8ba28636d870d67fdfeb0ad4acbac47ad6a4d994a83": {
+    "9c2bc8a5696b32b8ec2d6a274ffaa7a87b063a0bef1b6d0fa9c903edd72d1888": {
+      "bytes": 4018610,
+      "lines": 2132,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "19a1ea9ac3318b0ada28201caa3d1c689b0ee303feea0e263998a119dbd555db",
+      "stream": "01a2770e-0625-7440-86e2-5eb3776e6beb",
+      "generation": 1
+    },
+    "aca9f78a5c70ce26079ab8ba28636d870d67fdfeb0ad4acbac47ad6a4d994a83": {
       "bytes": 3547860,
       "lines": 1820,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "5b7f1ba936f5128289a1c4c8993ef0547d5482cb8ce3a48ed85bba7181da075f",
       "stream": "01a2770e-0625-7440-86e2-5eb3776e6beb",
       "generation": 1
