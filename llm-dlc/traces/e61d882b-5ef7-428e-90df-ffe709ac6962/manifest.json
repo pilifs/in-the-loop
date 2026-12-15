@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-15T04:33:10.538Z",
-  "duration_seconds": 2390127,
+  "ended": "2026-12-15T04:44:18.104Z",
+  "duration_seconds": 2390795,
   "stats": {
-    "turns": 872,
-    "api_calls": 10258,
-    "tool_calls": 8861,
+    "turns": 873,
+    "api_calls": 10262,
+    "tool_calls": 8865,
     "tool_errors": 85,
     "compactions": 37,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 124127,
-      "output_tokens": 6905398,
-      "cache_read_input_tokens": 3260215173,
-      "cache_creation_input_tokens": 19581396
+      "input_tokens": 124137,
+      "output_tokens": 6910716,
+      "cache_read_input_tokens": 3261385718,
+      "cache_creation_input_tokens": 19588891
     }
   },
   "tools": {
-    "Bash": 8017,
+    "Bash": 8021,
     "SendMessage": 290,
     "Edit": 133,
     "Read": 115,
@@ -714,24 +714,24 @@
     {
       "index": 37,
       "started": "2026-12-14T23:11:32.084Z",
-      "ended": "2026-12-15T04:33:10.538Z",
-      "turns": 13,
-      "api_calls": 119,
+      "ended": "2026-12-15T04:44:18.104Z",
+      "turns": 14,
+      "api_calls": 123,
       "usage": {
-        "input_tokens": 274,
-        "output_tokens": 103339,
-        "cache_read_input_tokens": 21697169,
-        "cache_creation_input_tokens": 262013
+        "input_tokens": 284,
+        "output_tokens": 108657,
+        "cache_read_input_tokens": 22867714,
+        "cache_creation_input_tokens": 269508
       },
-      "peak_context_tokens": 290337
+      "peak_context_tokens": 298296
     }
   ],
   "log": {
-    "sha256": "49a871c1c45c8e05344d8434111563dbee651ec94e427128d31ffbc9a2eeb004",
-    "bytes": 47713596,
-    "lines": 46624,
+    "sha256": "b24658241337fa8f014f40d5e9166a17a9380c91c99ef6722b79d4177aedb062",
+    "bytes": 47745512,
+    "lines": 46647,
     "gzip_bytes": null,
-    "cutId": "97ca6125a0ae8afd947f0a4bef3391d78455d33c122de78f0e27ce5b097131aa",
+    "cutId": "2a2e9265c05bb92c99acd427c72329815b312a98108161cccad9d66544046bd6",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -43497,6 +43497,14 @@
       "summary": "Withdraw one project generation",
       "body": "pr-commons-pool-452-63115d433f4c is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are, and `brief_queue.py reopen` returns a withdrawn generation with them.",
       "log_sha256": "49a871c1c45c8e05344d8434111563dbee651ec94e427128d31ffbc9a2eeb004"
+    },
+    {
+      "change_id": "wlozvuywwyvonrntlusswkutsqkkrzpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "b24658241337fa8f014f40d5e9166a17a9380c91c99ef6722b79d4177aedb062"
     }
   ],
   "logs": {
@@ -54114,6 +54122,15 @@
       "lines": 46624,
       "gzip_bytes": null,
       "cutId": "97ca6125a0ae8afd947f0a4bef3391d78455d33c122de78f0e27ce5b097131aa",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "b24658241337fa8f014f40d5e9166a17a9380c91c99ef6722b79d4177aedb062": {
+      "url": null,
+      "bytes": 47745512,
+      "lines": 46647,
+      "gzip_bytes": null,
+      "cutId": "2a2e9265c05bb92c99acd427c72329815b312a98108161cccad9d66544046bd6",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
