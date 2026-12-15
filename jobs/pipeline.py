@@ -3528,6 +3528,16 @@ def cmd_resolve(args):
     and a resolution job committed without it runs on a tree that has no operation to resolve (it did, 2026-11-29:
     `FileNotFoundError` in its first step)."""
     view, config = view_of(args), load_config(args)
+    keeper = getattr(args, "keeper", None)
+    if keeper:
+        if (args.again or not args.keys or getattr(args, "source", None)
+                or any(not re.fullmatch("[a-f0-9]{64}", k) for k in args.keys)
+                or view.get("idle") is None or view.get("drain")):
+            raise ValueError("keeper resolution requires exact keys and a live queue")
+        suppliers = {r["key"]: sorted(r["wantedBy"]) for r in view["readiness"]
+                     if r.get("unanswered") and r["key"] in args.keys}
+        if keeper != sha256(json.dumps(suppliers, sort_keys=True).encode()):
+            raise ValueError("requesters changed before resolution")
     wanted = lambda r: (not args.keys or any(r["key"].startswith(k) for k in args.keys)) and (r["unanswered"] or (args.again and args.keys))
     written, skipped = [], []
     at = now()
@@ -3560,6 +3570,8 @@ def cmd_resolve(args):
         if marked:
             gate = view.get("families")
             consumers.sort(key=lambda j: (bool(family_gate.held(gate, j)), family_gate.lane(gate, j) == "early"))
+        if keeper:
+            consumers = [j for j in consumers if not family_gate.held(view.get("families"), j)]
         forced = getattr(args, "source", None)
         asking = [resolve(forced)] if forced else list(dict.fromkeys(
             j["source"] for j in consumers if isinstance(j.get("source"), str)))
@@ -3571,8 +3583,6 @@ def cmd_resolve(args):
             skipped.append({"key": key, "why": f"{path.relative_to(ROOT)} cannot be read here, nor at the commit of a job that asks: "
                                                "the request's operation is committed with the job that asks"})
             continue
-        if not here and not args.dry_run:
-            write_json(path, operation)
         if readiness.key(operation) != key:
             skipped.append({"key": key, "why": f"{path.relative_to(ROOT)} is not the operation of that key (its own is {readiness.key(operation)[:12]})"})
             continue
@@ -3657,6 +3667,19 @@ def cmd_resolve(args):
         if marked and not normal_only and not family_gate.tagged(job):
             skipped.append({"key": key, "why": "early setup consumer has invalid identity"})
             continue
+        if keeper and not job["labels"].get("proof-producer"):
+            # The consumer owns the answer. submitted.by and submitted.run
+            # continue to describe the actual submitter, including automation.
+            consumer = next((r for r in consumers if r.get("source") == source), consumers[0])
+            labels = consumer.get("labels") or {}
+            owner = labels.get("proof-producer") or []
+            if not owner and (run := (consumer.get("submitted") or {}).get("run")):
+                owner = [run.removeprefix("single-")]
+            if len(owner) == 1:
+                job["labels"]["proof-producer"] = owner
+                for label in ("proof-family", "proof-generation"):
+                    if label in labels:
+                        job["labels"][label] = labels[label]
         stamp_format(job)
         wrong = validate(job, "job.schema.json")
         if wrong:
@@ -3664,10 +3687,14 @@ def cmd_resolve(args):
             continue
         target = layout.new_job(ROOT, job["id"])
         if not args.dry_run:
+            if not here:
+                write_json(path, operation)
             write_json(target, ordered({"$schema": schema_ref(target, "job.schema.json", True), **job}))
             job_moment(config["runner"]["state_dir"], job["id"], "written", by="resolve")
         written.append({"key": key, "job": job["id"], "path": target.relative_to(ROOT).as_posix(),
                         "operation": path.relative_to(ROOT).as_posix(), "wantedBy": request["wantedBy"]})
+        if keeper and not args.dry_run:
+            written[-1]["inventory"] = {p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()) for p in (path, target)}
         uncommitted_resolvers[key] = written[-1]["path"]
     if args.json:
         print(json.dumps({"schema": "itl-job-resolve/v1", "written": written, "skipped": skipped}, indent=2))
@@ -5253,7 +5280,86 @@ def cmd_collect(args):
     config = load_config(args)
     state = config["runner"]["state_dir"]
     with batch.assembly_records.collector_lock((repo_store() or state) / "assembly-writer"), batch.assembly_records.collector_lock(state):
+        if getattr(args, "keeper", False):
+            if not args.keep_staged or not args.ids or args.reindex:
+                raise ValueError("keeper collection requires an exact nonempty selection with --keep-staged")
+            keeper_scope(state, set(args.ids))
         return collect_locked(args, config)
+
+
+def keeper_scope(spool, selected):
+    """The shared index cannot safely publish another collector's pending receipt."""
+    owed = set(collected_not_committed(spool))
+    if owed - selected:
+        raise ValueError("another collection has pending receipts outside the selection")
+    dirty = git("--no-optional-locks", "status", "--porcelain=v1", "-z", "--no-renames",
+                "--untracked-files=all", "--", RESULTS).stdout.split("\0")
+    generated = []
+    for entry in filter(None, dirty):
+        path = entry[3:]
+        found = layout.result_id_of(path)
+        if found and found[0] in selected:
+            continue
+        if found and found[1] == "result.json":
+            raise ValueError("unrelated uncommitted receipt would enter the shared result index")
+        if not found and path.endswith("/index.json"):
+            generated.append(path)
+    if generated:
+        # An interrupted keeper may already have generated these exact bytes.
+        expected = result_indexes() if owed else {}
+        for path in generated:
+            if path not in expected or (ROOT / path).read_text() != json.dumps(expected[path], indent=2, ensure_ascii=False) + "\n":
+                raise ValueError("an uncommitted result index needs inspection before collection")
+
+
+def keeper_inventory(report, spool):
+    """Freeze the receipt, outputs and generated files of exactly this collection.
+
+    Never expand a shared folder from commit-paths. The keeper validates these
+    hashes again when transferring the scope to its immutable writer snapshot.
+    """
+    paths = set()
+    for row in report["collected"] + report["uncommitted"]:
+        job = row["id"]
+        dest = layout.find_result(ROOT, job)
+        src = spool / "results" / job
+        receipt = dest / "result.json"
+        result = json.loads(receipt.read_bytes())
+        if result.get("id") != job:
+            raise ValueError("collected job identity changed")
+        paths.update((receipt, dest.parent / "index.json", ROOT / RESULTS / "index.json"))
+        stage = src / "result.json"
+        staged = json.loads(stage.read_bytes()) if stage.is_file() else result
+        if receipt in collection_files(src, dest):
+            if stage.is_file() and result["collected"].get("staged") != sha256(stage.read_bytes()):
+                raise ValueError("collected and staged receipts disagree")
+            if result.get("pipelineError"):
+                paths.add(dest / "pipeline-error.json")
+            if result.get("changesDiff"):
+                paths.add(dest / result["changesDiff"])
+            logs = src / "logs" if stage.is_file() else dest / "logs"
+            paths.update(dest / "logs" / p.relative_to(logs) for p in logs.rglob("*") if p.is_file())
+            outputs = {o["path"]: o for o in result.get("outputs", [])}
+            for name in row["applied"]:
+                if sha256((ROOT / name).read_bytes()) != outputs[name]["sha256"]:
+                    raise ValueError("an applied output changed during collection")
+                paths.add(ROOT / name)
+            for name in result["collected"].get("kept", []) + result["collected"].get("conflicts", []):
+                if outputs[name].get("change") != "deleted":
+                    paths.add(dest / "outputs" / name)
+        if scope := batch.assembly_records.identity(staged["job"]["spec"]):
+            token = staged["attempt"]["id"]
+            folder = ROOT / batch.assembly_records.ROOT
+            owner = folder / "attempts" / job / token
+            paths.update(owner / name for name in ("manifest.json", "receipt.json", "spec.json"))
+            paths.update(owner / "outputs" / o["path"] for o in staged["outputs"] if o.get("change") != "deleted")
+            paths.add(folder / "notifications" / scope["producer"] / (token + ".json"))
+    commands = {r["command"] for r in report["hooks"] if r["exitCode"] == 0}
+    if "python3 examples/tools/build.py --index-only" in commands:
+        paths.update(ROOT / p for p in collectors_own()[1:] if (ROOT / p).is_file())
+    if "python3 lib/tools/test_costs.py estimate" in commands and (ROOT / "lib/tests/costs.json").is_file():
+        paths.add(ROOT / "lib/tests/costs.json")
+    return {p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()) for p in sorted(paths)}
 
 
 def collect_locked(args, config):
@@ -5438,6 +5544,8 @@ def collect_locked(args, config):
     batch.assembly_records.recover_pending(spool)
     earlier = []
     for job_id in collected_not_committed(config["runner"]["state_dir"]):
+        if keep_requested and args.ids and job_id not in args.ids:
+            continue
         if job_id in outcomes:
             continue
         try:
@@ -5501,6 +5609,8 @@ def collect_locked(args, config):
             + (f" ({len(never)} of them with outputs that were never there to capture: result committed, and superseded)" if never else ""))
     if args.json:
         report["pruned"] = {"workDirectories": len(pruned), "bytes": sum(n for _, n in pruned)}
+        if keep_requested:
+            report["inventory"] = keeper_inventory(report, spool)
         print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0
 
@@ -5763,16 +5873,18 @@ def collect_totals(tally, jobs):
     return "; ".join(parts) + "."
 
 
+def result_indexes():
+    receipts = {job_id: ((p / "result.json").relative_to(ROOT).as_posix(), json.loads((p / "result.json").read_text()))
+                for job_id, p in layout.results(ROOT).items()}
+    return records.index_documents(receipts) if receipts or (ROOT / RESULTS).exists() else {}
+
+
 def write_index():
     """One line a result, newest first: results/index.json for the results kept flat, and an index.json in each
     day's folder for the ones kept there, which the first names under "shards". So the complete index stops growing
     when new results go by day, and a day's index is rewritten only on that day's collects. The lines are computed
     from the receipts alone (jobs/records.py), which is how the audit tells a stale index."""
-    receipts = {job_id: ((p / "result.json").relative_to(ROOT).as_posix(), json.loads((p / "result.json").read_text()))
-                for job_id, p in layout.results(ROOT).items()}
-    if not receipts and not (ROOT / RESULTS).exists():
-        return
-    for path, document in records.index_documents(receipts).items():
+    for path, document in result_indexes().items():
         write_json(ROOT / path, document)
 
 
@@ -6470,6 +6582,7 @@ def main(argv=None):
     p.set_defaults(func=cmd_wait)
 
     p = sub.add_parser("resolve", help="write a resolution job for each readiness request nothing answers (the watcher admits it by committing)")
+    p.add_argument("--keeper", metavar="DIGEST", help="require the keeper's exact unanswered keys and requesters")
     p.add_argument("keys", nargs="*", help="only these keys (or their first characters)")
     p.add_argument("--source", metavar="REV", help="use this commit if it contains the exact operation")
     p.add_argument("--again", action="store_true", help="with keys: resolve them once more, whatever their receipt says")
@@ -6516,6 +6629,7 @@ def main(argv=None):
     p.set_defaults(func=cmd_view)
 
     p = sub.add_parser("collect", help="move finished results into verification/results and apply their outputs")
+    p.add_argument("--keeper", action="store_true", help="require explicit job IDs and an uncontested result index")
     p.add_argument("--reindex", action="store_true", help="rebuild result indexes and journaled batch maps from durable records")
     p.add_argument("--state-dir")
     p.add_argument("--apply-failed", action="store_true", help="apply the outputs of jobs that did not pass too")

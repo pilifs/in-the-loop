@@ -114,6 +114,21 @@ class Gates(unittest.TestCase):
             self.assertEqual(journal.call_count, 2)
 
     @cost("tool")
+    def test_exact_review_head_lands_once_and_clears_only_the_workspace_obstruction(self):
+        import durable_brief
+        import maintenance_replay
+        from test_durable_brief import _sample_doc
+
+        base = _sample_doc()
+        launch, _ = durable_brief.deliver_event(base, {
+            "eventId": "launch", "kind": "run-recorded", "at": "2026-12-15T16:08:27Z",
+            "payload": {"phase": "review", "runId": "review", "status": "started"}})
+        args = ("review", "Checked", "2026-12-15T16:15:49Z")
+        reviewed, _ = durable_brief.add_review_notes(base, *args)
+        expected, _ = durable_brief.add_review_notes(launch, *args)
+        maintenance_replay.reviewed_landing(self, self.f, [doc["raw"] for doc in (base, launch, reviewed, expected)])
+
+    @cost("tool")
     def test_parked_empty_interruption_yields_to_a_previously_blocked_start(self):
         f = self.f
         folder = f.root.parent / "shared"

@@ -3807,7 +3807,7 @@ def watch_look(root: Path) -> dict | None:
             events["preparations"] = activity
     if intake := brief_inbox.notice(root, data):
         flags["intake"] = intake
-    if not events and not flags:
+    if not events and not flags and not tended:
         return None
     return {"kind": "queue", **events, **({"flags": flags} if flags else {}),
             **({"queueTended": tended} if tended else {}),

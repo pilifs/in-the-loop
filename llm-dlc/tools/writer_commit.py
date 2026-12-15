@@ -365,6 +365,12 @@ def commit(services, authority, only, message, explicit=None):
             continue
         changed = jj(root, "diff", "--name-only", "-r", snapshot).splitlines()
         own = selected(changed, only)
+        if explicit and explicit["submission"].startswith("keeper/"):
+            from keeper_receipts import verify_tree
+
+            if not only or not integration or any(path not in only for path in own):
+                raise WriterError("keeper admission needs individual files in the default workspace")
+            verify_tree(authority, snapshot, only, explicit["submission"].split("/")[-1])
         if only is not None and not own:
             raise WriterError("no path named after --only has a change that a commit could take")
         candidate, change, traced = prepare(services, authority, snapshot, parents[:1] if only else parents, own, message, only=only)

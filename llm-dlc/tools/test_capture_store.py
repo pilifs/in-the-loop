@@ -686,17 +686,14 @@ class Cuts(unittest.TestCase):
             def fake_consume(_svc, _auth, name, limit):
                 order.append((name, limit))
                 if name == "private-transfer":
-                    lease = ledger.claim("private-transfer")
-                    if lease is None:
-                        return []
-                    ledger.settle(lease, "done", {"verified": 1})
-                    return [{"consumer": name, "state": "done"}]
+                    return writer_effects.work(_auth, name, lambda _: {"verified": 1}, limit=limit)
+                return [{"consumer": name, "state": "done"}]
                 return [{"consumer": name, "state": "done"}]
             with mock.patch.object(writer_effects, "consume", side_effect=fake_consume):
                 receipts = writer_effects.maintenance(services, authority)
             self.assertEqual(
                 [name for name, _ in order],
-                ["private-transfer", "private-transfer", "private-transfer", "metrics"],
+                ["private-transfer", "metrics"],
             )
             self.assertEqual([r["consumer"] for r in receipts], ["private-transfer", "private-transfer", "metrics"])
 

@@ -707,6 +707,32 @@ to the writer. Launch, polling and public delivery retain their own controls.
 Temporary writer workspaces and renderers use the worker's disk scratch. When `TMPDIR` is absent or points
 under `/tmp`, the writer uses `in-the-loop/writer-tmp` under the user's cache directory.
 
+#### Maintenance verification grant
+
+The integration operator uses `python3 llm-dlc/tools/sync.py writer verification MODE`. Inspection works from another colocated checkout with `status`. Only a person at the integration terminal changes the setting. The grant lives outside the work list. A selected command records the generation. A local seal must match that command, installation, database identity and writer control generation. Pause, restore or replacement can invalidate it. Reissue the setting after inspecting the new boundary. Changing ordinary polling grants no verification actions.
+
+| Mode | Verification work between watcher calls |
+| --- | --- |
+| `watcher` (default) | Neither verification proposals nor effects. Existing wait, watch, explicit flush, delivery workers and independent polling continue. |
+| `shadow` | Read the current pipeline and compare scoped proposal hashes with actual watcher outcomes. Keep at most 128 observations locally. No effect, queue write, delivery or acknowledgement from these proposals. |
+| `execute --action collect` | Recheck eligible finishes, freeze outputs, admit matching files and release verified stages. Report skips and withheld results to their owner. |
+| `execute --action collect --action resolve` | Also admit exact, unanswered, authorized readiness operations. |
+| `execute --action collect --action resolve --action runner` | Also start one runner for the selected jobs or nudge an existing runner. A scoped runner cannot widen its selection. |
+
+Each execute selection replaces the last one. Any nonempty subset of the three actions is allowed. The operator can always choose `watcher` to wait out the lock holder, invalidate its generation and resume through the existing watchers. An absent owner, stopped run, stale generation, mixed-ownership resolution or disabled verification stays outside the grant. Attention, uncertainty and the run mailbox survive a service restart. Neither mode authorizes approval of a source, reopening blocked work, lease rescue, model dispatch or continuation.
+
+Use `sync.py writer verification status` to compare the heartbeat, operation, last pass, backlog age, active selection, loaded code and admitted code. A dirty implementation, old schema or failed preflight needs the operator. A continuous `sync.py writer serve maintenance --handover` may replace its process once, after current work settles, a clean implementation on the admitted line loads in a fresh interpreter, and the generation and digest still agree. Otherwise refresh the integration checkout and restart the service manually. A restart never retries blocked rows.
+
+#### Shared verification keeper
+
+The single-run and queue watcher share the same proposals, input checks and operation journal. The pipeline owns job eligibility, family selection, staging and release. The keeper serializes work on the default checkout and defers an action outside its scope. Calls carry the exact job selection or the request keys and requester digest. A completed submission is identified by its `keeper/ACTION/DIGEST` key, canonical ancestry and file inventory. The keeper records a failing follow-up check separately. A conflicting inventory, unavailable queue, unresolved submission or unknown runner start needs inspection. A watcher can inspect current issues without consuming notices through the work list. Normal watcher observations consume new notices and the originating run receives its own completed jobs. Operator-only source decisions stay open. See [collection and recovery](../jobs/README.md#the-family-gate).
+
+#### A private view of upcoming work
+
+Use `python3 llm-dlc/tools/sync.py writer upcoming` for up to twelve rows, decisions first. Add `--attention`, `--brief NAME`, `--run NAME`, `--job ID`, `--consumer NAME`, `--limit N` (1–100), `--item KEY` or `--json`. A filtered query also finds settled rows. The JSON contract `itl-writer-upcoming/v1` includes per-group omissions, observation time, source health, job and writer boundaries and a read-only inspection command per row. Conditional eligibility cannot reserve capacity.
+
+The integration service replaces an owner-only `upcoming.sqlite` under the local writer directory. Readers use immutable, read-only connections. Deleting this file loses no decisions, permissions or evidence. Keep it out of repository exports and backup restores. There is at most one refresh in flight. At the default interval the observer coalesces changes for 15 seconds and rechecks job history within 60 seconds even without a signal. A moving observation gets one retry. A changed boundary or partial source degrades the result and 120 seconds expires it. An unknown identity, absent compulsory input or unsafe file yields no forecast. Stale and unknown answers exit 1. Use `brief_queue.py intake list`, `jobs/pipeline.py status ID` or `sync.py writer status --event EVENT` for current authority. Agent queries never trigger a refresh.
+
 The metrics worker uses `release render --sessions SID ...` on the pinned tree for the union of sessions
 changed since its last successful input. A later delivery already covered by that input can finish without
 another render. Archive measurements supply compressed sizes for previously admitted cuts with a null size.
@@ -742,7 +768,15 @@ matching unclaimed intake with a verified review receipt. The review command fre
 as one generation. The writer validates the selection again at publication. An interrupted or superseded
 delivery leaves the previous complete review readable. Retrying uses the retained original job receipts.
 
-Maintenance takes a snapshot of due intake before publishing. One review work unit leases the ready
+The admitted comparison schema and registered folder identify a project. An embedded public comparison under `public/` or `first-registration/` must match its parent, including the source and both pins. Ambiguous inputs remain visible in the projection result. Candidate page rendering is independent of case selection. The selected review must cover the exact earlier collector receipts.
+
+A linked observation under `assessments/KEY/callers/NAME/` belongs to the assessment. Its `ReviewEvidenceAvailable` event keeps the caller directory in `caller` and the job's project entry in `callerEntry` alongside the job and receipt digest. A receipt arriving first waits on that assessment. Intake checks the named public comparison against its registered parent and rejects competing registrations or plans in the caller directory. Coverage requires the same relationship at the selected review source and the current tip.
+
+From integration an operator can preview historical supporting triggers with `sync.py writer reconcile-backlog --non-cases --dry-run`. Inspect the original event, admitted file, current parent and preserved rows before running `sync.py writer reconcile-backlog --non-cases --approve-plan SHA256` at a terminal with the returned `planSha256`. A changed plan requires another inspection. The disposition `inapplicable-trigger` retires that delivery only. It neither publishes a review nor changes an operator command. Ordinary backlog reconciliation never selects these triggers.
+
+Maintenance records a review intake watermark in ledger progress. Each pass takes up to 32 eligible intakes. Publication waits for the snapshot, including outstanding claims. Later arrivals have their own window. Notifications run before a transfer burst. A burst reuses one reconciliation for up to 64 claims and yields after five seconds between transfers or at the first retry or lost lease. An individual upload can exceed that budget. An explicit empty binding list needs no renewal thread. Every delivery still gets its own token, generation check and receipt. A matching transfer can wake a metrics wait as soon as assembly finishes even while upload is pending. Other backoff and the earliest uncovered metrics deadline survive. The service retains a bounded timing and outcome summary, separate from private error text.
+
+One review work unit leases the ready
 commands for the same repository brief named in the frozen plan. Commands without a recognized brief,
 legacy commands and direct publication can still run individually. A case that fails preparation keeps
 its own retry. For the ready cases the writer validates all selections against one parent and publishes
