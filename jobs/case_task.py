@@ -1579,15 +1579,17 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
             return 1                                   # a comparison that cannot tell a changed class apart binds nothing
     if step == "transplant":
         return 0                                       # evidence, not a gate: the verdict says what happened
+    # (Gradle ends a build with a failed test in failure whatever else it built; where failures are allowed, the
+    # tests that ran and the jars that are there decide.)
+    whole = code == 0 or (allow_failures and bool(failing) and bool(ran))
+    if not whole:
+        return 1
     if chosen and not ran and not (parent and parent["mode"] == "build-only"):
         print(f"case_task: zero-tests {step} ran none of the {len(chosen)} selected tests")
         return 1
     # A kept jar must hold the classes compiled from the changed production files; a landing that changed none
     # (a test alone) must leave the jars it was asked to keep, if any.
     has_jars = any(j["changedClasses"] for j in kept["jars"]) if main_classes else (bool(kept["jars"]) or not jar_modules)
-    # (Gradle ends a build with a failed test in failure whatever else it built; where failures are allowed, the
-    # tests that ran and the jars that are there decide.)
-    whole = code == 0 or (allow_failures and bool(failing) and bool(ran))
     # A case that asked for its runtime closure has one for every module it keeps jars of.
     closed = not wants_runtime or all(m in runtime for m in jar_modules if runtime_of(m))
     if not kept["jars"] and (main_classes or jar_modules):
@@ -1596,7 +1598,7 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
         print(f"case_task: zero-changed-classes {step} matched no classes for {main_classes[:5]}")
     if not closed:
         print(f"case_task: missing-classpath {step} did not resolve a requested runtime classpath")
-    return 0 if whole and (not failing or allow_failures) and has_jars and closed else 1
+    return 0 if (not failing or allow_failures) and has_jars and closed else 1
 
 
 # ------------------------------------------------------------------------------------------------- exact sources

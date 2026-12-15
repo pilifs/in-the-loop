@@ -2130,21 +2130,18 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
     return ok, steps, seen
 
 
-def consumer_failure(step: dict, text: str) -> Withheld:
+def consumer_failure(step: dict, text: str, *, phase: str = "offline") -> Withheld:
     """Name a build tool's own diagnostic from the failed step. Case result JSON is evidence, not a diagnostic."""
     lines = [line.strip() for line in re.sub(r"\x1b\[[;\d]*m", "", text).splitlines()
              if line.strip() and not line.lstrip().startswith(("{", "--- "))]
     log = "\n".join(lines)
-    label = f"step {step.get('name') or step['run'][:60]} exited {step['exitCode']} offline"
+    label = f"step {step.get('name') or step['run'][:60]} exited {step['exitCode']} {phase}"
     def reason(outcome, detail):
         return Withheld("consumer", outcome, f"{label}: {detail[:600]}")
     if step["exitCode"] in (-9, 137):
         return reason("out-of-memory", "killed (check the memory limit and peak usage)")
     if step["exitCode"] == 124:
         return reason("timeout", "the task exceeded its time limit")
-    for outcome in ("zero-tests", "zero-changed-classes", "missing-jar", "missing-classpath"):
-        if line := next((line for line in lines if line.startswith(f"case_task: {outcome} ")), None):
-            return reason(outcome, line)
     if line := next((line for line in lines if re.search(r"(?i)(?:cannot find matching toolchain|no toolchain found|"
                        r"failed to execute goal .*maven-toolchains-plugin|no matching toolchains? found for type)", line)), None):
         return reason("toolchain-missing", line)
@@ -2154,7 +2151,8 @@ def consumer_failure(step: dict, text: str) -> Withheld:
         return reason("toolchain-missing", f"JDK {missing[1]} missing: the build tool found no matching Java installation")
     if match := re.search(r"(?:release version (\d+) not supported|invalid (?:target|source) release:\s*(\d+))", log, re.I):
         return reason("unsupported-release", f"the compiler cannot build Java release {match[1] or match[2]}")
-    errors = [line.removeprefix("[ERROR]").strip() for line in lines if line.startswith(("[ERROR]", "[FATAL]"))]
+    errors = [e for line in lines if line.startswith(("[ERROR]", "[FATAL]"))
+              if (e := re.sub(r"^\[(?:ERROR|FATAL)\]\s*", "", line).strip()) and set(e) != {"-"}]
     mismatch = next((line for line in lines if re.search(
         r"requires (?:Apache )?Maven (?:version )?[\[(]?\d|Detected Maven Version:.*(?:not in|not allowed)|Maven version mismatch:", line, re.I)), None)
     if mismatch:
@@ -2168,10 +2166,20 @@ def consumer_failure(step: dict, text: str) -> Withheld:
             return reason("maven-extension", " ".join(filter(None, [cause, detail])))
         if cause := next((line for line in errors if re.search(r"Rule \d+.*failed|(?i:enforcer).*failed", line)), None):
             return reason("maven-enforcer", cause)
-        return reason("maven-build", errors[0])
+        picked = [e for e in errors if not e.startswith(("To see the full stack trace", "Re-run Maven using", "For more information about the errors", "[Help "))]
+        return reason("maven-build", "; ".join((picked or errors)[:3]))
     if (gradle := next((i for i, line in enumerate(lines) if line == "* What went wrong:"), None)) is not None:
         if gradle + 1 < len(lines):
-            return reason("gradle-build", lines[gradle + 1])
+            detail = []
+            for line in lines[gradle + 1:gradle + 4]:
+                if line.startswith("* "):
+                    break
+                detail.append(line)
+            if detail:
+                return reason("gradle-build", " ".join(detail))
+    for outcome in ("zero-tests", "zero-changed-classes", "missing-jar", "missing-classpath"):
+        if line := next((line for line in lines if line.startswith(f"case_task: {outcome} ")), None):
+            return reason(outcome, line)
     tail = " ".join(" ".join(lines).split()[-40:])[-400:]
     return reason("undiagnosed", "named nothing it lacks" + (f": {tail}" if tail else ""))
 

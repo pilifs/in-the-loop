@@ -760,6 +760,26 @@ class AStep(unittest.TestCase):
                                env={**os.environ, "ITL_READINESS_SCRATCH": str(self.scratch), "STANDIN_LOG": str(self.log)})
         self.assertEqual((again.returncode, json.loads((self.dir / "again/artifacts-fix.json").read_text())["jars"][0]["sha256"]), (0, jar["sha256"]))
 
+    @cost("tool")
+    def test_a_failing_build_does_not_mask_its_error_with_zero_tests(self):
+        work = self.dir / "work"
+        self.git("checkout", "-q", self.parent)
+        self.lay(work, {"src/main/java/g/A.java": "package g; class A { /* FAILS */ }\n",
+                        "src/test/java/g/EmptyOnlyTest.java": "package g; class EmptyOnlyTest {}\n"})
+        self.pins["broken"] = self.commit("failing build with unexecuted test")
+        subprocess.run(["git", "-C", str(self.mirror), "fetch", "-q", str(work), self.pins["broken"]], check=True, capture_output=True)
+        ran, _, record = self.step(self.spec(fix="broken"), "fix")
+        self.assertEqual((ran.returncode, record["buildExit"], record["tests"]), (1, 1, 0))
+        self.assertNotIn("case_task: zero-tests", ran.stdout)
+        self.assertNotIn("case_task: missing-jar", ran.stdout)
+        # When the build exits 0 yet runs no chosen tests, zero-tests is still reported.
+        self.lay(work, {"src/main/java/g/A.java": "package g; class A { int ok = 1; }\n"})
+        self.pins["empty"] = self.commit("passing build with unexecuted test")
+        subprocess.run(["git", "-C", str(self.mirror), "fetch", "-q", str(work), self.pins["empty"]], check=True, capture_output=True)
+        ran, _, record = self.step(self.spec(fix="empty"), "fix")
+        self.assertEqual((ran.returncode, record["buildExit"], record["tests"]), (1, 0, 0))
+        self.assertIn("case_task: zero-tests", ran.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

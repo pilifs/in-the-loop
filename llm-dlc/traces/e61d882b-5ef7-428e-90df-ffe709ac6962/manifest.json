@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-15T06:46:16.018Z",
-  "duration_seconds": 2398113,
+  "ended": "2026-12-15T06:47:21.757Z",
+  "duration_seconds": 2398178,
   "stats": {
     "turns": 878,
-    "api_calls": 10305,
-    "tool_calls": 8904,
+    "api_calls": 10316,
+    "tool_calls": 8915,
     "tool_errors": 85,
     "compactions": 37,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 124239,
-      "output_tokens": 6951666,
-      "cache_read_input_tokens": 3276481336,
-      "cache_creation_input_tokens": 19672837
+      "input_tokens": 124261,
+      "output_tokens": 6957952,
+      "cache_read_input_tokens": 3280854130,
+      "cache_creation_input_tokens": 19688825
     }
   },
   "tools": {
-    "Bash": 8058,
+    "Bash": 8069,
     "SendMessage": 290,
     "Edit": 133,
     "Read": 115,
@@ -716,24 +716,24 @@
     {
       "index": 37,
       "started": "2026-12-14T23:11:32.084Z",
-      "ended": "2026-12-15T06:46:16.018Z",
+      "ended": "2026-12-15T06:47:21.757Z",
       "turns": 19,
-      "api_calls": 166,
+      "api_calls": 177,
       "usage": {
-        "input_tokens": 386,
-        "output_tokens": 149607,
-        "cache_read_input_tokens": 37963332,
-        "cache_creation_input_tokens": 353454
+        "input_tokens": 408,
+        "output_tokens": 155893,
+        "cache_read_input_tokens": 42336126,
+        "cache_creation_input_tokens": 369442
       },
-      "peak_context_tokens": 390168
+      "peak_context_tokens": 406156
     }
   ],
   "log": {
-    "sha256": "71bff6e960dcb54253d2923b2c315083adc0c500fd5703855675c351182fdd35",
-    "bytes": 48016698,
-    "lines": 46851,
+    "sha256": "aff5fc8f953ec00e9fd22cf1a163792978917b186d3b75ba198287b1000e8e9b",
+    "bytes": 48073675,
+    "lines": 46891,
     "gzip_bytes": null,
-    "cutId": "55f30a184eab007320d8ad92c658a645993da270f72ee2d68bcaef9301cc0d33",
+    "cutId": "d890ba39b3f09ea1807c10e43dbcea954764e342f24f5058bbf4ebcc73bf5500",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -43707,6 +43707,14 @@
       "summary": "Job results · 4 passed",
       "body": "Outputs applied for 4 of the 4 job(s). 20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed: passed: 3 passed step(s) in 8m01s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-060922-boot-u01-u05-archive-u05-landed-tests-77718002: passed: 3 passed step(s) in 7m49s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-061504-resolve-6b745a1c8477-u04-build-the-jars: passed: 1 passed step(s) in 9m52s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-061504-resolve-c6ce7d34aa23-u01-build-the-jars: passed: 1 passed step(s) in 11m28s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.",
       "log_sha256": "71bff6e960dcb54253d2923b2c315083adc0c500fd5703855675c351182fdd35"
+    },
+    {
+      "change_id": "nmsywxwrrkzrxtoqvrrmvrxsmouwknkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop masking build errors as zero-tests and preserve failed receipt why",
+      "body": "Return immediately in jobs/case_task.py when the underlying build fails so case_task: zero-tests / missing-jar diagnostics are only emitted after a passing build. Prioritize compiler, toolchain, Maven, and Gradle diagnostics ahead of case_task markers in readiness.consumer_failure while skipping blank/separator [ERROR] lines and retaining concrete detail lines. Preserve a sanitized portable one-line why summary on failed ordinary routed receipts in replay_storage.public_readiness so triage and setup.py fallback can read the blocker while keeping ready and scoped receipts compact. Verified: jobs/test_case_task.py, jobs/test_readiness.py, llm-dlc/tools/test_architecture.py (74 tests, 0 failures), and test_costs.py lint.",
+      "log_sha256": "aff5fc8f953ec00e9fd22cf1a163792978917b186d3b75ba198287b1000e8e9b"
     }
   ],
   "logs": {
@@ -54396,6 +54404,15 @@
       "lines": 46851,
       "gzip_bytes": null,
       "cutId": "55f30a184eab007320d8ad92c658a645993da270f72ee2d68bcaef9301cc0d33",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "aff5fc8f953ec00e9fd22cf1a163792978917b186d3b75ba198287b1000e8e9b": {
+      "url": null,
+      "bytes": 48073675,
+      "lines": 46891,
+      "gzip_bytes": null,
+      "cutId": "d890ba39b3f09ea1807c10e43dbcea954764e342f24f5058bbf4ebcc73bf5500",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

@@ -288,6 +288,16 @@ def migrate_mirror(router, project, legacy, pins):
     return mirror
 
 
+def public_why(receipt: dict, access: str) -> str:
+    """Keep a sanitized one-line diagnostic on failed ordinary receipts; compact ready and scoped ones stay generic."""
+    if receipt.get("state") == "ready" or access != "ordinary" or not receipt.get("why"):
+        return "Producer detail is in the verified private readiness record."
+    home = str(Path.home())
+    text = readiness.without_queries(str(receipt["why"]))
+    text = text.replace(home, "~").replace(re.sub(r"[^A-Za-z0-9]", "-", home), "-home-user")
+    return " ".join(text.split())[:400]
+
+
 def public_readiness(store, receipt):
     """The Git receipt, with the complete producer record and detached entry lists behind one digest."""
     router = store.router
@@ -314,7 +324,7 @@ def public_readiness(store, receipt):
             with router.writer() as db:
                 router.event(db, "metadata archive held", key, str(exc))
     summary = {k: receipt[k] for k in ("schema", "key", "state", "stage", "outcome", "level", "at", "startedAt", "reused", "storageRef", "archiveHold") if k in receipt}
-    summary.update(metadata={**ref, "receiptDigest": sha}, why="Producer detail is in the verified private readiness record.")
+    summary.update(metadata={**ref, "receiptDigest": sha}, why=public_why(receipt, access))
     if receipt.get("bundle"):
         summary["bundle"] = {"digest": receipt["bundle"]["digest"], "count": len(receipt["bundle"]["files"])}
     if receipt.get("offline"):

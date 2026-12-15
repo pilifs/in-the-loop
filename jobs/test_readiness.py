@@ -460,6 +460,36 @@ class BuildDiagnostics(unittest.TestCase):
                               ("* What went wrong:\nAn ordinary Gradle failure", "gradle-build")]:
             self.assertEqual(readiness.consumer_failure({"name": "fix", "exitCode": 1}, text).outcome, outcome)
 
+    def test_build_errors_take_precedence_over_zero_tests_and_public_failed_receipt_preserves_why(self):
+        import replay_storage
+        log = "\n".join([
+            "[ERROR]",
+            "[ERROR] -------------------------------------------------------------",
+            "[ERROR] COMPILATION ERROR :",
+            "[ERROR] Running NullAway in JSpecify mode requires either JDK 22+ or passing the flag -XDaddTypeAnnotationsToSymbol=true",
+            "case_task: zero-tests fix ran none of the 2 selected tests",
+        ])
+        failure = readiness.consumer_failure({"name": "fix", "exitCode": 1}, log)
+        self.assertEqual(failure.outcome, "maven-build")
+        self.assertIn("Running NullAway in JSpecify mode requires either JDK 22+", failure.why)
+        self.assertNotIn("zero-tests", failure.why)
+        gradle_log = "* What went wrong:\nExecution failed for task ':core:compileJava'.\n> Compilation failed\n* Try:\nRun with --info"
+        gradle_fail = readiness.consumer_failure({"name": "fix", "exitCode": 1}, gradle_log)
+        self.assertEqual(gradle_fail.outcome, "gradle-build")
+        self.assertIn("Compilation failed", gradle_fail.why)
+        self.assertNotIn("--info", gradle_fail.why)
+        home = str(Path.home())
+        failed = {"state": "failed", "why": f"missing {home}/repo/a.pom from https://example.invalid/x?sig=secret\nnext line"}
+        ordinary = replay_storage.public_why(failed, "ordinary")
+        self.assertIn("~/repo/a.pom", ordinary)
+        self.assertNotIn(home, ordinary)
+        self.assertNotIn("sig=secret", ordinary)
+        self.assertNotIn("\n", ordinary)
+        self.assertEqual(replay_storage.public_why({"state": "ready", "why": "internal"}, "ordinary"),
+                         "Producer detail is in the verified private readiness record.")
+        self.assertEqual(replay_storage.public_why(failed, "case-private"),
+                         "Producer detail is in the verified private readiness record.")
+
 
 class WhatIsWithheld(NestedBuild):
     def withheld(self, receipt, stage, outcome):
