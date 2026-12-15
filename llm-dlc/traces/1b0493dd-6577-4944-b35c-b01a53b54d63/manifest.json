@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "1b0493dd-6577-4944-b35c-b01a53b54d63",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `llm-dlc/loops/spring-05-data.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`, whose command ",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.347"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-15T00:55:36.852Z",
+  "ended": "2026-12-15T00:57:08.333Z",
+  "duration_seconds": 91,
+  "stats": {
+    "turns": 1,
+    "api_calls": 18,
+    "tool_calls": 18,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 115877,
+    "usage": {
+      "input_tokens": 36,
+      "output_tokens": 7622,
+      "cache_read_input_tokens": 1589892,
+      "cache_creation_input_tokens": 104067
+    }
+  },
+  "tools": {
+    "Bash": 16,
+    "Read": 2
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-15T00:55:36.852Z",
+      "ended": "2026-12-15T00:57:08.333Z",
+      "turns": 1,
+      "api_calls": 18,
+      "usage": {
+        "input_tokens": 36,
+        "output_tokens": 7622,
+        "cache_read_input_tokens": 1589892,
+        "cache_creation_input_tokens": 104067
+      },
+      "peak_context_tokens": 115877
+    }
+  ],
+  "log": {
+    "sha256": "2b09fa755887468d0fd6f40f9821ae2f2f6b079f8e81a3a0f76f37f7619cc717",
+    "bytes": 216603,
+    "lines": 83,
+    "gzip_bytes": null,
+    "cutId": "7f84faf456f91f23a4be8cd0968c8e1b8487f15ce6c8cee6739d95cf17df20df",
+    "generation": 1,
+    "stream": "1b0493dd-6577-4944-b35c-b01a53b54d63"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "lrxlvlktlspmytmpnktozryusylwzxvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the ten Spring Data Elasticsearch pairs of spring-05-data (verification pending)",
+      "body": "The setup request for llm-dlc/loops/spring-05-data.md: both sides of ten merged spring-data-elasticsearch pull requests (D01-D10), each from the landed-tests task template with the runtime closure of the single module kept. No mirror of the repository was on this machine, so the pin job (pinNetwork fetch) brings the pins from github.com into the canonical mirror; expand runs once it has. Job 20261215-005647-spring-05-data-pin-pin-276769cb.",
+      "log_sha256": "2b09fa755887468d0fd6f40f9821ae2f2f6b079f8e81a3a0f76f37f7619cc717"
+    }
+  ],
+  "logs": {
+    "2b09fa755887468d0fd6f40f9821ae2f2f6b079f8e81a3a0f76f37f7619cc717": {
+      "url": null,
+      "bytes": 216603,
+      "lines": 83,
+      "gzip_bytes": null,
+      "cutId": "7f84faf456f91f23a4be8cd0968c8e1b8487f15ce6c8cee6739d95cf17df20df",
+      "stream": "1b0493dd-6577-4944-b35c-b01a53b54d63",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

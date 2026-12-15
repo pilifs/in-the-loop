@@ -1,0 +1,173 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "spring-05-data",
+  "created": "2026-12-15T00:56:47+00:00",
+  "title": "Setup for spring-05-data: both pins of ten merged Spring Data Elasticsearch pull requests (D01-D10), built with Maven with the runtime closure of the single spring-data-elasticsearch module kept for an independently compiled caller, and their landed tests run at the fix and at the parent",
+  "askedBy": "the setup agent of llm-dlc/loops/spring-05-data.md (Claude Opus 5.5), following the /run-setup skill's steps",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "sources": [
+    {
+      "name": "spring-data-elasticsearch",
+      "url": "https://github.com/spring-projects/spring-data-elasticsearch.git",
+      "mirror": "~/.local/share/in-the-loop/proof-views/projects/github.com/spring-projects/spring-data-elasticsearch/mirror.git"
+    }
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign, as in spring-02 to spring-04: each pin's tree comes from the bare mirror by its commit id, every dependency through the Maven door (this machine's S-batch mirror first, then the allowed Maven Central and repo.spring.io's milestone and snapshot repositories), and the build tool's distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "SPRING05_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "cases": [
+    {
+      "case": "D01",
+      "source": "spring-data-elasticsearch",
+      "pullRequest": "https://github.com/spring-projects/spring-data-elasticsearch/pull/2859",
+      "revisions": {
+        "parent": "7a8a9a15f12a43ebf28a40f2ec389cb6350ad401",
+        "fix": "205d74b6dbdfc640c212d3421ef31bf47e278401"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "D02",
+      "source": "spring-data-elasticsearch",
+      "pullRequest": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3002",
+      "revisions": {
+        "parent": "61176940cbb3c4bdbaa8ee4d932c9b55e48f8c85",
+        "fix": "7f5bfffc348786a80444e9e16247a9dc657693f0"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "D03",
+      "source": "spring-data-elasticsearch",
+      "pullRequest": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3088",
+      "revisions": {
+        "parent": "95059b328228c6887f934aa4f1b2bf1e9b50fdb8",
+        "fix": "0e5af905818ca852c377c0aa576e56516b713dac"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "D04",
+      "source": "spring-data-elasticsearch",
+      "pullRequest": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3172",
+      "revisions": {
+        "parent": "9aa65560cc9e4c865c6f5ddc4d11170424917a8f",
+        "fix": "c0dd082f4e28a2cf13ee656f11036946e9d5c8bc"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "D05",
+      "source": "spring-data-elasticsearch",
+      "pullRequest": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3074",
+      "revisions": {
+        "parent": "35e7b45f1a988133c7b70a968ca673fc7ac233b0",
+        "fix": "42383624eadc79cdee0f564ad30c89d3eb486ae2"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "D06",
+      "source": "spring-data-elasticsearch",
+      "pullRequest": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3082",
+      "revisions": {
+        "parent": "2366f67bba249cdaa540ef98de8932997d0b4361",
+        "fix": "1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "D07",
+      "source": "spring-data-elasticsearch",
+      "pullRequest": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3206",
+      "revisions": {
+        "parent": "e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f",
+        "fix": "69746441e1341434d0a795b568ff205c25f652f1"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "D08",
+      "source": "spring-data-elasticsearch",
+      "pullRequest": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3337",
+      "revisions": {
+        "parent": "cc7bd2b729efbe05092fff16e91ef94feccdd189",
+        "fix": "cd1bd5246635e01033a37b3bd6d5ffadd25deba9"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "D09",
+      "source": "spring-data-elasticsearch",
+      "pullRequest": "https://github.com/spring-projects/spring-data-elasticsearch/pull/2975",
+      "revisions": {
+        "parent": "81eb1679815648a5f69016c4c831bb090b976bfb",
+        "fix": "555b5702467a904ecd40bac486d3ba4bdb71a744"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    },
+    {
+      "case": "D10",
+      "source": "spring-data-elasticsearch",
+      "pullRequest": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3023",
+      "revisions": {
+        "parent": "5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5",
+        "fix": "944e7e81ddf0482ea996be32253c9cbfd65d1e4f"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": true
+      }
+    }
+  ],
+  "tools": []
+}
