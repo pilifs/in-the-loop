@@ -22,6 +22,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 root = Path.cwd()
 spool = root / "verification/.state"
@@ -72,7 +73,8 @@ elif command == "resolve":
 elif command == "run":
     assert options == [job] and admitted(spec) and admitted(operation)
     record("run")
-    (spool / "finished").touch()
+    (spool / "finish.tmp").write_text(str(time.monotonic()))
+    (spool / "finish.tmp").replace(spool / "finished")
 elif command == "collect" and "--keep-staged" in options:
     assert options[-1] == job and (spool / "finished").is_file()
     record("collect")
@@ -131,9 +133,40 @@ def exercise():
     spool.mkdir(parents=True)
     worker = service.Service(authority, 15)
     started = time.monotonic()
+    timing = {"views": 0}
+    pipeline = queue_keeping.pipeline
+    admit = keeper_receipts.Operation.admit
 
+    def measure_pipeline(directory, command, *args):
+        initial = time.monotonic()
+        result = pipeline(directory, command, *args)
+        if command == "collect":
+            kind = "release" if "--release-staged" in args else "collection"
+            timing[kind] = time.monotonic() - initial
+            if kind == "collection":
+                timing["visibleToCollect"] = initial - float((spool / "finished").read_text()) - timing["finishToVisible"]
+        return result
+
+    def measure_view(directory):
+        initial = time.monotonic()
+        result = original_view(directory)
+        timing["views"] += 1
+        if result and any(row["state"] == "finished" for row in result["jobs"]):
+            timing.setdefault("finishToVisible", time.monotonic() - float((spool / "finished").read_text()))
+        timing["viewSeconds"] = timing.get("viewSeconds", 0) + time.monotonic() - initial
+        return result
+
+    def measure_admission(operation, *args):
+        initial = time.monotonic()
+        result = admit(operation, *args)
+        timing[operation.action + "AdmissionAndReadback"] = time.monotonic() - initial
+        return result
+
+    original_view = queue_keeping.queue
     def step():
-        with (patch.object(writer_effects, "maintenance", return_value=[]), patch.object(writer_upcoming, "refresh")):
+        with (patch.object(writer_effects, "maintenance", return_value=[]), patch.object(writer_upcoming, "refresh"),
+              patch.object(queue_keeping, "pipeline", measure_pipeline), patch.object(queue_keeping, "queue", measure_view),
+              patch.object(keeper_receipts.Operation, "admit", measure_admission)):
             result = worker.run(None, [], once=True, log=lambda msg: check(False, msg))
         health = result["health"]["keeper"]
         check(health["state"] in ("shadow", "checked", "watcher"), f"service failed {health}")
@@ -179,7 +212,8 @@ def exercise():
         check(ledger.db.execute("SELECT count(*) FROM events WHERE kind='CommitLanded'").fetchone()[0] == 2,
               "commits did not reconcile exactly once")
         check(authority.reconcile(ledger)["indexed"] == 0, "repeated reconciliation added events")
-    return {"effects": calls, "accepted": len(receipts), "integrityPassed": 2, "ownerNotifications": 1,
+    check(0 <= timing["visibleToCollect"] <= worker.interval, "missed the first healthy interval")
+    return {"timing": timing, "effects": calls, "accepted": len(receipts), "integrityPassed": 2, "ownerNotifications": 1,
             "generations": [g["generation"] for g in (shadow, grant, revoke)],
             "elapsedSeconds": round(time.monotonic() - started, 3), "passes": [first, second]}
 
