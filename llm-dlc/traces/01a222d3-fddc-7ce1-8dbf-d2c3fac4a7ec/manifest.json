@@ -7547,6 +7547,14 @@
       "summary": "Hold pr-rxjava-8405-aaa43262486a in the dead-letter list",
       "body": "pr-rxjava-8405-aaa43262486a stays in the brief queue's dead-letter list whatever the line does: OpenAI's filter stopped the brief-generation phase (pr-rxjava-8405-aaa43262486a-generate, Codex gpt-6.3-astra ultra, fresh session b2910c01) at 2026-12-15 04:16:21 UTC, about 2 minutes in (.21), with 'flagged for possible cybersecurity risk'. It was writing the schedule-cover-2 brief for RxJava #8405, round 1 of 14-transfer-10-round-3-handoff. Neither retried nor rerouted (VF-061).. `brief_queue.py release pr-rxjava-8405-aaa43262486a` ends the hold.",
       "log_sha256": "885e060be5d9b6f32990a93d2a0ade7ecff905506e0a6107f441ef32aa19c92a"
+    },
+    {
+      "change_id": "ztowxzwnzkyvylnooxqwslpvlwrmmyvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the filter stop of RxJava #8405's brief generation in transfer-10's round 1",
+      "body": "OpenAI's filter stopped pr-rxjava-8405-aaa43262486a-generate (Codex Astra 6.3 ultra, fresh session b2910c01) about two minutes in. The watcher held the entry by policy, without retrying or rerouting it, and the round goes on with Commons Pool #452 and JUnit #6261. VF-061 records the stop, its lead-up and the routing question it leaves for the user.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "885e060be5d9b6f32990a93d2a0ade7ecff905506e0a6107f441ef32aa19c92a"
     }
   ],
   "logs": {
