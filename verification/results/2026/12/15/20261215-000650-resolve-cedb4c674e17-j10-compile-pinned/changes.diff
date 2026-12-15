@@ -1,0 +1,946 @@
+--- /dev/null
++++ b/verification/readiness/receipts/cedb4c674e17034eb6ea6a2949608658607a2fe0c14927e54614815090bbfc92.json
+@@ -0,0 +1,943 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "cedb4c674e17034eb6ea6a2949608658607a2fe0c14927e54614815090bbfc92",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "No cache of an earlier campaign, as in spring-02-web and spring-03-boot: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the build tool's distribution as a pinned input in the view."
++    },
++    "view": {
++      "env": "SPRING04_VIEW"
++    },
++    "door": {
++      "tools": [
++        "gradle"
++      ]
++    },
++    "repositories": [
++      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
++      "https://repo.maven.apache.org/maven2/"
++    ],
++    "schema": "itl-readiness-operation/v1",
++    "title": "J10 \u00b7 Compile pinned reader sources and their transitive Batch dependencies with javac 8",
++    "consumer": "J10",
++    "describes": {
++      "batch": "spring-04-batch",
++      "case": "J10",
++      "project": "https://github.com/spring-projects/spring-batch.git",
++      "pullRequest": "https://github.com/spring-projects/spring-batch/pull/733",
++      "revisions": {
++        "parent": "5ee6699ce3197878daa2ae0de18fd3b1d5958d4b",
++        "fix": "e5855c7e6bfb70ed7aea359c8a297dd87a4e9b23"
++      },
++      "task": "reader-sources",
++      "jdk": "jdk-1.8.0_512",
++      "platform": "linux-x86_64",
++      "start": "empty dependency caches, the S batch's mirror first",
++      "build": "JDK 8 reader source subset, module resources and Gradle-resolved external dependencies only",
++      "entrySources": [
++        "file/builder/FlatFileItemReaderBuilder"
++      ],
++      "dependencies": [
++        "org.springframework:spring-context:5.2.0.RELEASE"
++      ],
++      "excludes": "Full Gradle build, its plugins and upstream tests. No external Batch classes.",
++      "adapterSha256": "a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b",
++      "caseTaskSha256": "5c4e9746feda22685ee248f817f925c43a63bb7e35be5026064b9674269c2951",
++      "specSha256": "68886aceed460138d62df32053d561e4cecdd012a7c7243618d06e474f8a38b0"
++    },
++    "level": "builds",
++    "reads": [
++      "~/.cache/in-the-loop/git-mirrors/spring-batch.git",
++      {
++        "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++      }
++    ],
++    "pinned": [
++      {
++        "path": "downloads/gradle-4.10.3-all.zip",
++        "url": "https://services.gradle.org/distributions/gradle-4.10.3-all.zip",
++        "sha256": "336b6898b491f6334502d8074a6b8c2d73ed83b92123106bd4bf837f04111043"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/spring-04-batch/input-lock.json",
++      "entries": [
++        "revision:spring-batch@5ee6699ce3197878daa2ae0de18fd3b1d5958d4b",
++        "revision:spring-batch@e5855c7e6bfb70ed7aea359c8a297dd87a4e9b23",
++        "tool:gradle-4.10.3-all",
++        "tool:jdk-1.8.0_512"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "fix",
++          "run": "python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J10.json fix a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b"
++        },
++        {
++          "name": "parent",
++          "run": "python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J10.json parent a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b"
++        }
++      ],
++      "timeout": 900,
++      "independent": true
++    },
++    "outputs": [
++      {
++        "path": "artifacts-fix.json",
++        "archives": true
++      },
++      {
++        "path": "artifacts-parent.json",
++        "archives": true
++      }
++    ],
++    "resources": {
++      "cpus": 2,
++      "duration": "3m",
++      "memory": "2G"
++    },
++    "requestedBy": {
++      "missing": "The original build requires spring-io-plugin 0.0.5.RELEASE. The release matcher did not reach candidate comparison. Compile the exact reader source closure separately to test the bounded public histories.",
++      "askedBy": "Spring Batch domain (Codex)"
++    }
++  },
++  "level": "builds",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/cedb4c674e17034eb6ea6a2949608658607a2fe0c14927e54614815090bbfc92",
++    "digest": "525691cc69f74b070a7b09989a83af7d8099c3abb97a36b086acb06e9bb19ae8",
++    "files": [
++      {
++        "path": "downloads/gradle-4.10.3-all.zip",
++        "sha256": "336b6898b491f6334502d8074a6b8c2d73ed83b92123106bd4bf837f04111043",
++        "bytes": 117609625,
++        "entries": {
++          "count": 15750,
++          "sha256": "150aaa4b61823cbf9f6671deda0d3ae76f2e5559f42a700bc05eae727dd97c7f"
++        },
++        "source": "https://services.gradle.org/distributions/gradle-4.10.3-all.zip",
++        "verifiedBy": "the operation's sha256",
++        "phase": "pinned"
++      },
++      {
++        "path": "m2/org/springframework/spring-aop/5.2.0.RELEASE/spring-aop-5.2.0.RELEASE.jar",
++        "sha256": "bb1d8d2fc3ced40ceed2a6c5fb0b86cca9be5e83453d14ee3e47af7286586a86",
++        "bytes": 372562,
++        "entries": {
++          "count": 306,
++          "sha256": "54bc0dc9f73129a4472001bc3fff496ad0b530be21eebc2254ca94975626cfba"
++        },
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/5.2.0.RELEASE/spring-aop-5.2.0.RELEASE.jar",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-aop/5.2.0.RELEASE/spring-aop-5.2.0.RELEASE.jar.sha1",
++        "sha256": "e7794a6feb4d39ffc4f619321fddb414a8d0501f4ddf6ace2a8a8830cbf046af",
++        "bytes": 40
++      },
++      {
++        "path": "m2/org/springframework/spring-aop/5.2.0.RELEASE/spring-aop-5.2.0.RELEASE.pom",
++        "sha256": "f8151978b61a5c0dc5d9af8b5bca4bf7bd4287bb4113ab9acee39747842156ba",
++        "bytes": 1863,
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/5.2.0.RELEASE/spring-aop-5.2.0.RELEASE.pom",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-aop/5.2.0.RELEASE/spring-aop-5.2.0.RELEASE.pom.sha1",
++        "sha256": "adf445939721633f927ec5b725fdb1e4cc205f021067063440b66bdc72293cd8",
++        "bytes": 40
++      },
++      {
++        "path": "m2/org/springframework/spring-beans/5.2.0.RELEASE/spring-beans-5.2.0.RELEASE.jar",
++        "sha256": "7d8dab8ecc1b1575086603a204cf688ec8fd85ecaeeba00ba87cb1328c54c5ed",
++        "bytes": 684319,
++        "entries": {
++          "count": 412,
++          "sha256": "e5ad04c9d62ef36ca10c3a71cd78e2541977e0330b48ec2d918dca86520d9757"
++        },
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/5.2.0.RELEASE/spring-beans-5.2.0.RELEASE.jar",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-beans/5.2.0.RELEASE/spring-beans-5.2.0.RELEASE.jar.sha1",
++        "sha256": "532cf57937e0f328e6372dcac7cceb20bfc41cc00a5d25156d0080d2e97a15cc",
++        "bytes": 40
++      },
++      {
++        "path": "m2/org/springframework/spring-beans/5.2.0.RELEASE/spring-beans-5.2.0.RELEASE.pom",
++        "sha256": "25846dc0d66a2b5922527aae2a88f1cae024d2f94f2f8717c709fa9120c0f577",
++        "bytes": 1677,
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/5.2.0.RELEASE/spring-beans-5.2.0.RELEASE.pom",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-beans/5.2.0.RELEASE/spring-beans-5.2.0.RELEASE.pom.sha1",
++        "sha256": "a2e6cd8fa2589d37235bd15dea23be93fccae1dd452b8d6ad54cd24ab0e2606f",
++        "bytes": 40
++      },
++      {
++        "path": "m2/org/springframework/spring-context/5.2.0.RELEASE/spring-context-5.2.0.RELEASE.jar",
++        "sha256": "8cfa528363a4ef6aaecee09218e0c1d2d8bb3f04cd09ca3179d3e78cb3e4b253",
++        "bytes": 1216381,
++        "entries": {
++          "count": 961,
++          "sha256": "d2d39a5ad0013d6ef398dafaf0ee896b5b1f80fe6c9552104e863803e1de0953"
++        },
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/5.2.0.RELEASE/spring-context-5.2.0.RELEASE.jar",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-context/5.2.0.RELEASE/spring-context-5.2.0.RELEASE.jar.sha1",
++        "sha256": "09ceeebc22c545ab542b1be60a33375a31447fa68726473ac55956894277cc55",
++        "bytes": 40
++      },
++      {
++        "path": "m2/org/springframework/spring-context/5.2.0.RELEASE/spring-context-5.2.0.RELEASE.pom",
++        "sha256": "c225119b67ed978e272efbb80c230d4416964f35e64b2e7c8e2e5e5d5db594f2",
++        "bytes": 2262,
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/5.2.0.RELEASE/spring-context-5.2.0.RELEASE.pom",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-context/5.2.0.RELEASE/spring-context-5.2.0.RELEASE.pom.sha1",
++        "sha256": "f98814045d3efdfc4141bea97658e8a6a369876a668e6c413ce31c2473a0fe71",
++        "bytes": 40
++      },
++      {
++        "path": "m2/org/springframework/spring-core/5.2.0.RELEASE/spring-core-5.2.0.RELEASE.jar",
++        "sha256": "3573bfb8809cbb62a125ef03583d2ba2be58c664eb59ee0ab40d1af138e7dede",
++        "bytes": 1426560,
++        "entries": {
++          "count": 1011,
++          "sha256": "a6ac42f94b7cd69b8ca03bf623d4ff99a67ad8e87c60fdb6bc737ddd1d4d3ba9"
++        },
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/5.2.0.RELEASE/spring-core-5.2.0.RELEASE.jar",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-core/5.2.0.RELEASE/spring-core-5.2.0.RELEASE.jar.sha1",
++        "sha256": "6adc4d5c88ed03bf8094c862b66387bd585a1a9080976043e0a2f175292932e2",
++        "bytes": 40
++      },
++      {
++        "path": "m2/org/springframework/spring-core/5.2.0.RELEASE/spring-core-5.2.0.RELEASE.pom",
++        "sha256": "2bea15b084d53404e989ed323c5e63d7338007b1d3b004763f66e2b64d26dfa4",
++        "bytes": 1673,
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/5.2.0.RELEASE/spring-core-5.2.0.RELEASE.pom",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-core/5.2.0.RELEASE/spring-core-5.2.0.RELEASE.pom.sha1",
++        "sha256": "0235ae154c6f9b5e18f35f078179548f4754b7bf4ee70de0dc0d054339465e68",
++        "bytes": 40
++      },
++      {
++        "path": "m2/org/springframework/spring-expression/5.2.0.RELEASE/spring-expression-5.2.0.RELEASE.jar",
++        "sha256": "93d91bffd93ac0417ac24180979fcfefb01e9a39f25201049460bf1a61667559",
++        "bytes": 281914,
++        "entries": {
++          "count": 164,
++          "sha256": "78775c8cf9ba4c4981db80f2d17147a7ffac789fbdd4e059e01c0f93a1f1948d"
++        },
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/5.2.0.RELEASE/spring-expression-5.2.0.RELEASE.jar",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-expression/5.2.0.RELEASE/spring-expression-5.2.0.RELEASE.jar.sha1",
++        "sha256": "4919bbaa11c54b22083fb78ff84dd261a2ef0a1293ec0122587081df63e9da73",
++        "bytes": 40
++      },
++      {
++        "path": "m2/org/springframework/spring-expression/5.2.0.RELEASE/spring-expression-5.2.0.RELEASE.pom",
++        "sha256": "efd63d553f23561b6811ffe35dee5ac959b1c0394c6a0f4e02511a7bcf06209f",
++        "bytes": 1724,
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/5.2.0.RELEASE/spring-expression-5.2.0.RELEASE.pom",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-expression/5.2.0.RELEASE/spring-expression-5.2.0.RELEASE.pom.sha1",
++        "sha256": "7ba463070997ef32b81090fbb11f4a6a6300071e839ecc1f24cf9f16be3daf3e",
++        "bytes": 40
++      },
++      {
++        "path": "m2/org/springframework/spring-jcl/5.2.0.RELEASE/spring-jcl-5.2.0.RELEASE.jar",
++        "sha256": "8ebb7c28d760a976fcb94fbafdb98c8c71785ba7fbfbf7deb31770326d66cfeb",
++        "bytes": 23768,
++        "entries": {
++          "count": 28,
++          "sha256": "10c9d3692d5fb941d66b6c58eb0bbb7b2efb858aa1fa68302b135951f7792715"
++        },
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-jcl/5.2.0.RELEASE/spring-jcl-5.2.0.RELEASE.jar",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-jcl/5.2.0.RELEASE/spring-jcl-5.2.0.RELEASE.jar.sha1",
++        "sha256": "a4318e264a8c44f85d08d846f888d6351190c29d62fcda632df9cd6600dec0aa",
++        "bytes": 40
++      },
++      {
++        "path": "m2/org/springframework/spring-jcl/5.2.0.RELEASE/spring-jcl-5.2.0.RELEASE.pom",
++        "sha256": "73eab69c9c00c5fa739743c09712621c4f5ba8d2768c086862f2f4019c175b9b",
++        "bytes": 1483,
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-jcl/5.2.0.RELEASE/spring-jcl-5.2.0.RELEASE.pom",
++        "verifiedBy": "the repository's sha1",
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-jcl/5.2.0.RELEASE/spring-jcl-5.2.0.RELEASE.pom.sha1",
++        "sha256": "cd17fa8e65a0a047cda26fa69013c169f3f366eb842a0654f060b2cb1eb5fba8",
++        "bytes": 40
++      }
++    ]
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/cedb4c674e17034e-79cffa0a",
++          "/home/filip/.cache/in-the-loop/git-mirrors/spring-batch.git",
++          "/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      },
++      "door": {
++        "state": "closed",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "closed",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J10.json fix a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b",
++        "exitCode": 0,
++        "seconds": 5.9,
++        "logStart": 8,
++        "logEnd": 532
++      },
++      {
++        "name": "parent",
++        "run": "python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J10.json parent a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b",
++        "exitCode": 0,
++        "seconds": 5.0,
++        "logStart": 543,
++        "logEnd": 739
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261215-000650-resolve-cedb4c674e17-j10-compile-pinned/20261215-000650-resolve-cedb4c674e17-j10-compile-pinned.001.181c17/resolution/cedb4c674e17034e-6df9dee2/consumer-1.log",
++    "outputs": [
++      {
++        "path": "artifacts-fix.json",
++        "sha256": "7707e0de9bd3a4ccffc58d3ddbe0c861a5077a90991353c1b578ef7f271ecd6c",
++        "runtime": {
++          "spring-batch-infrastructure": {
++            "entries": [
++              {
++                "coordinates": "org.springframework:spring-context:5.2.0.RELEASE",
++                "file": "spring-context-5.2.0.RELEASE.jar",
++                "kind": "module",
++                "sha256": "8cfa528363a4ef6aaecee09218e0c1d2d8bb3f04cd09ca3179d3e78cb3e4b253"
++              },
++              {
++                "coordinates": "org.springframework:spring-aop:5.2.0.RELEASE",
++                "file": "spring-aop-5.2.0.RELEASE.jar",
++                "kind": "module",
++                "sha256": "bb1d8d2fc3ced40ceed2a6c5fb0b86cca9be5e83453d14ee3e47af7286586a86"
++              },
++              {
++                "coordinates": "org.springframework:spring-beans:5.2.0.RELEASE",
++                "file": "spring-beans-5.2.0.RELEASE.jar",
++                "kind": "module",
++                "sha256": "7d8dab8ecc1b1575086603a204cf688ec8fd85ecaeeba00ba87cb1328c54c5ed"
++              },
++              {
++                "coordinates": "org.springframework:spring-expression:5.2.0.RELEASE",
++                "file": "spring-expression-5.2.0.RELEASE.jar",
++                "kind": "module",
++                "sha256": "93d91bffd93ac0417ac24180979fcfefb01e9a39f25201049460bf1a61667559"
++              },
++              {
++                "coordinates": "org.springframework:spring-core:5.2.0.RELEASE",
++                "file": "spring-core-5.2.0.RELEASE.jar",
++                "kind": "module",
++                "sha256": "3573bfb8809cbb62a125ef03583d2ba2be58c664eb59ee0ab40d1af138e7dede"
++              },
++              {
++                "coordinates": "org.springframework:spring-jcl:5.2.0.RELEASE",
++                "file": "spring-jcl-5.2.0.RELEASE.jar",
++                "kind": "module",
++                "sha256": "8ebb7c28d760a976fcb94fbafdb98c8c71785ba7fbfbf7deb31770326d66cfeb"
++              }
++            ],
++            "own": [
++              "spring-batch-infrastructure-J10-readers.jar"
++            ]
++          }
++        },
++        "archives": [
++          {
++            "name": "spring-batch-infrastructure-J10-readers.jar",
++            "sha256": "d1235feca927747ab912b0bdb7f959a395d6e5504e1605691fb1ed962aa5cc4a",
++            "entries": {
++              "count": 46,
++              "sha256": "0e312710f73e518460dcf5e3dc1aa1c51b6bdcab7616156c4e51937be7d440ab"
++            },
++            "members": {
++              "org/springframework/batch/item/ExecutionContext.class": "80125e1cd440ad5f712f7940e20ae09f787bc1a089a6ff8e4be5a294f9ccab83",
++              "org/springframework/batch/item/ItemCountAware.class": "efdfd51fe2c3b27d42cca7803dfdb15a2cdb52fd5c68d530838c0072f1f51b4a",
++              "org/springframework/batch/item/ItemReader.class": "7dab1ef808faa8b3d55ce70768b1654b0a3c9c526c14e46ee0b43e351ff48188",
++              "org/springframework/batch/item/ItemReaderException.class": "1f0096db0e15f56daca0782fb7f2e1afd473ad5b12cc840b79e971d1fc1bfcc4",
++              "org/springframework/batch/item/ItemStream.class": "41e5c053fbd7e2251aea97af8c2e52df3278dd7f26afc782b82c852bced252f9",
++              "org/springframework/batch/item/ItemStreamException.class": "28535491616a3ba3e86f4c4ef0c5f413628835e933f89c5ca89137c1ff9ad746",
++              "org/springframework/batch/item/ItemStreamReader.class": "dc3935526907239dd2b1957788047138d9bcc9f81b269e9c7b3d031735da413d",
++              "org/springframework/batch/item/ItemStreamSupport.class": "76ea833f5e47f7243ee5d2fff414d894d2c5878fba26159b27869735a989c2bc",
++              "org/springframework/batch/item/NonTransientResourceException.class": "1b0e096295efc727b1be314ce9ba4dfd07abab0cbc64c17062f5e457a43701e2",
++              "org/springframework/batch/item/ParseException.class": "168f22fb0747e7329257d3c48bb458be3475d403b74a84c9bb7af69d6894a99c",
++              "org/springframework/batch/item/ReaderNotOpenException.class": "6a78f1ab16b9cbc630e7c2c37c43bfc2698f6a4055e778d55a9394c1b4f5917a",
++              "org/springframework/batch/item/UnexpectedInputException.class": "20a391b9cd68e3502a8fd8665c640fef7fa31b9b21303e2b67beda3265173b9c",
++              "org/springframework/batch/item/file/BufferedReaderFactory.class": "ccf53c77c2cc0bf1c8659d8bb70d07d3b62edb3ab4a5c76a1ad6f4b374f476b7",
++              "org/springframework/batch/item/file/DefaultBufferedReaderFactory.class": "28e934d4ea86e586f5ca5981eab0bf98df68fd5498eab96dc7db4f877a0f4d4b",
++              "org/springframework/batch/item/file/FlatFileItemReader.class": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575",
++              "org/springframework/batch/item/file/FlatFileParseException.class": "17507a57cd5388c22af4114bdd8d34249c7730698c9437766d2505d7b1ebb60f",
++              "org/springframework/batch/item/file/LineCallbackHandler.class": "2c1f86d4f05662fa16b1abb794c4b6b8564256cb19041625050902ef05269918",
++              "org/springframework/batch/item/file/LineMapper.class": "b4664b5c532b5401e2b607cbc19d303e4b84fe99ac12e8b87e7b4115c3746b90",
++              "org/springframework/batch/item/file/NonTransientFlatFileException.class": "3fabf6a8ec5eca981a2db2c1a73e6d3adfe43c538231ec00dbe64caf43d132d9",
++              "org/springframework/batch/item/file/ResourceAwareItemReaderItemStream.class": "e4cf1d72452caa91cd1c7a313a3b150e4e47309b5daf0c6ad78d5dec6d4751ca",
++              "org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder$DelimitedBuilder.class": "4deab48af7c1cd6526db239dc328a8adad4c87b1f490cf443c680a851fe20343",
++              "org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder$FixedLengthBuilder.class": "058446287d96fec27414a207d104937591248db058b7bbd9e5f2b177ab560bc7",
++              "org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder.class": "695905c51800f0855e53fce2bbb76804b815ad7494001ee98cb7cff7d5446370",
++              "org/springframework/batch/item/file/mapping/BeanWrapperFieldSetMapper$DistanceHolder.class": "41dabbfef886071b2848dd4a67539ad02df297043578df0c1ca56d875922a7e9",
++              "org/springframework/batch/item/file/mapping/BeanWrapperFieldSetMapper.class": "cbc00873a1819e2405d4627857f923e42219cb59f8cd03f1a7feaa3ce545c3ec",
++              "org/springframework/batch/item/file/mapping/DefaultLineMapper.class": "7b4cbc3dba9fd05bdcc5f7ed9defb4b97c7eef09e16eb9e38541f119bc9c8f30",
++              "org/springframework/batch/item/file/mapping/FieldSetMapper.class": "f8c63cf5d9ccb2ebd137fa402b1b9f3c5f6ca6c529145c8ef596a7bf7a1a80b5",
++              "org/springframework/batch/item/file/mapping/PropertyMatches.class": "ed3cccd1b804cf5c1199cbf3d2f58769a43ce93eeb469a70403ac3ad0ac4b28b",
++              "org/springframework/batch/item/file/separator/RecordSeparatorPolicy.class": "99fadfaed73d02482b61914d975297f45c963fd81d2aabefa5f608ee173751f3",
++              "org/springframework/batch/item/file/separator/SimpleRecordSeparatorPolicy.class": "c45469a44057276b43be5121f97fd62e9aa5e43efd31a092ed34e3ac94c1e86c",
++              "org/springframework/batch/item/file/transform/AbstractLineTokenizer.class": "0ca147ce6c0206fc59ec5970be46e2e21905ecbc092c1f5ccd0df49b390b5361",
++              "org/springframework/batch/item/file/transform/DefaultFieldSet.class": "5da6ce22dc409d1e97cf1a41722a73d3d10463a9c0f1395ed20f751ecf35b275",
++              "org/springframework/batch/item/file/transform/DefaultFieldSetFactory.class": "0f09ecae6b9fd059b72f3eb00a6cde98827d61d7ebf84f835d42fe4bdc9ba450",
++              "org/springframework/batch/item/file/transform/DelimitedLineTokenizer.class": "e554a2637404aa7bf70fc274c2b9e3eb18d567e070b175e7f48f4b59be5befe8",
++              "org/springframework/batch/item/file/transform/FieldSet.class": "0e3975d6b724c9191da0aa2b2a1914b62adf9dfdb842ece3aa4f58e9cda5ed2d",
++              "org/springframework/batch/item/file/transform/FieldSetFactory.class": "1a9d5260bde89b6e422a214391ce2d0979ab061cebffb89132000d09b6dd050a",
++              "org/springframework/batch/item/file/transform/FixedLengthTokenizer.class": "3daa28a7b22de37ecf0bd9d204f2badee2bb605c1aa0096c436bff67aef22c4d",
++              "org/springframework/batch/item/file/transform/FlatFileFormatException.class": "3b70d6e3cc14fc10bdc95b2b6b42cfc90c63e7d6f8aa64136c557200c87ed612",
++              "org/springframework/batch/item/file/transform/IncorrectLineLengthException.class": "16a2a71b7cb595eb840c86a114f853aff81282f329e197dc641a1b812d978531",
++              "org/springframework/batch/item/file/transform/IncorrectTokenCountException.class": "2dd8c4fc0348220a455a1f2c3440e40b72fb03252bb8a2ac0955cefe3d6a987d",
++              "org/springframework/batch/item/file/transform/LineTokenizer.class": "dfebfdff4e6d929bbdebf622a9ba05c28f7ee8be0da17038d62ad38034575edc",
++              "org/springframework/batch/item/file/transform/Range.class": "07de1e6c26942394d1485be3e81a0b0da84a840ae6df966fa3d6a554dff7f081",
++              "org/springframework/batch/item/support/AbstractItemCountingItemStreamItemReader.class": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3",
++              "org/springframework/batch/item/support/AbstractItemStreamItemReader.class": "48c08c6e59f899690ea4aaa5f8076dd4cde7de7c2296ad87d984b9a2a83016da",
++              "org/springframework/batch/item/util/ExecutionContextUserSupport.class": "57d2a1a74d924cca93c814dd051e9ea0f6ed5985d25308e046d33f9fe34ec07b",
++              "org/springframework/batch/support/DefaultPropertyEditorRegistrar.class": "1cc9a48859f9b2b4a70351b4e1b9cd027e65bf33e1306fe05f1a864ed3e1fded"
++            }
++          }
++        ]
++      },
++      {
++        "path": "artifacts-parent.json",
++        "sha256": "2aec5b6ec082042366debe004f5c5ef7e0f27aa114239be218c2b66af3ae413d",
++        "runtime": {
++          "spring-batch-infrastructure": {
++            "entries": [
++              {
++                "coordinates": "org.springframework:spring-context:5.2.0.RELEASE",
++                "file": "spring-context-5.2.0.RELEASE.jar",
++                "kind": "module",
++                "sha256": "8cfa528363a4ef6aaecee09218e0c1d2d8bb3f04cd09ca3179d3e78cb3e4b253"
++              },
++              {
++                "coordinates": "org.springframework:spring-aop:5.2.0.RELEASE",
++                "file": "spring-aop-5.2.0.RELEASE.jar",
++                "kind": "module",
++                "sha256": "bb1d8d2fc3ced40ceed2a6c5fb0b86cca9be5e83453d14ee3e47af7286586a86"
++              },
++              {
++                "coordinates": "org.springframework:spring-beans:5.2.0.RELEASE",
++                "file": "spring-beans-5.2.0.RELEASE.jar",
++                "kind": "module",
++                "sha256": "7d8dab8ecc1b1575086603a204cf688ec8fd85ecaeeba00ba87cb1328c54c5ed"
++              },
++              {
++                "coordinates": "org.springframework:spring-expression:5.2.0.RELEASE",
++                "file": "spring-expression-5.2.0.RELEASE.jar",
++                "kind": "module",
++                "sha256": "93d91bffd93ac0417ac24180979fcfefb01e9a39f25201049460bf1a61667559"
++              },
++              {
++                "coordinates": "org.springframework:spring-core:5.2.0.RELEASE",
++                "file": "spring-core-5.2.0.RELEASE.jar",
++                "kind": "module",
++                "sha256": "3573bfb8809cbb62a125ef03583d2ba2be58c664eb59ee0ab40d1af138e7dede"
++              },
++              {
++                "coordinates": "org.springframework:spring-jcl:5.2.0.RELEASE",
++                "file": "spring-jcl-5.2.0.RELEASE.jar",
++                "kind": "module",
++                "sha256": "8ebb7c28d760a976fcb94fbafdb98c8c71785ba7fbfbf7deb31770326d66cfeb"
++              }
++            ],
++            "own": [
++              "spring-batch-infrastructure-J10-readers.jar"
++            ]
++          }
++        },
++        "archives": [
++          {
++            "name": "spring-batch-infrastructure-J10-readers.jar",
++            "sha256": "6296071c4f298aee0d670bfed2fc7d3b31597065de3a52295576953b59be6307",
++            "entries": {
++              "count": 46,
++              "sha256": "6109e949127a07aa5b9caf5dcb020b8f04173f521b9fe9c5d463235164f229fd"
++            },
++            "members": {
++              "org/springframework/batch/item/ExecutionContext.class": "80125e1cd440ad5f712f7940e20ae09f787bc1a089a6ff8e4be5a294f9ccab83",
++              "org/springframework/batch/item/ItemCountAware.class": "efdfd51fe2c3b27d42cca7803dfdb15a2cdb52fd5c68d530838c0072f1f51b4a",
++              "org/springframework/batch/item/ItemReader.class": "7dab1ef808faa8b3d55ce70768b1654b0a3c9c526c14e46ee0b43e351ff48188",
++              "org/springframework/batch/item/ItemReaderException.class": "1f0096db0e15f56daca0782fb7f2e1afd473ad5b12cc840b79e971d1fc1bfcc4",
++              "org/springframework/batch/item/ItemStream.class": "41e5c053fbd7e2251aea97af8c2e52df3278dd7f26afc782b82c852bced252f9",
++              "org/springframework/batch/item/ItemStreamException.class": "28535491616a3ba3e86f4c4ef0c5f413628835e933f89c5ca89137c1ff9ad746",
++              "org/springframework/batch/item/ItemStreamReader.class": "dc3935526907239dd2b1957788047138d9bcc9f81b269e9c7b3d031735da413d",
++              "org/springframework/batch/item/ItemStreamSupport.class": "76ea833f5e47f7243ee5d2fff414d894d2c5878fba26159b27869735a989c2bc",
++              "org/springframework/batch/item/NonTransientResourceException.class": "1b0e096295efc727b1be314ce9ba4dfd07abab0cbc64c17062f5e457a43701e2",
++              "org/springframework/batch/item/ParseException.class": "168f22fb0747e7329257d3c48bb458be3475d403b74a84c9bb7af69d6894a99c",
++              "org/springframework/batch/item/ReaderNotOpenException.class": "6a78f1ab16b9cbc630e7c2c37c43bfc2698f6a4055e778d55a9394c1b4f5917a",
++              "org/springframework/batch/item/UnexpectedInputException.class": "20a391b9cd68e3502a8fd8665c640fef7fa31b9b21303e2b67beda3265173b9c",
++              "org/springframework/batch/item/file/BufferedReaderFactory.class": "ccf53c77c2cc0bf1c8659d8bb70d07d3b62edb3ab4a5c76a1ad6f4b374f476b7",
++              "org/springframework/batch/item/file/DefaultBufferedReaderFactory.class": "28e934d4ea86e586f5ca5981eab0bf98df68fd5498eab96dc7db4f877a0f4d4b",
++              "org/springframework/batch/item/file/FlatFileItemReader.class": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575",
++              "org/springframework/batch/item/file/FlatFileParseException.class": "17507a57cd5388c22af4114bdd8d34249c7730698c9437766d2505d7b1ebb60f",
++              "org/springframework/batch/item/file/LineCallbackHandler.class": "2c1f86d4f05662fa16b1abb794c4b6b8564256cb19041625050902ef05269918",
++              "org/springframework/batch/item/file/LineMapper.class": "b4664b5c532b5401e2b607cbc19d303e4b84fe99ac12e8b87e7b4115c3746b90",
++              "org/springframework/batch/item/file/NonTransientFlatFileException.class": "3fabf6a8ec5eca981a2db2c1a73e6d3adfe43c538231ec00dbe64caf43d132d9",
++              "org/springframework/batch/item/file/ResourceAwareItemReaderItemStream.class": "e4cf1d72452caa91cd1c7a313a3b150e4e47309b5daf0c6ad78d5dec6d4751ca",
++              "org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder$DelimitedBuilder.class": "1e981fbeadb374e9f6fe41379c049e11c8c67066faddea40a92b25fe73616014",
++              "org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder$FixedLengthBuilder.class": "1792bce73c4b262eac700a7a2d25bbfc78e578289b521dadee343dedb4801cf2",
++              "org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder.class": "fcd0e01f7441fba52d749b481e2028396747355bc349d2b9a2f73e37e3da4db2",
++              "org/springframework/batch/item/file/mapping/BeanWrapperFieldSetMapper$DistanceHolder.class": "41dabbfef886071b2848dd4a67539ad02df297043578df0c1ca56d875922a7e9",
++              "org/springframework/batch/item/file/mapping/BeanWrapperFieldSetMapper.class": "cbc00873a1819e2405d4627857f923e42219cb59f8cd03f1a7feaa3ce545c3ec",
++              "org/springframework/batch/item/file/mapping/DefaultLineMapper.class": "7b4cbc3dba9fd05bdcc5f7ed9defb4b97c7eef09e16eb9e38541f119bc9c8f30",
++              "org/springframework/batch/item/file/mapping/FieldSetMapper.class": "f8c63cf5d9ccb2ebd137fa402b1b9f3c5f6ca6c529145c8ef596a7bf7a1a80b5",
++              "org/springframework/batch/item/file/mapping/PropertyMatches.class": "ed3cccd1b804cf5c1199cbf3d2f58769a43ce93eeb469a70403ac3ad0ac4b28b",
++              "org/springframework/batch/item/file/separator/RecordSeparatorPolicy.class": "99fadfaed73d02482b61914d975297f45c963fd81d2aabefa5f608ee173751f3",
++              "org/springframework/batch/item/file/separator/SimpleRecordSeparatorPolicy.class": "c45469a44057276b43be5121f97fd62e9aa5e43efd31a092ed34e3ac94c1e86c",
++              "org/springframework/batch/item/file/transform/AbstractLineTokenizer.class": "0ca147ce6c0206fc59ec5970be46e2e21905ecbc092c1f5ccd0df49b390b5361",
++              "org/springframework/batch/item/file/transform/DefaultFieldSet.class": "5da6ce22dc409d1e97cf1a41722a73d3d10463a9c0f1395ed20f751ecf35b275",
++              "org/springframework/batch/item/file/transform/DefaultFieldSetFactory.class": "0f09ecae6b9fd059b72f3eb00a6cde98827d61d7ebf84f835d42fe4bdc9ba450",
++              "org/springframework/batch/item/file/transform/DelimitedLineTokenizer.class": "e554a2637404aa7bf70fc274c2b9e3eb18d567e070b175e7f48f4b59be5befe8",
++              "org/springframework/batch/item/file/transform/FieldSet.class": "0e3975d6b724c9191da0aa2b2a1914b62adf9dfdb842ece3aa4f58e9cda5ed2d",
++              "org/springframework/batch/item/file/transform/FieldSetFactory.class": "1a9d5260bde89b6e422a214391ce2d0979ab061cebffb89132000d09b6dd050a",
++              "org/springframework/batch/item/file/transform/FixedLengthTokenizer.class": "3daa28a7b22de37ecf0bd9d204f2badee2bb605c1aa0096c436bff67aef22c4d",
++              "org/springframework/batch/item/file/transform/FlatFileFormatException.class": "3b70d6e3cc14fc10bdc95b2b6b42cfc90c63e7d6f8aa64136c557200c87ed612",
++              "org/springframework/batch/item/file/transform/IncorrectLineLengthException.class": "16a2a71b7cb595eb840c86a114f853aff81282f329e197dc641a1b812d978531",
++              "org/springframework/batch/item/file/transform/IncorrectTokenCountException.class": "2dd8c4fc0348220a455a1f2c3440e40b72fb03252bb8a2ac0955cefe3d6a987d",
++              "org/springframework/batch/item/file/transform/LineTokenizer.class": "dfebfdff4e6d929bbdebf622a9ba05c28f7ee8be0da17038d62ad38034575edc",
++              "org/springframework/batch/item/file/transform/Range.class": "07de1e6c26942394d1485be3e81a0b0da84a840ae6df966fa3d6a554dff7f081",
++              "org/springframework/batch/item/support/AbstractItemCountingItemStreamItemReader.class": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3",
++              "org/springframework/batch/item/support/AbstractItemStreamItemReader.class": "48c08c6e59f899690ea4aaa5f8076dd4cde7de7c2296ad87d984b9a2a83016da",
++              "org/springframework/batch/item/util/ExecutionContextUserSupport.class": "57d2a1a74d924cca93c814dd051e9ea0f6ed5985d25308e046d33f9fe34ec07b",
++              "org/springframework/batch/support/DefaultPropertyEditorRegistrar.class": "1cc9a48859f9b2b4a70351b4e1b9cd027e65bf33e1306fe05f1a864ed3e1fded"
++            }
++          }
++        ]
++      }
++    ]
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 11.1,
++      "askedNew": 0,
++      "door": {
++        "paths": 12,
++        "held": 0,
++        "staged": 12,
++        "notFound": 0
++      }
++    }
++  ],
++  "fetch": {
++    "files": 13,
++    "bytes": 121625811,
++    "seconds": 15.484,
++    "reused": 1,
++    "reusedBytes": 117609625,
++    "outside": {
++      "files": 12,
++      "bytes": 4016186
++    },
++    "doorAsked": {
++      "questions": 24,
++      "outside": 12
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "No cache of an earlier campaign, as in spring-02-web and spring-03-boot: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the build tool's distribution as a pinned input in the view."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/spring-batch.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++      "verified": true,
++      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
++      "files": 407,
++      "bytes": 205694412
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261215-000650-resolve-cedb4c674e17-j10-compile-pinned",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-15T00:07:52+00:00",
++  "at": "2026-12-15T00:08:26+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/spring-04-batch/input-lock.json",
++    "entries": [
++      "revision:spring-batch@5ee6699ce3197878daa2ae0de18fd3b1d5958d4b",
++      "revision:spring-batch@e5855c7e6bfb70ed7aea359c8a297dd87a4e9b23",
++      "tool:gradle-4.10.3-all",
++      "tool:jdk-1.8.0_512"
++    ]
++  },
++  "fetchRun": {
++    "exitedZero": true,
++    "seconds": 21.8,
++    "slot": {
++      "slot": 1,
++      "of": 10,
++      "waitedSeconds": 0.0
++    },
++    "steps": [
++      {
++        "name": "fix",
++        "run": "python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J10.json fix a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b",
++        "exitCode": 0,
++        "seconds": 14.3,
++        "logStart": 8,
++        "logEnd": 533
++      },
++      {
++        "name": "parent",
++        "run": "python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J10.json parent a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b",
++        "exitCode": 0,
++        "seconds": 4.9,
++        "logStart": 544,
++        "logEnd": 740
++      }
++    ],
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/cedb4c674e17034e-79cffa0a",
++          "/home/filip/.cache/in-the-loop/git-mirrors/spring-batch.git",
++          "/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem"
++        ],
++        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
++      },
++      "door": {
++        "state": "open",
++        "address": "http://127.0.0.1:18480/",
++        "probe": {
++          "interfaces": [
++            "lo"
++          ],
++          "door": "open",
++          "connect": "OSError: Network is unreachable"
++        },
++        "enforced": true
++      }
++    },
++    "log": "/srv/in-the-loop/proof-data/work/20261215-000650-resolve-cedb4c674e17-j10-compile-pinned/20261215-000650-resolve-cedb4c674e17-j10-compile-pinned.001.181c17/resolution/cedb4c674e17034e-6df9dee2/consumer-fetch.log",
++    "door": {
++      "requests": 12,
++      "paths": 12,
++      "served": {
++        "held": 0,
++        "staged": 0,
++        "upstream": 12,
++        "unverified": 0
++      },
++      "unverifiable": [],
++      "refused": [],
++      "notFound": 0
++    },
++    "upstream": {
++      "asked": 24,
++      "fetched": 12,
++      "reused": 0,
++      "absent": 12,
++      "outside": [
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/5.2.0.RELEASE/spring-context-5.2.0.RELEASE.pom",
++          "outcome": "fetched",
++          "bytes": 2262,
++          "seconds": 0.295
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/5.2.0.RELEASE/spring-aop-5.2.0.RELEASE.pom",
++          "outcome": "fetched",
++          "bytes": 1863,
++          "seconds": 0.667
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/5.2.0.RELEASE/spring-beans-5.2.0.RELEASE.pom",
++          "outcome": "fetched",
++          "bytes": 1677,
++          "seconds": 0.905
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/5.2.0.RELEASE/spring-expression-5.2.0.RELEASE.pom",
++          "outcome": "fetched",
++          "bytes": 1724,
++          "seconds": 1.418
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/5.2.0.RELEASE/spring-core-5.2.0.RELEASE.pom",
++          "outcome": "fetched",
++          "bytes": 1673,
++          "seconds": 1.431
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/springframework/spring-jcl/5.2.0.RELEASE/spring-jcl-5.2.0.RELEASE.pom",
++          "outcome": "fetched",
++          "bytes": 1483,
++          "seconds": 0.915
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/5.2.0.RELEASE/spring-context-5.2.0.RELEASE.jar",
++          "outcome": "fetched",
++          "bytes": 1216381,
++          "seconds": 1.212
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/5.2.0.RELEASE/spring-aop-5.2.0.RELEASE.jar",
++          "outcome": "fetched",
++          "bytes": 372562,
++          "seconds": 1.465
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/5.2.0.RELEASE/spring-expression-5.2.0.RELEASE.jar",
++          "outcome": "fetched",
++          "bytes": 281914,
++          "seconds": 1.523
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/5.2.0.RELEASE/spring-core-5.2.0.RELEASE.jar",
++          "outcome": "fetched",
++          "bytes": 1426560,
++          "seconds": 1.514
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/springframework/spring-jcl/5.2.0.RELEASE/spring-jcl-5.2.0.RELEASE.jar",
++          "outcome": "fetched",
++          "bytes": 23768,
++          "seconds": 1.955
++        },
++        {
++          "url": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/5.2.0.RELEASE/spring-beans-5.2.0.RELEASE.jar",
++          "outcome": "fetched",
++          "bytes": 684319,
++          "seconds": 1.947
++        }
++      ]
++    },
++    "fetched": [
++      {
++        "path": "downloads/gradle-4.10.3-all.zip",
++        "source": "https://services.gradle.org/distributions/gradle-4.10.3-all.zip",
++        "bytes": 117609625,
++        "verifiedBy": "the operation's sha256",
++        "reused": true,
++        "seconds": 0.237,
++        "phase": "pinned"
++      },
++      {
++        "path": "m2/org/springframework/spring-context/5.2.0.RELEASE/spring-context-5.2.0.RELEASE.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/5.2.0.RELEASE/spring-context-5.2.0.RELEASE.pom",
++        "bytes": 2262,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 0.295,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-aop/5.2.0.RELEASE/spring-aop-5.2.0.RELEASE.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/5.2.0.RELEASE/spring-aop-5.2.0.RELEASE.pom",
++        "bytes": 1863,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 0.667,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-beans/5.2.0.RELEASE/spring-beans-5.2.0.RELEASE.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/5.2.0.RELEASE/spring-beans-5.2.0.RELEASE.pom",
++        "bytes": 1677,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 0.905,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-expression/5.2.0.RELEASE/spring-expression-5.2.0.RELEASE.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/5.2.0.RELEASE/spring-expression-5.2.0.RELEASE.pom",
++        "bytes": 1724,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.418,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-core/5.2.0.RELEASE/spring-core-5.2.0.RELEASE.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/5.2.0.RELEASE/spring-core-5.2.0.RELEASE.pom",
++        "bytes": 1673,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.431,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-jcl/5.2.0.RELEASE/spring-jcl-5.2.0.RELEASE.pom",
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-jcl/5.2.0.RELEASE/spring-jcl-5.2.0.RELEASE.pom",
++        "bytes": 1483,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 0.915,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-context/5.2.0.RELEASE/spring-context-5.2.0.RELEASE.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-context/5.2.0.RELEASE/spring-context-5.2.0.RELEASE.jar",
++        "bytes": 1216381,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.212,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-aop/5.2.0.RELEASE/spring-aop-5.2.0.RELEASE.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-aop/5.2.0.RELEASE/spring-aop-5.2.0.RELEASE.jar",
++        "bytes": 372562,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.465,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-expression/5.2.0.RELEASE/spring-expression-5.2.0.RELEASE.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-expression/5.2.0.RELEASE/spring-expression-5.2.0.RELEASE.jar",
++        "bytes": 281914,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.523,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-core/5.2.0.RELEASE/spring-core-5.2.0.RELEASE.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-core/5.2.0.RELEASE/spring-core-5.2.0.RELEASE.jar",
++        "bytes": 1426560,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.514,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-jcl/5.2.0.RELEASE/spring-jcl-5.2.0.RELEASE.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-jcl/5.2.0.RELEASE/spring-jcl-5.2.0.RELEASE.jar",
++        "bytes": 23768,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.955,
++        "phase": "the fetch run"
++      },
++      {
++        "path": "m2/org/springframework/spring-beans/5.2.0.RELEASE/spring-beans-5.2.0.RELEASE.jar",
++        "source": "https://repo.maven.apache.org/maven2/org/springframework/spring-beans/5.2.0.RELEASE/spring-beans-5.2.0.RELEASE.jar",
++        "bytes": 684319,
++        "verifiedBy": "the repository's sha1",
++        "seconds": 1.947,
++        "phase": "the fetch run"
++      }
++    ]
++  },
++  "starts": {
++    "fetchRun": 1,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 1,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "disk": {
++    "peakBytes": 431632384,
++    "endBytes": 6172672,
++    "samples": 4,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 121782272
++  }
++}
