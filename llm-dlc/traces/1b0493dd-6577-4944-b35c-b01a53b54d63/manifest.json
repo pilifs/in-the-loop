@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-15T00:55:36.852Z",
-  "ended": "2026-12-15T02:11:00.112Z",
-  "duration_seconds": 4523,
+  "ended": "2026-12-15T02:16:24.571Z",
+  "duration_seconds": 4848,
   "stats": {
     "turns": 5,
-    "api_calls": 101,
-    "tool_calls": 102,
+    "api_calls": 105,
+    "tool_calls": 106,
     "tool_errors": 0,
     "compactions": 1,
-    "peak_context_tokens": 179224,
+    "peak_context_tokens": 182261,
     "usage": {
-      "input_tokens": 204,
-      "output_tokens": 54862,
-      "cache_read_input_tokens": 12342000,
-      "cache_creation_input_tokens": 306099
+      "input_tokens": 212,
+      "output_tokens": 56552,
+      "cache_read_input_tokens": 13062863,
+      "cache_creation_input_tokens": 309136
     }
   },
   "tools": {
-    "Bash": 98,
+    "Bash": 102,
     "Read": 3,
     "Write": 1
   },
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2026-12-15T01:11:17.672Z",
-      "ended": "2026-12-15T02:11:00.112Z",
+      "ended": "2026-12-15T02:16:24.571Z",
       "turns": 4,
-      "api_calls": 59,
+      "api_calls": 63,
       "usage": {
-        "input_tokens": 120,
-        "output_tokens": 31401,
-        "cache_read_input_tokens": 7546898,
-        "cache_creation_input_tokens": 167414
+        "input_tokens": 128,
+        "output_tokens": 33091,
+        "cache_read_input_tokens": 8267761,
+        "cache_creation_input_tokens": 170451
       },
-      "peak_context_tokens": 179224
+      "peak_context_tokens": 182261
     }
   ],
   "log": {
-    "sha256": "3ab56fcacf7ec68f943e8e0329626a12be4c41c3a0ece90d305650184360ee7c",
-    "bytes": 757014,
-    "lines": 453,
+    "sha256": "5ebb243679713e94d9b89fcf460129038c547e9d6f51b750720394184154af9a",
+    "bytes": 772540,
+    "lines": 470,
     "gzip_bytes": null,
-    "cutId": "d311a492d00ee116b0469b8b12d85920a3cf3a64814ade99b37e5fed974cd189",
+    "cutId": "d7d1f7b6041c551f2bf4522e81b269c7180ccb7618c48d26712e07666172c3cd",
     "generation": 1,
     "stream": "1b0493dd-6577-4944-b35c-b01a53b54d63"
   },
@@ -132,6 +132,14 @@
       "summary": "Record the first spring-05-data round and propose the Spring Data input repositories for its profile",
       "body": "The setup page now says what came back: eight cases ready (D02 at builds, seven at tests-run) on the last served build of their Spring Data snapshot version, and D04 and D08 withheld (zero-tests) and being rebuilt from spring-data-build and spring-data-commons. Its Setup record section is the interim record written by setup.py record (8 ready, 4 withheld: D04's and D08's first tasks and the two rebuilds still running). profile-proposal.json proposes inputRepositories for spring-data-elasticsearch (spring-data-build and spring-data-commons, evidence J7/J8); setup.py check passes with it.",
       "log_sha256": "3ab56fcacf7ec68f943e8e0329626a12be4c41c3a0ece90d305650184360ee7c"
+    },
+    {
+      "change_id": "vyqwxnuwsstlxylxvzmutzyvwyrzzyow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make D04 and D08 of spring-05-data ready on their rebuilt Spring Data inputs (verification pending)",
+      "body": "The rebuilds passed: jobs 20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269 and -d08-rebuilt-inputs-4fd70476 built spring-data-build and spring-data-commons (4.0.0-SNAPSHOT for D04, 4.2.0-SNAPSHOT for D08) at the revisions the lock chose. setup.py tasks then wrote D04's and D08's landed-tests operations (34e04c0cfb5f, 066e27bc0141), which read the rebuilt trees at their door; this commit submits their jobs. The inputs are a reconstruction, as judgments J7 and J8 say.",
+      "log_sha256": "5ebb243679713e94d9b89fcf460129038c547e9d6f51b750720394184154af9a"
     }
   ],
   "logs": {
@@ -195,6 +203,15 @@
       "lines": 453,
       "gzip_bytes": null,
       "cutId": "d311a492d00ee116b0469b8b12d85920a3cf3a64814ade99b37e5fed974cd189",
+      "stream": "1b0493dd-6577-4944-b35c-b01a53b54d63",
+      "generation": 1
+    },
+    "5ebb243679713e94d9b89fcf460129038c547e9d6f51b750720394184154af9a": {
+      "url": null,
+      "bytes": 772540,
+      "lines": 470,
+      "gzip_bytes": null,
+      "cutId": "d7d1f7b6041c551f2bf4522e81b269c7180ccb7618c48d26712e07666172c3cd",
       "stream": "1b0493dd-6577-4944-b35c-b01a53b54d63",
       "generation": 1
     }

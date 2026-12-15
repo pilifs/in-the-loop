@@ -178,15 +178,15 @@
       }
     },
     {
-      "row": "D04-rebuilt-inputs",
+      "row": "D04-landed-tests",
       "override": {
-        "title": "D04: rebuilt-inputs on the prepared inputs",
+        "title": "D04: landed-tests on the prepared inputs",
         "case": "D04",
-        "description": "A task of the setup spring-05-data (request verification/setups/spring-05-data/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a684ccd249c30db8b97943b8ccf968988bf6111acc3911cdf516836fd36e65d3.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
-        "purpose": "build",
+        "description": "A task of the setup spring-05-data (request verification/setups/spring-05-data/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/34e04c0cfb5f24f1f09685cb544fef61d52fd85d1cd55fa5fec744ae37a084da.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
         "needs": [
           {
-            "readiness": "a684ccd249c30db8b97943b8ccf968988bf6111acc3911cdf516836fd36e65d3"
+            "readiness": "34e04c0cfb5f24f1f09685cb544fef61d52fd85d1cd55fa5fec744ae37a084da"
           }
         ],
         "environment": {
@@ -194,21 +194,44 @@
         },
         "steps": [
           {
-            "name": "verify-rebuilt",
-            "run": "python3 jobs/rebuild.py --verify verification/setups/spring-05-data/out/D04/rebuilt-inputs",
-            "phase": "build"
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-05-data/cases/D04.json fix verification/setups/spring-05-data/out/D04/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-05-data/out/D04/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-05-data/cases/D04.json parent verification/setups/spring-05-data/out/D04/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-05-data/cases/D04.json transplant verification/setups/spring-05-data/out/D04/landed-tests",
+            "phase": "test"
           }
         ],
         "outputs": [
-          "verification/setups/spring-05-data/out/D04/rebuilt-inputs/rebuilt.json"
+          "verification/setups/spring-05-data/out/D04/landed-tests/tests-fix.json",
+          "verification/setups/spring-05-data/out/D04/landed-tests/artifacts-fix.json",
+          "verification/setups/spring-05-data/out/D04/landed-tests/tests-parent.json",
+          "verification/setups/spring-05-data/out/D04/landed-tests/artifacts-parent.json",
+          "verification/setups/spring-05-data/out/D04/landed-tests/tests-transplant.json"
         ],
         "resources": {
           "cpus": 2,
-          "memory": "2G",
-          "duration": "5m"
+          "memory": "4G",
+          "duration": "30m"
         },
         "requires": [],
-        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
       }
     },
     {
@@ -383,15 +406,15 @@
       }
     },
     {
-      "row": "D08-rebuilt-inputs",
+      "row": "D08-landed-tests",
       "override": {
-        "title": "D08: rebuilt-inputs on the prepared inputs",
+        "title": "D08: landed-tests on the prepared inputs",
         "case": "D08",
-        "description": "A task of the setup spring-05-data (request verification/setups/spring-05-data/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/891245a704ec43654ee572243c5f00568e3db8fb064569bab37e4a45a9afb34f.json at the level builds, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
-        "purpose": "build",
+        "description": "A task of the setup spring-05-data (request verification/setups/spring-05-data/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/066e27bc0141376f1428924ecba1fe86231e059824b827b90496a89018913aeb.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
         "needs": [
           {
-            "readiness": "891245a704ec43654ee572243c5f00568e3db8fb064569bab37e4a45a9afb34f"
+            "readiness": "066e27bc0141376f1428924ecba1fe86231e059824b827b90496a89018913aeb"
           }
         ],
         "environment": {
@@ -399,21 +422,44 @@
         },
         "steps": [
           {
-            "name": "verify-rebuilt",
-            "run": "python3 jobs/rebuild.py --verify verification/setups/spring-05-data/out/D08/rebuilt-inputs",
-            "phase": "build"
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-05-data/cases/D08.json fix verification/setups/spring-05-data/out/D08/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/spring-05-data/out/D08/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-05-data/cases/D08.json parent verification/setups/spring-05-data/out/D08/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-05-data/cases/D08.json transplant verification/setups/spring-05-data/out/D08/landed-tests",
+            "phase": "test"
           }
         ],
         "outputs": [
-          "verification/setups/spring-05-data/out/D08/rebuilt-inputs/rebuilt.json"
+          "verification/setups/spring-05-data/out/D08/landed-tests/tests-fix.json",
+          "verification/setups/spring-05-data/out/D08/landed-tests/artifacts-fix.json",
+          "verification/setups/spring-05-data/out/D08/landed-tests/tests-parent.json",
+          "verification/setups/spring-05-data/out/D08/landed-tests/artifacts-parent.json",
+          "verification/setups/spring-05-data/out/D08/landed-tests/tests-transplant.json"
         ],
         "resources": {
           "cpus": 2,
-          "memory": "2G",
-          "duration": "5m"
+          "memory": "4G",
+          "duration": "30m"
         },
         "requires": [],
-        "expected": "the task runs through with no network on the prepared inputs, at the level builds"
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
       }
     },
     {
