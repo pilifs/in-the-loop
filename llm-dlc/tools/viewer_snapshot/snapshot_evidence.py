@@ -267,11 +267,14 @@ def _issues(git, pin, audit, sources, reviews, raw, finding_assessments):
         evidence = refs + pairs[pair(reviews[review])]
         latest = (decisions.get(key) or {}).get("assessments") or []
         if latest:
-            evidence.extend(checked[p] for p in latest[-1]["binding"]["files"])
+            evidence.extend(checked[p] for p in latest[-1]["binding"]["files"] if p in checked)
+            plan = review.removesuffix("review.json") + "plan.json"
+            if plan in checked:
+                evidence.append(checked[plan])
         projected = data.get("assessment", {})
         for role in ("discoverySession", "confirmationSession"):
             if sid := projected.get(role):
-                evidence.extend(audit.provenance["session"][sid])
+                evidence.extend(audit.provenance.get("session", {}).get(sid, ()))
         audit.row("issue", key, data, evidence)
     # A citation or a generated-page anchor proves inventory, never public visibility.
     known = joined.keys() | inputs.suppressed

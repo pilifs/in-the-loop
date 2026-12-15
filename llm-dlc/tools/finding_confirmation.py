@@ -48,7 +48,8 @@ def polarity(claim):
 
 
 def resolve_receipt(owner_review_path: str, reference: str) -> str:
-    if not isinstance(reference, str) or not reference or any(c in reference for c in "\x00\n\r\\?#%:"):
+    if (not isinstance(reference, str) or not reference
+            or any(ord(c) < 0x20 or ord(c) == 0x7f or c in "\\?#%:" for c in reference)):
         raise ValueError("invalid evidence reference")
     base = posixpath.dirname(owner_review_path)
     resolved = posixpath.normpath(reference if reference.startswith(ROOTS) else posixpath.join(base, reference))
@@ -82,12 +83,21 @@ def references(root: Path) -> set[str]:
             for p in a["binding"]["files"]}
 
 
-def file_digest(root, name):
-    p = root / checked_path(name)
-    if not p.is_file() or p.resolve() != root.resolve() / name:
-        return None
-    with p.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+def file_digest(root, name, *, cache=None):
+    checked = checked_path(name)
+    if cache is not None:
+        digests = cache.setdefault("digests", {})
+        if checked in digests:
+            return digests[checked]
+    p = root / checked
+    if not p.is_file() or p.resolve() != root.resolve() / checked:
+        value = None
+    else:
+        with p.open("rb") as stream:
+            value = hashlib.file_digest(stream, "sha256").hexdigest()
+    if cache is not None:
+        cache["digests"][checked] = value
+    return value
 
 
 def identity(d):
@@ -104,7 +114,7 @@ def identity(d):
     return "proof-" + digest(src)
 
 
-def evidence(root, row, proposal):
+def evidence(root, row, proposal, *, cache=None):
     """Bind actual inputs, independent of how long the collector ran or when it copied them."""
     files = {checked_path(p) for p in proposal.get("inputs", [])}
     for check in proposal.get("checks", []):
@@ -122,30 +132,38 @@ def evidence(root, row, proposal):
         plan = posixpath.join(posixpath.dirname(path), "plan.json")
         if (root / plan).is_file():
             files.add(plan)
-        review = json.loads((root / path).read_bytes())
-        claim = next((c for c in review.get("claims", []) if c.get("id") == row.get("claim")), {})
+        reviews = cache.setdefault("reviews", {}) if cache is not None else None
+        if reviews is not None and path in reviews:
+            review = reviews[path]
+        else:
+            review = json.loads((root / path).read_bytes())
+            if reviews is not None:
+                reviews[path] = review
+        claim = next((c for c in review.get("claims", []) if isinstance(c, dict) and c.get("id") == row.get("claim")), {})
         subject = {k: row.get(k) for k in ("id", "revisions", "url", "pullRequest", "assessment", "review",
                                            "claim", "kind", "statement", "question", "domain", "role", "expected",
-                                           "polarity", "standing", "observedSha256", "conclusions", "supersededBy")}
+                                           "polarity", "triggerReason", "triggerReview", "standing", "observedSha256",
+                                           "conclusions", "supersededBy")}
         subject["claimSha256"] = digest(claim)
         if claim.get("control"):
-            control = next((c for c in review.get("claims", []) if c.get("id") == claim["control"]), None)
-            side = (control or {}).get("sides", {}).get("fix", {})
+            control = next((c for c in review.get("claims", []) if isinstance(c, dict) and c.get("id") == claim["control"]), None)
+            side = ((control or {}).get("sides") or {}).get("fix")
+            side = side if isinstance(side, dict) else {}
             subject["controlHeld"] = bool(control and review_findings.standing(side) == "held"
                                           and polarity(control) != "contradicted")
             if side.get("receipt"):
                 files.add(resolve_receipt(path, side["receipt"]))
-        subject["controls"] = digest([c for c in review.get("claims", []) if review_findings.role(c) == "control"
-                                       or c.get("id") == claim.get("control")])
+        subject["controls"] = digest([c for c in review.get("claims", []) if isinstance(c, dict) and (
+                                       review_findings.role(c) == "control" or c.get("id") == claim.get("control"))])
         subject["deployment"] = digest({k: review.get(k) for k in (
             "setup", "originalDeployment", "freshBuilds", "environmentAdmission", "planSha256", "routing")})
         subject["receipts"] = resolved_receipts(row)
         subject["original"] = (row.get("earlierReviews") or [path])[0]
-    subject["files"] = {name: file_digest(root, name) for name in sorted(files)}
+    subject["files"] = {name: file_digest(root, name, cache=cache) for name in sorted(files)}
     return subject
 
 
-def attach(root, row):
+def attach(root, row, *, cache=None):
     """A VF citation, a historical classification and a current review are independent facts."""
     old = row.get("decision") or {}
     history = old.get("assessments", [])
@@ -157,7 +175,7 @@ def attach(root, row):
         raise ValueError("assessment is attached to a different candidate")
     row["confirmation"] = d
     row["choice"] = (old.get("choices") or [{}])[-1].get("choice", "pending")
-    binding = evidence(root, row, d)
+    binding = evidence(root, row, d, cache=cache)
     row["needsReview"] = (digest(binding) != latest["evidenceSha256"] or
                           any(v is None for v in binding["files"].values()))
     if row["needsReview"]:
@@ -200,9 +218,13 @@ def assessment(row):
     if not d or not d["public"] or d.get("withdrawn"):
         return None
     stale = row.get("needsReview", False)
-    history = [{"at": old["proposal"]["date"], "summary": old["proposal"]["summary"]}
-               for old in row["decision"]["assessments"] if old["proposal"].get("public")
-               and not old["proposal"].get("withdrawn")]
+    history = []
+    for old in row["decision"]["assessments"]:
+        prop = old["proposal"]
+        if prop.get("withdrawn"):
+            history.clear()
+        elif prop.get("public"):
+            history.append({"at": prop["date"], "summary": prop["summary"]})
     public = {k: d[k] for k in ("title", "summary", "scope", "lastTested", "review", "interpretation",
                                 "surface", "impact", "origin", "upstream", "action", "obligation", "control",
                                 "issues", "fixes")}
@@ -220,7 +242,8 @@ def assessment(row):
                 choice=row["choice"], primary=d.get("primary", row["id"]), members=d.get("members", [row["id"]]),
                 checks=[{k: check[k] for k in ("target", "result", "detail")} for check in d["checks"]],
                 receipts=resolved_receipts(row), role=row.get("role") or row["kind"],
-                expected={k: as_text(expected.get(k)) for k in SIDES}, polarity=row["polarity"])
+                expected={k: as_text(expected.get(k)) for k in SIDES},
+                polarity=row.get("triggerReason") or row["polarity"])
 
 
 def coverage(rows):
@@ -252,8 +275,8 @@ def coverage_text(rows):
             f" · {n['legacyPending']} legacy classifications awaiting review · {n['excluded']} outside the default scope.")
 
 
-def inputs_for(root, row, proposal):
-    bound = evidence(root, row, proposal)
+def inputs_for(root, row, proposal, *, cache=None):
+    bound = evidence(root, row, proposal, cache=cache)
     missing = [p for p, value in bound["files"].items() if value is None]
     if missing:
         raise ValueError("missing evidence: " + ", ".join(missing))

@@ -250,6 +250,15 @@ class PublishedReviews(unittest.TestCase):
         data = json.loads(subprocess.check_output(["git", "-C", str(host.root), "show",
                                                   visible + ":" + review_candidates.DECISIONS]))
         self.assertEqual({k: len(v["assessments"]) for k,v in data["decisions"].items()}, {case.a: 1, case.b: 1})
+        with mock.patch("decisions_store.person_at_terminal", return_value=True):
+            chosen = writer_projections.choose(
+                sync.services(), authority, case.a, "reported", "Filed upstream", "https://example.org/issues/9"
+            )
+        visible = chosen["revision"]
+        data = json.loads(subprocess.check_output(["git", "-C", str(host.root), "show",
+                                                  visible + ":" + review_candidates.DECISIONS]))
+        self.assertEqual(data["decisions"][case.a]["choices"][-1]["choice"], "reported")
+        self.assertEqual(data["decisions"][case.a]["choices"][-1]["issue"], "https://example.org/issues/9")
         for name in ("verification/findings.md", sample.RECEIPT):
             event = {"repository": "example", "id": name, "after": visible, "evidence": {"changedPaths": [name]}}
             self.assertIn("candidate-page", writer_projections.schedule(authority, event)["projections"])

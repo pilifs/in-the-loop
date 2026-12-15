@@ -654,8 +654,11 @@ def read_issues(
             inputs.paths.update(bound)
             if bound:
                 # A new plan where none existed can change the predicate with identical output.
-                bound.update(p.removesuffix("review.json") + "plan.json"
-                             for p in project_paths if p.endswith("/review.json"))
+                plans = {p.removesuffix("review.json") + "plan.json"
+                         for p in project_paths if p.endswith("/review.json")}
+                present_plans = finding_records.regular_paths(source, plans - blobs.keys())
+                inputs.paths.update(present_plans)
+                bound.update(present_plans)
             extra = {p for p in bound if not (p.startswith("verification/projects/") and
                                               p.endswith(("/review.json", "/comparison.json")))}
             write(source.read_many(sorted(finding_records.regular_paths(source, extra - blobs.keys()))))
@@ -744,8 +747,10 @@ def read_issues(
             "publicStatus": finding_records.public_status(row),
         }
         if finding_assessments and decision:
-            item["assessment"] = finding_records.public_assessment(
+            projected = finding_records.public_assessment(
                 row, links[cid], visible, inputs, session_lookup)
+            if projected is not None:
+                item["assessment"] = projected
         if include_dev_only:
             item["claimId"] = row.get("claim")
             item["role"] = row.get("role")

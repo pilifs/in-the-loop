@@ -91,11 +91,12 @@ def validate(d):
         confirmation.checked_path(path)
     for name in ("discoverySession", "confirmationSession"):
         if name in d:
-            require(d["public"] and re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", d[name]),
+            require(d["public"] and isinstance(d[name], str)
+                    and re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", d[name]),
                     "Link a verified public session by ID only")
     if any(k in d for k in ("members", "primary", "groupReason")):
         members = d.get("members")
-        require(isinstance(members, list) and all(confirmation.RC.fullmatch(m) for m in members)
+        require(isinstance(members, list) and all(isinstance(m, str) and confirmation.RC.fullmatch(m) for m in members)
                 and len(set(members)) == len(members) and identity in members and d.get("primary") in members
                 and filled(d.get("groupReason")), "Name a primary, unique members and the shared obligation and remedy")
     if "attempts" in d:
@@ -119,6 +120,11 @@ def validate(d):
         validate_text(row, ["target", "result", "detail", "evidence"])
         if row["evidence"].startswith("https://"):
             link(row["evidence"])
+        else:
+            path, sep, frag = row["evidence"].partition("#")
+            confirmation.checked_path(path)
+            if sep:
+                require(bool(frag) and not re.search(r"[\s()<>\\]", frag), f"Invalid evidence anchor {row['evidence']!r}")
         require(row["result"] in RESULTS, f"Unexpected result {row['result']}")
     if d["public"]:
         text = json.dumps([d[key] for key in ("title","summary","scope","obligation","control")] +
@@ -171,7 +177,7 @@ def validate(d):
         validate_text(p, ["suggestion"])
     links = p.get("links")
     require(isinstance(links, dict) and {"Contract", "Implementation", "Results"} <= set(links) <= set(LINKS),
-            "Provide contract, implementation and results links. See the allowed labels in render.py")
+            "Provide contract, implementation and results links. See the allowed labels in finding_reports.py")
     for label, url in links.items():
         link(url)
         if label == "Public review log":

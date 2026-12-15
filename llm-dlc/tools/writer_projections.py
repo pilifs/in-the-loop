@@ -98,9 +98,9 @@ def schedule(authority, event):
             path.startswith(("verification/", "examples/", "jobs/", "llm-dlc/loops/"))
             for path in paths):
         content = authority.call("ls-tree", revision, "--", "verification/review-candidates.json")
-        if content:
+        if content and content.startswith((b"100644 blob ", b"100755 blob ")):
             doc = json.loads(authority.call("cat-file", "blob", revision + ":verification/review-candidates.json"))
-            wanted = {p for d in doc["decisions"].values() if isinstance(d, dict)
+            wanted = {p for d in (doc.get("decisions") or {}).values() if isinstance(d, dict)
                       for a in (d.get("assessments") or [])[-1:] for p in a["binding"]["files"]}
             if wanted.intersection(paths):
                 consumers.add("candidate-page")
@@ -137,7 +137,7 @@ def schedule(authority, event):
     return {"reviews": reviews, "projections": sorted(consumers)}
 
 
-def candidate_outputs(authority, revision, directory):
+def _materialize_candidates(authority, revision, directory):
     import review_candidates
     import writer_outputs
 
@@ -151,6 +151,12 @@ def candidate_outputs(authority, revision, directory):
         authority, revision, [*paths, review_candidates.DECISIONS, review_candidates.REGISTER_PAGE], directory
     )
     writer_outputs.materialize(authority, revision, review_candidates.confirmation.references(directory), directory)
+
+
+def candidate_outputs(authority, revision, directory):
+    import review_candidates
+
+    _materialize_candidates(authority, revision, directory)
     return {review_candidates.PAGE: review_candidates.render(directory).encode()}
 
 
@@ -429,7 +435,7 @@ def classify(services, authority, args, expected=None):
     before = expected or authority.ref(LINE)
     with scratch("classify-candidate-") as tmp:
         path = Path(tmp)
-        candidate_outputs(authority, before, path)
+        _materialize_candidates(authority, before, path)
         old = review_candidates.decisions(path)
         if args.evidence and not args.evidence.startswith("https://"):
             import writer_outputs
@@ -462,6 +468,23 @@ def classify(services, authority, args, expected=None):
     return rows
 
 
+def choose(services, authority, ident, choice, why, issue=None):
+    """Build a filing choice from the canonical writer line so recent admissions are visible."""
+    import finding_decisions
+    import review_candidates
+    import writer_outputs
+    from decisions_store import person_at_terminal
+
+    if not person_at_terminal():
+        raise review_candidates.Problem("filing decisions require a person")
+    before = authority.ref(LINE)
+    with scratch("choose-candidate-") as tmp:
+        folder = Path(tmp)
+        writer_outputs.materialize(authority, before, [review_candidates.DECISIONS], folder)
+        request = finding_decisions.choose(folder, ident, choice, why, issue)
+    return confirm(services, authority, request, human=True)
+
+
 def confirm(services, authority, request, *, human=False):
     """The same saved proposal has the same receipt, even after unrelated admissions."""
     import finding_decisions
@@ -485,7 +508,7 @@ def confirm(services, authority, request, *, human=False):
             before = authority.ref(LINE)
             with scratch("confirm-candidate-") as tmp:
                 folder = Path(tmp)
-                candidate_outputs(authority, before, folder)
+                _materialize_candidates(authority, before, folder)
                 writer_outputs.materialize(authority, before, finding_decisions.files(request), folder)
                 finding_decisions.apply(folder, request, review_candidates.decisions(folder), repo=authority.root, human=human)
             cmd = ledger.issue(repo, logical, "ClassifyCandidates", "review-candidates", fields, ["classify"], select=False)
@@ -511,12 +534,14 @@ def _confirmed(services, authority, cmd):
         before = authority.ref(LINE)
         with scratch("record-candidate-") as tmp:
             folder = Path(tmp)
-            candidate_outputs(authority, before, folder)
+            _materialize_candidates(authority, before, folder)
             writer_outputs.materialize(authority, before, finding_decisions.files(request), folder)
             updated = finding_decisions.apply(folder, request, review_candidates.decisions(folder),
                                               repo=authority.root, human=cmd["payload"]["human"])
             doc = review_candidates.encoded(folder, updated).encode()
-            (folder / review_candidates.DECISIONS).write_bytes(doc)
+            target = folder / review_candidates.DECISIONS
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(doc)
             files = {review_candidates.DECISIONS: doc, review_candidates.PAGE: review_candidates.render(folder).encode()}
             result = writer_outputs.publish(authority, services, name, before, files, "Record finding assessments")
     return {"revision": result["after"], "decisions": sorted(e["subject"] for e in request["edits"])}
@@ -538,7 +563,7 @@ def apply_decisions(services, authority, event):
         before = authority.ref(LINE)
         with scratch("candidate-decisions-") as tmp:
             folder = Path(tmp)
-            candidate_outputs(authority, before, folder)
+            _materialize_candidates(authority, before, folder)
             decision_map = review_candidates.decisions(folder)
             for identity, update in cmd["payload"]["decisions"].items():
                 actual = decision_map.get(identity)

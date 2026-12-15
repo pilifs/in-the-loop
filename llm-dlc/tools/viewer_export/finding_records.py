@@ -87,6 +87,7 @@ def public_assessment(row, links, visible, inputs, session_lookup):
         # Group membership and conclusions need a fresh decision after an input
         # ceases to be public. In particular never expose a withdrawn alias.
         result.update(status="unresolved", review="needs-review", action="hold",
+                      summary="Evidence changed. The earlier decision needs review.",
                       primary=row["id"], members=[row["id"]])
     for role in ("discoverySession", "confirmationSession"):
         sid = row["confirmation"].get(role)

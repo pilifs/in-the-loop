@@ -167,6 +167,33 @@ class Evidence(unittest.TestCase):
             self.assertEqual(len(notes), 1)
         del docs[PR + "runs/shared.json"]
         self.assertIsNone(links()[0])
+        # Missing receipt downgrades an assessment and clears its positive summary.
+        from viewer_export import finding_records
+        sample_row = {
+            "id": review_findings.findings(doc)[0]["id"],
+            "review": base + "review.json",
+            "evidence": {"parent": "../../runs/shared.json", "fix": "../../runs/shared.json"},
+            "role": "Remaining defect",
+            "kind": "remaining-defect",
+            "polarity": "matched-defect",
+            "expected": {},
+            "choice": "pending",
+            "confirmation": {
+                "title": "t", "summary": "Positive claim", "scope": "s", "date": "2026-12-14",
+                "lastTested": "2026-12-13", "review": "reviewed", "interpretation": "breach",
+                "surface": "public-api", "impact": "demonstrated", "origin": "introduced",
+                "upstream": "unchecked", "action": "hold", "obligation": "o", "control": "c",
+                "issues": [], "fixes": [], "public": True,
+                "checks": [{"target": "merge", "result": "reproduced", "detail": "d", "evidence": PR + "runs/shared.json"}],
+            },
+            "decision": {"assessments": [{"proposal": {"date": "2026-12-14", "summary": "Positive claim", "public": True}}]},
+        }
+        downgraded = finding_records.public_assessment(
+            sample_row, {"parent": None, "fix": None}, {sample_row["id"]}, finding_records.Inputs(), None
+        )
+        self.assertEqual(downgraded["status"], "unresolved")
+        self.assertEqual(downgraded["review"], "needs-review")
+        self.assertEqual(downgraded["summary"], "Evidence changed. The earlier decision needs review.")
 
     def test_prefix_collision_stops_ambiguous_identity(self):
         docs = {PR + suffix + "/review.json": {**review(), "url": "https://github.com/acme/demo/commit/"

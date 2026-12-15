@@ -84,6 +84,17 @@ class Investigation(sample.Checkout):
         rc.classify(self.root, [self.a], "regression", "Legacy", "agent", entry=1)
         self.assertEqual(fc.assessment(self.one("q6"))["status"], "explained")
         self.assertFalse(fc.legacy_positive(self.one("q6")))
+        # Withdrawal clears earlier public summaries if a candidate is later republished.
+        self.save(dict(d, date="2026-12-15", public=False, withdrawn=True, summary="Withdrawn summary"))
+        self.assertIsNone(fc.assessment(self.one("q6")))
+        self.save(dict(d, date="2026-12-15", public=True, withdrawn=False, summary="Clean restatement"))
+        self.assertEqual(fc.assessment(self.one("q6"))["history"], [{"at": "2026-12-15", "summary": "Clean restatement"}])
+        # Non-HTTPS check evidence and malformed session/member types fail validation cleanly with ValueError.
+        for bad in (dict(discoverySession=123), dict(members=[None]),
+                    dict(checks=[dict(target="Merge", result="reproduced", detail="x", evidence="file:///etc/passwd")]),
+                    dict(checks=[dict(target="Merge", result="reproduced", detail="x", evidence="http://example.org/x")])):
+            with self.assertRaises(ValueError):
+                reports.validate(proposal(self.a, **bad))
 
     def test_receipt_or_domain_changes_reopen_but_an_omission_and_collector_timing_do_not(self):
         self.save(proposal(self.a))
@@ -123,6 +134,22 @@ class Investigation(sample.Checkout):
         with workflow.visible_case(self.root, Path(new), self.root) as scratch:
             self.assertEqual(workflow.worklist(scratch, new)["entries"], [])
             self.assertEqual(workflow.worklist(scratch, new, True)["entries"][0]["reason"], "reuse")
+        # A reassessment using outcome-only sides keeps its earlier trigger polarity in public assessments.
+        routing = sample.CASE + "/assessments/routing-1"
+        outcome_only = dict(sample.REGRESSED, sides={
+            s: {"outcome": "matched", "observed": sample.REGRESSED["sides"][s]["observation"], "receipt": "../../" + sample.RECEIPT}
+            for s in ("parent", "fix")
+        })
+        routing_dir = self.root / routing
+        routing_dir.mkdir(parents=True, exist_ok=True)
+        (routing_dir / "review.json").write_text(json.dumps({**sample.review(outcome_only), "reuse": {"case": sample.CASE}}))
+        (routing_dir / "comparison.json").write_text(json.dumps({"submittedAt": "2026-12-07"}))
+        extra_note = sample.CASE + "/evidence-notes.md"
+        (self.root / extra_note).write_text("notes\n")
+        re_assessed = proposal(self.a, inputs=[extra_note])
+        with workflow.visible_case(self.root, Path(routing), self.root, extra=[extra_note]) as scratch:
+            previewed = workflow.preview(scratch, [re_assessed])
+            self.assertEqual(previewed["viewer"][self.a]["polarity"], "matched-defect")
 
     def test_current_registration_does_not_imply_public_eligibility(self):
         self.page(cited=self.a)
@@ -186,6 +213,20 @@ class Investigation(sample.Checkout):
         self.assertEqual((public["choice"], public["issues"], public["action"]), ("reported", [link], "link-only"))
         with self.assertRaisesRegex(ValueError, "choice"):
             self.save(proposal(self.a, action="draft-issue", upstream="no-match"))
+        # Choice validation applies on admission too, including required links and full group membership.
+        for bad_choice in ({"choice": "bogus", "why": "x", "issue": None},
+                           {"choice": "reported", "why": "x", "issue": None},
+                           {"choice": "declined", "why": "  ", "issue": None},
+                           {"choice": "handled", "why": "x", "issue": "http://example.org/1"}):
+            bad_req = {**request, "edits": [{**request["edits"][0], "choice": bad_choice}]}
+            with self.assertRaises(ValueError):
+                decisions.apply(self.root, bad_req, saved, human=True)
+        group = dict(primary=self.a, members=[self.a, self.b], groupReason="Same obligation and repair")
+        grouped = self.save(proposal(self.a, **group), proposal(self.b, **group))
+        partial = {**request, "edits": [{"subject": self.a, "previous": fc.digest(grouped[self.a]),
+                                         "choice": {"choice": "declined", "why": "Not filing", "issue": None}}]}
+        with self.assertRaisesRegex(ValueError, "every member"):
+            decisions.apply(self.root, partial, grouped, human=True)
 
     def test_render_local_draft_never_serializes_private_copy_in_the_writer_request(self):
         d = proposal(self.a, action="draft-issue", upstream="no-match")

@@ -30,9 +30,11 @@ def latest(old):
     return (old.get("assessments") or [{}])[-1]
 
 
-def prepare(root, proposals, *, actor=None, timestamp=None):
-    rows = {r["id"]: r for r in candidates.joined(root)["candidates"]}
+def prepare(root, proposals, *, actor=None, timestamp=None, rows=None, repo=None):
+    if rows is None:
+        rows = {r["id"]: r for r in candidates.joined(root)["candidates"]}
     decisions = candidates.decisions(root)
+    cache = {}
     edits = []
     for proposal in proposals:
         reports.validate(proposal)
@@ -41,37 +43,47 @@ def prepare(root, proposals, *, actor=None, timestamp=None):
         if (old.get("choices") and (old["choices"][-1]["choice"] != "pending" or any(
                 c.get("issue") for c in old["choices"])) and proposal["action"] in reports.DRAFTS):
             raise ValueError("filing choice already made")
-        binding = fc.inputs_for(root, rows.get(ident), proposal)
-        if "source" in proposal and verified_source(root, proposal["source"]) != (root / proposal["source"]["path"]).read_bytes():
+        binding = fc.inputs_for(root, rows.get(ident), proposal, cache=cache)
+        if "source" in proposal and verified_source(repo or root, proposal["source"]) != (root / proposal["source"]["path"]).read_bytes():
             raise ValueError("source has changed since the selected revision")
         safe = {k: v for k, v in proposal.items() if k != "report"}
         edits.append({"subject": ident, "previous": fc.digest(old), "proposal": safe, "binding": binding})
     request = {"schema": SCHEMA, "actor": actor or candidates.who(),
                "timestamp": timestamp or datetime.now(timezone.utc).isoformat(), "edits": edits}
-    return request, apply(root, request, decisions, rows=rows)
+    return request, apply(root, request, decisions, rows=rows, repo=repo)
 
 
 def choose(root, ident, choice, why, issue=None):
     from decisions_store import person_at_terminal
     if not person_at_terminal():
         raise ValueError("filing decisions are made by a person at the terminal")
-    old = candidates.decisions(root).get(ident, {})
-    if not latest(old) or choice not in ("pending", "reported", "declined", "handled") or not why.strip():
+    current = candidates.decisions(root)
+    old = current.get(ident, {})
+    if not latest(old) or choice not in ("pending", "reported", "declined", "handled") or not isinstance(why, str) or not why.strip():
         raise ValueError("identify an assessment, a filing choice and a reason")
     if issue:
         reports.link(issue)
     if choice == "reported" and not issue:
         raise ValueError("a report needs its issue URL")
     members = latest(old)["proposal"].get("members", [ident])
-    current = candidates.decisions(root)
+    if any(key not in current or not latest(current[key]) for key in members):
+        raise ValueError("inconsistent membership for " + ident)
     return {"schema": SCHEMA, "actor": "a person at their terminal", "timestamp": datetime.now(timezone.utc).isoformat(),
             "edits": [{"subject": key, "previous": fc.digest(current[key]),
                        "choice": {"choice": choice, "why": why, "issue": issue}} for key in members]}
 
 
 def files(request):
-    return {fc.checked_path(path) for edit in request["edits"]
-            for path in edit.get("binding", {}).get("files", {})}
+    if not isinstance(request, dict) or not isinstance(request.get("edits"), list):
+        return set()
+    out = set()
+    for edit in request["edits"]:
+        binding = edit.get("binding") if isinstance(edit, dict) else None
+        bound_files = binding.get("files") if isinstance(binding, dict) else None
+        if isinstance(bound_files, dict):
+            for path in bound_files:
+                out.add(fc.checked_path(path))
+    return out
 
 
 def validate_groups(decisions, changed):
@@ -98,9 +110,11 @@ def apply(root, request, old, *, rows=None, repo=None, human=False):
     if rows is None:
         rows = {r["id"]: r for r in candidates.joined(root)["candidates"]}
     new = dict(old)
+    cache = {}
     subjects = {e["subject"] for e in request["edits"]}
     if len(subjects) != len(request["edits"]):
         raise ValueError("duplicate subject in proposal")
+    choice_by_subject = {}
     for edit in request["edits"]:
         ident = edit["subject"]
         previous = old.get(ident, {})
@@ -110,7 +124,20 @@ def apply(root, request, old, *, rows=None, repo=None, human=False):
         if "choice" in edit:
             if not human or set(edit) != {"subject", "previous", "choice"} or not latest(previous):
                 raise ValueError("filing decisions require a person")
-            entry = {**base, **edit["choice"], "assessment": latest(previous)["revision"]}
+            ch = edit["choice"]
+            if (not isinstance(ch, dict) or set(ch) != {"choice", "why", "issue"}
+                    or ch["choice"] not in ("pending", "reported", "declined", "handled")
+                    or not isinstance(ch["why"], str) or not ch["why"].strip()):
+                raise ValueError("identify an assessment, a filing choice and a reason")
+            if ch["issue"] is not None:
+                reports.link(ch["issue"])
+            if ch["choice"] == "reported" and not ch["issue"]:
+                raise ValueError("a report needs its issue URL")
+            members = set(latest(previous)["proposal"].get("members", [ident]))
+            if not members.issubset(subjects):
+                raise ValueError("apply a filing choice to every member of the group")
+            choice_by_subject[ident] = (members, ch)
+            entry = {**base, **ch, "assessment": latest(previous)["revision"]}
             new[ident] = dict(previous, choices=[*previous.get("choices", []), entry])
             continue
         if set(edit) != {"subject", "previous", "proposal", "binding"}:
@@ -122,7 +149,7 @@ def apply(root, request, old, *, rows=None, repo=None, human=False):
         if "source" in proposal and verified_source(repo or root, proposal["source"]) != (
                 root / proposal["source"]["path"]).read_bytes():
             raise ValueError("source bytes differ from pinned proof")
-        binding = fc.inputs_for(root, rows.get(ident), proposal)
+        binding = fc.inputs_for(root, rows.get(ident), proposal, cache=cache)
         if binding != edit["binding"]:
             raise ValueError("evidence changed for " + ident)
         prior = latest(previous)
@@ -142,6 +169,9 @@ def apply(root, request, old, *, rows=None, repo=None, human=False):
                         evidenceSha256=fc.digest(binding))
         revision["revision"] = fc.digest(revision)
         new[ident] = dict(previous, assessments=[*previous.get("assessments", []), revision])
+    for ident, (members, ch) in choice_by_subject.items():
+        if any(choice_by_subject.get(m, (None, None))[1] != ch for m in members):
+            raise ValueError("apply the same filing choice to every member of the group")
     validate_groups(new, subjects)
     return new
 

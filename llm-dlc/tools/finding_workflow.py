@@ -56,7 +56,7 @@ def scope(root, case):
 
 
 @contextlib.contextmanager
-def prepared(root, case):
+def prepared(root, case, *, extra=()):
     """Use the normal frozen preparation without its installation or registration steps."""
     if not case:
         yield root
@@ -81,7 +81,7 @@ def prepared(root, case):
             if review.get("state") != "reported":
                 raise ValueError("review pending. Recheck the worklist when the receipts arrive")
             stage = members.parents[len(name.parts) - 1]
-            with visible_case(root, name, stage) as local:
+            with visible_case(root, name, stage, extra=extra) as local:
                 yield local
         return
     with scratch("finding-preview-") as tmp:
@@ -91,12 +91,37 @@ def prepared(root, case):
         review, _ = review_preparation.prepare(frozen, stage)
         if review.get("state") != "reported":
             raise ValueError("review pending. Recheck the worklist when the receipts arrive")
-        with visible_case(root, name, stage) as local:
+        with visible_case(root, name, stage, extra=extra) as local:
             yield local
 
 
+def _proposal_files(proposals):
+    docs = proposals if isinstance(proposals, list) else [proposals]
+    paths = []
+    for doc in docs:
+        if not isinstance(doc, dict):
+            continue
+        if isinstance(doc.get("inputs"), list):
+            paths.extend(p for p in doc["inputs"] if isinstance(p, str))
+        if isinstance(doc.get("checks"), list):
+            for check in doc["checks"]:
+                ref = check.get("evidence") if isinstance(check, dict) else None
+                if isinstance(ref, str) and not ref.startswith("https://"):
+                    paths.append(ref.split("#", 1)[0])
+        src = doc.get("source")
+        if isinstance(src, dict) and isinstance(src.get("path"), str):
+            paths.append(src["path"])
+    out = []
+    for path in paths:
+        try:
+            out.append(fc.checked_path(path))
+        except ValueError:
+            pass
+    return out
+
+
 @contextlib.contextmanager
-def visible_case(root, name, stage):
+def visible_case(root, name, stage, *, extra=()):
     """Build a small read-only input set. Never follow a stage symlink into a sibling checkout."""
     from writer_workspace import scratch
     with scratch("finding-inputs-") as tmp:
@@ -116,12 +141,26 @@ def visible_case(root, name, stage):
             if source.is_file() and "assessments" not in source.relative_to(stage / name).parts:
                 take(source.relative_to(stage), stage)
         prior = candidates.decisions(tree)
+        needed = set(extra)
+        for review_path in candidates.pair_reviews(tree, name):
+            rel_review = review_path.relative_to(tree).as_posix()
+            review = load(review_path)
+            for claim in review.get("claims") or []:
+                side = ((claim.get("sides") or {}).get("fix") if isinstance(claim, dict) else None)
+                if isinstance(side, dict) and isinstance(side.get("receipt"), str):
+                    try:
+                        needed.add(fc.resolve_receipt(rel_review, side["receipt"]))
+                    except ValueError:
+                        pass
         for row in candidates.candidates(tree, folder=name):
             old = prior.get(row["id"], {})
             inputs = decisions.latest(old).get("binding", {}).get("files", {})
-            for p in [*inputs, *filter(None, fc.resolved_receipts(row).values())]:
-                if not (tree / p).is_file():
-                    take(Path(fc.checked_path(p)))
+            needed.update(inputs)
+            needed.update(filter(None, fc.resolved_receipts(row).values()))
+        for p in sorted(needed):
+            checked = fc.checked_path(p)
+            if not (tree / checked).is_file():
+                take(Path(checked))
         yield tree
 
 
@@ -175,21 +214,25 @@ def inspect(root, args):
     return {"source": src, "inputs": fc.evidence(root, None, {"source": src}), "decision": candidates.decisions(root).get(key)}
 
 
-def preview(root, proposals, drafts=None, output=None):
+def preview(root, proposals, drafts=None, output=None, *, repo=None):
     """Render locally. Deliberately exclude unapproved GitHub copy from the writer request."""
     docs = proposals if isinstance(proposals, list) else [proposals]
+    if not docs or not all(isinstance(d, dict) for d in docs):
+        raise ValueError("expected one or more proposal objects")
     drafts = drafts or {}
     if not isinstance(drafts, dict) or not set(drafts).issubset({fc.identity(d) for d in docs}):
         raise ValueError("supply drafts only for the proposed subjects")
     docs = [{**d, **({"report": drafts[fc.identity(d)]} if fc.identity(d) in drafts else {})} for d in docs]
-    request, updated = decisions.prepare(root, docs)
     view = candidates.joined(root)
+    rows = {r["id"]: r for r in view["candidates"]}
+    request, updated = decisions.prepare(root, docs, rows=rows, repo=repo)
     projected = {}
     markdown, bodies = {}, []
+    cache = {}
     for row in view["candidates"]:
         if row["id"] in updated:
             row["decision"] = updated[row["id"]]
-            fc.attach(root, row)
+            fc.attach(root, row, cache=cache)
             if row.get("confirmation"):
                 projected[row["id"]] = fc.assessment(row)
     for d in docs:
@@ -237,8 +280,10 @@ def run(root, args):
     elif args.command == "inspect":
         answer = inspect(root, args)
     elif args.command == "preview":
-        with prepared(root, args.prepare) as tree:
-            answer = preview(tree, load(args.file), load(args.drafts) if args.drafts else None, args.output)
+        proposals = load(args.file)
+        extra = _proposal_files(proposals) if args.prepare else ()
+        with prepared(root, args.prepare, extra=extra) as tree:
+            answer = preview(tree, proposals, load(args.drafts) if args.drafts else None, args.output, repo=root)
     else:
         import sync
         import writer_projections
@@ -246,8 +291,9 @@ def run(root, args):
         authority = configured(root)
         if not authority:
             raise ValueError("record decisions through the configured integration writer")
-        human = args.command == "choice"
-        request = decisions.choose(root, args.id, args.choice, args.why, args.issue) if human else load(args.file)
-        answer = writer_projections.confirm(sync.services(), authority, request, human=human)
+        if args.command == "choice":
+            answer = writer_projections.choose(sync.services(), authority, args.id, args.choice, args.why, args.issue)
+        else:
+            answer = writer_projections.confirm(sync.services(), authority, load(args.file), human=False)
     print(json.dumps(answer, ensure_ascii=False, indent=1))
     return 0

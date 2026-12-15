@@ -96,7 +96,14 @@ def reviews(root: Path, unread: list | None = None, *, folder=None):
     if folder:
         paths = pair_reviews(root, folder)
     else:
-        paths = sorted((root / PROJECTS).glob("**/review.json"))
+        projects_root = root / PROJECTS
+        paths = []
+        if projects_root.is_dir():
+            for dirpath, dirnames, filenames in os.walk(projects_root):
+                dirnames[:] = sorted(d for d in dirnames if d != "runs")
+                if "review.json" in filenames:
+                    paths.append(Path(dirpath) / "review.json")
+            paths.sort()
     for path in paths:
         if "runs" in path.relative_to(root / PROJECTS).parts:
             continue
@@ -137,7 +144,7 @@ def candidates(root: Path, since: str | None = None, unread: list | None = None,
                 unread.append(f"{path} cannot be read as a review ({type(exc).__name__}: {exc}): its findings are not listed")
             continue
         newest[case] = (path, {f["id"] for f in found})
-        claims = {c["id"]: c for c in review.get("claims", []) if isinstance(c, dict) and "id" in c}
+        claims = {c["id"]: c for c in review.get("claims", []) if isinstance(c, dict) and isinstance(c.get("id"), str)}
         for claim_id, claim in claims.items():
             seen_claims[case, claim_id] = (path, claim)
         for position, finding in enumerate(found):
@@ -231,6 +238,7 @@ def joined(root: Path, since: str | None = None, *, folder=None) -> dict:
         for ident in ID.findall(text):
             cited.setdefault(ident, number)
     rows = candidates(root, since, problems, folder=folder)
+    cache = {}
     for row in rows:
         decision = made.get(row["id"]) if isinstance(made.get(row["id"]), dict) else {}
         entry = decision["register"].get("entry") if isinstance(decision.get("register"), dict) else None
@@ -252,7 +260,7 @@ def joined(root: Path, since: str | None = None, *, folder=None) -> dict:
         row["stale"] = stale
         row["state"] = ("registered" if entry is not None else "not-observed" if row["shape"] == UNOBSERVED else
                         "classified" if decision.get("classification") and not stale else "to-classify")
-        confirmation.attach(root, row)
+        confirmation.attach(root, row, cache=cache)
     known = {row["id"] for row in rows}
     orphans = {ident: decision for ident, decision in made.items() if ident not in known and not ident.startswith("proof-")} if not since and not folder else {}
     return {"candidates": rows, "orphans": orphans, "problems": problems}
