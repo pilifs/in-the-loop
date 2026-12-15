@@ -1,0 +1,605 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-100843-backlog-23-wave-b-s08-5ac8633e",
+  "title": "S08 · Check four signed-zero extrema and all 84 sequences",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m20s, peak 1.3 GiB (estimated 6m00s, 5.0 GiB); 15 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-100843-backlog-23-wave-b-s08-5ac8633e.json",
+    "sha256": "dde65232139e126c2c4f9b041752d43b1393c0aced948da18ff16e3c702ee204",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-100843-backlog-23-wave-b-s08-5ac8633e",
+      "title": "S08 · Check four signed-zero extrema and all 84 sequences",
+      "description": "Bind both pinned deployments. Reproduce the registered public histories, independent positive and false controls, and check the full strict native predicates. Retain raw outputs and every integer counterexample for exact cross-replay. Selectors 0–3, 4–19 and 20–83 have one, two and three little-endian base-four digits. Rank minus one, negative zero, positive zero, one.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "public:jvm"
+        ]
+      },
+      "case": "proof-backlog-stages-2-3",
+      "batch": {
+        "id": "backlog-23-wave-b",
+        "row": "S08",
+        "work": "5ac8633e4c4650171a555b647b6652d0db1fba8ab9e39e8ab52260ca4ded9b21"
+      },
+      "submitted": {
+        "at": "2026-12-15T10:08:43+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "5G",
+        "duration": "6m",
+        "timeout": "26m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Public controls then strict claims and model replay",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S08"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-backlog-stages-2-3/runs/S08"
+      ]
+    }
+  },
+  "sourceCommit": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+  "runnerRoles": {
+    "source": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "formatLevel": 9
+      },
+      "inputs": [
+        {
+          "key": "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874",
+          "bundleDigest": "6216bafed54dec11fdd57d1a2545e9aeed620e487246b321438df61eb5f99737",
+          "resolvedBy": {
+            "job": "20261201-052753-resolve-eb4def096bbd-commons-lang-1733-a",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "formatLevel": 9
+      }
+    }
+  },
+  "startedAt": "2026-12-15T14:38:13+00:00",
+  "finishedAt": "2026-12-15T14:40:39+00:00",
+  "wallSeconds": 146.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3529082,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+      "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+      "formatLevel": 9
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 8053063680,
+    "timeoutSeconds": 1560.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 5368709120,
+    "durationSeconds": 360.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1384525824,
+    "wallSeconds": 80.8,
+    "cpuSeconds": 112.7,
+    "memoryOfEstimate": 0.26,
+    "durationOfEstimate": 0.22
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Public controls then strict claims and model replay",
+      "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S08",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1560.0,
+      "cancelled": false,
+      "wallSeconds": 80.82,
+      "cpuSeconds": 112.744,
+      "cpuThrottledSeconds": 19.775,
+      "peakMemoryBytes": 1384525824,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-public-controls-then-strict-cl.log",
+        "lines": 312,
+        "bytes": 21369,
+        "sha256": "8ff99c55df9f39083327e3fd8e587a037f14b547b3ba5f9dfd8a05315fef1741",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "[INFO] --- antrun:3.2.0:run (javadoc.resources) @ commons-lang3 ---",
+        "[INFO] Executing tasks",
+        "[INFO] Executed tasks",
+        "[INFO] ",
+        "[INFO] <<< javadoc:3.11.2:javadoc (create-javadoc-jar) < generate-sources @ commons-lang3 <<<",
+        "[INFO] ",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.11.2:javadoc (create-javadoc-jar) @ commons-lang3 ---",
+        "[INFO] Skipping org.apache.maven.plugins:maven-javadoc-plugin:3.11.2:javadoc report goal",
+        "[INFO] ",
+        "[INFO] --- javadoc:3.11.2:jar (create-javadoc-jar) @ commons-lang3 ---",
+        "[INFO] Skipping javadoc generation",
+        "[INFO] ",
+        "[INFO] --- cyclonedx:2.9.1:makeAggregateBom (build-sbom-cyclonedx) @ commons-lang3 ---",
+        "[INFO] Skipping CycloneDX goal",
+        "[INFO] ",
+        "[INFO] --- spdx:1.0.3:createSPDX (build-sbom-spdx) @ commons-lang3 ---",
+        "[INFO] Skipping SPDX",
+        "[INFO] ",
+        "[INFO] --- moditect:1.3.0.Final:add-module-info (add-module-infos) @ commons-lang3 ---",
+        "[INFO] Running jdeps --generate-module-info /tmp/tmp1aa817g4/build/.build-commons-lang-1733-parent-Hs1iNX/tree/target/moditect --add-modules org.objenesis,net.bytebuddy.agent,net.bytebuddy,org.mockito,mockito.inline --module-path /home/filip/.m2/repository/org/objenesis/objenesis/3.4/objenesis-3.4.j",
+        "writing to /tmp/tmp1aa817g4/build/.build-commons-lang-1733-parent-Hs1iNX/tree/target/moditect/org.apache.commons.lang3/versions/9/module-info.java",
+        "[INFO] Created module descriptor at /tmp/tmp1aa817g4/build/.build-commons-lang-1733-parent-Hs1iNX/tree/target/moditect/generated-sources/org.apache.commons.lang3/module-info.java",
+        "[INFO] ",
+        "[INFO] --- site:3.22.0:attach-descriptor (attach-descriptor) @ commons-lang3 ---",
+        "[INFO] Skipping because packaging 'jar' is not pom.",
+        "[INFO] ",
+        "[INFO] --- dependency:3.10.0:build-classpath (default-cli) @ commons-lang3 ---",
+        "[INFO] Wrote classpath file '/tmp/tmp1aa817g4/build/.build-commons-lang-1733-parent-Hs1iNX/tree/target/itl-runtime-classpath.txt'.",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] BUILD SUCCESS",
+        "[INFO] ------------------------------------------------------------------------",
+        "[INFO] Total time:  18.832 s",
+        "[INFO] Finished at: 2026-12-15T14:40:26Z",
+        "[INFO] ------------------------------------------------------------------------",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"commons-lang-1733\", \"errors\": 0, \"failing\": [], \"failures\": 0, \"landedClasses\": [\"org.apache.commons.lang3.math.NumberUtilsTest\"], \"reports\": 1, \"revision\": \"c3e09d34864d434ad671944d693d67ee07206cfc\", \"skipped\": 0, \"step\": \"parent\", \"tests\": 269}",
+        "1 jar(s) kept; changed classes found: 1",
+        "S08 pins parent point mismatches 0 checker calls 6",
+        "S08 pins fix point mismatches 0 checker calls 6"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/control.json",
+      "change": "added",
+      "bytes": 5223,
+      "sha256": "f9d8f7fb302259bec88e07a04851f77b9914592c707d4e51a941f2c70414bf80",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/grid.json",
+      "change": "added",
+      "bytes": 24389,
+      "sha256": "e80e4424b9e02955f6a2a0843baec9af58d730bc754daed7e20b69fda6833dd9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/maxD.json",
+      "change": "added",
+      "bytes": 5251,
+      "sha256": "d9d68842d2368e53bd26f55f11eeb815f74b3e9531395c1dd788b32911fc0a3c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/maxF.json",
+      "change": "added",
+      "bytes": 5252,
+      "sha256": "9c580da1d7b4855fe17c0256d92e38e3fce7eec302a8f64ded3583377568183b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/minD.json",
+      "change": "added",
+      "bytes": 5251,
+      "sha256": "2950429c410dc1f836f8cf543de18f1cb441d49bf269645c1b5e0f644a3d0cad",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/minF.json",
+      "change": "added",
+      "bytes": 5253,
+      "sha256": "aad12811b491019af06a178ae62c54386f1120d3a4bcc83bb58df6296458e1fc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/wrong.json",
+      "change": "added",
+      "bytes": 5574,
+      "sha256": "98a1068b96e0aa72fc036727b47649ce9a862ebab3b49123385002d4e1f8026e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/control.json",
+      "change": "added",
+      "bytes": 5218,
+      "sha256": "d65cae8c9436bcffceee98bdddc0d634cdf7a6f92836be4826f648be910f6afc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/grid.json",
+      "change": "added",
+      "bytes": 24389,
+      "sha256": "072105dd2eb2748ad31714ab89d13ba17f6f23160ce656d45f811913f5960e62",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/maxD.json",
+      "change": "added",
+      "bytes": 5629,
+      "sha256": "aa49e1b36fe5032f01aef71a864faba97a4d8b11a7dd65b05ef8f9978923edc2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/maxF.json",
+      "change": "added",
+      "bytes": 5627,
+      "sha256": "e1b6107b72864ffac5ae71eed963b0b75d18419b17d8f36c13c03342a4b0b360",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/minD.json",
+      "change": "added",
+      "bytes": 5628,
+      "sha256": "e2f98b41b6f616d49519e1aec5c5b5378acc805330576646537d18f810413378",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/minF.json",
+      "change": "added",
+      "bytes": 5630,
+      "sha256": "9bbf80e2d26a4e96ee5842e642e1dc9bce919f5e872ee4fffa4942d396160dab",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/wrong.json",
+      "change": "added",
+      "bytes": 5578,
+      "sha256": "62aadb3d4081f2b0dcbc839a840bb7c77cbf3d83c00ef9f577e974a5b7d46eaf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08/summary.json",
+      "change": "added",
+      "bytes": 40989,
+      "sha256": "511e3cabceb95f11064f01c97b06a054ec2e72882a2d77637a73d891ca575879",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-15T14:47:43+00:00",
+    "applied": [
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/control.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/grid.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/maxD.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/maxF.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/minD.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/minF.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/wrong.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/control.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/grid.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/maxD.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/maxF.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/minD.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/minF.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/wrong.json",
+      "verification/experiments/proof-backlog-stages-2-3/runs/S08/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "c99517794bce2465f5bcc5346127fd56d53da25383e5e216df60d7a7f88802d0",
+    "disk": {
+      "resultBytes": 221184,
+      "retainedBytes": 3785920512
+    }
+  },
+  "attempt": {
+    "id": "20261215-100843-backlog-23-wave-b-s08-5ac8633e.001.0ccec8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-100843-backlog-23-wave-b-s08-5ac8633e/001-0ccec8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874",
+      "view": "/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s08-5ac8633e/20261215-100843-backlog-23-wave-b-s08-5ac8633e.001.0ccec8/readiness/eb4def096bbd6219",
+      "env": "JPFF_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s08-5ac8633e/20261215-100843-backlog-23-wave-b-s08-5ac8633e.001.0ccec8/readiness/eb4def096bbd6219/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s08-5ac8633e/20261215-100843-backlog-23-wave-b-s08-5ac8633e.001.0ccec8/readiness/eb4def096bbd6219/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s08-5ac8633e/20261215-100843-backlog-23-wave-b-s08-5ac8633e.001.0ccec8/readiness/eb4def096bbd6219/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "6216bafed54dec11fdd57d1a2545e9aeed620e487246b321438df61eb5f99737",
+      "receiptAt": "2026-12-01T06:08:10+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261201-052753-resolve-eb4def096bbd-commons-lang-1733-a",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "c547288867c13e395b351e6b2923b36570cfc359",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 58.4,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/S08",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 15
+      },
+      "producer": "20261215-100843-backlog-23-wave-b-s08-5ac8633e.001.0ccec8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 16170.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 146.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 58.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 80.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 112.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 80.8
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-15T14:38:09+00:00",
+      "admittedAt": "2026-12-15T14:38:13+00:00",
+      "startedAt": "2026-12-15T14:38:13+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 4.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T144039Z-133820d317e302e6",
+      "outputs": "20261215T144039Z-2481504f99f927c6",
+      "diff": "20261215T144039Z-312067cbb7190a97"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-100843-backlog-23-wave-b-s08-5ac8633e.001.0ccec8",
+    "generation": "71e0387e06e75a10228c75afd4467309",
+    "access": "ordinary",
+    "review": {
+      "members": 116,
+      "bytes": 3523170,
+      "allocation": "f9c42ca7a7f05b68f75dcbe98005d4e8",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 197323825152,
+    "peakBytes": 3785895936,
+    "endBytes": 3785895936,
+    "retainedBytes": 3785895936,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3785875456,
+        "bytes": 3785875456,
+        "inodes": 147993
+      }
+    }
+  }
+}
