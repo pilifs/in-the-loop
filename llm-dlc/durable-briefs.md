@@ -2,6 +2,25 @@
 
 A durable brief (`durable-brief/v1`) is one self-contained Markdown file carrying a brief's identity, lineage, instructions, complete effective run settings with origins, embedded multiline prompt templates, runtime bindings, append-only changelog, and runs/results. An ordinary Markdown viewer shows the authored instructions, outcome, run table, runtime bindings, and changelog directly; two collapsed JSON blocks hold the canonical immutable definition and the separately evolving delivery/results ledger.
 
+## Review notes
+
+A reviewer pipes one Markdown section to the delivery writer in the private workspace. Use the
+workspace copy of the brief and the exact reviewer run name given in the review prompt.
+
+```sh
+python3 llm-dlc/tools/brief_records.py review-notes "$BRIEF" --run "$REVIEW_RUN" <<'NOTES'
+## Review & Fixer Notes
+
+- Checked the affected paths and found no fixes to apply.
+NOTES
+```
+
+Commit the updated file with the review. The writer appends a delivery annotation and changelog
+entry without changing the approved definition. Repeating the same notes under the same run has
+no effect. The queue skips a final cycle only if replaying the reviewer's notes accounts for
+the whole brief change and any other changed files contain only generated traces. A change elsewhere
+in the brief or a substantive fix goes back to the original domain session for one cycle.
+
 ## Format and digest boundary
 
 Each `durable-brief/v1` file has four parts in order:

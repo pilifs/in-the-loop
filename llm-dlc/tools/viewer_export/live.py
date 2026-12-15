@@ -452,8 +452,9 @@ class LivePublisher:
         if not q_path.is_file():
             return None
         try:
+            import queue_state
             doc = json.loads(q_path.read_text("utf-8"))
-            return doc if isinstance(doc, dict) else None
+            return queue_state.expand_reviews(doc) if isinstance(doc, dict) else None
         except (OSError, ValueError):
             return None
 
@@ -639,6 +640,8 @@ class LivePublisher:
             for w in sdata.get("worked") or []:
                 if not isinstance(w, dict):
                     continue
+                if phase == "final" and w.get("run") != run_name:
+                    continue
                 if w.get("entry") == entry_name and w.get("phase") == phase:
                     w_start = w.get("started")
                     if isinstance(w_start, str) and (best_started is None or w_start > best_started):
@@ -686,7 +689,7 @@ class LivePublisher:
                 run_name = str(prep.get("run") or "")
                 if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,47}", run_name):
                     continue
-            elif state in ("generate", "setup", "domain", "review", "land"):
+            elif state in ("generate", "setup", "domain", "review", "final", "land"):
                 phase = str(state)
                 runs = e.get("runs") if isinstance(e.get("runs"), dict) else {}
                 run_name = str(runs.get(phase) or entry_name)
@@ -722,6 +725,11 @@ class LivePublisher:
                     fallback_at=now,
                 )
                 settings = readers._flatten_settings((prep if early else e).get("settings"))
+                if phase == "final":
+                    # Reconstruct the actual launch even if defaults have moved since the domain run.
+                    ran = e.get("ranWith") if isinstance(e.get("ranWith"), dict) else {}
+                    launch = ran.get("final") or ran.get("domain")
+                    settings = readers._flatten_settings(launch.get("settings") if isinstance(launch, dict) else None)
                 if early:
                     model = model or settings.get("setup")
                     client = client or settings.get("setupClient")

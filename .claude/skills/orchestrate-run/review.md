@@ -61,13 +61,30 @@ and checks the selected head again before launch. Finish or recover uncommitted 
   after reconciliation. If the review cannot run, the watcher can record
   `brief_queue.py waive-review DOMAIN_RUN --reason "why the review is being skipped"` and then issue
   `brief_queue.py next --finished DOMAIN_RUN`. The waiver applies to that generation and workspace head.
-- **After the fixer starts**, its findings remain advisory.
-  - If the fixer stops with an error, a sign-in prompt, or zero commits, `brief_queue.py next --finished` logs a
-    `review-warning` and still lands the domain run cleanly.
-  - If the fixer crashes or stops with uncommitted edits in the workspace, `domain-land` saves the diff to
-    `llm-dlc/loop-summaries/single-NAME-review/uncommitted-from-review.diff`, restores `@` cleanly, logs a warning, and
-    lands the committed work without losing the partial diff.
-- **Brief updates and mirroring.** The fixer commits its `## Review & Fixer Notes` section directly in the repo brief
+- **After the fixer stops**, use `brief_queue.py next --finished NAME-review`. The queue compares
+  the committed head against the revision the fixer received. It skips the return when the fixer added
+  no commits or the only changes are generated trace files and the brief's `## Review & Fixer Notes`.
+  Any other change, including another edit to the same brief, calls for a final pass.
+- **Watch the original agent's final pass.** The queue reports `phase=final` and a run such as
+  `NAME-final`. It continues the exact domain conversation in the same workspace for one cycle.
+  It reads the notes, checks the fixer's diff against the brief and can verify and commit corrections.
+  No commit is required. Use `single_run.py wait NAME-final` and then `brief_queue.py next --finished NAME-final`,
+  using the actual returned name. Leave both earlier runs stopped. A hold pauses a new final start.
+  The queue never asks the fixer to review the final pass again.
+- **Handle warnings.** A failed reviewer can still leave committed fixes for the author. If the original
+  conversation cannot resume or its final cycle fails, relay the warning. The queue lands clean committed
+  work automatically. Partial edits stay in a separate jj snapshot and in `uncommitted-from-review.diff`
+  or `uncommitted-from-final.diff` under the corresponding `llm-dlc/loop-summaries/single-RUN/` folder.
+  A `finalPending` report means the queue cannot yet establish who controls the workspace or what it may
+  land. Check the named controller and workspace. Resolve an uncertain launch or later edits before retrying
+  the indicated handover. Keep the private work and avoid launching a replacement conversation.
+  Once the controller is confirmed gone, `single_run.py stop NAME-final` can reconcile an interrupted
+  final turn whose workspace is still clean at the exact revision it received. If it moved, preserve
+  and review the later work before recovery. Never reset the workspace to force a landing.
+- **Brief updates and mirroring.** For a durable brief the fixer delivers its Markdown section with
+  [`brief_records.py review-notes`](../../../llm-dlc/durable-briefs.md#review-notes). The watcher mirrors
+  the annotation belonging to this review. For an ordinary brief the fixer commits its
+  `## Review & Fixer Notes` section directly in the repo brief
   copy (`llm-dlc/loops/<brief>.md`), which lands together with any fix commits in the single `domain-land` merge. On
   landing, `brief_queue.py` mirrors that section back to the external `source` brief file if one exists outside the
   checkout (non-blocking if missing or unwritable), and relays any review warnings or mirrored paths in `forTheUser`.

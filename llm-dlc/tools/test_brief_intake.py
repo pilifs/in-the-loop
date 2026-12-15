@@ -362,6 +362,10 @@ class Intake(unittest.TestCase):
         self.file.write_bytes(b"--- \r\nqueue.kind : product\r\n\r\n---\r\n# Title\r\n\r\n## Stopping point\r\nDone.\r\n")
         view = self.preview(self.args("--set", "review=auto"))
         self.assertEqual(view["origins"]["review"], "opposing family (review override)")
+        final = view["phases"]["final"]
+        self.assertEqual((final["model"], final["session"], final["cycles"]),
+                         (view["phases"]["domain"]["model"], "original domain session", "1"))
+        self.assertIsNone(self.preview(self.args("--set", "review=none"))["phases"]["final"])
         admitted = self.approve(self.args())
         self.assertNotIn("queue.kind", db.strip_for_body((self.root / admitted["copy"]).read_text()))
         self.assertFalse((self.root / view["copy"]).read_text().split("---\n", 2)[2].lstrip().startswith("---"))

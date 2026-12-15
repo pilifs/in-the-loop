@@ -501,12 +501,16 @@ class AgyAgentClientTests(unittest.TestCase):
         self.assertEqual(calls[0]["run"], [])
         self.assertEqual(calls[0]["compact_override"], "600000")
 
+        # The launcher saw a different binding before the client started. No replacement may run.
+        resume = ("run", "--client", "agy", "--session", self.session, "--model", "claude-fable-5-2",
+                  "--effort", "high", "--cwd", str(self.dir), "--require-thread", "Second task")
+        rc, _, err = self.run_cli(*resume, FEATURE_LOOP_REQUIRE_RESUME=str(uuid.uuid4()))
+        self.assertEqual(rc, 2)
+        self.assertIn("original domain conversation", err)
+        self.assertEqual(len(self.log.read_text().splitlines()), len(calls))
+
         # Turn 2: resume same conversation, verify delta token accounting
-        code2, events2, err2 = self.run_cli(
-            "run", "--client", "agy", "--session", self.session, "--model", "claude-fable-5-2",
-            "--effort", "high", "--cwd", str(self.dir), "Second task",
-            AGY_STANDIN_MODES="ok",
-        )
+        code2, events2, err2 = self.run_cli(*resume, AGY_STANDIN_MODES="ok", FEATURE_LOOP_REQUIRE_RESUME=conv_id)
         self.assertEqual(code2, 0, err2)
         self.assertEqual(events2[0]["thread_id"], conv_id)
         self.assertEqual(events2[-1]["usage"]["input_tokens"], 1200)  # delta, not 2400

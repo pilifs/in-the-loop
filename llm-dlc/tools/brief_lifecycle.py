@@ -22,7 +22,8 @@ PREPARATION_STATES = ("reserved", "running", "waiting", "stopped", "ready", "blo
 PREPARATION_TIMES = ("started", "readyAt", "foregroundAt", "consumedAt", "blockedAt", "invalidatedAt", "cancelledAt")
 STAGES = {"add", "done", "remove", "release", "reopen", "archive-dead-letter", "dead-letter",
           "reported", "setup-continued", "setup-reused", "case-job-checkpoint", "review-pending",
-          "review-waived", "review-skipped", "review-warning", "delegate", "await-round", "settled"}
+          "review-waived", "review-skipped", "review-warning", "final-pending", "final-skipped", "final-warning",
+          "delegate", "await-round", "settled"}
 
 
 def _label(value, pattern=LABEL):
@@ -46,7 +47,7 @@ def _nonnegative(value):
 
 
 def _settings(doc, phase):
-    if phase == "domain":
+    if phase in ("domain", "final"):
         keys = ("client", "model", "effort")
     else:
         keys = (phase + "Client", phase, phase + "Effort")
@@ -197,7 +198,8 @@ def _executions(entry, phase, run, record, data, times, prep=None):
     legs = watch.get("legs") or [{}]
     turns, uncertain = _turns(legs, data.get("turns.jsonl", []))
     current = (entry.get("runs") or {}).get(phase) == run
-    landed = bool((entry.get("landed") or {}).get(run)) or current and phase + "-land" in entry.get("done", [])
+    land_step = "domain-land" if phase in ("review", "final") else f"{phase}-land"
+    landed = bool((entry.get("landed") or {}).get(run)) or current and land_step in entry.get("done", [])
     wait = entry.get("waiting") or {}
     early = prep and prep["state"] in ("running", "waiting")
     for i, leg in enumerate(legs):
