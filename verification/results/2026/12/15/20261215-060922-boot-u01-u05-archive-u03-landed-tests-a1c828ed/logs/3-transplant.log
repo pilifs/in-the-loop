@@ -1,0 +1,93 @@
+transplanted loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/zip/ZipContentTests.java
+case=U03 step=transplant revision=e0b90288665c06d4bead5624c61a32c2fa495895 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: loader/spring-boot-loader; landed test classes at this pin: org.springframework.boot.loader.zip.ZipContentTests
+profile setting skip-buildsrc-tests: applied
+build: /srv/in-the-loop/proof-data/work/20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed/20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed.001.a12abc/work/verification/setups/boot-u01-u05-archives/out/U03/landed-tests/.build-U03-transplant-0d0icv9_/gradle-dist-9.8.1-bin/gradle-9.8.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed/20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed.001.a12abc/readiness/680e9ab354f5e676/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed/20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed.001.a12abc/work/verification/setups/boot-u01-u05-archives/out/U03/landed-tests/.build-U03-transplant-0d0icv9_/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed/20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed.001.a12abc/work/verification/setups/boot-u01-u05-archives/out/U03/landed-tests/.build-U03-transplant-0d0icv9_/mavenlocal-empty -x :buildSrc:test --continue :loader:spring-boot-loader:test --tests org.springframework.boot.loader.zip.ZipContentTests
+
+Welcome to Gradle 9.8.1!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: /srv/in-the-loop/proof-data/work/20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed/20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed.001.a12abc/work/verification/setups/boot-u01-u05-archives/out/U03/landed-tests/.build-U03-transplant-0d0icv9_/tree/buildSrc/src/test/java/org/springframework/boot/build/architecture/resources/noloads/ResourceUtilsWithoutLoading.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :loader:spring-boot-loader:compileJava
+> Task :loader:spring-boot-loader:processResources
+> Task :loader:spring-boot-loader:classes
+> Task :loader:spring-boot-loader:processTestResources
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :loader:spring-boot-loader:compileTestJava
+> Task :loader:spring-boot-loader:testClasses
+
+> Task :loader:spring-boot-loader:test
+
+ZipContentTests > getCommentWhenContentHasPrefixReturnsComment() FAILED
+    java.io.UncheckedIOException at ZipContentTests.java:113
+        Caused by: java.io.EOFException at ZipContentTests.java:113
+
+33 tests completed, 1 failed
+
+> Task :loader:spring-boot-loader:test FAILED
+
+Found test failures in 1 test task:
+
+:loader:spring-boot-loader:test
+    org.springframework.boot.loader.zip.ZipContentTests > getCommentWhenContentHasPrefixReturnsComment()
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed/20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed.001.a12abc/work/verification/setups/boot-u01-u05-archives/out/U03/landed-tests/.build-U03-transplant-0d0icv9_/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':loader:spring-boot-loader:test'.
+> There were failing tests. See the report at: file:///srv/in-the-loop/proof-data/work/20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed/20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed.001.a12abc/work/verification/setups/boot-u01-u05-archives/out/U03/landed-tests/.build-U03-transplant-0d0icv9_/tree/loader/spring-boot-loader/build/reports/tests/test/index.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 2m
+23 actionable tasks: 23 executed
+build-exit=1
+{"buildExit": 1, "case": "U03", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.8.jar", "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}]}, "errors": 0, "failing": ["org.springframework.boot.loader.zip.ZipContentTests.getCommentWhenContentHasPrefixReturnsComment()"], "failures": 1, "landedClasses": ["org.springframework.boot.loader.zip.ZipContentTests"], "reports": 1, "revision": "e0b90288665c06d4bead5624c61a32c2fa495895", "skipped": 0, "step": "transplant", "tests": 33, "verdict": "fails"}
