@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-15T00:55:36.852Z",
-  "ended": "2026-12-15T01:00:23.574Z",
-  "duration_seconds": 287,
+  "ended": "2026-12-15T01:02:25.508Z",
+  "duration_seconds": 409,
   "stats": {
     "turns": 1,
-    "api_calls": 33,
-    "tool_calls": 33,
+    "api_calls": 36,
+    "tool_calls": 36,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 140425,
+    "peak_context_tokens": 143764,
     "usage": {
-      "input_tokens": 66,
-      "output_tokens": 17423,
-      "cache_read_input_tokens": 3491338,
-      "cache_creation_input_tokens": 128615
+      "input_tokens": 72,
+      "output_tokens": 18174,
+      "cache_read_input_tokens": 3915395,
+      "cache_creation_input_tokens": 131954
     }
   },
   "tools": {
-    "Bash": 31,
+    "Bash": 34,
     "Read": 2
   },
   "files_touched": [],
@@ -37,24 +37,24 @@
     {
       "index": 0,
       "started": "2026-12-15T00:55:36.852Z",
-      "ended": "2026-12-15T01:00:23.574Z",
+      "ended": "2026-12-15T01:02:25.508Z",
       "turns": 1,
-      "api_calls": 33,
+      "api_calls": 36,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 17423,
-        "cache_read_input_tokens": 3491338,
-        "cache_creation_input_tokens": 128615
+        "input_tokens": 72,
+        "output_tokens": 18174,
+        "cache_read_input_tokens": 3915395,
+        "cache_creation_input_tokens": 131954
       },
-      "peak_context_tokens": 140425
+      "peak_context_tokens": 143764
     }
   ],
   "log": {
-    "sha256": "ceac7309b3f8c961bfcd66ee85e096452c80121ab21a7d7ed0ad3f09894375df",
-    "bytes": 299617,
-    "lines": 134,
+    "sha256": "e9e14b686413063ebbc240eeb16daf895bb587d73ad52c9d0b20ee2fc384dc7b",
+    "bytes": 310782,
+    "lines": 142,
     "gzip_bytes": null,
-    "cutId": "d1103c0ef06fc5dc95aede3ff60e3d2e854bffd6aad18f7b6a4ec4d0f7802869",
+    "cutId": "f968311ceee110b608697ab661c8784ef5064994c495535a624be1310a194def",
     "generation": 1,
     "stream": "1b0493dd-6577-4944-b35c-b01a53b54d63"
   },
@@ -75,6 +75,14 @@
       "summary": "Expand the spring-05-data cases and pin their Maven wrappers and JDK (verification pending)",
       "body": "expand read each pin's build from the new mirror: Maven (wrappers 3.9.6 to 3.9.16) on JDK 21, no profile for spring-data-elasticsearch. D01 names CriteriaQueryMappingUnitTests and D05/D06 name MappingElasticsearchConverterUnitTests (their landed RepositoryPartQueryIntegrationTests is integration-tagged and needs a cluster); D02 stays at builds (no unit test touches Geohash). Judgment calls J1-J6. Pin job 20261215-005647-spring-05-data-pin-pin-18a79c21.",
       "log_sha256": "ceac7309b3f8c961bfcd66ee85e096452c80121ab21a7d7ed0ad3f09894375df"
+    },
+    {
+      "change_id": "vtmtovtsmmskntlzzxspwnywsxkprlyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the ten spring-05-data tasks ready (verification pending)",
+      "body": "The input lock holds 27 entries with no problems. One readiness operation and one job per case (D01-D10 landed-tests: D02 at builds, the others at tests-run), each resolved behind a Maven door from this machine's S-batch mirror, Maven Central and repo.spring.io's milestone and snapshot repositories. Jobs 20261215-005647-spring-05-data-d01-landed-tests-2d4d82b0 to -d10-landed-tests-d85b2896.",
+      "log_sha256": "e9e14b686413063ebbc240eeb16daf895bb587d73ad52c9d0b20ee2fc384dc7b"
     }
   ],
   "logs": {
@@ -93,6 +101,15 @@
       "lines": 134,
       "gzip_bytes": null,
       "cutId": "d1103c0ef06fc5dc95aede3ff60e3d2e854bffd6aad18f7b6a4ec4d0f7802869",
+      "stream": "1b0493dd-6577-4944-b35c-b01a53b54d63",
+      "generation": 1
+    },
+    "e9e14b686413063ebbc240eeb16daf895bb587d73ad52c9d0b20ee2fc384dc7b": {
+      "url": null,
+      "bytes": 310782,
+      "lines": 142,
+      "gzip_bytes": null,
+      "cutId": "f968311ceee110b608697ab661c8784ef5064994c495535a624be1310a194def",
       "stream": "1b0493dd-6577-4944-b35c-b01a53b54d63",
       "generation": 1
     }

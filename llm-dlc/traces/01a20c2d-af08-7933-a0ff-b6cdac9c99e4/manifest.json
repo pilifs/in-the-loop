@@ -9225,6 +9225,14 @@
       "summary": "Expand the spring-05-data cases and pin their Maven wrappers and JDK (verification pending)",
       "body": "expand read each pin's build from the new mirror: Maven (wrappers 3.9.6 to 3.9.16) on JDK 21, no profile for spring-data-elasticsearch. D01 names CriteriaQueryMappingUnitTests and D05/D06 name MappingElasticsearchConverterUnitTests (their landed RepositoryPartQueryIntegrationTests is integration-tagged and needs a cluster); D02 stays at builds (no unit test touches Geohash). Judgment calls J1-J6. Pin job 20261215-005647-spring-05-data-pin-pin-18a79c21.",
       "log_sha256": "d1c689e8f0d00d8472cb644851a84be84701ea6fa90b78f80e9a1a664c004c5f"
+    },
+    {
+      "change_id": "vtmtovtsmmskntlzzxspwnywsxkprlyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the ten spring-05-data tasks ready (verification pending)",
+      "body": "The input lock holds 27 entries with no problems. One readiness operation and one job per case (D01-D10 landed-tests: D02 at builds, the others at tests-run), each resolved behind a Maven door from this machine's S-batch mirror, Maven Central and repo.spring.io's milestone and snapshot repositories. Jobs 20261215-005647-spring-05-data-d01-landed-tests-2d4d82b0 to -d10-landed-tests-d85b2896.",
+      "log_sha256": "d1c689e8f0d00d8472cb644851a84be84701ea6fa90b78f80e9a1a664c004c5f"
     }
   ],
   "logs": {
