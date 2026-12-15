@@ -78,6 +78,8 @@ def review_owner(root, workspace):
 
 def private_phase(root):
     name = jj(root, "workspace", "list", "-T", "if(current_workspace, name)")
+    if name.startswith("early-setup-"):
+        return {"workspace": name, "earlySetup": True}
     return {"workspace": name} if name.startswith("proof-line-") else review_owner(root, name)
 
 
@@ -313,7 +315,7 @@ def check_selection(authority, selected):
         return "integration workspace or writer generation changed"
     if name := selected.get("workspace"):
         folder = jj(root, "workspace", "root", "--name", name)
-        if (name.startswith("proof-line-") or review_owner(root, name) or str(folder) != selected["folder"]
+        if (name.startswith(("proof-line-", "early-setup-")) or review_owner(root, name) or str(folder) != selected["folder"]
                 or run_common.working_parents(Path(folder)) != [selected["incoming"]]):
             return "producer head or ownership changed"
 
@@ -331,7 +333,7 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False):
 
     def resolve():
         if target in workspaces:
-            if not folder or target == "default" or target.startswith("proof-line-") or review_owner(root, target):
+            if not folder or target == "default" or target.startswith(("proof-line-", "early-setup-")) or review_owner(root, target):
                 raise WriterError("this workspace requires its watcher's scoped landing")
             if jj(root, "workspace", "root", "--name", target) != str(folder):
                 raise WriterError("producer workspace changed")
@@ -404,7 +406,12 @@ def land(run, workspace, message, authority, *, attempts=1):
     try:
         if result is None:
             scope = None
-            if not workspace.startswith("proof-line-") and (scope := review_owner(root, workspace)):
+            if workspace.startswith("early-setup-"):
+                import early_setup
+                if not early_setup.authorized(root, workspace, name, incoming):
+                    raise WriterError("advance setup requires its foreground queue landing")
+                scope = {"workspace": workspace, "earlySetup": True}
+            elif not workspace.startswith("proof-line-") and (scope := review_owner(root, workspace)):
                 import queue_state
                 owner, waived = _REVIEW_LANDING.get() or (None, None)
                 if (queue_state.watcher_root(root) != root.resolve() or scope["domain"] != name
@@ -444,7 +451,10 @@ def land(run, workspace, message, authority, *, attempts=1):
                         return "producer workspace head changed during preparation"
                     if not scope and review_owner(root, workspace):
                         return "producer acquired a review owner during preparation"
-                    if scope and "domain" in scope:
+                    if scope and scope.get("earlySetup"):
+                        if not early_setup.authorized(root, workspace, name, incoming):
+                            return "the prepared setup head changed"
+                    elif scope and "domain" in scope:
                         if (review_owner(root, workspace) != scope or run_common.working_parents(folder) != [incoming]):
                             return "review ownership or workspace head changed during preparation"
                     elif scope and landing.phase_scope(root, run, folder) != scope:

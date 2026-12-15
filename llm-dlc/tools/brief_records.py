@@ -1308,6 +1308,7 @@ def _format_inspect_text(doc: dict) -> str:
         f"family:           {(ident.get('family') or {}).get('key') or 'none'}",
         f"lineage:          {(ident.get('lineage') or {}).get('kind')}",
         f"workspace:        {ex.get('workspace')} · memory: {ex.get('memory')} · cycles: {ex.get('cycles')} · holdAfter: {ex.get('holdAfter')}",
+        f"earlySetup:       {ex.get('earlySetup', 'no')}",
     ]
     for pname in ("generate", "setup", "domain", "review"):
         pdoc = phases[pname]

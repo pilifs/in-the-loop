@@ -101,7 +101,28 @@ def release(state, owner):
             del data["controllers"][owner]
             write(Path(state) / "assembly-budget.json", data)
 
-def _download_available(state, data):
+
+def headroom(data):
+    """A forecast only. The claim itself always charges actual job demand."""
+    p = data["policy"]
+    return demand(p["proofReserveCPUs"], p["proofReserveGiB"] * 2**30,
+                  download=1, spool=p["sessionSpoolGiB"] * 2**30)
+
+
+def early_reason(state, data, request, *, fetch):
+    if not data:
+        return "early setup awaits the shared machine budget"
+    if fetch and data["policy"]["downloads"] < 2:
+        return "early setup leaves the last download slot for foreground work"
+    spare = headroom(data)
+    # A local task takes no download slot. Routed resolutions reserve at the first miss.
+    spare["downloads"] = int(bool(request["downloads"]))
+    tested = {k: request[k] + spare[k] for k in spare}
+    if why := reason(state, data, tested):
+        return f"early setup leaves foreground capacity: {why}"
+
+
+def _download_available(state, data, reserve=0):
     used = sum(r["downloads"] for r in data["controllers"].values())
     for path in (state / "claims").glob("*"):
         try:
@@ -110,7 +131,7 @@ def _download_available(state, data):
             continue
         except (KeyError, ValueError):
             return False
-    return used < data["policy"]["downloads"]
+    return used + reserve < data["policy"]["downloads"]
 
 
 @contextlib.contextmanager
@@ -127,7 +148,8 @@ def on_miss(state, job, claim_at):
             if claim.get("generation") != claim_at:
                 raise ValueError("resolution attempt no longer owns its download claim")
             data = read(state)
-            if not data or _download_available(state, data):
+            reserve = int(bool(claim["resources"].get("earlySetup")))
+            if not data or _download_available(state, data, reserve):
                 claim["resources"]["downloads"] = 1
                 write(path, claim)
                 break

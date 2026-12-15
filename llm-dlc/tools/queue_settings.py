@@ -32,6 +32,7 @@ DEFAULTS = {
     "setup": run_record.SETUP_MODEL,   # the setup agent's model, or `none` for no setup phase
     "setupClient": run_record.SETUP_CLIENT,
     "setupEffort": run_record.SETUP_EFFORT,
+    "earlySetup": "no",                # opt-in by this brief alone, never inherited from ambient defaults
     "client": "codex",
     "model": "gpt-6.3-astra",
     "effort": "max",
@@ -186,6 +187,8 @@ def checked(over: dict, allow_run: bool = False, root: Path | None = None, sourc
                 raise Problem("reviewCompactAt is a count of tokens (450k)")
         except agent_client.Problem as e:
             raise Problem(f"reviewCompactAt: {e}") from None
+    if "earlySetup" in over and over["earlySetup"] not in ("yes", "no"):
+        raise Problem("earlySetup is yes or no")
     if "holdAfter" in over and over["holdAfter"] not in ("yes", "no"):
         raise Problem("holdAfter is yes (hold the queue once this brief is done) or no")
     if "generateKind" in over and over["generateKind"] not in run_record.GENERATE_KINDS:
@@ -238,6 +241,21 @@ def brief_kinds(kinds: dict | None) -> tuple[str, ...]:
     return (*KIND_PROMPT, *(k for k in kinds or {} if k not in KIND_PROMPT and k not in PROOF_KINDS))
 
 
+def validate_early_setup(plan: dict, entry: dict | None = None) -> None:
+    """Validate the complete plan. A partial override may acquire its setup model from its kind."""
+    if plan.get("earlySetup") != "yes":
+        return
+    entry = entry or {}
+    if plan.get("proofMode") == "whole-brief" or any(
+            entry.get(k) for k in ("wholeBrief", "project", "member", "agent", "view")):
+        raise Problem("earlySetup requires an ordinary brief without a separate owner or worker view")
+    if plan.get("generate", "none") != "none" or any(
+            entry.get(k) for k in ("brief", "generatorRun", "awaiting")):
+        raise Problem("earlySetup needs a finished brief. Choose it after generation and any required handoff")
+    if plan.get("setup", "none") == "none":
+        raise Problem("earlySetup=yes requires an enabled setup phase")
+
+
 def kind_settings(data: dict, entry: dict, kind: str) -> dict:
     """The kind's settings that stand between an entry's own and the queue's defaults, each with the kind it is of:
     {key: (value, kind)}. None for an entry queued before the kinds' file was there, or in a checkout without it. A
@@ -272,6 +290,8 @@ def resolved(data: dict, entry: dict) -> tuple[dict, dict]:
         s = {**DEFAULTS, **durable["pinnedSettings"]}
         pinned_orig = durable.get("pinnedOrigins") or {}
         origin = {k: pinned_orig.get(k, "durable") for k in DEFAULTS}
+        if "earlySetup" not in durable["pinnedSettings"]:
+            origin["earlySetup"] = "built-in"
         own = entry.get("settings") or {}
         for k, v in own.items():
             if k in DEFAULTS and s.get(k) != v:
@@ -311,6 +331,8 @@ def resolved(data: dict, entry: dict) -> tuple[dict, dict]:
         preset = ((data.get("kinds") or {}).get(kind) or {}).get("proofModes", {}).get(entry.get("name"))
         if preset:
             s["proofMode"], origin["proofMode"] = preset, f"configured for {entry['name']}"
+    # Only an explicit per-brief decision can authorize work before a turn.
+    s["earlySetup"], origin["earlySetup"] = "no", "built-in"
     s.update(given)
     origin.update(dict.fromkeys(given, "entry"))
     if entry.get("generatedBy"):

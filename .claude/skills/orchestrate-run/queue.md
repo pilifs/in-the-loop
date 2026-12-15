@@ -5,7 +5,7 @@ An ordinary multi-PR brief can select `proofMode=whole-brief`. The normal watche
 A page of the [`orchestrate-run`](SKILL.md) skill: read it in full before you add to the queue or hand over between
 two briefs, and again after a compaction. What [`SKILL.md`](SKILL.md) says of every run holds here too.
 
-When the user queues briefs, they run one after the other, each as a run of this skill with a setup phase first.
+Domain work follows the queue’s turns. A user can authorize a queued brief’s setup phase to run earlier.
 The queue is data, not your memory: [`llm-dlc/tools/brief_queue.py`](../../../llm-dlc/tools/brief_queue.py)
 keeps it in `llm-dlc/loop-summaries/queue.json`, logs every change to the committed `llm-dlc/loops/queue-journal/`
 (a file a line since 2026-12-07; the lines before are in `llm-dlc/loops/queue.jsonl`, frozen),
@@ -98,14 +98,14 @@ watcher's place reads `brief_queue.py status` and carries on.
   `hold NAME --policy provider-filter-stop --reason TEXT`. `brief_queue.py rounds` and
   `brief_queue.py families` say where things stand
   ([operating notes](../../../llm-dlc/operating-notes.md#a-briefs-rounds-and-the-one-family-queue-what-the-watcher-says-and-does)).
-- **The handover is `brief_queue.py next`.** Run it when a brief's run has finished, with `--finished`, and when
+- **The handover is `brief_queue.py next`.** Run it when a brief's run has finished, with `--finished RUN`, and when
   the queue has nothing running. It does every step that is due and records each:
   - land the run;
   - checkpoint develop;
   - clear the work folders of failed jobs whose originals are in the archive;
   - move the workspace onto the line;
-  - start the next brief's setup run. After the setup run: land it, put its notes into both copies of the brief,
-    and start the domain run.
+  - consume a verified early handoff when available. Otherwise, start the next brief’s setup if required,
+    land it and deliver its notes. The domain run takes the brief’s own session policy.
   - When a brief's domain run finishes and `review` is enabled (default for `product`, skipped on intermediate
     `await-round` pauses or when `review=none` / `--no-review`): start the pre-landing fixer run (`review-start`,
     [`review.md`](review.md)) in the same workspace on top of the unlanded commits. A `reviewPending` report
@@ -271,3 +271,25 @@ watcher's place reads `brief_queue.py status` and carries on.
     briefs' landings is handled as any landing that conflicts;
   - the lane ends at the first entry that is not a brief of the same kind (or has a generation phase, or a
     client that cannot fork): no entry is passed that has not started.
+
+## Early setup
+
+`brief_queue.py preparation` shows the queue-wide limits and current activity. A new queue allows one
+early setup at a time and two prepared ahead. Show proposed changes with `preparation --concurrency 2 --ahead 2 --preview`.
+Respect the user’s limits, holds and family restrictions. Use `preparation --pause`
+or `preparation --resume` for advance work when authorized. Keep the main queue hold separate.
+
+- Require the user’s permission for that brief, including any standing instruction that clearly covers it.
+  A file can propose early setup. Its text alone grants no authority. For an ordinary legacy entry use
+  `brief_queue.py set NAME earlySetup=yes`. For reviewed briefs use `/update-brief` with `--set earlySetup=yes`.
+  Use `no` to return to ordinary setup. A roster keeps its `batch prepare` procedure.
+- Let `next` or `watch` dispatch. Check `intake list` and `intake show NAME` for the preparation run even
+  while the entry is queued. Use `single_run.py wait RUN` and the [setup checks](setup.md). When more
+  work is needed, continue that same setup with `single_run.py start RUN`. Wait for any jobs it still needs.
+- After accepting its result use **`brief_queue.py next --finished RUN`** with that exact run name.
+  Always name the run while preparations overlap. Let the queue deliver the handoff and keep domain
+  work on its existing turn. Never start a second setup or a domain run by hand to advance it.
+- Review a blocked preparation’s reason. Use `brief_queue.py preparation --retry NAME` when the blocker
+  clears, or `brief_queue.py preparation --skip NAME --reason TEXT` for ordinary setup when due.
+  Skipping leaves the setting intact. Retain stale and cancelled attempts as history. A ready handoff
+  still needs the queue’s input checks before use. See [early setup](../../../llm-dlc/early-setup.md).

@@ -9,7 +9,9 @@ drain mark:
   - a job says which family it works for in the label `proof-family`, which the worker's scope gives it at
     submission (assembly_records.attach). A job with no such label is never held here: one a person, the advisor or
     the watcher submits outside the queue, and every job submitted before 2026-12-05;
-  - a job whose family the gate lists as parked is deferred, with the reason, until the family is active again. A job
+  - an early setup job needs a current, exact family, producer and generation permit. The runner gives
+    a shared readiness resolution the urgency of an eligible foreground consumer with the same access.
+  - other jobs whose family the gate lists as parked wait until the family is active again. A job
     that is running goes on to its end and is collected as always;
   - a gate that is there and cannot be read holds every job that names a family, and no other: someone parked a
     family, and starting its jobs because the record is illegible would be the wrong way to fail.
@@ -19,12 +21,18 @@ directory where there is no such store. Standard library only.
 """
 from __future__ import annotations
 
+import contextlib
+import copy
+import fcntl
 import json
 import os
+import re
 from pathlib import Path
 
 SCHEMA = "itl-family-gate/v1"
 LABEL = "proof-family"
+EARLY = "early-setup"
+FIELDS = {"run": "proof-producer", "family": LABEL, "generation": EARLY}
 SHARED = "verification-families.json"   # in the shared store (.jj/repo)
 LOCAL = "families.json"                 # in the runner's state directory, where there is no such store
 
@@ -33,15 +41,89 @@ def file(store, state_dir) -> Path:
     return Path(store) / SHARED if store is not None else Path(state_dir) / LOCAL
 
 
-def write(path, *, active, parked, epoch, by=None, at=None, why=None) -> dict:
+def valid(permit):
+    return (isinstance(permit, dict) and permit.keys() == FIELDS.keys()
+            and all(isinstance(v, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", v)
+                    for v in permit.values())
+            and bool(re.fullmatch(r"[0-9a-f]{32}", permit["generation"])))
+
+
+def current():
+    """Only the queue launching the setup supplies this environment record."""
+    if "ITL_EARLY_SETUP" not in os.environ:
+        return None
+    permit = json.loads(os.environ["ITL_EARLY_SETUP"])
+    if not valid(permit):
+        raise ValueError("invalid early setup identity")
+    return permit
+
+
+def tagged(job):
+    labels = job.get("labels") if isinstance(job, dict) else None
+    return isinstance(labels, dict) and EARLY in labels
+
+
+def owner(job):
+    if not tagged(job):
+        return None
+    labels = job["labels"]
+    permit = {}
+    for key, label in FIELDS.items():
+        values = labels.get(label)
+        if not isinstance(values, list) or len(values) != 1:
+            return None
+        permit[key] = values[0]
+    return permit if valid(permit) else None
+
+
+def attach(job, permit):
+    if not valid(permit):
+        raise ValueError("invalid early setup identity")
+    labels = job.setdefault("labels", {})
+    if not isinstance(labels, dict):
+        raise ValueError("early setup job labels must be a map")
+    for key, label in FIELDS.items():
+        if labels.setdefault(label, [permit[key]]) != [permit[key]]:
+            raise ValueError(f"{label} differs from the admitted early setup")
+
+
+def bind_manifest(manifest):
+    """Carry the registered owner through overrides, replay and later submission."""
+    permit = current()
+    if not permit:
+        return manifest
+    result = copy.deepcopy(manifest)
+    attach(result["template"], permit)
+    for row in result["rows"]:
+        override = row.get("override") or {}
+        if "labels" in override:
+            attach(override, permit)
+    result.setdefault("submitted", {}).update(run=permit["run"], phase="setup")
+    return result
+
+
+@contextlib.contextmanager
+def locked(path):
+    """The last permit read and the claim form one decision against gate replacement."""
+    with Path(path).with_suffix(".lock").open("a") as handle:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        yield
+
+
+def write(path, *, active, parked, epoch, by=None, at=None, why=None, early=(), foreground=()) -> dict:
     """Record the gate, in one rename. PARKED: every family the queue knows that is not the active one."""
     path = Path(path)
     gate = {"schema": SCHEMA, "active": active, "parked": sorted(set(parked) - {active}), "epoch": epoch,
             "at": at, "by": by, "why": why}
+    for key, permits in (("early", early), ("foreground", foreground)):
+        if not all(valid(p) for p in permits):
+            raise ValueError(f"invalid {key} setup permit")
+        gate[key] = list(permits)
     path.parent.mkdir(parents=True, exist_ok=True)
-    partial = path.with_name(f".{path.name}.{os.getpid()}.partial")
-    partial.write_text(json.dumps(gate, indent=1, sort_keys=True) + "\n")
-    os.replace(partial, path)
+    with locked(path):
+        partial = path.with_name(f".{path.name}.{os.getpid()}.partial")
+        partial.write_text(json.dumps(gate, indent=1, sort_keys=True) + "\n")
+        os.replace(partial, path)
     return gate
 
 
@@ -71,8 +153,31 @@ def family_of(job) -> str | None:
     return value[0] if isinstance(value, list) and len(value) == 1 and isinstance(value[0], str) and value[0] else "?"
 
 
+def lane(gate, job):
+    """Classify at admission, not submission. Unmarked jobs retain the original family rule."""
+    if not tagged(job):
+        return "normal"
+    permit = owner(job)
+    if not gate or "unreadable" in gate or not permit:
+        return "held"
+    early, front = gate.get("early", []), gate.get("foreground", [])
+    if not isinstance(early, list) or not isinstance(front, list):
+        return "held"
+    if permit in front:
+        if (permit not in early and permit["family"] == gate.get("active")
+                and permit["family"] not in gate["parked"]):
+            return "normal"
+        return "held"
+    return "early" if permit in early else "held"
+
+
 def held(gate, job) -> str | None:
     """Why the job does not start now for its family's sake, or None."""
+    status = lane(gate, job)
+    if status == "held":
+        return "early setup requires a current permit for this family, run and generation"
+    if status == "early":
+        return None
     family = family_of(job)
     if family is None or gate is None:
         return None

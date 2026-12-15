@@ -106,6 +106,7 @@ class CompletenessContract(unittest.TestCase):
             "setupClient": "codex",
             "setup": "gpt-6.3-astra",
             "setupEffort": "high",
+            "earlySetup": "no",
             "client": "claude",
             "model": "claude-fable-5-2",
             "effort": "xhigh",
@@ -146,6 +147,53 @@ class CompletenessContract(unittest.TestCase):
         self.assertEqual(reparsed["definitionSha256"], doc["definitionSha256"])
         got = durable_brief.extract_flat_settings(reparsed["definition"])
         self.assertEqual(got, custom)
+
+    def test_early_setup_requires_an_explicit_setting_and_compatible_phases(self):
+        ambient = {"defaults": {"earlySetup": "yes"},
+                   "kinds": {"product": {"settings": {"earlySetup": "yes"}}}}
+        legacy = {"settingsBy": "kind", "kind": "product"}
+        for entry in (legacy, {**legacy, "settings": {"earlySetup": "yes"}, "auto": ["earlySetup"]}):
+            plan, origins = queue_settings.resolved(ambient, entry)
+            self.assertEqual((plan["earlySetup"], origins["earlySetup"]), ("no", "built-in"))
+        opted = queue_settings.effective(ambient, {**legacy, "settings": {"earlySetup": "yes"}})
+        self.assertEqual(opted["earlySetup"], "yes")
+        for incompatible in ({"member": {"slot": "x"}}, {"view": {"narrow": True}},
+                             {"view": {"mode": "ordinary"}}, {"agent": {"beside": "other"}},
+                             {"generatorRun": {"run": "prior"}}, {"brief": "awaiting.md"}, {"awaiting": {"round": 1}},
+                             {"project": "sample"}, {"wholeBrief": {"revision": "1"}}):
+            with self.assertRaisesRegex(queue_settings.Problem, "earlySetup"):
+                queue_settings.validate_early_setup(opted, incompatible)
+        for value in ("maybe", True, 1, ""):
+            with self.assertRaisesRegex(queue_settings.Problem, "earlySetup"):
+                queue_settings.checked({"earlySetup": value})
+        with self.assertRaisesRegex(queue_settings.Problem, "earlySetup"):
+            _sample_doc(flat_settings={"earlySetup": "yes"})
+        doc = _sample_doc(flat_settings={"setup": run_record.SETUP_MODEL, "earlySetup": "yes"})
+        self.assertEqual(durable_brief.queue_metadata(doc)["pinnedSettings"]["earlySetup"], "yes")
+        _, preview = durable_brief.adopt_defaults(doc, queue_data={"defaults": {}}, root=REPO,
+                                                  actor="preview", include_explicit=True, preview=True)
+        self.assertNotIn("earlySetup", {row["field"] for row in preview["settingChanges"]})
+
+    def test_earlier_brief_keeps_digest_and_custody_without_an_early_setup_setting(self):
+        doc = _sample_doc(flat_settings={"setup": run_record.SETUP_MODEL})
+        definition = doc["definition"]
+        definition["settings"]["execution"].pop("earlySetup")
+        definition["settings"]["origins"].pop("earlySetup")
+        sha = durable_brief.definition_digest(doc["body"], definition)
+        for part in (doc, doc["header"], doc["delivery"]):
+            part["definitionSha256"] = sha
+        before = durable_brief.render_definition_only(doc)
+        parsed = durable_brief.parse(before)
+        self.assertEqual(durable_brief.render_definition_only(parsed), before)
+        metadata = durable_brief.queue_metadata(parsed)
+        self.assertNotIn("earlySetup", metadata["pinnedSettings"])
+        plan = queue_settings.effective({"defaults": {"earlySetup": "yes"}},
+                                        {"settingsBy": "durable", "durableBrief": metadata})
+        self.assertEqual(plan["earlySetup"], "no")
+        updated = durable_brief.amend(parsed, expected=sha, actor="user", reason="Prepare ahead",
+                                      settings_updates={"earlySetup": "yes"})
+        self.assertEqual(updated["header"]["predecessor"], sha)
+        self.assertEqual(durable_brief.extract_flat_settings(updated["definition"])["earlySetup"], "yes")
 
     def test_every_single_run_launch_flag_member_field_and_whole_brief_field_is_represented(self):
         parser = single_run.build_parser()

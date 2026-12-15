@@ -15,6 +15,7 @@ from sync_commands import writer
 import test_commit_writer
 import trace_publication
 import writer_workspace
+import writer_commit
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -44,6 +45,23 @@ class Merges(unittest.TestCase):
             other = json.loads(json.dumps(two))
             other["logs"][next(iter(two["logs"]))][field] = "different"
             self.assertIsNone(trace_publication.union(one, other))
+
+        # A stored cut can be rendered by a second workspace. Only its own
+        # exact prefix can explain a difference in the derived file list.
+        checker = mock.Mock(producer_root=Path("/project-side"))
+        checker.s.state.without_home.side_effect = str
+        current = snapshot(0, 1)
+        current["log"]["cutId"] = "c" * 64
+        current.update(workspace="/project", files_touched=["/project-side/sub/file.py", "other.py"])
+        old = {**current, "files_touched": ["other.py", "sub/file.py"]}
+        for a, b in ((current, old), (old, current)):
+            joined = writer_commit._join_manifests(checker, a, b)
+            self.assertEqual(joined["files_touched"], current["files_touched"])
+        for change in ({"files_touched": ["file.py", "other.py"]}, {"stats": {"turns": 5}},
+                       {"log": {**old["log"], "cutId": "d" * 64}}, {"workspace": "/elsewhere"}):
+            self.assertIsNone(writer_commit._join_manifests(checker, current, {**old, **change}))
+        checker.producer_root = Path("/project-other")
+        self.assertIsNone(writer_commit._join_manifests(checker, current, old))
 
     def set_writer(self):
         fixture = test_commit_writer.Writer()

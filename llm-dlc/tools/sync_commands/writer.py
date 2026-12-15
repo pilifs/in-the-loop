@@ -50,7 +50,7 @@ def check_owners(authority, expected, candidate, phase=None):
                        'name ++ " " ++ target.parents().map(|p| p.commit_id()).join(" ") ++ "\n"')
             for row in heads.splitlines():
                 workspace, *parents = row.split()
-                if set(parents).intersection(revisions) and (workspace.startswith("proof-line-")
+                if set(parents).intersection(revisions) and (workspace.startswith(("proof-line-", "early-setup-"))
                                                             or review_owner(authority.root, workspace)):
                     raise WriterError("producer head is reserved for its watcher's scoped landing")
     oids = []
@@ -65,6 +65,8 @@ def check_owners(authority, expected, candidate, phase=None):
         owner = authority.read(oid)[0].get("phase")
         if not owner:
             continue
+        if (owner.get("earlySetup") or (phase or {}).get("earlySetup")) and owner != phase:
+            raise WriterError("this preparation requires its original setup owner")
         if "domain" in owner and owner != phase:
             raise WriterError("this candidate contains reviewed work reserved for its watcher's queue landing")
         if not phase or ("domain" in phase and "domain" not in owner):

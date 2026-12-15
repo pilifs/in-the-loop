@@ -1249,7 +1249,7 @@ def sync_session(transcript: Path, redact: Redactor, status: str,
     for sub_name, sub in agy_transcript.subagent_files(transcript, sid):
         sub_data, sub_log = snapshot(sub, f"{sid}/{sub_name}", known_subagents.get(sub_name))
         sub_entries = log_entries(sub_data)
-        s = summarize(sub_entries, redact.string(str(REPO)))
+        s = summarize(sub_entries, workspace)
         subagents.append({"agent": sub_name, "models": s["models"], "stats": s["stats"],
                           "log": sub_log})
         subagent_entries.append((sub_name, sub_entries))
@@ -1257,7 +1257,7 @@ def sync_session(transcript: Path, redact: Redactor, status: str,
         "schema": SCHEMA,
         "session_id": sid,
         "status": status,
-        **summarize(entries, redact.string(str(REPO))),
+        **summarize(entries, workspace),
         "log": log,
         "subagents": subagents,
         "commits": old.get("commits", []),

@@ -225,7 +225,9 @@ user.
 - **A generation phase** (the user gives a list of pull requests instead of a brief): [`generation.md`](generation.md).
   A brief author writes the brief, and it then goes through a setup phase and a domain run as any other.
 - **A queue of briefs** (the user queues briefs, or one is in their inbox): [`queue.md`](queue.md). The queue is
-  data, and the handover between two briefs is one command.
+  data, and the handover between two briefs is one command. A user may authorize early setup separately
+  for individual queued briefs. Use the [early setup procedure](queue.md#early-setup) and give the run
+  name on every `next --finished RUN` while preparation is in progress.
 - **Redaction decisions** are the user's unless they delegated the routine ones to you for this run:
   [`redaction.md`](redaction.md).
 

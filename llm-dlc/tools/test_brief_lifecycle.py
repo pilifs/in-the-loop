@@ -126,7 +126,89 @@ class Lifecycle(unittest.TestCase):
             self.assertEqual(index.changed(), {"case-a"})
             self.assertFalse(cycle.changed())
 
+    def test_early_setup_tracks_history_without_promoting_or_double_charging(self):
+        legacy = readers.read_queue_bundle(None, self.root)
+        self.entry["settings"]["earlySetup"] = "no"
+        self.queue.write_text(json.dumps(dict(entries=[self.entry])))
+        disabled = readers.read_queue_bundle(None, self.root)
+        for key in ("queue", "cases"):
+            self.assertEqual(legacy[key], disabled[key])
+        self.entry["settings"]["earlySetup"] = "yes"
+        self.turns.write_text(turn(1, 3, 1.25, 1) + turn(2, 11, 0.25, 0))
+        old_watch, _ = life.paths(self.root, "old")
+        old_watch.parent.mkdir(parents=True)
+        old_watch.write_text(json.dumps(dict(name="old", started=at(1), ended=at(2))))
+        prep = dict(state="waiting", run="small", generation="f"*32, started=at(2), jobs=["job-one", "../private"],
+                    settings=dict(setup="configured", session="private"), notes="private",
+                    prior=[dict(run="aborted", state="cancelled", started=at(0), cancelledAt=at(1)),
+                           dict(run="old", state="stale", started=at(1), invalidatedAt=at(2),
+                                settings=dict(setup="original"), reason="private")])
+        self.entry.update(state="queued", runs={}, done=[], preparation=prep)
+        self.queue.write_text(json.dumps(dict(entries=[self.entry],
+                                              earlySetup=dict(maxEarlySetups=1, maxPreparedAhead=2,
+                                                              paused=True, note="private"))))
+        bundle = readers.read_queue_bundle(None, self.root)
+        case, queue = bundle["cases"][0][1], bundle["queue"][1]
+        for kind, row in (("case", case), ("queue", queue)):
+            wire.validator().validate_element(kind, row, forbid_dev_only=True)
+            self.assertNotIn("private", json.dumps(row))
+            self.assertNotIn(prep["generation"], json.dumps(row))
+        self.assertEqual((case["state"], case["settings"]["earlySetup"]), ("queued", "yes"))
+        self.assertEqual(queue["earlySetup"], dict(maxEarlySetups=1, maxPreparedAhead=2, paused=True))
+        data = case["lifecycle"]
+        self.assertEqual([p["state"] for p in data["preparations"]], ["cancelled", "stale", "waiting"])
+        self.assertEqual([e["run"] for e in data["executions"]], ["old", "small", "small"])
+        self.assertEqual(data["executions"][-1]["status"], "waiting")
+        self.assertEqual(data["executions"][-1]["jobs"], ["job-one"])
+        self.assertEqual(data["executions"][0]["settingsSource"], "configured")
+        self.entry.update(runs={"setup": "small"}, done=["setup-start", "setup-land"])
+        prep.update(state="consumed", readyAt=at(12), foregroundAt=at(13), consumedAt=at(14))
+        rows = [dict(name="case-a", action="start", time=at(13), run="small")]
+        data = life.lifecycle(self.root, self.entry, rows)
+        self.assertEqual(sum(e["usd"] or 0 for e in data["executions"]), 1.5)
+        self.assertEqual(data["executions"][-1]["status"], "landed")
+        self.assertEqual(data["preparations"][-1]["consumedAt"], at(14))
+        self.entry["settings"]["earlySetup"] = "no"
+        self.queue.write_text(json.dumps(dict(entries=[self.entry])))
+        prior = readers.read_queue_bundle(None, self.root)["cases"][0][1]
+        self.assertEqual(prior["settings"]["earlySetup"], "no")
+        self.assertEqual(prior["lifecycle"]["preparations"], data["preparations"])
+
+    def test_early_setup_live_restart_keeps_the_foreground_turn(self):
+        from viewer_export import LivePublisher, LiveStore, Outbox, new_epoch
+        epoch = new_epoch()
+        prep = dict(state="running", run="small", settings=dict(setup="astra"))
+        self.entry.update(state="queued", runs={}, done=[], preparation=prep)
+        data = dict(entries=[self.entry], families=dict(active="other"))
+        self.queue.write_text(json.dumps(data))
+        with patch("viewer_export.ledger_reader.read_authority_snapshot") as snapshot, LiveStore(
+                self.root / "store", "dev", epoch) as store:
+            snapshot.return_value.ledger_path = None
+            pub = LivePublisher(repo_root=self.root, watcher_root=self.root,
+                                outbox=Outbox(self.root / "out", epoch), live_store=store)
+            self.assertTrue(pub.reconcile_watcher_legs(now=at(4)))
+            self.assertFalse(pub.reconcile_watcher_legs(now=at(5)))
+            live = pub.build_live_state(as_of=at(5))
+            self.assertEqual((live["turn"]["family"], live["queued"]), ("other", 1))
+            self.assertEqual([r["phase"] for r in live["running"]], ["setup"])
+            data["deadLetter"] = [data["entries"].pop()]
+            self.queue.write_text(json.dumps(data))
+            self.assertFalse(pub.reconcile_watcher_legs(now=at(5)))
+            self.assertEqual(len(store.active_legs()), 1)
+            prep.update(state="cancelled", draining=True)
+            self.queue.write_text(json.dumps(data))
+            self.assertFalse(pub.reconcile_watcher_legs(now=at(5)))
+            self.assertEqual(len(store.active_legs()), 1)
+            prep.update(state="ready", draining=False)
+            self.queue.write_text(json.dumps(data))
+            self.assertTrue(pub.reconcile_watcher_legs(now=at(6)))
+            self.assertFalse(store.active_legs())
+
     def test_frozen_cut_replays_sanitized_evidence(self):
+        # The cut must include a setup before the ordinary runs map points at it.
+        self.entry.update(state="queued", runs={}, done=[],
+                          preparation=dict(state="ready", run="small", started=at(2), readyAt=at(12)))
+        self.queue.write_text(json.dumps(dict(entries=[self.entry])))
         self.turns.write_text(turn(1, 3, 1.25, 1))
         expected = life.lifecycle(self.root, self.entry, [])
         folder = self.root / "capture"

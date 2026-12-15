@@ -196,7 +196,9 @@ class Working:
     together with what other commands changed meanwhile (queue_merge.merged). `data` is the one dictionary the
     handover's steps change; `save` leaves it holding the queue as saved, others' changes included."""
 
-    def __init__(self, root: Path, *, lock=queue_lock, reader=read):
+    def __init__(self, root: Path, *, lock=queue_lock, reader=read, before_write=None, after_write=None):
+        self.before_write = before_write
+        self.after_write = after_write
         self.lock, self.read = lock, reader
         self.root = root
         with self.lock(root, "reading the queue"):
@@ -210,18 +212,22 @@ class Working:
         bind_run(entry, "domain", run)
         transition(entry, "phase-start", "queue", "reserve domain workspace", phase="domain")
         self.save()
+        self.refresh_entry(entry)
+        if (entry.get("runs", {}).get("domain") != run or entry.get("state") != "domain"
+                or entry.get("generation") != generation or self.data.get("hold")):
+            raise Problem("domain ownership changed before launch")
+
+    def refresh_entry(self, entry):
+        """Preserve the dispatcher's entry reference across a merged queue refresh."""
         for index, saved in enumerate(self.data["entries"]):
             if saved["name"] != entry["name"]:
                 continue
-            if (saved.get("runs", {}).get("domain") != run or saved.get("state") != "domain"
-                    or saved.get("generation") != generation or self.data.get("hold")):
-                raise Problem("domain ownership changed before launch")
-            # Preserve the dispatcher's entry reference across the merged queue refresh.
-            entry.clear()
-            entry.update(saved)
-            self.data["entries"][index] = entry
+            if saved is not entry:
+                entry.clear()
+                entry.update(saved)
+                self.data["entries"][index] = entry
             return
-        raise Problem("domain entry disappeared before launch")
+        raise Problem("queue entry disappeared before launch")
 
     def save(self, data: dict | None = None, *, admission: dict | None = None) -> dict:
         """Publish a proposed admission only against the queue used to select it. If another
@@ -237,7 +243,11 @@ class Working:
             else:
                 merged = merge_queue(self.base, data, theirs)
             if merged != theirs:
+                if self.before_write:
+                    self.before_write(self.root, theirs, merged)
                 write(self.root, merged, before=theirs, events=_PENDING.get() or [])
+                if self.after_write:
+                    self.after_write(self.root, theirs, merged)
             if (events := _PENDING.get()) is not None:
                 events.clear()
         self.base = merged
@@ -462,6 +472,7 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
 
 class QueueRecord(TypedDict, total=False):
     batchPreparation: dict
+    earlySetup: dict
     assembly: dict
     assemblyLedger: dict
     deadLetter: list
@@ -482,6 +493,7 @@ class QueueRecord(TypedDict, total=False):
 
 class EntryFields(TypedDict, total=False):
     wholeBrief: dict
+    preparation: dict
     ownedCases: list[str]
     intake: dict
     approvedBrief: dict
@@ -795,6 +807,10 @@ def check_record(value, spec, where):
 
 def validate(data: QueueRecord) -> None:
     check_record(data, schema(), "queue")
+    if policy := data.get("earlySetup"):
+        if min(policy.get("maxEarlySetups", 1), policy.get("maxPreparedAhead", 2)) < 1:
+            raise Problem("early setup limits must be positive")
+    owners = set()
     active = set()
     for placement in ("entries", "deadLetter"):
         for entry in data.get(placement, []):
@@ -802,6 +818,12 @@ def validate(data: QueueRecord) -> None:
             if not name or name in active:
                 raise Problem(f"queue.{placement}: missing or duplicate entry name {name!r}")
             active.add(name)
+            if p := entry.get("preparation"):
+                if (not re.fullmatch("[a-f0-9]{32}", p["generation"]) or not re.fullmatch("[a-f0-9]{64}", p["input"])
+                        or p["run"] in owners or p["workspace"] != "early-setup-" + p["generation"]
+                        or not run_record.NAME.fullmatch(p["run"])):
+                    raise Problem(f"{name}: invalid or duplicate early setup reservation")
+                owners.add(p["run"])
             if (placement == "deadLetter") != bool(entry.get("deadLetter")):
                 raise Problem(f"{name}: dead-letter placement and blocker disagree")
             if entry["state"] == "awaiting" and not (entry.get("awaiting") or {}).get("round"):
@@ -1011,6 +1033,18 @@ def audit_rows(before, after, events):
     stamp = audit_time()
     tx = audit_id()
     rows = []
+    # The historical journal is public. Keep only role, counters, timestamps
+    # and identifiers, never the private request, settings or agent messages.
+    if before.get("earlySetup") != after.get("earlySetup"):
+        rows.append(dict(action="preparation-policy", time=stamp, by=who(), policy=after.get("earlySetup")))
+    prior = {e["name"]: e.get("preparation") for e in everywhere(before)}
+    for e in everywhere(after):
+        if not (p := e.get("preparation")) or prior.get(e["name"]) == p:
+            continue
+        rows.append(dict(action="preparation", time=stamp, by=who(), name=e["name"],
+                         run=p["run"], state=p["state"], generation=p["generation"],
+                         **{k: p[k] for k in ("started", "foregroundAt", "readyAt", "consumedAt",
+                                             "invalidatedAt", "cancelledAt", "blockedAt") if k in p}))
     # Archive metadata changes neither the phase nor its placement. Journal the decision
     # through the same durable intent as the snapshot, including on a multi-entry change.
     archived = {e["name"]: e["deadLetter"].get("archive") for e in before.get("deadLetter", [])}
@@ -1239,6 +1273,10 @@ def assembly_ledger(data: QueueRecord) -> dict:
 
 def proving_sessions(data: QueueRecord) -> dict:
     return data.setdefault("proving", {})
+
+
+def set_preparation_policy(data: QueueRecord, policy: dict):
+    data["earlySetup"] = policy
 
 
 def set_queue_fields(data: QueueRecord, *, assembly: dict | None = None, landings: dict | int | None = None,

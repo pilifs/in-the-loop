@@ -646,31 +646,46 @@ class LivePublisher:
         q_doc = self._read_queue_lightweight()
         if not readers.valid_queue(q_doc):
             return False
-        entries = [e for e in (q_doc.get("entries") or []) if isinstance(e, dict)]
+        entries = list(q_doc["entries"])
+        # A set-aside preparation may still be running or draining. Do not
+        # synthesize ordinary phases from other set-aside entries.
+        entries.extend(e for e in q_doc.get("deadLetter", []) if e["state"] == "queued" and e.get("preparation"))
         q_sessions = q_doc.get("sessions") if isinstance(q_doc.get("sessions"), dict) else {}
-        active_queue_keys: set[tuple[str, str]] = set()
+        active_queue: dict[tuple[str, str], str | None] = {}
         changed = False
 
         for e in entries:
             state = e.get("state")
-            if state not in ("generate", "setup", "domain", "review", "land"):
-                continue
             entry_name = str(e.get("name") or "")
             if not entry_name:
                 continue
-            phase = str(state)
-            active_queue_keys.add((entry_name, phase))
-            runs = e.get("runs") if isinstance(e.get("runs"), dict) else {}
-            run_name = str(runs.get(phase) or entry_name)
+            prep = e.get("preparation") if isinstance(e.get("preparation"), dict) else {}
+            early = ((state == "queued" and prep.get("state") == "running")
+                     or (prep.get("draining") is True and prep.get("state") in ("cancelled", "stale")))
+            if early:
+                phase = "setup"
+                run_name = str(prep.get("run") or "")
+                if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,47}", run_name):
+                    continue
+            elif state in ("generate", "setup", "domain", "review", "land"):
+                phase = str(state)
+                runs = e.get("runs") if isinstance(e.get("runs"), dict) else {}
+                run_name = str(runs.get(phase) or entry_name)
+            else:
+                continue
+            key = (entry_name, phase)
+            active_queue[key] = run_name if early else None
 
-            # Check if an active ledger leg already covers this (entry, phase).
+            # A prior preparation can have used a different run for the same phase.
             existing_active = [
                 leg
                 for leg in self.store.active_legs()
-                if leg["entry_name"] == entry_name and leg["phase"] == phase
+                if (leg["entry_name"], leg["phase"]) == key and (not early or leg["run_name"] == run_name)
             ]
             if not existing_active:
                 watch = self._read_watch_json(run_name)
+                if early and (not watch or watch.get("name", run_name) != run_name):
+                    continue
                 if (watch.get("loop") or {}).get("ended"):
                     continue
                 cause_id = watch.get("launchIntent") or f"watcher:{entry_name}:{phase}:{run_name}"
@@ -683,10 +698,16 @@ class LivePublisher:
                     entry_name=entry_name,
                     phase=phase,
                     watch=watch,
-                    q_sessions=q_sessions,
+                    # Never join an old attempt's shared session to this early run.
+                    q_sessions={} if early else q_sessions,
                     fallback_at=now,
                 )
-                settings = readers._flatten_settings(e.get("settings"))
+                settings = readers._flatten_settings((prep if early else e).get("settings"))
+                if early:
+                    model = model or settings.get("setup")
+                    client = client or settings.get("setupClient")
+                    effort = effort or settings.get("setupEffort")
+                    settings = {}  # domain defaults cannot stand in for setup
                 if model is None:
                     model = settings.get(f"{phase}.model") or settings.get("model")
                 if effort is None:
@@ -718,7 +739,8 @@ class LivePublisher:
             if not leg["cause_id"].startswith(("watcher:", "local:")):
                 continue
             watch = self._read_watch_json(leg["run_name"])
-            if ((leg["entry_name"], leg["phase"]) not in active_queue_keys
+            key = (leg["entry_name"], leg["phase"])
+            if (key not in active_queue or active_queue[key] not in (None, leg["run_name"])
                     or (watch.get("loop") or {}).get("ended")):
                 if not dry_run:
                     self.store.end_leg(leg["cause_id"], ended_at=now, status="ended")

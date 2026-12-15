@@ -9,6 +9,14 @@
   ],
   "additionalProperties": false,
   "properties": {
+    "earlySetup": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "maxEarlySetups": {"type": "integer"},
+        "maxPreparedAhead": {"type": "integer"},
+        "paused": {"type": "boolean"}
+      }
+    },
     "batchPreparation": {"type": "object"},
     "assembly": {
       "type": "object"
@@ -281,6 +289,14 @@
         },
         "disposition": {
           "type": "string"
+        },
+        "preparation": {
+          "type": "object", "required": ["state", "run", "workspace", "generation", "family", "input"],
+          "properties": {
+            "state": {"enum": ["reserved", "running", "stopped", "waiting", "ready", "consumed", "stale", "cancelled", "blocked"]},
+            "run": {"type": "string"}, "workspace": {"type": "string"}, "generation": {"type": "string"},
+            "family": {"type": "string"}, "input": {"type": "string"}, "prior": {"type": "array"}
+          }
         },
         "wholeBrief": {"type": "object"},
         "done": {

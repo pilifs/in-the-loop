@@ -387,8 +387,9 @@ in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a 
   The watcher stops it if it drifts into claims, examples or library code. The first one (2026-11-22, the Spring and
   Java data brief) took two cycles, and the domain agent then scored the whole brief in its first cycle without
   fetching anything.
-- **A queue of briefs** ([`tools/brief_queue.py`](tools/brief_queue.py)). Briefs the user queues run one after the
-  other, each with its setup phase and then its domain run. The queue is data: `llm-dlc/loop-summaries/queue.json`,
+- **A queue of briefs** ([`tools/brief_queue.py`](tools/brief_queue.py)). Domain runs follow their queue turns.
+  [Early setup](early-setup.md) allows an explicitly selected future brief to prepare privately.
+  The watcher accepts the handoff by name and the queue lands it when the brief is due. The queue is data: `llm-dlc/loop-summaries/queue.json`,
   with changes logged in `loops/queue-journal/` after the frozen `loops/queue.jsonl`.
   [Brief intake](../briefs/README.md) accepts a file in `briefs/inbox/manual/` for interactive review.
   Only an explicit `briefs/inbox/auto/` submission delegates that decision to the watcher.

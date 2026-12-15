@@ -247,6 +247,17 @@ The [workflow replay](verification/replay/README.md) checks command behavior acr
 
 ## Who owns what
 
+[Early setup](llm-dlc/early-setup.md) is an explicit per-brief choice. [Queue policy](llm-dlc/tools/early_setup.py)
+selects eligible future briefs and counts active and ready work. The [watcher](llm-dlc/tools/early_dispatch.py)
+reserves one owner per brief against the assembly budget and launches setup in a private workspace.
+`brief_queue.py preparation` inspects progress, bounds advance work and records recovery decisions.
+The watcher accepts a named preparation with `next --finished RUN`. The queue checks it again and the
+[writer](llm-dlc/tools/writer_workspace.py) admits that exact revision only on the brief's foreground turn.
+The [family gate](jobs/family_gate.py) scopes format 9 jobs to a run, family and preparation generation.
+The [runner](jobs/pipeline.py) gives foreground jobs priority and protects capacity for them.
+The [Viewer export](llm-dlc/tools/viewer_export/) projects preparation attempts alongside the ordinary
+brief lifecycle, preserving the existing wire representation when no preparation is configured or recorded.
+
 For an explicitly commissioned ordinary multi-PR batch, the brief queue freezes the source bytes, ordered comparison identities and shared-view policy. One controller and provider session own each required phase. The queue handover lock serializes external landings and internal claims. A start or continuation commits its claim and budget charge together under the queue lock. If another writer changed the queue during preparation, the watcher releases capacity and rechecks on the next poll. Each position keeps its plan, bounded setup history and review identity. Advance preparation spends from the assembly budget and uses dedicated workspaces. The active family keeps its domain turn. [Operator commands and receipt formats](llm-dlc/whole-brief.md)
 
 The runner supplies the executable search path for its jobs. An empty-home worker receives the machine's ripgrep executable through one read-only mount. Submission and the worker check declared tool prerequisites against the same machine environment. [Step tools](jobs/README.md)
