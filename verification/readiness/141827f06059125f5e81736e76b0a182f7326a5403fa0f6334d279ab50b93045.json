@@ -1,0 +1,63 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Read registered fixtures and toolchains only."
+  },
+  "view": {
+    "env": "BACKLOG_23_VIEW"
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "s06: numbered-inputs (readable)",
+  "consumer": "s06",
+  "describes": {
+    "batch": "backlog-23-numbered",
+    "case": "s06",
+    "project": "https://github.com/vigna/fastutil.git",
+    "revisions": {
+      "fix": "cbf3c2ec706d16c56e6896b13ef0b5361be981c8",
+      "parent": "a3d44187dca3deb185455274bb877703f2f541fe"
+    },
+    "task": "numbered-inputs"
+  },
+  "level": "readable",
+  "repositories": [
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R14-parent/fastutil-8.5.19.jar",
+      "sha256": "39192ea4f289399af2dceb8c1b4210e4903d936c293411b479087396cb6011ba"
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R14-fix/fastutil-8.5.19.jar",
+      "sha256": "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1"
+    },
+    "~/.cache/in-the-loop/git-mirrors/fastutil.git",
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/backlog-23-numbered/input-lock.json",
+    "entries": [
+      "revision:fastutil@a3d44187dca3deb185455274bb877703f2f541fe",
+      "revision:fastutil@cbf3c2ec706d16c56e6896b13ef0b5361be981c8",
+      "tool:jdk-17"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "Open exact pins and declared inputs",
+        "run": "set -e\ntest -d \"$HOME/.sdkman/candidates/java/17.0.21.0+9-tem\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R14-parent/fastutil-8.5.19.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R14-fix/fastutil-8.5.19.jar\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/fastutil.git\" cat-file -e cbf3c2ec706d16c56e6896b13ef0b5361be981c8^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/fastutil.git\" cat-file -e a3d44187dca3deb185455274bb877703f2f541fe^{commit}"
+      }
+    ]
+  },
+  "outputs": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m"
+  }
+}

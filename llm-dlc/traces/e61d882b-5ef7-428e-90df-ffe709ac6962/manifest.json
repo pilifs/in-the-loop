@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-15T10:01:44.917Z",
-  "duration_seconds": 2409842,
+  "ended": "2026-12-15T10:06:15.352Z",
+  "duration_seconds": 2410112,
   "stats": {
-    "turns": 889,
-    "api_calls": 10457,
-    "tool_calls": 9039,
+    "turns": 890,
+    "api_calls": 10468,
+    "tool_calls": 9049,
     "tool_errors": 90,
     "compactions": 38,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 124581,
-      "output_tokens": 7070595,
-      "cache_read_input_tokens": 3315669840,
-      "cache_creation_input_tokens": 19965196
+      "input_tokens": 124605,
+      "output_tokens": 7080888,
+      "cache_read_input_tokens": 3318445315,
+      "cache_creation_input_tokens": 19978249
     }
   },
   "tools": {
-    "Bash": 8191,
+    "Bash": 8201,
     "SendMessage": 290,
     "Edit": 133,
     "Read": 115,
@@ -730,24 +730,24 @@
     {
       "index": 38,
       "started": "2026-12-15T07:41:43.419Z",
-      "ended": "2026-12-15T10:01:44.917Z",
-      "turns": 8,
-      "api_calls": 102,
+      "ended": "2026-12-15T10:06:15.352Z",
+      "turns": 9,
+      "api_calls": 113,
       "usage": {
-        "input_tokens": 232,
-        "output_tokens": 75544,
-        "cache_read_input_tokens": 17760147,
-        "cache_creation_input_tokens": 220637
+        "input_tokens": 256,
+        "output_tokens": 85837,
+        "cache_read_input_tokens": 20535622,
+        "cache_creation_input_tokens": 233690
       },
-      "peak_context_tokens": 245782
+      "peak_context_tokens": 258835
     }
   ],
   "log": {
-    "sha256": "7a9efdd9d16c778b6a4f95688ddb1a9acf15b56ce4388ec2a298735ae9fb3749",
-    "bytes": 48725063,
-    "lines": 47513,
+    "sha256": "973f0fca7806931bd13f8b8aaf4268f4a532c0c2fd2017353c20f5ae8bbdbf06",
+    "bytes": 48770051,
+    "lines": 47560,
     "gzip_bytes": null,
-    "cutId": "62cddaeb142abf59ea41e901dc35250898343f5789cd67d1d3fffe94efdd765d",
+    "cutId": "1aa65c68692e55756c255ff05dafaea7036119b5aa03822f7a54f9f614cbf69b",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -44129,6 +44129,14 @@
       "summary": "Job results · 3 passed",
       "body": "Outputs applied for 3 of the 3 job(s); 1 with outputs not applied because they changed since the job's commit. 20261215-093430-backlog-23-stage2-r05-89846966: passed: 1 passed step(s) in 37.0s, peak 629.2 MiB (estimated 5m00s, 5.0 GiB); 15 output file(s) changed Applied 15 output(s). 20261215-094000-backlog-23-numbered-pin-579a04c7: passed: 1 passed step(s) in 3.9s, peak 1.4 GiB (estimated 5m00s, 2.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. 20261215-094200-backlog-23-solver-release-9ed6960d: passed: 1 passed step(s) in 0.4s, peak 22.7 MiB (estimated 3m00s, 5.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the proof-backlog-stages-2-3 run, which keeps the queue while the run is under way.",
       "log_sha256": "7a9efdd9d16c778b6a4f95688ddb1a9acf15b56ce4388ec2a298735ae9fb3749"
+    },
+    {
+      "change_id": "tunqowrqxwvouppsoluwzxsttollpvpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 7 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261215-101108-resolve-141827f06059-s06-numbered-inputs, 20261215-101108-resolve-1c1a72dd7907-r04-numbered-inputs, 20261215-101108-resolve-1e5a2c1b2491-r03-numbered-inputs, 20261215-101108-resolve-2bddf06ef6f4-s04-numbered-inputs, 20261215-101108-resolve-354c39cc9dc1-s07-numbered-inputs, 20261215-101108-resolve-8c0a475677a5-g01-numbered-inputs, 20261215-101108-resolve-f5f891a69a7a-s05-numbered-inputs. Each makes ready, once, what the jobs that wait for it asked for: 141827f06059 for 20261215-094000-backlog-23-numbered-s06-numbered-inputs-ed0f48b4; 1c1a72dd7907 for 20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d, 20261215-100400-backlog-23-mirrors-r04-53838ff8; 1e5a2c1b2491 for 20261215-094000-backlog-23-numbered-r03-numbered-inputs-dabbbf78, 20261215-100400-backlog-23-mirrors-r03-be5a4cc6; 2bddf06ef6f4 for 20261215-094000-backlog-23-numbered-s04-numbered-inputs-8facaa81; 354c39cc9dc1 for 20261215-094000-backlog-23-numbered-s07-numbered-inputs-2dccb751; 8c0a475677a5 for 20261215-094000-backlog-23-numbered-g01-numbered-inputs-a7759b6b, 20261215-100400-backlog-23-mirrors-g01-8e74b915; f5f891a69a7a for 20261215-094000-backlog-23-numbered-s05-numbered-inputs-b60f93e9. Admitted by the watcher of the proof-backlog-stages-2-3 run, which keeps the queue while the run is under way.",
+      "log_sha256": "973f0fca7806931bd13f8b8aaf4268f4a532c0c2fd2017353c20f5ae8bbdbf06"
     }
   ],
   "logs": {
@@ -55025,6 +55033,15 @@
       "lines": 47513,
       "gzip_bytes": null,
       "cutId": "62cddaeb142abf59ea41e901dc35250898343f5789cd67d1d3fffe94efdd765d",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "973f0fca7806931bd13f8b8aaf4268f4a532c0c2fd2017353c20f5ae8bbdbf06": {
+      "url": null,
+      "bytes": 48770051,
+      "lines": 47560,
+      "gzip_bytes": null,
+      "cutId": "1aa65c68692e55756c255ff05dafaea7036119b5aa03822f7a54f9f614cbf69b",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

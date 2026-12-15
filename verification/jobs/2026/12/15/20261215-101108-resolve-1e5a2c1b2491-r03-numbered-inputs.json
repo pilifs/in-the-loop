@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-101108-resolve-1e5a2c1b2491-r03-numbered-inputs",
+  "title": "Resolve readiness 1e5a2c1b2491: r03: numbered-inputs (readable)",
+  "description": "Makes the operation in verification/readiness/1e5a2c1b249105f6f2631edabe6f94ba7682748073d77ab6ef5788d2735aae5a.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261215-094000-backlog-23-numbered-r03-numbered-inputs-dabbbf78, 20261215-100400-backlog-23-mirrors-r03-be5a4cc6.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "1e5a2c1b249105f6f2631edabe6f94ba7682748073d77ab6ef5788d2735aae5a"
+    ],
+    "download-admission": [
+      "on-miss"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261215-094000-backlog-23-numbered-r03-numbered-inputs-dabbbf78",
+      "20261215-100400-backlog-23-mirrors-r03-be5a4cc6"
+    ],
+    "paths": [
+      "verification/readiness/1e5a2c1b249105f6f2631edabe6f94ba7682748073d77ab6ef5788d2735aae5a.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "r03",
+  "submitted": {
+    "at": "2026-12-15T10:11:08+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-backlog-stages-2-3 run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "46be4ee88251bed6e0c23ff549f67240e569cf7e"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/1e5a2c1b249105f6f2631edabe6f94ba7682748073d77ab6ef5788d2735aae5a.json --receipt verification/readiness/receipts/1e5a2c1b249105f6f2631edabe6f94ba7682748073d77ab6ef5788d2735aae5a.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/1e5a2c1b249105f6f2631edabe6f94ba7682748073d77ab6ef5788d2735aae5a.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}

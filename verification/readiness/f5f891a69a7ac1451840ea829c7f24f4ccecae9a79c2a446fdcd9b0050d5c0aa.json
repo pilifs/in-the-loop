@@ -1,0 +1,91 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Read registered fixtures and toolchains only."
+  },
+  "view": {
+    "env": "BACKLOG_23_VIEW"
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "s05: numbered-inputs (readable)",
+  "consumer": "s05",
+  "describes": {
+    "batch": "backlog-23-numbered",
+    "case": "s05",
+    "project": "https://github.com/google/guava.git",
+    "revisions": {
+      "fix": "c0a8a1edc69393e8141424037571d9825f5fc0f4",
+      "parent": "efae76a11d06cff9bd2a9d0865e0e4cfe554804d"
+    },
+    "task": "numbered-inputs"
+  },
+  "level": "readable",
+  "repositories": [
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "sha256": "e1467900eabf03eee940b4122d51a3bc63e68504821baea988f6a875714e819e"
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar",
+      "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+      "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
+      "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar",
+      "sha256": "51a6d8348c7e307e47183859c07597dc8a2899c5d1b6f18a471bccaa3203d5cf"
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+      "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+      "sha256": "1ed2e564f2240df101673dc5fb78feb701e681db01ec393acb30971cbd4b4ad2"
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-parent-android/guava-999.0.0-HEAD-android-SNAPSHOT.jar",
+      "sha256": "4e571e66c95f5f1d75c19f6692865eb21a30176fabdddb7fc471a0756cc86355"
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-fix-android/guava-999.0.0-HEAD-android-SNAPSHOT.jar",
+      "sha256": "99df9aa8e7c7be27d62e37d9864f4f638ba5725953472845322926318a4434d7"
+    },
+    "~/.cache/in-the-loop/git-mirrors/guava.git",
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/backlog-23-numbered/input-lock.json",
+    "entries": [
+      "revision:guava@c0a8a1edc69393e8141424037571d9825f5fc0f4",
+      "revision:guava@efae76a11d06cff9bd2a9d0865e0e4cfe554804d",
+      "tool:jdk-17"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "Open exact pins and declared inputs",
+        "run": "set -e\ntest -d \"$HOME/.sdkman/candidates/java/17.0.21.0+9-tem\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-parent-android/guava-999.0.0-HEAD-android-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-fix-android/guava-999.0.0-HEAD-android-SNAPSHOT.jar\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" cat-file -e c0a8a1edc69393e8141424037571d9825f5fc0f4^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" cat-file -e efae76a11d06cff9bd2a9d0865e0e4cfe554804d^{commit}"
+      }
+    ]
+  },
+  "outputs": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m"
+  }
+}

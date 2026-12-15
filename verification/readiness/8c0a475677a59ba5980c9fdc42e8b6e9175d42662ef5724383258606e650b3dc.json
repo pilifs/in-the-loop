@@ -1,0 +1,70 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Read registered fixtures and toolchains only."
+  },
+  "view": {
+    "env": "BACKLOG_23_VIEW"
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "g01: numbered-inputs (readable)",
+  "consumer": "g01",
+  "describes": {
+    "batch": "backlog-23-numbered",
+    "case": "g01",
+    "project": "https://github.com/apache/commons-numbers.git",
+    "revisions": {
+      "before": "e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
+      "after": "8cfc04e8719d00bde40b3faba19180cc92e20f9e"
+    },
+    "task": "numbered-inputs"
+  },
+  "level": "readable",
+  "repositories": [
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    {
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/backlog-23-numbered/input-lock.json",
+    "entries": [
+      "revision:commons-numbers@8cfc04e8719d00bde40b3faba19180cc92e20f9e",
+      "revision:commons-numbers@e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
+      "tool:jdk-11",
+      "tool:jdk-21",
+      "tool:jdk-25",
+      "tool:maven"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "Open exact pins and declared inputs",
+        "run": "set -e\ntest -d \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"\ntest -d \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\ntest -d \"$HOME/.sdkman/candidates/java/11.0.33.0+10-tem\"\ntest -d \"$HOME/.sdkman/candidates/maven/3.10.0\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-numbers.git\" cat-file -e e7c172d2f4c7d171fed9060e77b5f91a20c36c91^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-numbers.git\" cat-file -e 8cfc04e8719d00bde40b3faba19180cc92e20f9e^{commit}"
+      }
+    ]
+  },
+  "outputs": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m"
+  }
+}

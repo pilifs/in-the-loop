@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-101108-resolve-f5f891a69a7a-s05-numbered-inputs",
+  "title": "Resolve readiness f5f891a69a7a: s05: numbered-inputs (readable)",
+  "description": "Makes the operation in verification/readiness/f5f891a69a7ac1451840ea829c7f24f4ccecae9a79c2a446fdcd9b0050d5c0aa.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261215-094000-backlog-23-numbered-s05-numbered-inputs-b60f93e9.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "f5f891a69a7ac1451840ea829c7f24f4ccecae9a79c2a446fdcd9b0050d5c0aa"
+    ],
+    "download-admission": [
+      "on-miss"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261215-094000-backlog-23-numbered-s05-numbered-inputs-b60f93e9"
+    ],
+    "paths": [
+      "verification/readiness/f5f891a69a7ac1451840ea829c7f24f4ccecae9a79c2a446fdcd9b0050d5c0aa.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "s05",
+  "submitted": {
+    "at": "2026-12-15T10:11:08+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the proof-backlog-stages-2-3 run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "46be4ee88251bed6e0c23ff549f67240e569cf7e"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/f5f891a69a7ac1451840ea829c7f24f4ccecae9a79c2a446fdcd9b0050d5c0aa.json --receipt verification/readiness/receipts/f5f891a69a7ac1451840ea829c7f24f4ccecae9a79c2a446fdcd9b0050d5c0aa.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/f5f891a69a7ac1451840ea829c7f24f4ccecae9a79c2a446fdcd9b0050d5c0aa.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
