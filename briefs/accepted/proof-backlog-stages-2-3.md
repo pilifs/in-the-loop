@@ -741,6 +741,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-15T04:49:57Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Authored two-stage proof backlog campaign that follows the landed stage 1 inventory; single-parent Codex domain with an opposing-family revi… |
 | 2026-12-15T09:16:45Z | 1 → 1 | setup-handoff | prep-proof-backlog-stages-2-3-6bb6aa6bfba6 | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/proof-backlog-stages-2-3-setup.md |
+| 2026-12-15T16:15:49Z | 1 → 1 | review-notes | proof-backlog-stages-2-3-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from proof-backlog-stages-2-3-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -759,6 +760,18 @@ Not yet executed.
       "kind": "setup-annotation",
       "record": "llm-dlc/loops/proof-backlog-stages-2-3-setup.md",
       "setupRun": "prep-proof-backlog-stages-2-3-6bb6aa6bfba6"
+    },
+    {
+      "at": "2026-12-15T16:15:49Z",
+      "causalOrder": [
+        "2026-12-15T16:15:49Z",
+        "review-notes-proof-backlog-stages-2-3-review-5093c0b8dc9d"
+      ],
+      "eventId": "review-notes-proof-backlog-stages-2-3-review-5093c0b8dc9d",
+      "kind": "review-notes",
+      "reviewRun": "proof-backlog-stages-2-3-review",
+      "sha256": "5093c0b8dc9d00f1b100142cc02a5b9c41d1cca8f50fde5419a7882f45319f22",
+      "text": "## Review & Fixer Notes\n\nReviewed commits `96e431841095..b1667b57ad1a` (`oqpsvnlr..xozsvpur`, 20 commits, 322 files) against `briefs/accepted/proof-backlog-stages-2-3.md`.\n\n- **Fixes applied:** None. All 322 changed files stay strictly within the campaign boundary (zero changes to `lib/`, `jobs/`, `llm-dlc/tools/`, `examples/`, `ARCHITECTURE.md`, or `verification/findings.md`). Audited all campaign Python scripts, all twelve `quantified/S01..S12/Study.java` predicates and `registration.json` files, all readback/replay drivers, all 10 new `backlog-[rs]*-v1` assessments, `llm-dlc/loops/proof-backlog-stages-2-3-results.md`, `llm-dlc/loops/proof-backlog-stages-2-3-roster.json`, and `verification/setups/backlog-23-numbered/setup-record.md`. Verified:\n  - `python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py` (exit 0; re-checks all 55 job receipts against canonical commits, output digests, counterexample models and JVM replays, guard membership, Stage 2 -> Wave A -> Wave B sequencing, totals, costs, and blockers)\n  - `python3 verification/experiments/proof-backlog-stages-2-3/decoder/reopen_eof.py` (exit 0; 3,530 inherited selectors, first residual 3530)\n  - `python3 jobs/setup.py check verification/setups/backlog-23-numbered/request.json` (exit 0; 7 cases, 8 tasks)\n  - `python3 llm-dlc/tools/project_plan.py check` across all 10 new `backlog-[rs]*-v1` assessments (10/10 exit 0, all `previousReport` paths present)\n  - `python3 jobs/test_script_inventory.py` (9/9 OK), `python3 lib/tools/test_costs.py lint` (OK), `python3 llm-dlc/tools/retired.py check` (0 problems), `python3 llm-dlc/tools/finding_numbers.py check` (0 errors), and full Markdown link/anchor and numerical cross-check between `proof-backlog-stages-2-3-results.md` and `proof-backlog-stages-2-3-roster.json` (0 mismatches).\n\n- **Notes / follow-ups:**\n  1. **Staged project reviews and local `collate_backlog23.py` difference** (`llm-dlc/loops/proof-backlog-stages-2-3-roster.json`, `llm-dlc/loops/proof-backlog-stages-2-3-results.md`, `verification/experiments/proof-backlog-stages-2-3/collate_backlog23.py`): Only `backlog-r01-v1` and `backlog-r02-v1` were staged before `xozsvpur` (`b1667b57ad1a`); `S01`–`S03` and `S08`–`S12` remain listed in `reviewStagingPending` (8 entries). A local gitignored receipt for `backlog-s11-v1` (`verification/.state/staged-reviews/3efd5345a070da5d3ee5f261bbea55cf78f458f66d766dc0d3bd08fce07ac1f1/receipt.json`, `prepared = b1667b57ad1a`, `canonicalCommit = 95ab717317cf`) was staged after sealing `xozsvpur`, so re-running `collate_backlog23.py` locally populates `S11.publisher` relative to the committed `roster.json`. Post-landing `review-intake` -> `review` owns publication of all 10 assessments, and `backlog23_reopen.py` verifies cleanly from committed records alone.\n  2. **Stage 2 regression and mutant-replay blockers handed off** (`llm-dlc/loops/proof-backlog-stages-2-3-results.md`, `verification/experiments/proof-backlog-stages-2-3/wildcard-models.json`): Left unchanged per brief boundary for later verifier/harness work:\n     - **G01:** `confined-change` and `regression` exited 2 (`jvmcontract: Not a directory (os error 20)`) when `examples/tools/targets/runtime.py:2144` passed direct Maven JARs to `jvmcontract equivalence --before/--after`; `fix-property-before` and `fix-property` passed.\n     - **R03 & R04 mutant replay:** R03 `mutant-preservation` found status 200 but `lib/src/equivalence.rs:2199` compared `<io.micrometer.core.instrument.ImmutableTag>` strings without tag fields; R04 `mutant-preservation` found a violation but `examples/tools/targets/qualification.py:36` rejected the typed UTF-16 string as an array alias (independently confirmed on JDK 21 and 25 via `wildcard_readback.py`).\n     - **Recurring native-checker blockers:** `SoftReference` / `Object.hashCode` in `ConcurrentHashMap` (R01), `Long.numberOfTrailingZeros` (S01), `TreeMap()` init (S02), `FilterReader(Reader)` (S07), NaN double subtraction encoding on parent tolerance (S09), `System.getProperty` / `BufferUtil` init (S11), and `ChronoUnit.MICROS` / `Pattern.compile` (S12).\n  3. **Supplemental setup provenance limits** (`verification/setups/backlog-23-numbered/setup-record.md`): Pin `20261215-094000-backlog-23-numbered-pin-181cb0e2` records host source `https://github.com/vigna/` (no human host-source grant recorded) and unsigned/unpinned-wrapper historical revisions, properly documented under *May not rely on*; S04–S07 also retain their 2026-11-26 shell-build digest-only provenance limit.\n  4. **Local `TMPDIR` handling in campaign scripts** (`verification/experiments/proof-backlog-stages-2-3/{pilot,stage2,backlog23_reopen,collate_backlog23,wildcard_readback}.py`, `verification/experiments/proof-backlog-stages-2-3/decoder/readback.py`): These scripts use `tempfile.TemporaryDirectory()` without explicit `~/.cache/in-the-loop/` routing; runner jobs set `TMPDIR` off `/tmp`, while local invocations need `TMPDIR` set under `~/.cache/in-the-loop/` to avoid `/tmp`.\n  5. **Pre-existing `sync.py check` errors outside `96e431841095..b1667b57ad1a`:** `python3 llm-dlc/tools/sync.py check` reports 4 errors for pre-existing landed sessions `05b41e69-ecbc-452b-a523-ee1d8fdb9e02` and `ab8f60ab-1f88-41b9-86b0-9e5bc360bc96` (early setup landed at `0aefd61a8ecc`) missing post-landing `summary.md` and `metrics.json`; this campaign's session (`01a2759c-22eb-7a80-8083-c8ea647f06e3`) reports zero errors or warnings."
     }
   ],
   "appliedEvents": {
@@ -801,6 +814,14 @@ Not yet executed.
         "a356b464bc3391"
       ],
       "kind": "run-recorded"
+    },
+    "review-notes-proof-backlog-stages-2-3-review-5093c0b8dc9d": {
+      "at": "2026-12-15T16:15:49Z",
+      "causalOrder": [
+        "2026-12-15T16:15:49Z",
+        "review-notes-proof-backlog-stages-2-3-review-5093c0b8dc9d"
+      ],
+      "kind": "annotation"
     },
     "setup-ann-4942670fd40d2c08": {
       "at": "2026-12-15T09:16:45Z",
@@ -849,6 +870,26 @@ Not yet executed.
       "priorDefinitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
       "priorRevision": 1,
       "reason": "Attached setup record annotation from llm-dlc/loops/proof-backlog-stages-2-3-setup.md"
+    },
+    {
+      "actor": "proof-backlog-stages-2-3-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-15T16:15:49Z",
+      "causalOrder": [
+        "2026-12-15T16:15:49Z",
+        "review-notes-proof-backlog-stages-2-3-review-5093c0b8dc9d"
+      ],
+      "changes": [],
+      "eventId": "review-notes-proof-backlog-stages-2-3-review-5093c0b8dc9d",
+      "eventRef": "proof-backlog-stages-2-3-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
+      "newRevision": 1,
+      "priorDefinitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
+      "priorRevision": 1,
+      "reason": "Recorded pre-landing review & fixer notes from proof-backlog-stages-2-3-review"
     }
   ],
   "definitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
