@@ -612,7 +612,6 @@
       "scope": "Three distinct lower-case letters. The original held assessment stays untouched. Both strict sides and their controls stopped before a verdict.",
       "retry": "An independent transfer covering SoftReference construction and identity hash, then replay the same locked gate and both controls.",
       "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
-      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-r01-5eb0d8fc",
       "measurement": {
         "job": "20261215-093430-backlog-23-stage2-r01-5eb0d8fc",
         "summary": "verification/experiments/proof-backlog-stages-2-3/runs/R01/summary.json",
@@ -632,6 +631,20 @@
               false
             ],
             "controls": false,
+            "checks": {
+              "positive": {
+                "seconds": 0.061,
+                "verdict": "unverifiable",
+                "replay": null,
+                "blocker": "the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.lang.ref.SoftReference.<init>(Ljava/lang/Object;)V@jdk-21.0.13 (java.lang.ref.SoftReference.<init>(java.lang.Object) at com.fasterxml.jackson.core.util.BufferRecyclers.getBufferRecycler:82); jdk-primitive-method:java.lang.Object.hashCode()I@jdk-21.0.13 (java.lang.Object.hashCode() at java.util.concurrent.ConcurrentHashMap.putVal:1012). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation"
+              },
+              "negative": {
+                "seconds": 0.052,
+                "verdict": "unverifiable",
+                "replay": null,
+                "blocker": "the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.lang.ref.SoftReference.<init>(Ljava/lang/Object;)V@jdk-21.0.13 (java.lang.ref.SoftReference.<init>(java.lang.Object) at com.fasterxml.jackson.core.util.BufferRecyclers.getBufferRecycler:82); jdk-primitive-method:java.lang.Object.hashCode()I@jdk-21.0.13 (java.lang.Object.hashCode() at java.util.concurrent.ConcurrentHashMap.putVal:1012). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation"
+              }
+            },
             "evidence": {
               "claim": "c220e5f57ced41864569e42614992d4616ec01249c252dcd125b80d718ef93cc",
               "positive": "154b9a3c9d68d6486813dce0c21fdf561ead1edcd73baeabf5575eed8387f60e",
@@ -651,6 +664,20 @@
               true
             ],
             "controls": false,
+            "checks": {
+              "positive": {
+                "seconds": 0.072,
+                "verdict": "unverifiable",
+                "replay": null,
+                "blocker": "the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.lang.ref.SoftReference.<init>(Ljava/lang/Object;)V@jdk-21.0.13 (java.lang.ref.SoftReference.<init>(java.lang.Object) at com.fasterxml.jackson.core.util.BufferRecyclers.getBufferRecycler:82); jdk-primitive-method:java.lang.Object.hashCode()I@jdk-21.0.13 (java.lang.Object.hashCode() at java.util.concurrent.ConcurrentHashMap.putVal:1012). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation"
+              },
+              "negative": {
+                "seconds": 0.074,
+                "verdict": "unverifiable",
+                "replay": null,
+                "blocker": "the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.lang.ref.SoftReference.<init>(Ljava/lang/Object;)V@jdk-21.0.13 (java.lang.ref.SoftReference.<init>(java.lang.Object) at com.fasterxml.jackson.core.util.BufferRecyclers.getBufferRecycler:82); jdk-primitive-method:java.lang.Object.hashCode()I@jdk-21.0.13 (java.lang.Object.hashCode() at java.util.concurrent.ConcurrentHashMap.putVal:1012). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation"
+              }
+            },
             "evidence": {
               "claim": "0637c304dbbe12d95fe7a54c3556652343f2728cce53a72f9327ddec4f5ee8cc",
               "positive": "a8dcb441d95d639261c303c0b94321cbc5e0a17620419119abf575559b7e24a5",
@@ -659,6 +686,7 @@
           }
         ]
       },
+      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-r01-5eb0d8fc",
       "publisher": {
         "state": "reported",
         "staged": "31fb398e1099ee2c345086eab16924b0011e40c106cd79f15ec1b576f37cccfc",
@@ -1130,7 +1158,6 @@
       "priorPlanRevision": 1,
       "scope": "First write only, offsets 0 and 1. The parent has an earlier JVM-confirmed refutation. The fix is newly established.",
       "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
-      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-r02-d06ceb6c",
       "measurement": {
         "job": "20261215-093430-backlog-23-stage2-r02-d06ceb6c",
         "summary": "verification/experiments/proof-backlog-stages-2-3/runs/R02/summary.json",
@@ -1159,6 +1186,26 @@
               true
             ],
             "controls": true,
+            "checks": {
+              "positive": {
+                "seconds": 0.031,
+                "verdict": "verified",
+                "replay": null,
+                "blocker": null
+              },
+              "negative": {
+                "seconds": 0.102,
+                "verdict": "violation",
+                "replay": {
+                  "args": [
+                    "0"
+                  ],
+                  "result": true,
+                  "reproduced": true
+                },
+                "blocker": null
+              }
+            },
             "evidence": {
               "claim": "9772750ac3b77d25e5ba570b7321ca8f4b46318cbf6d50c0d52366ff7dc1329a",
               "positive": "d9586161ce6b20012dfbd9b1bb919710094d3439dbe48ff871ffbc1ca30c4ecc",
@@ -1167,6 +1214,7 @@
           }
         ]
       },
+      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-r02-d06ceb6c",
       "publisher": {
         "state": "reported",
         "staged": "8eaa29ac20dc287cdbd1de01c72744da24837517ed381d4e1e77da29e72a9cd5",
@@ -1403,6 +1451,12 @@
               "after"
             ],
             "jdk": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.457,
+              "observations": 108,
+              "executions": 4,
+              "sha256": "528194fb810eb63c81d106049bcfa0bc9267672e15feee4445dd7ca19d7ae685"
+            },
             "probes": {
               "before-21": {
                 "probes": 27,
@@ -1474,6 +1528,12 @@
               "before"
             ],
             "jdk": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.228,
+              "observations": 54,
+              "executions": 2,
+              "sha256": "0ebda74d8613936d54f5fe268e596c3be57e2c890d7f1f4311cba3071b4c63d1"
+            },
             "probes": {
               "before-21": {
                 "probes": 27,
@@ -1519,6 +1579,12 @@
               "after"
             ],
             "jdk": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.228,
+              "observations": 54,
+              "executions": 2,
+              "sha256": "963461ee12885f66f39d38d8cd37af89f4c73df46deb19b97f26c7498cb85858"
+            },
             "probes": {
               "after-21": {
                 "probes": 27,
@@ -1565,6 +1631,12 @@
               "mutant"
             ],
             "jdk": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.456,
+              "observations": 108,
+              "executions": 4,
+              "sha256": "372caf810be6c755e497daac409e15e5544d5f9215774b73e4884de55346a9f8"
+            },
             "probes": {
               "after-21": {
                 "probes": 27,
@@ -1622,7 +1694,8 @@
             "modelStatus": 200
           }
         ]
-      }
+      },
+      "inspect": "python3 jobs/pipeline.py view 20261215-100400-backlog-23-mirrors-r03-be5a4cc6"
     },
     {
       "id": "R04",
@@ -1766,6 +1839,12 @@
               "release-after"
             ],
             "jdk": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.256,
+              "observations": 160,
+              "executions": 4,
+              "sha256": "f4d913e8270b70fdb6cec346ba45cef4f96afb8e528311470373d165bad6cb62"
+            },
             "probes": {
               "release-before-21": {
                 "probes": 40,
@@ -1834,6 +1913,12 @@
               "mutant"
             ],
             "jdk": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.256,
+              "observations": 160,
+              "executions": 4,
+              "sha256": "884419386a1bf76d94f1be9c01b546be4070301ce78b7b7662b4d3357f15ef49"
+            },
             "probes": {
               "release-after-21": {
                 "probes": 40,
@@ -1944,7 +2029,8 @@
             }
           }
         ]
-      }
+      },
+      "inspect": "python3 jobs/pipeline.py view 20261215-100400-backlog-23-mirrors-r04-53838ff8"
     },
     {
       "id": "R05",
@@ -2057,7 +2143,6 @@
         "control": "20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7"
       },
       "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
-      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-r05-89846966",
       "measurement": {
         "job": "20261215-093430-backlog-23-stage2-r05-89846966",
         "summary": "verification/experiments/proof-backlog-stages-2-3/runs/R05/summary.json",
@@ -2079,10 +2164,17 @@
             "sides": [
               "separate"
             ],
-            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS"
+            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.215,
+              "observations": 5578,
+              "executions": 1,
+              "sha256": "b8945f1a49d2fd2b295f96fc7ac436f9eb25cb762f559945d993e985b63e2d0a"
+            }
           }
         ]
-      }
+      },
+      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-r05-89846966"
     },
     {
       "id": "G01",
@@ -2285,57 +2377,236 @@
       "method": "Unchanged strict native task with registered bounds.",
       "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
       "measurement": {
-        "job": "20261215-100400-backlog-23-mirrors-g01-8e74b915",
+        "job": "20261215-134900-backlog-23-supplemen-g01-03115cd2",
         "summary": "verification/experiments/proof-backlog-stages-2-3/runs/G01/summary.json",
-        "sha256": "d5a5fd20c4fc7321bde9f9575758fc6186cd78a455bc3a298ed0119db93ee909",
+        "sha256": "d780cd7b3648e6de00ad088c21581f21f8fa11c5eb8434a3091eddce87e71173",
         "firstBlocker": null,
         "obligations": [
           {
             "id": "confined-change",
             "attempted": false,
             "status": "withheld",
-            "firstBlocker": "unsupported: prepare (example-targets-runtime): revision before is failed, not artifacts-ready",
+            "firstBlocker": "Direct JAR equivalence exited 2 before any outcome. jvmcontract: Not a directory (os error 20)",
             "control": false,
             "inputsKey": "e6b32e04afa8dba08a9b3e57cfeed4d197eaf45ba5faf3e80465b5323155dc2b",
-            "execution": "20261215T102310Z-5d0debdb",
-            "stage": "build",
-            "detail": "the recorded build failed (exit 1): mvn --batch-mode --no-transfer-progress --projects commons-numbers-core -Dmaven.test.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dpmd.skip=true -Dcpd.skip=true -Dspotbugs.skip=true -Djapicmp.skip=true -Danimal.sniffer.skip=true -Djacoco.skip=true -Dmaven.javadoc.skip=true -Dmaven.source.skip=true package\n[INFO] Scanning for projects...\n[ERROR] [ERROR] Some problems were encountered while processing the POMs:\n[FATAL] Non-resolvable parent POM for org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT: The following artifacts could not be resolved: org.apache.commons:commons-parent:pom:105 (absent): Could not transfer artifact org.apache.commons:commons-parent:pom:105 from/to central-only (https://repo.maven.apache.org/maven2): repo.maven.apache.org: Temporary failure in name resolution and 'parent.relativePath' points at wrong local POM @ line 21, column 11\n @ \n[ERROR] The build could not read 1 project -> [Help 1]\n[ERROR]   \n[ERROR]   The project org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT (/tmp/tmpvax695m3/20261215T102310Z-5d0debd"
+            "receipt": "confined-change/20261215T140453Z-823449f5/result.json",
+            "sha256": "af7c6551dbd880564afc0247703eb26614615a257bd18a01b49c0dd0cc8c5576",
+            "execution": "20261215T140453Z-823449f5",
+            "binding": "f96735b2d339779ecd8c7690acf4dbc23ce5faadcb6c74c575cf70786fca46aa",
+            "checkerSeconds": 0.022,
+            "sides": [
+              "before",
+              "after"
+            ],
+            "jdk": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.356,
+              "observations": 300,
+              "executions": 4,
+              "sha256": "b25047dd4bcad025bf7d3c2524f08272f98865b6400f1f1e5d7bc5b3f1173093",
+              "outcomes": {
+                "before-21": [
+                  "threw",
+                  "java.lang.ArithmeticException"
+                ],
+                "before-25": [
+                  "threw",
+                  "java.lang.ArithmeticException"
+                ],
+                "after-21": [
+                  "returned",
+                  -2147483648
+                ],
+                "after-25": [
+                  "returned",
+                  -2147483648
+                ]
+              }
+            },
+            "receiptStatus": null,
+            "launched": true
           },
           {
             "id": "regression",
             "attempted": false,
             "status": "withheld",
-            "firstBlocker": "unsupported: prepare (example-targets-runtime): revision before is failed, not artifacts-ready",
+            "firstBlocker": "Direct JAR equivalence exited 2 before any outcome. jvmcontract: Not a directory (os error 20)",
             "control": false,
             "inputsKey": "931d26dbfb3b4d694f1bb5769d60899e7a11151174707f11e3c2ebcc5c42250e",
-            "execution": "20261215T102313Z-00a3d025",
-            "stage": "build",
-            "detail": "the recorded build failed (exit 1): mvn --batch-mode --no-transfer-progress --projects commons-numbers-core -Dmaven.test.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dpmd.skip=true -Dcpd.skip=true -Dspotbugs.skip=true -Djapicmp.skip=true -Danimal.sniffer.skip=true -Djacoco.skip=true -Dmaven.javadoc.skip=true -Dmaven.source.skip=true package\n[INFO] Scanning for projects...\n[ERROR] [ERROR] Some problems were encountered while processing the POMs:\n[FATAL] Non-resolvable parent POM for org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT: The following artifacts could not be resolved: org.apache.commons:commons-parent:pom:105 (absent): Could not transfer artifact org.apache.commons:commons-parent:pom:105 from/to central-only (https://repo.maven.apache.org/maven2): repo.maven.apache.org: Temporary failure in name resolution and 'parent.relativePath' points at wrong local POM @ line 21, column 11\n @ \n[ERROR] The build could not read 1 project -> [Help 1]\n[ERROR]   \n[ERROR]   The project org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT (/tmp/tmpvax695m3/20261215T102313Z-00a3d02"
+            "receipt": "regression/20261215T140631Z-0313ff51/result.json",
+            "sha256": "3fd6ecda61ed27cd165c5f557f996aa79b4c2bbf9f594dbf3e415356c9929ff5",
+            "execution": "20261215T140631Z-0313ff51",
+            "binding": "02a39ac33827de1240875a1a9525be671b4debbc0275642822f583169e7bba91",
+            "checkerSeconds": 0.021,
+            "sides": [
+              "before",
+              "after"
+            ],
+            "jdk": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.306,
+              "observations": 300,
+              "executions": 4,
+              "sha256": "ac9b4f7c2072589b357f141bd9298d382c4bb96413671bdbd9a4ee82e5b44f66",
+              "outcomes": {
+                "before-21": [
+                  "threw",
+                  "java.lang.ArithmeticException"
+                ],
+                "before-25": [
+                  "threw",
+                  "java.lang.ArithmeticException"
+                ],
+                "after-21": [
+                  "returned",
+                  -2147483648
+                ],
+                "after-25": [
+                  "returned",
+                  -2147483648
+                ]
+              }
+            },
+            "receiptStatus": null,
+            "launched": true
           },
           {
             "id": "fix-property-before",
-            "attempted": false,
-            "status": "withheld",
-            "firstBlocker": "unsupported: prepare (example-targets-runtime): revision before is failed, not artifacts-ready",
+            "attempted": true,
+            "status": "refuted",
+            "firstBlocker": null,
             "control": false,
             "inputsKey": "7b90e926052c2fc447744dadd925c47108743abd1ac7bc476b0c1f8a3c3ef8ad",
-            "execution": "20261215T102315Z-2a8fc128",
-            "stage": "build",
-            "detail": "the recorded build failed (exit 1): mvn --batch-mode --no-transfer-progress --projects commons-numbers-core -Dmaven.test.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dpmd.skip=true -Dcpd.skip=true -Dspotbugs.skip=true -Djapicmp.skip=true -Danimal.sniffer.skip=true -Djacoco.skip=true -Dmaven.javadoc.skip=true -Dmaven.source.skip=true package\n[INFO] Scanning for projects...\n[ERROR] [ERROR] Some problems were encountered while processing the POMs:\n[FATAL] Non-resolvable parent POM for org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT: The following artifacts could not be resolved: org.apache.commons:commons-parent:pom:105 (absent): Could not transfer artifact org.apache.commons:commons-parent:pom:105 from/to central-only (https://repo.maven.apache.org/maven2): repo.maven.apache.org: Temporary failure in name resolution and 'parent.relativePath' points at wrong local POM @ line 21, column 11\n @ \n[ERROR] The build could not read 1 project -> [Help 1]\n[ERROR]   \n[ERROR]   The project org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT (/tmp/tmpvax695m3/20261215T102315Z-2a8fc12"
+            "receipt": "fix-property-before/20261215T140631Z-97fad5aa/result.json",
+            "sha256": "aef0a40fb62ebe1639b460e379e2f70e16541b926b9e3063b6213514abcab010",
+            "execution": "20261215T140631Z-97fad5aa",
+            "binding": "43d24fdc8cfe0c9ff394c54bd4837c1f4dc0ee7aa2290eb0a029c492d42fd937",
+            "checkerSeconds": 3.757,
+            "sides": [
+              "before"
+            ],
+            "jdk": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.128,
+              "observations": 150,
+              "executions": 2,
+              "sha256": "f7093a0fc44066a2194f8bf758ea697c7f933ef12ed8553ad992713e4b8768a7",
+              "outcomes": {
+                "before-21": [
+                  "threw",
+                  "java.lang.ArithmeticException"
+                ],
+                "before-25": [
+                  "threw",
+                  "java.lang.ArithmeticException"
+                ]
+              }
+            },
+            "models": [
+              [
+                {
+                  "name": "k",
+                  "type": "int",
+                  "value": -2
+                },
+                {
+                  "name": "e",
+                  "type": "int",
+                  "value": 31
+                }
+              ]
+            ]
           },
           {
             "id": "fix-property",
-            "attempted": false,
-            "status": "withheld",
-            "firstBlocker": "unsupported: prepare (example-targets-runtime): revision after is failed, not artifacts-ready",
+            "attempted": true,
+            "status": "established",
+            "firstBlocker": null,
             "control": false,
             "inputsKey": "d26170c3328e1ee319f518ca9fc91bd43181de5e28bb50be0c76f87b6e2927aa",
-            "execution": "20261215T102317Z-59683d18",
-            "stage": "build",
-            "detail": "the recorded build failed (exit 1): mvn --batch-mode --no-transfer-progress --projects commons-numbers-core -Dmaven.test.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dpmd.skip=true -Dcpd.skip=true -Dspotbugs.skip=true -Djapicmp.skip=true -Danimal.sniffer.skip=true -Djacoco.skip=true -Dmaven.javadoc.skip=true -Dmaven.source.skip=true package\n[INFO] Scanning for projects...\n[ERROR] [ERROR] Some problems were encountered while processing the POMs:\n[FATAL] Non-resolvable parent POM for org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT: The following artifacts could not be resolved: org.apache.commons:commons-parent:pom:105 (absent): Could not transfer artifact org.apache.commons:commons-parent:pom:105 from/to central-only (https://repo.maven.apache.org/maven2): repo.maven.apache.org: Temporary failure in name resolution and 'parent.relativePath' points at wrong local POM @ line 21, column 11\n @ \n[ERROR] The build could not read 1 project -> [Help 1]\n[ERROR]   \n[ERROR]   The project org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT (/tmp/tmpvax695m3/20261215T102317Z-59683d1"
+            "receipt": "fix-property/20261215T140636Z-29b7de98/result.json",
+            "sha256": "99c5f609c7126bc4dbcdc9f5e37393e46735b58f00cb028d41b1018bee599fe7",
+            "execution": "20261215T140636Z-29b7de98",
+            "binding": "8ecf429c50d0363349a2d483481c559a83c9fa8af23f0e351a9c7d65e02cff7e",
+            "checkerSeconds": 4.193,
+            "sides": [
+              "after"
+            ],
+            "jdk": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.128,
+              "observations": 150,
+              "executions": 2,
+              "sha256": "546a624cf0a794ce55fc602b17eadef61f465ff899341aaf271101c08494454b",
+              "outcomes": {
+                "after-21": [
+                  "returned",
+                  -2147483648
+                ],
+                "after-25": [
+                  "returned",
+                  -2147483648
+                ]
+              }
+            }
           }
         ]
-      }
+      },
+      "inspect": "python3 jobs/pipeline.py view 20261215-134900-backlog-23-supplemen-g01-03115cd2",
+      "priorMeasurements": [
+        {
+          "job": "20261215-100400-backlog-23-mirrors-g01-8e74b915",
+          "summary": "verification/experiments/proof-backlog-stages-2-3/runs/G01/summary.json",
+          "sha256": "d5a5fd20c4fc7321bde9f9575758fc6186cd78a455bc3a298ed0119db93ee909",
+          "firstBlocker": null,
+          "obligations": [
+            {
+              "id": "confined-change",
+              "attempted": false,
+              "status": "withheld",
+              "firstBlocker": "unsupported: prepare (example-targets-runtime): revision before is failed, not artifacts-ready",
+              "control": false,
+              "inputsKey": "e6b32e04afa8dba08a9b3e57cfeed4d197eaf45ba5faf3e80465b5323155dc2b",
+              "execution": "20261215T102310Z-5d0debdb",
+              "stage": "build",
+              "detail": "the recorded build failed (exit 1): mvn --batch-mode --no-transfer-progress --projects commons-numbers-core -Dmaven.test.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dpmd.skip=true -Dcpd.skip=true -Dspotbugs.skip=true -Djapicmp.skip=true -Danimal.sniffer.skip=true -Djacoco.skip=true -Dmaven.javadoc.skip=true -Dmaven.source.skip=true package\n[INFO] Scanning for projects...\n[ERROR] [ERROR] Some problems were encountered while processing the POMs:\n[FATAL] Non-resolvable parent POM for org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT: The following artifacts could not be resolved: org.apache.commons:commons-parent:pom:105 (absent): Could not transfer artifact org.apache.commons:commons-parent:pom:105 from/to central-only (https://repo.maven.apache.org/maven2): repo.maven.apache.org: Temporary failure in name resolution and 'parent.relativePath' points at wrong local POM @ line 21, column 11\n @ \n[ERROR] The build could not read 1 project -> [Help 1]\n[ERROR]   \n[ERROR]   The project org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT (/tmp/tmpvax695m3/20261215T102310Z-5d0debd"
+            },
+            {
+              "id": "regression",
+              "attempted": false,
+              "status": "withheld",
+              "firstBlocker": "unsupported: prepare (example-targets-runtime): revision before is failed, not artifacts-ready",
+              "control": false,
+              "inputsKey": "931d26dbfb3b4d694f1bb5769d60899e7a11151174707f11e3c2ebcc5c42250e",
+              "execution": "20261215T102313Z-00a3d025",
+              "stage": "build",
+              "detail": "the recorded build failed (exit 1): mvn --batch-mode --no-transfer-progress --projects commons-numbers-core -Dmaven.test.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dpmd.skip=true -Dcpd.skip=true -Dspotbugs.skip=true -Djapicmp.skip=true -Danimal.sniffer.skip=true -Djacoco.skip=true -Dmaven.javadoc.skip=true -Dmaven.source.skip=true package\n[INFO] Scanning for projects...\n[ERROR] [ERROR] Some problems were encountered while processing the POMs:\n[FATAL] Non-resolvable parent POM for org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT: The following artifacts could not be resolved: org.apache.commons:commons-parent:pom:105 (absent): Could not transfer artifact org.apache.commons:commons-parent:pom:105 from/to central-only (https://repo.maven.apache.org/maven2): repo.maven.apache.org: Temporary failure in name resolution and 'parent.relativePath' points at wrong local POM @ line 21, column 11\n @ \n[ERROR] The build could not read 1 project -> [Help 1]\n[ERROR]   \n[ERROR]   The project org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT (/tmp/tmpvax695m3/20261215T102313Z-00a3d02"
+            },
+            {
+              "id": "fix-property-before",
+              "attempted": false,
+              "status": "withheld",
+              "firstBlocker": "unsupported: prepare (example-targets-runtime): revision before is failed, not artifacts-ready",
+              "control": false,
+              "inputsKey": "7b90e926052c2fc447744dadd925c47108743abd1ac7bc476b0c1f8a3c3ef8ad",
+              "execution": "20261215T102315Z-2a8fc128",
+              "stage": "build",
+              "detail": "the recorded build failed (exit 1): mvn --batch-mode --no-transfer-progress --projects commons-numbers-core -Dmaven.test.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dpmd.skip=true -Dcpd.skip=true -Dspotbugs.skip=true -Djapicmp.skip=true -Danimal.sniffer.skip=true -Djacoco.skip=true -Dmaven.javadoc.skip=true -Dmaven.source.skip=true package\n[INFO] Scanning for projects...\n[ERROR] [ERROR] Some problems were encountered while processing the POMs:\n[FATAL] Non-resolvable parent POM for org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT: The following artifacts could not be resolved: org.apache.commons:commons-parent:pom:105 (absent): Could not transfer artifact org.apache.commons:commons-parent:pom:105 from/to central-only (https://repo.maven.apache.org/maven2): repo.maven.apache.org: Temporary failure in name resolution and 'parent.relativePath' points at wrong local POM @ line 21, column 11\n @ \n[ERROR] The build could not read 1 project -> [Help 1]\n[ERROR]   \n[ERROR]   The project org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT (/tmp/tmpvax695m3/20261215T102315Z-2a8fc12"
+            },
+            {
+              "id": "fix-property",
+              "attempted": false,
+              "status": "withheld",
+              "firstBlocker": "unsupported: prepare (example-targets-runtime): revision after is failed, not artifacts-ready",
+              "control": false,
+              "inputsKey": "d26170c3328e1ee319f518ca9fc91bd43181de5e28bb50be0c76f87b6e2927aa",
+              "execution": "20261215T102317Z-59683d18",
+              "stage": "build",
+              "detail": "the recorded build failed (exit 1): mvn --batch-mode --no-transfer-progress --projects commons-numbers-core -Dmaven.test.skip=true -Drat.skip=true -Dcheckstyle.skip=true -Dpmd.skip=true -Dcpd.skip=true -Dspotbugs.skip=true -Djapicmp.skip=true -Danimal.sniffer.skip=true -Djacoco.skip=true -Dmaven.javadoc.skip=true -Dmaven.source.skip=true package\n[INFO] Scanning for projects...\n[ERROR] [ERROR] Some problems were encountered while processing the POMs:\n[FATAL] Non-resolvable parent POM for org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT: The following artifacts could not be resolved: org.apache.commons:commons-parent:pom:105 (absent): Could not transfer artifact org.apache.commons:commons-parent:pom:105 from/to central-only (https://repo.maven.apache.org/maven2): repo.maven.apache.org: Temporary failure in name resolution and 'parent.relativePath' points at wrong local POM @ line 21, column 11\n @ \n[ERROR] The build could not read 1 project -> [Help 1]\n[ERROR]   \n[ERROR]   The project org.apache.commons:commons-numbers-parent:1.4-SNAPSHOT (/tmp/tmpvax695m3/20261215T102317Z-59683d1"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "G02",
@@ -2844,7 +3115,6 @@
       "method": "Unchanged strict native task with registered bounds.",
       "scope": "Three literal selectors. Exact coefficients at scale 18, Float raw bits, Integer and malformed-input preservation.",
       "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
-      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-g02-123faeb0",
       "measurement": {
         "job": "20261215-093430-backlog-23-stage2-g02-123faeb0",
         "summary": "verification/experiments/proof-backlog-stages-2-3/runs/G02/summary.json",
@@ -2867,6 +3137,12 @@
               "parent"
             ],
             "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.114,
+              "observations": 3,
+              "executions": 1,
+              "sha256": "1f95aa7870f747cc9c03a6dddf20c5af65df31f4f1d6c49f885fdf8ec0a0873e"
+            },
             "models": [
               [
                 {
@@ -2892,7 +3168,13 @@
             "sides": [
               "landed"
             ],
-            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS"
+            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.115,
+              "observations": 3,
+              "executions": 1,
+              "sha256": "be585019111b6d50595d9642276e551f2564958c4e1a34f12ebb4935f8c95bb9"
+            }
           },
           {
             "id": "preserved-parent",
@@ -2909,7 +3191,13 @@
             "sides": [
               "parent"
             ],
-            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS"
+            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.064,
+              "observations": 3,
+              "executions": 1,
+              "sha256": "f1adf353cf70ceeccacd71215491af41d4caab946645c4b5c55bbcd404211a89"
+            }
           },
           {
             "id": "preserved-landed",
@@ -2926,10 +3214,17 @@
             "sides": [
               "landed"
             ],
-            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS"
+            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.114,
+              "observations": 3,
+              "executions": 1,
+              "sha256": "a21778a3b9f81b327f32ab003b4b4eff5943638ab51ada6c0fdadb7240b2a237"
+            }
           }
         ]
-      }
+      },
+      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-g02-123faeb0"
     },
     {
       "id": "G03",
@@ -3098,7 +3393,6 @@
       "scope": "All 14 original selectors. Wrong-array control at 4, with the weak operation explicitly outside the fragment.",
       "retry": "Keep the refusal unless weak-CAS semantics account for spurious failure. Never infer a strong success.",
       "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
-      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-g03-19e328e5",
       "measurement": {
         "job": "20261215-093430-backlog-23-stage2-g03-19e328e5",
         "summary": "verification/experiments/proof-backlog-stages-2-3/runs/G03/summary.json",
@@ -3120,7 +3414,13 @@
             "sides": [
               "original"
             ],
-            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS"
+            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.114,
+              "observations": 14,
+              "executions": 1,
+              "sha256": "b783bef89705f3d30b1dcdb6c2bcb97aef832b113a2b98f3cdd871738ee8c0cd"
+            }
           },
           {
             "id": "wrong-array",
@@ -3138,6 +3438,12 @@
               "redirected"
             ],
             "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.064,
+              "observations": 14,
+              "executions": 1,
+              "sha256": "430d2e9f6b2b624b5ccb67bc5999d8e0ce1c98fc87ddacd837ef6e56c783a1f5"
+            },
             "models": [
               [
                 {
@@ -3163,10 +3469,17 @@
             "sides": [
               "original"
             ],
-            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS"
+            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+            "jvmControls": {
+              "seconds": 0.064,
+              "observations": 14,
+              "executions": 1,
+              "sha256": "9dcfdfc4b1d69b05c53b2616e5e98453a3a8be36b88e887ade37967be199579d"
+            }
           }
         ]
-      }
+      },
+      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-g03-19e328e5"
     },
     {
       "id": "G04",
@@ -3512,7 +3825,6 @@
       "scope": "Three separate induction registrations. A failed solver obligation is not a Java refutation.",
       "retry": "An independently justified stronger frame for the extra write, or a new appropriate statement. Preserve the historical SAT answer.",
       "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
-      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-g04-f0ba49c8",
       "measurement": {
         "job": "20261215-093430-backlog-23-stage2-g04-f0ba49c8",
         "summary": "verification/experiments/proof-backlog-stages-2-3/runs/G04/summary.json",
@@ -3544,7 +3856,8 @@
             "certificateSha256": "d99835a0d93b55cf99cadb7030385b1095da11771618649f7b771404ba6f572d"
           }
         ]
-      }
+      },
+      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-g04-f0ba49c8"
     },
     {
       "id": "S01",
@@ -8175,6 +8488,47 @@
       "outputs": {},
       "wave": null
     },
+    "20261215-094000-backlog-23-numbered-g01-core-build-1839d37e": {
+      "job": "20261215-094000-backlog-23-numbered-g01-core-build-1839d37e",
+      "canonicalCommit": "cb1592ea7e48888f0a7708ca780848ec1e16e60f",
+      "receiptSha256": "c99b006438aa343b3a1a57b7a620a1b880c54aba3a22bb8c0175e43495d5caec",
+      "path": "verification/results/2026/12/15/20261215-094000-backlog-23-numbered-g01-core-build-1839d37e",
+      "batch": "backlog-23-numbered",
+      "row": "g01-core-build",
+      "source": "84a91ed8bfb3f1bf5767d12f7d71a96605037164",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-094000-backlog-23-numbered-g01-core-build-1839d37e.json",
+      "limits": {
+        "cpus": 2.0,
+        "memoryLimitBytes": 6442450944,
+        "timeoutSeconds": 1920.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "5b40411cfd42aadff864afa1190ba7178bbeb3c2",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 120.0,
+      "preparation": 24.6,
+      "steps": {
+        "peakMemoryBytes": 1135149056,
+        "wallSeconds": 94.5,
+        "cpuSeconds": 80.8,
+        "memoryOfEstimate": 0.26,
+        "durationOfEstimate": 0.2
+      },
+      "attention": [],
+      "start": "2026-12-15T14:04:28+00:00",
+      "end": "2026-12-15T14:06:28+00:00",
+      "specSha256": "17890f3d6f9262ea33fb0089546691ffa36222a206ebeee860e7ff3e32e17188",
+      "queueSeconds": 15868.0,
+      "readiness": [
+        "42ac06bf21b4da268f4c910e26d27b2edd48437af451c57c890c6f28eb0a0b2e"
+      ],
+      "outputs": {},
+      "wave": null
+    },
     "20261215-094000-backlog-23-numbered-s04-numbered-inputs-8facaa81": {
       "job": "20261215-094000-backlog-23-numbered-s04-numbered-inputs-8facaa81",
       "canonicalCommit": "efd72be46f597572ab3e7d851fbdbaac8f3f18c0",
@@ -8582,6 +8936,60 @@
       },
       "wave": null
     },
+    "20261215-134900-backlog-23-supplemen-g01-03115cd2": {
+      "job": "20261215-134900-backlog-23-supplemen-g01-03115cd2",
+      "canonicalCommit": "cb1592ea7e48888f0a7708ca780848ec1e16e60f",
+      "receiptSha256": "3f2d59adde1b966cb68b6330c401adc0f0d37145e9717219e1b9c661c3679e67",
+      "path": "verification/results/2026/12/15/20261215-134900-backlog-23-supplemen-g01-03115cd2",
+      "batch": "backlog-23-supplement",
+      "row": "G01",
+      "source": "84a91ed8bfb3f1bf5767d12f7d71a96605037164",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-134900-backlog-23-supplemen-g01-03115cd2.json",
+      "limits": {
+        "cpus": 2.0,
+        "memoryLimitBytes": 9663676416,
+        "timeoutSeconds": 3300.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "5b40411cfd42aadff864afa1190ba7178bbeb3c2",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 133.0,
+      "preparation": 24.5,
+      "steps": {
+        "peakMemoryBytes": 996167680,
+        "wallSeconds": 107.7,
+        "cpuSeconds": 97.0,
+        "memoryOfEstimate": 0.15,
+        "durationOfEstimate": 0.22
+      },
+      "attention": [
+        "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): rerun the job on the newer commit"
+      ],
+      "start": "2026-12-15T14:04:28+00:00",
+      "end": "2026-12-15T14:06:41+00:00",
+      "specSha256": "d8491ef984eb9c256b15cb8c6621c3a25329897ceda114ebdac2fe3538d387a2",
+      "queueSeconds": 928.0,
+      "readiness": [
+        "42ac06bf21b4da268f4c910e26d27b2edd48437af451c57c890c6f28eb0a0b2e"
+      ],
+      "retryOf": "20261215-100400-backlog-23-mirrors-g01-8e74b915",
+      "delta": "Resolve the missing parent POM and build dependencies via the closed Maven mirror.",
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/runs/G01/confined-change/20261215T140453Z-823449f5/records/execution.json": "b25047dd4bcad025bf7d3c2524f08272f98865b6400f1f1e5d7bc5b3f1173093",
+        "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property/20261215T140636Z-29b7de98/records/execution.json": "546a624cf0a794ce55fc602b17eadef61f465ff899341aaf271101c08494454b",
+        "verification/experiments/proof-backlog-stages-2-3/runs/G01/fix-property-before/20261215T140631Z-97fad5aa/records/execution.json": "f7093a0fc44066a2194f8bf758ea697c7f933ef12ed8553ad992713e4b8768a7",
+        "verification/experiments/proof-backlog-stages-2-3/runs/G01/regression/20261215T140631Z-0313ff51/records/execution.json": "ac9b4f7c2072589b357f141bd9298d382c4bb96413671bdbd9a4ee82e5b44f66",
+        "verification/experiments/proof-backlog-stages-2-3/runs/G01/summary.json": "d780cd7b3648e6de00ad088c21581f21f8fa11c5eb8434a3091eddce87e71173"
+      },
+      "measurements": [
+        "G01"
+      ],
+      "wave": null
+    },
     "20261215-093131-pr-jackson-core-1698-review-616cf059": {
       "job": "20261215-093131-pr-jackson-core-1698-review-616cf059",
       "canonicalCommit": "2507c3abade1b1fa5e6cc3855bdd25aee3e27ac8",
@@ -8797,6 +9205,47 @@
       "state": "ready",
       "outputs": {}
     },
+    "20261215-135502-resolve-42ac06bf21b4-g01-core-build-buil": {
+      "job": "20261215-135502-resolve-42ac06bf21b4-g01-core-build-buil",
+      "canonicalCommit": "2a5431d1639ac97fe6c0b0d60c059ffd94d21aaf",
+      "receiptSha256": "3d96f404234fd11f554942d7885a8e24b004f45f1856439315981c8431e175e3",
+      "path": "verification/results/2026/12/15/20261215-135502-resolve-42ac06bf21b4-g01-core-build-buil",
+      "batch": "resolutions",
+      "row": "g01-core-build",
+      "source": "84a91ed8bfb3f1bf5767d12f7d71a96605037164",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-135502-resolve-42ac06bf21b4-g01-core-build-buil.json",
+      "limits": {
+        "cpus": 2.0,
+        "memoryLimitBytes": 6442450944,
+        "timeoutSeconds": 1920.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "5b40411cfd42aadff864afa1190ba7178bbeb3c2",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 231.0,
+      "preparation": 20.2,
+      "steps": {
+        "peakMemoryBytes": 2372444160,
+        "wallSeconds": 210.9,
+        "cpuSeconds": 180.1,
+        "memoryOfEstimate": 0.55,
+        "durationOfEstimate": 0.44
+      },
+      "attention": [],
+      "start": "2026-12-15T14:00:18+00:00",
+      "end": "2026-12-15T14:04:09+00:00",
+      "specSha256": "120cea691c4abc65112090e59726cdd32bfc585924fa5b3f0b3cbfa3e6f495dc",
+      "queueSeconds": 316.0,
+      "readiness": [],
+      "operation": "42ac06bf21b4da268f4c910e26d27b2edd48437af451c57c890c6f28eb0a0b2e",
+      "level": "builds",
+      "state": "ready",
+      "outputs": {}
+    },
     "20261215-101108-resolve-2bddf06ef6f4-s04-numbered-inputs": {
       "job": "20261215-101108-resolve-2bddf06ef6f4-s04-numbered-inputs",
       "canonicalCommit": "47f411d16ae1632268c28be53113264c04c7e3ae",
@@ -9002,18 +9451,7 @@
     "runnerCode": "78c09662c45e02981a3c5e54c8b711a1e2721fdc",
     "firstStop": "The build produced the release executable. Fingerprinting lacked Z3 under /run/itl-home. The solver manifest adds the existing offline solver readiness. No checker call occurred."
   },
-  "outstanding": [
-    {
-      "job": "20261215-094000-backlog-23-numbered-g01-core-build-1839d37e",
-      "batch": "backlog-23-numbered",
-      "row": "g01-core-build"
-    },
-    {
-      "job": "20261215-134900-backlog-23-supplemen-g01-03115cd2",
-      "batch": "backlog-23-supplement",
-      "row": "G01"
-    }
-  ],
+  "outstanding": [],
   "totals": {
     "R": {
       "cases": {
@@ -9062,7 +9500,7 @@
         "original": 4,
         "eligible": 4,
         "registered": 4,
-        "attempted": 3,
+        "attempted": 4,
         "completed": 3,
         "collected": 4,
         "decided": [
@@ -9075,13 +9513,13 @@
         "total": 11,
         "registered": 11,
         "eligible": 11,
-        "attempted": 7,
-        "completed": 7,
-        "established": 6,
-        "refuted": 1,
+        "attempted": 9,
+        "completed": 9,
+        "established": 7,
+        "refuted": 2,
         "reused": 0,
         "unresolved": 0,
-        "withheld": 4,
+        "withheld": 2,
         "pending": 0
       },
       "controls": {
@@ -9290,24 +9728,24 @@
       "queue": 1326.0
     },
     "setup": {
-      "jobs": 16,
+      "jobs": 18,
       "failed": 0,
-      "elapsed": 1445.0,
-      "preparation": 1353.5,
-      "steps": 82.5,
-      "cpu": 49.9,
-      "peakBytes": 2196045824,
-      "queue": 19263.0
+      "elapsed": 1796.0,
+      "preparation": 1398.3,
+      "steps": 387.9,
+      "cpu": 310.8,
+      "peakBytes": 2372444160,
+      "queue": 35447.0
     },
     "stage 2": {
-      "jobs": 13,
+      "jobs": 14,
       "failed": 0,
-      "elapsed": 1113.0,
-      "preparation": 836.1,
-      "steps": 251.9,
-      "cpu": 289.1,
-      "peakBytes": 819908608,
-      "queue": 12455.4
+      "elapsed": 1246.0,
+      "preparation": 860.6,
+      "steps": 359.6,
+      "cpu": 386.1,
+      "peakBytes": 996167680,
+      "queue": 13383.4
     }
   },
   "unresolved": [
@@ -9364,45 +9802,29 @@
     {
       "card": "G01",
       "key": "confined-change",
-      "side": null,
+      "side": [
+        "before",
+        "after"
+      ],
       "deployment": null,
-      "job": "20261215-100400-backlog-23-mirrors-g01-8e74b915",
-      "execution": "20261215T102310Z-5d0debdb",
+      "job": "20261215-134900-backlog-23-supplemen-g01-03115cd2",
+      "execution": "20261215T140453Z-823449f5",
       "status": "withheld",
-      "first": "unsupported: prepare (example-targets-runtime): revision before is failed, not artifacts-ready",
+      "first": "Direct JAR equivalence exited 2 before any outcome. jvmcontract: Not a directory (os error 20)",
       "start": false
     },
     {
       "card": "G01",
       "key": "regression",
-      "side": null,
+      "side": [
+        "before",
+        "after"
+      ],
       "deployment": null,
-      "job": "20261215-100400-backlog-23-mirrors-g01-8e74b915",
-      "execution": "20261215T102313Z-00a3d025",
+      "job": "20261215-134900-backlog-23-supplemen-g01-03115cd2",
+      "execution": "20261215T140631Z-0313ff51",
       "status": "withheld",
-      "first": "unsupported: prepare (example-targets-runtime): revision before is failed, not artifacts-ready",
-      "start": false
-    },
-    {
-      "card": "G01",
-      "key": "fix-property-before",
-      "side": null,
-      "deployment": null,
-      "job": "20261215-100400-backlog-23-mirrors-g01-8e74b915",
-      "execution": "20261215T102315Z-2a8fc128",
-      "status": "withheld",
-      "first": "unsupported: prepare (example-targets-runtime): revision before is failed, not artifacts-ready",
-      "start": false
-    },
-    {
-      "card": "G01",
-      "key": "fix-property",
-      "side": null,
-      "deployment": null,
-      "job": "20261215-100400-backlog-23-mirrors-g01-8e74b915",
-      "execution": "20261215T102317Z-59683d18",
-      "status": "withheld",
-      "first": "unsupported: prepare (example-targets-runtime): revision after is failed, not artifacts-ready",
+      "first": "Direct JAR equivalence exited 2 before any outcome. jvmcontract: Not a directory (os error 20)",
       "start": false
     },
     {
@@ -9429,5 +9851,19 @@
       "first": "SAT instead of UNSAT for caller read follows from the proved frame",
       "start": true
     }
-  ]
+  ],
+  "numberedRecord": {
+    "path": "verification/setups/backlog-23-numbered/setup-record.json",
+    "sha256": "aa2fc1faa7a7a56faca8be6b8b822596535b0b17f2cd59992e8a72c5bdea9422"
+  },
+  "checkpoints": {
+    "stage2": {
+      "through": "3b40911acf48f67983b69150fd74d8566c587118",
+      "measurements": "84a91ed8bfb3f1bf5767d12f7d71a96605037164",
+      "jobs": 34,
+      "positions": 9,
+      "stage3Starts": 0,
+      "changedSinceIntake": "No differing historical paths, holds, candidate register or checker sources at b1e1f9b78a0486702773f8285150aa284fdbadc5. Only this campaign's review outputs under R01."
+    }
+  }
 }

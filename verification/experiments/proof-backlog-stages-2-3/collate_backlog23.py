@@ -104,6 +104,7 @@ def collate(work):
             p["manifest"]=str(HERE.relative_to(ROOT)/("wave-"+p["wave"].lower()+".manifest.json"))
         p.pop("measurement",None)
         p.pop("priorMeasurements",None)
+        p.pop("inspect",None)
     for wave in ("a","b"):
         name="backlog-23-wave-"+wave
         if (ROOT/"verification/batches"/(name+".json")).exists():
@@ -137,6 +138,7 @@ def collate(work):
                         record.update(retryOf=prior["job"],delta="Resolve the missing parent POM and build dependencies via the closed Maven mirror.")
 
                     cards[card]["measurement"]=measurement
+                    cards[card]["inspect"]="python3 jobs/pipeline.py view "+job
     for row in read(ROOT/"verification/setups/backlog-23-numbered/tasks.manifest.json")["rows"]:
         key=row["override"]["needs"][0]["readiness"]
         path="verification/readiness/receipts/"+key+".json"

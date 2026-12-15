@@ -88,6 +88,40 @@ def wildcard(file):
     return rows
 
 
+def numbered_controls(name, records, sides):
+    """The execution ledger and raw JVM lines agree even when the optional preview was capped."""
+    durations = []
+    jvms = {}
+    for row in read(records/"execution.json")["records"]:
+        if row["kind"] != "jvm-control":
+            continue
+        ident = row["identities"]
+        check(row["status"] == "exited" and row["exitCode"] == 0 and ident["replay"] == "original-jvm", records)
+        key = (row["revision"], str(ident["jdkFeature"]))
+        lines = (records/Path(row["stdout"]).name).read_text().splitlines()
+        check(key not in jvms and lines and [json.loads(line) for line in lines] == row["observations"], records)
+        durations.append(row["seconds"])
+        jvms[key] = lines
+        if name == "R05":
+            check(len(lines)==5578 and all(x["id"]==i and x["eof"] is True
+                                         for i,x in enumerate(row["observations"])), records)
+    check(jvms and set(r for r,j in jvms) == set(sides), records)
+    out = dict(seconds=round(sum(durations),3), observations=sum(map(len,jvms.values())),
+               executions=len(jvms), sha256=digest(records/"execution.json"))
+    if name == "G01":
+        oracle = runpy.run_path(str(next((ROOT/"examples").glob("105-*/controls/oracle.py"))))
+        probes, deviations, domain = oracle["load"]()
+        check(len(probes)==75 and not oracle["coverage"](probes, deviations, domain), records)
+        out["outcomes"] = {}
+        for side in sides:
+            for feature in ("21","25"):
+                seen = oracle["read"](jvms[side,feature], probes)
+                errors, _ = oracle["check"](seen,side,probes,deviations,domain)
+                check(not errors, records)
+                out["outcomes"][side+"-"+feature] = list(seen[-2,31])
+    return out
+
+
 def stage2(folder, task, key):
     """Recheck the ordinary conclusion, and the actual solver and replay evidence behind it."""
     name = folder.name
@@ -122,6 +156,16 @@ def stage2(folder, task, key):
                    sides=launch["revisions"],jdk=launch.get("checker",{}).get("jdk"))
     if started:
         check(launch["checker"]["jvmcontract"]==PRODUCT["binary"] and launch["checker"]["libTree"]==PRODUCT["tree"],file)
+    outcome["jvmControls"] = numbered_controls(name,file.parent/"records",launch["revisions"])
+    if name == "G01" and c["status"] is None:
+        check(key in ("confined-change","regression"),file)
+        command = read(journal/"checker.json")
+        check(command["exitCode"]==2 and not command["outcomes"] and
+              "Not a directory (os error 20)" in command["stderr"]["excerpt"],file)
+        check(command["argv"][1]=="equivalence" and all(command["argv"][command["argv"].index(flag)+1].endswith(".jar")
+              for flag in ("--before","--after")),file)
+        outcome.update(status="withheld",receiptStatus=None,launched=True,attempted=False,
+                       firstBlocker="Direct JAR equivalence exited 2 before any outcome. "+command["stderr"]["excerpt"].strip())
     if name in ("R03","R04"):
         outcome["probes"] = spring_controls(name, file.parent/"records", launch["revisions"])
         if key == "mutant-preservation":
@@ -143,6 +187,7 @@ def stage2(folder, task, key):
         archived=read(ROOT/"examples/341-utf8-chunk-boundaries/records/partitions.json")["separate"]["classpath"]
         actual=launch["bindings"]["separate"]["classpath"]
         check([(e["role"],e["sha256"]) for e in archived]==[(e["role"],e["sha256"]) for e in actual],file)
+    check(outcome["status"] in (*DECIDED,"unresolved","withheld"),file)
     if task["status"] in DECIDED:
         check(r["attempt"]["execution"]["status"]=="completed" and c["vacuous"] is False,file)
         if task["status"]=="refuted":
@@ -189,6 +234,9 @@ def jackson(folder, data):
         values.append(dict(id="three-letter-spelling" if folder.name=="R01" else "negative-length-on-empty",
                            side=side,attempted=True,status=status,firstBlocker=claim.get("firstBlocker"),
                            checkerSeconds=claim["wall"],jvm=measured["jvm"],controls=measured["controlsPassed"],
+                           checks={k:dict(seconds=measured[k]["wall"],verdict=measured[k]["verdict"],
+                                          replay=measured[k].get("jvmReplay"),blocker=measured[k].get("firstBlocker"))
+                                   for k in ("positive","negative")},
                            evidence={k:measured[k]["outputSha256"] for k in ("claim","positive","negative")}))
     return values
 

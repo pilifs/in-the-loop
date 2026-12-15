@@ -140,7 +140,7 @@ There are 25 primary method and deployment combinations per side, including both
 The secondary claims cover the marked window, retained endpoints and duration parsing.
 The four legal Agrona copies are preservation checks. Every original comparison remains in place.
 An ordinary public review covers its point histories. The strict results require the separate
-registered predicates, independent controls and model replay. The pilot has no earned score yet.
+registered predicates, independent controls and model replay. At the Stage 2 checkpoint no pilot measurement had run.
 
 The [collator](../../verification/experiments/proof-backlog-stages-2-3/collate_backlog23.py)
 prints a refreshed roster using the committed batch maps and authoritative collector receipts.
@@ -153,23 +153,79 @@ with its current project work key and retained archive inventory. Running the st
 this position would lose the required UnsafeApi identity. Point and strict evidence are graded separately.
 A manifest can be written before the job is submitted. Use the source commit in the roster to order starts.
 
-## Interim accounting before the Stage 2 checkpoint
+## Stage 2 checkpoint
 
-The roster currently counts the six positive R proofs as checker results. The two
-Spring mutation receipts remain open. Both negative checks were independently reproduced on both JDKs.
-Four G01 preparations reached no checker. None is a failed proof. The pending resolution
-job is `20261215-135502-resolve-42ac06bf21b4-g01-core-build-buil`.
+**Regression coverage loss in G01.** The original native regression had a refutation.
+The current direct-JAR route did not produce any equivalence verdict. It also stopped before
+the previous strict StringBuilder refusal on `confined-change`. All other positive regression
+claims repeated. Use the [supplemental setup record](../../verification/setups/backlog-23-numbered/setup-record.md)
+for the actual input jobs. All seven readable tasks and the one JDK 11 Maven task passed.
+Resolution `20261215-135502-resolve-42ac06bf21b4-g01-core-build-buil` ran the two offline
+builds in 46.3 and 46.9 seconds. No unlisted source was used.
+
+Collector `cb1592ea7e` holds the linked measurement's own summary. Its working-copy output
+path already referred to the first attempt. The two immutable receipts disambiguate those
+files. Both jobs and all eight per-task executions remain in the roster. No identical retry ran.
+
+| G01 task | Execution | Current evidence |
+| --- | --- | --- |
+| `fix-property-before` | `20261215T140631Z-97fad5aa` | Refuted at (−2, 31) in 3.757 s. The earlier route result lacked a qualifying replay in Stage 1. The new model has an independent JVM replay. This strengthens a known witness. |
+| `fix-property` | `20261215T140636Z-29b7de98` | Re-established all 32 exponents in 4.193 s. |
+| `confined-change` | `20261215T140453Z-823449f5` | Exit 2 in 0.022 s with no outcome. The original 2⁶⁴−1 pairs including negative exponents remain open on native. |
+| `regression` | `20261215T140631Z-0313ff51` | Same stop after 0.021 s. Concrete difference confirmed at (−2, 31) only among the 75 probes. |
+
+The first observable equivalence error was `jvmcontract: Not a directory (os error 20)`.
+Both [launch records](../../examples/tools/targets/runtime.py#L2144) give the original Maven
+JARs directly to `--before` and `--after`, 25 entries each. The process did not report the
+offending path. Keep this as an execution problem. Retry those two tasks only once the
+numbered route demonstrably handles these exact two archive deployments. No change to dispatch
+or substitution of a standalone compilation was made. The original
+[oracle](../../examples/105-commons-numbers-223-pow-of-minus-two-to-the-31/controls/oracle.py)
+agreed on all 75 probes for both versions on JDKs 21 and 25, including `ArithmeticException`
+on the parent and −2147483648 on the fix at the registered exception to equivalence.
+
+### Decisions and costs
+
+Four of five priorities received decisions on every non-mutation claim. Six strict
+establishments are new at this scope, across R02, R03, R04 and R05. R01 remains open on both
+sides. No new priority refutation was established. The existing R02 parent refutation was reused.
+The two Spring controls retain unqualified formal outcomes even though the JVM reproduced both
+mutations. No claim earned credit from a JVM contradiction, an assumed gap or a narrowed input.
+The G01 regression reached the verifier command but produced no checker outcome. We count the
+two failed equivalence launches separately from checker starts.
 
 | Group | Original cases | Eligible cases | Registered | Reached checker | Completed cases | New proof starts on claims | Established | Refuted | Open after start |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | R | 5 | 5 | 5 | 5 | 5 | 8 of 9 | 6 | 0 | 2 |
-| G | 4 | 4 | 4 | 3 | 3 | 7 of 11 | 6 | 1 | 0 |
+| G | 4 | 4 | 4 | 4 | 3 | 9 of 11 | 7 | 2 | 0 |
 | S | 12 | 12 | 12 | 0 | 0 | 0 of 50 primary | 0 | 0 | 0 |
 
 R02 parent is the ninth priority claim. Its earlier refutation needed only fresh JVM replay.
 R03 finite membership on each side counts as a separate original claim. The two R mutations
 and G03 wrong-array, weak and G04 extra-write controls are separate from these denominators.
-The first four G01 tasks remain in the denominator. Durations in the roster are seconds.
+A completed case has all its non-mutation claims attempted or already answered.
+All 9 priority claims and 11 regression claims were registered. Eight and eleven respectively
+were eligible for a new proof. Every checker start has a terminal result. The five separate
+controls reached the checker, with one refutation and four open results. The Jackson gate also
+ran three pairs of point checks. R01 hit the same blockers on all four, and R02 passed both.
+The original #1698 hold still applies to the original assessment only.
+
+| Jobs through this checkpoint | Starts | Elapsed s | Preparation s | Steps s | Step CPU s | Largest step memory, bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Product, including the failed fingerprint | 2 | 327 | 324.4 | 0.6 | 0.1 | 23,838,720 |
+| Supplemental setup, including resolutions and both pins | 18 | 1,796 | 1,398.3 | 387.9 | 310.8 | 2,372,444,160 |
+| Stage 2, including project reviews and controls | 14 | 1,246 | 860.6 | 359.6 | 386.1 | 996,167,680 |
+
+This excludes the earlier setup handoff and its one pin. Three linked recoveries addressed the
+solver mount, pin metadata and Maven preparation. The two model readbacks for R04 repeated no
+proof. Recorded checker time was 48.404 s for the priority tasks and 8.291 s for the regressions,
+including the numbered mutation controls. Jackson point checks added 0.392 s. Z3 time is included
+in the job totals and unknown separately. Numbered JVM controls took 2.096 and 1.567 s respectively.
+A separate duration for every individual model replay is unavailable. In R05 the optional
+`records/controls.json` preview ends at 524,288 bytes. The complete `records/execution.json`
+and the driver's stdout agree for all 5,578 selectors. The audit uses the complete pair.
+
+Durations in the roster are seconds.
 Job costs sum elapsed times across parallel workers, including preparation. Step CPU and
 peak memory are runner measurements. Solver time is available separately for the native
 numbered attempts. No per-agent spend metric was available. The `unresolved` list provides
