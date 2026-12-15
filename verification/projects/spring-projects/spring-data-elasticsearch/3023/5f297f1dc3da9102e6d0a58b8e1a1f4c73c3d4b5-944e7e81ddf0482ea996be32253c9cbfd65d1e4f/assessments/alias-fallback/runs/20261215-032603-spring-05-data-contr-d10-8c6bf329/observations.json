@@ -1,0 +1,103 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "3e99dc8abc51b6808ebbc3cbcc97417142043b6e3b756d22dd0f20c84f000c57",
+  "runtimeSha256": "778ed8e5f64038615d04bfd004126510b5d1e33d33d200e952fa2b331241673a",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/MappingFixture.java": "b10638bcc8b42329423173dfa08aceb0ce6e2b3628ff4d3e4b6c059bcabb1382",
+    "caller/PublicCaller.java": "2813165f150dd840df4963a50ac153e1c3e9257fd92ebd6aa2a42a4efc2b3390"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "MappingFixture.class": "46a95ec125967fe37c767912b89c72d173944f161e04df2e4c9c2a157bc6d47a",
+        "PublicCaller$Ordinary.class": "35f65912102fd98e210649dcc9525db186e6c647171354cd34e119618b3fc1ac",
+        "PublicCaller$Script.class": "051f50c21166d497ee64c4568e2c5fcf6f7c506fbcff7e9cbcab712080997a7c",
+        "PublicCaller.class": "bcc7eac1cdc89a90b8a54674d355d9021b17615bdb2efa9701b88c5f88c4fc80",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "D10.F1",
+          "outcome": {
+            "return": "contains=false, get=[bronze], ordinary=\"bronze\", scripted=null, plain=\"ok\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D10.F2",
+          "outcome": {
+            "return": "contains=false, get=[copper], ordinary=\"copper\", scripted=null, plain=\"ok\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D10.F3",
+          "outcome": {
+            "return": "contains=false, get=null, ordinary=\"\", scripted=\"\", plain=\"ok\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D10.F4",
+          "outcome": {
+            "return": "contains=true, get=silver, ordinary=\"silver\", scripted=null, plain=\"ok\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D10.F5",
+          "outcome": {
+            "return": "contains=false, get=[bronze], ordinary=\"bronze\", scripted=\"gold\", plain=\"ok\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D10.F1",
+          "outcome": {
+            "return": "contains=false, get=[bronze], ordinary=\"bronze\", scripted=\"bronze\", plain=\"ok\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D10.F2",
+          "outcome": {
+            "return": "contains=false, get=[copper], ordinary=\"copper\", scripted=\"copper\", plain=\"ok\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D10.F3",
+          "outcome": {
+            "return": "contains=false, get=null, ordinary=\"\", scripted=\"\", plain=\"ok\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D10.F4",
+          "outcome": {
+            "return": "contains=true, get=silver, ordinary=\"silver\", scripted=\"silver\", plain=\"ok\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D10.F5",
+          "outcome": {
+            "return": "contains=false, get=[bronze], ordinary=\"bronze\", scripted=\"gold\", plain=\"ok\""
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
