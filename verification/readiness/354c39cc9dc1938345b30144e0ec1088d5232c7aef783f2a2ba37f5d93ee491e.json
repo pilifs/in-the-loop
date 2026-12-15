@@ -1,0 +1,63 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "Read registered fixtures and toolchains only."
+  },
+  "view": {
+    "env": "BACKLOG_23_VIEW"
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "s07: numbered-inputs (readable)",
+  "consumer": "s07",
+  "describes": {
+    "batch": "backlog-23-numbered",
+    "case": "s07",
+    "project": "https://github.com/apache/commons-io.git",
+    "revisions": {
+      "fix": "e806e6b5926993ec6348a78542b1e1377a765e88",
+      "parent": "cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0"
+    },
+    "task": "numbered-inputs"
+  },
+  "level": "readable",
+  "repositories": [
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-parent/commons-io-2.23.0-SNAPSHOT.jar",
+      "sha256": "acc7044d601b86f4366548c519ddbd86fe2d5b73322478b3ab5a2e6235c1455b"
+    },
+    {
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-fix/commons-io-2.23.0-SNAPSHOT.jar",
+      "sha256": "82a92fb64d84989329ddb93f6df0b470c612fd17ec3f6b43defb7144377adfcc"
+    },
+    "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+    {
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/backlog-23-numbered/input-lock.json",
+    "entries": [
+      "revision:commons-io@cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0",
+      "revision:commons-io@e806e6b5926993ec6348a78542b1e1377a765e88",
+      "tool:jdk-17"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "Open exact pins and declared inputs",
+        "run": "set -e\ntest -d \"$HOME/.sdkman/candidates/java/17.0.21.0+9-tem\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-parent/commons-io-2.23.0-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-fix/commons-io-2.23.0-SNAPSHOT.jar\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" cat-file -e e806e6b5926993ec6348a78542b1e1377a765e88^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" cat-file -e cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0^{commit}"
+      }
+    ]
+  },
+  "outputs": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m"
+  }
+}

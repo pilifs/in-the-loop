@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7",
+  "title": "decoder-control · Verify the text and EOF distinction and the deliberately faulty reader on JDK 21. No new proof.",
+  "description": "Verify the text and EOF distinction and the deliberately faulty reader on JDK 21. No new proof. Preserve original controls and record first blockers by task.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-mirrors",
+    "row": "decoder-control",
+    "work": "8d1954a7b70f45e483e448f431a557133986281ab3d6c4a598ebd05ce54dd790"
+  },
+  "submitted": {
+    "at": "2026-12-15T10:04:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "1m",
+    "timeout": "6m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Original controls and frozen strict tasks",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-backlog-stages-2-3/decoder/readback.py"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/runs/decoder-control"
+  ]
+}

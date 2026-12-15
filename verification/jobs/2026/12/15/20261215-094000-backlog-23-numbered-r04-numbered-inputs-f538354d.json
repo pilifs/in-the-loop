@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d",
+  "title": "r04: numbered-inputs on the prepared inputs",
+  "description": "A task of the setup backlog-23-numbered (request verification/setups/backlog-23-numbered/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1c1a72dd7907f39e3f6e941e489b7c40d02cd94a33f7bacaa1f4021947d8ad68.json at the level readable, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "backlog-23-numbered"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level readable",
+  "case": "r04",
+  "batch": {
+    "id": "backlog-23-numbered",
+    "row": "r04-numbered-inputs",
+    "work": "f538354d610a51eb8ec1052ec7f32bcf6c04cd6e583e8d05317f6b2b3f435859"
+  },
+  "submitted": {
+    "by": "proof-backlog-stages-2-3 domain",
+    "at": "2026-12-15T09:40:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "1c1a72dd7907f39e3f6e941e489b7c40d02cd94a33f7bacaa1f4021947d8ad68"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Open exact pins and declared inputs",
+      "run": "mkdir -p verification/setups/backlog-23-numbered/out/r04/numbered-inputs && export ITL_READINESS_OUT=\"$PWD/verification/setups/backlog-23-numbered/out/r04/numbered-inputs\" && set -e\ntest -d \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"\ntest -d \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/7d/7d789153c82b2225f640261b2644fb60decafc6d5c01b9386f3e4e978231f46c\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/9d/9d56d08d322314793842355b79f860adad3688c6035ef9eded63fd9a0d29c489\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/cf/cfb42af01d4796e567f0e64be439712551e0909f576ecae61dacf502f6b1a3e8\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/f7/f7422de77287703879f04ad32df4fe8e24eee882654da34cd10121aaca1ef6aa\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" cat-file -e 27bfcbbc823897169942ddc9a9ff9538486426c5^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" cat-file -e db9a10bf3524923e8cd5be3f2b847002b8289f75^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" cat-file -e b1280ffeaaa3d666606fbe92f34219303fa5bbd7^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" cat-file -e 83c6d100950221189d5d6001d3b2e806213f3a98^{commit}",
+      "phase": "build"
+    }
+  ],
+  "outputs": []
+}
