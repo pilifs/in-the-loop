@@ -43376,6 +43376,24 @@ change `qmkyqwtzprzo` · [log `1cc7e58c6c38`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261215-010323-resolve-18f5cac7bc84-d04-build-the-jars: failed: 1 failed step(s) in 19m47s, peak 2.4 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Collected by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.
 
+### Record verification results for 1 job(s)
+
+change `mssrnwstvyps` · [log `1cc7e58c6c38`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1cc7e58c6c3802ab81b254ef9ac5a9a9a6a998d94867dc84e85129dca23571a5.jsonl.gz)
+
+Outputs applied for 1 of the 1 job(s). 20261215-010323-resolve-e4a9536c96d9-d05-build-the-jars: passed: 1 passed step(s) in 16m50s, peak 2.3 GiB (estimated 30m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.
+
+### Record verification results for 4 job(s)
+
+change `zouvvvqyztru` · [log `1cc7e58c6c38`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1cc7e58c6c3802ab81b254ef9ac5a9a9a6a998d94867dc84e85129dca23571a5.jsonl.gz)
+
+Outputs applied for 4 of the 4 job(s). 20261215-010323-resolve-002f936aa5fe-d03-build-the-jars: passed: 1 passed step(s) in 25m48s, peak 2.6 GiB (estimated 30m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261215-010323-resolve-4bde3ec916a0-d10-build-the-jars: passed: 1 passed step(s) in 25m46s, peak 2.5 GiB (estimated 30m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261215-010323-resolve-b757d6487270-d06-build-the-jars: passed: 1 passed step(s) in 25m54s, peak 2.4 GiB (estimated 30m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261215-010323-resolve-c256ac187dfe-d07-build-the-jars: passed: 1 passed step(s) in 26m01s, peak 3.3 GiB (estimated 30m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.
+
+### Record verification results for 4 job(s)
+
+change `kslusoooklvs` · [log `1cc7e58c6c38`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1cc7e58c6c3802ab81b254ef9ac5a9a9a6a998d94867dc84e85129dca23571a5.jsonl.gz)
+
+Outputs applied for 3 of the 4 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261215-010323-resolve-09163a30e1f1-d08-build-the-jars: failed: 1 failed step(s) in 26m30s, peak 3.1 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed 20261215-010323-resolve-2129c0796118-d01-build-the-jars: passed: 1 passed step(s) in 29m06s, peak 2.7 GiB (estimated 30m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261215-010323-resolve-3ec7efccd615-d02-build-the-jars: passed: 1 passed step(s) in 28m42s, peak 2.2 GiB (estimated 30m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261215-010323-resolve-5655c28e9cdd-d09-build-the-jars: passed: 1 passed step(s) in 29m04s, peak 2.5 GiB (estimated 30m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/1cc7e58c6c3802ab81b254ef9ac5a9a9a6a998d94867dc84e85129dca23571a5.jsonl.gz) has every step in between: reasoning, tool calls and their results.
