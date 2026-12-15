@@ -10,6 +10,8 @@ from unittest import mock
 
 import brief_queue
 import commit_writer
+import families
+import landing
 import queue_state
 import run_common
 import single_run
@@ -110,6 +112,57 @@ class Gates(unittest.TestCase):
             done_whole = writer_runs.finish(f.authority, f.root, True, None, self.fail)
             self.assertEqual(done_whole["receipt"]["run"], "whole-run")
             self.assertEqual(journal.call_count, 2)
+
+    @cost("tool")
+    def test_parked_empty_interruption_yields_to_a_previously_blocked_start(self):
+        f = self.f
+        folder = f.root.parent / "shared"
+        f.jj("workspace", "add", "--name", "shared", "-r", f.base, str(folder))
+        run = single_run.Run(f.root, "domain")
+        active = {"name": "later", "state": "domain", "done": ["domain-start"], "runs": {"domain": run.name}}
+        waiting = {**queue_state.new_entry("first"), "problem": "domain-start: " + landing.unlanded_workspace("shared")}
+        data = {"entries": [waiting, active], "families": {"active": "later"},
+                "defaults": {"setup": "none", "review": "none", "workspace": "shared"}}
+        families.park(data, "later", {"landed": "first"}, by="watcher", at="now")
+        families.ask_next(data, "first")
+        payload = {"run": run.name, "leg": "1", "phase": "domain", "entry": "later",
+                   "memberGeneration": 0, "parent": f.base}
+        with f.authority.ledger() as ledger:
+            ledger.issue("test-repository", "intent", "ContinueRun", "run/domain", payload, [])
+            ledger.answer("intent", "started", {})
+        run.update(session="session", workspace="shared", folder=str(folder), startRevision=f.base,
+                   launchIntent="intent", memberGeneration=0, legs=[{}], stopAsked={"now": True, "leg": 1},
+                   loop={"ended": "now", "status": 130, "launchIntent": "intent"})
+
+        def select():
+            return families.select(f.root, data, brief_queue, now="now")
+
+        self.assertIsNone(select())  # no terminal receipt
+        with mock.patch.object(writer_runs, "release_host_budget"):
+            writer_runs.ended(f.authority, run, "intent", 130)
+        self.assertFalse(writer_runs.confirmed_stop(f.authority, run, {**active, "generation": 1}))
+        with mock.patch.object(writer_runs, "_live_controller_pid", return_value=1234):
+            self.assertIsNone(select())
+        with mock.patch.object(writer_runs, "_loop_lock_held", return_value=True):
+            self.assertIsNone(select())
+        (folder / "lib/a.txt").write_text("unfinished")
+        self.assertIsNone(select())
+        (folder / "lib/a.txt").write_text("one\n")
+        with mock.patch.object(landing, "merged_in", return_value=False):
+            self.assertIsNone(select())
+            self.assertEqual(families.stand(f.root, data, waiting, brief_queue), "person")
+        self.assertEqual(families.stand(f.root, data, waiting, brief_queue), "startable")
+        other = {**waiting, "problem": "domain-start: invalid settings"}
+        self.assertEqual(families.stand(f.root, data, other, brief_queue), "person")
+        self.assertEqual(select()["to"], "first")
+        self.assertEqual(brief_queue.lane(data), [waiting])
+        self.assertEqual(active["done"], ["domain-start"])
+        self.assertIn("parked", writer_runs._parked_restart(data, active, run, "domain"))
+        families.unpark(data, "later")
+        self.assertIn("parked", writer_runs._parked_restart(data, active, run, "domain"))
+        data["families"]["active"] = "later"
+        self.assertIsNone(writer_runs._parked_restart(data, active, run, "domain"))
+        self.assertEqual(families.stand(f.root, data, active, brief_queue), "landing")
 
     @cost("tool")
     def test_dead_domain_must_match_the_selected_controller_and_have_a_free_loop_lock(self):

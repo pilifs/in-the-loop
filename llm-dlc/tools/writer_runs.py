@@ -385,6 +385,16 @@ def check_review_workspace(authority, folder, selection):
         raise WriterError("review workspace changed since the domain head was selected")
 
 
+def _parked_restart(data, entry, run, phase):
+    """A suspended domain must wait for its family before reusing the shared checkout."""
+    if (phase == "domain" and entry and not entry.get("project")
+            and entry.get("runs", {}).get("domain") == run.name and run.read().get("stopAsked")):
+        import families
+        if families.key_of(entry) in families.parks(data):
+            return f"{run.name} is explicitly parked until its family is released"
+        return families.refusal(data, entry, "continuing the stopped domain")
+
+
 def register(authority, services, run, args, *, extra=None, generation=None, dependency=None):
     record = run.read()
     data = queue_state.read(run.root)
@@ -392,6 +402,8 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     if (record.get("queue") or {}).get("phase") == "final" and record.get("session") and queue != record["queue"]:
         raise WriterError("the final review must keep its original handover")
     entry = next((row for row in data.get("entries", []) if row.get("name") == queue.get("entry")), {})
+    if why := _parked_restart(data, entry, run, queue.get("phase")):
+        raise WriterError(why)
     final = queue.get("phase") == "final"
     if final and not entry:
         raise WriterError("a final review needs the active brief")
@@ -669,6 +681,8 @@ def blocked(authority, ledger, run, command):
             return "member generation or selected parent changed"
     data = queue_state.read(run.root)
     entry = next((r for r in data.get("entries", []) if r["name"] == payload.get("entry")), None)
+    if why := _parked_restart(data, entry, run, payload.get("phase")):
+        return why
     if (
         data.get("hold")
         or entry
@@ -950,6 +964,34 @@ def _started_leg_alive(run, cmd):
         return False
     pid = (cmd.get("answer") or {}).get("pid")
     return bool(isinstance(pid, int) and pid > 0 and run_common.alive(pid))
+
+
+def confirmed_stop(authority, run, entry):
+    """Require the selected leg's explicit interruption, its durable end and an idle controller."""
+    data = run.read()
+    intent, loop = data.get("launchIntent"), data.get("loop") or {}
+    stop, leg = data.get("stopAsked") or {}, len(data.get("legs") or [])
+    generation = entry.get("generation") or 0
+    if (not intent or not leg or not stop.get("now") or stop.get("leg") != leg
+            or loop.get("launchIntent") != intent or not loop.get("ended") or loop.get("status") != 130
+            or not data.get("endedLegReceipt") or data.get("memberGeneration") != generation
+            or run.running() or _loop_lock_held(run)):
+        return False
+    with authority.ledger() as ledger:
+        if ledger.selected("run/" + run.name)["command"] != intent:
+            return False
+        command = ledger.command(intent)
+    if not command or command["kind"] != "ContinueRun" or command["state"] != "completed":
+        return False
+    payload, end = command["payload"], command["answer"] or {}
+    return (payload.get("phase") == "domain" and payload.get("entry") == entry["name"]
+            and payload.get("run") == end.get("run") == run.name
+            and payload.get("parent") == data.get("startRevision")
+            and payload.get("memberGeneration") == end.get("memberGeneration") == generation
+            and payload.get("leg") == end.get("leg") == str(leg)
+            and end.get("kind") == "AgentLegEnded" and end.get("cause") == intent
+            and end.get("id") == data["endedLegReceipt"] and end.get("outcome") == "stopped"
+            and end.get("status") == 130 and not _live_controller_pid(run, command))
 
 
 def reconcile_domain(authority, run, entry):

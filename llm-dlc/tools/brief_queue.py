@@ -2090,6 +2090,26 @@ def run_state(root: Path, name: str) -> str:
     return "running" if run.running() else "stopped"
 
 
+def parked_domain_idle(root: Path, entry: dict, name: str) -> bool:
+    """An explicit park can defer a stopped, untouched domain without consuming its landing."""
+    import sqlite3
+    import writer_runs
+    from writer_workspace import configured, jj
+
+    try:
+        run = single_run.Run(root, name)
+        record = run.read()
+        workspace, base = record.get("workspace"), record.get("startRevision")
+        if (not workspace or not base or record.get("landed") or (record.get("queue") or {}).get("watcherLanding")
+                or not (authority := configured(root)) or not writer_runs.confirmed_stop(authority, run, entry)):
+            return False
+        folder = Path(jj(root, "workspace", "root", "--name", workspace))
+        return (str(folder) == record.get("folder") and not run_common.loops_in(folder)
+                and _review_parents(folder) == [base] and landing.merged_in(root, workspace))
+    except (Problem, run_common.Problem, OSError, ValueError, sqlite3.Error):
+        return False
+
+
 def _review_parents(folder: Path) -> list[str]:
     """A skip or waiver requires positive evidence of a clean, single-parent workspace."""
     diff = run_common.jj(folder, "diff", "-r", "@", "--name-only")

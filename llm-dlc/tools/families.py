@@ -404,7 +404,8 @@ def stand(root, data: dict, entry: dict, api) -> str:
         if str(entry.get("problem") or "").startswith("domain-start:"):
             return "person"   # the return itself failed; a problem of an earlier step that has since gone through is not it
         return (waits.get("blocked") or {}).get("kind") or "startable"
-    due = next((n for n in api.steps_of(api.effective(data, entry)) if n not in entry.get("done", [])), None)
+    settings = api.effective(data, entry)
+    due = next((n for n in api.steps_of(settings) if n not in entry.get("done", [])), None)
     if due is None:
         return "queue-step"
     if due.endswith("-land"):
@@ -417,6 +418,10 @@ def stand(root, data: dict, entry: dict, api) -> str:
             return attention_actor(att)
         if entry.get("waiting"):
             return "jobs"
+        if (due == "domain-land" and run and key_of(entry) == active(data) and key_of(entry) in parks(data)
+                and not entry.get("project") and not entry.get("runs", {}).get("review")
+                and settings.get("review") == "none" and api.parked_domain_idle(root, entry, run)):
+            return "watcher"  # suspended until its turn returns, with no work to land
         if due == "setup-land" and run and not entry.get("project"):
             if wait_stand := _setup_batch_stand(root, run):
                 return wait_stand
@@ -425,7 +430,8 @@ def stand(root, data: dict, entry: dict, api) -> str:
         if api.generator_wait(root, entry):
             return "generator"
         if entry.get("problem") and not entry.get("project"):
-            return "person"   # a brief's start that failed names what a person fixes; a case's is the dispatcher's to retry
+            if not api.landing.start_obstruction_cleared(root, due, settings.get("workspace"), entry["problem"]):
+                return "person"
         if entry.get("project") and not has_begun(entry) and api.rounds.unreleased(data, entry):
             return "unreleased"   # its round's release is the queue's to finish: a moment, or a stall (blocked)
         if entry.get("project") and api.proof_line.held_for_scope(data, entry)[0]:
