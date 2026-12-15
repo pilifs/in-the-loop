@@ -42,6 +42,81 @@ class ReviewPreparation(unittest.TestCase):
                              project_pr.folder(pair) / member)
             self.assertIsNone(review_preparation.delivered_run_member(pair, successor, "different", source / member))
 
+    def test_key_only_reassessment_freezes_the_original_resolver_and_reopens_legacy_inputs(self):
+        import shutil
+        import writer_reviews
+        from commit_writer import WriterError
+
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        root, key, job = tmp / "repo", "1" * 64, "20261207-000000-resolver"
+        pair = {"url": "https://github.com/fixture/project/pull/7", "entry": "again",
+                "assessment": "again", "before": "a"*40, "after": "b"*40, "setup": {"case": "sample"}}
+        case = project_pr.folder(pair)
+        original = case.parents[1]
+        revisions = {"parent": pair["before"], "fix": pair["after"]}
+        path = "verification/readiness/receipts/" + key + ".json"
+        plan = {"url": pair["url"], "revisions": revisions, "registeredResolution": {"key": key},
+                "route": {"runtimeReceipt": key}, "assessment": "again"}
+        receipt = {"key": key, "level": "builds", "state": "ready", "bundle": {"digest": "c"*64},
+                   "rounds": [{"result": "passed"}], "operation": {"describes": {"case": "sample", "revisions": revisions}},
+                   "lock": "locked", "offline": {"outputs": ["library"]}, "resolvedBy": {"job": job}}
+        write(root / path, receipt)
+        extra = {"key": key, "job": job, "receipt": path, "sha256": review_preparation.sha(root / path)}
+        resolver = root / "verification/results/2026/12/07" / job / "result.json"
+        write(resolver, {"id": job, "sourceCommit": "d"*40, "status": "passed",
+                         "outputs": [{"path": path, "sha256": extra["sha256"], "bytes": (root / path).stat().st_size}]})
+        prior_plan = {"url": pair["url"], "revisions": revisions, "route": {"runtimeReceipt": extra}}
+        write(root / original / "plan.json", prior_plan)
+        projection = project_review._runtime_projection(root, pair, prior_plan, {"jobs": []})
+        write(root / original / "runtime-setup.json", projection)
+        write(root / case / "runtime-setup.json", projection)
+        write(root / case / "comparison.json", pair)
+        write(root / case / "plan.json", plan)
+        write(root / case / "handoff.json", {"runtime": path})
+        old = review_preparation.freeze(root, pair, {"jobs": []}, tmp / "old", legacy_runtime=True)
+        snap = writer_reviews.read(old / "input.json")
+        self.assertNotIn(job, snap["receipts"])
+
+        def materialize(authority, rev, paths, dest):
+            self.assertEqual(rev, "original-source")
+            for rel in paths:
+                src = root / rel
+                if src.is_dir():
+                    shutil.copytree(src, dest / rel)
+                elif src.is_file():
+                    (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(src, dest / rel)
+
+        with mock.patch.object(writer_reviews.writer_outputs, "materialize", materialize):
+            restored = writer_reviews._recover_runtime(None, "original-source", snap, plan, tmp / "restore")
+            self.assertEqual(project_review._runtime_projection(restored, pair, plan, snap["view"]), projection)
+            with self.assertRaisesRegex(WriterError, "not bound"):
+                writer_reviews._recover_runtime(None, "original-source", dict(snap, externalInputs={}), plan, tmp / "missing")
+            with self.assertRaisesRegex(WriterError, "not bound"):
+                writer_reviews._recover_runtime(None, "original-source", dict(snap, files={}), plan, tmp / "unbound")
+            self.assertEqual(writer_reviews.read(old / "input.json"), snap)
+        fresh = review_preparation.freeze(root, pair, {"jobs": []}, tmp / "fresh")
+        new = writer_reviews.read(fresh / "input.json")
+        self.assertIsNone(writer_reviews._recover_runtime(None, "unused", new, plan, tmp / "unused"))
+        self.assertEqual(new["plan"], snap["plan"])
+        self.assertEqual(new["receipts"][job]["receipt"], projection["jobReceiptSha256"])
+        self.assertEqual(new["receipts"][job]["outputs"][path], extra["sha256"])
+        with self.assertRaisesRegex(project_pr.Problem, "registered resolution"):
+            project_review._runtime_projection(root, pair, dict(plan, registeredResolution={"key": "0"*64}), snap["view"])
+        with self.assertRaisesRegex(project_pr.Problem, "qualify"):
+            project_review._runtime_projection(root, dict(pair, setup={"case": "other"}), plan, snap["view"])
+        write(root / original / "runtime-setup.json", dict(projection, outputs=["different"]))
+        with self.assertRaisesRegex(project_pr.Problem, "projection"):
+            project_review._runtime_projection(root, pair, plan, snap["view"])
+        resolver.unlink()
+        (root / path).unlink()
+        self.assertEqual(project_review._runtime_projection(fresh / "tree", pair, plan, new["view"]), projection)
+        prior_bytes = json.dumps(dict(reversed(list(projection.items())))).encode()
+        record = tmp / "existing.json"
+        record.write_bytes(prior_bytes)
+        project_review._write_review_record(record, projection)
+        self.assertEqual(record.read_bytes(), prior_bytes)
+
     def test_queued_null_then_collected_receipt_and_retried_private_render(self):
         with tempfile.TemporaryDirectory() as tmp:
             scratch = Path(tmp)

@@ -441,6 +441,12 @@ new note in the same attestation as the prepared files. Admission checks each in
 A scoped phase can add evidence for its own pinned case only. The collector describes job execution in the batch subject.
 [Review subjects](llm-dlc/tools/review_history.py) use the existing assessment grades and identify
 record updates that leave the evidence and conclusions unchanged.
+A reassessment can name the original comparison's supplemental runtime by its registered key.
+[Preparation](llm-dlc/tools/review_preparation.py) pins the original descriptor, projection and resolver
+receipt. Older deliveries can recover these from their recorded Git revision only when the frozen
+assessment already binds the same runtime and readiness bytes. The publisher rechecks the resolver,
+pair, case, output digests and offline result before accepting the review. A matching review retains
+its original bytes.
 [Review publication](llm-dlc/tools/writer_reviews.py) · [Generated files](llm-dlc/tools/writer_projections.py)
 
 A private producer can request a collected result with `submit --use-result JOB`.

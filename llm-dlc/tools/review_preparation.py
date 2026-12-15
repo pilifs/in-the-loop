@@ -3,7 +3,6 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 import hashlib
 import json
-import json
 import os
 from pathlib import Path
 import re
@@ -104,6 +103,41 @@ def git_root(directory):
     return (_repository.get() or roots[-1]) if roots and directory.resolve() == roots[0] else directory
 
 
+def runtime_paths(pair, plan):
+    """A key-only registration inherits the original comparison's supplemental runtime."""
+    key = (plan.get("route") or {}).get("runtimeReceipt")
+    if not isinstance(key, str):
+        return ()
+    registered = plan.get("registeredResolution")
+    if (not re.fullmatch(r"[a-f0-9]{64}", key) or not pair.get("assessment")
+            or not isinstance(registered, dict) or registered.get("key") != key):
+        raise Problem("a runtime receipt key needs the same registered resolution on a reassessment")
+    original = folder({k: v for k, v in pair.items() if k != "assessment"})
+    if folder(pair).parent.parent != original:
+        raise Problem("runtime receipt has no original pinned comparison")
+    return original / "plan.json", original / "runtime-setup.json"
+
+
+def runtime_descriptor(root, pair, plan):
+    from project_evidence import load, within
+    extra = plan["route"]["runtimeReceipt"]
+    paths = runtime_paths(pair, plan)
+    if paths:
+        previous = load(within(root, str(paths[0])))
+        descriptor = (previous.get("route") or {}).get("runtimeReceipt")
+        if (not isinstance(descriptor, dict) or descriptor.get("key") != extra
+                or previous.get("revisions") != plan["revisions"] or previous.get("url") != pair["url"]
+                or descriptor.get("receipt") != f"verification/readiness/receipts/{extra}.json"):
+            raise Problem("runtime receipt differs from the original comparison")
+        extra = descriptor
+    if not isinstance(extra, dict) or not all(isinstance(extra.get(k), str) and extra[k]
+                                               for k in ("key", "job", "receipt", "sha256")):
+        raise Problem("incomplete runtime receipt descriptor")
+    if paths and not re.fullmatch(r"[0-9]{8}-[0-9]{6}-[A-Za-z0-9._-]+", extra["job"]):
+        raise Problem("invalid runtime resolver job")
+    return extra
+
+
 def qualification_inputs(root, plan):
     """Transitive setup and caller references consumed by a registered receipt qualifier."""
     extra = []
@@ -179,13 +213,13 @@ def new_private_directory(path):
         raise
 
 
-def freeze(root, pair, view, dest):
+def freeze(root, pair, view, dest, *, legacy_runtime=False):
     """Pin the assessment, its plan, history, receipt bytes and retained outputs before rendering."""
     with new_private_directory(dest):
-        return _freeze(root, pair, view, dest)
+        return _freeze(root, pair, view, dest, legacy_runtime=legacy_runtime)
 
 
-def _freeze(root, pair, view, dest):
+def _freeze(root, pair, view, dest, *, legacy_runtime=False):
     from project_evidence import JobOutput, load, within, write
     import project_plan
     root = root.resolve()
@@ -218,6 +252,14 @@ def _freeze(root, pair, view, dest):
     docs = [pair, plan, *qualification_inputs(root,plan)]
     if (case / "handoff.json").is_file():
         docs.append(load(case / "handoff.json"))
+    runtime = None
+    if not legacy_runtime and (prior := runtime_paths(pair, plan)):
+        runtime = runtime_descriptor(root, pair, plan)
+        ids.add(runtime["job"])
+        docs.append(runtime)
+        for path in prior:
+            within(root, str(path))
+            references[str(path)] = sha(localize(root, tree, path))
     referenced_paths = set(input_paths(docs))
     for path in sorted(referenced_paths):
         if not path.is_relative_to(rel) and (root / path).is_file():
@@ -228,7 +270,10 @@ def _freeze(root, pair, view, dest):
                 ids.update(referenced_jobs(target.read_bytes()))
     rows = []
     receipts = {}
-    for item in view.get("jobs", []):
+    candidates = list(view.get("jobs", []))
+    if runtime and not any(j["id"] == runtime["job"] for j in candidates):
+        candidates.append({"id": runtime["job"], "state": "collected", "result": {"where": "collected"}})
+    for item in candidates:
         belongs = bool(pair.get("entry")) and item.get("case") == pair["entry"]
         if item["id"] not in ids and not belongs:
             rows.append({k: item[k] for k in ("id", "state", "why", "result", "case") if k in item})
@@ -256,6 +301,8 @@ def _freeze(root, pair, view, dest):
             receipts[row["id"]] = {"source": evidence.receipt["sourceCommit"], "receipt": sha(target), "outputs": payloads}
             row["result"] = {**location, "where": "collected"}
         rows.append(row)
+    if runtime and runtime["receipt"] not in receipts.get(runtime["job"], {}).get("outputs", {}):
+        raise Problem("supplemental runtime needs its collected resolver output")
     snapshot = {"schema": "project-review-input/v1", "root": str(root), "pair": pair, "view": {"jobs": rows},
                 "assessment": pair.get("assessment"), "plan": sha(case / "plan.json"),
                 "planRevision": project_plan.in_force(case)["revision"], "externalInputs": references,
@@ -279,13 +326,13 @@ def input_identity(record):
     return hashlib.sha256(json.dumps(facts, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def prepare(frozen, destination, *, repository=None):
+def prepare(frozen, destination, *, repository=None, runtime_root=None):
     """Reopen a frozen input. Failure leaves both that input and the visible review available for retry."""
     with new_private_directory(destination):
-        return _prepare(frozen, destination, repository=repository)
+        return _prepare(frozen, destination, repository=repository, runtime_root=runtime_root)
 
 
-def _prepare(frozen, destination, *, repository=None):
+def _prepare(frozen, destination, *, repository=None, runtime_root=None):
     import project_review
     from project_evidence import JobOutput, load, write
     record = load(frozen / "input.json")
@@ -314,7 +361,8 @@ def _prepare(frozen, destination, *, repository=None):
                 raise Problem("frozen job output changed")
     case = localize(source, destination, rel, directory=True)
     with reading(destination, source, Path(record["root"]), repository=repository):
-        review = project_review.render_candidate(destination, pair, record["view"])
+        options = {"runtime_root": runtime_root} if runtime_root is not None else {}
+        review = project_review.render_candidate(destination, pair, record["view"], **options)
         validate_members(case, review)
     declared = {Path(path).relative_to(rel).as_posix() for receipt in record["receipts"].values()
                 for path in receipt["outputs"] if Path(path).is_relative_to(rel)}

@@ -13,28 +13,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-15T02:01:02.145Z",
-  "duration_seconds": 1419312,
+  "ended": "2026-12-15T02:27:31.932Z",
+  "duration_seconds": 1420902,
   "stats": {
-    "turns": 98,
-    "api_calls": 4788,
-    "tool_calls": 9545,
-    "tool_errors": 223,
+    "turns": 99,
+    "api_calls": 4870,
+    "tool_calls": 9685,
+    "tool_errors": 224,
     "compactions": 11,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 11573022,
-      "output_tokens": 1919527,
-      "cache_read_input_tokens": 1412876942,
+      "input_tokens": 11647822,
+      "output_tokens": 1947300,
+      "cache_read_input_tokens": 1448293650,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4831,
-    "exec": 4460,
+    "Bash": 4895,
+    "exec": 4532,
     "wait": 164,
     "apply_patch": 49,
-    "followup_task": 11,
+    "followup_task": 15,
     "sleep": 10,
     "send_message_to_user_async": 8,
     "request_user_input_async": 6,
@@ -42,8 +42,6 @@
     "send_message": 2
   },
   "files_touched": [
-    "llm-dlc/tools/redaction_rules.py",
-    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -74,6 +72,8 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
+    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-history-implementation-plan.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
@@ -239,24 +239,24 @@
     {
       "index": 11,
       "started": "2026-12-14T23:13:23.450Z",
-      "ended": "2026-12-15T02:01:02.145Z",
-      "turns": 5,
-      "api_calls": 411,
+      "ended": "2026-12-15T02:27:31.932Z",
+      "turns": 6,
+      "api_calls": 493,
       "usage": {
-        "input_tokens": 804222,
-        "output_tokens": 109949,
-        "cache_read_input_tokens": 104111758,
+        "input_tokens": 879022,
+        "output_tokens": 137722,
+        "cache_read_input_tokens": 139528466,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 388654
+      "peak_context_tokens": 458020
     }
   ],
   "log": {
-    "sha256": "41469a6e032591a59da94fc2461feb3b3b87fbeba2e709d7d4534e2d7a5ac06a",
-    "bytes": 51814303,
-    "lines": 36352,
+    "sha256": "47d5551b81f68b6218dd6f2ffe19edd1cfc79978dcb15edb8121f8c25972e4f8",
+    "bytes": 52525465,
+    "lines": 37007,
     "gzip_bytes": null,
-    "cutId": "f5f489c71e6ce7f15b37de46a0117d607d01887a2d05976bf5b1611b78ba61c5",
+    "cutId": "7b989c3ef7ba592763599720a150b94a38004c4f850f131ebb6f53b8aed8cfae",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7445,6 +7445,14 @@
       "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
       "body": "Jobs: 20261215-020705-resolve-891245a704ec-d08-rebuild-its-unr, 20261215-020705-resolve-a684ccd249c3-d04-rebuild-its-unr. Each makes ready, once, what the jobs that wait for it asked for: 891245a704ec for 20261215-005647-spring-05-data-d08-rebuilt-inputs-4fd70476; a684ccd249c3 for 20261215-005647-spring-05-data-d04-rebuilt-inputs-e8eef269. Admitted by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "41469a6e032591a59da94fc2461feb3b3b87fbeba2e709d7d4534e2d7a5ac06a"
+    },
+    {
+      "change_id": "xsqvnztlxttvlqwplulqwsmouxprwspz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reopen runtime receipts registered by key in reassessments",
+      "body": "The JUnit 6046 backlog review recorded a supplemental runtime key. Bind it to the pinned pair and verified resolver at preparation. For existing commands, recover missing inputs from their original Git revision only when both frozen digests agree. Preserve identical review data in its original byte order. In an isolated writer the blocked command reproduced all eight files, settled without a commit, and returned the same receipt on repeat. All 145 selected suites and 36 follow-up suites for the watcher guidance passed without retries or skips. Cost lint and the retirement check passed.",
+      "log_sha256": "47d5551b81f68b6218dd6f2ffe19edd1cfc79978dcb15edb8121f8c25972e4f8"
     }
   ],
   "logs": {
@@ -9800,6 +9808,15 @@
       "lines": 36352,
       "gzip_bytes": null,
       "cutId": "f5f489c71e6ce7f15b37de46a0117d607d01887a2d05976bf5b1611b78ba61c5",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "47d5551b81f68b6218dd6f2ffe19edd1cfc79978dcb15edb8121f8c25972e4f8": {
+      "url": null,
+      "bytes": 52525465,
+      "lines": 37007,
+      "gzip_bytes": null,
+      "cutId": "7b989c3ef7ba592763599720a150b94a38004c4f850f131ebb6f53b8aed8cfae",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }

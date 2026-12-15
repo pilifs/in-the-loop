@@ -50,6 +50,9 @@ def collect_inputs(authority, revision, pair, view, root, *, collected_at=None):
     launches = [r["launch"]["path"] for r in plan.get("firstEvidence", {}).get("rules", []) if r.get("launch")]
     writer_outputs.materialize(authority, revision, launches, root)
     inputs = [plan, registered, *preparation.qualification_inputs(root, plan)]
+    if prior := preparation.runtime_paths(pair, plan):
+        writer_outputs.materialize(authority, revision, prior, root)
+        inputs.append(preparation.runtime_descriptor(root, pair, plan))
     if (root / case / "handoff.json").is_file():
         inputs.append(read(root / case / "handoff.json"))
     selected = plan.get("verificationBatch") or {"name": pair["entry"] + "-proof", "row": "review"}
@@ -191,6 +194,28 @@ def register(authority, pair, view, *, revision=None):
         )
 
 
+def _recover_runtime(authority, revision, snap, plan, destination):
+    """Reopen an old key-only command without changing its inputs or consulting the moving line."""
+    from promotion_records import layout
+
+    pair = snap["pair"]
+    prior = preparation.runtime_paths(pair, plan)
+    if not prior or str(prior[1]) in snap["externalInputs"]:
+        return None
+    writer_outputs.materialize(authority, revision, prior, destination)
+    extra = preparation.runtime_descriptor(destination, pair, plan)
+    if (preparation.sha(destination / prior[1]) != snap["files"].get("runtime-setup.json")
+            or snap["externalInputs"].get(extra["receipt"]) != extra["sha256"]):
+        raise WriterError("the original runtime is not bound to this frozen assessment")
+    jobs = [layout.result_rel(extra["job"], shape) for shape in ("flat", "shards")]
+    writer_outputs.materialize(authority, revision, [*jobs, extra["receipt"]], destination)
+    receipts = [destination / job / "result.json" for job in jobs if (destination / job / "result.json").is_file()]
+    expected = read(destination / prior[1]).get("jobReceiptSha256")
+    if not receipts or any(preparation.sha(p) != expected for p in receipts):
+        raise WriterError("resolver receipt differs from the frozen runtime projection")
+    return destination
+
+
 def apply(services, authority, event):
     with authority.ledger() as ledger:
         cmd = ledger.command(event["command"])
@@ -221,16 +246,20 @@ def apply(services, authority, event):
                 raise WriterError(f"stale assessment {name} at {before}")
         with scratch("writer-review-") as tmp:
             stage = Path(tmp) / "prepared"
+            plan = read(frozen / "tree" / case / "plan.json")
+            runtime = _recover_runtime(authority, cmd["payload"]["source"], snap, plan, Path(tmp) / "runtime")
             if Path(snap["root"]) != (archive / "source").resolve():
                 # A restored frozen tree's source links belonged to another host. Recreate them solely
                 # from the backed-up inputs, then verify the very same registered input identity.
                 frozen = Path(tmp) / "relocated"
-                preparation.freeze(archive / "source", snap["pair"], snap["view"], frozen)
+                preparation.freeze(archive / "source", snap["pair"], snap["view"], frozen,
+                                   legacy_runtime=runtime is not None)
                 if read(frozen / "input.json")["inputSha256"] != snap["inputSha256"]:
                     raise WriterError("restored proof inputs differ from the authorized review")
-            plan = read(frozen/"tree"/case/"plan.json")
-            review, manifest = (preparation.prepare(frozen, stage, repository=authority.root) if plan.get("firstEvidence") or plan.get("finiteDomains") or plan.get("route", {}).get("kind") == "lean-kernel"
-                                else preparation.prepare(frozen, stage))
+            options = {"runtime_root": runtime} if runtime is not None else {}
+            if plan.get("firstEvidence") or plan.get("finiteDomains") or plan.get("route", {}).get("kind") == "lean-kernel":
+                options["repository"] = authority.root
+            review, manifest = preparation.prepare(frozen, stage, **options)
             files = {}
             for name, sha in manifest["files"].items():
                 path = stage / case / name
