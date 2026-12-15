@@ -15,6 +15,8 @@ def readers_digest():
              *(tools / name for name in (
                  "viewer_export/coverage_policy.py", "../site/policy.json", "viewer-queue-regressions.json",
                  "viewer_export/readers.py", "viewer_export/wire.py", "viewer_export/ledger_reader.py",
+                 "review_findings.py", "finding_confirmation.py", "finding_reports.py", "finding_decisions.py",
+                 "viewer_export/finding_records.py",
                  "brief_lifecycle.py", "brief_artifacts.py", "queue_state.py", "queue_history.py", "review_candidates.py", "landing_timing.py",
                  "trace_publication.py", "promotion.py", "../../jobs/lifecycle.py", "../../verification/layout.py"))]
     return wire.logical_hash({str(p.relative_to(tools)): wire.sha256_hex(p.read_bytes()) for p in paths})
@@ -81,7 +83,7 @@ class Audit:
         put(folder / "normalized.ndjson", wire.ndjson_bytes([self.rows[k] for k in sorted(self.rows)]))
 
 
-def collect(git, capture):
+def collect(git, capture, *, finding_assessments=False):
     from . import snapshot_evidence as evidence, job_history, watcher_history as runtime, traces
     from .files import load
     from viewer_export.readers import GitPinned
@@ -89,8 +91,9 @@ def collect(git, capture):
     cut = load(capture / "cut.json")
     audit = Audit()
     job_history.collect(git, audit)
-    evidence.collect(git, audit)
     watcher = capture / "watcher" if cut["resume"] else None
     sessions = runtime.collect(git, audit, watcher, GitPinned(git.repo_root, cut["line"]))
     traces.collect(git, audit, capture, sessions)
+    # Resolve optional finding links against this cut's verified public sessions.
+    evidence.collect(git, audit, finding_assessments=finding_assessments)
     return audit

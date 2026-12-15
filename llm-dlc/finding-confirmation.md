@@ -1,0 +1,54 @@
+# Investigate a potential defect
+
+The delivery records an investigation trigger for each claim the [viewer](viewer-export.md) calls Refuted on the compared revision. `contradicted` means the execution challenged a prediction. `matched-defect` means the agent predicted a remaining defect and the execution matched that prediction. Neither tells us which contract was violated. A parent-only failure, open proof or question alone requires no automatic investigation.
+
+## In the domain session
+
+Use the visible comparison folder, including its named assessment if applicable. After the comparison's jobs return, read the scoped worklist. Add `--prepare` to qualify the current receipts in scratch before publication. Private proof workers use the same prepared revision and canonical collector as project staging. Use the view assigned to the case. Do not expand a blind view.
+
+```sh
+python3 llm-dlc/tools/review_candidates.py worklist --case "$case" --prepare --json
+```
+
+For each new behavior, do one pass with existing evidence in this session. Share checks across related witnesses. The worklist omits reusable decisions. With `--all` it includes them and cases outside the automatic trigger. An unchanged decision requires no additional work. A scope that needs a new caller, missing input, additional release or maintainer response can stop here with its next check named. The proof can finish even when the investigation is blocked. Late receipts surface on the global worklist and in the writer's review receipt. Never spin waiting for confirmation, start a separate run, invent an issue or rewrite a frozen comparison.
+
+1. Read the pinned comparison, plan, claim, both observations and any successors. Specify the input and domain, the prediction, its polarity and the actual consequence on each side. Preserve the original verdict. Check a failed control before attributing any failure to the implementation.
+2. Identify the minimal obligation, its owner and its preconditions. Cite the applicable API, internal promise, tests or maintainer explanation. Give the strongest competing reading. A change in behavior alone cannot settle intent.
+3. Establish who can supply the input. Check a real supported caller, the runtime and artifact identities, a neighboring control, and any applicable ordering. For a helper, test a legal call and trace guards outward. Explain who could observe the result. Exclusion requires a named invariant, exhaustive argument or proof for the entire claimed scope.
+4. Reuse qualified evidence with the same caller and assumptions. Distinguish parent, merged revision or proposed head, released artifacts and later branch tests. Keep separate effects separate. A proposal cannot establish a shipped regression. New execution belongs to a [named successor assessment](project-proof.md#classify-and-reassess-a-pinned-change) using ordinary setup and jobs.
+5. Before a draft, search open and closed issues, changes, PRs and release notes by symptom and distinguishing input. Record the search date, scope, exact matches, proposed and merged fixes separately. Retain links regardless of author. Record unavailable trackers honestly. Compare the same witness and control before and after a repair, cite evidence that the tested version includes it and keep other affected branches visible.
+6. Record failed attempts, limitations, competing explanations, stopping reason and a reopening condition. A reviewed question or unresolved impact can be a complete investigation. An internal breach and an externally demonstrated consequence are separate conclusions.
+
+## Investigate on demand
+
+Use the global worklist for triage, even for registered and superseded observations. For another proof, name either the RC or the full Git revision, visible evidence path and claim. A typed source remains local to the decision history without a fabricated RC URL.
+
+```sh
+python3 llm-dlc/tools/review_candidates.py worklist --json
+python3 llm-dlc/tools/review_candidates.py inspect RC-ec0cc6d6f6
+python3 llm-dlc/tools/review_candidates.py inspect --rev "$commit" --source "$path" --claim "$claim"
+```
+
+## Preview and record
+
+Start with the shape of one [pilot proposal](../verification/experiments/finding-confirmation/pilot.json). Supply one JSON object or an array of independent proposals. Use the [closed vocabulary and validation rules](tools/finding_reports.py). Each local check names a repository-relative evidence file or a verified HTTPS reference. A positive RC decision needs the observed fix-side receipt under a reproduced check. Include additional caller, configuration, control and artifact files in `inputs`. The binding retains these digests with the claim, deployment, controls and original and successor identities. Recheck a change of assumptions even if observed values stayed the same. A narrower assessment omitting an earlier claim leaves that history intact.
+
+Use a shared primary ID and the complete list of members on each grouped decision only when the same obligation, explanation and remedy apply. Give the same group reason. Include all affected members on regrouping. Cite the properties separately in `effects` when a single observation has more than one origin.
+
+```sh
+python3 llm-dlc/tools/review_candidates.py preview "$proposal" --output "$new_local_folder"
+```
+
+For unlanded evidence add `--prepare "$case"`. For local draft copy add `--drafts "$local_drafts"`. This second file maps primary IDs to objects containing summary, audience, setup, code, command, expected, actual, comparison, optional suggestion and links. Include a complete caller, prerequisites and command. Supply verified HTTPS links for Contract, Implementation and Results. The optional Viewer link must point at the correct public record. Keep working material under the user's cache outside any checkout. Open `drafts.html` locally to copy titles or Markdown. The preview never posts.
+
+Review the local assessment, `preview.json` and `request.json`. Report each candidate's decision and the path to this handoff. Only the frozen request goes to the writer. **Everything in the request becomes public Git history if recorded.** Use repository-safe summaries and evidence throughout the proposal. Keep private notes separate. The draft body is excluded. `public: false` limits viewer visibility only. A withdrawn member must be split out of its group. No review can withdraw already distributed bytes.
+
+After the applicable evidence lands, an approved request can be recorded explicitly from integration.
+
+```sh
+python3 llm-dlc/tools/review_candidates.py record "$new_local_folder/request.json"
+```
+
+This operation changes the writer's canonical line. Retry the same file after an interrupted response. An existing receipt wins. Re-preview if the evidence or a member decision changed. Preserve the earlier history with a reason. The legacy `classify` command remains available for the original classifications. A register citation records provenance.
+
+Only the user at their terminal can record a filing choice. `choice` takes an ID, one of `pending`, `reported`, `declined` or `handled`, and `--why TEXT`. A report also requires `--issue URL`. A third party's issue can be linked in a new assessment independently. No command files an issue. See the [reconciliation](../verification/experiments/finding-confirmation/README.md) and [publication controls](viewer-export.md).

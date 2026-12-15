@@ -424,11 +424,13 @@ def _build_seed_from_repo(
     epoch: str,
     traces_state: Path,
     originals_home: Path,
+    *, finding_assessments=False,
 ) -> Path:
     bundle = read_pinned_bundle(
         SourceInputs(
             repo_root=repo,
             git_sha=base_sha,
+            finding_assessments=finding_assessments,
             watcher_root=repo,
             state_root=traces_state,
             originals_home=originals_home,
@@ -462,7 +464,174 @@ def _build_seed_from_repo(
     return seed_dir
 
 
+def _attach_receipts(repo):
+    path, = (repo / "verification/projects").rglob("review.json")
+    parent, fix = [path.parent / "runs" / side / "observations.json" for side in ("p", "f")]
+    _write_json(parent, {"value": "throws IAE"})
+    _write_json(fix, {"value": "returns -1"})
+    doc = json.loads(path.read_text())
+    sides = doc["claims"][1]["sides"]
+    sides["parent"]["receipt"] = str(parent.relative_to(path.parent))
+    sides["fix"]["receipt"] = str(fix.relative_to(repo))
+    _write_json(path, doc)
+    return doc["findings"][0]["id"], str(parent.relative_to(repo)), str(fix.relative_to(repo))
+
+
+def _finding(ident, fix, **changes):
+    fields = dict(id=ident, public=True, title="The bound is lost", summary="Original returns -1",
+                  scope="Original caller", obligation="Retain a valid bound", control="Zero remains zero",
+                  date="2026-12-14", lastTested="2026-12-09", review="reviewed", interpretation="breach",
+                  surface="public-api", impact="demonstrated", origin="introduced", upstream="unchecked",
+                  action="hold", issues=[], fixes=[], checks=[
+                      {"target": "merge", "result": "reproduced", "detail": "Negative bound",
+                       "evidence": fix}],
+                  assessor="reviewer", subject="demo", prediction="negative", basis="contract",
+                  reach="public caller", limits="private notes about limits", search="unchecked",
+                  rationale="private notes about next steps", revisit="new release")
+    return dict(fields, **changes)
+
+
+def _record_finding(repo, proposal):
+    import finding_decisions
+    import review_candidates
+
+    _, made = finding_decisions.prepare(repo, [proposal], actor="test")
+    (repo / review_candidates.DECISIONS).write_text(review_candidates.encoded(repo, made))
+
+
 class TestContinuousFactoryIntegration(unittest.TestCase):
+    @cost("tool")
+    def test_assessments_use_pinned_inputs_match_a_clean_seed_and_respect_withdrawal(self):
+        from viewer_snapshot import snapshot_evidence
+        from viewer_snapshot.snapshot_inventory import Audit
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            authority, initial, state, originals = _setup_fixture_repo(root)
+            repo = authority.root
+            epoch = new_epoch()
+            seed = _build_seed_from_repo(repo, authority, initial, root / "seed", epoch, state, originals)
+            ob = Outbox(root / "outbox", epoch, repo_root=repo)
+            ident, parent, fix = _attach_receipts(repo)
+            control = "verification/experiments/demo/control.json"
+            _write_json(repo / control, {"value": "valid"})
+            decision = _finding(ident, fix, inputs=[control])
+            _record_finding(repo, decision)
+
+            with RecordsStore(root / "data", "dev", epoch, repo_root=repo) as rs:
+                engine = RecordsEngine(repo_root=repo, records_store=rs, outbox=ob, watcher_root=repo,
+                                       traces_state_root=state, originals_home=originals)
+                engine.init_from_seed(seed)
+
+                def checkpoint(name):
+                    before = rs.source_pin()["sha"]
+                    after = _commit(repo, name)
+                    _admit_commit(authority, before, after, name)
+                    _emit_checkpoint(authority, before, after)
+                    engine.run_once()
+                    return after
+
+                def projected():
+                    git = readers.GitPinned(repo, rs.source_pin()["sha"])
+                    audit = Audit()
+                    snapshot_evidence.collect(git, audit, finding_assessments=engine.finding_assessments)
+                    rows = [r.data for r in rs.list_records("issue")]
+                    self.assertEqual(rows, [r["data"] for (kind, _), r in audit.rows.items() if kind == "issue"])
+                    return rows, audit
+
+                pin = checkpoint("decision")
+                rich = _build_seed_from_repo(repo, authority, pin, root / "rich", epoch, state, originals,
+                                             finding_assessments=True)
+                with self.assertRaisesRegex(wire.SeedError, "finding-assessments"):
+                    engine.init_from_seed(rich, dry_run=True)
+                rows, _ = projected()
+                self.assertNotIn("assessment", rows[0])
+                self.assertNotEqual(rows[0]["publicStatus"], "registered")
+                engine.finding_assessments = True
+                self.assertEqual(engine.run_once().status, "emitted")
+                rows, audit = projected()
+                self.assertEqual(audit.details["findings"]["confirmed"], [ident])
+                self.assertEqual(rows[0]["assessment"]["receipts"],
+                                 dict(parent=parent, fix=fix))
+                self.assertNotIn("private notes", json.dumps(rows))
+                self.assertTrue(any(audit.inputs[k]["locator"] == control for k in audit.provenance["issue"][ident]))
+                self.assertEqual(engine.run_once().status, "noop")
+
+                # Changing only the upstream record must not require another proof.
+                later = dict(decision, date="2026-12-15", upstream="tracked", action="link-only",
+                             issues=["https://example.org/issues/7"])
+                _record_finding(repo, later)
+                checkpoint("report-only")
+                rows, _ = projected()
+                self.assertEqual(rows[0]["assessment"]["issues"], later["issues"])
+                self.assertEqual(len(rows[0]["assessment"]["history"]), 2)
+
+                _write_json(repo / control, {"value": "changed"})
+                checkpoint("external-control")
+                rows, audit = projected()
+                self.assertEqual(rows[0]["assessment"]["review"], "needs-review")
+                self.assertEqual(audit.details["findings"]["confirmed"], [])
+                _write_json(repo / control, {"value": "valid"})
+                checkpoint("restore-control")
+                self.assertEqual(projected()[0][0]["assessment"]["status"], "external")
+
+                engine.finding_assessments = False
+                engine.run_once()
+                self.assertNotIn("assessment", projected()[0][0])
+                engine.finding_assessments = True
+                engine.run_once()
+                withdrawn = dict(later, public=False, withdrawn=True)
+                _record_finding(repo, withdrawn)
+                checkpoint("withdraw")
+                rows, audit = projected()
+                self.assertEqual(rows, [])
+                self.assertEqual(audit.details["findings"]["suppressed"], 1)
+                self.assertEqual(audit.details["findings"]["lostCandidates"], [])
+
+    @cost("tool")
+    def test_a_finding_links_only_explicit_verified_sessions_and_loses_the_link_at_a_fence(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            authority, initial, state, originals = _setup_fixture_repo(root)
+            repo = authority.root
+            epoch = new_epoch()
+            seed = _build_seed_from_repo(repo, authority, initial, root / "seed", epoch, state, originals)
+            sid = "11111111-1111-1111-1111-111111111111"
+            digest = "1" * 64
+            for file in ("manifest.json", "metrics.json"):
+                old = repo / "llm-dlc/traces/sess-a" / file
+                _write_json(old.parent.parent / sid / file, dict(json.loads(old.read_text()), session_id=sid))
+            ident, _, fix = _attach_receipts(repo)
+            decision = _finding(ident, fix, discoverySession=sid)
+            _record_finding(repo, decision)
+            after = _commit(repo, "discovery")
+            _admit_commit(authority, initial, after, "discovery")
+            _emit_checkpoint(authority, initial, after)
+
+            with RecordsStore(root / "data", "dev", epoch, repo_root=repo) as rs:
+                engine = RecordsEngine(repo_root=repo, records_store=rs, outbox=Outbox(root / "out", epoch, repo_root=repo),
+                                       watcher_root=repo, traces_state_root=state, originals_home=originals,
+                                       finding_assessments=True)
+                engine.init_from_seed(seed)
+
+                def tick():
+                    result = engine.run_once()
+                    self.assertEqual(result.source_pin_sha, after)
+                    issue = rs.get_record("issue", ident).data
+                    self.assertIsNone(issue["classifiedBySession"])
+                    self.assertNotIn("confirmationSession", issue["assessment"])
+                    return issue["assessment"].get("discoverySession")
+
+                self.assertIsNone(tick())
+                facts = state / "facts/publications.jsonl"
+                facts.parent.mkdir()
+                facts.write_text(json.dumps(dict(schema="itl-publication/v1", session=sid,
+                                 digest="sha256:" + digest, disposition="public", url="https://example.org/trace")) + "\n")
+                self.assertEqual(tick(), sid)
+                marker = readers.trace_destination(sid, digest) + ".withdrawn"
+                _write_json(originals / "publication-fences" / marker, {"disposition": "withdrawn"})
+                self.assertIsNone(tick())
+
     @cost("tool")
     def test_checkpoint_gating_multi_commit_data_dependencies_and_clean_parity(self) -> None:
         """

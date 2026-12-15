@@ -118,12 +118,20 @@ def findings(review):
     altered, kept, unseen = [], [], []
     for claim in review.get("claims") or []:
         sides = claim.get("sides") or {}
-        if not all(side in sides for side in SIDES):
+        fix = sides.get("fix") if isinstance(sides, dict) else None
+        if not isinstance(fix, dict):
             continue
+        contrary = (standing(fix) == "failed" or fix.get("conclusion") == "violation"
+                    or fix.get("kind") == "qualified counterexample")
+        if "parent" not in sides:
+            if not contrary and not (role(claim) == "remaining defect" and fix.get("conclusion")
+                                     in ("matched", "matched on every replayed input", "observed only")):
+                continue
+            sides = {"parent": {}, "fix": fix}
         seen = {side: observed(sides[side]) for side in SIDES}
         if role(claim) == "remaining defect":
             present = [side for side in SIDES if seen[side] is not ABSENT]
-            if any(standing(sides[side]) == "failed" for side in SIDES):
+            if contrary or standing(sides["parent"]) == "failed":
                 kept.append(_claim_finding(review, claim, REMAINING, CONTRADICTED))
             elif not present:
                 unseen.append(_claim_finding(review, claim, REMAINING, UNOBSERVED))
@@ -133,7 +141,7 @@ def findings(review):
                 altered.append(_claim_finding(review, claim, REMAINING, CHANGED))
             else:
                 kept.append(_claim_finding(review, claim, REMAINING, BOTH))
-        elif standing(sides["fix"]) == "failed":
+        elif contrary:
             if standing(sides["parent"]) == "failed":
                 kept.append(_claim_finding(review, claim, UNPREDICTED, BOTH))
             else:

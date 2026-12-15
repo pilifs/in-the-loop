@@ -133,6 +133,36 @@ python3 llm-dlc/tools/viewer_export.py check \
   A successful rebuild commits the new cursor and source pin together. A failed rebuild leaves the old
   cursor in place. A divergent history requires investigation before choosing a new seed and epoch.
 
+### Finding assessments
+
+The records lane reads the checkpoint's published comparisons, VF-065 citations and immutable
+[review decisions](../verification/review-candidates.json). A register citation records history.
+Legacy classifications remain pending evidence review. Each side's receipt resolves from the
+owning assessment unless it already names a repository path. The reader checks the resulting
+path against regular files at the pin and omits a missing link.
+
+The optional `issue.assessment` v1 field is **off by default**. Upgrade the viewer validator,
+compiler, server and client and verify identical v2 digest inventories before enabling it.
+Use `--finding-assessments` consistently on snapshot inventory, build, comparison, migration
+and verification, then on exporter init, once, serve and full reconciliation. The Python
+interface accepts `finding_assessments=True` on `SourceInputs` and `RecordsEngine`.
+A seed containing assessments requires the flag on adoption. Changing this option refreshes the
+issue inventory on the next records cycle even when the public pin stays the same. For rollback,
+disable emission first, finish any retained batches on compatible readers, then select a compatible
+dataset with current withdrawals applied.
+
+The exporter retains each RC as a witness. Count distinct primary IDs of eligible external
+assessments. Internal mismatches and questions have their own sections. Explicit private and
+withdrawn decisions suppress the row and its aliases. Public coverage describes visible rows.
+The local worklist also includes withheld decisions. Legacy pending rows retain public Git evidence
+references but omit the proposed diagnosis and observed values. No private draft, investigation
+notes or raw archive links enter an assessment. Only explicitly identified discovery or
+confirmation sessions with verified public representations may be linked through the viewer's
+withdrawal-aware resolver. The records cursor stores the dependent evidence paths and session IDs
+alongside the batch. A checkpoint affecting only a bound control, upstream report or register
+citation refreshes the issue. A publication or withdrawal of a linked session refreshes it even
+without a new checkpoint.
+
 ### Shutdown and recovery
 
 - `serve` traps `SIGINT` and `SIGTERM`, finishes the current short step, closes the optional Unix datagram socket, releases both lane locks, and exits cleanly.

@@ -1,0 +1,226 @@
+"""Run the decision boundary against independent proof, caller and publication controls."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import finding_confirmation as fc
+import finding_decisions as decisions
+import finding_reports as reports
+import finding_workflow as workflow
+import review_candidates as rc
+import review_findings as rf
+import test_review_candidates as sample
+
+
+HERE = Path(__file__).resolve().parents[2] / "verification/experiments/finding-confirmation"
+RECEIPT = sample.CASE + "/" + sample.RECEIPT
+
+
+def proposal(ident, **fields):
+    base = dict(id=ident, title="Zero passes the power of two check", date="2026-12-14", assessor="observer",
+                review="reviewed", interpretation="breach", surface="internal", impact="excluded-in-scope",
+                origin="pre-existing", upstream="unchecked", action="hold", issues=[], fixes=[], public=True,
+                lastTested="2026-12-13", obligation="Only positive powers of two pass",
+                summary="The helper accepts zero. The public method excludes this input.",
+                subject="An internal size helper", prediction="Both return true", scope="Helper and one caller",
+                control="One and four pass, three fails", reach="Package callers only", limits="Private note",
+                basis="The helper accepts every nonnegative integer. The wrapper requires a positive value.",
+                exclusion="Short circuit evaluation requires n > 0 before calling the helper.",
+                rationale="A legal helper call fails", search="No upstream for a synthetic example",
+                revisit="Another entry point bypasses the guard",
+                checks=[dict(target="Merge", result="reproduced", detail="Zero accepted", evidence=RECEIPT)])
+    return {**base, **fields}
+
+
+class Investigation(sample.Checkout):
+    def setUp(self):
+        super().setUp()
+        self.subject = self.publish(sample.review(sample.REGRESSED, sample.LEFT, sample.CONTROL))
+        self.receipt = self.root / RECEIPT
+        self.receipt.parent.mkdir(parents=True)
+        self.receipt.write_text('{"result":"fixture"}')
+        self.a, self.b = self.ids()
+
+    def save(self, *proposals):
+        _, data = decisions.prepare(self.root, proposals)
+        (self.root / rc.DECISIONS).write_text(rc.encoded(self.root, data))
+        return data
+
+    def test_viewer_vectors_identify_the_trigger_not_the_defect(self):
+        for example in json.loads((HERE / "triggers.json").read_text()):
+            claim = example["claim"]
+            self.assertEqual(fc.polarity(claim), example["polarity"])
+            if example["polarity"] != "other":
+                trigger, = rf.findings(sample.review(claim))
+                self.assertEqual(trigger["claim"], "c")
+                self.assertEqual(fc.handoff(sample.review(claim))["investigations"],
+                                 [{"id": trigger["id"], "trigger": example["polarity"]}])
+            else:
+                self.assertEqual(fc.handoff(sample.review(claim)), {})
+        self.assertEqual(fc.handoff(dict(self.subject, state="waiting for jobs")), {})
+        self.assertFalse(rf.findings(sample.review(sample.INTENT, sample.CONTROL)))
+        self.assertEqual(len(workflow.worklist(self.root)["entries"]), 2)
+        one_side = {"id": "one", "role": "Intent", "sides": {"fix": {"conclusion": "violation"}}}
+        self.assertEqual(len(rf.findings(sample.review(one_side))), 1)
+
+    def test_reviewed_helper_remains_internal_until_the_new_caller_is_supported(self):
+        d = proposal(self.a)
+        saved = self.save(d)
+        self.assertEqual(fc.assessment(self.one("q6"))["status"], "internal")
+        self.assertNotIn("Private note", json.dumps(fc.assessment(self.one("q6"))))
+        self.assertIn("Private note", reports.assessment(d))
+        with self.assertRaisesRegex(ValueError, "exclusion"):
+            reports.validate(dict(d, exclusion=""))
+        self.save(dict(d, surface="extension", impact="demonstrated", exclusion=None,
+                       reach="The extension passes zero", summary="A supported caller can pass zero"))
+        row = self.one("q6")
+        self.assertEqual(fc.assessment(row)["status"], "external")
+        self.assertEqual(row["decision"]["assessments"][1]["previous"], saved[self.a]["assessments"][0]["revision"])
+        self.assertEqual(len(fc.assessment(row)["history"]), 2)
+        self.assertEqual(len(workflow.worklist(self.root)["entries"]), 1)
+        self.save(dict(d, interpretation="intended", action="archive"))
+        rc.classify(self.root, [self.a], "regression", "Legacy", "agent", entry=1)
+        self.assertEqual(fc.assessment(self.one("q6"))["status"], "explained")
+        self.assertFalse(fc.legacy_positive(self.one("q6")))
+
+    def test_receipt_or_domain_changes_reopen_but_an_omission_and_collector_timing_do_not(self):
+        self.save(proposal(self.a))
+        self.publish(sample.review(sample.INTENT), sample.CASE + "/assessments/narrow", "2026-12-06")
+        self.assertFalse(self.one("q6")["current"])
+        self.assertFalse(self.one("q6")["needsReview"])
+        self.assertIn("not revisited", rc.render(self.root))
+        self.publish({**self.subject, "attempts": [{"wallSeconds": 5}]})
+        self.assertFalse(self.one("q6")["needsReview"])
+        self.receipt.write_text("changed")
+        self.assertEqual(fc.assessment(self.one("q6"))["review"], "needs-review")
+        self.receipt.write_text('{"result":"fixture"}')
+        before = self.one("q6")["observedSha256"]
+        self.subject["claims"][0]["domain"] = "All values instead of just one"
+        self.publish(self.subject)
+        row = self.one("q6")
+        self.assertEqual(row["observedSha256"], before)
+        self.assertEqual(fc.assessment(row)["status"], "unresolved")
+        self.assertTrue(row["stale"])
+
+    def test_scoped_selection_sees_earlier_and_contrary_claims_and_never_reads_a_sibling_project(self):
+        self.save(proposal(self.a))
+        new = sample.CASE + "/assessments/again"
+        self.publish(sample.review(dict(sample.INTENT, id="q6")), new, "2026-12-06")
+        row = self.one("q6")
+        self.assertIn("supersededBy", row)
+        self.assertTrue(row["needsReview"])
+        folders = workflow.worklist(self.root, sample.CASE)
+        self.assertEqual(folders["entries"], workflow.worklist(self.root)["entries"])
+        self.assertEqual(workflow.worklist(self.root, new)["entries"], [])
+        self.publish(sample.review(sample.REGRESSED), new, "2026-12-06")
+        (self.root / new / sample.RECEIPT).parent.mkdir(parents=True)
+        (self.root / new / sample.RECEIPT).write_bytes(self.receipt.read_bytes())
+        again = proposal(self.a)
+        again["checks"][0]["evidence"] = new + "/" + sample.RECEIPT
+        self.save(again)
+        with workflow.visible_case(self.root, Path(new), self.root) as scratch:
+            self.assertEqual(workflow.worklist(scratch, new)["entries"], [])
+            self.assertEqual(workflow.worklist(scratch, new, True)["entries"][0]["reason"], "reuse")
+
+    def test_current_registration_does_not_imply_public_eligibility(self):
+        self.page(cited=self.a)
+        self.assertFalse(fc.legacy_positive(self.one("q6")))
+        rc.classify(self.root, [self.a], "regression", "Old", "tester")
+        self.assertTrue(fc.legacy_positive(self.one("q6")))
+        self.save(proposal(self.a, public=False))
+        self.assertIsNone(fc.assessment(self.one("q6")))
+        self.assertFalse(fc.legacy_positive(self.one("q6")))
+        self.assertNotIn("Private note", rc.render(self.root))
+
+    def test_a_failed_control_a_question_and_missing_or_other_evidence_cannot_confirm(self):
+        self.publish(sample.review(sample.UNSEEN, questions=["A question?"]))
+        for ident in self.ids():
+            with self.assertRaisesRegex(ValueError, "fix-side"):
+                self.save(proposal(ident, inputs=[RECEIPT]))
+        self.publish(sample.review(sample.claim("c", "Control", ("ok", "matched"), ("bad", "unexpected difference"))))
+        with self.assertRaisesRegex(ValueError, "control"):
+            self.save(proposal(self.ids()[0]))
+        self.publish(self.subject)
+        with self.assertRaisesRegex(ValueError, "missing evidence"):
+            self.save(proposal(self.a, inputs=["verification/no-such-file.json"]))
+        self.publish(sample.review(dict(sample.REGRESSED, control="c"),
+                                   sample.claim("c", "Control", ("ok", "matched"), ("bad", "unexpected difference"))))
+        with self.assertRaisesRegex(ValueError, "control"):
+            self.save(proposal(self.a))
+        self.publish(self.subject)
+        self.receipt.unlink()
+        with self.assertRaisesRegex(ValueError, "missing evidence"):
+            self.save(proposal(self.a))
+
+    def test_mutable_inputs_and_split_group_changes_are_checked_at_admission(self):
+        group = dict(primary=self.a, members=[self.a, self.b], groupReason="Same input law and one repair")
+        docs = [proposal(k, **group) for k in group["members"]]
+        request, _ = decisions.prepare(self.root, docs)
+        with self.assertRaisesRegex(ValueError, "private"):
+            self.save(docs[0], dict(docs[1], public=False))
+        with self.assertRaisesRegex(ValueError, "every affected"):
+            self.save(docs[0])
+        self.receipt.write_text("late correction")
+        with self.assertRaisesRegex(ValueError, "evidence changed"):
+            decisions.apply(self.root, request, {})
+        self.save(*docs)
+        with self.assertRaisesRegex(ValueError, "every affected"):
+            self.save(proposal(self.b))
+        self.save(proposal(self.a), proposal(self.b))
+        self.assertEqual(fc.assessment(self.one("q5"))["primary"], self.b)
+
+    def test_a_human_report_preserves_its_link_and_an_agent_cannot_reset_it(self):
+        saved = self.save(proposal(self.a))
+        link = "https://example.org/issues/1"
+        with patch("decisions_store.person_at_terminal", return_value=False), self.assertRaises(ValueError):
+            decisions.choose(self.root, self.a, "reported", "Reported", link)
+        with patch("decisions_store.person_at_terminal", return_value=True):
+            request = decisions.choose(self.root, self.a, "reported", "Reported", link)
+        with self.assertRaisesRegex(ValueError, "person"):
+            decisions.apply(self.root, request, saved)
+        updated = decisions.apply(self.root, request, saved, human=True)
+        (self.root / rc.DECISIONS).write_text(rc.encoded(self.root, updated))
+        public = fc.assessment(self.one("q6"))
+        self.assertEqual((public["choice"], public["issues"], public["action"]), ("reported", [link], "link-only"))
+        with self.assertRaisesRegex(ValueError, "choice"):
+            self.save(proposal(self.a, action="draft-issue", upstream="no-match"))
+
+    def test_render_local_draft_never_serializes_private_copy_in_the_writer_request(self):
+        d = proposal(self.a, action="draft-issue", upstream="no-match")
+        draft = {k:"Complete draft copy" for k in reports.PUBLIC}
+        draft["links"] = {k:"https://example.org/" + k for k in ("Contract", "Implementation", "Results")}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "local"
+            result = workflow.preview(self.root, [d], {self.a: draft}, out)
+            self.assertEqual(result["drafts"], [self.a])
+            self.assertNotIn("Complete draft copy", (out / "request.json").read_text())
+            self.assertIn("Complete draft copy", (out / (self.a + ".body.md")).read_text())
+            self.assertIn("Copy Markdown", (out / "drafts.html").read_text())
+            self.assertFalse((self.root / rc.DECISIONS).exists())
+        for updates in (dict(origin="proposal-only"), dict(upstream="tracked", issues=["https://example.org/1"]),
+                        dict(interpretation="intended"), dict(surface="model-only"), dict(review="needs-review")):
+            with self.assertRaises(ValueError):
+                reports.body({**d, "report": draft, **updates})
+
+    def test_a_passing_predecessor_does_not_verify_a_fix_or_clear_other_branches(self):
+        d = proposal(self.a, upstream="verified-fixed", fixes=["https://example.org/2"], action="link-only")
+        d["checks"][0]["target"] = "2.23.1"
+        for target in ("2.22.4", "2.24.0"):
+            repair = dict(url=d["fixes"][0], failing="2.23.1", passing=target, witness="Same input", control="Same control",
+                          contains=target + " contains the change per https://example.org/compare")
+            extra = [dict(target=target, result="absent", detail="zero rejected", evidence=RECEIPT),
+                     dict(target="Lineage", result="source-only", detail="includes repair", evidence="https://example.org/compare")]
+            trial = dict(d, fixed_target=target, repair=repair, checks=d["checks"] + extra)
+            if target == "2.22.4":
+                with self.assertRaisesRegex(ValueError, "predecessor"):
+                    reports.validate(trial)
+            else:
+                reports.validate(trial)
+                self.assertEqual(fc.status(trial), "fixed")
+                trial["affectedTargets"] = ["2.23.1"]
+                reports.validate(trial)
+                self.assertEqual(fc.status(trial), "internal")
+                with self.assertRaisesRegex(ValueError, "source check"):
+                    reports.validate(dict(trial, repair=dict(repair, contains="someone says so")))

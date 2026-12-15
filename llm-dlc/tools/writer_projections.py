@@ -77,17 +77,33 @@ def schedule(authority, event):
         elif path.startswith("verification/projects/") and path.endswith(("/comparison.json", "/plan.json")):
             reviews.append({"case": str(Path(path).parent)})
         if projection:
+            # Number allocation can change VF-065 citations independently of the original landing.
+            if path == "verification/findings.md":
+                consumers.add("candidate-page")
             continue
         if path.startswith(("verification/test-costs/", "lib/tests/")):
             consumers.add("test-costs")
         if _is_verification_script(authority, (revision, event.get("before")), path):
             consumers.add("script-inventory")
-        if path.endswith("/review.json") or path == "verification/review-candidates.json":
+        if (path in ("verification/review-candidates.json", "verification/findings.md")
+                or path.startswith("verification/projects/") and path.endswith(("/review.json", "/comparison.json", "/plan.json"))):
             consumers.add("candidate-page")
         if path == "verification/findings.md":
             consumers.add("finding-numbers")
         if SESSION_INPUT.fullmatch(path) or path in SHARED_INPUTS:
             consumers.add("metrics")
+    # Additional caller, control and observation files are named by approved decisions.
+    # Do not reschedule the renderer for its own output or for every job collection.
+    if not projection and "candidate-page" not in consumers and any(
+            path.startswith(("verification/", "examples/", "jobs/", "llm-dlc/loops/"))
+            for path in paths):
+        content = authority.call("ls-tree", revision, "--", "verification/review-candidates.json")
+        if content:
+            doc = json.loads(authority.call("cat-file", "blob", revision + ":verification/review-candidates.json"))
+            wanted = {p for d in doc["decisions"].values() if isinstance(d, dict)
+                      for a in (d.get("assessments") or [])[-1:] for p in a["binding"]["files"]}
+            if wanted.intersection(paths):
+                consumers.add("candidate-page")
     with authority.ledger() as ledger, ledger.transaction():
         for record in reviews:
             ledger.fact(
@@ -134,6 +150,7 @@ def candidate_outputs(authority, revision, directory):
     writer_outputs.materialize(
         authority, revision, [*paths, review_candidates.DECISIONS, review_candidates.REGISTER_PAGE], directory
     )
+    writer_outputs.materialize(authority, revision, review_candidates.confirmation.references(directory), directory)
     return {review_candidates.PAGE: review_candidates.render(directory).encode()}
 
 
@@ -445,6 +462,66 @@ def classify(services, authority, args, expected=None):
     return rows
 
 
+def confirm(services, authority, request, *, human=False):
+    """The same saved proposal has the same receipt, even after unrelated admissions."""
+    import finding_decisions
+    import review_candidates
+    import writer_effects
+    import writer_outputs
+    from decisions_store import person_at_terminal
+
+    if human and not person_at_terminal():
+        raise review_candidates.Problem("filing decisions require a person")
+    fields = {"confirmation": request, "human": human}
+    repo = authority.baseline()["repository"]
+    logical = key(["ClassifyCandidates", fields])
+    with authority.ledger() as ledger:
+        cmd = ledger.command(logical)
+        if cmd and cmd["state"] == "completed":
+            return cmd["answer"]
+        if not cmd:
+            # Refuse a bad or outdated proposal before recording a delivery. Repeat
+            # validation under admission, since the line may move in the meantime.
+            before = authority.ref(LINE)
+            with scratch("confirm-candidate-") as tmp:
+                folder = Path(tmp)
+                candidate_outputs(authority, before, folder)
+                writer_outputs.materialize(authority, before, finding_decisions.files(request), folder)
+                finding_decisions.apply(folder, request, review_candidates.decisions(folder), repo=authority.root, human=human)
+            cmd = ledger.issue(repo, logical, "ClassifyCandidates", "review-candidates", fields, ["classify"], select=False)
+        event = key([repo, "ClassifyCandidates", cmd["id"]])
+        ledger.retry(event, "classify")
+    deliveries = writer_effects.work(authority, "classify", lambda e: apply_decisions(services, authority, e), event=event)
+    with authority.ledger() as ledger:
+        result = ledger.command(logical)
+    if result["state"] != "completed":
+        raise review_candidates.Problem(f"decision {logical} is pending: {deliveries}")
+    return result["answer"]
+
+
+def _confirmed(services, authority, cmd):
+    import finding_decisions
+    import review_candidates
+    import writer_outputs
+
+    request = cmd["payload"]["confirmation"]
+    name = "classification/" + cmd["id"]
+    result = authority.receipt(name)
+    if not result:  # An acknowledgement may have been lost after the canonical commit.
+        before = authority.ref(LINE)
+        with scratch("record-candidate-") as tmp:
+            folder = Path(tmp)
+            candidate_outputs(authority, before, folder)
+            writer_outputs.materialize(authority, before, finding_decisions.files(request), folder)
+            updated = finding_decisions.apply(folder, request, review_candidates.decisions(folder),
+                                              repo=authority.root, human=cmd["payload"]["human"])
+            doc = review_candidates.encoded(folder, updated).encode()
+            (folder / review_candidates.DECISIONS).write_bytes(doc)
+            files = {review_candidates.DECISIONS: doc, review_candidates.PAGE: review_candidates.render(folder).encode()}
+            result = writer_outputs.publish(authority, services, name, before, files, "Record finding assessments")
+    return {"revision": result["after"], "decisions": sorted(e["subject"] for e in request["edits"])}
+
+
 def apply_decisions(services, authority, event):
     import review_candidates
     import writer_outputs
@@ -453,6 +530,11 @@ def apply_decisions(services, authority, event):
         cmd = ledger.command(event["command"])
         if cmd["state"] == "completed":
             return cmd["answer"]
+        if "confirmation" in cmd["payload"]:
+            answer = _confirmed(services, authority, cmd)
+            with ledger.transaction():
+                ledger.answer(cmd["id"], "completed", answer)
+            return answer
         before = authority.ref(LINE)
         with scratch("candidate-decisions-") as tmp:
             folder = Path(tmp)
@@ -467,14 +549,7 @@ def apply_decisions(services, authority, event):
                         + ". Both the existing row and command are retained"
                     )
                 decision_map[identity] = update["proposed"]
-            doc = (
-                json.dumps(
-                    {"schema": review_candidates.SCHEMA, "decisions": dict(sorted(decision_map.items()))},
-                    indent=1,
-                    ensure_ascii=False,
-                )
-                + "\n"
-            ).encode()
+            doc = review_candidates.encoded(folder, decision_map).encode()
             target = folder / review_candidates.DECISIONS
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(doc)

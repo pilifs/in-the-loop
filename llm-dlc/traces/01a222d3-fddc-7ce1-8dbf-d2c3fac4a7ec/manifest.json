@@ -13,37 +13,35 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-15T02:37:37.416Z",
-  "duration_seconds": 1421507,
+  "ended": "2026-12-15T03:28:49.292Z",
+  "duration_seconds": 1424579,
   "stats": {
-    "turns": 105,
-    "api_calls": 4925,
-    "tool_calls": 9774,
-    "tool_errors": 227,
+    "turns": 106,
+    "api_calls": 5120,
+    "tool_calls": 10102,
+    "tool_errors": 231,
     "compactions": 12,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 11794324,
-      "output_tokens": 1962369,
-      "cache_read_input_tokens": 1456392342,
+      "input_tokens": 12073862,
+      "output_tokens": 2028051,
+      "cache_read_input_tokens": 1506706848,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4938,
-    "exec": 4572,
+    "Bash": 5084,
+    "exec": 4731,
     "wait": 164,
     "apply_patch": 49,
-    "followup_task": 15,
+    "send_message": 21,
+    "followup_task": 16,
     "sleep": 10,
+    "spawn_agent": 10,
     "request_user_input_async": 9,
-    "send_message_to_user_async": 8,
-    "spawn_agent": 7,
-    "send_message": 2
+    "send_message_to_user_async": 8
   },
   "files_touched": [
-    "llm-dlc/tools/redaction_rules.py",
-    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -74,6 +72,8 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
+    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-history-implementation-plan.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
@@ -253,24 +253,24 @@
     {
       "index": 12,
       "started": "2026-12-15T02:30:19.413Z",
-      "ended": "2026-12-15T02:37:37.416Z",
-      "turns": 6,
-      "api_calls": 49,
+      "ended": "2026-12-15T03:28:49.292Z",
+      "turns": 7,
+      "api_calls": 244,
       "usage": {
-        "input_tokens": 144306,
-        "output_tokens": 10082,
-        "cache_read_input_tokens": 5346173,
+        "input_tokens": 423844,
+        "output_tokens": 75764,
+        "cache_read_input_tokens": 55660679,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 151417
+      "peak_context_tokens": 347775
     }
   ],
   "log": {
-    "sha256": "12b19c1c863c81199d9723b35391ac1217bd5cdfd97b0848acef46af1d837059",
-    "bytes": 53575843,
-    "lines": 37408,
+    "sha256": "9a739fac5762a4032bd7c8075a628e02bc551a17e9df317b46604c5d16e7252d",
+    "bytes": 55523463,
+    "lines": 38912,
     "gzip_bytes": null,
-    "cutId": "82167591faabf29c2f3b6d2e75eaeb2610a8203b22fd7fc169b7a75738177339",
+    "cutId": "cefb0e9786c29133a138509f5839eb3819c16c033e35ef917ba3ed6ae03d11fa",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7507,6 +7507,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "12b19c1c863c81199d9723b35391ac1217bd5cdfd97b0848acef46af1d837059"
+    },
+    {
+      "change_id": "lmuryzvzlpuxvuxryumzpwlqunkkzymv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate proof review from confirmation of an external defect",
+      "body": "The proof agent investigates Refuted claims, including a matched prediction of a remaining defect. A case can finish with uncertain intent or reachability. Preserve the RC and VF history and bind each approved decision to its claim, controls and evidence. The existing writer rechecks every member on admission. Local draft copy and the user's filing choice stay separate.\n\nResolve both receipts at the pinned assessment and keep the public assessment extension disabled by default. The December rehearsal covers 21 of 118 triggered candidates plus a legacy repair. Two Spring Batch witnesses support one report on the tested builds. The pilot records no live decisions.\n\nAll 148 changed Python suites passed without retries (2,562 tests). Replayed interrupted acknowledgements, stale and concurrent decisions, corrected claims, withdrawal and clean versus incremental exports. The viewer and factory schemas and Refuted vectors match.",
+      "log_sha256": "9a739fac5762a4032bd7c8075a628e02bc551a17e9df317b46604c5d16e7252d"
     }
   ],
   "logs": {
@@ -9907,6 +9915,15 @@
       "lines": 37408,
       "gzip_bytes": null,
       "cutId": "82167591faabf29c2f3b6d2e75eaeb2610a8203b22fd7fc169b7a75738177339",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "9a739fac5762a4032bd7c8075a628e02bc551a17e9df317b46604c5d16e7252d": {
+      "url": null,
+      "bytes": 55523463,
+      "lines": 38912,
+      "gzip_bytes": null,
+      "cutId": "cefb0e9786c29133a138509f5839eb3819c16c033e35ef917ba3ed6ae03d11fa",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }

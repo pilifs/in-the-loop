@@ -1,0 +1,289 @@
+"""Interpret qualified proof evidence independently of its prediction and of register membership.
+
+The viewer and the domain prompt use the same trigger. Only an explicit decision can
+support public impact. This module reads the supplied tree and never mutates a review.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import posixpath
+import re
+
+import review_findings
+
+
+# Public issue routes in the December 9 viewer at 4e07bdb48ec3. This is evidence
+# of a past URL only. Never use it to resurrect a missing or withdrawn record.
+PUBLIC_HISTORY = frozenset({
+    "RC-06f827b619", "RC-f422f19834", "RC-7b7aa07c58", "RC-90e7f11e8c",
+    "RC-ec0cc6d6f6", "RC-f640fc9808", "RC-9dafe4c4e9", "RC-7c2907a2fd",
+})
+DECISIONS = "verification/review-candidates.json"
+RC = re.compile(r"RC-[a-f0-9]{10}")
+SIDES = ("parent", "fix")
+ROOTS = ("verification/", "examples/", "jobs/", "llm-dlc/loops/")
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
+def polarity(claim):
+    """Match claimOutcome in viewer verdicts.ts, before any collapse by PR or claim name."""
+    sides = claim.get("sides")
+    row = sides.get("fix") if isinstance(sides, dict) else None
+    if not isinstance(row, dict):
+        return "other"
+    conclusion = str(row.get("conclusion") or "").strip()
+    if conclusion in {"unexpected difference", "refuted", "refuted by original JVM", "violation"} or (
+            str(row.get("kind") or "").strip() == "qualified counterexample"):
+        return "contradicted"
+    if str(claim.get("role") or "").lower() == "remaining defect" and conclusion in (
+            "matched", "matched on every replayed input", "observed only"):
+        return "matched-defect"
+    return "other"
+
+
+def resolve_receipt(owner_review_path: str, reference: str) -> str:
+    if not isinstance(reference, str) or not reference or any(c in reference for c in "\x00\n\r\\?#%:"):
+        raise ValueError("invalid evidence reference")
+    base = posixpath.dirname(owner_review_path)
+    resolved = posixpath.normpath(reference if reference.startswith(ROOTS) else posixpath.join(base, reference))
+    if not resolved.startswith(ROOTS) or resolved in (DECISIONS, "verification/review-candidates.md") or any(
+            part.startswith(".") for part in resolved.split("/")):
+        raise ValueError("evidence outside public scope")
+    return resolved
+
+
+def resolved_receipts(row):
+    paths = {}
+    for side in SIDES:
+        ref = (row.get("evidence") or {}).get(side)
+        paths[side] = resolve_receipt(row["review"], ref) if ref else None
+    return paths
+
+
+def checked_path(path):
+    if not isinstance(path, str) or not path.startswith(ROOTS) or resolve_receipt("", path) != path:
+        raise ValueError("expected a public repository-relative evidence file")
+    return path
+
+
+def references(root: Path) -> set[str]:
+    """Files whose content is bound by active decisions, for both pinned readers."""
+    path = root / DECISIONS
+    if not path.is_file():
+        return set()
+    return {checked_path(p) for d in json.loads(path.read_bytes())["decisions"].values()
+            if isinstance(d, dict) for a in (d.get("assessments") or [])[-1:]
+            for p in a["binding"]["files"]}
+
+
+def file_digest(root, name):
+    p = root / checked_path(name)
+    if not p.is_file() or p.resolve() != root.resolve() / name:
+        return None
+    with p.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def identity(d):
+    if "source" not in d:
+        if not RC.fullmatch(str(d.get("id"))):
+            raise ValueError("expected an RC id or a typed proof source")
+        return d["id"]
+    src = d["source"]
+    if ("id" in d or not isinstance(src, dict) or set(src) != {"path", "revision", "claim"}
+            or not re.fullmatch("[a-f0-9]{40}", str(src["revision"])) or not isinstance(src["claim"], str)
+            or not src["claim"].strip()):
+        raise ValueError("a proof source requires a path, full revision and claim")
+    checked_path(src["path"])
+    return "proof-" + digest(src)
+
+
+def evidence(root, row, proposal):
+    """Bind actual inputs, independent of how long the collector ran or when it copied them."""
+    files = {checked_path(p) for p in proposal.get("inputs", [])}
+    for check in proposal.get("checks", []):
+        ref = check["evidence"]
+        if not ref.startswith("https://"):
+            files.add(checked_path(ref.split("#", 1)[0]))
+    if "source" in proposal:
+        files.add(proposal["source"]["path"])
+        subject = {"source": proposal["source"]}
+    else:
+        if not row:
+            raise ValueError("unknown candidate " + proposal["id"])
+        files.update(filter(None, resolved_receipts(row).values()))
+        path = checked_path(row["review"])
+        plan = posixpath.join(posixpath.dirname(path), "plan.json")
+        if (root / plan).is_file():
+            files.add(plan)
+        review = json.loads((root / path).read_bytes())
+        claim = next((c for c in review.get("claims", []) if c.get("id") == row.get("claim")), {})
+        subject = {k: row.get(k) for k in ("id", "revisions", "url", "pullRequest", "assessment", "review",
+                                           "claim", "kind", "statement", "question", "domain", "role", "expected",
+                                           "polarity", "standing", "observedSha256", "conclusions", "supersededBy")}
+        subject["claimSha256"] = digest(claim)
+        if claim.get("control"):
+            control = next((c for c in review.get("claims", []) if c.get("id") == claim["control"]), None)
+            side = (control or {}).get("sides", {}).get("fix", {})
+            subject["controlHeld"] = bool(control and review_findings.standing(side) == "held"
+                                          and polarity(control) != "contradicted")
+            if side.get("receipt"):
+                files.add(resolve_receipt(path, side["receipt"]))
+        subject["controls"] = digest([c for c in review.get("claims", []) if review_findings.role(c) == "control"
+                                       or c.get("id") == claim.get("control")])
+        subject["deployment"] = digest({k: review.get(k) for k in (
+            "setup", "originalDeployment", "freshBuilds", "environmentAdmission", "planSha256", "routing")})
+        subject["receipts"] = resolved_receipts(row)
+        subject["original"] = (row.get("earlierReviews") or [path])[0]
+    subject["files"] = {name: file_digest(root, name) for name in sorted(files)}
+    return subject
+
+
+def attach(root, row):
+    """A VF citation, a historical classification and a current review are independent facts."""
+    old = row.get("decision") or {}
+    history = old.get("assessments", [])
+    if not history:
+        return
+    latest = history[-1]
+    d = latest["proposal"]
+    if identity(d) != row["id"]:
+        raise ValueError("assessment is attached to a different candidate")
+    row["confirmation"] = d
+    row["choice"] = (old.get("choices") or [{}])[-1].get("choice", "pending")
+    binding = evidence(root, row, d)
+    row["needsReview"] = (digest(binding) != latest["evidenceSha256"] or
+                          any(v is None for v in binding["files"].values()))
+    if row["needsReview"]:
+        row["stale"] = True
+
+
+def legacy_positive(row):
+    return (row.get("current") is True and row.get("state") == "registered"
+            and not row.get("stale") and not row.get("confirmation")
+            and (row.get("decision") or {}).get("classification") in ("regression", "left-in-place"))
+
+
+def status(d, *, stale=False):
+    if d.get("withdrawn"):
+        return "withdrawn"
+    if stale or d["review"] != "reviewed":
+        return "unresolved"
+    if d["interpretation"] in ("intended", "claim-error", "artefact", "out-of-domain"):
+        return "explained"
+    if d["origin"] == "proposal-only":
+        return "proposal"
+    if d["interpretation"] == "ambiguous" and d["impact"] == "demonstrated":
+        return "question"
+    if d["interpretation"] != "breach":
+        return "unresolved"
+    if d["upstream"] == "verified-fixed" and not d.get("affectedTargets"):
+        return "fixed"
+    if d["surface"] == "internal":
+        return "internal"
+    return "external" if d["impact"] == "demonstrated" else "unresolved"
+
+
+def as_text(value):
+    return value if isinstance(value, str) or value is None else json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+def assessment(row):
+    """Only public, explicitly selected fields. Working notes and draft text have no path here."""
+    d = row.get("confirmation")
+    if not d or not d["public"] or d.get("withdrawn"):
+        return None
+    stale = row.get("needsReview", False)
+    history = [{"at": old["proposal"]["date"], "summary": old["proposal"]["summary"]}
+               for old in row["decision"]["assessments"] if old["proposal"].get("public")
+               and not old["proposal"].get("withdrawn")]
+    public = {k: d[k] for k in ("title", "summary", "scope", "lastTested", "review", "interpretation",
+                                "surface", "impact", "origin", "upstream", "action", "obligation", "control",
+                                "issues", "fixes")}
+    filed = [c["issue"] for c in row["decision"].get("choices", []) if c.get("issue")]
+    if filed:
+        public["issues"] = list(dict.fromkeys(public["issues"] + filed))
+        if d["upstream"] in ("no-match", "unchecked", "unavailable"):
+            public["upstream"] = "tracked"
+    if row["choice"] != "pending" or filed:
+        public["action"] = "link-only" if filed else "hold"
+    if stale:
+        public.update(review="needs-review", action="hold", summary="Evidence changed. The earlier decision needs review.")
+    expected = row.get("expected") or {}
+    return dict(public, version=1, status=status(d, stale=stale), at=d["date"], history=history,
+                choice=row["choice"], primary=d.get("primary", row["id"]), members=d.get("members", [row["id"]]),
+                checks=[{k: check[k] for k in ("target", "result", "detail")} for check in d["checks"]],
+                receipts=resolved_receipts(row), role=row.get("role") or row["kind"],
+                expected={k: as_text(expected.get(k)) for k in SIDES}, polarity=row["polarity"])
+
+
+def coverage(rows):
+    """Unique candidate coverage and actionable groups have different denominators."""
+    from collections import Counter
+    eligible = [r for r in rows if r["triggered"]]
+    progress, outcomes = Counter(), Counter()
+    groups = set()
+    for row in eligible:
+        d = row.get("confirmation")
+        if not d:
+            progress["pending"] += 1
+            continue
+        state = "needs-review" if row["needsReview"] else d["review"]
+        progress[state] += 1
+        outcome = status(d, stale=row["needsReview"])
+        outcomes[outcome] += 1
+        if outcome == "external":
+            groups.add(d.get("primary", row["id"]))
+    return {"eligible": len(eligible), "excluded": len(rows) - len(eligible), "progress": dict(progress),
+            "outcomes": dict(outcomes), "externalGroups": len(groups), "externalWitnesses": outcomes["external"],
+            "legacyPending": sum(legacy_positive(r) for r in rows)}
+
+
+def coverage_text(rows):
+    n = coverage(rows)
+    return (f"**Confirmation coverage** · {n['progress'].get('reviewed', 0)} of {n['eligible']} eligible candidates reviewed"
+            f" · {n['externalGroups']} confirmed external findings from {n['externalWitnesses']} witnesses"
+            f" · {n['legacyPending']} legacy classifications awaiting review · {n['excluded']} outside the default scope.")
+
+
+def inputs_for(root, row, proposal):
+    bound = evidence(root, row, proposal)
+    missing = [p for p, value in bound["files"].items() if value is None]
+    if missing:
+        raise ValueError("missing evidence: " + ", ".join(missing))
+    if row:
+        if row["pullRequest"] != "landed" and proposal["origin"] != "proposal-only":
+            raise ValueError("unmerged evidence must be labelled proposal-only")
+        if status(proposal) in {"external", "internal", "fixed", "question"}:
+            recorded = {c["evidence"].split("#", 1)[0] for c in proposal["checks"] if c["result"] == "reproduced"}
+            if (not bound.get("controlHeld", True) or "fix" not in row.get("observed", {}) or bound["receipts"]["fix"] not in recorded
+                    or (row.get("role") or "").lower() == "control"):
+                raise ValueError("a positive assessment requires this claim's observed fix-side receipt and a valid control")
+            if row.get("supersededBy") and row["supersededBy"]["review"] not in proposal.get("inputs", []):
+                raise ValueError("account for the superseding assessment")
+    return bound
+
+
+def handoff(review):
+    """An advisory handoff, never a precondition of proof publication."""
+    if review.get("state") != "reported":
+        return {}
+    triggers = []
+    for claim in review.get("claims") or []:
+        if not isinstance(claim, dict) or not isinstance(claim.get("sides"), dict):
+            continue
+        if (not claim.get("id") or not isinstance(claim["sides"].get("fix"), dict)
+                or not review.get("url") or not isinstance(review.get("revisions"), dict)):
+            continue
+        reason = polarity(claim)
+        if reason == "other":
+            continue
+        kind = review_findings.REMAINING if review_findings.role(claim) == "remaining defect" else review_findings.UNPREDICTED
+        triggers.append({"id": review_findings.candidate_id(review, kind, claim["id"]), "trigger": reason})
+    return {"investigations": triggers} if triggers else {}

@@ -24,7 +24,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Iterator, Sequence
 
-from . import ledger_reader, coverage_policy
+from . import ledger_reader, coverage_policy, finding_records
 from . import wire
 
 TOOLS_DIR = Path(__file__).resolve().parent.parent
@@ -102,6 +102,18 @@ class GitPinned:
             args.extend(["--", *prefixes])
         out = self._git_text(*args)
         return [line for line in out.split("\n") if line]
+
+    def regular_paths(self, paths: Sequence[str]) -> set[str]:
+        """Check mode and exact path in this pin without materializing large evidence files."""
+        files = set()
+        for offset in range(0, len(paths), 128):
+            raw = self._git_bytes("--literal-pathspecs", "ls-tree", "-z", self.sha,
+                                  "--", *paths[offset:offset + 128])
+            for row in filter(None, raw.split(b"\0")):
+                meta, path = row.split(b"\t", 1)
+                if meta.startswith((b"100644 blob ", b"100755 blob ")):
+                    files.add(path.decode("utf-8"))
+        return files.intersection(paths)
 
     def read_many(self, paths: Sequence[str]) -> dict[str, bytes]:
         if not paths:
@@ -602,93 +614,85 @@ def _format_obs_value(val: Any) -> str:
     return wire.canonical_json(val)
 
 
-def _issue_section(row: dict[str, Any]) -> str:
-    state = row.get("state")
-    if state == "registered":
-        return "Confirmed in VF-065"
-    if state == "not-observed":
-        return "Not observed"
-    if state == "classified":
-        dec = row.get("decision") or {}
-        if dec.get("classification") in ("regression", "left-in-place"):
-            return "Confirmed candidates"
-        return "Other classified candidates"
-    if row.get("stale"):
-        return "Stale classifications"
-    if row.get("shape") in ("changed", "merge-only"):
-        return "Regression candidates"
-    return "Other open candidates"
-
-
-def _issue_public_status(row: dict[str, Any]) -> str:
-    if row.get("stale"):
-        return "stale"
-    state = row.get("state")
-    if state == "registered":
-        return "registered"
-    if state == "not-observed":
-        return "not-observed"
-    if state == "classified":
-        return "classified"
-    if state == "to-classify":
-        return "candidate"
-    return "unknown"
-
-
 def read_issues(
     git: GitPinned,
     *,
     include_dev_only: bool = False,
     home_dir: str | None = None,
+    finding_assessments: bool = False,
+    session_lookup=None,
+    evidence_git=None,
+    inputs: finding_records.Inputs | None = None,
 ) -> tuple[list[tuple[str, dict[str, Any]]], str, list[str]]:
-    """
-    Run review_candidates.joined() strictly on pinned Git blobs at git.sha.
-    Marks stale decisions, preserves currentness, and keeps unpublished candidate detail private.
-    """
-    import review_candidates  # noqa: E402
+    """Project authorized findings from a single pin, retaining dated history independently of eligibility."""
+    import finding_confirmation as confirmation
+    import review_candidates
 
-    notes: list[str] = []
-    project_paths = [
-        p
-        for p in git.list_paths("verification/projects")
-        if "/runs/" not in p and p.endswith(("/review.json", "/comparison.json"))
-    ]
-    extra_paths = [
-        p
-        for p in ("verification/review-candidates.json", "verification/findings.md")
-        if p in set(git.list_paths("verification"))
-    ]
-    all_paths = [*project_paths, *extra_paths]
-    if not all_paths:
+    notes = []
+    # The snapshot reader passes only validated review and comparison records in
+    # git. Read referenced artifacts against the same underlying pinned tree.
+    source = evidence_git or git
+    inputs = inputs or finding_records.Inputs()
+    project_paths = [p for p in git.list_paths("verification/projects")
+                     if "/runs/" not in p and p.endswith(("/review.json", "/comparison.json"))]
+    blobs = git.read_many([*project_paths, review_candidates.DECISIONS, review_candidates.REGISTER_PAGE])
+    if not blobs:
         return [], "unavailable", ["no review-candidates inputs at pinned revision"]
 
-    blobs = git.read_many(all_paths)
-    tmp_parent = _cache_tmp_base()
-    with tempfile.TemporaryDirectory(
-        prefix="itl-rc-", dir=str(tmp_parent) if tmp_parent else None
-    ) as td:
-        tmp_root = Path(td)
-        for rel, content in blobs.items():
-            dest = wire.safe_relpath(tmp_root, rel)
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(content)
+    with tempfile.TemporaryDirectory(prefix="itl-rc-", dir=_cache_tmp_base()) as td:
+        root = Path(td)
+
+        def write(files):
+            for rel, content in files.items():
+                dest = wire.safe_relpath(root, rel)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(content)
+
+        write(blobs)
         try:
-            view = review_candidates.joined(tmp_root)
-        except Exception as exc:
+            bound = confirmation.references(root)
+            inputs.paths.update(bound)
+            if bound:
+                # A new plan where none existed can change the predicate with identical output.
+                bound.update(p.removesuffix("review.json") + "plan.json"
+                             for p in project_paths if p.endswith("/review.json"))
+            extra = {p for p in bound if not (p.startswith("verification/projects/") and
+                                              p.endswith(("/review.json", "/comparison.json")))}
+            write(source.read_many(sorted(finding_records.regular_paths(source, extra - blobs.keys()))))
+            view = review_candidates.joined(root)
+        except (ValueError, TypeError, KeyError, OSError, review_candidates.Problem) as exc:
             return [], "unavailable", [f"review_candidates.joined failed: {exc}"]
 
     notes.extend(view.get("problems") or [])
-    for orphan_id in sorted((view.get("orphans") or {}).keys()):
+    for orphan_id in sorted(view.get("orphans") or {}):
         notes.append(f"orphan decision {orphan_id} has no current candidate; omitted from public issues")
 
-    rows: list[tuple[str, dict[str, Any]]] = []
-    seen_ids: set[str] = set()
-    for row in view.get("candidates") or []:
-        cid = str(row["id"])
-        if cid in seen_ids:
+    candidates = view["candidates"]
+    inputs.suppressed.update(r["id"] for r in candidates if not finding_records.authorized(r))
+    visible = {r["id"] for r in candidates if r["id"] not in inputs.suppressed}
+    links = {r["id"]: finding_records.receipt_links(r, notes) for r in candidates if r["id"] in visible}
+    receipts = {p for sides in links.values() for p in sides.values() if p}
+    available = finding_records.regular_paths(source, receipts)
+    inputs.paths.update(receipts)
+
+    rows = []
+    for row in candidates:
+        cid = row["id"]
+        if cid not in visible:
+            continue
+        if cid in inputs.owners:
             raise wire.CollisionError(f"duplicate issue id from review_candidates.joined: {cid}")
-        seen_ids.add(cid)
-        up = parse_upstream(row.get("url"))
+        inputs.owners[cid] = row["review"]
+        for side, path in links[cid].items():
+            if path and path not in available:
+                notes.append(f"{cid}: omitted missing {side} evidence")
+                links[cid][side] = None
+        decision = row.get("confirmation")
+        public = (decision is not None or (cid in confirmation.PUBLIC_HISTORY and not row.get("stale")) or
+                  (confirmation.legacy_positive(row) and row["kind"] != "question" and row["shape"] != "not-observed"))
+        # A previously public URL must still be addressable on a stale pin.
+        # Retain its public project identity without disclosing replacement evidence.
+        up = parse_upstream(row.get("url")) if public or cid in confirmation.PUBLIC_HISTORY else None
         pr_obj = (
             {
                 "url": up["url"],
@@ -700,18 +704,14 @@ def read_issues(
             else None
         )
         revs = row.get("revisions") if isinstance(row.get("revisions"), dict) else {}
-        obs_in = row.get("observed") if isinstance(row.get("observed"), dict) else {}
+        obs_in = row.get("observed") if public and isinstance(row.get("observed"), dict) else {}
         obs_out: dict[str, Any] = {"parent": None, "fix": None}
         for side in ("parent", "fix"):
             if side in obs_in and obs_in[side] is not None:
                 rev_val = str(revs.get(side) or "")
                 obs_out[side] = {"rev": rev_val, "value": _format_obs_value(obs_in[side])}
 
-        ev_map = row.get("evidence") if isinstance(row.get("evidence"), dict) else {}
-        ev_link = ev_map.get("fix") or ev_map.get("parent")
-        dec = row.get("decision") if isinstance(row.get("decision"), dict) else {}
-        by_str = str(dec.get("by") or "")
-        sess_m = re.search(r"session ([0-9a-f-]{36})", by_str)
+        dec = row.get("decision") or {}
         entry_num = row.get("entry")
         if entry_num is not None:
             reg_obj: dict[str, Any] | None = (
@@ -722,28 +722,30 @@ def read_issues(
         else:
             reg_obj = None
 
-        public_status = _issue_public_status(row)
         # Keep unpublished candidate detail out of public display (dev-only fields omitted by default).
         statement = _one_line(row.get("statement") or row.get("question") or "")
         item: dict[str, Any] = {
             "id": cid,
             "pr": pr_obj,
             "change": change_id(up) if up else None,
-            "section": _issue_section(row),
-            "statement": statement,
+            "section": finding_records.section(row),
+            "statement": statement if public else "",
             "observed": obs_out,
             "links": {
                 "review": row.get("review"),
-                "evidence": ev_link,
+                "evidence": links[cid]["fix"] or links[cid]["parent"],
             },
-            "classification": dec.get("classification"),
-            "classifiedAt": dec.get("at"),
-            "why": _one_line(dec["why"]) if dec.get("why") else None,
+            "classification": None if decision else dec.get("classification"),
+            "classifiedAt": decision["date"] if decision else dec.get("at"),
+            "why": _one_line(dec["why"]) if public and not decision and dec.get("why") else None,
             "register": reg_obj,
-            "classifiedBySession": sess_m.group(1) if sess_m else None,
+            "classifiedBySession": None,
             "current": bool(row.get("current")) if "current" in row else None,
-            "publicStatus": public_status,
+            "publicStatus": finding_records.public_status(row),
         }
+        if finding_assessments and decision:
+            item["assessment"] = finding_records.public_assessment(
+                row, links[cid], visible, inputs, session_lookup)
         if include_dev_only:
             item["claimId"] = row.get("claim")
             item["role"] = row.get("role")
@@ -2147,6 +2149,7 @@ class SourceInputs:
     include_dev_only: bool = False
     observed_at: str | None = None
     home_dir: str | None = None
+    finding_assessments: bool = False
 
 
 @dataclasses.dataclass(frozen=True)
@@ -2211,15 +2214,7 @@ def read_pinned_bundle(
             for k, d in ch_rows:
                 collected.append(("change", k, d))
 
-        if "issue" in want:
-            iss_rows, iss_cov, iss_notes = read_issues(
-                git, include_dev_only=inputs.include_dev_only, home_dir=inputs.home_dir
-            )
-            diagnostics.extend(iss_notes)
-            coverage["issue"] = iss_cov
-            for k, d in iss_rows:
-                collected.append(("issue", k, d))
-
+        sessions = {}
         if want & {"session", "usage-day", "trace-archive"}:
             sb = read_sessions_bundle(
                 git,
@@ -2230,6 +2225,7 @@ def read_pinned_bundle(
                 include_dev_only=inputs.include_dev_only,
                 home_dir=inputs.home_dir,
             )
+            sessions = dict(sb["sessions"])
             if "session" in want:
                 for k, d in sb["sessions"]:
                     collected.append(("session", k, d))
@@ -2242,6 +2238,24 @@ def read_pinned_bundle(
                 k, d = sb["archive"]
                 collected.append(("trace-archive", k, d))
                 coverage["trace-archive"] = "complete"
+
+        if "issue" in want:
+            def session_lookup(sid):
+                if sid not in sessions and inputs.state_root and inputs.originals_home:
+                    bundle = read_sessions_bundle(
+                        git, only_session_ids={sid}, state_root=inputs.state_root,
+                        originals_home=inputs.originals_home, ledger_path=inputs.ledger_path)
+                    sessions.update(bundle["sessions"])
+                return sessions.get(sid)
+
+            iss_rows, iss_cov, iss_notes = read_issues(
+                git, include_dev_only=inputs.include_dev_only, home_dir=inputs.home_dir,
+                finding_assessments=inputs.finding_assessments, session_lookup=session_lookup
+            )
+            diagnostics.extend(iss_notes)
+            coverage["issue"] = iss_cov
+            for k, d in iss_rows:
+                collected.append(("issue", k, d))
 
         if "commit-day" in want:
             for k, d in read_commit_days(git):
