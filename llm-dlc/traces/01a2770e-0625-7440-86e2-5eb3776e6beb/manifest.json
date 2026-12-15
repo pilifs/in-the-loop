@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2770e-0625-7440-86e2-5eb3776e6beb",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Our project has substantial past proof cases with \"left open\" claims. I'm wondering if it may be worth going back to address those. It seems like a good chance to test new product capability, as well ",
+  "client": {
+    "tool": "codex",
+    "version": "0.177.4"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-15T00:19:12.609Z",
+  "ended": "2026-12-15T00:31:05.759Z",
+  "duration_seconds": 713,
+  "stats": {
+    "turns": 1,
+    "api_calls": 84,
+    "tool_calls": 150,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 227303,
+    "usage": {
+      "input_tokens": 223086,
+      "output_tokens": 26830,
+      "cache_read_input_tokens": 11412293,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 74,
+    "Bash": 73,
+    "spawn_agent": 3
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-15T00:19:12.609Z",
+      "ended": "2026-12-15T00:31:05.759Z",
+      "turns": 1,
+      "api_calls": 84,
+      "usage": {
+        "input_tokens": 223086,
+        "output_tokens": 26830,
+        "cache_read_input_tokens": 11412293,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 227303
+    }
+  ],
+  "log": {
+    "sha256": "7ca972b285ce018a8e9490ecb5699cb0892129efa4d76739f9fb95dba6734976",
+    "bytes": 1943410,
+    "lines": 602,
+    "gzip_bytes": null,
+    "cutId": "e3ed8bd9631ead20e09b799f633cc6c8612ef8123b9453dab156cf64691f87db",
+    "generation": 1,
+    "stream": "01a2770e-0625-7440-86e2-5eb3776e6beb"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "kxxvlvxlynuztpupoyxtnlqwqnylvsky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verification results for 3 job(s)",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261215-000136-spring-04-batch-obse-j06-20257527: passed: 1 passed step(s) in 2m13s, peak 1.7 GiB (estimated 5m00s, 6.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261215-000136-spring-04-batch-obse-j07-cf38313d: passed: 1 passed step(s) in 2m13s, peak 1.6 GiB (estimated 5m00s, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261215-000136-spring-04-batch-obse-j08-a1bd335c: passed: 1 passed step(s) in 3m16s, peak 1.8 GiB (estimated 5m00s, 6.0 GiB); 3 output file(s) changed; signals: memory:out-of-memory×4 Applied 3 output(s). Collected by the watcher of the spring-04-batch run, which keeps the queue while the run is under way.",
+      "log_sha256": "7ca972b285ce018a8e9490ecb5699cb0892129efa4d76739f9fb95dba6734976"
+    }
+  ],
+  "logs": {
+    "7ca972b285ce018a8e9490ecb5699cb0892129efa4d76739f9fb95dba6734976": {
+      "url": null,
+      "bytes": 1943410,
+      "lines": 602,
+      "gzip_bytes": null,
+      "cutId": "e3ed8bd9631ead20e09b799f633cc6c8612ef8123b9453dab156cf64691f87db",
+      "stream": "01a2770e-0625-7440-86e2-5eb3776e6beb",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

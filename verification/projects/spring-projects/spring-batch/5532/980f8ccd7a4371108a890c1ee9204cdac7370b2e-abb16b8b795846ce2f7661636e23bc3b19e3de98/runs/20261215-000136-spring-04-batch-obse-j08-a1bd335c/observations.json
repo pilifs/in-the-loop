@@ -1,0 +1,87 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "7dc9d95e8b3606a678e8e0f2f8266dec39eedb0bb01adc39703dfc316d5817e2",
+  "runtimeSha256": "46919b6b7040549accb86fdaa5e5a90a125c41ef6e7575b88dc7fa944335a8e9",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "6d5fb89c769bc24ab1ba23f5000a2fe003337f62b447bfc3f1246c493adb8ef5"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$All.class": "05bd03d45436767a0d5402408779806b15dc8f7b038fb6c2f6261b8452863fc1",
+        "PublicCaller$Process.class": "4238269586f74ab1403793f692aec2f4b71b90bbaa4c3edf6d88efeb3e4219f3",
+        "PublicCaller$Read.class": "a2652733fb73a2826719e1129d36c3f5701f4652767cba01e8ae3b63c2827693",
+        "PublicCaller$Write.class": "79f3de28ebc64237cf175164e42d3a22bd0a04076c7c05d5928859171b04d642",
+        "PublicCaller.class": "d874d86956c15f591ede1014870f9986534144ff0c4d3efa7aaa232f7ad1dd57",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "J08.1",
+          "outcome": {
+            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J08.2",
+          "outcome": {
+            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J08.3",
+          "outcome": {
+            "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J08.4",
+          "outcome": {
+            "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[] / P=COMPLETED skips=3 (1,1,1) written=[] events=[] / W=COMPLETED skips=3 (1,1,1) written=[] events=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J08.1",
+          "outcome": {
+            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[read(R), process(P,P), write(W,W)]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J08.2",
+          "outcome": {
+            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W), process(P,P), read(R)]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J08.3",
+          "outcome": {
+            "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J08.4",
+          "outcome": {
+            "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[read(R)] / P=COMPLETED skips=3 (1,1,1) written=[] events=[process(P,P)] / W=COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W)]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

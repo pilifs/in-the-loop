@@ -1,0 +1,86 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "5e588df84065b26c9249cb9a50c28ea10ed9b3d8511f7970c97097cbcc32016a",
+  "runtimeSha256": "788d715c81577866da0d2b6aeb6b75005051d2c1e395d369a8e5c4f55c2a82f1",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "d7762fa157fad0b20765e71feae97b15106fbf2587fe885c692eb4c2cf17db62"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$Action.class": "31345568b8a9ec614f5369506b82fe9b6c56b2e4e69b9e9958b92a5132a23e90",
+        "PublicCaller$Input$1.class": "c24bccf75e2c2ec5e842d5e0951313e9c46f78d6d3d45e0c2885276791cc4f63",
+        "PublicCaller$Input.class": "d5e45827d605a783a151074321fc7b8bebbaeaca55ecea8254820b28a60bcfd0",
+        "PublicCaller.class": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "J06.1",
+          "outcome": {
+            "return": "Gson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J06.2",
+          "outcome": {
+            "return": "Jackson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J06.3",
+          "outcome": {
+            "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J06.4",
+          "outcome": {
+            "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J06.1",
+          "outcome": {
+            "return": "Gson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J06.2",
+          "outcome": {
+            "return": "Jackson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J06.3",
+          "outcome": {
+            "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J06.4",
+          "outcome": {
+            "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false)"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,640 @@
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-batch/5532/980f8ccd7a4371108a890c1ee9204cdac7370b2e-abb16b8b795846ce2f7661636e23bc3b19e3de98/runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/execution.json
+@@ -0,0 +1,421 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/spring-projects/spring-batch/pull/5532",
++  "revisions": {
++    "parent": "980f8ccd7a4371108a890c1ee9204cdac7370b2e",
++    "fix": "abb16b8b795846ce2f7661636e23bc3b19e3de98"
++  },
++  "job": "20261215-000136-spring-04-batch-obse-j08-a1bd335c",
++  "planSha256": "99eab8e4701f98a102c3918b173fb592919a4da71695f67a4736850717957351",
++  "handoffSha256": "76e0896671cd930f2148aa444745299e628285719cb740cd878800dabdf4f5ae",
++  "rows": [
++    {
++      "claim": "J08.1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
++      }
++    },
++    {
++      "claim": "J08.2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
++      }
++    },
++    {
++      "claim": "J08.3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
++      }
++    },
++    {
++      "claim": "J08.4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[] / P=COMPLETED skips=3 (1,1,1) written=[] events=[] / W=COMPLETED skips=3 (1,1,1) written=[] events=[]"
++      }
++    },
++    {
++      "claim": "J08.1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "COMPLETED skips=3 (1,1,1) written=[] events=[read(R), process(P,P), write(W,W)]"
++      }
++    },
++    {
++      "claim": "J08.2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W), process(P,P), read(R)]"
++      }
++    },
++    {
++      "claim": "J08.3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
++      }
++    },
++    {
++      "claim": "J08.4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[read(R)] / P=COMPLETED skips=3 (1,1,1) written=[] events=[process(P,P)] / W=COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W)]"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "J08.1",
++      "J08.2",
++      "J08.3",
++      "J08.4"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "832b640bc6c596c5bdbf3a9244b4511c24702e1e6683084030c0ad59df51c6be",
++        "jobReceiptSha256": "00b54796043c2fc8e96b766a868cc658ea1b77f83084fc3d0dbb29e9ea83ddfe",
++        "revisions": {
++          "parent": "980f8ccd7a4371108a890c1ee9204cdac7370b2e",
++          "fix": "abb16b8b795846ce2f7661636e23bc3b19e3de98"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "832b640bc6c596c5bdbf3a9244b4511c24702e1e6683084030c0ad59df51c6be",
++        "jobReceiptSha256": "00b54796043c2fc8e96b766a868cc658ea1b77f83084fc3d0dbb29e9ea83ddfe",
++        "revisions": {
++          "parent": "980f8ccd7a4371108a890c1ee9204cdac7370b2e",
++          "fix": "abb16b8b795846ce2f7661636e23bc3b19e3de98"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpathFrom": {
++    "pins": {
++      "receipt": "832b640bc6c596c5bdbf3a9244b4511c24702e1e6683084030c0ad59df51c6be",
++      "module": "spring-batch-core",
++      "exceptions": []
++    }
++  },
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "15e644b6c348acd3a1f95ac7e67553201156036c530884113866c1f9c5e7afe6",
++    "fields": {
++      "plan": "4026be3b80b55bb2ae90b8e7326553410e57133f0f2acd6fe787a897ce96deb5",
++      "handoff": "b3472157ce61be0fc5185aadc640692ccd195218fd9581a9f43af4e0d02466f5",
++      "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
++      "orderedClasspaths": "4aad0c2808211434c717f47890d66112d06a0d0ca390932429ae1edd1ec3de20",
++      "caller": "bb45179a19568bd80ca88b2fdd2cafbd59640fc2dfcf2f1957978120e73ca039",
++      "inputs": "8c686075af5ed59e447d4bf09867bc3498d131a49bcbf683e88384e26f5e4075",
++      "runtime": "1e376d6bd478e920812aeb395fd473cfac286a30d42962ca488357d8c63afdf8",
++      "classOrigins": "6c1489f6cacd8123b8abbb82c65738f33a61df73d5e03e85365879ac94862c6c",
++      "measurement": "dcf965bf8afb47b92e9e06d57c58a1681417643df6d2a23bc2e20db3758576e3"
++    },
++    "records": {
++      "observations.json": "8e08c7f0326888de1e8c2b16d0c3ab5703d45293988809865caf66e53d4fb05c",
++      "runtime.json": "46919b6b7040549accb86fdaa5e5a90a125c41ef6e7575b88dc7fa944335a8e9"
++    }
++  },
++  "classpath": {
++    "pins": {
++      "fix": [
++        {
++          "file": "fix/spring-batch-core-6.1.0-SNAPSHOT.jar",
++          "sha256": "61bf60d3fc642a43c3525159391957be0b3b704faa85b4eb755a4b590b84fa83"
++        },
++        {
++          "file": "fix/spring-batch-infrastructure-6.1.0-SNAPSHOT.jar",
++          "sha256": "d45ede6bdc1dcccb01e4b6d74be2302b7d92ad9aee13cab7b197699f133bd4a6"
++        },
++        {
++          "file": "dependencies/spring-core-7.1.0-SNAPSHOT.jar",
++          "sha256": "a1aac639601f915951eb99bb8b65fb0cb01e255b434f375f4173e0b9fc6e8ee0"
++        },
++        {
++          "file": "dependencies/spring-retry-2.0.13.jar",
++          "sha256": "213785750007f90b067ba43036cbffdad2890f6bb98917e199f6b049cf810040"
++        },
++        {
++          "file": "dependencies/spring-aop-7.1.0-SNAPSHOT.jar",
++          "sha256": "83bb477115a8f86eb43b5a477101782a524891236ed9fb67a21607831a5177e2"
++        },
++        {
++          "file": "dependencies/spring-beans-7.1.0-SNAPSHOT.jar",
++          "sha256": "a7fee5149d80913121281885d41980def1275d5921d571809453ce2a14fe8a81"
++        },
++        {
++          "file": "dependencies/spring-context-7.1.0-SNAPSHOT.jar",
++          "sha256": "65d877743b812b26426bb345bf39b7584e17713edaca76c3f141c3dcec25f450"
++        },
++        {
++          "file": "dependencies/spring-expression-7.1.0-SNAPSHOT.jar",
++          "sha256": "b1b481e440b659dd4390bf38e9baedb819a1b02c8b1498a5cc51f101b3e72d8a"
++        },
++        {
++          "file": "dependencies/spring-tx-7.1.0-SNAPSHOT.jar",
++          "sha256": "3cdd6f5d185182e7ec5a3881d46f56284b1770e807ee7774fd29d15da7390c7c"
++        },
++        {
++          "file": "dependencies/spring-jdbc-7.1.0-SNAPSHOT.jar",
++          "sha256": "cc0d17cf960989720c02c0801ff1c04a00cadf27c4bc485784636c0a5cfb9f16"
++        },
++        {
++          "file": "dependencies/micrometer-core-1.18.0-SNAPSHOT.jar",
++          "sha256": "048dcfc51a98e344c22bc17720bceca999f65f7a5fd403a967b7aea296547fa6"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/micrometer-commons-1.18.0-SNAPSHOT.jar",
++          "sha256": "1b3add3a081c9e9390fe3305dff43db944ea7a39b9a50a03acb1e3e65497eff9"
++        },
++        {
++          "file": "dependencies/HdrHistogram-2.2.2.jar",
++          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
++        },
++        {
++          "file": "dependencies/micrometer-observation-1.18.0-SNAPSHOT.jar",
++          "sha256": "e1c8305e6b8e30563012c3aa6cea565a9367ba773202386e8015efa5a46e6964"
++        },
++        {
++          "file": "dependencies/jackson-databind-2.20.2.jar",
++          "sha256": "119573fc6ceb25b26bb032bb5888e7fd8a4e933987968a388253a017dacb5e54"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.20.jar",
++          "sha256": "959a2ffb2d591436f51f183c6a521fc89347912f711bf0cae008cdf045d95319"
++        },
++        {
++          "file": "dependencies/jackson-core-2.20.2.jar",
++          "sha256": "61b85a41bbc333e6db3b7724d5a9ff5011ec5f9eb1cee41e622420bc6e0e4131"
++        },
++        {
++          "file": "dependencies/jackson-databind-3.0.4.jar",
++          "sha256": "bd2159939b413651415bb9c4e08f14aac75748008af9bb95855918a3bd92474d"
++        },
++        {
++          "file": "dependencies/jackson-core-3.0.4.jar",
++          "sha256": "e07428df3c608f90a39f030d14755cea514b944e8148b2f95c9521e082c6959b"
++        },
++        {
++          "file": "dependencies/jackson-datatype-jsr310-2.20.2.jar",
++          "sha256": "ff595a3cf009a25670c92d2f6939e3ffed4cdb37cba0d04f619e7ed43ce8ba1b"
++        },
++        {
++          "file": "dependencies/jakarta.annotation-api-3.0.0.jar",
++          "sha256": "b01f55552284cfb149411e64eabca75e942d26d2e1786b32914250e4330afaa2"
++        },
++        {
++          "file": "dependencies/aspectjrt-1.9.25.1.jar",
++          "sha256": "5765d5c8fbf94a895350f2643bb7543bc5b774de987bf12b92f63809b4d21a71"
++        },
++        {
++          "file": "dependencies/aspectjweaver-1.9.25.1.jar",
++          "sha256": "4fe86fdc18faea571f29129c70eaad5d121363504a06d7907be88f6c60ba3116"
++        },
++        {
++          "file": "dependencies/spring-data-mongodb-5.2.0-SNAPSHOT.jar",
++          "sha256": "dfed46a6d1abfa1c30915891fffafb9e88f8c7ddcc643703ce6d11d82399aba3"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "dependencies/spring-data-commons-4.2.0-SNAPSHOT.jar",
++          "sha256": "fb66b04d50ff2c53cd10fe3191daf5706173e989a460cc46a94e5f868ae42e86"
++        },
++        {
++          "file": "dependencies/mongodb-driver-core-5.6.5.jar",
++          "sha256": "125489cc9cef8b510c3ebd46f1c5bfc75d864630eff9ffb40a239ed7732633fc"
++        },
++        {
++          "file": "dependencies/bson-5.6.5.jar",
++          "sha256": "3608e3573b4d6bb2ab5af65e1494f98600b117c93e2e17d2466aa513d4cb7743"
++        },
++        {
++          "file": "dependencies/bson-record-codec-5.6.5.jar",
++          "sha256": "ce82f524f8395481f596aa9579939f051c78b5c48204c48d69c05a9da7e79478"
++        },
++        {
++          "file": "dependencies/mongodb-driver-sync-5.6.5.jar",
++          "sha256": "0081f88d2d1b293719e1fa65608e69e117380e17b346b304f835509f8a20c12e"
++        },
++        {
++          "file": "dependencies/commons-logging-1.3.5.jar",
++          "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/spring-batch-core-6.1.0-SNAPSHOT.jar",
++          "sha256": "9e6a47a20f6bb514c232d6f4f8ea6d8d6b949d51875a12f9b1d46e296e00c88b"
++        },
++        {
++          "file": "parent/spring-batch-infrastructure-6.1.0-SNAPSHOT.jar",
++          "sha256": "d45ede6bdc1dcccb01e4b6d74be2302b7d92ad9aee13cab7b197699f133bd4a6"
++        },
++        {
++          "file": "dependencies/spring-core-7.1.0-SNAPSHOT.jar",
++          "sha256": "a1aac639601f915951eb99bb8b65fb0cb01e255b434f375f4173e0b9fc6e8ee0"
++        },
++        {
++          "file": "dependencies/spring-retry-2.0.13.jar",
++          "sha256": "213785750007f90b067ba43036cbffdad2890f6bb98917e199f6b049cf810040"
++        },
++        {
++          "file": "dependencies/spring-aop-7.1.0-SNAPSHOT.jar",
++          "sha256": "83bb477115a8f86eb43b5a477101782a524891236ed9fb67a21607831a5177e2"
++        },
++        {
++          "file": "dependencies/spring-beans-7.1.0-SNAPSHOT.jar",
++          "sha256": "a7fee5149d80913121281885d41980def1275d5921d571809453ce2a14fe8a81"
++        },
++        {
++          "file": "dependencies/spring-context-7.1.0-SNAPSHOT.jar",
++          "sha256": "65d877743b812b26426bb345bf39b7584e17713edaca76c3f141c3dcec25f450"
++        },
++        {
++          "file": "dependencies/spring-expression-7.1.0-SNAPSHOT.jar",
++          "sha256": "b1b481e440b659dd4390bf38e9baedb819a1b02c8b1498a5cc51f101b3e72d8a"
++        },
++        {
++          "file": "dependencies/spring-tx-7.1.0-SNAPSHOT.jar",
++          "sha256": "3cdd6f5d185182e7ec5a3881d46f56284b1770e807ee7774fd29d15da7390c7c"
++        },
++        {
++          "file": "dependencies/spring-jdbc-7.1.0-SNAPSHOT.jar",
++          "sha256": "cc0d17cf960989720c02c0801ff1c04a00cadf27c4bc485784636c0a5cfb9f16"
++        },
++        {
++          "file": "dependencies/micrometer-core-1.18.0-SNAPSHOT.jar",
++          "sha256": "048dcfc51a98e344c22bc17720bceca999f65f7a5fd403a967b7aea296547fa6"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/micrometer-commons-1.18.0-SNAPSHOT.jar",
++          "sha256": "1b3add3a081c9e9390fe3305dff43db944ea7a39b9a50a03acb1e3e65497eff9"
++        },
++        {
++          "file": "dependencies/HdrHistogram-2.2.2.jar",
++          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
++        },
++        {
++          "file": "dependencies/micrometer-observation-1.18.0-SNAPSHOT.jar",
++          "sha256": "e1c8305e6b8e30563012c3aa6cea565a9367ba773202386e8015efa5a46e6964"
++        },
++        {
++          "file": "dependencies/jackson-databind-2.20.2.jar",
++          "sha256": "119573fc6ceb25b26bb032bb5888e7fd8a4e933987968a388253a017dacb5e54"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.20.jar",
++          "sha256": "959a2ffb2d591436f51f183c6a521fc89347912f711bf0cae008cdf045d95319"
++        },
++        {
++          "file": "dependencies/jackson-core-2.20.2.jar",
++          "sha256": "61b85a41bbc333e6db3b7724d5a9ff5011ec5f9eb1cee41e622420bc6e0e4131"
++        },
++        {
++          "file": "dependencies/jackson-databind-3.0.4.jar",
++          "sha256": "bd2159939b413651415bb9c4e08f14aac75748008af9bb95855918a3bd92474d"
++        },
++        {
++          "file": "dependencies/jackson-core-3.0.4.jar",
++          "sha256": "e07428df3c608f90a39f030d14755cea514b944e8148b2f95c9521e082c6959b"
++        },
++        {
++          "file": "dependencies/jackson-datatype-jsr310-2.20.2.jar",
++          "sha256": "ff595a3cf009a25670c92d2f6939e3ffed4cdb37cba0d04f619e7ed43ce8ba1b"
++        },
++        {
++          "file": "dependencies/jakarta.annotation-api-3.0.0.jar",
++          "sha256": "b01f55552284cfb149411e64eabca75e942d26d2e1786b32914250e4330afaa2"
++        },
++        {
++          "file": "dependencies/aspectjrt-1.9.25.1.jar",
++          "sha256": "5765d5c8fbf94a895350f2643bb7543bc5b774de987bf12b92f63809b4d21a71"
++        },
++        {
++          "file": "dependencies/aspectjweaver-1.9.25.1.jar",
++          "sha256": "4fe86fdc18faea571f29129c70eaad5d121363504a06d7907be88f6c60ba3116"
++        },
++        {
++          "file": "dependencies/spring-data-mongodb-5.2.0-SNAPSHOT.jar",
++          "sha256": "dfed46a6d1abfa1c30915891fffafb9e88f8c7ddcc643703ce6d11d82399aba3"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "dependencies/spring-data-commons-4.2.0-SNAPSHOT.jar",
++          "sha256": "fb66b04d50ff2c53cd10fe3191daf5706173e989a460cc46a94e5f868ae42e86"
++        },
++        {
++          "file": "dependencies/mongodb-driver-core-5.6.5.jar",
++          "sha256": "125489cc9cef8b510c3ebd46f1c5bfc75d864630eff9ffb40a239ed7732633fc"
++        },
++        {
++          "file": "dependencies/bson-5.6.5.jar",
++          "sha256": "3608e3573b4d6bb2ab5af65e1494f98600b117c93e2e17d2466aa513d4cb7743"
++        },
++        {
++          "file": "dependencies/bson-record-codec-5.6.5.jar",
++          "sha256": "ce82f524f8395481f596aa9579939f051c78b5c48204c48d69c05a9da7e79478"
++        },
++        {
++          "file": "dependencies/mongodb-driver-sync-5.6.5.jar",
++          "sha256": "0081f88d2d1b293719e1fa65608e69e117380e17b346b304f835509f8a20c12e"
++        },
++        {
++          "file": "dependencies/commons-logging-1.3.5.jar",
++          "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "25.0.5"
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-batch/5532/980f8ccd7a4371108a890c1ee9204cdac7370b2e-abb16b8b795846ce2f7661636e23bc3b19e3de98/runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json
+@@ -0,0 +1,87 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "7dc9d95e8b3606a678e8e0f2f8266dec39eedb0bb01adc39703dfc316d5817e2",
++  "runtimeSha256": "46919b6b7040549accb86fdaa5e5a90a125c41ef6e7575b88dc7fa944335a8e9",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "6d5fb89c769bc24ab1ba23f5000a2fe003337f62b447bfc3f1246c493adb8ef5"
++  },
++  "deployments": {
++    "pins": {
++      "callerClasses": {
++        "PublicCaller$All.class": "05bd03d45436767a0d5402408779806b15dc8f7b038fb6c2f6261b8452863fc1",
++        "PublicCaller$Process.class": "4238269586f74ab1403793f692aec2f4b71b90bbaa4c3edf6d88efeb3e4219f3",
++        "PublicCaller$Read.class": "a2652733fb73a2826719e1129d36c3f5701f4652767cba01e8ae3b63c2827693",
++        "PublicCaller$Write.class": "79f3de28ebc64237cf175164e42d3a22bd0a04076c7c05d5928859171b04d642",
++        "PublicCaller.class": "d874d86956c15f591ede1014870f9986534144ff0c4d3efa7aaa232f7ad1dd57",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "J08.1",
++          "outcome": {
++            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "J08.2",
++          "outcome": {
++            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "J08.3",
++          "outcome": {
++            "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "J08.4",
++          "outcome": {
++            "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[] / P=COMPLETED skips=3 (1,1,1) written=[] events=[] / W=COMPLETED skips=3 (1,1,1) written=[] events=[]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "J08.1",
++          "outcome": {
++            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[read(R), process(P,P), write(W,W)]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "J08.2",
++          "outcome": {
++            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W), process(P,P), read(R)]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "J08.3",
++          "outcome": {
++            "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "J08.4",
++          "outcome": {
++            "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[read(R)] / P=COMPLETED skips=3 (1,1,1) written=[] events=[process(P,P)] / W=COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W)]"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-batch/5532/980f8ccd7a4371108a890c1ee9204cdac7370b2e-abb16b8b795846ce2f7661636e23bc3b19e3de98/runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/runtime.json
+@@ -0,0 +1,123 @@
++{
++  "cache": "prepared",
++  "jdk": "25.0.5.0+8-tem",
++  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "sha256": {
++    "fix/spring-batch-core-6.1.0-SNAPSHOT.jar": "61bf60d3fc642a43c3525159391957be0b3b704faa85b4eb755a4b590b84fa83",
++    "fix/spring-batch-infrastructure-6.1.0-SNAPSHOT.jar": "d45ede6bdc1dcccb01e4b6d74be2302b7d92ad9aee13cab7b197699f133bd4a6",
++    "dependencies/spring-core-7.1.0-SNAPSHOT.jar": "a1aac639601f915951eb99bb8b65fb0cb01e255b434f375f4173e0b9fc6e8ee0",
++    "dependencies/spring-retry-2.0.13.jar": "213785750007f90b067ba43036cbffdad2890f6bb98917e199f6b049cf810040",
++    "dependencies/spring-aop-7.1.0-SNAPSHOT.jar": "83bb477115a8f86eb43b5a477101782a524891236ed9fb67a21607831a5177e2",
++    "dependencies/spring-beans-7.1.0-SNAPSHOT.jar": "a7fee5149d80913121281885d41980def1275d5921d571809453ce2a14fe8a81",
++    "dependencies/spring-context-7.1.0-SNAPSHOT.jar": "65d877743b812b26426bb345bf39b7584e17713edaca76c3f141c3dcec25f450",
++    "dependencies/spring-expression-7.1.0-SNAPSHOT.jar": "b1b481e440b659dd4390bf38e9baedb819a1b02c8b1498a5cc51f101b3e72d8a",
++    "dependencies/spring-tx-7.1.0-SNAPSHOT.jar": "3cdd6f5d185182e7ec5a3881d46f56284b1770e807ee7774fd29d15da7390c7c",
++    "dependencies/spring-jdbc-7.1.0-SNAPSHOT.jar": "cc0d17cf960989720c02c0801ff1c04a00cadf27c4bc485784636c0a5cfb9f16",
++    "dependencies/micrometer-core-1.18.0-SNAPSHOT.jar": "048dcfc51a98e344c22bc17720bceca999f65f7a5fd403a967b7aea296547fa6",
++    "dependencies/jspecify-1.0.1.jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++    "dependencies/micrometer-commons-1.18.0-SNAPSHOT.jar": "1b3add3a081c9e9390fe3305dff43db944ea7a39b9a50a03acb1e3e65497eff9",
++    "dependencies/HdrHistogram-2.2.2.jar": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
++    "dependencies/micrometer-observation-1.18.0-SNAPSHOT.jar": "e1c8305e6b8e30563012c3aa6cea565a9367ba773202386e8015efa5a46e6964",
++    "dependencies/jackson-databind-2.20.2.jar": "119573fc6ceb25b26bb032bb5888e7fd8a4e933987968a388253a017dacb5e54",
++    "dependencies/jackson-annotations-2.20.jar": "959a2ffb2d591436f51f183c6a521fc89347912f711bf0cae008cdf045d95319",
++    "dependencies/jackson-core-2.20.2.jar": "61b85a41bbc333e6db3b7724d5a9ff5011ec5f9eb1cee41e622420bc6e0e4131",
++    "dependencies/jackson-databind-3.0.4.jar": "bd2159939b413651415bb9c4e08f14aac75748008af9bb95855918a3bd92474d",
++    "dependencies/jackson-core-3.0.4.jar": "e07428df3c608f90a39f030d14755cea514b944e8148b2f95c9521e082c6959b",
++    "dependencies/jackson-datatype-jsr310-2.20.2.jar": "ff595a3cf009a25670c92d2f6939e3ffed4cdb37cba0d04f619e7ed43ce8ba1b",
++    "dependencies/jakarta.annotation-api-3.0.0.jar": "b01f55552284cfb149411e64eabca75e942d26d2e1786b32914250e4330afaa2",
++    "dependencies/aspectjrt-1.9.25.1.jar": "5765d5c8fbf94a895350f2643bb7543bc5b774de987bf12b92f63809b4d21a71",
++    "dependencies/aspectjweaver-1.9.25.1.jar": "4fe86fdc18faea571f29129c70eaad5d121363504a06d7907be88f6c60ba3116",
++    "dependencies/spring-data-mongodb-5.2.0-SNAPSHOT.jar": "dfed46a6d1abfa1c30915891fffafb9e88f8c7ddcc643703ce6d11d82399aba3",
++    "dependencies/slf4j-api-2.0.20.jar": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
++    "dependencies/spring-data-commons-4.2.0-SNAPSHOT.jar": "fb66b04d50ff2c53cd10fe3191daf5706173e989a460cc46a94e5f868ae42e86",
++    "dependencies/mongodb-driver-core-5.6.5.jar": "125489cc9cef8b510c3ebd46f1c5bfc75d864630eff9ffb40a239ed7732633fc",
++    "dependencies/bson-5.6.5.jar": "3608e3573b4d6bb2ab5af65e1494f98600b117c93e2e17d2466aa513d4cb7743",
++    "dependencies/bson-record-codec-5.6.5.jar": "ce82f524f8395481f596aa9579939f051c78b5c48204c48d69c05a9da7e79478",
++    "dependencies/mongodb-driver-sync-5.6.5.jar": "0081f88d2d1b293719e1fa65608e69e117380e17b346b304f835509f8a20c12e",
++    "dependencies/commons-logging-1.3.5.jar": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
++    "parent/spring-batch-core-6.1.0-SNAPSHOT.jar": "9e6a47a20f6bb514c232d6f4f8ea6d8d6b949d51875a12f9b1d46e296e00c88b",
++    "parent/spring-batch-infrastructure-6.1.0-SNAPSHOT.jar": "d45ede6bdc1dcccb01e4b6d74be2302b7d92ad9aee13cab7b197699f133bd4a6"
++  },
++  "deployments": {
++    "pins": {
++      "classpath": {
++        "fix": [
++          "fix/spring-batch-core-6.1.0-SNAPSHOT.jar",
++          "fix/spring-batch-infrastructure-6.1.0-SNAPSHOT.jar",
++          "dependencies/spring-core-7.1.0-SNAPSHOT.jar",
++          "dependencies/spring-retry-2.0.13.jar",
++          "dependencies/spring-aop-7.1.0-SNAPSHOT.jar",
++          "dependencies/spring-beans-7.1.0-SNAPSHOT.jar",
++          "dependencies/spring-context-7.1.0-SNAPSHOT.jar",
++          "dependencies/spring-expression-7.1.0-SNAPSHOT.jar",
++          "dependencies/spring-tx-7.1.0-SNAPSHOT.jar",
++          "dependencies/spring-jdbc-7.1.0-SNAPSHOT.jar",
++          "dependencies/micrometer-core-1.18.0-SNAPSHOT.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/micrometer-commons-1.18.0-SNAPSHOT.jar",
++          "dependencies/HdrHistogram-2.2.2.jar",
++          "dependencies/micrometer-observation-1.18.0-SNAPSHOT.jar",
++          "dependencies/jackson-databind-2.20.2.jar",
++          "dependencies/jackson-annotations-2.20.jar",
++          "dependencies/jackson-core-2.20.2.jar",
++          "dependencies/jackson-databind-3.0.4.jar",
++          "dependencies/jackson-core-3.0.4.jar",
++          "dependencies/jackson-datatype-jsr310-2.20.2.jar",
++          "dependencies/jakarta.annotation-api-3.0.0.jar",
++          "dependencies/aspectjrt-1.9.25.1.jar",
++          "dependencies/aspectjweaver-1.9.25.1.jar",
++          "dependencies/spring-data-mongodb-5.2.0-SNAPSHOT.jar",
++          "dependencies/slf4j-api-2.0.20.jar",
++          "dependencies/spring-data-commons-4.2.0-SNAPSHOT.jar",
++          "dependencies/mongodb-driver-core-5.6.5.jar",
++          "dependencies/bson-5.6.5.jar",
++          "dependencies/bson-record-codec-5.6.5.jar",
++          "dependencies/mongodb-driver-sync-5.6.5.jar",
++          "dependencies/commons-logging-1.3.5.jar"
++        ],
++        "parent": [
++          "parent/spring-batch-core-6.1.0-SNAPSHOT.jar",
++          "parent/spring-batch-infrastructure-6.1.0-SNAPSHOT.jar",
++          "dependencies/spring-core-7.1.0-SNAPSHOT.jar",
++          "dependencies/spring-retry-2.0.13.jar",
++          "dependencies/spring-aop-7.1.0-SNAPSHOT.jar",
++          "dependencies/spring-beans-7.1.0-SNAPSHOT.jar",
++          "dependencies/spring-context-7.1.0-SNAPSHOT.jar",
++          "dependencies/spring-expression-7.1.0-SNAPSHOT.jar",
++          "dependencies/spring-tx-7.1.0-SNAPSHOT.jar",
++          "dependencies/spring-jdbc-7.1.0-SNAPSHOT.jar",
++          "dependencies/micrometer-core-1.18.0-SNAPSHOT.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/micrometer-commons-1.18.0-SNAPSHOT.jar",
++          "dependencies/HdrHistogram-2.2.2.jar",
++          "dependencies/micrometer-observation-1.18.0-SNAPSHOT.jar",
++          "dependencies/jackson-databind-2.20.2.jar",
++          "dependencies/jackson-annotations-2.20.jar",
++          "dependencies/jackson-core-2.20.2.jar",
++          "dependencies/jackson-databind-3.0.4.jar",
++          "dependencies/jackson-core-3.0.4.jar",
++          "dependencies/jackson-datatype-jsr310-2.20.2.jar",
++          "dependencies/jakarta.annotation-api-3.0.0.jar",
++          "dependencies/aspectjrt-1.9.25.1.jar",
++          "dependencies/aspectjweaver-1.9.25.1.jar",
++          "dependencies/spring-data-mongodb-5.2.0-SNAPSHOT.jar",
++          "dependencies/slf4j-api-2.0.20.jar",
++          "dependencies/spring-data-commons-4.2.0-SNAPSHOT.jar",
++          "dependencies/mongodb-driver-core-5.6.5.jar",
++          "dependencies/bson-5.6.5.jar",
++          "dependencies/bson-record-codec-5.6.5.jar",
++          "dependencies/mongodb-driver-sync-5.6.5.jar",
++          "dependencies/commons-logging-1.3.5.jar"
++        ]
++      },
++      "providers": {
++        "org.springframework.batch.core.step.builder.ChunkOrientedStepBuilder": 0,
++        "org.springframework.batch.core.step.item.ChunkOrientedStep": 0,
++        "org.springframework.batch.core.step.StepExecution": 0,
++        "org.springframework.batch.core.repository.support.ResourcelessJobRepository": 0,
++        "org.springframework.batch.infrastructure.item.Chunk": 1
++      },
++      "compileAgainst": "fix"
++    }
++  }
++}

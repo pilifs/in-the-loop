@@ -1,0 +1,99 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "b141f225db8ad049dff91e61a4726db7dacf008990194123e81fa86c427ff198",
+  "runtimeSha256": "a39956924a844d8b91ba5307221bf471ec5e75a8a5c924c7be06dba87f45704c",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "fc0a68733a8cfda0b41b9bfc72470a01d733295e30fa69249773a930d111c9c0"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "41073f642b052bd90990c5058d8245b032c8a00884c6417191ed28235db80566",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "J07.1",
+          "outcome": {
+            "return": "[close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J07.2",
+          "outcome": {
+            "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J07.3",
+          "outcome": {
+            "return": "[create(m1), open=ok, close(m1), close=ok]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J07.4",
+          "outcome": {
+            "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, open2=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.IllegalStateException]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J07.5",
+          "outcome": {
+            "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J07.1",
+          "outcome": {
+            "return": "[close=ok]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J07.2",
+          "outcome": {
+            "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=ok]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J07.3",
+          "outcome": {
+            "return": "[create(m1), open=ok, close(m1), close=ok]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J07.4",
+          "outcome": {
+            "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=ok, create(m2), open2=ok, close(m2), close2=ok]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J07.5",
+          "outcome": {
+            "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

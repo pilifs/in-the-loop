@@ -1,0 +1,756 @@
+case=J06 step=fix revision=28b7509e25bc29282a7eafc66efd51f174670457 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: spring-batch-infrastructure; landed test classes at this pin: org.springframework.batch.infrastructure.item.json.JsonItemReaderTests org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests
+build: /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/maven-wrapper-3.9.9-77225ee39ca21e31/apache-maven-3.9.9/bin/mvn -B -e --no-transfer-progress --global-toolchains /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/toolchains.xml --toolchains /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/toolchains.xml -pl spring-batch-infrastructure -am -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.springframework.batch.infrastructure.item.json.JsonItemReaderTests,org.springframework.batch.infrastructure.item.json.JsonItemReaderTests$*,org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests,org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests$*,org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests,org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/itl-preload/itl-preload.jar=/tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/preload.log
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/maven-wrapper-3.9.9-77225ee39ca21e31/apache-maven-3.9.9/lib/jansi-2.4.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/maven-wrapper-3.9.9-77225ee39ca21e31/apache-maven-3.9.9/lib/guava-33.2.1-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Spring Batch                                                       [pom]
+[INFO] Spring Batch Infrastructure                                        [jar]
+[INFO] 
+[INFO] ---------------< org.springframework.batch:spring-batch >---------------
+[INFO] Building Spring Batch 6.0.4-SNAPSHOT                               [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- spring-javaformat:0.0.47:validate (default) @ spring-batch ---
+[INFO] 
+[INFO] --- flatten:1.7.3:flatten (flatten) @ spring-batch ---
+[INFO] Generating flattened POM of project org.springframework.batch:spring-batch:pom:6.0.4-SNAPSHOT...
+[INFO] 
+[INFO] --- javadoc:3.12.0:jar (generate-javadocs) @ spring-batch ---
+[INFO] Skipping javadoc generation
+[INFO] 
+[INFO] >>> source:3.3.1:jar (generate-sources) > generate-sources @ spring-batch >>>
+[INFO] 
+[INFO] --- spring-javaformat:0.0.47:validate (default) @ spring-batch ---
+[INFO] 
+[INFO] <<< source:3.3.1:jar (generate-sources) < generate-sources @ spring-batch <<<
+[INFO] 
+[INFO] 
+[INFO] --- source:3.3.1:jar (generate-sources) @ spring-batch ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- dependency:3.7.0:build-classpath (default-cli) @ spring-batch ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -------< org.springframework.batch:spring-batch-infrastructure >--------
+[INFO] Building Spring Batch Infrastructure 6.0.4-SNAPSHOT                [2/2]
+[INFO]   from spring-batch-infrastructure/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] The artifact org.apache.activemq:artemis-server:jar:2.52.0 has been relocated to org.apache.artemis:artemis-server:jar:2.52.0: Update the groupId in your project build file. Refer to https://artemis.apache.org/artemis-tlp-groupid-migration for more information.
+[WARNING] The artifact org.apache.activemq:artemis-jakarta-client:jar:2.52.0 has been relocated to org.apache.artemis:artemis-jakarta-client:jar:2.52.0: Update the groupId in your project build file. Refer to https://artemis.apache.org/artemis-tlp-groupid-migration for more information.
+[INFO] 
+[INFO] --- spring-javaformat:0.0.47:validate (default) @ spring-batch-infrastructure ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ spring-batch-infrastructure ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.7.3:flatten (flatten) @ spring-batch-infrastructure ---
+[INFO] Generating flattened POM of project org.springframework.batch:spring-batch-infrastructure:jar:6.0.4-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ spring-batch-infrastructure ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 355 source files with javac [debug release 17] to target/classes
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[46,28] org.springframework.batch.infrastructure.item.SkipWrapper in org.springframework.batch.infrastructure.item has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[71,72] org.springframework.batch.infrastructure.item.SkipWrapper in org.springframework.batch.infrastructure.item has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[116,21] org.springframework.batch.infrastructure.item.SkipWrapper in org.springframework.batch.infrastructure.item has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[292,39] org.springframework.batch.infrastructure.item.SkipWrapper in org.springframework.batch.infrastructure.item has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[106,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns a copy of the items to be processed as an unmodifiable list.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[113,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns a copy of the skips as an unmodifiable list.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[121,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns a copy of the anonymous errors as an unmodifiable list.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[139,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns {@code true} if there are no items in the chunk.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[155,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns the number of items (excluding skips).'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[162,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns the number of skipped items.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/util/ExecutionContextUserSupport.java:[44,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns name used to uniquely identify this instance's entries in shared context.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/util/ExecutionContextUserSupport.java:[51,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/KeyValueItemWriter.java:[35,34] [UnusedVariable] The field 'logger' is never read.
+    (see https://errorprone.info/bugpattern/UnusedVariable)
+  Did you mean to remove this line or 'static { LogFactory.getLog(KeyValueItemWriter.class); }'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/adapter/AbstractMethodInvokingDelegator.java:[187,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/adapter/AbstractMethodInvokingDelegator.java:[195,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/adapter/AbstractMethodInvokingDelegator.java:[203,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/adapter/AbstractMethodInvokingDelegator.java:[225,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/adapter/AbstractMethodInvokingDelegator.java:[233,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/adapter/PropertyExtractingDelegatingItemWriter.java:[76,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/avro/builder/AvroItemReaderBuilder.java:[89,74] [DefaultCharset] Implicit use of the platform default charset, which can result in differing behaviour between JVM executions or incorrect behavior if the encoding of the data source doesn't match expectations.
+    (see https://errorprone.info/bugpattern/DefaultCharset)
+  Did you mean 'this.schema = new ByteArrayResource(schemaString.getBytes(UTF_8));' or 'this.schema = new ByteArrayResource(schemaString.getBytes(Charset.defaultCharset()));'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/avro/builder/AvroItemWriterBuilder.java:[48,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns the current instance of the builder.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/avro/builder/AvroItemWriterBuilder.java:[58,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns the current instance of the builder.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/avro/builder/AvroItemWriterBuilder.java:[69,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns the current instance of the builder.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/avro/builder/AvroItemWriterBuilder.java:[75,74] [DefaultCharset] Implicit use of the platform default charset, which can result in differing behaviour between JVM executions or incorrect behavior if the encoding of the data source doesn't match expectations.
+    (see https://errorprone.info/bugpattern/DefaultCharset)
+  Did you mean 'this.schema = new ByteArrayResource(schemaString.getBytes(UTF_8));' or 'this.schema = new ByteArrayResource(schemaString.getBytes(Charset.defaultCharset()));'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/avro/builder/AvroItemWriterBuilder.java:[80,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns the current instance of the builder.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/data/AbstractPaginatedDataItemReader.java:[71,37] [NonAtomicVolatileUpdate] This update of a volatile variable is non-atomic
+    (see https://errorprone.info/bugpattern/NonAtomicVolatileUpdate)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/data/MongoCursorItemReader.java:[110,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/data/MongoPagingItemReader.java:[182,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/data/RepositoryItemReader.java:[139,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/data/RepositoryItemReader.java:[185,37] [NonAtomicVolatileUpdate] This update of a volatile variable is non-atomic
+    (see https://errorprone.info/bugpattern/NonAtomicVolatileUpdate)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/data/RepositoryItemReader.java:[198,40] [NonAtomicVolatileUpdate] This update of a volatile variable is non-atomic
+    (see https://errorprone.info/bugpattern/NonAtomicVolatileUpdate)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/data/builder/MongoCursorItemReaderBuilder.java:[37,4] [MissingSummary] A summary fragment is required; consider using the value of the @see block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* See {@link MongoCursorItemReader}.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/AbstractPagingItemReader.java:[118,37] [NonAtomicVolatileUpdate] This update of a volatile variable is non-atomic
+    (see https://errorprone.info/bugpattern/NonAtomicVolatileUpdate)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/AbstractPagingItemReader.java:[125,43] [NonAtomicVolatileUpdate] This update of a volatile variable is non-atomic
+    (see https://errorprone.info/bugpattern/NonAtomicVolatileUpdate)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/ExtendedConnectionDataSourceProxy.java:[146,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/ExtendedConnectionDataSourceProxy.java:[162,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/ExtendedConnectionDataSourceProxy.java:[263,24] [EffectivelyPrivate] This declaration has public or protected modifiers, but is effectively private.
+    (see https://errorprone.info/bugpattern/EffectivelyPrivate)
+  Did you mean 'CloseSuppressingInvocationHandler(Connection target, ExtendedConnectionDataSourceProxy dataSource) {'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/JpaPagingItemReader.java:[164,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/JpaPagingItemReader.java:[171,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/orm/JpaNamedQueryProvider.java:[46,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/orm/JpaNamedQueryProvider.java:[53,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[90,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[97,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns sQL SELECT clause part of SQL query string.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[104,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[111,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns sQL FROM clause part of SQL query string.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[118,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[130,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns sQL WHERE clause part of SQL query string.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[137,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[224,37] [StringCaseLocaleUsage] Specify a `Locale` when calling `String#to{Lower,Upper}Case`. (Note: there are multiple suggested fixes; the third may be most appropriate if you're dealing with ASCII Strings.)
+    (see https://errorprone.info/bugpattern/StringCaseLocaleUsage)
+  Did you mean 'if (temp.toLowerCase(Locale.ROOT).startsWith(keyWord) && Character.isWhitespace(temp.charAt(length))' or 'if (temp.toLowerCase(Locale.getDefault()).startsWith(keyWord) && Character.isWhitespace(temp.charAt(length))' or 'if (Ascii.toLowerCase(temp).startsWith(keyWord) && Character.isWhitespace(temp.charAt(length))'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/DefaultDataFieldMaxValueIncrementerFactory.java:[88,93] [StringCaseLocaleUsage] Specify a `Locale` when calling `String#to{Lower,Upper}Case`. (Note: there are multiple suggested fixes; the third may be most appropriate if you're dealing with ASCII Strings.)
+    (see https://errorprone.info/bugpattern/StringCaseLocaleUsage)
+  Did you mean 'DatabaseType databaseType = DatabaseType.valueOf(incrementerType.toUpperCase(Locale.ROOT));' or 'DatabaseType databaseType = DatabaseType.valueOf(incrementerType.toUpperCase(Locale.getDefault()));' or 'DatabaseType databaseType = DatabaseType.valueOf(Ascii.toUpperCase(incrementerType));'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[95,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[102,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[109,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[116,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[123,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[130,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[137,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[160,100] [StringCaseLocaleUsage] Specify a `Locale` when calling `String#to{Lower,Upper}Case`. (Note: there are multiple suggested fixes; the third may be most appropriate if you're dealing with ASCII Strings.)
+    (see https://errorprone.info/bugpattern/StringCaseLocaleUsage)
+  Did you mean 'type = databaseType != null ? DatabaseType.valueOf(databaseType.toUpperCase(Locale.ROOT))' or 'type = databaseType != null ? DatabaseType.valueOf(databaseType.toUpperCase(Locale.getDefault()))' or 'type = databaseType != null ? DatabaseType.valueOf(Ascii.toUpperCase(databaseType))'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/DefaultBufferedReaderFactory.java:[25,4] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/FlatFileItemReader.java:[64,38] [MutablePublicArray] Non-empty arrays are mutable, so this `public static final` array is not a constant and can be modified by clients of this class.  Prefer an ImmutableList, or provide an accessor method that returns a defensive copy.
+    (see https://errorprone.info/bugpattern/MutablePublicArray)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/FlatFileItemReader.java:[123,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/AbstractFileItemWriter.java:[278,49] [Finally] If you return or throw from a finally, then values returned or thrown from the try-catch block will be ignored. Consider using try-with-resources instead.
+    (see https://errorprone.info/bugpattern/Finally)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/AbstractFileItemWriter.java:[427,20] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/AbstractFileItemWriter.java:[434,20] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/AbstractFileItemWriter.java:[451,20] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/AbstractFileItemWriter.java:[458,20] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/AbstractFileItemWriter.java:[510,41] [Finally] If you return or throw from a finally, then values returned or thrown from the try-catch block will be ignored. Consider using try-with-resources instead.
+    (see https://errorprone.info/bugpattern/Finally)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/AbstractFileItemWriter.java:[516,20] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/MultiResourceItemReader.java:[225,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/MultiResourceItemReader.java:[242,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/MultiResourceItemReader.java:[250,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/SimpleBinaryBufferedReaderFactory.java:[50,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/SimpleBinaryBufferedReaderFactory.java:[73,36] [HidingField] Hiding fields of superclasses may cause confusion and errors. This field is hiding Reader.lock.
+    (see https://errorprone.info/bugpattern/HidingField)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/transform/FieldSet.java:[50,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns fields wrapped by this '<code>FieldSet</code>' instance as String values.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/transform/AbstractLineTokenizer.java:[95,12] [MissingSummary] A summary fragment is required; consider using the value of the @see block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* See {@link #setNames(String[])}.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/transform/FieldExtractor.java:[28,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns an array containing item's parts.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/mapping/BeanWrapperFieldSetMapper.java:[395,24] [EffectivelyPrivate] This declaration has public or protected modifiers, but is effectively private.
+    (see https://errorprone.info/bugpattern/EffectivelyPrivate)
+  Did you mean 'DistanceHolder(Class<?> cls, int distance) {'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/mapping/BeanWrapperFieldSetMapper.java:[411,32] [EqualsGetClass] Prefer instanceof to getClass when implementing Object#equals. Note that this may be a behaviour change.
+    (see https://errorprone.info/bugpattern/EqualsGetClass)
+  Did you mean to remove this line?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/support/PatternMatcher.java:[26,4] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/transform/BeanWrapperFieldExtractor.java:[49,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/transform/RangeArrayPropertyEditor.java:[69,48] [StringSplitter] String.split(String) has surprising behavior
+    (see https://errorprone.info/bugpattern/StringSplitter)
+  Did you mean 'List<String> strRanges = Splitter.on(',').splitToList(text);'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/transform/RangeArrayPropertyEditor.java:[74,60] [StringSplitter] String.split(String) has surprising behavior
+    (see https://errorprone.info/bugpattern/StringSplitter)
+  Did you mean 'List<String> range = Splitter.on('-').splitToList(strRanges[i]);'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/transform/RegexLineTokenizer.java:[66,32] [MixedMutabilityReturnType] This method returns both mutable and immutable collections or maps from different paths. This may be confusing for users of the method.
+    (see https://errorprone.info/bugpattern/MixedMutabilityReturnType)
+  Did you mean 'return ImmutableList.copyOf(tokens);'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/jms/JmsMethodInvocationRecoverer.java:[28,4] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.java:[80,61] [DefaultCharset] Implicit use of the platform default charset, which can result in differing behaviour between JVM executions or incorrect behavior if the encoding of the data source doesn't match expectations.
+    (see https://errorprone.info/bugpattern/DefaultCharset)
+  Did you mean 'this.jsonReader = this.mapper.newJsonReader(new InputStreamReader(this.inputStream, UTF_8));' or 'this.jsonReader = this.mapper.newJsonReader(new InputStreamReader(this.inputStream, Charset.defaultCharset()));'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/ClassifierCompositeItemWriter.java:[44,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/ListItemReader.java:[50,37] [JdkObsolete] It is very rare for LinkedList to out-perform ArrayList or ArrayDeque. Avoid it unless you're willing to invest a lot of time into benchmarking. Caveat: LinkedList supports null elements, but ArrayDeque does not.
+    (see https://errorprone.info/bugpattern/JdkObsolete)
+  Did you mean 'this.list = new ArrayList<>(list);'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/StaxEventItemReader.java:[118,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/StaxEventItemReader.java:[125,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/StaxEventItemReader.java:[132,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/StaxEventItemWriter.java:[664,9] [AlmostJavadoc] This comment contains Javadoc or HTML tags, but isn't started with a double asterisk (/**); is it meant to be Javadoc?
+    (see https://errorprone.info/bugpattern/AlmostJavadoc)
+  Did you mean '/**'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/StaxEventItemWriter.java:[733,103] [BooleanLiteral] This expression can be written more clearly with a boolean literal.
+    (see https://errorprone.info/bugpattern/BooleanLiteral)
+  Did you mean 'outputFactory.setProperty("com.ctc.wstx.automaticEndElements", false);'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/StaxEventItemWriter.java:[739,106] [BooleanLiteral] This expression can be written more clearly with a boolean literal.
+    (see https://errorprone.info/bugpattern/BooleanLiteral)
+  Did you mean 'outputFactory.setProperty("com.ctc.wstx.outputValidateStructure", false);'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/stax/UnclosedElementCollectingEventWriter.java:[37,60] [JdkObsolete] It is very rare for LinkedList to out-perform ArrayList or ArrayDeque. Avoid it unless you're willing to invest a lot of time into benchmarking. Caveat: LinkedList supports null elements, but ArrayDeque does not.
+    (see https://errorprone.info/bugpattern/JdkObsolete)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/stax/UnopenedElementClosingEventWriter.java:[49,41] [JdkObsolete] It is very rare for LinkedList to out-perform ArrayList or ArrayDeque. Avoid it unless you're willing to invest a lot of time into benchmarking. Caveat: LinkedList supports null elements, but ArrayDeque does not.
+    (see https://errorprone.info/bugpattern/JdkObsolete)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/poller/DirectPoller.java:[68,24] [EffectivelyPrivate] This declaration has public or protected modifiers, but is effectively private.
+    (see https://errorprone.info/bugpattern/EffectivelyPrivate)
+  Did you mean 'DirectPollingFuture(long interval, Callable<S> callable) {'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/repeat/context/RepeatContextCounter.java:[70,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns the current value of the counter.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/repeat/context/SynchronizedAttributeAccessor.java:[46,30] [SynchronizeOnNonFinalField] Synchronizing on non-final fields is not safe: if the field is ever updated, different threads may end up locking on different objects.
+    (see https://errorprone.info/bugpattern/SynchronizeOnNonFinalField)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/repeat/context/SynchronizedAttributeAccessor.java:[66,30] [SynchronizeOnNonFinalField] Synchronizing on non-final fields is not safe: if the field is ever updated, different threads may end up locking on different objects.
+    (see https://errorprone.info/bugpattern/SynchronizeOnNonFinalField)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/repeat/context/SynchronizedAttributeAccessor.java:[73,30] [SynchronizeOnNonFinalField] Synchronizing on non-final fields is not safe: if the field is ever updated, different threads may end up locking on different objects.
+    (see https://errorprone.info/bugpattern/SynchronizeOnNonFinalField)
+[INFO] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/repeat/support/ResultHolderResultQueue.java: Some input files additionally use or override a deprecated API that is marked for removal.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ spring-batch-infrastructure ---
+[INFO] Copying 41 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ spring-batch-infrastructure ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 328 source files with javac [debug release 17] to target/test-classes
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/database/CompositeKeyFooDao.java:[31,41] org.springframework.jdbc.core.support.JdbcDaoSupport in org.springframework.jdbc.core.support has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/database/SingleKeyFooDao.java:[22,38] org.springframework.jdbc.core.support.JdbcDaoSupport in org.springframework.jdbc.core.support has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/support/TransactionAwareListItemReaderTests.java:[40,25] org.springframework.batch.infrastructure.support.transaction.TransactionAwareProxyFactory in org.springframework.batch.infrastructure.support.transaction has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/repeat/listener/RepeatListenerTests.java:[225,17] org.springframework.batch.infrastructure.repeat.support.TaskExecutorRepeatTemplate in org.springframework.batch.infrastructure.repeat.support has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/repeat/listener/RepeatListenerTests.java:[225,59] org.springframework.batch.infrastructure.repeat.support.TaskExecutorRepeatTemplate in org.springframework.batch.infrastructure.repeat.support has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/repeat/support/ChunkedRepeatTests.java:[89,23] org.springframework.batch.infrastructure.repeat.support.TaskExecutorRepeatTemplate in org.springframework.batch.infrastructure.repeat.support has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/repeat/support/ChunkedRepeatTests.java:[89,70] org.springframework.batch.infrastructure.repeat.support.TaskExecutorRepeatTemplate in org.springframework.batch.infrastructure.repeat.support has been deprecated and marked for removal
+[INFO] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/support/ScriptItemProcessorTests.java: /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/support/ScriptItemProcessorTests.java uses or overrides a deprecated API.
+[INFO] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/support/ScriptItemProcessorTests.java: Recompile with -Xlint:deprecation for details.
+[INFO] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/ExecutionContextTests.java: Some input files use unchecked or unsafe operations.
+[INFO] /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/ExecutionContextTests.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ spring-batch-infrastructure ---
+[INFO] Surefire report directory: /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/itl-preload/itl-preload.jar=/tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/preload.log
+[INFO] Running org.springframework.batch.infrastructure.item.json.JsonItemReaderTests
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.433 s -- in org.springframework.batch.infrastructure.item.json.JsonItemReaderTests
+[INFO] Running org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests
+[INFO] Running org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.176 s -- in org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ spring-batch-infrastructure ---
+[INFO] Building jar: /tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/target/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar
+[INFO] 
+[INFO] --- javadoc:3.12.0:jar (generate-javadocs) @ spring-batch-infrastructure ---
+[INFO] Skipping javadoc generation
+[INFO] 
+[INFO] >>> source:3.3.1:jar (generate-sources) > generate-sources @ spring-batch-infrastructure >>>
+[INFO] 
+[INFO] --- spring-javaformat:0.0.47:validate (default) @ spring-batch-infrastructure ---
+[INFO] 
+[INFO] <<< source:3.3.1:jar (generate-sources) < generate-sources @ spring-batch-infrastructure <<<
+[INFO] 
+[INFO] 
+[INFO] --- source:3.3.1:jar (generate-sources) @ spring-batch-infrastructure ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- dependency:3.7.0:build-classpath (default-cli) @ spring-batch-infrastructure ---
+[INFO] Wrote classpath file '/tmp/project-proof-yt_s5e8_/build/.build-J06-fix-zra3we5l/tree/spring-batch-infrastructure/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Spring Batch 6.0.4-SNAPSHOT:
+[INFO] 
+[INFO] Spring Batch ....................................... SUCCESS [ 24.980 s]
+[INFO] Spring Batch Infrastructure ........................ SUCCESS [01:11 min]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:44 min
+[INFO] Finished at: 2026-12-15T00:27:41Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "J06", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [], "runtime": {"spring-batch-infrastructure": {"entries": 68, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.batch.infrastructure.item.json.JsonItemReaderTests", "org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests", "org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests"], "reports": 3, "revision": "28b7509e25bc29282a7eafc66efd51f174670457", "skipped": 0, "step": "fix", "tests": 14}
+binding control on spring-batch-infrastructure-6.0.4-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.class changed it is not bound
+1 jar(s) kept; changed classes found: 2
+case=J06 step=parent revision=ed3b2a9f55f811ce7b589559150a16626633c44e tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: spring-batch-infrastructure; landed test classes at this pin: org.springframework.batch.infrastructure.item.json.JsonItemReaderTests org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests
+build: /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/maven-wrapper-3.9.9-77225ee39ca21e31/apache-maven-3.9.9/bin/mvn -B -e --no-transfer-progress --global-toolchains /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/toolchains.xml --toolchains /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/toolchains.xml -pl spring-batch-infrastructure -am -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.springframework.batch.infrastructure.item.json.JsonItemReaderTests,org.springframework.batch.infrastructure.item.json.JsonItemReaderTests$*,org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests,org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests$*,org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests,org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/itl-preload/itl-preload.jar=/tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/preload.log
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/maven-wrapper-3.9.9-77225ee39ca21e31/apache-maven-3.9.9/lib/jansi-2.4.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/maven-wrapper-3.9.9-77225ee39ca21e31/apache-maven-3.9.9/lib/guava-33.2.1-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Spring Batch                                                       [pom]
+[INFO] Spring Batch Infrastructure                                        [jar]
+[INFO] 
+[INFO] ---------------< org.springframework.batch:spring-batch >---------------
+[INFO] Building Spring Batch 6.0.4-SNAPSHOT                               [1/2]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- spring-javaformat:0.0.47:validate (default) @ spring-batch ---
+[INFO] 
+[INFO] --- flatten:1.7.3:flatten (flatten) @ spring-batch ---
+[INFO] Generating flattened POM of project org.springframework.batch:spring-batch:pom:6.0.4-SNAPSHOT...
+[INFO] 
+[INFO] --- javadoc:3.12.0:jar (generate-javadocs) @ spring-batch ---
+[INFO] Skipping javadoc generation
+[INFO] 
+[INFO] >>> source:3.3.1:jar (generate-sources) > generate-sources @ spring-batch >>>
+[INFO] 
+[INFO] --- spring-javaformat:0.0.47:validate (default) @ spring-batch ---
+[INFO] 
+[INFO] <<< source:3.3.1:jar (generate-sources) < generate-sources @ spring-batch <<<
+[INFO] 
+[INFO] 
+[INFO] --- source:3.3.1:jar (generate-sources) @ spring-batch ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- dependency:3.7.0:build-classpath (default-cli) @ spring-batch ---
+[INFO] No dependencies found.
+[INFO] Wrote classpath file '/tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/target/itl-runtime-classpath.txt'.
+[INFO] 
+[INFO] -------< org.springframework.batch:spring-batch-infrastructure >--------
+[INFO] Building Spring Batch Infrastructure 6.0.4-SNAPSHOT                [2/2]
+[INFO]   from spring-batch-infrastructure/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] The artifact org.apache.activemq:artemis-server:jar:2.52.0 has been relocated to org.apache.artemis:artemis-server:jar:2.52.0: Update the groupId in your project build file. Refer to https://artemis.apache.org/artemis-tlp-groupid-migration for more information.
+[WARNING] The artifact org.apache.activemq:artemis-jakarta-client:jar:2.52.0 has been relocated to org.apache.artemis:artemis-jakarta-client:jar:2.52.0: Update the groupId in your project build file. Refer to https://artemis.apache.org/artemis-tlp-groupid-migration for more information.
+[INFO] 
+[INFO] --- spring-javaformat:0.0.47:validate (default) @ spring-batch-infrastructure ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ spring-batch-infrastructure ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.7.3:flatten (flatten) @ spring-batch-infrastructure ---
+[INFO] Generating flattened POM of project org.springframework.batch:spring-batch-infrastructure:jar:6.0.4-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ spring-batch-infrastructure ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 355 source files with javac [debug release 17] to target/classes
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[46,28] org.springframework.batch.infrastructure.item.SkipWrapper in org.springframework.batch.infrastructure.item has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[71,72] org.springframework.batch.infrastructure.item.SkipWrapper in org.springframework.batch.infrastructure.item has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[116,21] org.springframework.batch.infrastructure.item.SkipWrapper in org.springframework.batch.infrastructure.item has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[292,39] org.springframework.batch.infrastructure.item.SkipWrapper in org.springframework.batch.infrastructure.item has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[106,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns a copy of the items to be processed as an unmodifiable list.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[113,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns a copy of the skips as an unmodifiable list.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[121,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns a copy of the anonymous errors as an unmodifiable list.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[139,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns {@code true} if there are no items in the chunk.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[155,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns the number of items (excluding skips).'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/Chunk.java:[162,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns the number of skipped items.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/util/ExecutionContextUserSupport.java:[44,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns name used to uniquely identify this instance's entries in shared context.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/util/ExecutionContextUserSupport.java:[51,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/KeyValueItemWriter.java:[35,34] [UnusedVariable] The field 'logger' is never read.
+    (see https://errorprone.info/bugpattern/UnusedVariable)
+  Did you mean to remove this line or 'static { LogFactory.getLog(KeyValueItemWriter.class); }'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/adapter/AbstractMethodInvokingDelegator.java:[187,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/adapter/AbstractMethodInvokingDelegator.java:[195,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/adapter/AbstractMethodInvokingDelegator.java:[203,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/adapter/AbstractMethodInvokingDelegator.java:[225,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/adapter/AbstractMethodInvokingDelegator.java:[233,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/adapter/PropertyExtractingDelegatingItemWriter.java:[76,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/avro/builder/AvroItemReaderBuilder.java:[89,74] [DefaultCharset] Implicit use of the platform default charset, which can result in differing behaviour between JVM executions or incorrect behavior if the encoding of the data source doesn't match expectations.
+    (see https://errorprone.info/bugpattern/DefaultCharset)
+  Did you mean 'this.schema = new ByteArrayResource(schemaString.getBytes(UTF_8));' or 'this.schema = new ByteArrayResource(schemaString.getBytes(Charset.defaultCharset()));'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/avro/builder/AvroItemWriterBuilder.java:[48,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns the current instance of the builder.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/avro/builder/AvroItemWriterBuilder.java:[58,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns the current instance of the builder.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/avro/builder/AvroItemWriterBuilder.java:[69,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns the current instance of the builder.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/avro/builder/AvroItemWriterBuilder.java:[75,74] [DefaultCharset] Implicit use of the platform default charset, which can result in differing behaviour between JVM executions or incorrect behavior if the encoding of the data source doesn't match expectations.
+    (see https://errorprone.info/bugpattern/DefaultCharset)
+  Did you mean 'this.schema = new ByteArrayResource(schemaString.getBytes(UTF_8));' or 'this.schema = new ByteArrayResource(schemaString.getBytes(Charset.defaultCharset()));'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/avro/builder/AvroItemWriterBuilder.java:[80,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns the current instance of the builder.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/data/AbstractPaginatedDataItemReader.java:[71,37] [NonAtomicVolatileUpdate] This update of a volatile variable is non-atomic
+    (see https://errorprone.info/bugpattern/NonAtomicVolatileUpdate)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/data/MongoCursorItemReader.java:[110,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/data/MongoPagingItemReader.java:[182,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/data/RepositoryItemReader.java:[139,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/data/RepositoryItemReader.java:[185,37] [NonAtomicVolatileUpdate] This update of a volatile variable is non-atomic
+    (see https://errorprone.info/bugpattern/NonAtomicVolatileUpdate)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/data/RepositoryItemReader.java:[198,40] [NonAtomicVolatileUpdate] This update of a volatile variable is non-atomic
+    (see https://errorprone.info/bugpattern/NonAtomicVolatileUpdate)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/data/builder/MongoCursorItemReaderBuilder.java:[37,4] [MissingSummary] A summary fragment is required; consider using the value of the @see block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* See {@link MongoCursorItemReader}.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/AbstractPagingItemReader.java:[118,37] [NonAtomicVolatileUpdate] This update of a volatile variable is non-atomic
+    (see https://errorprone.info/bugpattern/NonAtomicVolatileUpdate)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/AbstractPagingItemReader.java:[125,43] [NonAtomicVolatileUpdate] This update of a volatile variable is non-atomic
+    (see https://errorprone.info/bugpattern/NonAtomicVolatileUpdate)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/ExtendedConnectionDataSourceProxy.java:[146,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/ExtendedConnectionDataSourceProxy.java:[162,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/ExtendedConnectionDataSourceProxy.java:[263,24] [EffectivelyPrivate] This declaration has public or protected modifiers, but is effectively private.
+    (see https://errorprone.info/bugpattern/EffectivelyPrivate)
+  Did you mean 'CloseSuppressingInvocationHandler(Connection target, ExtendedConnectionDataSourceProxy dataSource) {'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/JpaPagingItemReader.java:[164,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/JpaPagingItemReader.java:[171,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/orm/JpaNamedQueryProvider.java:[46,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/orm/JpaNamedQueryProvider.java:[53,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[90,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[97,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns sQL SELECT clause part of SQL query string.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[104,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[111,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns sQL FROM clause part of SQL query string.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[118,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[130,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns sQL WHERE clause part of SQL query string.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[137,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/AbstractSqlPagingQueryProvider.java:[224,37] [StringCaseLocaleUsage] Specify a `Locale` when calling `String#to{Lower,Upper}Case`. (Note: there are multiple suggested fixes; the third may be most appropriate if you're dealing with ASCII Strings.)
+    (see https://errorprone.info/bugpattern/StringCaseLocaleUsage)
+  Did you mean 'if (temp.toLowerCase(Locale.ROOT).startsWith(keyWord) && Character.isWhitespace(temp.charAt(length))' or 'if (temp.toLowerCase(Locale.getDefault()).startsWith(keyWord) && Character.isWhitespace(temp.charAt(length))' or 'if (Ascii.toLowerCase(temp).startsWith(keyWord) && Character.isWhitespace(temp.charAt(length))'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/DefaultDataFieldMaxValueIncrementerFactory.java:[88,93] [StringCaseLocaleUsage] Specify a `Locale` when calling `String#to{Lower,Upper}Case`. (Note: there are multiple suggested fixes; the third may be most appropriate if you're dealing with ASCII Strings.)
+    (see https://errorprone.info/bugpattern/StringCaseLocaleUsage)
+  Did you mean 'DatabaseType databaseType = DatabaseType.valueOf(incrementerType.toUpperCase(Locale.ROOT));' or 'DatabaseType databaseType = DatabaseType.valueOf(incrementerType.toUpperCase(Locale.getDefault()));' or 'DatabaseType databaseType = DatabaseType.valueOf(Ascii.toUpperCase(incrementerType));'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[95,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[102,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[109,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[116,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[123,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[130,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[137,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/support/SqlPagingQueryProviderFactoryBean.java:[160,100] [StringCaseLocaleUsage] Specify a `Locale` when calling `String#to{Lower,Upper}Case`. (Note: there are multiple suggested fixes; the third may be most appropriate if you're dealing with ASCII Strings.)
+    (see https://errorprone.info/bugpattern/StringCaseLocaleUsage)
+  Did you mean 'type = databaseType != null ? DatabaseType.valueOf(databaseType.toUpperCase(Locale.ROOT))' or 'type = databaseType != null ? DatabaseType.valueOf(databaseType.toUpperCase(Locale.getDefault()))' or 'type = databaseType != null ? DatabaseType.valueOf(Ascii.toUpperCase(databaseType))'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/DefaultBufferedReaderFactory.java:[25,4] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/FlatFileItemReader.java:[64,38] [MutablePublicArray] Non-empty arrays are mutable, so this `public static final` array is not a constant and can be modified by clients of this class.  Prefer an ImmutableList, or provide an accessor method that returns a defensive copy.
+    (see https://errorprone.info/bugpattern/MutablePublicArray)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/FlatFileItemReader.java:[123,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/AbstractFileItemWriter.java:[278,49] [Finally] If you return or throw from a finally, then values returned or thrown from the try-catch block will be ignored. Consider using try-with-resources instead.
+    (see https://errorprone.info/bugpattern/Finally)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/AbstractFileItemWriter.java:[427,20] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/AbstractFileItemWriter.java:[434,20] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/AbstractFileItemWriter.java:[451,20] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/AbstractFileItemWriter.java:[458,20] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/AbstractFileItemWriter.java:[510,41] [Finally] If you return or throw from a finally, then values returned or thrown from the try-catch block will be ignored. Consider using try-with-resources instead.
+    (see https://errorprone.info/bugpattern/Finally)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/AbstractFileItemWriter.java:[516,20] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/MultiResourceItemReader.java:[225,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/MultiResourceItemReader.java:[242,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/MultiResourceItemReader.java:[250,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/SimpleBinaryBufferedReaderFactory.java:[50,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/SimpleBinaryBufferedReaderFactory.java:[73,36] [HidingField] Hiding fields of superclasses may cause confusion and errors. This field is hiding Reader.lock.
+    (see https://errorprone.info/bugpattern/HidingField)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/transform/FieldSet.java:[50,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns fields wrapped by this '<code>FieldSet</code>' instance as String values.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/transform/AbstractLineTokenizer.java:[95,12] [MissingSummary] A summary fragment is required; consider using the value of the @see block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* See {@link #setNames(String[])}.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/transform/FieldExtractor.java:[28,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns an array containing item's parts.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/mapping/BeanWrapperFieldSetMapper.java:[395,24] [EffectivelyPrivate] This declaration has public or protected modifiers, but is effectively private.
+    (see https://errorprone.info/bugpattern/EffectivelyPrivate)
+  Did you mean 'DistanceHolder(Class<?> cls, int distance) {'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/mapping/BeanWrapperFieldSetMapper.java:[411,32] [EqualsGetClass] Prefer instanceof to getClass when implementing Object#equals. Note that this may be a behaviour change.
+    (see https://errorprone.info/bugpattern/EqualsGetClass)
+  Did you mean to remove this line?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/support/PatternMatcher.java:[26,4] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/transform/BeanWrapperFieldExtractor.java:[49,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/transform/RangeArrayPropertyEditor.java:[69,48] [StringSplitter] String.split(String) has surprising behavior
+    (see https://errorprone.info/bugpattern/StringSplitter)
+  Did you mean 'List<String> strRanges = Splitter.on(',').splitToList(text);'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/transform/RangeArrayPropertyEditor.java:[74,60] [StringSplitter] String.split(String) has surprising behavior
+    (see https://errorprone.info/bugpattern/StringSplitter)
+  Did you mean 'List<String> range = Splitter.on('-').splitToList(strRanges[i]);'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/transform/RegexLineTokenizer.java:[66,32] [MixedMutabilityReturnType] This method returns both mutable and immutable collections or maps from different paths. This may be confusing for users of the method.
+    (see https://errorprone.info/bugpattern/MixedMutabilityReturnType)
+  Did you mean 'return ImmutableList.copyOf(tokens);'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/jms/JmsMethodInvocationRecoverer.java:[28,4] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.java:[80,61] [DefaultCharset] Implicit use of the platform default charset, which can result in differing behaviour between JVM executions or incorrect behavior if the encoding of the data source doesn't match expectations.
+    (see https://errorprone.info/bugpattern/DefaultCharset)
+  Did you mean 'this.jsonReader = this.mapper.newJsonReader(new InputStreamReader(this.inputStream, UTF_8));' or 'this.jsonReader = this.mapper.newJsonReader(new InputStreamReader(this.inputStream, Charset.defaultCharset()));'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/ClassifierCompositeItemWriter.java:[44,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/support/ListItemReader.java:[50,37] [JdkObsolete] It is very rare for LinkedList to out-perform ArrayList or ArrayDeque. Avoid it unless you're willing to invest a lot of time into benchmarking. Caveat: LinkedList supports null elements, but ArrayDeque does not.
+    (see https://errorprone.info/bugpattern/JdkObsolete)
+  Did you mean 'this.list = new ArrayList<>(list);'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/StaxEventItemReader.java:[118,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/StaxEventItemReader.java:[125,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/StaxEventItemReader.java:[132,12] [MissingSummary] A summary line is required on public/protected Javadocs.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/StaxEventItemWriter.java:[664,9] [AlmostJavadoc] This comment contains Javadoc or HTML tags, but isn't started with a double asterisk (/**); is it meant to be Javadoc?
+    (see https://errorprone.info/bugpattern/AlmostJavadoc)
+  Did you mean '/**'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/StaxEventItemWriter.java:[733,103] [BooleanLiteral] This expression can be written more clearly with a boolean literal.
+    (see https://errorprone.info/bugpattern/BooleanLiteral)
+  Did you mean 'outputFactory.setProperty("com.ctc.wstx.automaticEndElements", false);'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/StaxEventItemWriter.java:[739,106] [BooleanLiteral] This expression can be written more clearly with a boolean literal.
+    (see https://errorprone.info/bugpattern/BooleanLiteral)
+  Did you mean 'outputFactory.setProperty("com.ctc.wstx.outputValidateStructure", false);'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/stax/UnclosedElementCollectingEventWriter.java:[37,60] [JdkObsolete] It is very rare for LinkedList to out-perform ArrayList or ArrayDeque. Avoid it unless you're willing to invest a lot of time into benchmarking. Caveat: LinkedList supports null elements, but ArrayDeque does not.
+    (see https://errorprone.info/bugpattern/JdkObsolete)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/xml/stax/UnopenedElementClosingEventWriter.java:[49,41] [JdkObsolete] It is very rare for LinkedList to out-perform ArrayList or ArrayDeque. Avoid it unless you're willing to invest a lot of time into benchmarking. Caveat: LinkedList supports null elements, but ArrayDeque does not.
+    (see https://errorprone.info/bugpattern/JdkObsolete)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/poller/DirectPoller.java:[68,24] [EffectivelyPrivate] This declaration has public or protected modifiers, but is effectively private.
+    (see https://errorprone.info/bugpattern/EffectivelyPrivate)
+  Did you mean 'DirectPollingFuture(long interval, Callable<S> callable) {'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/repeat/context/RepeatContextCounter.java:[70,12] [MissingSummary] A summary fragment is required; consider using the value of the @return block as a summary fragment instead.
+    (see https://google.github.io/styleguide/javaguide.html#s7.2-summary-fragment)
+  Did you mean '* Returns the current value of the counter.'?
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/repeat/context/SynchronizedAttributeAccessor.java:[46,30] [SynchronizeOnNonFinalField] Synchronizing on non-final fields is not safe: if the field is ever updated, different threads may end up locking on different objects.
+    (see https://errorprone.info/bugpattern/SynchronizeOnNonFinalField)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/repeat/context/SynchronizedAttributeAccessor.java:[66,30] [SynchronizeOnNonFinalField] Synchronizing on non-final fields is not safe: if the field is ever updated, different threads may end up locking on different objects.
+    (see https://errorprone.info/bugpattern/SynchronizeOnNonFinalField)
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/repeat/context/SynchronizedAttributeAccessor.java:[73,30] [SynchronizeOnNonFinalField] Synchronizing on non-final fields is not safe: if the field is ever updated, different threads may end up locking on different objects.
+    (see https://errorprone.info/bugpattern/SynchronizeOnNonFinalField)
+[INFO] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/repeat/support/ResultHolderResultQueue.java: Some input files additionally use or override a deprecated API that is marked for removal.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ spring-batch-infrastructure ---
+[INFO] Copying 41 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ spring-batch-infrastructure ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 328 source files with javac [debug release 17] to target/test-classes
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/database/CompositeKeyFooDao.java:[31,41] org.springframework.jdbc.core.support.JdbcDaoSupport in org.springframework.jdbc.core.support has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/database/SingleKeyFooDao.java:[22,38] org.springframework.jdbc.core.support.JdbcDaoSupport in org.springframework.jdbc.core.support has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/support/TransactionAwareListItemReaderTests.java:[40,25] org.springframework.batch.infrastructure.support.transaction.TransactionAwareProxyFactory in org.springframework.batch.infrastructure.support.transaction has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/repeat/listener/RepeatListenerTests.java:[225,17] org.springframework.batch.infrastructure.repeat.support.TaskExecutorRepeatTemplate in org.springframework.batch.infrastructure.repeat.support has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/repeat/listener/RepeatListenerTests.java:[225,59] org.springframework.batch.infrastructure.repeat.support.TaskExecutorRepeatTemplate in org.springframework.batch.infrastructure.repeat.support has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/repeat/support/ChunkedRepeatTests.java:[89,23] org.springframework.batch.infrastructure.repeat.support.TaskExecutorRepeatTemplate in org.springframework.batch.infrastructure.repeat.support has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/repeat/support/ChunkedRepeatTests.java:[89,70] org.springframework.batch.infrastructure.repeat.support.TaskExecutorRepeatTemplate in org.springframework.batch.infrastructure.repeat.support has been deprecated and marked for removal
+[INFO] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/support/ScriptItemProcessorTests.java: /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/support/ScriptItemProcessorTests.java uses or overrides a deprecated API.
+[INFO] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/support/ScriptItemProcessorTests.java: Recompile with -Xlint:deprecation for details.
+[INFO] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/ExecutionContextTests.java: Some input files use unchecked or unsafe operations.
+[INFO] /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/ExecutionContextTests.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ spring-batch-infrastructure ---
+[INFO] Surefire report directory: /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/itl-preload/itl-preload.jar=/tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/preload.log
+[INFO] Running org.springframework.batch.infrastructure.item.json.JsonItemReaderTests
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.534 s -- in org.springframework.batch.infrastructure.item.json.JsonItemReaderTests
+[INFO] Running org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.070 s -- in org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests
+[INFO] Running org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.195 s -- in org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ spring-batch-infrastructure ---
+[INFO] Building jar: /tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/target/spring-batch-infrastructure-6.0.4-SNAPSHOT.jar
+[INFO] 
+[INFO] --- javadoc:3.12.0:jar (generate-javadocs) @ spring-batch-infrastructure ---
+[INFO] Skipping javadoc generation
+[INFO] 
+[INFO] >>> source:3.3.1:jar (generate-sources) > generate-sources @ spring-batch-infrastructure >>>
+[INFO] 
+[INFO] --- spring-javaformat:0.0.47:validate (default) @ spring-batch-infrastructure ---
+[INFO] 
+[INFO] <<< source:3.3.1:jar (generate-sources) < generate-sources @ spring-batch-infrastructure <<<
+[INFO] 
+[INFO] 
+[INFO] --- source:3.3.1:jar (generate-sources) @ spring-batch-infrastructure ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- dependency:3.7.0:build-classpath (default-cli) @ spring-batch-infrastructure ---
+[INFO] Wrote classpath file '/tmp/project-proof-yt_s5e8_/build/.build-J06-parent-9oko1n1z/tree/spring-batch-infrastructure/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Spring Batch 6.0.4-SNAPSHOT:
+[INFO] 
+[INFO] Spring Batch ....................................... SUCCESS [  0.938 s]
+[INFO] Spring Batch Infrastructure ........................ SUCCESS [ 18.031 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  19.366 s
+[INFO] Finished at: 2026-12-15T00:28:02Z
+[INFO] ------------------------------------------------------------------------
+build-exit=0
+{"buildExit": 0, "case": "J06", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.7.jar", "sha256": "a9ba887dca252ad61b7d5153294f34e6f3bdf4b2736b04373d13615a695fc0ff"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "parentSide": {"mode": "tests", "ran": 14}, "profile": [], "runtime": {"spring-batch-infrastructure": {"entries": 68, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.batch.infrastructure.item.json.JsonItemReaderTests", "org.springframework.batch.infrastructure.item.json.GsonJsonItemReaderFunctionalTests", "org.springframework.batch.infrastructure.item.json.JacksonJsonItemReaderFunctionalTests"], "reports": 3, "revision": "ed3b2a9f55f811ce7b589559150a16626633c44e", "skipped": 0, "step": "parent", "tests": 14}
+binding control on spring-batch-infrastructure-6.0.4-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.class changed it is not bound
+1 jar(s) kept; changed classes found: 2
+pins parent J06.1 {'return': 'Gson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)'}
+pins parent J06.2 {'return': 'Jackson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)'}
+pins parent J06.3 {'return': 'Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)'}
+pins parent J06.4 {'return': 'Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false)'}
+pins fix J06.1 {'return': 'Gson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)'}
+pins fix J06.2 {'return': 'Jackson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)'}
+pins fix J06.3 {'return': 'Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)'}
+pins fix J06.4 {'return': 'Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false)'}
