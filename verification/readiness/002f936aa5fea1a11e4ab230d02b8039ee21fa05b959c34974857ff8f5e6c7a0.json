@@ -1,0 +1,122 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign, as in spring-02 to spring-04: each pin's tree comes from the bare mirror by its commit id, every dependency through the Maven door (this machine's S-batch mirror first, then the allowed Maven Central and repo.spring.io's milestone and snapshot repositories), and the build tool's distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "SPRING05_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "schema": "itl-readiness-operation/v1",
+  "title": "D03: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "consumer": "D03",
+  "describes": {
+    "batch": "spring-05-data",
+    "case": "D03",
+    "project": "https://github.com/spring-projects/spring-data-elasticsearch.git",
+    "pullRequest": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3088",
+    "revisions": {
+      "parent": "95059b328228c6887f934aa4f1b2bf1e9b50fdb8",
+      "fix": "0e5af905818ca852c377c0aa576e56516b713dac"
+    },
+    "task": "landed-tests",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/case_task.py",
+    "templateSha256": "d7ffcd225c905fad84b232b89762cb0d1eb0dbb8a32c64b7ba86119091c9e9d4",
+    "spec": {
+      "path": "verification/setups/spring-05-data/cases/D03.json",
+      "sha256": "7f01a53e3d224ea7518d95aff311262b78538d68382588d3c6afd06e956025a5"
+    },
+    "build": "maven on JDK 21",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+    "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+    "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "spring-projects/spring-data-elasticsearch",
+      "settings": []
+    }
+  },
+  "level": "tests-run",
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "reads": [
+    "~/.local/share/in-the-loop/proof-views/projects/github.com/spring-projects/spring-data-elasticsearch/mirror.git",
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/maven-wrapper-3.9.9-77225ee39ca21e31/apache-maven-3.9.9-bin.zip",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip",
+      "sha512": "8beac8d11ef208f1e2a8df0682b9448a9a363d2ad13ca74af43705549e72e74c9378823bf689287801cbbfc2f6ea9596201d19ccacfdfb682ee8a2ff4c4418ba"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/spring-05-data/input-lock.json",
+    "entries": [
+      "revision:spring-data-elasticsearch@0e5af905818ca852c377c0aa576e56516b713dac",
+      "revision:spring-data-elasticsearch@95059b328228c6887f934aa4f1b2bf1e9b50fdb8",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-wrapper-3.9.9-77225ee39ca21e31"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/spring-05-data/cases/D03.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/spring-05-data/cases/D03.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600,
+    "tests": {
+      "reports": [
+        "reports/**/TEST-*.xml"
+      ],
+      "min": 1
+    },
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "30m"
+  },
+  "storage": {
+    "version": 1,
+    "project": "github.com/spring-projects/spring-data-elasticsearch",
+    "access": "ordinary"
+  }
+}
