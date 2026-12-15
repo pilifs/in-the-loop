@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: getintheloop-north-star
-revision: 1
-definitionSha256: 43d4e9ec948ff811e9bc08b2bc99495d83054ee1f1c88188fa315c785274bde5
-predecessor: null
+revision: 2
+definitionSha256: f270adadea396c0cb847d281b2ee252485acc135103c42d40705d1ee7e6ca799
+predecessor: 43d4e9ec948ff811e9bc08b2bc99495d83054ee1f1c88188fa315c785274bde5
 recordKind: runnable
 ---
 
@@ -378,11 +378,11 @@ The team should report review latency alongside the share of histories assessed,
     "family": null,
     "intent": "product",
     "lineage": {
-      "kind": "commissioned"
+      "kind": "amendment"
     },
-    "predecessor": null,
+    "predecessor": "43d4e9ec948ff811e9bc08b2bc99495d83054ee1f1c88188fa315c785274bde5",
     "queueName": "getintheloop-north-star",
-    "revision": 1
+    "revision": 2
   },
   "members": {},
   "prompts": {
@@ -419,13 +419,13 @@ The team should report review latency alongside the share of histories assessed,
           "threshold": "450k"
         },
         "session": {
-          "bindingPoint": "admission",
-          "rule": "fixed",
+          "bindingPoint": "phase-start",
+          "rule": "new",
           "scope": {
             "client": "codex",
             "kind": "product"
           },
-          "value": "dace6fcc-5162-4f37-90bf-d02a496ffdb1"
+          "value": "new"
         }
       },
       "generate": {
@@ -528,7 +528,7 @@ The team should report review latency alongside the share of histories assessed,
       "reviewFirst": "built-in",
       "reviewHandover": "kind product",
       "reviewSession": "kind product",
-      "session": "review override",
+      "session": "amended",
       "setup": "kind product",
       "setupClient": "built-in",
       "setupContinue": "built-in",
@@ -546,7 +546,7 @@ The team should report review latency alongside the share of histories assessed,
         "model": "gpt-6.3-astra",
         "prompt": "aspirational-product",
         "proofMode": "single-parent",
-        "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1"
+        "session": "new"
       },
       "generate": {
         "client": "codex",
@@ -596,8 +596,8 @@ The team should report review latency alongside the share of histories assessed,
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `getintheloop-north-star` · **Revision:** `1` · **Record kind:** `runnable`
-- **Definition SHA-256:** `43d4e9ec948ff811e9bc08b2bc99495d83054ee1f1c88188fa315c785274bde5`
+- **Brief ID:** `getintheloop-north-star` · **Revision:** `2` · **Record kind:** `runnable`
+- **Definition SHA-256:** `f270adadea396c0cb847d281b2ee252485acc135103c42d40705d1ee7e6ca799` · **Predecessor:** `43d4e9ec948ff811e9bc08b2bc99495d83054ee1f1c88188fa315c785274bde5`
 
 ### Runs and Results
 
@@ -619,6 +619,7 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-15T21:17:36Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Product north star for getintheloop.org on the shared Codex product session; the user reviews the result on develop (no review phase); the u… |
+| 2026-12-15T21:22:57Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, runtimeRules.phases.domain.session.bindingPoint, runtimeRules.phases.domain.session.rule, runtimeRules.phases.domain.… | The user chose a new Codex Astra session for this brief instead of the shared product session. |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -630,6 +631,10 @@ Not yet executed.
     "ev-205e485009e95374": {
       "at": "2026-12-15T21:17:36Z",
       "kind": "created"
+    },
+    "ev-9046c52e3a1eacfe": {
+      "at": "2026-12-15T21:22:57Z",
+      "kind": "settings-change"
     }
   },
   "briefId": "getintheloop-north-star",
@@ -650,9 +655,61 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "Product north star for getintheloop.org on the shared Codex product session; the user reviews the result on develop (no review phase); the user's own start and continue texts."
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "identity.lineage.kind",
+        "runtimeRules.phases.domain.session.bindingPoint",
+        "runtimeRules.phases.domain.session.rule",
+        "runtimeRules.phases.domain.session.value",
+        "settings.origins.session",
+        "settings.phases.domain.session"
+      ],
+      "at": "2026-12-15T21:22:57Z",
+      "changes": [
+        {
+          "after": "amendment",
+          "before": "commissioned",
+          "field": "identity.lineage.kind"
+        },
+        {
+          "after": "phase-start",
+          "before": "admission",
+          "field": "runtimeRules.phases.domain.session.bindingPoint"
+        },
+        {
+          "after": "new",
+          "before": "fixed",
+          "field": "runtimeRules.phases.domain.session.rule"
+        },
+        {
+          "after": "new",
+          "before": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+          "field": "runtimeRules.phases.domain.session.value"
+        },
+        {
+          "after": "amended",
+          "before": "review override",
+          "field": "settings.origins.session"
+        },
+        {
+          "after": "new",
+          "before": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+          "field": "settings.phases.domain.session"
+        }
+      ],
+      "eventId": "ev-9046c52e3a1eacfe",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "f270adadea396c0cb847d281b2ee252485acc135103c42d40705d1ee7e6ca799",
+      "newRevision": 2,
+      "priorDefinitionSha256": "43d4e9ec948ff811e9bc08b2bc99495d83054ee1f1c88188fa315c785274bde5",
+      "priorRevision": 1,
+      "reason": "The user chose a new Codex Astra session for this brief instead of the shared product session."
     }
   ],
-  "definitionSha256": "43d4e9ec948ff811e9bc08b2bc99495d83054ee1f1c88188fa315c785274bde5",
+  "definitionSha256": "f270adadea396c0cb847d281b2ee252485acc135103c42d40705d1ee7e6ca799",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
