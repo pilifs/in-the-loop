@@ -13,33 +13,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-15T02:37:37.416Z",
-  "duration_seconds": 1421507,
+  "ended": "2026-12-15T03:30:05.902Z",
+  "duration_seconds": 1424656,
   "stats": {
-    "turns": 105,
-    "api_calls": 4925,
-    "tool_calls": 9774,
-    "tool_errors": 227,
+    "turns": 106,
+    "api_calls": 5128,
+    "tool_calls": 10116,
+    "tool_errors": 231,
     "compactions": 12,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 11794324,
-      "output_tokens": 1962369,
-      "cache_read_input_tokens": 1456392342,
+      "input_tokens": 12077393,
+      "output_tokens": 2029944,
+      "cache_read_input_tokens": 1509500725,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4938,
-    "exec": 4572,
+    "Bash": 5091,
+    "exec": 4738,
     "wait": 164,
     "apply_patch": 49,
-    "followup_task": 15,
+    "send_message": 21,
+    "followup_task": 16,
     "sleep": 10,
+    "spawn_agent": 10,
     "request_user_input_async": 9,
-    "send_message_to_user_async": 8,
-    "spawn_agent": 7,
-    "send_message": 2
+    "send_message_to_user_async": 8
   },
   "files_touched": [
     "llm-dlc/tools/redaction_rules.py",
@@ -253,24 +253,24 @@
     {
       "index": 12,
       "started": "2026-12-15T02:30:19.413Z",
-      "ended": "2026-12-15T02:37:37.416Z",
-      "turns": 6,
-      "api_calls": 49,
+      "ended": "2026-12-15T03:30:05.902Z",
+      "turns": 7,
+      "api_calls": 252,
       "usage": {
-        "input_tokens": 144306,
-        "output_tokens": 10082,
-        "cache_read_input_tokens": 5346173,
+        "input_tokens": 427375,
+        "output_tokens": 77657,
+        "cache_read_input_tokens": 58454556,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 151417
+      "peak_context_tokens": 351146
     }
   ],
   "log": {
-    "sha256": "12b19c1c863c81199d9723b35391ac1217bd5cdfd97b0848acef46af1d837059",
-    "bytes": 53575843,
-    "lines": 37408,
+    "sha256": "7700fddb37e69df7c6bd8c95cd7228b63131541e9f44fb8d9165a66087e96c41",
+    "bytes": 55560658,
+    "lines": 38976,
     "gzip_bytes": null,
-    "cutId": "82167591faabf29c2f3b6d2e75eaeb2610a8203b22fd7fc169b7a75738177339",
+    "cutId": "7e06079f116652b459e73324b04a320dae391e330a7f966cbc41861e76b36c64",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7507,6 +7507,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "12b19c1c863c81199d9723b35391ac1217bd5cdfd97b0848acef46af1d837059"
+    },
+    {
+      "change_id": "mynmqxkwtvqqkyxlsmvklszuwsoyvqyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "spring-05-data-controls · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261215-032603-spring-05-data-contr-d01-5b700b85: passed: 1 passed step(s) in 1m46s, peak 1.5 GiB (estimated 9m00s, 7.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-032603-spring-05-data-contr-d07-361a8cd6: passed: 1 passed step(s) in 1m43s, peak 2.0 GiB (estimated 9m00s, 7.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-032603-spring-05-data-contr-d10-8c6bf329: passed: 1 passed step(s) in 1m46s, peak 1.6 GiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed Applied 4 output(s). Collected by the watcher of the spring-05-data run, which keeps the queue while the run is under way.",
+      "log_sha256": "7700fddb37e69df7c6bd8c95cd7228b63131541e9f44fb8d9165a66087e96c41"
     }
   ],
   "logs": {
@@ -9907,6 +9915,15 @@
       "lines": 37408,
       "gzip_bytes": null,
       "cutId": "82167591faabf29c2f3b6d2e75eaeb2610a8203b22fd7fc169b7a75738177339",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "7700fddb37e69df7c6bd8c95cd7228b63131541e9f44fb8d9165a66087e96c41": {
+      "url": null,
+      "bytes": 55560658,
+      "lines": 38976,
+      "gzip_bytes": null,
+      "cutId": "7e06079f116652b459e73324b04a320dae391e330a7f966cbc41861e76b36c64",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }
