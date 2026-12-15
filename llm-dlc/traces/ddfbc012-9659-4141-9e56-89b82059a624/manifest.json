@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T07:03:37Z",
-  "duration_seconds": 6245,
+  "ended": "2026-12-15T07:04:39Z",
+  "duration_seconds": 6307,
   "stats": {
     "turns": 5,
-    "api_calls": 192,
-    "tool_calls": 358,
+    "api_calls": 197,
+    "tool_calls": 367,
     "tool_errors": 11,
     "compactions": 1,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 1962124,
-      "output_tokens": 159953,
-      "cache_read_input_tokens": 53532335,
+      "input_tokens": 1977611,
+      "output_tokens": 164041,
+      "cache_read_input_tokens": 55902231,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 159,
-    "Bash": 114,
-    "manage_task": 49,
-    "Edit": 25,
-    "update_steps": 7,
+    "Bash": 117,
+    "manage_task": 50,
+    "Edit": 29,
+    "update_steps": 8,
     "Write": 3,
     "AskUserQuestion": 1
   },
@@ -53,6 +53,9 @@
     "jobs/test_readiness.py",
     "jobs/test_setup.py",
     "jobs/test_template.py",
+    "llm-dlc/project-proof.md",
+    "llm-dlc/tools/project_review.py",
+    "llm-dlc/tools/test_project_classpath.py",
     "~/.gemini/antigravity-cli/brain/ddfbc012-9659-4141-9e56-89b82059a624/setup-improvements-plan.md"
   ],
   "context_windows": [
@@ -73,24 +76,24 @@
     {
       "index": 1,
       "started": "2026-12-15T06:03:41Z",
-      "ended": "2026-12-15T07:03:37Z",
+      "ended": "2026-12-15T07:04:39Z",
       "turns": 3,
-      "api_calls": 160,
+      "api_calls": 165,
       "usage": {
-        "input_tokens": 941591,
-        "output_tokens": 90505,
-        "cache_read_input_tokens": 43635348,
+        "input_tokens": 957078,
+        "output_tokens": 94593,
+        "cache_read_input_tokens": 46005244,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 468523
+      "peak_context_tokens": 479375
     }
   ],
   "log": {
-    "sha256": "1a0b64fc2fd912fbcce3708e81fc57f00e504f869a43dd2bb24d82d37675074c",
-    "bytes": 2713153,
-    "lines": 576,
+    "sha256": "9044d29000f64ae5a335775e0cd075270ff8577214dbb36567f87a25d96c931d",
+    "bytes": 2736607,
+    "lines": 590,
     "gzip_bytes": null,
-    "cutId": "eac4a6046eca5e7db2cefe88bbda0c1ad3781093e00f845b0ac3db4afd8dc070",
+    "cutId": "23bba460631ba3c5e4737d22cf6dfc2ab9b3ba256ccd63265c80f085d3e2b1a9",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -247,6 +250,14 @@
       "summary": "Job results · 3 passed",
       "body": "Outputs applied for 3 of the 3 job(s). 20261215-060922-boot-u01-u05-archive-u01-landed-tests-0319a2a5: passed: 3 passed step(s) in 6m20s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-060922-boot-u01-u05-archive-u04-landed-tests-1a87c7b6: passed: 3 passed step(s) in 6m09s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-061504-resolve-cfb2bd879573-u02-build-the-jars: passed: 1 passed step(s) in 9m07s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.",
       "log_sha256": "1a0b64fc2fd912fbcce3708e81fc57f00e504f869a43dd2bb24d82d37675074c"
+    },
+    {
+      "change_id": "zxsornukwpzvnqooppqqwsvzswnxzwun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify supporting providers from rebuilt-inputs held trees",
+      "body": "Extend project_review.verify_supporting_providers so a supporting provider from a rebuilt-inputs tree (bundle=None, seen on spring-04-batch J01) qualifies when its file SHA-256 resides inside an operation.door.held tree whose tree digest is verified by both the readiness receipt and the collected observation job's reads and still matches on disk. Bundle-backed providers keep their exact (bundle, sha256) check, and missing/mismatched read attestations or tampered held files remain rejected. Independently audited the five unreviewed Spring-series shared-code commits (981688ed10, c3a9894244, 1926543abe, 73bf0ca864, 08d1c621e2): all other changes verified sound. Verified: llm-dlc/tools/test_project_classpath.py, llm-dlc/tools/test_architecture.py (12 tests, 0 failures), and test_costs.py lint.",
+      "log_sha256": "9044d29000f64ae5a335775e0cd075270ff8577214dbb36567f87a25d96c931d"
     }
   ],
   "logs": {
@@ -364,6 +375,15 @@
       "lines": 576,
       "gzip_bytes": null,
       "cutId": "eac4a6046eca5e7db2cefe88bbda0c1ad3781093e00f845b0ac3db4afd8dc070",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "9044d29000f64ae5a335775e0cd075270ff8577214dbb36567f87a25d96c931d": {
+      "url": null,
+      "bytes": 2736607,
+      "lines": 590,
+      "gzip_bytes": null,
+      "cutId": "23bba460631ba3c5e4737d22cf6dfc2ab9b3ba256ccd63265c80f085d3e2b1a9",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }

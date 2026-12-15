@@ -332,14 +332,58 @@ def verify_supporting_providers(root, task, receipt, primary, deploy, questions,
 
     ready = task_receipt(root, task)
     bundle = ready["bundle"]
-    digest = job_setup.readiness.tree_digest(bundle["files"])
-    if digest != bundle["digest"] or not any(
-            entry["key"] == task["receiptKey"] and entry.get("bundleDigest") == digest
-            for entry in receipt.get("readiness", [])):
+    bundle_digest = job_setup.readiness.tree_digest(bundle["files"])
+    matched = next((entry for entry in receipt.get("readiness", [])
+                    if entry["key"] == task["receiptKey"] and entry.get("bundleDigest") == bundle_digest), None)
+    if bundle_digest != bundle["digest"] or matched is None:
         raise Problem("the provider bundle differs from the collected job's prepared inputs")
     files = {(row["path"], row["sha256"]) for row in bundle["files"]}
+    held_cache = None
+
+    def held_matches(row):
+        nonlocal held_cache
+        if held_cache is None:
+            operation = ready.get("operation") or {}
+            if not operation and task.get("operation"):
+                op_path = within(root, task["operation"])
+                operation = load(op_path) if op_path.is_file() else {}
+            ready_reads = {r["path"]: r["sha256"] for r in ready.get("reads") or []
+                           if isinstance(r, dict) and r.get("verified") is True and r.get("path") and r.get("sha256")}
+            job_reads = {r["path"]: r["sha256"] for r in matched.get("reads") or []
+                         if isinstance(r, dict) and r.get("verified") is True and r.get("path") and r.get("sha256")}
+            held_cache = []
+            for item in (operation.get("door") or {}).get("held") or []:
+                read_path = item.get("read") if isinstance(item, dict) else None
+                if not read_path:
+                    continue
+                expected = ready_reads.get(read_path)
+                if not expected or job_reads.get(read_path) != expected:
+                    continue
+                try:
+                    tree = job_setup.storage.host_path(read_path)
+                    actual = job_setup.readiness.read_digest(tree)[0] if tree.is_dir() else None
+                except (OSError, job_setup.storage.Held):
+                    actual = None
+                if actual == expected:
+                    held_cache.append(tree)
+        name = Path(row["file"]).name
+        expected_sha = row["sha256"]
+        for tree in held_cache:
+            candidates = []
+            if row.get("coordinates") and len(row["coordinates"].split(":")) == 3:
+                group, artifact, version = row["coordinates"].split(":")
+                candidates.append(tree / group.replace(".", "/") / artifact / version / name)
+            candidates.extend(sorted(tree.rglob(name)))
+            for candidate in candidates:
+                if candidate.is_file() and digest(candidate.read_bytes()) == expected_sha:
+                    return True
+        return False
+
     for cls, row in support.items():
-        if (row.get("bundle"), row["sha256"]) not in files:
+        if row.get("bundle") is not None:
+            if (row["bundle"], row["sha256"]) not in files:
+                raise Problem(f"{cls}: the supporting provider is absent from the prepared bundle")
+        elif not held_matches(row):
             raise Problem(f"{cls}: the supporting provider is absent from the prepared bundle")
 
 

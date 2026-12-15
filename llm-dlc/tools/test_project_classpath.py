@@ -174,6 +174,41 @@ class ACallersRuntime(unittest.TestCase):
         with self.assertRaisesRegex(project_worker.Problem, "collected job"):
             qualify()
 
+        # A supporting provider from a verified rebuilt-inputs tree (operation.door.held, bundle=None) qualifies only when
+        # both the readiness receipt and collected observation job verify the same held tree digest and on-disk tree matches.
+        held_dir = self.root / "held-rebuilt"
+        rebuilt_jar = held_dir / "org/springframework/spring-core/7.0.0-SNAPSHOT/spring-core-7.0.0-SNAPSHOT.jar"
+        rebuilt_jar.parent.mkdir(parents=True, exist_ok=True)
+        rebuilt_jar.write_bytes(b"rebuilt spring core")
+        held_sha = project_evidence.job_setup.readiness.read_digest(held_dir)[0]
+        rebuilt_sha = sha(b"rebuilt spring core")
+        ready["bundle"]["files"] = [f for f in ready["bundle"]["files"] if f["sha256"] != sha(b"changed receipt")]
+        ready["bundle"]["digest"] = project_evidence.job_setup.readiness.tree_digest(ready["bundle"]["files"])
+        ready["operation"] = {"door": {"held": [{"layout": "maven", "read": str(held_dir), "owns": True}]}}
+        ready["reads"] = [{"path": str(held_dir), "sha256": held_sha, "verified": True}]
+        project_evidence.write(receipt, ready)
+        rebuilt_row = {"kind": "module", "coordinates": "org.springframework:spring-core:7.0.0-SNAPSHOT",
+                       "file": "dependencies/spring-core-7.0.0-SNAPSHOT.jar", "sha256": rebuilt_sha, "bundle": None}
+        rebuilt_deploy = {**deploy, "providers": {"j.CacheProxy": 0, "org.springframework.util.Assert": 2}}
+        rebuilt_job = {"readiness": [{"key": task["receiptKey"], "bundleDigest": ready["bundle"]["digest"],
+                                      "reads": [{"path": str(held_dir), "sha256": held_sha, "verified": True}]}]}
+        project_review.verify_supporting_providers(self.root, task, rebuilt_job, "j.CacheProxy", rebuilt_deploy,
+                                                   [{"id": "call"}], {"org.springframework.util.Assert": rebuilt_row})
+        # Missing or mismatched job read attestation, or tampered bytes in the held tree, are refused.
+        no_reads_job = {"readiness": [{"key": task["receiptKey"], "bundleDigest": ready["bundle"]["digest"], "reads": []}]}
+        with self.assertRaisesRegex(project_worker.Problem, "prepared bundle"):
+            project_review.verify_supporting_providers(self.root, task, no_reads_job, "j.CacheProxy", rebuilt_deploy,
+                                                       [{"id": "call"}], {"org.springframework.util.Assert": rebuilt_row})
+        wrong_sha_job = {"readiness": [{"key": task["receiptKey"], "bundleDigest": ready["bundle"]["digest"],
+                                        "reads": [{"path": str(held_dir), "sha256": sha(b"other"), "verified": True}]}]}
+        with self.assertRaisesRegex(project_worker.Problem, "prepared bundle"):
+            project_review.verify_supporting_providers(self.root, task, wrong_sha_job, "j.CacheProxy", rebuilt_deploy,
+                                                       [{"id": "call"}], {"org.springframework.util.Assert": rebuilt_row})
+        rebuilt_jar.write_bytes(b"tampered spring core")
+        with self.assertRaisesRegex(project_worker.Problem, "prepared bundle"):
+            project_review.verify_supporting_providers(self.root, task, rebuilt_job, "j.CacheProxy", rebuilt_deploy,
+                                                       [{"id": "call"}], {"org.springframework.util.Assert": rebuilt_row})
+
         task["receiptKey"] = "another"
         with self.assertRaisesRegex(project_worker.Problem, "another readiness receipt"):
             project_evidence.ordered_inputs(self.root, {"url": "pr"}, plan, handoff)
