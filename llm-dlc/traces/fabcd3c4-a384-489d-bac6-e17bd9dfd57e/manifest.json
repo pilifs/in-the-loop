@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-15T06:13:21.221Z",
-  "ended": "2026-12-15T09:08:09.522Z",
-  "duration_seconds": 10488,
+  "ended": "2026-12-15T09:10:30.401Z",
+  "duration_seconds": 10629,
   "stats": {
     "turns": 5,
-    "api_calls": 52,
-    "tool_calls": 53,
+    "api_calls": 57,
+    "tool_calls": 58,
     "tool_errors": 1,
     "compactions": 1,
-    "peak_context_tokens": 104322,
+    "peak_context_tokens": 108733,
     "usage": {
-      "input_tokens": 106,
-      "output_tokens": 23549,
-      "cache_read_input_tokens": 4368279,
-      "cache_creation_input_tokens": 222108
+      "input_tokens": 116,
+      "output_tokens": 25675,
+      "cache_read_input_tokens": 4895438,
+      "cache_creation_input_tokens": 227785
     }
   },
   "tools": {
-    "Bash": 49,
+    "Bash": 54,
     "Read": 3,
     "Write": 1
   },
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2026-12-15T06:23:55.750Z",
-      "ended": "2026-12-15T09:08:09.522Z",
+      "ended": "2026-12-15T09:10:30.401Z",
       "turns": 4,
-      "api_calls": 25,
+      "api_calls": 30,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 11446,
-        "cache_read_input_tokens": 2051826,
-        "cache_creation_input_tokens": 131677
+        "input_tokens": 62,
+        "output_tokens": 13572,
+        "cache_read_input_tokens": 2578985,
+        "cache_creation_input_tokens": 137354
       },
-      "peak_context_tokens": 103056
+      "peak_context_tokens": 108733
     }
   ],
   "log": {
-    "sha256": "39dc7ec8a28e751cef7fefa5d0ae075398542a84794e52c1dcee7ab19f6bf8a0",
-    "bytes": 370166,
-    "lines": 256,
+    "sha256": "e8a4362ff89a188fc28d890fea62f99f2b5c1aaa75a06e8df3056c250a010edd",
+    "bytes": 388930,
+    "lines": 274,
     "gzip_bytes": null,
-    "cutId": "d574b5519ea69c9758eeb6e789a82d516cca5b026a4cdc5ffea909e07fbcc0e7",
+    "cutId": "e2d7b57a226da37ec8dd04a87c24c1dd97f21a86408d8d323d0a01efa2f84aab",
     "generation": 1,
     "stream": "fabcd3c4-a384-489d-bac6-e17bd9dfd57e"
   },
@@ -92,6 +92,14 @@
       "summary": "Expand boot-u06-u10-json-conversion and pin its tools (verification pending)",
       "body": "The first pin job passed, but setup.py lock refused its output: the runner's newer setup.py records a mirror it unshallowed as how='unshallowed', which the input-lock schema does not list. This is a defect in jobs/, reported rather than worked round (judgment J3). The mirror now holds all ten pins and is no longer shallow. setup.py expand then wrote cases/U06..U10.json, the landed-tests task for each, JDK 25.0.5 and each pin's Gradle wrapper version (9.8.1 for U06/U07, 9.9.2 for U08, 9.7.0 for U09/U10), with the Spring Boot profile's skip-buildsrc-tests setting. setup.py check passes. New pin job 20261215-061451-boot-u06-u10-json-co-pin-3b3cd063 replaces d108a336 and pins the tools as well.",
       "log_sha256": "39dc7ec8a28e751cef7fefa5d0ae075398542a84794e52c1dcee7ab19f6bf8a0"
+    },
+    {
+      "change_id": "uxomytqkruytkkvpvzlurzkxoutvqzzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Input lock and five landed-tests task jobs for boot-u06-u10-json-conversion (verification pending)",
+      "body": "The second pin job (20261215-061451-boot-u06-u10-json-co-pin-3b3cd063) passed and setup.py lock wrote input-lock.json: pinned, 15 entries (the spring-boot mirror held, the ten revisions, JDK 25.0.5 and Gradle 9.7.0, 9.8.1 and 9.9.2). setup.py tasks wrote one readiness operation for each case, the landed-tests template at tests-run, and their jobs: U06 1ffd709c, U07 9b8ad733, U08 cc0d77b3, U09 368a6eed, U10 4b197fe7 (all 20261215-061451-boot-u06-u10-json-co-<case>-landed-tests-*). Each builds core/spring-boot at the fix and at the parent through a repository door and runs the changed test classes on both sides.",
+      "log_sha256": "e8a4362ff89a188fc28d890fea62f99f2b5c1aaa75a06e8df3056c250a010edd"
     }
   ],
   "logs": {
@@ -110,6 +118,15 @@
       "lines": 256,
       "gzip_bytes": null,
       "cutId": "d574b5519ea69c9758eeb6e789a82d516cca5b026a4cdc5ffea909e07fbcc0e7",
+      "stream": "fabcd3c4-a384-489d-bac6-e17bd9dfd57e",
+      "generation": 1
+    },
+    "e8a4362ff89a188fc28d890fea62f99f2b5c1aaa75a06e8df3056c250a010edd": {
+      "url": null,
+      "bytes": 388930,
+      "lines": 274,
+      "gzip_bytes": null,
+      "cutId": "e2d7b57a226da37ec8dd04a87c24c1dd97f21a86408d8d323d0a01efa2f84aab",
       "stream": "fabcd3c4-a384-489d-bac6-e17bd9dfd57e",
       "generation": 1
     }
