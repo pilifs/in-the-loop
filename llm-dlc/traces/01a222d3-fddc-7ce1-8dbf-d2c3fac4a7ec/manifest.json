@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-15T01:53:00.643Z",
-  "duration_seconds": 1418831,
+  "ended": "2026-12-15T02:01:02.145Z",
+  "duration_seconds": 1419312,
   "stats": {
     "turns": 98,
-    "api_calls": 4764,
-    "tool_calls": 9501,
-    "tool_errors": 222,
+    "api_calls": 4788,
+    "tool_calls": 9545,
+    "tool_errors": 223,
     "compactions": 11,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 11564397,
-      "output_tokens": 1915474,
-      "cache_read_input_tokens": 1403653212,
+      "input_tokens": 11573022,
+      "output_tokens": 1919527,
+      "cache_read_input_tokens": 1412876942,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4810,
-    "exec": 4437,
+    "Bash": 4831,
+    "exec": 4460,
     "wait": 164,
     "apply_patch": 49,
     "followup_task": 11,
@@ -42,6 +42,8 @@
     "send_message": 2
   },
   "files_touched": [
+    "llm-dlc/tools/redaction_rules.py",
+    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -72,8 +74,6 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
-    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
-    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-history-implementation-plan.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
@@ -239,24 +239,24 @@
     {
       "index": 11,
       "started": "2026-12-14T23:13:23.450Z",
-      "ended": "2026-12-15T01:53:00.643Z",
+      "ended": "2026-12-15T02:01:02.145Z",
       "turns": 5,
-      "api_calls": 387,
+      "api_calls": 411,
       "usage": {
-        "input_tokens": 795597,
-        "output_tokens": 105896,
-        "cache_read_input_tokens": 94888028,
+        "input_tokens": 804222,
+        "output_tokens": 109949,
+        "cache_read_input_tokens": 104111758,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 380188
+      "peak_context_tokens": 388654
     }
   ],
   "log": {
-    "sha256": "48b413b715604cb0c1688227d9e9c050f6065aba1c0b32557d6f5bb8c6c33013",
-    "bytes": 51717224,
-    "lines": 36166,
+    "sha256": "41469a6e032591a59da94fc2461feb3b3b87fbeba2e709d7d4534e2d7a5ac06a",
+    "bytes": 51814303,
+    "lines": 36352,
     "gzip_bytes": null,
-    "cutId": "fa9f80290f7fd0170de375c014138444d304b12b068a549f704a07b939bbccb9",
+    "cutId": "f5f489c71e6ce7f15b37de46a0117d607d01887a2d05976bf5b1611b78ba61c5",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7429,6 +7429,14 @@
       "summary": "Keep prior outcomes out of blind views and verify history lookups",
       "body": "Merge the reviewed readable-history changes with the brief intake line. Apply the pinned asset boundary to change notes and editorial stories. Resolve note origins against complete history and the correct workspace parent, avoid upgrading incomplete review evidence, and match schedule estimates to the actual debounce and first covering checkpoint. The manifest merge retained all 375 prior log bindings. After resolving it with the repository merge tool, all 170 selected suites passed without retries. They ran 2,903 tests and skipped two optional checker calibrations that passed separately. Cost lint and the retirement register passed.",
       "log_sha256": "48b413b715604cb0c1688227d9e9c050f6065aba1c0b32557d6f5bb8c6c33013"
+    },
+    {
+      "change_id": "xqpupnnxpmmrslpvlvszkvzwqmwzkkyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "spring-05-data-pin · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s); 1 with outputs not applied because they changed since the job's commit. 20261215-005647-spring-05-data-pin-pin-c97929c1: passed: 1 passed step(s) in 12.1s, peak 275.5 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "41469a6e032591a59da94fc2461feb3b3b87fbeba2e709d7d4534e2d7a5ac06a"
     }
   ],
   "logs": {
@@ -9775,6 +9783,15 @@
       "lines": 36166,
       "gzip_bytes": null,
       "cutId": "fa9f80290f7fd0170de375c014138444d304b12b068a549f704a07b939bbccb9",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "41469a6e032591a59da94fc2461feb3b3b87fbeba2e709d7d4534e2d7a5ac06a": {
+      "url": null,
+      "bytes": 51814303,
+      "lines": 36352,
+      "gzip_bytes": null,
+      "cutId": "f5f489c71e6ce7f15b37de46a0117d607d01887a2d05976bf5b1611b78ba61c5",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }
