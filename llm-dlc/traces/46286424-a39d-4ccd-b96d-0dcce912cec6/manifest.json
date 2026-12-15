@@ -12,31 +12,37 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-15T04:09:52Z",
-  "duration_seconds": 1563,
+  "ended": "2026-12-15T05:04:45Z",
+  "duration_seconds": 4856,
   "stats": {
-    "turns": 1,
-    "api_calls": 92,
-    "tool_calls": 146,
-    "tool_errors": 6,
-    "compactions": 1,
+    "turns": 2,
+    "api_calls": 156,
+    "tool_calls": 251,
+    "tool_errors": 8,
+    "compactions": 2,
     "peak_context_tokens": 511825,
     "usage": {
-      "input_tokens": 702030,
-      "output_tokens": 77511,
-      "cache_read_input_tokens": 24115995,
+      "input_tokens": 1452224,
+      "output_tokens": 157538,
+      "cache_read_input_tokens": 46110428,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 82,
-    "Bash": 48,
-    "manage_task": 14,
-    "Write": 2
+    "Read": 146,
+    "Bash": 77,
+    "manage_task": 20,
+    "Write": 7,
+    "Edit": 1
   },
   "files_touched": [
     "llm-dlc/loops/14-transfer-10-round-3-handoff-results.md",
-    "verification/experiments/concurrency-transfer-10/turn-14-handoff.md"
+    "verification/experiments/concurrency-transfer-10/14b-schedule-cover-2.manifest.json",
+    "verification/experiments/concurrency-transfer-10/turn-14-handoff.md",
+    "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/public/adapter/review_idle_place_schedules.py",
+    "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/schedule-cover.json",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/public/adapter/review_own_value_request_schedules.py",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/schedule-cover.json"
   ],
   "context_windows": [
     {
@@ -56,24 +62,38 @@
     {
       "index": 1,
       "started": "2026-12-15T04:04:55Z",
-      "ended": "2026-12-15T04:09:52Z",
-      "turns": 0,
-      "api_calls": 27,
+      "ended": "2026-12-15T05:02:44Z",
+      "turns": 1,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 142999,
-        "output_tokens": 8177,
-        "cache_read_input_tokens": 1833309,
+        "input_tokens": 867888,
+        "output_tokens": 86361,
+        "cache_read_input_tokens": 23811644,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 122480
+      "peak_context_tokens": 511154
+    },
+    {
+      "index": 2,
+      "started": "2026-12-15T05:02:55Z",
+      "ended": "2026-12-15T05:04:45Z",
+      "turns": 0,
+      "api_calls": 2,
+      "usage": {
+        "input_tokens": 25305,
+        "output_tokens": 1843,
+        "cache_read_input_tokens": 16098,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 25306
     }
   ],
   "log": {
-    "sha256": "db6c12470960cf3672d85c953e1639e6f169c68ca68d3f3f28443396d115a96b",
-    "bytes": 1852663,
-    "lines": 244,
+    "sha256": "0cacb54c9a7f9f3f1bb3cc5a994d5b86a878c6bc1757a36d88e8a2f5a6a64fa6",
+    "bytes": 3109463,
+    "lines": 421,
     "gzip_bytes": null,
-    "cutId": "95d0298b6c44425a772681509b150cca090b4a016a43a503b264054f828e52b4",
+    "cutId": "c546be2d1c0b27545a6242dcf54b56b58ca7633695667b1a2b1d89048ed323f7",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -94,6 +114,14 @@
       "summary": "Stage Turn 14 schedule-cover-2 round and verify setup closures",
       "body": "Record the supported-resume blocker on closed parent in-the-loop-concurrency-transfer-10 (done after Round 2 seal b0d62ee5062f; Round 3 298cc7e38f50 withdrawn), verify all three existing readiness closures (9eac4bba0977 with Temurin 26.0.2.1+1, 26fb5522f53f, 1a72b5b98efb), assessor-v3 explorer digests at daca331e46, and all 21 original asset digests, and stage Round 1 (plan bcc7d3f550e6) with fresh Codex Astra 6.3 max schedule-cover-2 assessments for RxJava #8405, Commons Pool #452, and JUnit #6261. Verified with rounds.py check, case_material.py check, and test_costs.py run --changed (27/27 suites, 556 tests passed).",
       "log_sha256": "db6c12470960cf3672d85c953e1639e6f169c68ca68d3f3f28443396d115a96b"
+    },
+    {
+      "change_id": "nqrklqxxoqwuluqxqporqtklooyvouku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register and submit 14b schedule-cover-2 reassessments for Commons Pool and JUnit (verification pending)",
+      "body": "Preregister assessor-v3 schedule-cover-2 plans, run limits (Commons Pool parent 450/150/300 for T1.12/T1.16/T1.17 and 20,000 on fix; JUnit 20,000/side for T6.8 and 300/side for T6.15), verified setup handoffs (26fb5522f53f, 1a72b5b98efb), byte-identical Round 2 callers and scenarios, and rehearsed adapters. Submit batch 14b-transfer-10-schedule-cover-2: jobs 20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f and 20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2.",
+      "log_sha256": "0cacb54c9a7f9f3f1bb3cc5a994d5b86a878c6bc1757a36d88e8a2f5a6a64fa6"
     }
   ],
   "logs": {
@@ -112,6 +140,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "95d0298b6c44425a772681509b150cca090b4a016a43a503b264054f828e52b4",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "0cacb54c9a7f9f3f1bb3cc5a994d5b86a878c6bc1757a36d88e8a2f5a6a64fa6": {
+      "url": null,
+      "bytes": 3109463,
+      "lines": 421,
+      "gzip_bytes": null,
+      "cutId": "c546be2d1c0b27545a6242dcf54b56b58ca7633695667b1a2b1d89048ed323f7",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f",
+  "title": "Assessor-v3 schedule-cover-2 of Commons Pool #452: sixteen caller histories and two-preload schedules at three idle limits",
+  "description": "Brief 14b (14b-transfer-10-round-3-single-parent) runs the assisted reassessment `schedule-cover-2` of Apache Commons Pool #452 (baa9891e9d05..e2c3d1f7eefb) on assessor version 3 of the shared JVM schedule explorer (frozen at daca331e46). Commons Pool requested two of assessor version 3's changes (proposals 0c8b7c12d102 shallowest-first request arrival and 60d0625fd3b1 second-run replay after a run-limit stop), so its outcome is reported apart as repair-driven rather than unchanged transfer. Rebuilding both pins from setup receipt 26fb5522f53f on Temurin 21.0.13+9-LTS, the step runs Round 2's sixteen caller histories unchanged on both pins (32 observations) and then explores Round 2's byte-identical scenarios OnePlaceAdds (T1.12, maxIdle=1, parent limit 450, fix limit 20,000), ZeroPlaceAdds (T1.16, maxIdle=0, parent limit 150, fix limit 20,000) and UnlimitedAdds (T1.17, maxIdle=-1, parent limit 300, fix limit 20,000, with the registered second check against created=0 idle=0 fifo=[]). No step-driven diagnostic or manual replays are run; lib/python/schedule_cover.py independently checks every receipt and run record set.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm",
+      "schedule-coverage:schedule-explorer"
+    ]
+  },
+  "expected": "Thirty-two original-JVM observations (sixteen histories on each pin); six assessor-v3 schedule explorations (T1.16, T1.17, T1.12 on fix and parent) with receipts, compressed run records, independent schedule_cover.py checks, and witness traces for outside terminals.",
+  "case": "pr-commons-pool-452-63115d433f4c",
+  "batch": {
+    "id": "14b-transfer-10-schedule-cover-2",
+    "row": "t1-commons-pool",
+    "work": "1d4dd80fd527b2f42c6d9160648ecdb54f5ad317289ed4253ac25ab181ebd37d"
+  },
+  "submitted": {
+    "at": "2026-12-15T04:56:12+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 6,
+    "memory": "4G",
+    "duration": "35m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Observe sixteen pool histories on both pins and explore two preloads at three idle limits under assessor version 3",
+      "run": "python3 verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/public/adapter/review_idle_place_schedules.py c12bdd763f51aea2a5b45974d3b1818f91c1a74506a7e552cfc5639edf9eefae",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs"
+  ]
+}

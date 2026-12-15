@@ -1,0 +1,1365 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-pool/pull/452",
+  "revisions": {
+    "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+    "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
+  },
+  "setup": {
+    "request": "verification/setups/concurrency-transfer-10/request.json",
+    "case": "t1-commons-pool-452",
+    "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/concurrency-transfer-10/input-lock.json",
+  "lockSha256": "079be08ef99a7830188a49ccfe48578103e24d09663eaba392ce46ce48d12291",
+  "jdk": {
+    "id": "tool:jdk-21.0.13-9-LTS",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1.json",
+      "receipt": "verification/readiness/receipts/26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1.json",
+      "receiptKey": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+      "job": "20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "559f6a31a34acb708addae4bb3a76755af3fe0b70a97db998f61d87d005bab59",
+      "testsExecuted": 213,
+      "outputs": [
+        {
+          "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-fix.json",
+          "sha256": "d8213035e0bec0aa366a5a8852dae492a023d32bfcc12abf85601cab95f5f9eb",
+          "contents": {
+            "bindingControl": {
+              "archive": "commons-pool2-2.13.1-SNAPSHOT.jar",
+              "changed": null,
+              "differences": {
+                "added": [],
+                "changed": [
+                  "org/apache/commons/pool2/impl/GenericObjectPool.class"
+                ],
+                "removed": []
+              },
+              "entry": "org/apache/commons/pool2/impl/GenericObjectPool.class",
+              "holds": true,
+              "repacked": "entries"
+            },
+            "case": "t1-commons-pool-452",
+            "changedSources": [
+              "org/apache/commons/pool2/impl/GenericObjectPool"
+            ],
+            "how": "maven on 21.0.13+9-LTS",
+            "jars": [
+              {
+                "bytes": 156780,
+                "changedClasses": {
+                  "org/apache/commons/pool2/impl/GenericObjectPool.class": "e25c756a11338324f1e5a08dcb1c51b34187ee36e7cea79679eda2a2560a0f94"
+                },
+                "entries": {
+                  "count": 103,
+                  "sha256": "2546505e18b136250f9577982924e8cf689933a121ea14e4e005530e6ac1ea13"
+                },
+                "members": {
+                  "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/LICENSE.txt": "47703535f53b594eb2d65c913eca64b8682e5633acce087f638cf93b6e457080",
+                  "META-INF/MANIFEST.MF": "04d586dccc674d2c08d47636c54e54fafbb9edad9ca2e00403edc5ff4f47b440",
+                  "META-INF/NOTICE.txt": "0d58fd9e38160f55e15b076a1310c8a9667b41acb1be2850982ad47219031c28",
+                  "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/maven/org.apache.commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/maven/org.apache.commons/commons-pool2/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/maven/org.apache.commons/commons-pool2/pom.properties": "9363474d5a9bf1ef019c8137e2a9d4eb89abbbb5c6a7f7fab951dc7fb473f1b3",
+                  "META-INF/maven/org.apache.commons/commons-pool2/pom.xml": "ad4be22b6e866ccce35abe99f5d09eb71bf3c07b5ebf3072c37a9f7fdb5f9478",
+                  "META-INF/versions/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/versions/9/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/versions/9/module-info.class": "ba12fee52a503aae83c665c3d497f0e29ac243cb49de1addd87f66f76f04bca9",
+                  "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/pool2/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/pool2/BaseKeyedPooledObjectFactory.class": "a9d5dc9dd48c65cab079fb8b5bc0c2c83376ff9bba7e3845880677dfa8241737",
+                  "org/apache/commons/pool2/BaseObject.class": "8bbfd0a935f09d474b44563fa294dc3f49f70a484250a72c64bfbd8fefbfbd65",
+                  "org/apache/commons/pool2/BaseObjectPool.class": "e5a8e8069eb25ac2ad48214674cfc357b847a6e12c11c264f394b4010f3d1ba7",
+                  "org/apache/commons/pool2/BasePooledObjectFactory.class": "ae757e52078ec7e4d6d37ee96c7b127e2f97a1860a2cf896a24c92f8308febae",
+                  "org/apache/commons/pool2/DestroyMode.class": "76922f41c27632a93a12937f8e656af31a25358eb944a202460f3b486bd595bc",
+                  "org/apache/commons/pool2/KeyedObjectPool.class": "fb495f41242892b301bc18d64f78f5b3f3a7adc566151d26293fabc07d336d50",
+                  "org/apache/commons/pool2/KeyedPooledObjectFactory.class": "516e67b5757720beae02c5ba03d99d15b765b897e390ca32fac7d3d1abd190fa",
+                  "org/apache/commons/pool2/ObjectPool.class": "44d81a2c287664c7ca141c1f3398fc40fe1f46c05b2349ddf21d81f1f9139f33",
+                  "org/apache/commons/pool2/PoolUtils$1.class": "d43334405d7dba32c7c28dba8b82c56222d470537af9fe31325d65ed3498c0e1",
+                  "org/apache/commons/pool2/PoolUtils$ErodingFactor.class": "64356c4008c2c6a72e26016fd114c2e98076361120ead025d5ca297d4e5b9a6a",
+                  "org/apache/commons/pool2/PoolUtils$ErodingKeyedObjectPool.class": "9e8e4ebb290f31782b7cd063544486fe19372ae5693f07a260762b8930dea552",
+                  "org/apache/commons/pool2/PoolUtils$ErodingObjectPool.class": "6337cf31322e891837d02a61483d4623caf102c8f070ae8ba39a56386f7e632e",
+                  "org/apache/commons/pool2/PoolUtils$ErodingPerKeyKeyedObjectPool.class": "8bc32b27796023d9789eb61179070a30b70c9edf9ab7a27bb36e16c9392f4766",
+                  "org/apache/commons/pool2/PoolUtils$KeyedObjectPoolMinIdleTimerTask.class": "6827a429999ccb6464565a51a6f24af4ec6277dafcbb79080c5d0cb056f55bb1",
+                  "org/apache/commons/pool2/PoolUtils$ObjectPoolMinIdleTimerTask.class": "26e2ef42c8f92a4d76ed50e6d9ecc892c54bd1b67c4a45e80ec3975fbac06921",
+                  "org/apache/commons/pool2/PoolUtils$SynchronizedKeyedObjectPool.class": "ba77b925508987e2aae59c288e2f6b276036c0cabe73bf8f2d0188c9df0c0dbd",
+                  "org/apache/commons/pool2/PoolUtils$SynchronizedKeyedPooledObjectFactory.class": "ed6cfac308a1fb154c009211cdc3c33b0fc8feb61a73ec643e0d2f6cd7189894",
+                  "org/apache/commons/pool2/PoolUtils$SynchronizedObjectPool.class": "9cd8884d9c9b7ef99fd7c1dee99f8708c61c3458bd15535942d25d94d387d886",
+                  "org/apache/commons/pool2/PoolUtils$SynchronizedPooledObjectFactory.class": "1ec2b684e7336b5444077f850f2fcd92af76d479509302b45fc3d66f10790452",
+                  "org/apache/commons/pool2/PoolUtils$TimerHolder.class": "e9b2911ca1ae55ad502fc6df18654f7c00cd2e58a273050bc8eab9e4b9173b89",
+                  "org/apache/commons/pool2/PoolUtils.class": "2556c5b6ac76368d029cd95fc7dfb53617b1ac9924de5cb6104963a96ab407b1",
+                  "org/apache/commons/pool2/PooledObject.class": "7c1070b9dde9079a2b51033a0835380a474dd25b54b7629c33684809c68aa99d",
+                  "org/apache/commons/pool2/PooledObjectFactory.class": "6348bdf1c1fd9d258f8e179df897158cc24043f6ff4d44b30dd6408cdc7fc5ef",
+                  "org/apache/commons/pool2/PooledObjectState.class": "91bbe7feadc0c0d15bbb07ec26861d8be4bd148d8eeb1c5eb82178f7ba0bcc32",
+                  "org/apache/commons/pool2/SwallowedExceptionListener.class": "6555a9367ffa45dc609f5b506c41a025357eba4aab7c7e90a437682dde582e0f",
+                  "org/apache/commons/pool2/TrackedUse.class": "79d4908cf5d123a1cb5d7f577d3f3a9a00a9b67f0f7dec3bfc8616053d00a0b9",
+                  "org/apache/commons/pool2/UsageTracking.class": "ca9072fd68477723b6449ebd0abd6727ca804e5658cd151f8105a9f053623088",
+                  "org/apache/commons/pool2/impl/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/pool2/impl/AbandonedConfig.class": "e8aad8159dad7f1e41cae9d76cbfb7bc8d626be67cb7ae665db371f63c3175e6",
+                  "org/apache/commons/pool2/impl/BaseGenericObjectPool$EvictionIterator.class": "eb0624463589f549ea167c4a0feea61fae7c60e304e1565e03cb8792b529c02d",
+                  "org/apache/commons/pool2/impl/BaseGenericObjectPool$Evictor.class": "e8077b5e7a2f96c2bee5869da2515956b439d21dd90e968e18bd3be1d3103190",
+                  "org/apache/commons/pool2/impl/BaseGenericObjectPool$IdentityWrapper.class": "33e8264e2b5ece96de68b1fcb13590b2655f1be793f3fb7be9e8ab2823607da0",
+                  "org/apache/commons/pool2/impl/BaseGenericObjectPool$StatsStore.class": "f61a789c586e946a5e5e94b855ba317d0da0a73be0b794ca89b584e6553d32fa",
+                  "org/apache/commons/pool2/impl/BaseGenericObjectPool.class": "3dabb1bc314b7f973d64f2bb6dd7c3b804460bf349dacc5477e2902965a5c4a0",
+                  "org/apache/commons/pool2/impl/BaseObjectPoolConfig.class": "dd507bf572b63bc76a2949d89c904a154c4b52c84a0e902c32e40dabe960c433",
+                  "org/apache/commons/pool2/impl/CallStack.class": "f0b4953dcf00333be38cfc95d5cc643e49c24ebd213de72221401eaac19a3600",
+                  "org/apache/commons/pool2/impl/CallStackUtils.class": "5c7a938fd3daad6ff7a968680e52520f91e87af848cbb636d78d74cea0549984",
+                  "org/apache/commons/pool2/impl/DefaultEvictionPolicy.class": "e6d37bb789b8b42d6750767c89cb0b04db7ab9723ef03aa5bb3ee41b50c9e502",
+                  "org/apache/commons/pool2/impl/DefaultPooledObject.class": "1f5e00dbb47c08406d17f6f6181294857aebed2320a34e50916ab957e5db3278",
+                  "org/apache/commons/pool2/impl/DefaultPooledObjectInfo.class": "7d036ea47b1d207bacebfae30e92ceb85c55b62e45d1c931a59c2ce8e4719ad0",
+                  "org/apache/commons/pool2/impl/DefaultPooledObjectInfoMBean.class": "b8ddd42084f7650f1e5534312bb5aba15c877cf9f86297155186a0ab3b7ba2b7",
+                  "org/apache/commons/pool2/impl/EvictionConfig.class": "484ab554ef9696e1f9a97cad710fab02b76050168e3855bf5b88f2b7b848aaa8",
+                  "org/apache/commons/pool2/impl/EvictionPolicy.class": "18f0668e7ff31624c2987d15d31bc7ad0f680bd88f13660c7d3545ebcda55596",
+                  "org/apache/commons/pool2/impl/EvictionTimer$1.class": "67303cdee9edde4d98eb64ee93601e7c25023d1ab252d20d232e6663d65405b2",
+                  "org/apache/commons/pool2/impl/EvictionTimer$EvictorThreadFactory.class": "4191e5c99b90295d66c1fa2c9b43d225af44aa7911ca93653b5e4b4e7185db68",
+                  "org/apache/commons/pool2/impl/EvictionTimer$Reaper.class": "f676bd44f0e8da95f633135a73d40474de6ec9cee9633be1bbcb78f75b3da541",
+                  "org/apache/commons/pool2/impl/EvictionTimer$WeakRunner.class": "893a3a09814a318172ef17c2b0222d0018097d44ae3776abe4347587ec3ab0c0",
+                  "org/apache/commons/pool2/impl/EvictionTimer.class": "afdb6d2dcb7b4f51fa8ef9a2b91bdaf9fabdf71b816fdaadc506c74658e0af3c",
+                  "org/apache/commons/pool2/impl/GenericKeyedObjectPool$1.class": "843a94361d7fa5317b07952736d3f4fbdbc31d69429885385bfb027df60bcc47",
+                  "org/apache/commons/pool2/impl/GenericKeyedObjectPool$ObjectDeque.class": "e8045854e0ce530664ff9026222770ac02208de643c49a429be01f9d98e6b8c6",
+                  "org/apache/commons/pool2/impl/GenericKeyedObjectPool.class": "ccf7053e416f9f35664940f1b8e113678191005d4e1145730e1613154c62d8d5",
+                  "org/apache/commons/pool2/impl/GenericKeyedObjectPoolConfig.class": "8a605d8dbb96556b674f3a91320a06f2087539a34cbd78f54b3bfdfec3fa32f0",
+                  "org/apache/commons/pool2/impl/GenericKeyedObjectPoolMXBean.class": "469844c13d0645b31e537fe5ebeb5fc4be3e5f912efcb8c6f20b1c44ab281e31",
+                  "org/apache/commons/pool2/impl/GenericObjectPool.class": "e25c756a11338324f1e5a08dcb1c51b34187ee36e7cea79679eda2a2560a0f94",
+                  "org/apache/commons/pool2/impl/GenericObjectPoolConfig.class": "00bde9e94fc8ad8b574ba60e92fe28d2320080600320e1ec41e875556025b9a6",
+                  "org/apache/commons/pool2/impl/GenericObjectPoolMXBean.class": "c52c711e9c1624b808baec99c0f2e4df18d983ce9b04ae8fdf9cc32a1f38e22f",
+                  "org/apache/commons/pool2/impl/InterruptibleReentrantLock.class": "a2cfba8c2a8e5ad53127c8347349e54b3da6468d8861b734db697b81dc1ececd",
+                  "org/apache/commons/pool2/impl/LinkedBlockingDeque$1.class": "bb309a803685d513948dadf11b1c82dc06a02fb8d5a76cda68bb410fc3ab4527",
+                  "org/apache/commons/pool2/impl/LinkedBlockingDeque$AbstractItr.class": "a6a8169073723ae9152d2e19602d1738c43089341e190185d21657a499cc0fb2",
+                  "org/apache/commons/pool2/impl/LinkedBlockingDeque$DescendingItr.class": "70e6752265da17afb304cc238272e73f0d305b9660bcedf7062d73bc27d50768",
+                  "org/apache/commons/pool2/impl/LinkedBlockingDeque$Itr.class": "3667cc129ee703ee8c126630558ca741d1c694c8ab48781598819138d62c2d19",
+                  "org/apache/commons/pool2/impl/LinkedBlockingDeque$Node.class": "3abc382eb4ee1a702a8e92be0e9c305d5e5360633b77fbce1356dda437241e2e",
+                  "org/apache/commons/pool2/impl/LinkedBlockingDeque.class": "1b603d4b81d3408058d75e0494389aba25208b4d1f858c46b941ebcb6fd05575",
+                  "org/apache/commons/pool2/impl/NoOpCallStack.class": "f4f063c01fac84cd8c2dafe3bf4938ef9e8fff46c005e42ddc27fc14aef6c683",
+                  "org/apache/commons/pool2/impl/PoolImplUtils$1.class": "acd80fd6e7f34f5ba8c57829b21ee48647c963f85ca289173b80f715935081ad",
+                  "org/apache/commons/pool2/impl/PoolImplUtils.class": "4b282d4e9f7b7c9c2d591a1a7e328e3c511730152cd999d0218e3bd8d36f6f77",
+                  "org/apache/commons/pool2/impl/PooledSoftReference.class": "30edf0fe896d991a17514051af08e7a703cc034c95a82e3de7f98b8b908f478b",
+                  "org/apache/commons/pool2/impl/SecurityManagerCallStack$1.class": "9bad40732edfc428fe16de60e5f2701e3f9c6b0ec9f0d07eaf610f5a43563772",
+                  "org/apache/commons/pool2/impl/SecurityManagerCallStack$PrivateSecurityManager.class": "c290b28cc96cfc3a9dcac3bd9359637e3bafecb8d802e877d12aacfc55530f55",
+                  "org/apache/commons/pool2/impl/SecurityManagerCallStack$Snapshot.class": "0df4813aa4e29a20ca3f44bbfaadb5f16ed93133772be7833b392785fee7ad6b",
+                  "org/apache/commons/pool2/impl/SecurityManagerCallStack.class": "1758ad7f018936111f41580d7cba80ebd9e2f613d693cf73e9149b2dd12a38f6",
+                  "org/apache/commons/pool2/impl/SoftReferenceObjectPool.class": "b81acddbb3aec70b7d9ddc27df10cabbea21ecfecf12cefdaff58c8f7dfaf553",
+                  "org/apache/commons/pool2/impl/ThrowableCallStack$1.class": "0a462384f002b70937f4b6da36e80071dfe22514bc5b8978d4a210e3a77185bb",
+                  "org/apache/commons/pool2/impl/ThrowableCallStack$Snapshot.class": "fc25a4f04d591de8a399cc8fbf41c227d4caa8778a3914b09c0aef1d3db72e62",
+                  "org/apache/commons/pool2/impl/ThrowableCallStack.class": "1d6d8d7d44f4670338f9de3d66b74b0b261bd329b07e5fdf809d21f0474c1541",
+                  "org/apache/commons/pool2/impl/package-info.class": "b529f0f6d9af6aba836571f79b76009207c185842fd1691cb348af6dd192e732",
+                  "org/apache/commons/pool2/package-info.class": "446304e99400b221989c752c6dc2f269f204ff1f5d33fa0435bee7f8d1fd2d6d",
+                  "org/apache/commons/pool2/proxy/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/pool2/proxy/BaseProxyHandler.class": "42be899af77ab296031efabdf867bea5140172960fef4eb305909ec8746b50ee",
+                  "org/apache/commons/pool2/proxy/CglibProxyHandler.class": "1aee585d4f698cdd0f68b51d7b93128261a92f8f5a6c7f217fd487819531d730",
+                  "org/apache/commons/pool2/proxy/CglibProxySource.class": "885e9e7e2dbc25ef2e77ec5bd72bb340025758af5fd751cfa6e3b2a829d543cc",
+                  "org/apache/commons/pool2/proxy/JdkProxyHandler.class": "46ff21a69c597d7da4e04bff08aae8e56dbf5fe9a851146a895aa441551ed05e",
+                  "org/apache/commons/pool2/proxy/JdkProxySource.class": "ff8630ae8535c4f4931fb11dc1cb6f0acb0603a982dc86e08cca5f9d8db1dd0c",
+                  "org/apache/commons/pool2/proxy/ProxiedKeyedObjectPool.class": "0478d2dbe42ee0f970c1831e0179b99b47e671703d9161b25b742bd3e7e867e5",
+                  "org/apache/commons/pool2/proxy/ProxiedObjectPool.class": "8070cfcc28dc08661f43511ab2370b1407a61db42a5a738ca6e0d442333af648",
+                  "org/apache/commons/pool2/proxy/ProxySource.class": "2bdf2ff6810c69ae07d36d152bb2c3e912e17b6a5c3b1feda3d024b7e035c4ea",
+                  "org/apache/commons/pool2/proxy/package-info.class": "01a653ed90aabfd9cee0f21eb89083062853e261cac7295487172d6c846d588d"
+                },
+                "name": "commons-pool2-2.13.1-SNAPSHOT.jar",
+                "sha256": "76c386250d1724e6366896e1ef0ef90c6c9205e3d1d0808e31af92ce1f08bb60"
+              }
+            ],
+            "revision": "e2c3d1f7eefb972c554138867b69e7b43295ae97",
+            "runtime": {
+              ".": {
+                "entries": [
+                  {
+                    "coordinates": "cglib:cglib:3.3.0",
+                    "file": "cglib-3.3.0.jar",
+                    "kind": "module",
+                    "sha256": "9fe0c26d7464140ccdfe019ac687be1fb906122b508ab54beb810db0f09a9212"
+                  },
+                  {
+                    "coordinates": "org.ow2.asm:asm:7.1",
+                    "file": "asm-7.1.jar",
+                    "kind": "module",
+                    "sha256": "4ab2fa2b6d2cc9ccb1eaa05ea329c407b47b13ed2915f62f8c4b8cc96258d4de"
+                  },
+                  {
+                    "coordinates": "org.ow2.asm:asm-util:9.9",
+                    "file": "asm-util-9.9.jar",
+                    "kind": "module",
+                    "sha256": "3842e13cfe324ee9ab7cdc4914be9943541ead397c17e26daf0b8a755bede717"
+                  },
+                  {
+                    "coordinates": "org.ow2.asm:asm-tree:9.9",
+                    "file": "asm-tree-9.9.jar",
+                    "kind": "module",
+                    "sha256": "42178f3775c9c63f9e5e1446747d29b4eca4d91bd6e75e5c43cfa372a47d38c6"
+                  },
+                  {
+                    "coordinates": "org.ow2.asm:asm-analysis:9.9",
+                    "file": "asm-analysis-9.9.jar",
+                    "kind": "module",
+                    "sha256": "6a15d28e8bd29ba4fd5bca4baf9b50e8fba2d7b51fbf78cfa0c875a7214c678b"
+                  }
+                ],
+                "own": [
+                  "commons-pool2-2.13.1-SNAPSHOT.jar"
+                ]
+              }
+            },
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-parent.json",
+          "sha256": "56d08899a0867ecfbe43c4bfa8cbc3adffea13a54afbc75180b45bbd2a0ddcea",
+          "contents": {
+            "bindingControl": {
+              "archive": "commons-pool2-2.13.1-SNAPSHOT.jar",
+              "changed": null,
+              "differences": {
+                "added": [],
+                "changed": [
+                  "org/apache/commons/pool2/impl/GenericObjectPool.class"
+                ],
+                "removed": []
+              },
+              "entry": "org/apache/commons/pool2/impl/GenericObjectPool.class",
+              "holds": true,
+              "repacked": "entries"
+            },
+            "case": "t1-commons-pool-452",
+            "changedSources": [
+              "org/apache/commons/pool2/impl/GenericObjectPool"
+            ],
+            "how": "maven on 21.0.13+9-LTS",
+            "jars": [
+              {
+                "bytes": 156728,
+                "changedClasses": {
+                  "org/apache/commons/pool2/impl/GenericObjectPool.class": "b44749bc7ae38f3f95025a0d342059424b8a80f69bd0b1bf7c6bb98f4ec1d38b"
+                },
+                "entries": {
+                  "count": 103,
+                  "sha256": "722cab798d5a5ddce29c0eb7f39b1092afc7f9b79e74ed1ec37012218401e0b2"
+                },
+                "members": {
+                  "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/LICENSE.txt": "47703535f53b594eb2d65c913eca64b8682e5633acce087f638cf93b6e457080",
+                  "META-INF/MANIFEST.MF": "04d586dccc674d2c08d47636c54e54fafbb9edad9ca2e00403edc5ff4f47b440",
+                  "META-INF/NOTICE.txt": "0d58fd9e38160f55e15b076a1310c8a9667b41acb1be2850982ad47219031c28",
+                  "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/maven/org.apache.commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/maven/org.apache.commons/commons-pool2/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/maven/org.apache.commons/commons-pool2/pom.properties": "9363474d5a9bf1ef019c8137e2a9d4eb89abbbb5c6a7f7fab951dc7fb473f1b3",
+                  "META-INF/maven/org.apache.commons/commons-pool2/pom.xml": "ad4be22b6e866ccce35abe99f5d09eb71bf3c07b5ebf3072c37a9f7fdb5f9478",
+                  "META-INF/versions/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/versions/9/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "META-INF/versions/9/module-info.class": "ba12fee52a503aae83c665c3d497f0e29ac243cb49de1addd87f66f76f04bca9",
+                  "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/pool2/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/pool2/BaseKeyedPooledObjectFactory.class": "a9d5dc9dd48c65cab079fb8b5bc0c2c83376ff9bba7e3845880677dfa8241737",
+                  "org/apache/commons/pool2/BaseObject.class": "8bbfd0a935f09d474b44563fa294dc3f49f70a484250a72c64bfbd8fefbfbd65",
+                  "org/apache/commons/pool2/BaseObjectPool.class": "e5a8e8069eb25ac2ad48214674cfc357b847a6e12c11c264f394b4010f3d1ba7",
+                  "org/apache/commons/pool2/BasePooledObjectFactory.class": "ae757e52078ec7e4d6d37ee96c7b127e2f97a1860a2cf896a24c92f8308febae",
+                  "org/apache/commons/pool2/DestroyMode.class": "76922f41c27632a93a12937f8e656af31a25358eb944a202460f3b486bd595bc",
+                  "org/apache/commons/pool2/KeyedObjectPool.class": "fb495f41242892b301bc18d64f78f5b3f3a7adc566151d26293fabc07d336d50",
+                  "org/apache/commons/pool2/KeyedPooledObjectFactory.class": "516e67b5757720beae02c5ba03d99d15b765b897e390ca32fac7d3d1abd190fa",
+                  "org/apache/commons/pool2/ObjectPool.class": "44d81a2c287664c7ca141c1f3398fc40fe1f46c05b2349ddf21d81f1f9139f33",
+                  "org/apache/commons/pool2/PoolUtils$1.class": "d43334405d7dba32c7c28dba8b82c56222d470537af9fe31325d65ed3498c0e1",
+                  "org/apache/commons/pool2/PoolUtils$ErodingFactor.class": "64356c4008c2c6a72e26016fd114c2e98076361120ead025d5ca297d4e5b9a6a",
+                  "org/apache/commons/pool2/PoolUtils$ErodingKeyedObjectPool.class": "9e8e4ebb290f31782b7cd063544486fe19372ae5693f07a260762b8930dea552",
+                  "org/apache/commons/pool2/PoolUtils$ErodingObjectPool.class": "6337cf31322e891837d02a61483d4623caf102c8f070ae8ba39a56386f7e632e",
+                  "org/apache/commons/pool2/PoolUtils$ErodingPerKeyKeyedObjectPool.class": "8bc32b27796023d9789eb61179070a30b70c9edf9ab7a27bb36e16c9392f4766",
+                  "org/apache/commons/pool2/PoolUtils$KeyedObjectPoolMinIdleTimerTask.class": "6827a429999ccb6464565a51a6f24af4ec6277dafcbb79080c5d0cb056f55bb1",
+                  "org/apache/commons/pool2/PoolUtils$ObjectPoolMinIdleTimerTask.class": "26e2ef42c8f92a4d76ed50e6d9ecc892c54bd1b67c4a45e80ec3975fbac06921",
+                  "org/apache/commons/pool2/PoolUtils$SynchronizedKeyedObjectPool.class": "ba77b925508987e2aae59c288e2f6b276036c0cabe73bf8f2d0188c9df0c0dbd",
+                  "org/apache/commons/pool2/PoolUtils$SynchronizedKeyedPooledObjectFactory.class": "ed6cfac308a1fb154c009211cdc3c33b0fc8feb61a73ec643e0d2f6cd7189894",
+                  "org/apache/commons/pool2/PoolUtils$SynchronizedObjectPool.class": "9cd8884d9c9b7ef99fd7c1dee99f8708c61c3458bd15535942d25d94d387d886",
+                  "org/apache/commons/pool2/PoolUtils$SynchronizedPooledObjectFactory.class": "1ec2b684e7336b5444077f850f2fcd92af76d479509302b45fc3d66f10790452",
+                  "org/apache/commons/pool2/PoolUtils$TimerHolder.class": "e9b2911ca1ae55ad502fc6df18654f7c00cd2e58a273050bc8eab9e4b9173b89",
+                  "org/apache/commons/pool2/PoolUtils.class": "2556c5b6ac76368d029cd95fc7dfb53617b1ac9924de5cb6104963a96ab407b1",
+                  "org/apache/commons/pool2/PooledObject.class": "7c1070b9dde9079a2b51033a0835380a474dd25b54b7629c33684809c68aa99d",
+                  "org/apache/commons/pool2/PooledObjectFactory.class": "6348bdf1c1fd9d258f8e179df897158cc24043f6ff4d44b30dd6408cdc7fc5ef",
+                  "org/apache/commons/pool2/PooledObjectState.class": "91bbe7feadc0c0d15bbb07ec26861d8be4bd148d8eeb1c5eb82178f7ba0bcc32",
+                  "org/apache/commons/pool2/SwallowedExceptionListener.class": "6555a9367ffa45dc609f5b506c41a025357eba4aab7c7e90a437682dde582e0f",
+                  "org/apache/commons/pool2/TrackedUse.class": "79d4908cf5d123a1cb5d7f577d3f3a9a00a9b67f0f7dec3bfc8616053d00a0b9",
+                  "org/apache/commons/pool2/UsageTracking.class": "ca9072fd68477723b6449ebd0abd6727ca804e5658cd151f8105a9f053623088",
+                  "org/apache/commons/pool2/impl/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/pool2/impl/AbandonedConfig.class": "e8aad8159dad7f1e41cae9d76cbfb7bc8d626be67cb7ae665db371f63c3175e6",
+                  "org/apache/commons/pool2/impl/BaseGenericObjectPool$EvictionIterator.class": "eb0624463589f549ea167c4a0feea61fae7c60e304e1565e03cb8792b529c02d",
+                  "org/apache/commons/pool2/impl/BaseGenericObjectPool$Evictor.class": "e8077b5e7a2f96c2bee5869da2515956b439d21dd90e968e18bd3be1d3103190",
+                  "org/apache/commons/pool2/impl/BaseGenericObjectPool$IdentityWrapper.class": "33e8264e2b5ece96de68b1fcb13590b2655f1be793f3fb7be9e8ab2823607da0",
+                  "org/apache/commons/pool2/impl/BaseGenericObjectPool$StatsStore.class": "f61a789c586e946a5e5e94b855ba317d0da0a73be0b794ca89b584e6553d32fa",
+                  "org/apache/commons/pool2/impl/BaseGenericObjectPool.class": "3dabb1bc314b7f973d64f2bb6dd7c3b804460bf349dacc5477e2902965a5c4a0",
+                  "org/apache/commons/pool2/impl/BaseObjectPoolConfig.class": "dd507bf572b63bc76a2949d89c904a154c4b52c84a0e902c32e40dabe960c433",
+                  "org/apache/commons/pool2/impl/CallStack.class": "f0b4953dcf00333be38cfc95d5cc643e49c24ebd213de72221401eaac19a3600",
+                  "org/apache/commons/pool2/impl/CallStackUtils.class": "5c7a938fd3daad6ff7a968680e52520f91e87af848cbb636d78d74cea0549984",
+                  "org/apache/commons/pool2/impl/DefaultEvictionPolicy.class": "e6d37bb789b8b42d6750767c89cb0b04db7ab9723ef03aa5bb3ee41b50c9e502",
+                  "org/apache/commons/pool2/impl/DefaultPooledObject.class": "1f5e00dbb47c08406d17f6f6181294857aebed2320a34e50916ab957e5db3278",
+                  "org/apache/commons/pool2/impl/DefaultPooledObjectInfo.class": "7d036ea47b1d207bacebfae30e92ceb85c55b62e45d1c931a59c2ce8e4719ad0",
+                  "org/apache/commons/pool2/impl/DefaultPooledObjectInfoMBean.class": "b8ddd42084f7650f1e5534312bb5aba15c877cf9f86297155186a0ab3b7ba2b7",
+                  "org/apache/commons/pool2/impl/EvictionConfig.class": "484ab554ef9696e1f9a97cad710fab02b76050168e3855bf5b88f2b7b848aaa8",
+                  "org/apache/commons/pool2/impl/EvictionPolicy.class": "18f0668e7ff31624c2987d15d31bc7ad0f680bd88f13660c7d3545ebcda55596",
+                  "org/apache/commons/pool2/impl/EvictionTimer$1.class": "67303cdee9edde4d98eb64ee93601e7c25023d1ab252d20d232e6663d65405b2",
+                  "org/apache/commons/pool2/impl/EvictionTimer$EvictorThreadFactory.class": "4191e5c99b90295d66c1fa2c9b43d225af44aa7911ca93653b5e4b4e7185db68",
+                  "org/apache/commons/pool2/impl/EvictionTimer$Reaper.class": "f676bd44f0e8da95f633135a73d40474de6ec9cee9633be1bbcb78f75b3da541",
+                  "org/apache/commons/pool2/impl/EvictionTimer$WeakRunner.class": "893a3a09814a318172ef17c2b0222d0018097d44ae3776abe4347587ec3ab0c0",
+                  "org/apache/commons/pool2/impl/EvictionTimer.class": "afdb6d2dcb7b4f51fa8ef9a2b91bdaf9fabdf71b816fdaadc506c74658e0af3c",
+                  "org/apache/commons/pool2/impl/GenericKeyedObjectPool$1.class": "843a94361d7fa5317b07952736d3f4fbdbc31d69429885385bfb027df60bcc47",
+                  "org/apache/commons/pool2/impl/GenericKeyedObjectPool$ObjectDeque.class": "e8045854e0ce530664ff9026222770ac02208de643c49a429be01f9d98e6b8c6",
+                  "org/apache/commons/pool2/impl/GenericKeyedObjectPool.class": "ccf7053e416f9f35664940f1b8e113678191005d4e1145730e1613154c62d8d5",
+                  "org/apache/commons/pool2/impl/GenericKeyedObjectPoolConfig.class": "8a605d8dbb96556b674f3a91320a06f2087539a34cbd78f54b3bfdfec3fa32f0",
+                  "org/apache/commons/pool2/impl/GenericKeyedObjectPoolMXBean.class": "469844c13d0645b31e537fe5ebeb5fc4be3e5f912efcb8c6f20b1c44ab281e31",
+                  "org/apache/commons/pool2/impl/GenericObjectPool.class": "b44749bc7ae38f3f95025a0d342059424b8a80f69bd0b1bf7c6bb98f4ec1d38b",
+                  "org/apache/commons/pool2/impl/GenericObjectPoolConfig.class": "00bde9e94fc8ad8b574ba60e92fe28d2320080600320e1ec41e875556025b9a6",
+                  "org/apache/commons/pool2/impl/GenericObjectPoolMXBean.class": "c52c711e9c1624b808baec99c0f2e4df18d983ce9b04ae8fdf9cc32a1f38e22f",
+                  "org/apache/commons/pool2/impl/InterruptibleReentrantLock.class": "a2cfba8c2a8e5ad53127c8347349e54b3da6468d8861b734db697b81dc1ececd",
+                  "org/apache/commons/pool2/impl/LinkedBlockingDeque$1.class": "bb309a803685d513948dadf11b1c82dc06a02fb8d5a76cda68bb410fc3ab4527",
+                  "org/apache/commons/pool2/impl/LinkedBlockingDeque$AbstractItr.class": "a6a8169073723ae9152d2e19602d1738c43089341e190185d21657a499cc0fb2",
+                  "org/apache/commons/pool2/impl/LinkedBlockingDeque$DescendingItr.class": "70e6752265da17afb304cc238272e73f0d305b9660bcedf7062d73bc27d50768",
+                  "org/apache/commons/pool2/impl/LinkedBlockingDeque$Itr.class": "3667cc129ee703ee8c126630558ca741d1c694c8ab48781598819138d62c2d19",
+                  "org/apache/commons/pool2/impl/LinkedBlockingDeque$Node.class": "3abc382eb4ee1a702a8e92be0e9c305d5e5360633b77fbce1356dda437241e2e",
+                  "org/apache/commons/pool2/impl/LinkedBlockingDeque.class": "1b603d4b81d3408058d75e0494389aba25208b4d1f858c46b941ebcb6fd05575",
+                  "org/apache/commons/pool2/impl/NoOpCallStack.class": "f4f063c01fac84cd8c2dafe3bf4938ef9e8fff46c005e42ddc27fc14aef6c683",
+                  "org/apache/commons/pool2/impl/PoolImplUtils$1.class": "acd80fd6e7f34f5ba8c57829b21ee48647c963f85ca289173b80f715935081ad",
+                  "org/apache/commons/pool2/impl/PoolImplUtils.class": "4b282d4e9f7b7c9c2d591a1a7e328e3c511730152cd999d0218e3bd8d36f6f77",
+                  "org/apache/commons/pool2/impl/PooledSoftReference.class": "30edf0fe896d991a17514051af08e7a703cc034c95a82e3de7f98b8b908f478b",
+                  "org/apache/commons/pool2/impl/SecurityManagerCallStack$1.class": "9bad40732edfc428fe16de60e5f2701e3f9c6b0ec9f0d07eaf610f5a43563772",
+                  "org/apache/commons/pool2/impl/SecurityManagerCallStack$PrivateSecurityManager.class": "c290b28cc96cfc3a9dcac3bd9359637e3bafecb8d802e877d12aacfc55530f55",
+                  "org/apache/commons/pool2/impl/SecurityManagerCallStack$Snapshot.class": "0df4813aa4e29a20ca3f44bbfaadb5f16ed93133772be7833b392785fee7ad6b",
+                  "org/apache/commons/pool2/impl/SecurityManagerCallStack.class": "1758ad7f018936111f41580d7cba80ebd9e2f613d693cf73e9149b2dd12a38f6",
+                  "org/apache/commons/pool2/impl/SoftReferenceObjectPool.class": "b81acddbb3aec70b7d9ddc27df10cabbea21ecfecf12cefdaff58c8f7dfaf553",
+                  "org/apache/commons/pool2/impl/ThrowableCallStack$1.class": "0a462384f002b70937f4b6da36e80071dfe22514bc5b8978d4a210e3a77185bb",
+                  "org/apache/commons/pool2/impl/ThrowableCallStack$Snapshot.class": "fc25a4f04d591de8a399cc8fbf41c227d4caa8778a3914b09c0aef1d3db72e62",
+                  "org/apache/commons/pool2/impl/ThrowableCallStack.class": "1d6d8d7d44f4670338f9de3d66b74b0b261bd329b07e5fdf809d21f0474c1541",
+                  "org/apache/commons/pool2/impl/package-info.class": "b529f0f6d9af6aba836571f79b76009207c185842fd1691cb348af6dd192e732",
+                  "org/apache/commons/pool2/package-info.class": "446304e99400b221989c752c6dc2f269f204ff1f5d33fa0435bee7f8d1fd2d6d",
+                  "org/apache/commons/pool2/proxy/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "org/apache/commons/pool2/proxy/BaseProxyHandler.class": "42be899af77ab296031efabdf867bea5140172960fef4eb305909ec8746b50ee",
+                  "org/apache/commons/pool2/proxy/CglibProxyHandler.class": "1aee585d4f698cdd0f68b51d7b93128261a92f8f5a6c7f217fd487819531d730",
+                  "org/apache/commons/pool2/proxy/CglibProxySource.class": "885e9e7e2dbc25ef2e77ec5bd72bb340025758af5fd751cfa6e3b2a829d543cc",
+                  "org/apache/commons/pool2/proxy/JdkProxyHandler.class": "46ff21a69c597d7da4e04bff08aae8e56dbf5fe9a851146a895aa441551ed05e",
+                  "org/apache/commons/pool2/proxy/JdkProxySource.class": "ff8630ae8535c4f4931fb11dc1cb6f0acb0603a982dc86e08cca5f9d8db1dd0c",
+                  "org/apache/commons/pool2/proxy/ProxiedKeyedObjectPool.class": "0478d2dbe42ee0f970c1831e0179b99b47e671703d9161b25b742bd3e7e867e5",
+                  "org/apache/commons/pool2/proxy/ProxiedObjectPool.class": "8070cfcc28dc08661f43511ab2370b1407a61db42a5a738ca6e0d442333af648",
+                  "org/apache/commons/pool2/proxy/ProxySource.class": "2bdf2ff6810c69ae07d36d152bb2c3e912e17b6a5c3b1feda3d024b7e035c4ea",
+                  "org/apache/commons/pool2/proxy/package-info.class": "01a653ed90aabfd9cee0f21eb89083062853e261cac7295487172d6c846d588d"
+                },
+                "name": "commons-pool2-2.13.1-SNAPSHOT.jar",
+                "sha256": "02093d2a70c762286c0d90d02ef61c3f6a32f618b6676b1b19f5d70fe3bf6f3d"
+              }
+            ],
+            "revision": "baa9891e9d05664481684c91ca087142c71bfa62",
+            "runtime": {
+              ".": {
+                "entries": [
+                  {
+                    "coordinates": "cglib:cglib:3.3.0",
+                    "file": "cglib-3.3.0.jar",
+                    "kind": "module",
+                    "sha256": "9fe0c26d7464140ccdfe019ac687be1fb906122b508ab54beb810db0f09a9212"
+                  },
+                  {
+                    "coordinates": "org.ow2.asm:asm:7.1",
+                    "file": "asm-7.1.jar",
+                    "kind": "module",
+                    "sha256": "4ab2fa2b6d2cc9ccb1eaa05ea329c407b47b13ed2915f62f8c4b8cc96258d4de"
+                  },
+                  {
+                    "coordinates": "org.ow2.asm:asm-util:9.9",
+                    "file": "asm-util-9.9.jar",
+                    "kind": "module",
+                    "sha256": "3842e13cfe324ee9ab7cdc4914be9943541ead397c17e26daf0b8a755bede717"
+                  },
+                  {
+                    "coordinates": "org.ow2.asm:asm-tree:9.9",
+                    "file": "asm-tree-9.9.jar",
+                    "kind": "module",
+                    "sha256": "42178f3775c9c63f9e5e1446747d29b4eca4d91bd6e75e5c43cfa372a47d38c6"
+                  },
+                  {
+                    "coordinates": "org.ow2.asm:asm-analysis:9.9",
+                    "file": "asm-analysis-9.9.jar",
+                    "kind": "module",
+                    "sha256": "6a15d28e8bd29ba4fd5bca4baf9b50e8fba2d7b51fbf78cfa0c875a7214c678b"
+                  }
+                ],
+                "own": [
+                  "commons-pool2-2.13.1-SNAPSHOT.jar"
+                ]
+              }
+            },
+            "step": "parent"
+          }
+        }
+      ],
+      "lockedTools": [
+        "revision:commons-pool@baa9891e9d05664481684c91ca087142c71bfa62",
+        "revision:commons-pool@e2c3d1f7eefb972c554138867b69e7b43295ae97",
+        "tool:jdk-21.0.13-9-LTS",
+        "tool:maven-3.10.0"
+      ]
+    }
+  ],
+  "roleHandoffs": {
+    "compile": {
+      "schema": "project-setup-handoff/v1",
+      "url": "https://github.com/apache/commons-pool/pull/452",
+      "revisions": {
+        "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+        "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
+      },
+      "setup": {
+        "request": "verification/setups/concurrency-transfer-10/request.json",
+        "case": "t1-commons-pool-452",
+        "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+        "created": false
+      },
+      "lock": "verification/setups/concurrency-transfer-10/input-lock.json",
+      "lockSha256": "079be08ef99a7830188a49ccfe48578103e24d09663eaba392ce46ce48d12291",
+      "jdk": {
+        "id": "tool:jdk-21.0.13-9-LTS",
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      "tasks": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "operation": "verification/readiness/26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1.json",
+          "receipt": "verification/readiness/receipts/26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1.json",
+          "receiptKey": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+          "job": "20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8",
+          "jobStatus": "passed",
+          "jobReceiptSha256": "559f6a31a34acb708addae4bb3a76755af3fe0b70a97db998f61d87d005bab59",
+          "testsExecuted": 213,
+          "outputs": [
+            {
+              "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-fix.json",
+              "sha256": "d8213035e0bec0aa366a5a8852dae492a023d32bfcc12abf85601cab95f5f9eb",
+              "contents": {
+                "bindingControl": {
+                  "archive": "commons-pool2-2.13.1-SNAPSHOT.jar",
+                  "changed": null,
+                  "differences": {
+                    "added": [],
+                    "changed": [
+                      "org/apache/commons/pool2/impl/GenericObjectPool.class"
+                    ],
+                    "removed": []
+                  },
+                  "entry": "org/apache/commons/pool2/impl/GenericObjectPool.class",
+                  "holds": true,
+                  "repacked": "entries"
+                },
+                "case": "t1-commons-pool-452",
+                "changedSources": [
+                  "org/apache/commons/pool2/impl/GenericObjectPool"
+                ],
+                "how": "maven on 21.0.13+9-LTS",
+                "jars": [
+                  {
+                    "bytes": 156780,
+                    "changedClasses": {
+                      "org/apache/commons/pool2/impl/GenericObjectPool.class": "e25c756a11338324f1e5a08dcb1c51b34187ee36e7cea79679eda2a2560a0f94"
+                    },
+                    "entries": {
+                      "count": 103,
+                      "sha256": "2546505e18b136250f9577982924e8cf689933a121ea14e4e005530e6ac1ea13"
+                    },
+                    "members": {
+                      "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/LICENSE.txt": "47703535f53b594eb2d65c913eca64b8682e5633acce087f638cf93b6e457080",
+                      "META-INF/MANIFEST.MF": "04d586dccc674d2c08d47636c54e54fafbb9edad9ca2e00403edc5ff4f47b440",
+                      "META-INF/NOTICE.txt": "0d58fd9e38160f55e15b076a1310c8a9667b41acb1be2850982ad47219031c28",
+                      "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/maven/org.apache.commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/maven/org.apache.commons/commons-pool2/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/maven/org.apache.commons/commons-pool2/pom.properties": "9363474d5a9bf1ef019c8137e2a9d4eb89abbbb5c6a7f7fab951dc7fb473f1b3",
+                      "META-INF/maven/org.apache.commons/commons-pool2/pom.xml": "ad4be22b6e866ccce35abe99f5d09eb71bf3c07b5ebf3072c37a9f7fdb5f9478",
+                      "META-INF/versions/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/versions/9/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/versions/9/module-info.class": "ba12fee52a503aae83c665c3d497f0e29ac243cb49de1addd87f66f76f04bca9",
+                      "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/BaseKeyedPooledObjectFactory.class": "a9d5dc9dd48c65cab079fb8b5bc0c2c83376ff9bba7e3845880677dfa8241737",
+                      "org/apache/commons/pool2/BaseObject.class": "8bbfd0a935f09d474b44563fa294dc3f49f70a484250a72c64bfbd8fefbfbd65",
+                      "org/apache/commons/pool2/BaseObjectPool.class": "e5a8e8069eb25ac2ad48214674cfc357b847a6e12c11c264f394b4010f3d1ba7",
+                      "org/apache/commons/pool2/BasePooledObjectFactory.class": "ae757e52078ec7e4d6d37ee96c7b127e2f97a1860a2cf896a24c92f8308febae",
+                      "org/apache/commons/pool2/DestroyMode.class": "76922f41c27632a93a12937f8e656af31a25358eb944a202460f3b486bd595bc",
+                      "org/apache/commons/pool2/KeyedObjectPool.class": "fb495f41242892b301bc18d64f78f5b3f3a7adc566151d26293fabc07d336d50",
+                      "org/apache/commons/pool2/KeyedPooledObjectFactory.class": "516e67b5757720beae02c5ba03d99d15b765b897e390ca32fac7d3d1abd190fa",
+                      "org/apache/commons/pool2/ObjectPool.class": "44d81a2c287664c7ca141c1f3398fc40fe1f46c05b2349ddf21d81f1f9139f33",
+                      "org/apache/commons/pool2/PoolUtils$1.class": "d43334405d7dba32c7c28dba8b82c56222d470537af9fe31325d65ed3498c0e1",
+                      "org/apache/commons/pool2/PoolUtils$ErodingFactor.class": "64356c4008c2c6a72e26016fd114c2e98076361120ead025d5ca297d4e5b9a6a",
+                      "org/apache/commons/pool2/PoolUtils$ErodingKeyedObjectPool.class": "9e8e4ebb290f31782b7cd063544486fe19372ae5693f07a260762b8930dea552",
+                      "org/apache/commons/pool2/PoolUtils$ErodingObjectPool.class": "6337cf31322e891837d02a61483d4623caf102c8f070ae8ba39a56386f7e632e",
+                      "org/apache/commons/pool2/PoolUtils$ErodingPerKeyKeyedObjectPool.class": "8bc32b27796023d9789eb61179070a30b70c9edf9ab7a27bb36e16c9392f4766",
+                      "org/apache/commons/pool2/PoolUtils$KeyedObjectPoolMinIdleTimerTask.class": "6827a429999ccb6464565a51a6f24af4ec6277dafcbb79080c5d0cb056f55bb1",
+                      "org/apache/commons/pool2/PoolUtils$ObjectPoolMinIdleTimerTask.class": "26e2ef42c8f92a4d76ed50e6d9ecc892c54bd1b67c4a45e80ec3975fbac06921",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedKeyedObjectPool.class": "ba77b925508987e2aae59c288e2f6b276036c0cabe73bf8f2d0188c9df0c0dbd",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedKeyedPooledObjectFactory.class": "ed6cfac308a1fb154c009211cdc3c33b0fc8feb61a73ec643e0d2f6cd7189894",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedObjectPool.class": "9cd8884d9c9b7ef99fd7c1dee99f8708c61c3458bd15535942d25d94d387d886",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedPooledObjectFactory.class": "1ec2b684e7336b5444077f850f2fcd92af76d479509302b45fc3d66f10790452",
+                      "org/apache/commons/pool2/PoolUtils$TimerHolder.class": "e9b2911ca1ae55ad502fc6df18654f7c00cd2e58a273050bc8eab9e4b9173b89",
+                      "org/apache/commons/pool2/PoolUtils.class": "2556c5b6ac76368d029cd95fc7dfb53617b1ac9924de5cb6104963a96ab407b1",
+                      "org/apache/commons/pool2/PooledObject.class": "7c1070b9dde9079a2b51033a0835380a474dd25b54b7629c33684809c68aa99d",
+                      "org/apache/commons/pool2/PooledObjectFactory.class": "6348bdf1c1fd9d258f8e179df897158cc24043f6ff4d44b30dd6408cdc7fc5ef",
+                      "org/apache/commons/pool2/PooledObjectState.class": "91bbe7feadc0c0d15bbb07ec26861d8be4bd148d8eeb1c5eb82178f7ba0bcc32",
+                      "org/apache/commons/pool2/SwallowedExceptionListener.class": "6555a9367ffa45dc609f5b506c41a025357eba4aab7c7e90a437682dde582e0f",
+                      "org/apache/commons/pool2/TrackedUse.class": "79d4908cf5d123a1cb5d7f577d3f3a9a00a9b67f0f7dec3bfc8616053d00a0b9",
+                      "org/apache/commons/pool2/UsageTracking.class": "ca9072fd68477723b6449ebd0abd6727ca804e5658cd151f8105a9f053623088",
+                      "org/apache/commons/pool2/impl/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/impl/AbandonedConfig.class": "e8aad8159dad7f1e41cae9d76cbfb7bc8d626be67cb7ae665db371f63c3175e6",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$EvictionIterator.class": "eb0624463589f549ea167c4a0feea61fae7c60e304e1565e03cb8792b529c02d",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$Evictor.class": "e8077b5e7a2f96c2bee5869da2515956b439d21dd90e968e18bd3be1d3103190",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$IdentityWrapper.class": "33e8264e2b5ece96de68b1fcb13590b2655f1be793f3fb7be9e8ab2823607da0",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$StatsStore.class": "f61a789c586e946a5e5e94b855ba317d0da0a73be0b794ca89b584e6553d32fa",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool.class": "3dabb1bc314b7f973d64f2bb6dd7c3b804460bf349dacc5477e2902965a5c4a0",
+                      "org/apache/commons/pool2/impl/BaseObjectPoolConfig.class": "dd507bf572b63bc76a2949d89c904a154c4b52c84a0e902c32e40dabe960c433",
+                      "org/apache/commons/pool2/impl/CallStack.class": "f0b4953dcf00333be38cfc95d5cc643e49c24ebd213de72221401eaac19a3600",
+                      "org/apache/commons/pool2/impl/CallStackUtils.class": "5c7a938fd3daad6ff7a968680e52520f91e87af848cbb636d78d74cea0549984",
+                      "org/apache/commons/pool2/impl/DefaultEvictionPolicy.class": "e6d37bb789b8b42d6750767c89cb0b04db7ab9723ef03aa5bb3ee41b50c9e502",
+                      "org/apache/commons/pool2/impl/DefaultPooledObject.class": "1f5e00dbb47c08406d17f6f6181294857aebed2320a34e50916ab957e5db3278",
+                      "org/apache/commons/pool2/impl/DefaultPooledObjectInfo.class": "7d036ea47b1d207bacebfae30e92ceb85c55b62e45d1c931a59c2ce8e4719ad0",
+                      "org/apache/commons/pool2/impl/DefaultPooledObjectInfoMBean.class": "b8ddd42084f7650f1e5534312bb5aba15c877cf9f86297155186a0ab3b7ba2b7",
+                      "org/apache/commons/pool2/impl/EvictionConfig.class": "484ab554ef9696e1f9a97cad710fab02b76050168e3855bf5b88f2b7b848aaa8",
+                      "org/apache/commons/pool2/impl/EvictionPolicy.class": "18f0668e7ff31624c2987d15d31bc7ad0f680bd88f13660c7d3545ebcda55596",
+                      "org/apache/commons/pool2/impl/EvictionTimer$1.class": "67303cdee9edde4d98eb64ee93601e7c25023d1ab252d20d232e6663d65405b2",
+                      "org/apache/commons/pool2/impl/EvictionTimer$EvictorThreadFactory.class": "4191e5c99b90295d66c1fa2c9b43d225af44aa7911ca93653b5e4b4e7185db68",
+                      "org/apache/commons/pool2/impl/EvictionTimer$Reaper.class": "f676bd44f0e8da95f633135a73d40474de6ec9cee9633be1bbcb78f75b3da541",
+                      "org/apache/commons/pool2/impl/EvictionTimer$WeakRunner.class": "893a3a09814a318172ef17c2b0222d0018097d44ae3776abe4347587ec3ab0c0",
+                      "org/apache/commons/pool2/impl/EvictionTimer.class": "afdb6d2dcb7b4f51fa8ef9a2b91bdaf9fabdf71b816fdaadc506c74658e0af3c",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPool$1.class": "843a94361d7fa5317b07952736d3f4fbdbc31d69429885385bfb027df60bcc47",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPool$ObjectDeque.class": "e8045854e0ce530664ff9026222770ac02208de643c49a429be01f9d98e6b8c6",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPool.class": "ccf7053e416f9f35664940f1b8e113678191005d4e1145730e1613154c62d8d5",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPoolConfig.class": "8a605d8dbb96556b674f3a91320a06f2087539a34cbd78f54b3bfdfec3fa32f0",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPoolMXBean.class": "469844c13d0645b31e537fe5ebeb5fc4be3e5f912efcb8c6f20b1c44ab281e31",
+                      "org/apache/commons/pool2/impl/GenericObjectPool.class": "e25c756a11338324f1e5a08dcb1c51b34187ee36e7cea79679eda2a2560a0f94",
+                      "org/apache/commons/pool2/impl/GenericObjectPoolConfig.class": "00bde9e94fc8ad8b574ba60e92fe28d2320080600320e1ec41e875556025b9a6",
+                      "org/apache/commons/pool2/impl/GenericObjectPoolMXBean.class": "c52c711e9c1624b808baec99c0f2e4df18d983ce9b04ae8fdf9cc32a1f38e22f",
+                      "org/apache/commons/pool2/impl/InterruptibleReentrantLock.class": "a2cfba8c2a8e5ad53127c8347349e54b3da6468d8861b734db697b81dc1ececd",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$1.class": "bb309a803685d513948dadf11b1c82dc06a02fb8d5a76cda68bb410fc3ab4527",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$AbstractItr.class": "a6a8169073723ae9152d2e19602d1738c43089341e190185d21657a499cc0fb2",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$DescendingItr.class": "70e6752265da17afb304cc238272e73f0d305b9660bcedf7062d73bc27d50768",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$Itr.class": "3667cc129ee703ee8c126630558ca741d1c694c8ab48781598819138d62c2d19",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$Node.class": "3abc382eb4ee1a702a8e92be0e9c305d5e5360633b77fbce1356dda437241e2e",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque.class": "1b603d4b81d3408058d75e0494389aba25208b4d1f858c46b941ebcb6fd05575",
+                      "org/apache/commons/pool2/impl/NoOpCallStack.class": "f4f063c01fac84cd8c2dafe3bf4938ef9e8fff46c005e42ddc27fc14aef6c683",
+                      "org/apache/commons/pool2/impl/PoolImplUtils$1.class": "acd80fd6e7f34f5ba8c57829b21ee48647c963f85ca289173b80f715935081ad",
+                      "org/apache/commons/pool2/impl/PoolImplUtils.class": "4b282d4e9f7b7c9c2d591a1a7e328e3c511730152cd999d0218e3bd8d36f6f77",
+                      "org/apache/commons/pool2/impl/PooledSoftReference.class": "30edf0fe896d991a17514051af08e7a703cc034c95a82e3de7f98b8b908f478b",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack$1.class": "9bad40732edfc428fe16de60e5f2701e3f9c6b0ec9f0d07eaf610f5a43563772",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack$PrivateSecurityManager.class": "c290b28cc96cfc3a9dcac3bd9359637e3bafecb8d802e877d12aacfc55530f55",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack$Snapshot.class": "0df4813aa4e29a20ca3f44bbfaadb5f16ed93133772be7833b392785fee7ad6b",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack.class": "1758ad7f018936111f41580d7cba80ebd9e2f613d693cf73e9149b2dd12a38f6",
+                      "org/apache/commons/pool2/impl/SoftReferenceObjectPool.class": "b81acddbb3aec70b7d9ddc27df10cabbea21ecfecf12cefdaff58c8f7dfaf553",
+                      "org/apache/commons/pool2/impl/ThrowableCallStack$1.class": "0a462384f002b70937f4b6da36e80071dfe22514bc5b8978d4a210e3a77185bb",
+                      "org/apache/commons/pool2/impl/ThrowableCallStack$Snapshot.class": "fc25a4f04d591de8a399cc8fbf41c227d4caa8778a3914b09c0aef1d3db72e62",
+                      "org/apache/commons/pool2/impl/ThrowableCallStack.class": "1d6d8d7d44f4670338f9de3d66b74b0b261bd329b07e5fdf809d21f0474c1541",
+                      "org/apache/commons/pool2/impl/package-info.class": "b529f0f6d9af6aba836571f79b76009207c185842fd1691cb348af6dd192e732",
+                      "org/apache/commons/pool2/package-info.class": "446304e99400b221989c752c6dc2f269f204ff1f5d33fa0435bee7f8d1fd2d6d",
+                      "org/apache/commons/pool2/proxy/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/proxy/BaseProxyHandler.class": "42be899af77ab296031efabdf867bea5140172960fef4eb305909ec8746b50ee",
+                      "org/apache/commons/pool2/proxy/CglibProxyHandler.class": "1aee585d4f698cdd0f68b51d7b93128261a92f8f5a6c7f217fd487819531d730",
+                      "org/apache/commons/pool2/proxy/CglibProxySource.class": "885e9e7e2dbc25ef2e77ec5bd72bb340025758af5fd751cfa6e3b2a829d543cc",
+                      "org/apache/commons/pool2/proxy/JdkProxyHandler.class": "46ff21a69c597d7da4e04bff08aae8e56dbf5fe9a851146a895aa441551ed05e",
+                      "org/apache/commons/pool2/proxy/JdkProxySource.class": "ff8630ae8535c4f4931fb11dc1cb6f0acb0603a982dc86e08cca5f9d8db1dd0c",
+                      "org/apache/commons/pool2/proxy/ProxiedKeyedObjectPool.class": "0478d2dbe42ee0f970c1831e0179b99b47e671703d9161b25b742bd3e7e867e5",
+                      "org/apache/commons/pool2/proxy/ProxiedObjectPool.class": "8070cfcc28dc08661f43511ab2370b1407a61db42a5a738ca6e0d442333af648",
+                      "org/apache/commons/pool2/proxy/ProxySource.class": "2bdf2ff6810c69ae07d36d152bb2c3e912e17b6a5c3b1feda3d024b7e035c4ea",
+                      "org/apache/commons/pool2/proxy/package-info.class": "01a653ed90aabfd9cee0f21eb89083062853e261cac7295487172d6c846d588d"
+                    },
+                    "name": "commons-pool2-2.13.1-SNAPSHOT.jar",
+                    "sha256": "76c386250d1724e6366896e1ef0ef90c6c9205e3d1d0808e31af92ce1f08bb60"
+                  }
+                ],
+                "revision": "e2c3d1f7eefb972c554138867b69e7b43295ae97",
+                "runtime": {
+                  ".": {
+                    "entries": [
+                      {
+                        "coordinates": "cglib:cglib:3.3.0",
+                        "file": "cglib-3.3.0.jar",
+                        "kind": "module",
+                        "sha256": "9fe0c26d7464140ccdfe019ac687be1fb906122b508ab54beb810db0f09a9212"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm:7.1",
+                        "file": "asm-7.1.jar",
+                        "kind": "module",
+                        "sha256": "4ab2fa2b6d2cc9ccb1eaa05ea329c407b47b13ed2915f62f8c4b8cc96258d4de"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm-util:9.9",
+                        "file": "asm-util-9.9.jar",
+                        "kind": "module",
+                        "sha256": "3842e13cfe324ee9ab7cdc4914be9943541ead397c17e26daf0b8a755bede717"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm-tree:9.9",
+                        "file": "asm-tree-9.9.jar",
+                        "kind": "module",
+                        "sha256": "42178f3775c9c63f9e5e1446747d29b4eca4d91bd6e75e5c43cfa372a47d38c6"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm-analysis:9.9",
+                        "file": "asm-analysis-9.9.jar",
+                        "kind": "module",
+                        "sha256": "6a15d28e8bd29ba4fd5bca4baf9b50e8fba2d7b51fbf78cfa0c875a7214c678b"
+                      }
+                    ],
+                    "own": [
+                      "commons-pool2-2.13.1-SNAPSHOT.jar"
+                    ]
+                  }
+                },
+                "step": "fix"
+              }
+            },
+            {
+              "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-parent.json",
+              "sha256": "56d08899a0867ecfbe43c4bfa8cbc3adffea13a54afbc75180b45bbd2a0ddcea",
+              "contents": {
+                "bindingControl": {
+                  "archive": "commons-pool2-2.13.1-SNAPSHOT.jar",
+                  "changed": null,
+                  "differences": {
+                    "added": [],
+                    "changed": [
+                      "org/apache/commons/pool2/impl/GenericObjectPool.class"
+                    ],
+                    "removed": []
+                  },
+                  "entry": "org/apache/commons/pool2/impl/GenericObjectPool.class",
+                  "holds": true,
+                  "repacked": "entries"
+                },
+                "case": "t1-commons-pool-452",
+                "changedSources": [
+                  "org/apache/commons/pool2/impl/GenericObjectPool"
+                ],
+                "how": "maven on 21.0.13+9-LTS",
+                "jars": [
+                  {
+                    "bytes": 156728,
+                    "changedClasses": {
+                      "org/apache/commons/pool2/impl/GenericObjectPool.class": "b44749bc7ae38f3f95025a0d342059424b8a80f69bd0b1bf7c6bb98f4ec1d38b"
+                    },
+                    "entries": {
+                      "count": 103,
+                      "sha256": "722cab798d5a5ddce29c0eb7f39b1092afc7f9b79e74ed1ec37012218401e0b2"
+                    },
+                    "members": {
+                      "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/LICENSE.txt": "47703535f53b594eb2d65c913eca64b8682e5633acce087f638cf93b6e457080",
+                      "META-INF/MANIFEST.MF": "04d586dccc674d2c08d47636c54e54fafbb9edad9ca2e00403edc5ff4f47b440",
+                      "META-INF/NOTICE.txt": "0d58fd9e38160f55e15b076a1310c8a9667b41acb1be2850982ad47219031c28",
+                      "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/maven/org.apache.commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/maven/org.apache.commons/commons-pool2/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/maven/org.apache.commons/commons-pool2/pom.properties": "9363474d5a9bf1ef019c8137e2a9d4eb89abbbb5c6a7f7fab951dc7fb473f1b3",
+                      "META-INF/maven/org.apache.commons/commons-pool2/pom.xml": "ad4be22b6e866ccce35abe99f5d09eb71bf3c07b5ebf3072c37a9f7fdb5f9478",
+                      "META-INF/versions/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/versions/9/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/versions/9/module-info.class": "ba12fee52a503aae83c665c3d497f0e29ac243cb49de1addd87f66f76f04bca9",
+                      "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/BaseKeyedPooledObjectFactory.class": "a9d5dc9dd48c65cab079fb8b5bc0c2c83376ff9bba7e3845880677dfa8241737",
+                      "org/apache/commons/pool2/BaseObject.class": "8bbfd0a935f09d474b44563fa294dc3f49f70a484250a72c64bfbd8fefbfbd65",
+                      "org/apache/commons/pool2/BaseObjectPool.class": "e5a8e8069eb25ac2ad48214674cfc357b847a6e12c11c264f394b4010f3d1ba7",
+                      "org/apache/commons/pool2/BasePooledObjectFactory.class": "ae757e52078ec7e4d6d37ee96c7b127e2f97a1860a2cf896a24c92f8308febae",
+                      "org/apache/commons/pool2/DestroyMode.class": "76922f41c27632a93a12937f8e656af31a25358eb944a202460f3b486bd595bc",
+                      "org/apache/commons/pool2/KeyedObjectPool.class": "fb495f41242892b301bc18d64f78f5b3f3a7adc566151d26293fabc07d336d50",
+                      "org/apache/commons/pool2/KeyedPooledObjectFactory.class": "516e67b5757720beae02c5ba03d99d15b765b897e390ca32fac7d3d1abd190fa",
+                      "org/apache/commons/pool2/ObjectPool.class": "44d81a2c287664c7ca141c1f3398fc40fe1f46c05b2349ddf21d81f1f9139f33",
+                      "org/apache/commons/pool2/PoolUtils$1.class": "d43334405d7dba32c7c28dba8b82c56222d470537af9fe31325d65ed3498c0e1",
+                      "org/apache/commons/pool2/PoolUtils$ErodingFactor.class": "64356c4008c2c6a72e26016fd114c2e98076361120ead025d5ca297d4e5b9a6a",
+                      "org/apache/commons/pool2/PoolUtils$ErodingKeyedObjectPool.class": "9e8e4ebb290f31782b7cd063544486fe19372ae5693f07a260762b8930dea552",
+                      "org/apache/commons/pool2/PoolUtils$ErodingObjectPool.class": "6337cf31322e891837d02a61483d4623caf102c8f070ae8ba39a56386f7e632e",
+                      "org/apache/commons/pool2/PoolUtils$ErodingPerKeyKeyedObjectPool.class": "8bc32b27796023d9789eb61179070a30b70c9edf9ab7a27bb36e16c9392f4766",
+                      "org/apache/commons/pool2/PoolUtils$KeyedObjectPoolMinIdleTimerTask.class": "6827a429999ccb6464565a51a6f24af4ec6277dafcbb79080c5d0cb056f55bb1",
+                      "org/apache/commons/pool2/PoolUtils$ObjectPoolMinIdleTimerTask.class": "26e2ef42c8f92a4d76ed50e6d9ecc892c54bd1b67c4a45e80ec3975fbac06921",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedKeyedObjectPool.class": "ba77b925508987e2aae59c288e2f6b276036c0cabe73bf8f2d0188c9df0c0dbd",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedKeyedPooledObjectFactory.class": "ed6cfac308a1fb154c009211cdc3c33b0fc8feb61a73ec643e0d2f6cd7189894",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedObjectPool.class": "9cd8884d9c9b7ef99fd7c1dee99f8708c61c3458bd15535942d25d94d387d886",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedPooledObjectFactory.class": "1ec2b684e7336b5444077f850f2fcd92af76d479509302b45fc3d66f10790452",
+                      "org/apache/commons/pool2/PoolUtils$TimerHolder.class": "e9b2911ca1ae55ad502fc6df18654f7c00cd2e58a273050bc8eab9e4b9173b89",
+                      "org/apache/commons/pool2/PoolUtils.class": "2556c5b6ac76368d029cd95fc7dfb53617b1ac9924de5cb6104963a96ab407b1",
+                      "org/apache/commons/pool2/PooledObject.class": "7c1070b9dde9079a2b51033a0835380a474dd25b54b7629c33684809c68aa99d",
+                      "org/apache/commons/pool2/PooledObjectFactory.class": "6348bdf1c1fd9d258f8e179df897158cc24043f6ff4d44b30dd6408cdc7fc5ef",
+                      "org/apache/commons/pool2/PooledObjectState.class": "91bbe7feadc0c0d15bbb07ec26861d8be4bd148d8eeb1c5eb82178f7ba0bcc32",
+                      "org/apache/commons/pool2/SwallowedExceptionListener.class": "6555a9367ffa45dc609f5b506c41a025357eba4aab7c7e90a437682dde582e0f",
+                      "org/apache/commons/pool2/TrackedUse.class": "79d4908cf5d123a1cb5d7f577d3f3a9a00a9b67f0f7dec3bfc8616053d00a0b9",
+                      "org/apache/commons/pool2/UsageTracking.class": "ca9072fd68477723b6449ebd0abd6727ca804e5658cd151f8105a9f053623088",
+                      "org/apache/commons/pool2/impl/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/impl/AbandonedConfig.class": "e8aad8159dad7f1e41cae9d76cbfb7bc8d626be67cb7ae665db371f63c3175e6",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$EvictionIterator.class": "eb0624463589f549ea167c4a0feea61fae7c60e304e1565e03cb8792b529c02d",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$Evictor.class": "e8077b5e7a2f96c2bee5869da2515956b439d21dd90e968e18bd3be1d3103190",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$IdentityWrapper.class": "33e8264e2b5ece96de68b1fcb13590b2655f1be793f3fb7be9e8ab2823607da0",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$StatsStore.class": "f61a789c586e946a5e5e94b855ba317d0da0a73be0b794ca89b584e6553d32fa",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool.class": "3dabb1bc314b7f973d64f2bb6dd7c3b804460bf349dacc5477e2902965a5c4a0",
+                      "org/apache/commons/pool2/impl/BaseObjectPoolConfig.class": "dd507bf572b63bc76a2949d89c904a154c4b52c84a0e902c32e40dabe960c433",
+                      "org/apache/commons/pool2/impl/CallStack.class": "f0b4953dcf00333be38cfc95d5cc643e49c24ebd213de72221401eaac19a3600",
+                      "org/apache/commons/pool2/impl/CallStackUtils.class": "5c7a938fd3daad6ff7a968680e52520f91e87af848cbb636d78d74cea0549984",
+                      "org/apache/commons/pool2/impl/DefaultEvictionPolicy.class": "e6d37bb789b8b42d6750767c89cb0b04db7ab9723ef03aa5bb3ee41b50c9e502",
+                      "org/apache/commons/pool2/impl/DefaultPooledObject.class": "1f5e00dbb47c08406d17f6f6181294857aebed2320a34e50916ab957e5db3278",
+                      "org/apache/commons/pool2/impl/DefaultPooledObjectInfo.class": "7d036ea47b1d207bacebfae30e92ceb85c55b62e45d1c931a59c2ce8e4719ad0",
+                      "org/apache/commons/pool2/impl/DefaultPooledObjectInfoMBean.class": "b8ddd42084f7650f1e5534312bb5aba15c877cf9f86297155186a0ab3b7ba2b7",
+                      "org/apache/commons/pool2/impl/EvictionConfig.class": "484ab554ef9696e1f9a97cad710fab02b76050168e3855bf5b88f2b7b848aaa8",
+                      "org/apache/commons/pool2/impl/EvictionPolicy.class": "18f0668e7ff31624c2987d15d31bc7ad0f680bd88f13660c7d3545ebcda55596",
+                      "org/apache/commons/pool2/impl/EvictionTimer$1.class": "67303cdee9edde4d98eb64ee93601e7c25023d1ab252d20d232e6663d65405b2",
+                      "org/apache/commons/pool2/impl/EvictionTimer$EvictorThreadFactory.class": "4191e5c99b90295d66c1fa2c9b43d225af44aa7911ca93653b5e4b4e7185db68",
+                      "org/apache/commons/pool2/impl/EvictionTimer$Reaper.class": "f676bd44f0e8da95f633135a73d40474de6ec9cee9633be1bbcb78f75b3da541",
+                      "org/apache/commons/pool2/impl/EvictionTimer$WeakRunner.class": "893a3a09814a318172ef17c2b0222d0018097d44ae3776abe4347587ec3ab0c0",
+                      "org/apache/commons/pool2/impl/EvictionTimer.class": "afdb6d2dcb7b4f51fa8ef9a2b91bdaf9fabdf71b816fdaadc506c74658e0af3c",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPool$1.class": "843a94361d7fa5317b07952736d3f4fbdbc31d69429885385bfb027df60bcc47",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPool$ObjectDeque.class": "e8045854e0ce530664ff9026222770ac02208de643c49a429be01f9d98e6b8c6",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPool.class": "ccf7053e416f9f35664940f1b8e113678191005d4e1145730e1613154c62d8d5",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPoolConfig.class": "8a605d8dbb96556b674f3a91320a06f2087539a34cbd78f54b3bfdfec3fa32f0",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPoolMXBean.class": "469844c13d0645b31e537fe5ebeb5fc4be3e5f912efcb8c6f20b1c44ab281e31",
+                      "org/apache/commons/pool2/impl/GenericObjectPool.class": "b44749bc7ae38f3f95025a0d342059424b8a80f69bd0b1bf7c6bb98f4ec1d38b",
+                      "org/apache/commons/pool2/impl/GenericObjectPoolConfig.class": "00bde9e94fc8ad8b574ba60e92fe28d2320080600320e1ec41e875556025b9a6",
+                      "org/apache/commons/pool2/impl/GenericObjectPoolMXBean.class": "c52c711e9c1624b808baec99c0f2e4df18d983ce9b04ae8fdf9cc32a1f38e22f",
+                      "org/apache/commons/pool2/impl/InterruptibleReentrantLock.class": "a2cfba8c2a8e5ad53127c8347349e54b3da6468d8861b734db697b81dc1ececd",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$1.class": "bb309a803685d513948dadf11b1c82dc06a02fb8d5a76cda68bb410fc3ab4527",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$AbstractItr.class": "a6a8169073723ae9152d2e19602d1738c43089341e190185d21657a499cc0fb2",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$DescendingItr.class": "70e6752265da17afb304cc238272e73f0d305b9660bcedf7062d73bc27d50768",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$Itr.class": "3667cc129ee703ee8c126630558ca741d1c694c8ab48781598819138d62c2d19",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$Node.class": "3abc382eb4ee1a702a8e92be0e9c305d5e5360633b77fbce1356dda437241e2e",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque.class": "1b603d4b81d3408058d75e0494389aba25208b4d1f858c46b941ebcb6fd05575",
+                      "org/apache/commons/pool2/impl/NoOpCallStack.class": "f4f063c01fac84cd8c2dafe3bf4938ef9e8fff46c005e42ddc27fc14aef6c683",
+                      "org/apache/commons/pool2/impl/PoolImplUtils$1.class": "acd80fd6e7f34f5ba8c57829b21ee48647c963f85ca289173b80f715935081ad",
+                      "org/apache/commons/pool2/impl/PoolImplUtils.class": "4b282d4e9f7b7c9c2d591a1a7e328e3c511730152cd999d0218e3bd8d36f6f77",
+                      "org/apache/commons/pool2/impl/PooledSoftReference.class": "30edf0fe896d991a17514051af08e7a703cc034c95a82e3de7f98b8b908f478b",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack$1.class": "9bad40732edfc428fe16de60e5f2701e3f9c6b0ec9f0d07eaf610f5a43563772",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack$PrivateSecurityManager.class": "c290b28cc96cfc3a9dcac3bd9359637e3bafecb8d802e877d12aacfc55530f55",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack$Snapshot.class": "0df4813aa4e29a20ca3f44bbfaadb5f16ed93133772be7833b392785fee7ad6b",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack.class": "1758ad7f018936111f41580d7cba80ebd9e2f613d693cf73e9149b2dd12a38f6",
+                      "org/apache/commons/pool2/impl/SoftReferenceObjectPool.class": "b81acddbb3aec70b7d9ddc27df10cabbea21ecfecf12cefdaff58c8f7dfaf553",
+                      "org/apache/commons/pool2/impl/ThrowableCallStack$1.class": "0a462384f002b70937f4b6da36e80071dfe22514bc5b8978d4a210e3a77185bb",
+                      "org/apache/commons/pool2/impl/ThrowableCallStack$Snapshot.class": "fc25a4f04d591de8a399cc8fbf41c227d4caa8778a3914b09c0aef1d3db72e62",
+                      "org/apache/commons/pool2/impl/ThrowableCallStack.class": "1d6d8d7d44f4670338f9de3d66b74b0b261bd329b07e5fdf809d21f0474c1541",
+                      "org/apache/commons/pool2/impl/package-info.class": "b529f0f6d9af6aba836571f79b76009207c185842fd1691cb348af6dd192e732",
+                      "org/apache/commons/pool2/package-info.class": "446304e99400b221989c752c6dc2f269f204ff1f5d33fa0435bee7f8d1fd2d6d",
+                      "org/apache/commons/pool2/proxy/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/proxy/BaseProxyHandler.class": "42be899af77ab296031efabdf867bea5140172960fef4eb305909ec8746b50ee",
+                      "org/apache/commons/pool2/proxy/CglibProxyHandler.class": "1aee585d4f698cdd0f68b51d7b93128261a92f8f5a6c7f217fd487819531d730",
+                      "org/apache/commons/pool2/proxy/CglibProxySource.class": "885e9e7e2dbc25ef2e77ec5bd72bb340025758af5fd751cfa6e3b2a829d543cc",
+                      "org/apache/commons/pool2/proxy/JdkProxyHandler.class": "46ff21a69c597d7da4e04bff08aae8e56dbf5fe9a851146a895aa441551ed05e",
+                      "org/apache/commons/pool2/proxy/JdkProxySource.class": "ff8630ae8535c4f4931fb11dc1cb6f0acb0603a982dc86e08cca5f9d8db1dd0c",
+                      "org/apache/commons/pool2/proxy/ProxiedKeyedObjectPool.class": "0478d2dbe42ee0f970c1831e0179b99b47e671703d9161b25b742bd3e7e867e5",
+                      "org/apache/commons/pool2/proxy/ProxiedObjectPool.class": "8070cfcc28dc08661f43511ab2370b1407a61db42a5a738ca6e0d442333af648",
+                      "org/apache/commons/pool2/proxy/ProxySource.class": "2bdf2ff6810c69ae07d36d152bb2c3e912e17b6a5c3b1feda3d024b7e035c4ea",
+                      "org/apache/commons/pool2/proxy/package-info.class": "01a653ed90aabfd9cee0f21eb89083062853e261cac7295487172d6c846d588d"
+                    },
+                    "name": "commons-pool2-2.13.1-SNAPSHOT.jar",
+                    "sha256": "02093d2a70c762286c0d90d02ef61c3f6a32f618b6676b1b19f5d70fe3bf6f3d"
+                  }
+                ],
+                "revision": "baa9891e9d05664481684c91ca087142c71bfa62",
+                "runtime": {
+                  ".": {
+                    "entries": [
+                      {
+                        "coordinates": "cglib:cglib:3.3.0",
+                        "file": "cglib-3.3.0.jar",
+                        "kind": "module",
+                        "sha256": "9fe0c26d7464140ccdfe019ac687be1fb906122b508ab54beb810db0f09a9212"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm:7.1",
+                        "file": "asm-7.1.jar",
+                        "kind": "module",
+                        "sha256": "4ab2fa2b6d2cc9ccb1eaa05ea329c407b47b13ed2915f62f8c4b8cc96258d4de"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm-util:9.9",
+                        "file": "asm-util-9.9.jar",
+                        "kind": "module",
+                        "sha256": "3842e13cfe324ee9ab7cdc4914be9943541ead397c17e26daf0b8a755bede717"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm-tree:9.9",
+                        "file": "asm-tree-9.9.jar",
+                        "kind": "module",
+                        "sha256": "42178f3775c9c63f9e5e1446747d29b4eca4d91bd6e75e5c43cfa372a47d38c6"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm-analysis:9.9",
+                        "file": "asm-analysis-9.9.jar",
+                        "kind": "module",
+                        "sha256": "6a15d28e8bd29ba4fd5bca4baf9b50e8fba2d7b51fbf78cfa0c875a7214c678b"
+                      }
+                    ],
+                    "own": [
+                      "commons-pool2-2.13.1-SNAPSHOT.jar"
+                    ]
+                  }
+                },
+                "step": "parent"
+              }
+            }
+          ],
+          "lockedTools": [
+            "revision:commons-pool@baa9891e9d05664481684c91ca087142c71bfa62",
+            "revision:commons-pool@e2c3d1f7eefb972c554138867b69e7b43295ae97",
+            "tool:jdk-21.0.13-9-LTS",
+            "tool:maven-3.10.0"
+          ]
+        }
+      ]
+    },
+    "upstream-test": {
+      "schema": "project-setup-handoff/v1",
+      "url": "https://github.com/apache/commons-pool/pull/452",
+      "revisions": {
+        "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+        "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
+      },
+      "setup": {
+        "request": "verification/setups/concurrency-transfer-10/request.json",
+        "case": "t1-commons-pool-452",
+        "record": "verification/setups/concurrency-transfer-10/setup-record.json",
+        "created": false
+      },
+      "lock": "verification/setups/concurrency-transfer-10/input-lock.json",
+      "lockSha256": "079be08ef99a7830188a49ccfe48578103e24d09663eaba392ce46ce48d12291",
+      "jdk": {
+        "id": "tool:jdk-21.0.13-9-LTS",
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      "tasks": [
+        {
+          "task": "landed-tests",
+          "level": "tests-run",
+          "operation": "verification/readiness/26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1.json",
+          "receipt": "verification/readiness/receipts/26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1.json",
+          "receiptKey": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+          "job": "20261206-023956-concurrency-transfer-t1-commons-pool-452-6ef17bc8",
+          "jobStatus": "passed",
+          "jobReceiptSha256": "559f6a31a34acb708addae4bb3a76755af3fe0b70a97db998f61d87d005bab59",
+          "testsExecuted": 213,
+          "outputs": [
+            {
+              "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-fix.json",
+              "sha256": "d8213035e0bec0aa366a5a8852dae492a023d32bfcc12abf85601cab95f5f9eb",
+              "contents": {
+                "bindingControl": {
+                  "archive": "commons-pool2-2.13.1-SNAPSHOT.jar",
+                  "changed": null,
+                  "differences": {
+                    "added": [],
+                    "changed": [
+                      "org/apache/commons/pool2/impl/GenericObjectPool.class"
+                    ],
+                    "removed": []
+                  },
+                  "entry": "org/apache/commons/pool2/impl/GenericObjectPool.class",
+                  "holds": true,
+                  "repacked": "entries"
+                },
+                "case": "t1-commons-pool-452",
+                "changedSources": [
+                  "org/apache/commons/pool2/impl/GenericObjectPool"
+                ],
+                "how": "maven on 21.0.13+9-LTS",
+                "jars": [
+                  {
+                    "bytes": 156780,
+                    "changedClasses": {
+                      "org/apache/commons/pool2/impl/GenericObjectPool.class": "e25c756a11338324f1e5a08dcb1c51b34187ee36e7cea79679eda2a2560a0f94"
+                    },
+                    "entries": {
+                      "count": 103,
+                      "sha256": "2546505e18b136250f9577982924e8cf689933a121ea14e4e005530e6ac1ea13"
+                    },
+                    "members": {
+                      "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/LICENSE.txt": "47703535f53b594eb2d65c913eca64b8682e5633acce087f638cf93b6e457080",
+                      "META-INF/MANIFEST.MF": "04d586dccc674d2c08d47636c54e54fafbb9edad9ca2e00403edc5ff4f47b440",
+                      "META-INF/NOTICE.txt": "0d58fd9e38160f55e15b076a1310c8a9667b41acb1be2850982ad47219031c28",
+                      "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/maven/org.apache.commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/maven/org.apache.commons/commons-pool2/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/maven/org.apache.commons/commons-pool2/pom.properties": "9363474d5a9bf1ef019c8137e2a9d4eb89abbbb5c6a7f7fab951dc7fb473f1b3",
+                      "META-INF/maven/org.apache.commons/commons-pool2/pom.xml": "ad4be22b6e866ccce35abe99f5d09eb71bf3c07b5ebf3072c37a9f7fdb5f9478",
+                      "META-INF/versions/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/versions/9/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/versions/9/module-info.class": "ba12fee52a503aae83c665c3d497f0e29ac243cb49de1addd87f66f76f04bca9",
+                      "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/BaseKeyedPooledObjectFactory.class": "a9d5dc9dd48c65cab079fb8b5bc0c2c83376ff9bba7e3845880677dfa8241737",
+                      "org/apache/commons/pool2/BaseObject.class": "8bbfd0a935f09d474b44563fa294dc3f49f70a484250a72c64bfbd8fefbfbd65",
+                      "org/apache/commons/pool2/BaseObjectPool.class": "e5a8e8069eb25ac2ad48214674cfc357b847a6e12c11c264f394b4010f3d1ba7",
+                      "org/apache/commons/pool2/BasePooledObjectFactory.class": "ae757e52078ec7e4d6d37ee96c7b127e2f97a1860a2cf896a24c92f8308febae",
+                      "org/apache/commons/pool2/DestroyMode.class": "76922f41c27632a93a12937f8e656af31a25358eb944a202460f3b486bd595bc",
+                      "org/apache/commons/pool2/KeyedObjectPool.class": "fb495f41242892b301bc18d64f78f5b3f3a7adc566151d26293fabc07d336d50",
+                      "org/apache/commons/pool2/KeyedPooledObjectFactory.class": "516e67b5757720beae02c5ba03d99d15b765b897e390ca32fac7d3d1abd190fa",
+                      "org/apache/commons/pool2/ObjectPool.class": "44d81a2c287664c7ca141c1f3398fc40fe1f46c05b2349ddf21d81f1f9139f33",
+                      "org/apache/commons/pool2/PoolUtils$1.class": "d43334405d7dba32c7c28dba8b82c56222d470537af9fe31325d65ed3498c0e1",
+                      "org/apache/commons/pool2/PoolUtils$ErodingFactor.class": "64356c4008c2c6a72e26016fd114c2e98076361120ead025d5ca297d4e5b9a6a",
+                      "org/apache/commons/pool2/PoolUtils$ErodingKeyedObjectPool.class": "9e8e4ebb290f31782b7cd063544486fe19372ae5693f07a260762b8930dea552",
+                      "org/apache/commons/pool2/PoolUtils$ErodingObjectPool.class": "6337cf31322e891837d02a61483d4623caf102c8f070ae8ba39a56386f7e632e",
+                      "org/apache/commons/pool2/PoolUtils$ErodingPerKeyKeyedObjectPool.class": "8bc32b27796023d9789eb61179070a30b70c9edf9ab7a27bb36e16c9392f4766",
+                      "org/apache/commons/pool2/PoolUtils$KeyedObjectPoolMinIdleTimerTask.class": "6827a429999ccb6464565a51a6f24af4ec6277dafcbb79080c5d0cb056f55bb1",
+                      "org/apache/commons/pool2/PoolUtils$ObjectPoolMinIdleTimerTask.class": "26e2ef42c8f92a4d76ed50e6d9ecc892c54bd1b67c4a45e80ec3975fbac06921",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedKeyedObjectPool.class": "ba77b925508987e2aae59c288e2f6b276036c0cabe73bf8f2d0188c9df0c0dbd",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedKeyedPooledObjectFactory.class": "ed6cfac308a1fb154c009211cdc3c33b0fc8feb61a73ec643e0d2f6cd7189894",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedObjectPool.class": "9cd8884d9c9b7ef99fd7c1dee99f8708c61c3458bd15535942d25d94d387d886",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedPooledObjectFactory.class": "1ec2b684e7336b5444077f850f2fcd92af76d479509302b45fc3d66f10790452",
+                      "org/apache/commons/pool2/PoolUtils$TimerHolder.class": "e9b2911ca1ae55ad502fc6df18654f7c00cd2e58a273050bc8eab9e4b9173b89",
+                      "org/apache/commons/pool2/PoolUtils.class": "2556c5b6ac76368d029cd95fc7dfb53617b1ac9924de5cb6104963a96ab407b1",
+                      "org/apache/commons/pool2/PooledObject.class": "7c1070b9dde9079a2b51033a0835380a474dd25b54b7629c33684809c68aa99d",
+                      "org/apache/commons/pool2/PooledObjectFactory.class": "6348bdf1c1fd9d258f8e179df897158cc24043f6ff4d44b30dd6408cdc7fc5ef",
+                      "org/apache/commons/pool2/PooledObjectState.class": "91bbe7feadc0c0d15bbb07ec26861d8be4bd148d8eeb1c5eb82178f7ba0bcc32",
+                      "org/apache/commons/pool2/SwallowedExceptionListener.class": "6555a9367ffa45dc609f5b506c41a025357eba4aab7c7e90a437682dde582e0f",
+                      "org/apache/commons/pool2/TrackedUse.class": "79d4908cf5d123a1cb5d7f577d3f3a9a00a9b67f0f7dec3bfc8616053d00a0b9",
+                      "org/apache/commons/pool2/UsageTracking.class": "ca9072fd68477723b6449ebd0abd6727ca804e5658cd151f8105a9f053623088",
+                      "org/apache/commons/pool2/impl/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/impl/AbandonedConfig.class": "e8aad8159dad7f1e41cae9d76cbfb7bc8d626be67cb7ae665db371f63c3175e6",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$EvictionIterator.class": "eb0624463589f549ea167c4a0feea61fae7c60e304e1565e03cb8792b529c02d",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$Evictor.class": "e8077b5e7a2f96c2bee5869da2515956b439d21dd90e968e18bd3be1d3103190",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$IdentityWrapper.class": "33e8264e2b5ece96de68b1fcb13590b2655f1be793f3fb7be9e8ab2823607da0",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$StatsStore.class": "f61a789c586e946a5e5e94b855ba317d0da0a73be0b794ca89b584e6553d32fa",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool.class": "3dabb1bc314b7f973d64f2bb6dd7c3b804460bf349dacc5477e2902965a5c4a0",
+                      "org/apache/commons/pool2/impl/BaseObjectPoolConfig.class": "dd507bf572b63bc76a2949d89c904a154c4b52c84a0e902c32e40dabe960c433",
+                      "org/apache/commons/pool2/impl/CallStack.class": "f0b4953dcf00333be38cfc95d5cc643e49c24ebd213de72221401eaac19a3600",
+                      "org/apache/commons/pool2/impl/CallStackUtils.class": "5c7a938fd3daad6ff7a968680e52520f91e87af848cbb636d78d74cea0549984",
+                      "org/apache/commons/pool2/impl/DefaultEvictionPolicy.class": "e6d37bb789b8b42d6750767c89cb0b04db7ab9723ef03aa5bb3ee41b50c9e502",
+                      "org/apache/commons/pool2/impl/DefaultPooledObject.class": "1f5e00dbb47c08406d17f6f6181294857aebed2320a34e50916ab957e5db3278",
+                      "org/apache/commons/pool2/impl/DefaultPooledObjectInfo.class": "7d036ea47b1d207bacebfae30e92ceb85c55b62e45d1c931a59c2ce8e4719ad0",
+                      "org/apache/commons/pool2/impl/DefaultPooledObjectInfoMBean.class": "b8ddd42084f7650f1e5534312bb5aba15c877cf9f86297155186a0ab3b7ba2b7",
+                      "org/apache/commons/pool2/impl/EvictionConfig.class": "484ab554ef9696e1f9a97cad710fab02b76050168e3855bf5b88f2b7b848aaa8",
+                      "org/apache/commons/pool2/impl/EvictionPolicy.class": "18f0668e7ff31624c2987d15d31bc7ad0f680bd88f13660c7d3545ebcda55596",
+                      "org/apache/commons/pool2/impl/EvictionTimer$1.class": "67303cdee9edde4d98eb64ee93601e7c25023d1ab252d20d232e6663d65405b2",
+                      "org/apache/commons/pool2/impl/EvictionTimer$EvictorThreadFactory.class": "4191e5c99b90295d66c1fa2c9b43d225af44aa7911ca93653b5e4b4e7185db68",
+                      "org/apache/commons/pool2/impl/EvictionTimer$Reaper.class": "f676bd44f0e8da95f633135a73d40474de6ec9cee9633be1bbcb78f75b3da541",
+                      "org/apache/commons/pool2/impl/EvictionTimer$WeakRunner.class": "893a3a09814a318172ef17c2b0222d0018097d44ae3776abe4347587ec3ab0c0",
+                      "org/apache/commons/pool2/impl/EvictionTimer.class": "afdb6d2dcb7b4f51fa8ef9a2b91bdaf9fabdf71b816fdaadc506c74658e0af3c",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPool$1.class": "843a94361d7fa5317b07952736d3f4fbdbc31d69429885385bfb027df60bcc47",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPool$ObjectDeque.class": "e8045854e0ce530664ff9026222770ac02208de643c49a429be01f9d98e6b8c6",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPool.class": "ccf7053e416f9f35664940f1b8e113678191005d4e1145730e1613154c62d8d5",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPoolConfig.class": "8a605d8dbb96556b674f3a91320a06f2087539a34cbd78f54b3bfdfec3fa32f0",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPoolMXBean.class": "469844c13d0645b31e537fe5ebeb5fc4be3e5f912efcb8c6f20b1c44ab281e31",
+                      "org/apache/commons/pool2/impl/GenericObjectPool.class": "e25c756a11338324f1e5a08dcb1c51b34187ee36e7cea79679eda2a2560a0f94",
+                      "org/apache/commons/pool2/impl/GenericObjectPoolConfig.class": "00bde9e94fc8ad8b574ba60e92fe28d2320080600320e1ec41e875556025b9a6",
+                      "org/apache/commons/pool2/impl/GenericObjectPoolMXBean.class": "c52c711e9c1624b808baec99c0f2e4df18d983ce9b04ae8fdf9cc32a1f38e22f",
+                      "org/apache/commons/pool2/impl/InterruptibleReentrantLock.class": "a2cfba8c2a8e5ad53127c8347349e54b3da6468d8861b734db697b81dc1ececd",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$1.class": "bb309a803685d513948dadf11b1c82dc06a02fb8d5a76cda68bb410fc3ab4527",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$AbstractItr.class": "a6a8169073723ae9152d2e19602d1738c43089341e190185d21657a499cc0fb2",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$DescendingItr.class": "70e6752265da17afb304cc238272e73f0d305b9660bcedf7062d73bc27d50768",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$Itr.class": "3667cc129ee703ee8c126630558ca741d1c694c8ab48781598819138d62c2d19",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$Node.class": "3abc382eb4ee1a702a8e92be0e9c305d5e5360633b77fbce1356dda437241e2e",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque.class": "1b603d4b81d3408058d75e0494389aba25208b4d1f858c46b941ebcb6fd05575",
+                      "org/apache/commons/pool2/impl/NoOpCallStack.class": "f4f063c01fac84cd8c2dafe3bf4938ef9e8fff46c005e42ddc27fc14aef6c683",
+                      "org/apache/commons/pool2/impl/PoolImplUtils$1.class": "acd80fd6e7f34f5ba8c57829b21ee48647c963f85ca289173b80f715935081ad",
+                      "org/apache/commons/pool2/impl/PoolImplUtils.class": "4b282d4e9f7b7c9c2d591a1a7e328e3c511730152cd999d0218e3bd8d36f6f77",
+                      "org/apache/commons/pool2/impl/PooledSoftReference.class": "30edf0fe896d991a17514051af08e7a703cc034c95a82e3de7f98b8b908f478b",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack$1.class": "9bad40732edfc428fe16de60e5f2701e3f9c6b0ec9f0d07eaf610f5a43563772",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack$PrivateSecurityManager.class": "c290b28cc96cfc3a9dcac3bd9359637e3bafecb8d802e877d12aacfc55530f55",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack$Snapshot.class": "0df4813aa4e29a20ca3f44bbfaadb5f16ed93133772be7833b392785fee7ad6b",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack.class": "1758ad7f018936111f41580d7cba80ebd9e2f613d693cf73e9149b2dd12a38f6",
+                      "org/apache/commons/pool2/impl/SoftReferenceObjectPool.class": "b81acddbb3aec70b7d9ddc27df10cabbea21ecfecf12cefdaff58c8f7dfaf553",
+                      "org/apache/commons/pool2/impl/ThrowableCallStack$1.class": "0a462384f002b70937f4b6da36e80071dfe22514bc5b8978d4a210e3a77185bb",
+                      "org/apache/commons/pool2/impl/ThrowableCallStack$Snapshot.class": "fc25a4f04d591de8a399cc8fbf41c227d4caa8778a3914b09c0aef1d3db72e62",
+                      "org/apache/commons/pool2/impl/ThrowableCallStack.class": "1d6d8d7d44f4670338f9de3d66b74b0b261bd329b07e5fdf809d21f0474c1541",
+                      "org/apache/commons/pool2/impl/package-info.class": "b529f0f6d9af6aba836571f79b76009207c185842fd1691cb348af6dd192e732",
+                      "org/apache/commons/pool2/package-info.class": "446304e99400b221989c752c6dc2f269f204ff1f5d33fa0435bee7f8d1fd2d6d",
+                      "org/apache/commons/pool2/proxy/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/proxy/BaseProxyHandler.class": "42be899af77ab296031efabdf867bea5140172960fef4eb305909ec8746b50ee",
+                      "org/apache/commons/pool2/proxy/CglibProxyHandler.class": "1aee585d4f698cdd0f68b51d7b93128261a92f8f5a6c7f217fd487819531d730",
+                      "org/apache/commons/pool2/proxy/CglibProxySource.class": "885e9e7e2dbc25ef2e77ec5bd72bb340025758af5fd751cfa6e3b2a829d543cc",
+                      "org/apache/commons/pool2/proxy/JdkProxyHandler.class": "46ff21a69c597d7da4e04bff08aae8e56dbf5fe9a851146a895aa441551ed05e",
+                      "org/apache/commons/pool2/proxy/JdkProxySource.class": "ff8630ae8535c4f4931fb11dc1cb6f0acb0603a982dc86e08cca5f9d8db1dd0c",
+                      "org/apache/commons/pool2/proxy/ProxiedKeyedObjectPool.class": "0478d2dbe42ee0f970c1831e0179b99b47e671703d9161b25b742bd3e7e867e5",
+                      "org/apache/commons/pool2/proxy/ProxiedObjectPool.class": "8070cfcc28dc08661f43511ab2370b1407a61db42a5a738ca6e0d442333af648",
+                      "org/apache/commons/pool2/proxy/ProxySource.class": "2bdf2ff6810c69ae07d36d152bb2c3e912e17b6a5c3b1feda3d024b7e035c4ea",
+                      "org/apache/commons/pool2/proxy/package-info.class": "01a653ed90aabfd9cee0f21eb89083062853e261cac7295487172d6c846d588d"
+                    },
+                    "name": "commons-pool2-2.13.1-SNAPSHOT.jar",
+                    "sha256": "76c386250d1724e6366896e1ef0ef90c6c9205e3d1d0808e31af92ce1f08bb60"
+                  }
+                ],
+                "revision": "e2c3d1f7eefb972c554138867b69e7b43295ae97",
+                "runtime": {
+                  ".": {
+                    "entries": [
+                      {
+                        "coordinates": "cglib:cglib:3.3.0",
+                        "file": "cglib-3.3.0.jar",
+                        "kind": "module",
+                        "sha256": "9fe0c26d7464140ccdfe019ac687be1fb906122b508ab54beb810db0f09a9212"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm:7.1",
+                        "file": "asm-7.1.jar",
+                        "kind": "module",
+                        "sha256": "4ab2fa2b6d2cc9ccb1eaa05ea329c407b47b13ed2915f62f8c4b8cc96258d4de"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm-util:9.9",
+                        "file": "asm-util-9.9.jar",
+                        "kind": "module",
+                        "sha256": "3842e13cfe324ee9ab7cdc4914be9943541ead397c17e26daf0b8a755bede717"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm-tree:9.9",
+                        "file": "asm-tree-9.9.jar",
+                        "kind": "module",
+                        "sha256": "42178f3775c9c63f9e5e1446747d29b4eca4d91bd6e75e5c43cfa372a47d38c6"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm-analysis:9.9",
+                        "file": "asm-analysis-9.9.jar",
+                        "kind": "module",
+                        "sha256": "6a15d28e8bd29ba4fd5bca4baf9b50e8fba2d7b51fbf78cfa0c875a7214c678b"
+                      }
+                    ],
+                    "own": [
+                      "commons-pool2-2.13.1-SNAPSHOT.jar"
+                    ]
+                  }
+                },
+                "step": "fix"
+              }
+            },
+            {
+              "path": "verification/setups/concurrency-transfer-10/out/t1-commons-pool-452/landed-tests/artifacts-parent.json",
+              "sha256": "56d08899a0867ecfbe43c4bfa8cbc3adffea13a54afbc75180b45bbd2a0ddcea",
+              "contents": {
+                "bindingControl": {
+                  "archive": "commons-pool2-2.13.1-SNAPSHOT.jar",
+                  "changed": null,
+                  "differences": {
+                    "added": [],
+                    "changed": [
+                      "org/apache/commons/pool2/impl/GenericObjectPool.class"
+                    ],
+                    "removed": []
+                  },
+                  "entry": "org/apache/commons/pool2/impl/GenericObjectPool.class",
+                  "holds": true,
+                  "repacked": "entries"
+                },
+                "case": "t1-commons-pool-452",
+                "changedSources": [
+                  "org/apache/commons/pool2/impl/GenericObjectPool"
+                ],
+                "how": "maven on 21.0.13+9-LTS",
+                "jars": [
+                  {
+                    "bytes": 156728,
+                    "changedClasses": {
+                      "org/apache/commons/pool2/impl/GenericObjectPool.class": "b44749bc7ae38f3f95025a0d342059424b8a80f69bd0b1bf7c6bb98f4ec1d38b"
+                    },
+                    "entries": {
+                      "count": 103,
+                      "sha256": "722cab798d5a5ddce29c0eb7f39b1092afc7f9b79e74ed1ec37012218401e0b2"
+                    },
+                    "members": {
+                      "META-INF/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/LICENSE.txt": "47703535f53b594eb2d65c913eca64b8682e5633acce087f638cf93b6e457080",
+                      "META-INF/MANIFEST.MF": "04d586dccc674d2c08d47636c54e54fafbb9edad9ca2e00403edc5ff4f47b440",
+                      "META-INF/NOTICE.txt": "0d58fd9e38160f55e15b076a1310c8a9667b41acb1be2850982ad47219031c28",
+                      "META-INF/maven/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/maven/org.apache.commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/maven/org.apache.commons/commons-pool2/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/maven/org.apache.commons/commons-pool2/pom.properties": "9363474d5a9bf1ef019c8137e2a9d4eb89abbbb5c6a7f7fab951dc7fb473f1b3",
+                      "META-INF/maven/org.apache.commons/commons-pool2/pom.xml": "ad4be22b6e866ccce35abe99f5d09eb71bf3c07b5ebf3072c37a9f7fdb5f9478",
+                      "META-INF/versions/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/versions/9/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "META-INF/versions/9/module-info.class": "ba12fee52a503aae83c665c3d497f0e29ac243cb49de1addd87f66f76f04bca9",
+                      "org/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/BaseKeyedPooledObjectFactory.class": "a9d5dc9dd48c65cab079fb8b5bc0c2c83376ff9bba7e3845880677dfa8241737",
+                      "org/apache/commons/pool2/BaseObject.class": "8bbfd0a935f09d474b44563fa294dc3f49f70a484250a72c64bfbd8fefbfbd65",
+                      "org/apache/commons/pool2/BaseObjectPool.class": "e5a8e8069eb25ac2ad48214674cfc357b847a6e12c11c264f394b4010f3d1ba7",
+                      "org/apache/commons/pool2/BasePooledObjectFactory.class": "ae757e52078ec7e4d6d37ee96c7b127e2f97a1860a2cf896a24c92f8308febae",
+                      "org/apache/commons/pool2/DestroyMode.class": "76922f41c27632a93a12937f8e656af31a25358eb944a202460f3b486bd595bc",
+                      "org/apache/commons/pool2/KeyedObjectPool.class": "fb495f41242892b301bc18d64f78f5b3f3a7adc566151d26293fabc07d336d50",
+                      "org/apache/commons/pool2/KeyedPooledObjectFactory.class": "516e67b5757720beae02c5ba03d99d15b765b897e390ca32fac7d3d1abd190fa",
+                      "org/apache/commons/pool2/ObjectPool.class": "44d81a2c287664c7ca141c1f3398fc40fe1f46c05b2349ddf21d81f1f9139f33",
+                      "org/apache/commons/pool2/PoolUtils$1.class": "d43334405d7dba32c7c28dba8b82c56222d470537af9fe31325d65ed3498c0e1",
+                      "org/apache/commons/pool2/PoolUtils$ErodingFactor.class": "64356c4008c2c6a72e26016fd114c2e98076361120ead025d5ca297d4e5b9a6a",
+                      "org/apache/commons/pool2/PoolUtils$ErodingKeyedObjectPool.class": "9e8e4ebb290f31782b7cd063544486fe19372ae5693f07a260762b8930dea552",
+                      "org/apache/commons/pool2/PoolUtils$ErodingObjectPool.class": "6337cf31322e891837d02a61483d4623caf102c8f070ae8ba39a56386f7e632e",
+                      "org/apache/commons/pool2/PoolUtils$ErodingPerKeyKeyedObjectPool.class": "8bc32b27796023d9789eb61179070a30b70c9edf9ab7a27bb36e16c9392f4766",
+                      "org/apache/commons/pool2/PoolUtils$KeyedObjectPoolMinIdleTimerTask.class": "6827a429999ccb6464565a51a6f24af4ec6277dafcbb79080c5d0cb056f55bb1",
+                      "org/apache/commons/pool2/PoolUtils$ObjectPoolMinIdleTimerTask.class": "26e2ef42c8f92a4d76ed50e6d9ecc892c54bd1b67c4a45e80ec3975fbac06921",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedKeyedObjectPool.class": "ba77b925508987e2aae59c288e2f6b276036c0cabe73bf8f2d0188c9df0c0dbd",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedKeyedPooledObjectFactory.class": "ed6cfac308a1fb154c009211cdc3c33b0fc8feb61a73ec643e0d2f6cd7189894",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedObjectPool.class": "9cd8884d9c9b7ef99fd7c1dee99f8708c61c3458bd15535942d25d94d387d886",
+                      "org/apache/commons/pool2/PoolUtils$SynchronizedPooledObjectFactory.class": "1ec2b684e7336b5444077f850f2fcd92af76d479509302b45fc3d66f10790452",
+                      "org/apache/commons/pool2/PoolUtils$TimerHolder.class": "e9b2911ca1ae55ad502fc6df18654f7c00cd2e58a273050bc8eab9e4b9173b89",
+                      "org/apache/commons/pool2/PoolUtils.class": "2556c5b6ac76368d029cd95fc7dfb53617b1ac9924de5cb6104963a96ab407b1",
+                      "org/apache/commons/pool2/PooledObject.class": "7c1070b9dde9079a2b51033a0835380a474dd25b54b7629c33684809c68aa99d",
+                      "org/apache/commons/pool2/PooledObjectFactory.class": "6348bdf1c1fd9d258f8e179df897158cc24043f6ff4d44b30dd6408cdc7fc5ef",
+                      "org/apache/commons/pool2/PooledObjectState.class": "91bbe7feadc0c0d15bbb07ec26861d8be4bd148d8eeb1c5eb82178f7ba0bcc32",
+                      "org/apache/commons/pool2/SwallowedExceptionListener.class": "6555a9367ffa45dc609f5b506c41a025357eba4aab7c7e90a437682dde582e0f",
+                      "org/apache/commons/pool2/TrackedUse.class": "79d4908cf5d123a1cb5d7f577d3f3a9a00a9b67f0f7dec3bfc8616053d00a0b9",
+                      "org/apache/commons/pool2/UsageTracking.class": "ca9072fd68477723b6449ebd0abd6727ca804e5658cd151f8105a9f053623088",
+                      "org/apache/commons/pool2/impl/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/impl/AbandonedConfig.class": "e8aad8159dad7f1e41cae9d76cbfb7bc8d626be67cb7ae665db371f63c3175e6",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$EvictionIterator.class": "eb0624463589f549ea167c4a0feea61fae7c60e304e1565e03cb8792b529c02d",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$Evictor.class": "e8077b5e7a2f96c2bee5869da2515956b439d21dd90e968e18bd3be1d3103190",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$IdentityWrapper.class": "33e8264e2b5ece96de68b1fcb13590b2655f1be793f3fb7be9e8ab2823607da0",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool$StatsStore.class": "f61a789c586e946a5e5e94b855ba317d0da0a73be0b794ca89b584e6553d32fa",
+                      "org/apache/commons/pool2/impl/BaseGenericObjectPool.class": "3dabb1bc314b7f973d64f2bb6dd7c3b804460bf349dacc5477e2902965a5c4a0",
+                      "org/apache/commons/pool2/impl/BaseObjectPoolConfig.class": "dd507bf572b63bc76a2949d89c904a154c4b52c84a0e902c32e40dabe960c433",
+                      "org/apache/commons/pool2/impl/CallStack.class": "f0b4953dcf00333be38cfc95d5cc643e49c24ebd213de72221401eaac19a3600",
+                      "org/apache/commons/pool2/impl/CallStackUtils.class": "5c7a938fd3daad6ff7a968680e52520f91e87af848cbb636d78d74cea0549984",
+                      "org/apache/commons/pool2/impl/DefaultEvictionPolicy.class": "e6d37bb789b8b42d6750767c89cb0b04db7ab9723ef03aa5bb3ee41b50c9e502",
+                      "org/apache/commons/pool2/impl/DefaultPooledObject.class": "1f5e00dbb47c08406d17f6f6181294857aebed2320a34e50916ab957e5db3278",
+                      "org/apache/commons/pool2/impl/DefaultPooledObjectInfo.class": "7d036ea47b1d207bacebfae30e92ceb85c55b62e45d1c931a59c2ce8e4719ad0",
+                      "org/apache/commons/pool2/impl/DefaultPooledObjectInfoMBean.class": "b8ddd42084f7650f1e5534312bb5aba15c877cf9f86297155186a0ab3b7ba2b7",
+                      "org/apache/commons/pool2/impl/EvictionConfig.class": "484ab554ef9696e1f9a97cad710fab02b76050168e3855bf5b88f2b7b848aaa8",
+                      "org/apache/commons/pool2/impl/EvictionPolicy.class": "18f0668e7ff31624c2987d15d31bc7ad0f680bd88f13660c7d3545ebcda55596",
+                      "org/apache/commons/pool2/impl/EvictionTimer$1.class": "67303cdee9edde4d98eb64ee93601e7c25023d1ab252d20d232e6663d65405b2",
+                      "org/apache/commons/pool2/impl/EvictionTimer$EvictorThreadFactory.class": "4191e5c99b90295d66c1fa2c9b43d225af44aa7911ca93653b5e4b4e7185db68",
+                      "org/apache/commons/pool2/impl/EvictionTimer$Reaper.class": "f676bd44f0e8da95f633135a73d40474de6ec9cee9633be1bbcb78f75b3da541",
+                      "org/apache/commons/pool2/impl/EvictionTimer$WeakRunner.class": "893a3a09814a318172ef17c2b0222d0018097d44ae3776abe4347587ec3ab0c0",
+                      "org/apache/commons/pool2/impl/EvictionTimer.class": "afdb6d2dcb7b4f51fa8ef9a2b91bdaf9fabdf71b816fdaadc506c74658e0af3c",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPool$1.class": "843a94361d7fa5317b07952736d3f4fbdbc31d69429885385bfb027df60bcc47",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPool$ObjectDeque.class": "e8045854e0ce530664ff9026222770ac02208de643c49a429be01f9d98e6b8c6",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPool.class": "ccf7053e416f9f35664940f1b8e113678191005d4e1145730e1613154c62d8d5",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPoolConfig.class": "8a605d8dbb96556b674f3a91320a06f2087539a34cbd78f54b3bfdfec3fa32f0",
+                      "org/apache/commons/pool2/impl/GenericKeyedObjectPoolMXBean.class": "469844c13d0645b31e537fe5ebeb5fc4be3e5f912efcb8c6f20b1c44ab281e31",
+                      "org/apache/commons/pool2/impl/GenericObjectPool.class": "b44749bc7ae38f3f95025a0d342059424b8a80f69bd0b1bf7c6bb98f4ec1d38b",
+                      "org/apache/commons/pool2/impl/GenericObjectPoolConfig.class": "00bde9e94fc8ad8b574ba60e92fe28d2320080600320e1ec41e875556025b9a6",
+                      "org/apache/commons/pool2/impl/GenericObjectPoolMXBean.class": "c52c711e9c1624b808baec99c0f2e4df18d983ce9b04ae8fdf9cc32a1f38e22f",
+                      "org/apache/commons/pool2/impl/InterruptibleReentrantLock.class": "a2cfba8c2a8e5ad53127c8347349e54b3da6468d8861b734db697b81dc1ececd",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$1.class": "bb309a803685d513948dadf11b1c82dc06a02fb8d5a76cda68bb410fc3ab4527",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$AbstractItr.class": "a6a8169073723ae9152d2e19602d1738c43089341e190185d21657a499cc0fb2",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$DescendingItr.class": "70e6752265da17afb304cc238272e73f0d305b9660bcedf7062d73bc27d50768",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$Itr.class": "3667cc129ee703ee8c126630558ca741d1c694c8ab48781598819138d62c2d19",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque$Node.class": "3abc382eb4ee1a702a8e92be0e9c305d5e5360633b77fbce1356dda437241e2e",
+                      "org/apache/commons/pool2/impl/LinkedBlockingDeque.class": "1b603d4b81d3408058d75e0494389aba25208b4d1f858c46b941ebcb6fd05575",
+                      "org/apache/commons/pool2/impl/NoOpCallStack.class": "f4f063c01fac84cd8c2dafe3bf4938ef9e8fff46c005e42ddc27fc14aef6c683",
+                      "org/apache/commons/pool2/impl/PoolImplUtils$1.class": "acd80fd6e7f34f5ba8c57829b21ee48647c963f85ca289173b80f715935081ad",
+                      "org/apache/commons/pool2/impl/PoolImplUtils.class": "4b282d4e9f7b7c9c2d591a1a7e328e3c511730152cd999d0218e3bd8d36f6f77",
+                      "org/apache/commons/pool2/impl/PooledSoftReference.class": "30edf0fe896d991a17514051af08e7a703cc034c95a82e3de7f98b8b908f478b",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack$1.class": "9bad40732edfc428fe16de60e5f2701e3f9c6b0ec9f0d07eaf610f5a43563772",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack$PrivateSecurityManager.class": "c290b28cc96cfc3a9dcac3bd9359637e3bafecb8d802e877d12aacfc55530f55",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack$Snapshot.class": "0df4813aa4e29a20ca3f44bbfaadb5f16ed93133772be7833b392785fee7ad6b",
+                      "org/apache/commons/pool2/impl/SecurityManagerCallStack.class": "1758ad7f018936111f41580d7cba80ebd9e2f613d693cf73e9149b2dd12a38f6",
+                      "org/apache/commons/pool2/impl/SoftReferenceObjectPool.class": "b81acddbb3aec70b7d9ddc27df10cabbea21ecfecf12cefdaff58c8f7dfaf553",
+                      "org/apache/commons/pool2/impl/ThrowableCallStack$1.class": "0a462384f002b70937f4b6da36e80071dfe22514bc5b8978d4a210e3a77185bb",
+                      "org/apache/commons/pool2/impl/ThrowableCallStack$Snapshot.class": "fc25a4f04d591de8a399cc8fbf41c227d4caa8778a3914b09c0aef1d3db72e62",
+                      "org/apache/commons/pool2/impl/ThrowableCallStack.class": "1d6d8d7d44f4670338f9de3d66b74b0b261bd329b07e5fdf809d21f0474c1541",
+                      "org/apache/commons/pool2/impl/package-info.class": "b529f0f6d9af6aba836571f79b76009207c185842fd1691cb348af6dd192e732",
+                      "org/apache/commons/pool2/package-info.class": "446304e99400b221989c752c6dc2f269f204ff1f5d33fa0435bee7f8d1fd2d6d",
+                      "org/apache/commons/pool2/proxy/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                      "org/apache/commons/pool2/proxy/BaseProxyHandler.class": "42be899af77ab296031efabdf867bea5140172960fef4eb305909ec8746b50ee",
+                      "org/apache/commons/pool2/proxy/CglibProxyHandler.class": "1aee585d4f698cdd0f68b51d7b93128261a92f8f5a6c7f217fd487819531d730",
+                      "org/apache/commons/pool2/proxy/CglibProxySource.class": "885e9e7e2dbc25ef2e77ec5bd72bb340025758af5fd751cfa6e3b2a829d543cc",
+                      "org/apache/commons/pool2/proxy/JdkProxyHandler.class": "46ff21a69c597d7da4e04bff08aae8e56dbf5fe9a851146a895aa441551ed05e",
+                      "org/apache/commons/pool2/proxy/JdkProxySource.class": "ff8630ae8535c4f4931fb11dc1cb6f0acb0603a982dc86e08cca5f9d8db1dd0c",
+                      "org/apache/commons/pool2/proxy/ProxiedKeyedObjectPool.class": "0478d2dbe42ee0f970c1831e0179b99b47e671703d9161b25b742bd3e7e867e5",
+                      "org/apache/commons/pool2/proxy/ProxiedObjectPool.class": "8070cfcc28dc08661f43511ab2370b1407a61db42a5a738ca6e0d442333af648",
+                      "org/apache/commons/pool2/proxy/ProxySource.class": "2bdf2ff6810c69ae07d36d152bb2c3e912e17b6a5c3b1feda3d024b7e035c4ea",
+                      "org/apache/commons/pool2/proxy/package-info.class": "01a653ed90aabfd9cee0f21eb89083062853e261cac7295487172d6c846d588d"
+                    },
+                    "name": "commons-pool2-2.13.1-SNAPSHOT.jar",
+                    "sha256": "02093d2a70c762286c0d90d02ef61c3f6a32f618b6676b1b19f5d70fe3bf6f3d"
+                  }
+                ],
+                "revision": "baa9891e9d05664481684c91ca087142c71bfa62",
+                "runtime": {
+                  ".": {
+                    "entries": [
+                      {
+                        "coordinates": "cglib:cglib:3.3.0",
+                        "file": "cglib-3.3.0.jar",
+                        "kind": "module",
+                        "sha256": "9fe0c26d7464140ccdfe019ac687be1fb906122b508ab54beb810db0f09a9212"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm:7.1",
+                        "file": "asm-7.1.jar",
+                        "kind": "module",
+                        "sha256": "4ab2fa2b6d2cc9ccb1eaa05ea329c407b47b13ed2915f62f8c4b8cc96258d4de"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm-util:9.9",
+                        "file": "asm-util-9.9.jar",
+                        "kind": "module",
+                        "sha256": "3842e13cfe324ee9ab7cdc4914be9943541ead397c17e26daf0b8a755bede717"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm-tree:9.9",
+                        "file": "asm-tree-9.9.jar",
+                        "kind": "module",
+                        "sha256": "42178f3775c9c63f9e5e1446747d29b4eca4d91bd6e75e5c43cfa372a47d38c6"
+                      },
+                      {
+                        "coordinates": "org.ow2.asm:asm-analysis:9.9",
+                        "file": "asm-analysis-9.9.jar",
+                        "kind": "module",
+                        "sha256": "6a15d28e8bd29ba4fd5bca4baf9b50e8fba2d7b51fbf78cfa0c875a7214c678b"
+                      }
+                    ],
+                    "own": [
+                      "commons-pool2-2.13.1-SNAPSHOT.jar"
+                    ]
+                  }
+                },
+                "step": "parent"
+              }
+            }
+          ],
+          "lockedTools": [
+            "revision:commons-pool@baa9891e9d05664481684c91ca087142c71bfa62",
+            "revision:commons-pool@e2c3d1f7eefb972c554138867b69e7b43295ae97",
+            "tool:jdk-21.0.13-9-LTS",
+            "tool:maven-3.10.0"
+          ]
+        }
+      ]
+    }
+  },
+  "roleAdmission": {
+    "eligible": [
+      "T1.1",
+      "T1.2",
+      "T1.3",
+      "T1.4",
+      "T1.5",
+      "T1.6",
+      "T1.7",
+      "T1.8",
+      "T1.9",
+      "T1.10",
+      "T1.11",
+      "T1.12",
+      "T1.13",
+      "T1.14",
+      "T1.15",
+      "T1.16",
+      "T1.17",
+      "T1.18",
+      "T1.19"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+        "jobReceiptSha256": "559f6a31a34acb708addae4bb3a76755af3fe0b70a97db998f61d87d005bab59",
+        "revisions": {
+          "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+          "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
+        }
+      },
+      "upstream-test": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+        "jobReceiptSha256": "559f6a31a34acb708addae4bb3a76755af3fe0b70a97db998f61d87d005bab59",
+        "revisions": {
+          "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+          "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "commons-pool2-2.13.1-SNAPSHOT.jar": "02093d2a70c762286c0d90d02ef61c3f6a32f618b6676b1b19f5d70fe3bf6f3d"
+            },
+            "fix": {
+              "commons-pool2-2.13.1-SNAPSHOT.jar": "76c386250d1724e6366896e1ef0ef90c6c9205e3d1d0808e31af92ce1f08bb60"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+        "jobReceiptSha256": "559f6a31a34acb708addae4bb3a76755af3fe0b70a97db998f61d87d005bab59",
+        "revisions": {
+          "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+          "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "jdkId": "tool:jdk-21.0.13-9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "commons-pool2-2.13.1-SNAPSHOT.jar": "02093d2a70c762286c0d90d02ef61c3f6a32f618b6676b1b19f5d70fe3bf6f3d"
+            },
+            "fix": {
+              "commons-pool2-2.13.1-SNAPSHOT.jar": "76c386250d1724e6366896e1ef0ef90c6c9205e3d1d0808e31af92ce1f08bb60"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+        "jobReceiptSha256": "559f6a31a34acb708addae4bb3a76755af3fe0b70a97db998f61d87d005bab59",
+        "revisions": {
+          "parent": "baa9891e9d05664481684c91ca087142c71bfa62",
+          "fix": "e2c3d1f7eefb972c554138867b69e7b43295ae97"
+        }
+      }
+    },
+    "roleStops": {}
+  }
+}

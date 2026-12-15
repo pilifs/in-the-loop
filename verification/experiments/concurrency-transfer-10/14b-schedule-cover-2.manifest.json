@@ -1,0 +1,97 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "14b-transfer-10-schedule-cover-2",
+  "created": "2026-12-15T04:56:12+00:00",
+  "title": "Brief 14b: assessor-v3 schedule-cover-2 reassessments of Commons Pool #452 (T1) and JUnit #6261 (T6)",
+  "template": {},
+  "rows": [
+    {
+      "row": "t1-commons-pool",
+      "override": {
+        "title": "Assessor-v3 schedule-cover-2 of Commons Pool #452: sixteen caller histories and two-preload schedules at three idle limits",
+        "description": "Brief 14b (14b-transfer-10-round-3-single-parent) runs the assisted reassessment `schedule-cover-2` of Apache Commons Pool #452 (baa9891e9d05..e2c3d1f7eefb) on assessor version 3 of the shared JVM schedule explorer (frozen at daca331e46). Commons Pool requested two of assessor version 3's changes (proposals 0c8b7c12d102 shallowest-first request arrival and 60d0625fd3b1 second-run replay after a run-limit stop), so its outcome is reported apart as repair-driven rather than unchanged transfer. Rebuilding both pins from setup receipt 26fb5522f53f on Temurin 21.0.13+9-LTS, the step runs Round 2's sixteen caller histories unchanged on both pins (32 observations) and then explores Round 2's byte-identical scenarios OnePlaceAdds (T1.12, maxIdle=1, parent limit 450, fix limit 20,000), ZeroPlaceAdds (T1.16, maxIdle=0, parent limit 150, fix limit 20,000) and UnlimitedAdds (T1.17, maxIdle=-1, parent limit 300, fix limit 20,000, with the registered second check against created=0 idle=0 fifo=[]). No step-driven diagnostic or manual replays are run; lib/python/schedule_cover.py independently checks every receipt and run record set.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-commons-pool-452-63115d433f4c",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "schedule-coverage:schedule-explorer"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 6,
+          "memory": "4G",
+          "duration": "35m"
+        },
+        "steps": [
+          {
+            "name": "Observe sixteen pool histories on both pins and explore two preloads at three idle limits under assessor version 3",
+            "run": "python3 verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/public/adapter/review_idle_place_schedules.py c12bdd763f51aea2a5b45974d3b1818f91c1a74506a7e552cfc5639edf9eefae",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs"
+        ],
+        "expected": "Thirty-two original-JVM observations (sixteen histories on each pin); six assessor-v3 schedule explorations (T1.16, T1.17, T1.12 on fix and parent) with receipts, compressed run records, independent schedule_cover.py checks, and witness traces for outside terminals."
+      }
+    },
+    {
+      "row": "t6-junit",
+      "override": {
+        "title": "Assessor-v3 schedule-cover-2 of JUnit #6261: thirteen store histories, creator self-request cover, and bounded second-requester exploration",
+        "description": "Brief 14b (14b-transfer-10-round-3-single-parent) runs the assisted reassessment `schedule-cover-2` of JUnit #6261 (12f007f53186..2805ce8946de) on assessor version 3 of the shared JVM schedule explorer (frozen at daca331e46). JUnit requested two of assessor version 3's changes (proposals 6145e5bbbf53 registered native effect behind MethodHandle.linkTo* and 7b004a76a29d priorWork record rendering), so its outcome is reported apart as repair-driven rather than unchanged transfer. Rebuilding both pins from setup receipt 1a72b5b98efb on Temurin 25.0.5+8-LTS, the step runs Round 1/2's thirteen store caller histories unchanged on both pins (26 observations) and then explores Round 2's byte-identical scenarios OwnValueRequestRejectedBeforeWaiting (T6.8, 1 actor, limit 20,000 runs per side) and SecondRequesterReceivesTheCreatedValue (T6.15, 2 actors, preregistered bound 300 runs per side) using the landed controller alone, recording independent schedule_cover.py checks, guard/self-wait transition readbacks, and any remaining unsupported instruction or run-limit stop.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-junit-framework-6261-07dd92915d79",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "schedule-coverage:schedule-explorer"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "35m"
+        },
+        "steps": [
+          {
+            "name": "Observe thirteen store histories on both pins and explore creator self-request and second-requester schedules under assessor version 3",
+            "run": "python3 verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/public/adapter/review_own_value_request_schedules.py c0ecd1e89fec6853cfb39e4d44929e6ab4035a9ace055268b36bce0945ec4ed1",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs"
+        ],
+        "expected": "Twenty-six original-JVM observations (thirteen histories on each pin); four assessor-v3 schedule explorations (T6.8 and T6.15 on fix and parent) with receipts, compressed run records, independent schedule_cover.py checks, transition readbacks, and any first remaining unsupported instruction or run-limit stop."
+      }
+    }
+  ]
+}
