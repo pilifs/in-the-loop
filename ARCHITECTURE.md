@@ -334,6 +334,8 @@ The rehearsal checkout and its registered producer workspaces share one staging 
 
 ## Which record answers which question
 
+The [proof backlog](llm-dlc/proof-backlog.md) is an offline planning view. [Its reader](llm-dlc/tools/proof_backlog.py) keeps numbered tasks, project assessments, observed histories and benchmark properties in separate populations. [Campaign bindings](llm-dlc/tools/backlog_campaigns.py) and [cross-record checks](llm-dlc/tools/backlog_links.py) connect historical answers, qualifications, findings and holds to the original questions. Only the original evidence producers and their qualifiers decide a proof. The inventory preserves the recorded grades and suggests the next action without changing a queue or publishing a review.
+
 The local commit writer stores its baseline, canonical Git ref, immutable attempts and accepted descriptor chain under
 `refs/itl/writer/v1/`. The Git transaction binds an admitted commit to its logical submission even if the caller
 loses the response. `sync.py writer reconcile` reads descriptors after its cursor and inserts each event, its

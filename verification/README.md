@@ -1,5 +1,9 @@
 # Verification pipeline
 
+To investigate an old open claim or choose an observation to strengthen, run
+`python3 llm-dlc/tools/proof_backlog.py`. The [proof backlog](../llm-dlc/proof-backlog.md)
+links the original records and subsequent evidence without starting a job.
+
 Proofs and model checks are slow and heavy: a JBMC proof can take half an hour and 3 GB, and a TLC run over a few
 hundred thousand states takes minutes. A development agent that runs them inline waits on them, and two agents doing
 it at once can exhaust the machine. So they go through a queue instead.
