@@ -421,7 +421,10 @@ resolutions. A result held by another head awaits
 collection. The review worker retains the registration, plan, original receipts and renderer version. It verifies
 every generated file and installs the complete review through one scoped writer transaction. Its logical submission
 recovers an acknowledgement lost after that transaction. Independent consumers render the candidate register,
-test costs, script inventory and metrics from committed inputs. [Review publication](llm-dlc/tools/writer_reviews.py) · [Generated files](llm-dlc/tools/writer_projections.py)
+test costs, script inventory and metrics from committed inputs. The collector describes job execution in the batch subject.
+[Review subjects](llm-dlc/tools/review_history.py) use the existing assessment grades and identify
+record updates that leave the evidence and conclusions unchanged.
+[Review publication](llm-dlc/tools/writer_reviews.py) · [Generated files](llm-dlc/tools/writer_projections.py)
 
 A private producer can request a collected result with `submit --use-result JOB`.
 [Result inputs](jobs/result_inputs.py) pins the admitted revision and collector digest, then reconstructs

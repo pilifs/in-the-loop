@@ -13,6 +13,7 @@ import artifacts
 from commit_writer import LINE, WriterError, key
 import project_pr
 import review_preparation as preparation
+import review_history
 import writer_effects
 import writer_outputs
 from writer_workspace import scratch
@@ -21,7 +22,7 @@ from writer_workspace import scratch
 HANDLER = key(
     [
         hashlib.sha256((Path(__file__).parent / name).read_bytes()).hexdigest()
-        for name in ("project_review.py", "review_preparation.py", "project_observations.py", "writer_reviews.py")
+        for name in ("project_review.py", "review_preparation.py", "project_observations.py", "writer_reviews.py", "review_history.py")
     ]
 )
 JOB = re.compile(r'"(\d{8}-\d{6}-[A-Za-z0-9._-]+)"')
@@ -254,6 +255,9 @@ def apply(services, authority, event):
                 if ledger.selected(cmd["aggregate"])["command"] != cmd["id"]:
                     return "a newer review generation owns publication"
 
+            path = str(case / "review.json")
+            previous = (json.loads(authority.call("cat-file", "blob", before + ":" + path))
+                        if authority.call("--literal-pathspecs", "ls-tree", before, "--", path) else None)
             attestation = {**manifest, "handler": HANDLER, "case": case.as_posix()}
             identity = key(attestation)
             artifacts.write_durably(
@@ -267,7 +271,7 @@ def apply(services, authority, event):
                 publication,
                 before,
                 files,
-                "Publish the prepared proof review",
+                review_history.subject(review, previous),
                 fence=fence,
                 manifest=identity,
             )

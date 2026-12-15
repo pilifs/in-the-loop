@@ -528,9 +528,28 @@ class PipelineTest(unittest.TestCase):
         out = self.repo.pipeline("collect").stdout
         self.assertEqual([len(self.repo.result(j)["collected"]["applied"]) for j in (applies, nothing, fails)], [1, 0, 0])
         message = out.split("For the commit message")[1]
-        self.assertIn("Record verification results for 3 job(s)", message)
+        self.assertIn("Job results · 2 passed, 1 failed", message)
         self.assertIn("Outputs applied for 1 of the 3 job(s); 1 declared or produced none; "
                       "1 kept under outputs/, not applied (the job didn't pass)", message)
+
+        # Two collections from one batch can have the same counts but different failed jobs.
+        def outcome(n, status, name="spring-01-core-observations", attempt=1):
+            spec = {"id": str(n), "batch": {"id": name, "row": f"c{n:02d}"}}
+            return pipeline.collect_outcome(str(n), {"id": str(n), "status": status, "job": {"spec": spec},
+                                                      "attempt": {"number": attempt}, "conclusion": {"verdict": "refuted"}})
+
+        for start, failed, label in [(1, {2, 4}, "C01–C05 · 3 jobs passed, C02 and C04 failed"),
+                                     (6, {6, 10}, "C06–C10 · 3 jobs passed, C06 and C10 failed")]:
+            rows = {n: outcome(n, "failed" if n in failed else "passed") for n in reversed(range(start, start + 5))}
+            self.assertEqual(pipeline.collect_subject(rows), "spring-01-core-observations " + label)
+        self.assertEqual(pipeline.collect_subject({1: outcome(1, "timeout"), 2: outcome(2, "passed", "other")}),
+                         "Job results · 1 passed, 1 timeout")
+        self.assertEqual(pipeline.collect_subject({1: outcome(1, "cancelled"), 3: outcome(3, "failed")}),
+                         "spring-01-core-observations · 1 failed, 1 cancelled")
+        self.assertEqual(pipeline.collect_subject({1: outcome(1, "passed"), 2: outcome(2, "failed", attempt=2)}),
+                         "spring-01-core-observations · 1 passed, 1 failed")
+        self.assertEqual(pipeline.collect_subject({1: outcome(1, "incomplete"), 2: outcome(2, "unexpected", "bad\nlabel")}),
+                         "Job results · 1 incomplete, 1 unknown")
 
     def test_a_long_log_is_cut_to_its_head_and_tail(self):
         self.repo.close()

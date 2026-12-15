@@ -366,19 +366,25 @@ class WhatTheKeepersRead(View):
     def test_results_a_collect_wrote_and_no_commit_followed_are_named_again_until_a_commit_holds_them(self):
         repo = self.repo(after_collect=["echo regenerated >> hook.log"])
         job = repo.submit2("Leaves a file", "build", "--output", "made.txt", "--run", "echo made > made.txt")
+        other = repo.submit2("Exits early", "build", "--run", "exit 2")
         repo.commit("job")
         repo.pipeline("run", "--rev", "HEAD")
-        first = json.loads(repo.pipeline("collect", "--json").stdout)
+        first = json.loads(repo.pipeline("collect", "--json", job).stdout)
         self.assertEqual(([row["id"] for row in first["collected"]], first["uncommitted"]), ([job], []))
         # Whoever was to commit after it was stopped. Nothing is staged any more, and what is owed is still said.
         view, _ = self.view(repo)
         self.assertEqual(view["collectedNotCommitted"], [job])
         self.assertIn(f"collected, and in no commit yet: {job}", repo.pipeline("status", "--rev", "HEAD").stdout)
-        again = json.loads(repo.pipeline("collect", "--json").stdout)
+        again = json.loads(repo.pipeline("collect", "--json", job).stdout)
         self.assertEqual((again["collected"], [(row["id"], row["status"], row["applied"]) for row in again["uncommitted"]]), ([], [(job, "passed", ["made.txt"])]))
-        self.assertEqual(again["commit"]["summary"], "Record verification results for 1 job(s)")
+        self.assertEqual(first["commit"]["summary"], "Job results · 1 passed")
+        self.assertEqual(again["commit"]["summary"], first["commit"]["summary"])
         self.assertIn(f"written into the working copy by an earlier collect that no commit followed, and are recorded with this one: {job}", again["commit"]["body"])
         self.assertEqual(((repo.dir / "hook.log").read_text(), [h["exitCode"] for h in again["hooks"]]), ("regenerated\nregenerated\n", [0]))   # run again: it may never have run
+        both = json.loads(repo.pipeline("collect", "--json").stdout)
+        self.assertEqual([row["id"] for row in both["collected"]], [other])
+        self.assertEqual([row["id"] for row in both["uncommitted"]], [job])
+        self.assertEqual(both["commit"]["summary"], "Job results · 1 passed, 1 failed")
         repo.commit("the results")
         view, _ = self.view(repo)
         self.assertEqual(view["collectedNotCommitted"], [])
@@ -401,7 +407,7 @@ class WhatTheKeepersRead(View):
         self.assertEqual((said["schema"], rows[wrote]["status"], rows[wrote]["applied"], rows[wrote]["fulfillment"]),
                          ("itl-job-collect/v1", "passed", ["made.txt"], "fulfilled"))
         self.assertEqual((rows[failed]["status"], rows[failed]["fulfillment"]), ("failed", "unfulfilled"))
-        self.assertEqual(said["commit"]["summary"], "Record verification results for 2 job(s)")
+        self.assertEqual(said["commit"]["summary"], "Job results · 1 passed, 1 failed")
         self.assertIn("Outputs applied for 1 of the 2 job(s)", said["commit"]["body"])
         # The job passed and its output is applied; the hook after it failed, and that is a fact of its own.
         hook, = said["hooks"]

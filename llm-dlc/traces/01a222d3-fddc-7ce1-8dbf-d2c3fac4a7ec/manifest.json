@@ -13,37 +13,35 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-14T23:37:51.872Z",
-  "duration_seconds": 1410722,
+  "ended": "2026-12-15T00:25:48.888Z",
+  "duration_seconds": 1413599,
   "stats": {
-    "turns": 96,
-    "api_calls": 4415,
-    "tool_calls": 8870,
-    "tool_errors": 211,
+    "turns": 97,
+    "api_calls": 4503,
+    "tool_calls": 9027,
+    "tool_errors": 215,
     "compactions": 11,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 10888647,
-      "output_tokens": 1825388,
-      "cache_read_input_tokens": 1312183133,
+      "input_tokens": 11098373,
+      "output_tokens": 1853497,
+      "cache_read_input_tokens": 1327212383,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4521,
-    "exec": 4103,
+    "Bash": 4594,
+    "exec": 4182,
     "wait": 164,
     "apply_patch": 49,
     "sleep": 10,
+    "followup_task": 8,
     "send_message_to_user_async": 8,
     "request_user_input_async": 6,
-    "followup_task": 4,
     "spawn_agent": 4,
-    "send_message": 1
+    "send_message": 2
   },
   "files_touched": [
-    "llm-dlc/tools/redaction_rules.py",
-    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -74,6 +72,8 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
+    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-history-implementation-plan.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
@@ -239,24 +239,24 @@
     {
       "index": 11,
       "started": "2026-12-14T23:13:23.450Z",
-      "ended": "2026-12-14T23:37:51.872Z",
-      "turns": 3,
-      "api_calls": 38,
+      "ended": "2026-12-15T00:25:48.888Z",
+      "turns": 4,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 119847,
-        "output_tokens": 15810,
-        "cache_read_input_tokens": 3417949,
+        "input_tokens": 329573,
+        "output_tokens": 43919,
+        "cache_read_input_tokens": 18447199,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 126824
+      "peak_context_tokens": 214352
     }
   ],
   "log": {
-    "sha256": "647e758166ec8a81f9c684d5ec812e171a1273c3a52d41e8e7aee0b45d3c3eee",
-    "bytes": 49107345,
-    "lines": 33381,
+    "sha256": "98275c4e6df2a4fba27693ae24b9a8b3f9d6fa3d88ddb7ff33e6709d8141a152",
+    "bytes": 50011170,
+    "lines": 34058,
     "gzip_bytes": null,
-    "cutId": "ed46855d295d1a2fdded9166998e2e27d2d73cae5bc09abf2888cc25fe9ed508",
+    "cutId": "f4e7fd8e20d308f9b3799370e0b2a6aa22e2a9f1aa60bf42ff8d800e37f48b46",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7357,6 +7357,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261214-233422-resolve-344771adb2ff-j01-build-the-jars: passed: 1 passed step(s) in 6m52s, peak 3.8 GiB (estimated 30m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the spring-04-batch-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "647e758166ec8a81f9c684d5ec812e171a1273c3a52d41e8e7aee0b45d3c3eee"
+    },
+    {
+      "change_id": "mrputzolnknlzkttsqnrsvzqqyplyuvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show job outcomes and review grades in Git history",
+      "body": "Collectors describe the jobs actually owed a commit and identify failed rows when a single contiguous batch supports that claim. Prepared reviews distinguish observations, refutations, open questions and routine record updates. Link the main history views from the README. Replayed both Spring Core failure batches and ran the changed selection with retries disabled. All 159 suites passed, with 2,794 tests executed and two skipped.",
+      "log_sha256": "98275c4e6df2a4fba27693ae24b9a8b3f9d6fa3d88ddb7ff33e6709d8141a152"
     }
   ],
   "logs": {
@@ -9640,6 +9648,15 @@
       "lines": 33381,
       "gzip_bytes": null,
       "cutId": "ed46855d295d1a2fdded9166998e2e27d2d73cae5bc09abf2888cc25fe9ed508",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "98275c4e6df2a4fba27693ae24b9a8b3f9d6fa3d88ddb7ff33e6709d8141a152": {
+      "url": null,
+      "bytes": 50011170,
+      "lines": 34058,
+      "gzip_bytes": null,
+      "cutId": "f4e7fd8e20d308f9b3799370e0b2a6aa22e2a9f1aa60bf42ff8d800e37f48b46",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }

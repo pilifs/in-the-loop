@@ -11,6 +11,8 @@ JVM did on a registered call history. Each result identifies the evidence and sc
 specification. The repository holds the verifier, more than 500 changes it has been run on, and the whole record
 of how models built both.
 
+**History on develop** · [Checker](https://github.com/pilifs/in-the-loop/commits/develop/lib/src/) · [Workflow tools](https://github.com/pilifs/in-the-loop/commits/develop/llm-dlc/tools/) · [Findings](https://github.com/pilifs/in-the-loop/commits/develop/verification/findings.md) · [All activity](https://github.com/pilifs/in-the-loop/commits/develop/)
+
 ## Three answers, and none is the model's opinion
 
 The model writes the claims and drives the tools. The answer to each claim comes from a model checker, or from
