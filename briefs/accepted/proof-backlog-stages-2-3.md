@@ -722,12 +722,16 @@ Use the normal project reviews, numbered receipts and collector records. Add **o
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| setup | 1 | original | established | claude / claude-opus-5-5 (high) | `ab8f60ab-1f8` | $7.79 | `0aefd61a8ecc` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
-| setup | deferred | new | phase-start | `new` | — |
+| setup | completed | new | phase-start | `ab8f60ab-1f88-41b9-86b0-9e5bc360bc96` | — |
 | domain | deferred | previous | phase-start | `previous` | — |
 | review | deferred | previous | phase-start | `previous` | — |
 
@@ -736,17 +740,75 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-15T04:49:57Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Authored two-stage proof backlog campaign that follows the landed stage 1 inventory; single-parent Codex domain with an opposing-family revi… |
+| 2026-12-15T09:16:45Z | 1 → 1 | setup-handoff | prep-proof-backlog-stages-2-3-6bb6aa6bfba6 | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/proof-backlog-stages-2-3-setup.md |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-15T09:16:45Z",
+      "causalOrder": [
+        "2026-12-15T09:16:45Z",
+        "setup-ann-4942670fd40d2c08"
+      ],
+      "digest": "4942670fd40d2c085b652e9b617e3afbd7035965fddaf1f79f03232c13cbb54a",
+      "eventId": "setup-ann-4942670fd40d2c08",
+      "kind": "setup-annotation",
+      "record": "llm-dlc/loops/proof-backlog-stages-2-3-setup.md",
+      "setupRun": "prep-proof-backlog-stages-2-3-6bb6aa6bfba6"
+    }
+  ],
   "appliedEvents": {
     "ev-4708787a42863839": {
       "at": "2026-12-15T04:49:57Z",
       "kind": "created"
+    },
+    "land-bind-dcf1ee0704717b": {
+      "at": "2026-12-15T09:16:45Z",
+      "causalOrder": [
+        "2026-12-15T09:16:45Z",
+        "1-land",
+        "dcf1ee0704717b"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-run-dcf1ee0704717b": {
+      "at": "2026-12-15T09:16:45Z",
+      "causalOrder": [
+        "2026-12-15T09:16:45Z",
+        "1-land",
+        "dcf1ee0704717b"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-bind-a356b464bc3391": {
+      "at": "2026-12-15T04:50:18Z",
+      "causalOrder": [
+        "2026-12-15T04:50:18Z",
+        "0-launch",
+        "a356b464bc3391"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-a356b464bc3391": {
+      "at": "2026-12-15T04:50:18Z",
+      "causalOrder": [
+        "2026-12-15T04:50:18Z",
+        "0-launch",
+        "a356b464bc3391"
+      ],
+      "kind": "run-recorded"
+    },
+    "setup-ann-4942670fd40d2c08": {
+      "at": "2026-12-15T09:16:45Z",
+      "causalOrder": [
+        "2026-12-15T09:16:45Z",
+        "setup-ann-4942670fd40d2c08"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "proof-backlog-stages-2-3",
@@ -767,6 +829,26 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "Authored two-stage proof backlog campaign that follows the landed stage 1 inventory; single-parent Codex domain with an opposing-family review, queued at the tail; the user chose to prepare its setup ahead."
+    },
+    {
+      "actor": "prep-proof-backlog-stages-2-3-6bb6aa6bfba6",
+      "affected": [
+        "annotations.setupRecord"
+      ],
+      "at": "2026-12-15T09:16:45Z",
+      "causalOrder": [
+        "2026-12-15T09:16:45Z",
+        "setup-ann-4942670fd40d2c08"
+      ],
+      "changes": [],
+      "eventId": "setup-ann-4942670fd40d2c08",
+      "eventRef": "4942670fd40d2c085b652e9b617e3afbd7035965fddaf1f79f03232c13cbb54a",
+      "kind": "setup-handoff",
+      "newDefinitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
+      "newRevision": 1,
+      "priorDefinitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
+      "priorRevision": 1,
+      "reason": "Attached setup record annotation from llm-dlc/loops/proof-backlog-stages-2-3-setup.md"
     }
   ],
   "definitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
@@ -783,7 +865,38 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-15T09:16:45Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "lzxxrkqtuswtxrtnpzzqkzonpwllpvln",
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-15T09:16:45Z",
+        "1-land",
+        "dcf1ee0704717b"
+      ],
+      "client": "claude",
+      "definitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
+      "effort": "high",
+      "endedAt": "2026-12-15T05:26:04Z",
+      "eventId": "land-run-dcf1ee0704717b",
+      "landedRevision": "0aefd61a8ecc9464474a5d0b6edd0db9badead9d",
+      "model": "claude-opus-5-5",
+      "phase": "setup",
+      "runId": "prep-proof-backlog-stages-2-3-6bb6aa6bfba6",
+      "session": "ab8f60ab-1f88-41b9-86b0-9e5bc360bc96",
+      "startedAt": "2026-12-15T04:50:18Z",
+      "status": "established",
+      "usage": {
+        "source": "single-prep-proof-backlog-stages-2-3-6bb6aa6bfba6/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 7.7922
+      },
+      "workspace": "early-setup-6bb6aa6bfba6414f9740632affbb5dc6"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -792,14 +905,44 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-15T09:16:45Z",
+      "attempt": 1,
+      "baseRevision": "lzxxrkqtuswtxrtnpzzqkzonpwllpvln",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-15T09:16:45Z",
+        "1-land",
+        "dcf1ee0704717b"
+      ],
       "client": "claude",
+      "definitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
       "effort": "high",
+      "eventId": "land-bind-dcf1ee0704717b",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
+      "landedRevision": "0aefd61a8ecc9464474a5d0b6edd0db9badead9d",
       "model": "claude-opus-5-5",
       "phase": "setup",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "client": "claude",
+        "session": "ab8f60ab-1f88-41b9-86b0-9e5bc360bc96"
+      },
+      "revision": 1,
+      "run": "prep-proof-backlog-stages-2-3-6bb6aa6bfba6",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "completed",
+      "workspace": "early-setup-6bb6aa6bfba6414f9740632affbb5dc6"
     },
     {
       "bindingPoint": "phase-start",
