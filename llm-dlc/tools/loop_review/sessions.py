@@ -1,7 +1,7 @@
 """Read-only session review, with an optional pinned or fully rechecked restart."""
 import sys
 
-from . import digest, encode, files, session_case, session_replay as engine
+from . import digest, downstream, encode, files, session_case, session_replay as engine
 
 
 def describe(report, sha):
@@ -17,12 +17,14 @@ def describe(report, sha):
         row = next(r for r in report["rows"] if r["sequence"] == first)
         print(f"First change at event {first} · {row['run']} · {row['handover']['did']} → {row['proposed']}")
         print(f"{summary['withheld']} later handovers depend on changed inputs.")
+    if "jobs" in report:
+        downstream.describe(report["jobs"])
     print("No session contents read or agent actions taken.")
     print("State SHA-256", report["stateSha256"])
     print("Report SHA-256", sha)
 
 
-def alternatives(history, sha, report):
+def alternatives(history, sha, report, links=None):
     """Offer thresholds on either side of the recorded action boundary, with a pin per report."""
     current = report["policy"]
     base = current if current["threshold"] else dict(engine.BASE, threshold=400000, allow=["review"])
@@ -35,17 +37,35 @@ def alternatives(history, sha, report):
         counts = [h["contextTokens"] for h in hands if h["did"] == action and h["contextTokens"] is not None]
         if counts and edge(counts) >= 1000:
             values.update((edge(counts), edge(counts) + 1))
+    if current["phase"] in ("domain", "all") and (first := report["summary"]["first"]):
+        changed = next(r for r in report["rows"] if r["sequence"] == first)
+        count = changed["handover"]["contextTokens"]
+        values.update((count, count + 1))
+    if links:
+        # Offer both sides of the first linked time change, even if its
+        # measurement is inadmissible on the currently displayed branch.
+        for row in report["rows"]:
+            linked = links["groups"].get(str(row["sequence"]), ())
+            count = (row["handover"] or {}).get("contextTokens")
+            if (count is not None and count >= 1000 and engine.selected(row, base)
+                    and any(j["outcome"] in ("intended", "unexpected") for j in linked)):
+                values.update((count, count + 1))
+                break
     variants = []
     for policy in [engine.BASE, *(dict(base, threshold=n) for n in sorted(values))]:
         if policy == current:
             continue
         snapshot = engine.replay(history, policy, report["through"])
         other = engine.report(history, sha, snapshot)
+        if links:
+            other["jobs"] = downstream.assess(links, other)
         changes = [d for r, d in zip(report["rows"], snapshot["state"]["decisions"], strict=True)
                    if any(r[k] != v for k, v in d.items())]
         variants.append(dict(policy=policy, changes=changes, summary=other["summary"],
                              stateSha256=other["stateSha256"], reportSha256=digest(encode(other)),
                              case=session_case.freeze(other, snapshot)))
+        if links:
+            variants[-1]["jobs"] = other["jobs"]
     return variants
 
 
@@ -82,6 +102,9 @@ def run(args, offline):
             raise ValueError("restored decisions or state differ from full replay")
         print("Restart matched a full replay.", file=sys.stderr)
     report = engine.report(history, sha, snapshot)
+    links = downstream.read(args.jobs, history) if args.jobs else None
+    if links:
+        report["jobs"] = downstream.assess(links, report)
     report_sha = digest(encode(report))
     if args.expect and args.expect != report_sha:
         raise ValueError("session report differs from the supplied pin")
@@ -92,7 +115,7 @@ def run(args, offline):
         print("Case SHA-256", digest(encode(case)), file=sys.stderr)
     if args.html:
         from . import session_page
-        page = session_page.render(report, report_sha, case, alternatives(history, sha, report))
+        page = session_page.render(report, report_sha, case, alternatives(history, sha, report, links))
         files.put(args.html, page.encode())
     if save:
         print("History SHA-256", files.save(save, history), file=sys.stderr)
@@ -102,4 +125,5 @@ def run(args, offline):
         print(encode(report).decode())
     else:
         describe(report, report_sha)
-    return int(bool(args.check and report["summary"]["unexpected"]))
+    jobs = report.get("jobs") or {}
+    return int(bool(args.check and (report["summary"]["unexpected"] or jobs.get("unexpected") or jobs.get("lost"))))

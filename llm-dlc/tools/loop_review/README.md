@@ -6,6 +6,8 @@
 
 [Change an instruction or model effort](phases.md) to see which recorded phase would need new work and which later decisions depend on it.
 
+[Follow a session change into a worker decision](sessions.md#follow-the-fork-into-a-worker-decision) to see why one warning depends on an earlier brief.
+
 The runner starts sampling for a stall after four times a job’s duration estimate, with a five-minute floor.
 What happens if it starts at the estimate instead?
 On [one pinned history](examples/earlier-stall-checks.json), 17 jobs had a step that newly crossed the threshold.

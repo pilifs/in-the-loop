@@ -12,6 +12,28 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## How an earlier brief changes what a worker receipt can tell us
+
+[Follow the session into the storage job](../tools/loop_review/sessions.md#follow-the-fork-into-a-worker-decision).
+The verification-only warning proposal changes one job whose step took 1.56 times its estimate.
+The worker threshold stays at 1,500 seconds.
+An earlier compaction at event 1068 changes the session that the storage brief continued at event 1076.
+All 13 jobs from that run, including the one with the changed warning, now depend on an answer we do not have.
+
+| Domain threshold from 1068 | First change | Jobs behind a changed handover | Historical passes among them | Time decisions still assessable | Warning comparison for the storage job |
+|---|---:|---:|---:|---:|---|
+| Recorded | None | 0 | 0 | 49 | Available |
+| 57,101 | 1068 | 41 | 26 | 8 | Open through 1068 |
+| 57,942 | 1076 | 38 | 23 | 11 | Open at 1076 |
+| 57,943 | 1144 | 25 | 15 | 24 | Available |
+
+Of 4,031 jobs, 127 linked to a unique start.
+Another 14 named runs with several starts and 16 came from advance preparation.
+The other 3,874 had no recorded link.
+Of the 127, 77 had no comparative handover and one more lacked a time observation on the original run.
+No job was cancelled or rescheduled by this comparison.
+All ten browser choices reproduced their combined reports on the portable reader, including the checks on both sides of the 57,942-token boundary.
+
 ## One session across eight reviews
 
 A proposed 400,000-token threshold changes the [first handover](../tools/loop_review/sessions.md) at event 2099.
@@ -58,6 +80,13 @@ At the original thresholds, all 74 recorded actions agree with a variant that wa
 The real watcher compacts at equality.
 The variant continues the session, changing the first decision and the status of eight later starts.
 The default test checks the real rule and requires that the variant differ on exactly those nine events.
+
+The [worker job](../../verification/jobs/2026/12/15/20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3.json) passed on the clean export of `a4c111657087cf1c5b580f75657c45167d31ad43`.
+The runner enforced network isolation and recorded one executed test with no skips.
+The step took 1.004 seconds, with a peak of 40.8 MiB, and the full job took 17 seconds.
+The log matched its SHA-256 `67ad924d73389fbef3cd9d660a5f1f2f470e2679eeebd08e05d9bd0b6aa24310` and reported the same case and state digests as the local check.
+The local CLI checked the case in a median 161 ms using the exported journal files or 65 ms from the portable history.
+Both timings include seven fresh Python processes per mode with warm files.
 
 The 1,477-byte browser download matched the case created from Git.
 The portable reader checked all eight downloads with an empty executable search path.

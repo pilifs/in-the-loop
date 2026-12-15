@@ -301,6 +301,9 @@ New handover records distinguish an already compacted session from an unavailabl
 [The importer](llm-dlc/tools/loop_review/session_capture.py) hashes session identifiers and preserves the order of the committed journal without reading conversation files.
 [The replay](llm-dlc/tools/loop_review/session_replay.py) follows changed contexts through shared sessions and briefs, and resumes from a compatible snapshot with a separate pin or full comparison.
 The snapshot belongs to this read-only analysis and grants no permission to restore the live queue.
+[Downstream comparison](llm-dlc/tools/loop_review/downstream.py) checks the journal references in a time review from the same commit.
+A session fork can make a job submission uncertain even when the job’s own timeout is unchanged.
+The reader reports these jobs separately from repeated runs, preparation work and starts with missing handover evidence.
 A [regression case](llm-dlc/tools/loop_review/session_case.py) from the browser or CLI binds the observations and journal prefix.
 `loop.py check-sessions` applies the checkout’s rule to that prefix in a fresh replay and reports differences from the saved comparison.
 [Sharing procedure and authority](llm-dlc/tools/loop_review/sharing.md)

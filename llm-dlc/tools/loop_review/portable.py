@@ -4,7 +4,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from . import ROOT
 
-MODULES = ("__init__", "bundle", "delivery", "edits", "engine", "files", "observation", "page",
+MODULES = ("__init__", "bundle", "delivery", "downstream", "edits", "engine", "files", "observation", "page",
            "projection", "recheck", "session_case", "session_page", "session_replay", "sessions")
 
 

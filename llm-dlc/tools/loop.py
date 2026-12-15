@@ -57,6 +57,8 @@ def parser():
     sessions.add_argument("--phase", choices=("review", "domain", "all"), help="which labelled starts to change (default review)")
     sessions.add_argument("--at", type=int, help="first start to apply the change at, by journal position")
     sessions.add_argument("--allow", choices=("review", "domain", "all"), help="which changed handovers are intended")
+    sessions.add_argument("--jobs", type=Path, nargs=2, metavar=("HISTORY", "RECEIPT"),
+                          help="trace this branch into a time review at the same revision")
     sessions.add_argument("--through", type=int, help="last journal event to process, inclusive")
     sessions.add_argument("--snapshot", type=Path, help="save replay state through the last processed event")
     sessions.add_argument("--resume", type=Path, help="continue a compatible snapshot")
@@ -66,7 +68,7 @@ def parser():
     sessions.add_argument("--html", type=Path, help="open the branch and alternative thresholds offline")
     sessions.add_argument("--save-case", type=Path, help="save expectations for check-sessions")
     sessions.add_argument("--json", action="store_true", help="show decisions and their dependencies")
-    sessions.add_argument("--check", action="store_true", help="fail on unexpected differences")
+    sessions.add_argument("--check", action="store_true", help="fail on surprises or a blocked job policy change")
     disclose = commands.add_parser("disclose", help="open one numbered job in a separate local file", allow_abbrev=False)
     disclose.add_argument("package", type=Path)
     disclose.add_argument("history", type=Path)

@@ -5,7 +5,7 @@ import unittest
 from unittest import mock
 
 from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
-from loop_review import session_capture, session_case, session_replay as sessions
+from loop_review import downstream, session_capture, session_case, session_replay as sessions
 from test_viewer_snapshot_jobs import fixture
 
 
@@ -56,25 +56,39 @@ class Review(unittest.TestCase):
             return dict(brief=brief, run=f"run-{n}", phase="review" if h else "final", session=session, handover=h,
                         time="2026-12-15T00:00:00Z", sequence=n, sha256=f"{n:064x}", locator=f"queue.jsonl:{n}")
 
-        starts = [start(1, "a", shared, 400000), start(2, "b", other, 300000),
-                  start(3, "c", shared, 5), start(4, "c", other, None)]
-        history = dict(schema=sessions.HISTORY, revision="c" * 40, starts=starts, eventSha256=[s["sha256"] for s in starts])
+        starts = [start(2, "a", shared, 400000), start(3, "b", other, 300000),
+                  start(4, "c", shared, 5), start(5, "c", other, None)]
+        history = dict(schema=sessions.HISTORY, revision="c" * 40, starts=starts, eventSha256=["0" * 64] + [s["sha256"] for s in starts])
         sessions.validate(history)
         policy = dict(sessions.BASE, threshold=400000, allow=["review"])
-        first = sessions.replay(history, policy, 1)
-        resumed = sessions.replay(history, policy, 4, first)
-        self.assertEqual(encode(resumed), encode(sessions.replay(history, policy, 4)))
+        first = sessions.replay(history, policy, 2)
+        resumed = sessions.replay(history, policy, 5, first)
+        self.assertEqual(encode(resumed), encode(sessions.replay(history, policy, 5)))
         rows = sessions.report(history, "pin", resumed)["rows"]
         self.assertEqual([r["outcome"] for r in rows], ["intended", "preserved", "dependent", "dependent"])
-        self.assertEqual((rows[3]["blockedBy"], rows[3]["via"], rows[2]["proposed"]), (1, 3, None))
+        self.assertEqual((rows[3]["blockedBy"], rows[3]["via"], rows[2]["proposed"]), (2, 4, None))
+        # A time review can establish a warning change for an admitted job.
+        # Its submission is unsupported after an earlier session fork.
+        launch = dict(action="start", **{k: starts[2][k] for k in ("sequence", "run", "locator", "time", "sha256")})
+        add = dict(action="add", sequence=1, sha256=history["eventSha256"][0])
+        fact = dict(run="single-run-4", status="passed", lineage=dict(brief="c", events=[add, launch]))
+        worker = dict(id="job", evidence=fact, outcome="intended", before=dict(warning=False),
+                      after=dict(warning=True), reason="duration warning added", open=False)
+        time_review = dict(rows=[worker], policy={}, historySha256="pin", summary=dict(unexpected=0))
+        links = downstream.join(history, time_review)
+        impact = downstream.assess(links, dict(rows=rows))
+        self.assertEqual((impact["lost"], impact["blocked"], impact["assessed"]), (1, 1, 0))
+        launch["sha256"] = "e" * 64
+        with self.assertRaisesRegex(ValueError, "different queue"):
+            downstream.join(history, time_review)
         with self.assertRaisesRegex(ValueError, "behind"):
-            sessions.replay(history, dict(policy, threshold=500000), 4, first)
+            sessions.replay(history, dict(policy, threshold=500000), 5, first)
         starts[0]["handover"]["contextTokens"] += 1
         with self.assertRaisesRegex(ValueError, "prefix"):
-            sessions.replay(history, policy, 4, first)
+            sessions.replay(history, policy, 5, first)
         starts[2]["handover"]["did"] = "compact-first"
-        with self.assertRaisesRegex(ValueError, "differs at event 3"):
-            sessions.replay(history, policy, 4)
+        with self.assertRaisesRegex(ValueError, "differs at event 4"):
+            sessions.replay(history, policy, 5)
 
     def test_changed_phase_never_inherits_the_finish_or_later_launch(self):
         request = dict(client="codex", model="gpt-example", effort="high")

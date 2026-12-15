@@ -137,3 +137,54 @@ Inspect the original review before adopting it.
 
 The [default regression test](../test_loop_review.py) checks the real case and changes the comparison in memory to demonstrate detection of the boundary error.
 The [isolated job](../../../verification/jobs/2026/12/15/20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3.json) asks for the same check in a clean export with the network disabled.
+
+## Follow the fork into a worker decision
+
+The [verification warning](examples/verify-only.json) changes the treatment of one historical pass.
+Would we still have the inputs for that comparison after a session change?
+Use the same revision for both histories.
+The first comparison below places the change one brief before the job’s producer.
+
+```sh
+tool=llm-dlc/tools/loop.py
+rev=73efcaffb19e9e7c4bdada73914ec6077f4510e9
+mkdir -p "$HOME/.cache/in-the-loop"
+work=$(mktemp -d "$HOME/.cache/in-the-loop/linked.XXXXXXXX")
+python3 "$tool" sessions --rev "$rev" --save "$work/starts.loop"
+python3 "$tool" capture "$work/factory.loop" --rev "$rev"
+cp llm-dlc/tools/loop_review/examples/verify-only.json "$work/time.json"
+python3 "$tool" reader "$work/reader.pyz"
+cd "$work"
+python3 -I -S reader.pyz sessions starts.loop --at 1068 --phase domain --threshold 57101 \
+  --allow domain --jobs factory.loop time.json --html review.html \
+  --expect eff62bdc19701b5a7daa9de1856c99727677afef41fd4a5ac3f10fd059c8ad5a
+```
+
+Open **Affected start #1076** and follow its dependency back to 1068.
+The worker review is still true for the recorded job.
+On the session branch we cannot say the worker would even have received that request.
+Choose **57,942 tokens** and then **57,943 tokens**.
+That single token restores the comparison for all 13 jobs from this brief.
+The first changed handover moves to event 1144.
+
+With the attachment, `--check` fails on surprises in either proposal or if a linked change to a time decision loses its supporting context.
+At 57,942 it returns 1.
+The following command checks the other side of the boundary.
+
+```sh
+python3 -I -S reader.pyz sessions starts.loop --at 1068 --phase domain --threshold 57943 \
+  --allow domain --jobs factory.loop time.json --check \
+  --expect edea05eaaa4500804425b31f63bac292b3032d88af9412c28af45849060e3b2c
+```
+
+The [reader](downstream.py) reproduces the time receipt, checks the queue events in its lineage against the session history and joins by run, entry and launch position.
+Jobs from repeated launches have no unique leg.
+Advance preparation, missing links and events outside the selected range stay separate.
+A preserved handover makes a time comparison available under the same assumptions as the original job review.
+A gap in the job evidence can still leave that decision unknown.
+A changed worker request still has no supported result.
+
+`--expect` binds the combined report, including the time report digest.
+The snapshot and downloaded regression case cover only the session decisions.
+Attaching a time review rebuilds its evidence from the two supplied files on each run.
+The private page includes job IDs and historical times.
