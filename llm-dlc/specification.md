@@ -772,7 +772,9 @@ The admitted comparison schema and registered folder identify a project. An embe
 
 From integration an operator can preview historical supporting triggers with `sync.py writer reconcile-backlog --non-cases --dry-run`. Inspect the original event, admitted file, current parent and preserved rows before running `sync.py writer reconcile-backlog --non-cases --approve-plan SHA256` at a terminal with the returned `planSha256`. A changed plan requires another inspection. The disposition `inapplicable-trigger` retires that delivery only. It neither publishes a review nor changes an operator command. Ordinary backlog reconciliation never selects these triggers.
 
-Maintenance takes a snapshot of due intake before publishing. One review work unit leases the ready
+Maintenance records a review intake watermark in ledger progress. Each pass takes up to 32 eligible intakes. Publication waits for the snapshot, including outstanding claims. Later arrivals have their own window. Notifications run before a transfer burst. A burst reuses one reconciliation for up to 64 claims and yields after five seconds between transfers or at the first retry or lost lease. An individual upload can exceed that budget. An explicit empty binding list needs no renewal thread. Every delivery still gets its own token, generation check and receipt. A matching transfer can wake a metrics wait as soon as assembly finishes even while upload is pending. Other backoff and the earliest uncovered metrics deadline survive. The service retains a bounded timing and outcome summary, separate from private error text.
+
+One review work unit leases the ready
 commands for the same repository brief named in the frozen plan. Commands without a recognized brief,
 legacy commands and direct publication can still run individually. A case that fails preparation keeps
 its own retry. For the ready cases the writer validates all selections against one parent and publishes

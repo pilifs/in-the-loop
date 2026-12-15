@@ -11,6 +11,11 @@ import subprocess
 import sys
 import time
 import unittest
+import tempfile
+
+import writer_effects
+from writer_ledger import Ledger
+from commit_writer import WriterError
 from unittest import mock
 
 import artifacts
@@ -167,6 +172,57 @@ class Outage:
                 )
         self.case.assertEqual(self.fixture.checkpointed(), second["after"])
         return [(first, a), (second, b)]
+
+
+class Passes(unittest.TestCase):
+    def setUp(self):
+        self.ledger = self.enterContext(Ledger(Path(self.enterContext(tempfile.TemporaryDirectory())) / "test"))
+        self.host = mock.Mock()
+        self.host.ledger.side_effect = lambda: contextlib.nullcontext(self.ledger)
+        self.host.effect_lock.side_effect = lambda: contextlib.nullcontext()
+        self.host.mode.return_value = {"mode": "active", "generation": 1}
+
+    def insert(self, consumer, i, **fields):
+        return self.ledger.fact("test", "Sample", consumer, str(i), fields, [consumer])["id"]
+
+    def test_private_transfer_keeps_per_event_receipts_and_wakes_only_matching_assembly_waits(self):
+        ledger = self.ledger
+        self.insert("private-transfer", 1, evidence={"bindings": []})
+        target = self.insert("private-transfer", 2, evidence={"bindings": [{"cutId": "sample"}]})
+        self.insert("private-transfer", 3, evidence={"bindings": []})
+        for i, detail in enumerate(({"upstreamEvent": target}, {"upstreamEvent": "other"}, {"reason": "offline"})):
+            self.insert("metrics", i)
+            lease = ledger.claim("metrics")
+            ledger.settle(lease, "retry", detail, delay=3600)
+        self.insert("metrics", 3)
+        ledger.db.execute("UPDATE deliveries SET due=created+1800 WHERE consumer='metrics' AND tries=0")
+        def deliver(event):
+            if event["id"] == target:
+                raise WriterError("awaiting verified private transfer for fixture")
+            return writer_effects.transfer(event)
+        result = writer_effects.work(self.host, "private-transfer", deliver, limit=64)
+        self.assertEqual([r["state"] for r in result], ["done", "retry"])
+        rows = ledger.db.execute("SELECT state,tries FROM deliveries WHERE consumer='private-transfer' ORDER BY rowid")
+        self.assertEqual([tuple(r) for r in rows], [("done", 1), ("retry", 1), ("pending", 0)])
+        times = [row[0] for row in ledger.db.execute("SELECT due FROM deliveries WHERE consumer='metrics' ORDER BY rowid")]
+        self.assertEqual(times[0], 0)
+        self.assertTrue(all(t > time.time() for t in times[1:]))
+
+    def test_intake_is_bounded_and_group_waits_for_the_snapshot(self):
+        for n in range(writer_effects.INTAKE_LIMIT + 2):
+            self.insert("review-intake", n)
+        self.insert("review", 1, payload={})
+        with (mock.patch("writer_reviews.intake", return_value={}),
+              mock.patch("writer_reviews.apply_batch", side_effect=lambda s, a, events: {e["id"]: {} for e in events})):
+            first = writer_effects.maintenance(None, self.host)
+            self.assertEqual(len(first), writer_effects.INTAKE_LIMIT)
+            self.assertTrue(all(r["consumer"] == "review-intake" for r in first))
+            # New arrivals do not move an existing window's release point.
+            self.insert("review-intake", "later")
+            second = writer_effects.maintenance(None, self.host)
+            self.assertEqual([r["consumer"] for r in second], ["review-intake", "review-intake", "review"])
+            third = writer_effects.maintenance(None, self.host)
+            self.assertEqual([r["consumer"] for r in third], ["review-intake"])
 
 
 class Workflows(unittest.TestCase):

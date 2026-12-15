@@ -314,7 +314,7 @@ def metric_scope(authority, ledger, original, before):
     return {"sessions": metric_sessions(authority.changes(since, before))}
 
 
-def _awaiting_private_transfer(services, authority, ledger, before, sessions):
+def _awaiting_private_transfer(services, authority, ledger, before, sessions, *, dependency=False):
     """Ensure every cut needed by this metrics delta has been assembled into the ordinary archive."""
     import artifacts
 
@@ -341,7 +341,7 @@ def _awaiting_private_transfer(services, authority, ledger, before, sessions):
                 continue
             reader = reader or services.traces.trace_reader(bound=services)
             if reader.gzip_size(sid, sha, {sha: {"cutId": cut["cutId"]}}) is None:
-                return f"{sid} {sha[:12]}"
+                return (landed["id"], f"{sid} {sha[:12]}") if dependency else f"{sid} {sha[:12]}"
     return None
 
 
@@ -369,8 +369,11 @@ def render(services, authority, event):
             scope = metric_scope(authority, ledger, original, before)
             if scope.get("state") == "covered":
                 return scope
-            if waiting := _awaiting_private_transfer(services, authority, ledger, before, scope["sessions"]):
-                raise WriterError("waiting for private-transfer for " + waiting)
+            if waiting := _awaiting_private_transfer(services, authority, ledger, before, scope["sessions"], dependency=True):
+                upstream, cut = waiting
+                error = WriterError("waiting for private-transfer for " + cut)
+                error.upstream_event = upstream
+                raise error
             sparse = ("llm-dlc", "jobs", "lib/tools", "verification/jobs", "verification/layout.py")
         if name == "finding-numbers":
             with scratch("writer-findings-") as tmp:
