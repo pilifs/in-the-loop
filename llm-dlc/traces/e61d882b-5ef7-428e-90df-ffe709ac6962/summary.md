@@ -35067,6 +35067,12 @@ change `mrqxmwpqlulp` · [log `32ab168f8b13`](https://terminalvalue.net/raw-trac
 
 The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.
 
+### Record verification results for 1 job(s)
+
+change `nrnkrwsrlkrt` · [log `32ab168f8b13`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/32ab168f8b13d17a6b6afac00bbc949da04405031ca602d4952703c5ddfd0f6e.jsonl.gz)
+
+Outputs applied for 1 of the 1 job(s). 20261215-005647-spring-05-data-pin-pin-276769cb: passed: 1 passed step(s) in 4.0s, peak 125.3 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/32ab168f8b13d17a6b6afac00bbc949da04405031ca602d4952703c5ddfd0f6e.jsonl.gz) has every step in between: reasoning, tool calls and their results.
