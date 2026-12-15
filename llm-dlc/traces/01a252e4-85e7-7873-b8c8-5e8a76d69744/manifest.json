@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-15T07:30:47.735Z",
-  "duration_seconds": 632749,
+  "ended": "2026-12-15T08:02:04.956Z",
+  "duration_seconds": 634626,
   "stats": {
-    "turns": 69,
-    "api_calls": 3318,
-    "tool_calls": 6596,
-    "tool_errors": 117,
+    "turns": 70,
+    "api_calls": 3364,
+    "tool_calls": 6680,
+    "tool_errors": 118,
     "compactions": 10,
     "peak_context_tokens": 550152,
     "usage": {
-      "input_tokens": 7071866,
-      "output_tokens": 1178447,
-      "cache_read_input_tokens": 968640710,
+      "input_tokens": 7115775,
+      "output_tokens": 1188997,
+      "cache_read_input_tokens": 981503394,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3386,
-    "exec": 3026,
+    "Bash": 3425,
+    "exec": 3071,
     "send_message": 63,
     "apply_patch": 54,
     "followup_task": 26,
@@ -245,24 +245,24 @@
     {
       "index": 10,
       "started": "2026-12-15T07:00:10.139Z",
-      "ended": "2026-12-15T07:30:47.735Z",
-      "turns": 1,
-      "api_calls": 152,
+      "ended": "2026-12-15T08:02:04.956Z",
+      "turns": 2,
+      "api_calls": 198,
       "usage": {
-        "input_tokens": 244696,
-        "output_tokens": 44465,
-        "cache_read_input_tokens": 27295715,
+        "input_tokens": 288605,
+        "output_tokens": 55015,
+        "cache_read_input_tokens": 40158399,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 253295
+      "peak_context_tokens": 296837
     }
   ],
   "log": {
-    "sha256": "c03feebc6d1da703d3a25c901e51f38d0173bf02659366921928e921954bf5a7",
-    "bytes": 41984219,
-    "lines": 26205,
+    "sha256": "ec8fe23441d302363b8883c5a8708b1c6cd69d2b2b5ab3ab0607d7eccc52e9d6",
+    "bytes": 42457102,
+    "lines": 26564,
     "gzip_bytes": null,
-    "cutId": "f5df353d2bf4e893414f60fc3b5f6b4f51b83161ef576a0c097861bdcec63acd",
+    "cutId": "e9f6f768b9c346aa0dfc7274713dbe909112b866a63ad58cb4abaa0f08be7b68",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2459,6 +2459,14 @@
       "summary": "Batch metrics and job results over 30 minutes and publish ready reviews by brief",
       "body": "Give the oldest routine metrics request and the oldest successful job their own fixed 30-minute deadlines. Both watchers retain staged results through admission and flush early for urgent work, dependencies, explicit collection, waiting batches and stopped phases. Keep evidence collection independent of metrics renders.\n\nLease the ready reviews of each pinned brief together and admit their independently checked outputs in one transaction. Per-case receipt lookups survive a lost acknowledgement, preserve change notes and keep retry and disclosure decisions separate.\n\nTest inventory and lint passed. All 156 changed suites passed, with 2,729 tests and a verified retry of the archive uploader timing test. A disposable maintenance run published 21 synthetic cases in two commits and verified all 21 receipts. A two-job replay crossed both watcher paths with one commit at the deadline.",
       "log_sha256": "c03feebc6d1da703d3a25c901e51f38d0173bf02659366921928e921954bf5a7"
+    },
+    {
+      "change_id": "ytvnrrmryttrtpzzssmwopkprosqqolv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Flush a stopped phase’s local results when its other jobs finished elsewhere",
+      "body": "Two workspaces with finished results for the same stopped phase could each wait for the other until the 30-minute deadline. Count only work still in progress as a reason to wait. A result staged elsewhere cannot start local collection or hold up this workspace’s own results.\n\nAdded a split-workspace regression that failed before the fix. Test-cost lint and all 154 suites selected since 62d4337f passed, with 2,700 tests executed and none skipped. Isolated replays confirmed one collection across two watchers and two review commits for 21 cases.",
+      "log_sha256": "ec8fe23441d302363b8883c5a8708b1c6cd69d2b2b5ab3ab0607d7eccc52e9d6"
     }
   ],
   "logs": {
@@ -3530,6 +3538,15 @@
       "lines": 26205,
       "gzip_bytes": null,
       "cutId": "f5df353d2bf4e893414f60fc3b5f6b4f51b83161ef576a0c097861bdcec63acd",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "ec8fe23441d302363b8883c5a8708b1c6cd69d2b2b5ab3ab0607d7eccc52e9d6": {
+      "url": null,
+      "bytes": 42457102,
+      "lines": 26564,
+      "gzip_bytes": null,
+      "cutId": "e9f6f768b9c346aa0dfc7274713dbe909112b866a63ad58cb4abaa0f08be7b68",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }

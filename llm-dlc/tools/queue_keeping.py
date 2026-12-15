@@ -99,9 +99,8 @@ def release_staged(root, jobs):
         raise Problem("staged result release needs attention: " + (result.stderr or result.stdout).strip()[-600:])
 
 
-def _local_finished(status):
-    return [row for row in status["jobs"]
-            if row["state"] == "finished" and (row.get("result") or {}).get("where") != "staged-elsewhere"]
+def _local_finish(row):
+    return row["state"] == "finished" and (row.get("result") or {}).get("where") != job_batch.STAGED_ELSEWHERE
 
 
 def batch_settling(status, *, now=None):
@@ -109,7 +108,7 @@ def batch_settling(status, *, now=None):
     from datetime import datetime, timezone
 
     now = now or datetime.now(timezone.utc)
-    finished = _local_finished(status)
+    finished = [row for row in status["jobs"] if _local_finish(row)]
     if not finished or status.get("drain") or status.get("collectedNotCommitted") or status.get("stagedForRelease"):
         return False
     needed = {
@@ -145,8 +144,12 @@ def closing_phase(root, jobs):
             continue
         owner = (row.get("labels") or {}).get("proof-producer")
         if isinstance(owner, list) and len(owner) == 1 and isinstance(owner[0], str):
-            local = row["state"] == "finished" and (row.get("result") or {}).get("where") != "staged-elsewhere"
-            (finished if local else active).add(owner[0])
+            # A finished result elsewhere neither belongs to this collector
+            # nor prevents it from flushing its own part of the stopped run.
+            if _local_finish(row):
+                finished.add(owner[0])
+            elif row["state"] != "finished":
+                active.add(owner[0])
     for name in finished - active:
         if run_record.NAME.fullmatch(name):
             loop = run_record.Run(root, name).read().get("loop") or {}
@@ -162,7 +165,7 @@ def collection_due(root, status, *, automatic=True):
     if (status.get("collectedNotCommitted") or status.get("stagedForRelease")
             or (staging.is_dir() and next(staging.glob("*/*/result.json"), None) is not None)):
         return True
-    return bool(_local_finished(status)) and (
+    return any(_local_finish(row) for row in status["jobs"]) and (
         not automatic or not batch_settling(status) or closing_phase(root, status["jobs"]))
 
 

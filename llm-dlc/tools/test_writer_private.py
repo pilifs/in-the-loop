@@ -92,7 +92,12 @@ class Private(unittest.TestCase):
             self.assertFalse(queue_keeping.collection_due(root, status))
             other["labels"] = {"proof-producer": ["long"]}
             self.assertTrue(queue_keeping.collection_due(root, status))
-            self.assertFalse(queue_keeping.closing_phase(root, [{**finished(1, where="staged-elsewhere"), "labels": owner}]))
+            # Two keepers with a result each for the same stopped run must
+            # each collect locally, without waiting for the other keeper.
+            remote = {**finished(2, where="staged-elsewhere"), "labels": owner}
+            self.assertFalse(queue_keeping.closing_phase(root, [remote]))
+            self.assertFalse(queue_keeping.collection_due(root, {"jobs": [finished(3), remote]}))
+            self.assertTrue(queue_keeping.collection_due(root, {"jobs": [status["jobs"][0], remote]}))
             status["jobs"] = [finished(1)]
             self.assertTrue(queue_keeping.collection_due(root, {**status, "stagedForRelease": ["1"]}))
             self.assertTrue(queue_keeping.collection_due(root, {**status, "collectedNotCommitted": ["1"]}))
