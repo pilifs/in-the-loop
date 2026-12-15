@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "ab8f60ab-1f88-41b9-86b0-9e5bc360bc96",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `briefs/accepted/proof-backlog-stages-2-3.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`, wh",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.347"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-15T04:50:39.577Z",
+  "ended": "2026-12-15T04:57:54.842Z",
+  "duration_seconds": 435,
+  "stats": {
+    "turns": 1,
+    "api_calls": 78,
+    "tool_calls": 78,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 235838,
+    "usage": {
+      "input_tokens": 156,
+      "output_tokens": 36180,
+      "cache_read_input_tokens": 12658204,
+      "cache_creation_input_tokens": 224028
+    }
+  },
+  "tools": {
+    "Bash": 75,
+    "Read": 3
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-15T04:50:39.577Z",
+      "ended": "2026-12-15T04:57:54.842Z",
+      "turns": 1,
+      "api_calls": 78,
+      "usage": {
+        "input_tokens": 156,
+        "output_tokens": 36180,
+        "cache_read_input_tokens": 12658204,
+        "cache_creation_input_tokens": 224028
+      },
+      "peak_context_tokens": 235838
+    }
+  ],
+  "log": {
+    "sha256": "6f52d0c6b298c1559d5308d19e48da6c83252ae23554b8f509974ebda2f14141",
+    "bytes": 610187,
+    "lines": 291,
+    "gzip_bytes": null,
+    "cutId": "88e83612edc5a1acd05918b32b021c654108ec25eaebee3150a70ecae05460b6",
+    "generation": 1,
+    "stream": "ab8f60ab-1f88-41b9-86b0-9e5bc360bc96"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "kkzxvtkvqwmtzyvmxxqqrrzytpzqmmlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask the setup of proof-backlog-stages-2-3 to re-verify the ten project positions' original receipts (verification pending)",
+      "body": "One setup request for briefs/accepted/proof-backlog-stages-2-3.md at verification/setups/proof-backlog-stages-2-3/request.json. It prepares nothing new: it carries the ten project positions (R01 jackson-core #1698, R02 jackson-core #1772, S01-S03 and S08-S10 from java-pr-fast-follow, S11 Agrona #385, S12 Spring Boot #52557) with their original sources, tools, tasks and per-case resolution order copied verbatim from the five original requests, and binds each of their 14 readiness receipts through reuseReceipts, so the input lock and setup record re-check them by pin, tool identity, operation and original job. A local simulation against the original locks verified all 14 rows before submission; each original operation also recomputes to its receipt key from its own request and lock.\n\nPin job 20261215-053000-proof-backlog-stages-pin-4baad879 (batch proof-backlog-stages-2-3-pin) re-pins the revisions, the rebuilt jackson-bom choices and the tool trees.",
+      "log_sha256": "6f52d0c6b298c1559d5308d19e48da6c83252ae23554b8f509974ebda2f14141"
+    }
+  ],
+  "logs": {
+    "6f52d0c6b298c1559d5308d19e48da6c83252ae23554b8f509974ebda2f14141": {
+      "url": null,
+      "bytes": 610187,
+      "lines": 291,
+      "gzip_bytes": null,
+      "cutId": "88e83612edc5a1acd05918b32b021c654108ec25eaebee3150a70ecae05460b6",
+      "stream": "ab8f60ab-1f88-41b9-86b0-9e5bc360bc96",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-early-setup-6bb6aa6bfba6414f9740632affbb5dc6"
+}
