@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-15T08:11:07.335Z",
-  "duration_seconds": 2558621,
+  "ended": "2026-12-15T08:37:43.596Z",
+  "duration_seconds": 2560217,
   "stats": {
-    "turns": 4230,
-    "api_calls": 19070,
-    "tool_calls": 16616,
+    "turns": 4234,
+    "api_calls": 19078,
+    "tool_calls": 16622,
     "tool_errors": 168,
-    "compactions": 45,
+    "compactions": 46,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 47126,
-      "output_tokens": 7860536,
-      "cache_read_input_tokens": 6031473645,
-      "cache_creation_input_tokens": 27844623
+      "input_tokens": 47146,
+      "output_tokens": 7864980,
+      "cache_read_input_tokens": 6034937248,
+      "cache_creation_input_tokens": 27849851
     }
   },
   "tools": {
-    "Bash": 15972,
+    "Bash": 15978,
     "SendMessage": 305,
     "Edit": 102,
     "ToolSearch": 53,
@@ -747,24 +747,38 @@
     {
       "index": 45,
       "started": "2026-12-15T00:53:00.811Z",
-      "ended": "2026-12-15T08:11:07.335Z",
-      "turns": 46,
-      "api_calls": 292,
+      "ended": "2026-12-15T08:33:21.484Z",
+      "turns": 48,
+      "api_calls": 300,
       "usage": {
-        "input_tokens": 672,
-        "output_tokens": 145741,
-        "cache_read_input_tokens": 80575143,
-        "cache_creation_input_tokens": 406915
+        "input_tokens": 692,
+        "output_tokens": 150185,
+        "cache_read_input_tokens": 84038746,
+        "cache_creation_input_tokens": 412143
       },
-      "peak_context_tokens": 430447
+      "peak_context_tokens": 436140
+    },
+    {
+      "index": 46,
+      "started": "2026-12-15T08:37:43.650Z",
+      "ended": "2026-12-15T08:37:43.596Z",
+      "turns": 2,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
     }
   ],
   "log": {
-    "sha256": "b3ca4fbfe82bb169898f2cad76cb24212c0f203a66bbc58c3606f7a69903343f",
-    "bytes": 71991634,
-    "lines": 94033,
+    "sha256": "daf3e414e05872b2c86b340e4b9e149bd96d6beb1647e4e48d30bfcb3113fae5",
+    "bytes": 72023031,
+    "lines": 94098,
     "gzip_bytes": null,
-    "cutId": "a78e727ba21438614fc30f26111deeb6bb0032ec681ea52dff3eecc06d8a62c2",
+    "cutId": "7f860c6ebe69271ceeaec15cb682e3dcb28957fb9c79a4a47c50af21467a7a48",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -53703,6 +53717,14 @@
       "summary": "Calibrate default template resource durations and add stuck-case budget cap (Slice 5.1)",
       "body": "Calibrate template.py default resources.duration estimates to Dec job timings (20m Gradle, 15m Maven, 10m exact-sources) while preserving generous hard timeouts (5400s / 3600s / 1800s) and profile overrides. Document the explicit two-retry stuck-case budget cap in .claude/skills/run-setup/SKILL.md (shared via .agents/skills/run-setup symlink) and llm-dlc/loops/setup-agent-template.md so one failing outlier is withheld with a judgment call instead of stalling a batch. Verified with jobs/test_template.py (29/29), llm-dlc/tools/test_architecture.py (6/6), agent_client.py instructions --client codex (0 problems), and test_costs.py lint.",
       "log_sha256": "b3ca4fbfe82bb169898f2cad76cb24212c0f203a66bbc58c3606f7a69903343f"
+    },
+    {
+      "change_id": "zrovzuqutwmnuswyrpyslzzkprrmzlqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "daf3e414e05872b2c86b340e4b9e149bd96d6beb1647e4e48d30bfcb3113fae5"
     }
   ],
   "logs": {
@@ -75090,6 +75112,15 @@
       "lines": 94033,
       "gzip_bytes": null,
       "cutId": "a78e727ba21438614fc30f26111deeb6bb0032ec681ea52dff3eecc06d8a62c2",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "daf3e414e05872b2c86b340e4b9e149bd96d6beb1647e4e48d30bfcb3113fae5": {
+      "url": null,
+      "bytes": 72023031,
+      "lines": 94098,
+      "gzip_bytes": null,
+      "cutId": "7f860c6ebe69271ceeaec15cb682e3dcb28957fb9c79a4a47c50af21467a7a48",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

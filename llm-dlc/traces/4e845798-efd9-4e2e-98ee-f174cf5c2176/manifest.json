@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-15T08:16:28Z",
-  "duration_seconds": 465559,
+  "ended": "2026-12-15T08:42:51Z",
+  "duration_seconds": 467142,
   "stats": {
     "turns": 33,
-    "api_calls": 1074,
-    "tool_calls": 2098,
-    "tool_errors": 124,
+    "api_calls": 1077,
+    "tool_calls": 2100,
+    "tool_errors": 125,
     "compactions": 9,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 8987434,
-      "output_tokens": 1212047,
-      "cache_read_input_tokens": 311405914,
+      "input_tokens": 8995508,
+      "output_tokens": 1212799,
+      "cache_read_input_tokens": 312646285,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 902,
-    "Bash": 780,
+    "Bash": 782,
     "Edit": 260,
     "update_steps": 73,
     "manage_task": 60,
@@ -346,24 +346,24 @@
     {
       "index": 9,
       "started": "2026-12-15T07:09:19Z",
-      "ended": "2026-12-15T08:16:28Z",
+      "ended": "2026-12-15T08:42:51Z",
       "turns": 4,
-      "api_calls": 96,
+      "api_calls": 99,
       "usage": {
-        "input_tokens": 853077,
-        "output_tokens": 105275,
-        "cache_read_input_tokens": 26304760,
+        "input_tokens": 861151,
+        "output_tokens": 106027,
+        "cache_read_input_tokens": 27545131,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 413485
+      "peak_context_tokens": 416866
     }
   ],
   "log": {
-    "sha256": "7a2499bd2890be275961459a69a029c5141f6a2b6b4e22b374990636a26edb96",
-    "bytes": 13077575,
-    "lines": 3367,
+    "sha256": "4dceb24cbf799b010163ca4485ea0db5ab5234b88f2a1c42c38746122b8991f1",
+    "bytes": 13083227,
+    "lines": 3373,
     "gzip_bytes": null,
-    "cutId": "61220457892a66bfef998aac4f2ba25086d31299d1175c95c77176ab02f94f41",
+    "cutId": "3b526e2919efd67bb0a623c6ae5dc667e5465cb464c832cdf8cd08f650593457",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -1703,6 +1703,14 @@
       "summary": "Calibrate default template resource durations and add stuck-case budget cap (Slice 5.1)",
       "body": "Calibrate template.py default resources.duration estimates to Dec job timings (20m Gradle, 15m Maven, 10m exact-sources) while preserving generous hard timeouts (5400s / 3600s / 1800s) and profile overrides. Document the explicit two-retry stuck-case budget cap in .claude/skills/run-setup/SKILL.md (shared via .agents/skills/run-setup symlink) and llm-dlc/loops/setup-agent-template.md so one failing outlier is withheld with a judgment call instead of stalling a batch. Verified with jobs/test_template.py (29/29), llm-dlc/tools/test_architecture.py (6/6), agent_client.py instructions --client codex (0 problems), and test_costs.py lint.",
       "log_sha256": "7a2499bd2890be275961459a69a029c5141f6a2b6b4e22b374990636a26edb96"
+    },
+    {
+      "change_id": "zrovzuqutwmnuswyrpyslzzkprrmzlqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "4dceb24cbf799b010163ca4485ea0db5ab5234b88f2a1c42c38746122b8991f1"
     }
   ],
   "logs": {
@@ -2447,6 +2455,15 @@
       "lines": 3367,
       "gzip_bytes": null,
       "cutId": "61220457892a66bfef998aac4f2ba25086d31299d1175c95c77176ab02f94f41",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "4dceb24cbf799b010163ca4485ea0db5ab5234b88f2a1c42c38746122b8991f1": {
+      "url": null,
+      "bytes": 13083227,
+      "lines": 3373,
+      "gzip_bytes": null,
+      "cutId": "3b526e2919efd67bb0a623c6ae5dc667e5465cb464c832cdf8cd08f650593457",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

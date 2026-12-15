@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-15T07:38:11.597Z",
-  "ended": "2026-12-15T08:21:28.503Z",
-  "duration_seconds": 2597,
+  "ended": "2026-12-15T08:37:04.534Z",
+  "duration_seconds": 3533,
   "stats": {
-    "turns": 7,
-    "api_calls": 142,
-    "tool_calls": 142,
+    "turns": 8,
+    "api_calls": 146,
+    "tool_calls": 145,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 385787,
+    "peak_context_tokens": 388523,
     "usage": {
-      "input_tokens": 290,
-      "output_tokens": 118352,
-      "cache_read_input_tokens": 38253732,
-      "cache_creation_input_tokens": 366663
+      "input_tokens": 300,
+      "output_tokens": 120851,
+      "cache_read_input_tokens": 39799091,
+      "cache_creation_input_tokens": 369368
     }
   },
   "tools": {
-    "Bash": 136,
+    "Bash": 139,
     "Edit": 4,
     "TaskStop": 1,
     "ToolSearch": 1
@@ -43,24 +43,24 @@
     {
       "index": 0,
       "started": "2026-12-15T07:38:11.597Z",
-      "ended": "2026-12-15T08:21:28.503Z",
-      "turns": 7,
-      "api_calls": 142,
+      "ended": "2026-12-15T08:37:04.534Z",
+      "turns": 8,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 290,
-        "output_tokens": 118352,
-        "cache_read_input_tokens": 38253732,
-        "cache_creation_input_tokens": 366663
+        "input_tokens": 300,
+        "output_tokens": 120851,
+        "cache_read_input_tokens": 39799091,
+        "cache_creation_input_tokens": 369368
       },
-      "peak_context_tokens": 385787
+      "peak_context_tokens": 388523
     }
   ],
   "log": {
-    "sha256": "e0edb753497161d9a05b7bab8f43b147b3de3d339141a712d6fbe458f1e64951",
-    "bytes": 994276,
-    "lines": 670,
+    "sha256": "f29981a6bf6ed1c6b8d4444c9dd77cd5b10e84300ca16feb6f14c7be402b9a86",
+    "bytes": 1011251,
+    "lines": 689,
     "gzip_bytes": null,
-    "cutId": "54bd1e36c1133907527098817d058d91f09a218837e7ed80de91a8d3aa1ba21b",
+    "cutId": "4d71a210dd0e79468cc579a0fcba184bfb16449c58e8724c888e89c2e9622ff9",
     "generation": 1,
     "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201"
   },
@@ -89,6 +89,14 @@
       "summary": "Polish setup records, lock race recovery, families state, and watcher gating (Slice 5.2)",
       "body": "Persist tests-*.json decisions/verdict and artifacts-*.json exactSources/bindingControl into readiness offline outputs and read them as a verified fallback in setup.template_decisions when the task job is queued or recorded-elsewhere. Verify input-lock.json cryptographically against SHA-256-matched pins.json/released-*.json and the current batch map when queue_view transiently lags right after setup.py lock (and wrap released-* jobs in settled_job). Clarify setup-agent-template.md that Brief Workflow (pull-requests) briefs have no .routing.json sibling. Compact repetitive per-case JDK/ByteBuddy/runtime/binding/profile boilerplate in setup-record.md into a summary table while keeping full structured details in setup-record.json. Fix families.stand to report jobs/watcher instead of landing while setup-waits has unsettled jobs, gate premature setup continues in single_run.start (--force override) and brief_queue.land_phase on batch settlement, and suppress elapsed-time-only summary chatter in single_run.cmd_wait via summary_fingerprint. Verified with jobs/test_setup.py (42/42), jobs/test_readiness.py (53/53), jobs/test_template.py (29/29), llm-dlc/tools/test_brief_queue.py (62/62), llm-dlc/tools/test_wave_operations.py (68/68), llm-dlc/tools/test_single_run.py + test_queue_keeping.py + test_architecture.py (75/75), and test_costs.py lint.",
       "log_sha256": "e0edb753497161d9a05b7bab8f43b147b3de3d339141a712d6fbe458f1e64951"
+    },
+    {
+      "change_id": "zrovzuqutwmnuswyrpyslzzkprrmzlqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "f29981a6bf6ed1c6b8d4444c9dd77cd5b10e84300ca16feb6f14c7be402b9a86"
     }
   ],
   "logs": {
@@ -107,6 +115,15 @@
       "lines": 670,
       "gzip_bytes": null,
       "cutId": "54bd1e36c1133907527098817d058d91f09a218837e7ed80de91a8d3aa1ba21b",
+      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
+      "generation": 1
+    },
+    "f29981a6bf6ed1c6b8d4444c9dd77cd5b10e84300ca16feb6f14c7be402b9a86": {
+      "url": null,
+      "bytes": 1011251,
+      "lines": 689,
+      "gzip_bytes": null,
+      "cutId": "4d71a210dd0e79468cc579a0fcba184bfb16449c58e8724c888e89c2e9622ff9",
       "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
       "generation": 1
     }
