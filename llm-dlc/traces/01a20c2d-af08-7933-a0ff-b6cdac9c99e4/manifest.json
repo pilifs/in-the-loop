@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-14T20:58:26.279Z",
-  "duration_seconds": 1781255,
+  "ended": "2026-12-15T00:06:20.661Z",
+  "duration_seconds": 1792530,
   "stats": {
-    "turns": 103,
-    "api_calls": 15279,
-    "tool_calls": 36952,
-    "tool_errors": 777,
+    "turns": 104,
+    "api_calls": 15331,
+    "tool_calls": 37052,
+    "tool_errors": 778,
     "compactions": 66,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 22520211,
-      "output_tokens": 8656269,
-      "cache_read_input_tokens": 4251698260,
+      "input_tokens": 22692841,
+      "output_tokens": 8679542,
+      "cache_read_input_tokens": 4260973848,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 20029,
-    "exec": 14496,
+    "Bash": 20077,
+    "exec": 14548,
     "apply_patch": 1876,
     "wait": 360,
     "sleep": 127,
@@ -2002,24 +2002,24 @@
     {
       "index": 66,
       "started": "2026-12-14T20:56:23.691Z",
-      "ended": "2026-12-14T20:58:26.279Z",
-      "turns": 1,
-      "api_calls": 8,
+      "ended": "2026-12-15T00:06:20.661Z",
+      "turns": 2,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 58118,
-        "output_tokens": 4171,
-        "cache_read_input_tokens": 419339,
+        "input_tokens": 230748,
+        "output_tokens": 27444,
+        "cache_read_input_tokens": 9694927,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 67363
+      "peak_context_tokens": 241643
     }
   ],
   "log": {
-    "sha256": "310451f0ea8cc46298131dd65bd4271bef2a72329e832c170b325b9d0601166f",
-    "bytes": 185667996,
-    "lines": 121420,
+    "sha256": "4958f6e4c4321c3df17f1710744b48ba509ba77f5a5444a53abdd5239983cff1",
+    "bytes": 187193321,
+    "lines": 121803,
     "gzip_bytes": null,
-    "cutId": "74c73282fa370718c686b19961cabfd4c92ffce9cb05c749875eefe086de1990",
+    "cutId": "5f4af39571596f7bb46c39073db1eeb7e415a0b8448691d044686f7729bf60cc",
     "generation": 1,
     "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4"
   },
@@ -9123,6 +9123,14 @@
       "summary": "Expand the ten spring-04-batch cases and pin them again with their tools (verification pending)",
       "body": "expand read each pin from the spring-batch mirror: J01-J08 build with Maven (wrapper 3.8.6 for J01, 3.9.9 for the others) on Temurin 21.0.13, and J09-J10 with the older root Gradle build (6.0.1 and 4.10.3) on Temurin 8u512, set by the case because their build names no toolchain. Each case's task is the template's landed-tests at tests-run with the runtime closure of its module. J02 keeps spring-batch-core alone (the brief leaves its sample change out of the claims). J06, whose landing added no test, names three JSON reader test classes. J09 also resolves the propdeps optional configuration for Jackson 2.10.1. The Gradle cases' door also asks repo.spring.io/plugins-release and /release, which their build.gradle names. Seven judgment calls record why. The second pin job of batch spring-04-batch-pin pins the JDKs and build tool distributions.",
       "log_sha256": "310451f0ea8cc46298131dd65bd4271bef2a72329e832c170b325b9d0601166f"
+    },
+    {
+      "change_id": "vurxruvrnzluqmqlmqmmsqyzlyvsnlwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare two pinned Batch reader builds (verification pending)",
+      "body": "Both old Gradle roots stop at the Spring IO plugin. Keep those attempts and ask for a smaller build of the reader entry classes and their transitive Batch sources at each pin. Use each pinned Gradle to resolve the selected dependencies alone. Record the J09 Spring Core 5.2.4.RELEASE substitution, the module resources and the limits of both javac 8 builds.\n\nThe task check passed. The manifest dry run and submission added two jobs and retained the ten existing rows. Checked the four version declarations and all 835 affected tests passed in 39 suites. The new jobs are 20261214-210208-spring-04-batch-j09-reader-sources-db608960 and 20261214-210208-spring-04-batch-j10-reader-sources-172f8e5b.",
+      "log_sha256": "4958f6e4c4321c3df17f1710744b48ba509ba77f5a5444a53abdd5239983cff1"
     }
   ],
   "logs": {
@@ -12319,6 +12327,15 @@
       "lines": 121420,
       "gzip_bytes": null,
       "cutId": "74c73282fa370718c686b19961cabfd4c92ffce9cb05c749875eefe086de1990",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "4958f6e4c4321c3df17f1710744b48ba509ba77f5a5444a53abdd5239983cff1": {
+      "url": null,
+      "bytes": 187193321,
+      "lines": 121803,
+      "gzip_bytes": null,
+      "cutId": "5f4af39571596f7bb46c39073db1eeb7e415a0b8448691d044686f7729bf60cc",
       "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
       "generation": 1
     }

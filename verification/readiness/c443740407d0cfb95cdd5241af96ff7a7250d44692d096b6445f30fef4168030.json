@@ -1,0 +1,105 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign, as in spring-02-web and spring-03-boot: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the build tool's distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "SPRING04_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "J09 · Compile pinned reader sources and their transitive Batch dependencies with javac 8",
+  "consumer": "J09",
+  "describes": {
+    "batch": "spring-04-batch",
+    "case": "J09",
+    "project": "https://github.com/spring-projects/spring-batch.git",
+    "pullRequest": "https://github.com/spring-projects/spring-batch/pull/3682",
+    "revisions": {
+      "parent": "0ecc0521908a9892e4e18e09cee20dfd20580871",
+      "fix": "b9fa9c37867829762e61e499c1d16a20b1c9e9c9"
+    },
+    "task": "reader-sources",
+    "jdk": "jdk-1.8.0_512",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "build": "JDK 8 reader source subset, module resources and Gradle-resolved external dependencies only",
+    "entrySources": [
+      "json/JsonItemReader",
+      "json/JacksonJsonObjectReader"
+    ],
+    "dependencies": [
+      "org.springframework:spring-core:5.2.4.RELEASE",
+      "com.fasterxml.jackson.core:jackson-databind:2.10.1"
+    ],
+    "excludes": "Full Gradle build, its plugins and upstream tests. No external Batch classes.",
+    "adapterSha256": "a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b",
+    "caseTaskSha256": "5c4e9746feda22685ee248f817f925c43a63bb7e35be5026064b9674269c2951",
+    "specSha256": "6050cfebf05304ae8e2d95d39fb1c93296150a00c430cb71c444aa6f945b25d6"
+  },
+  "level": "builds",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/spring-batch.git",
+    {
+      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
+      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-6.0.1-all.zip",
+      "url": "https://services.gradle.org/distributions/gradle-6.0.1-all.zip",
+      "sha256": "6f6cfdbb12a577c3845522a1c7fbfe1295ea05d87edabedd4e23fd2bf02b88b1"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/spring-04-batch/input-lock.json",
+    "entries": [
+      "revision:spring-batch@0ecc0521908a9892e4e18e09cee20dfd20580871",
+      "revision:spring-batch@b9fa9c37867829762e61e499c1d16a20b1c9e9c9",
+      "tool:gradle-6.0.1-all",
+      "tool:jdk-1.8.0_512"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J09.json fix a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b"
+      },
+      {
+        "name": "parent",
+        "run": "python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J09.json parent a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b"
+      }
+    ],
+    "timeout": 900,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "duration": "3m",
+    "memory": "2G"
+  },
+  "requestedBy": {
+    "missing": "The original build requires spring-io-plugin 0.0.5.RELEASE. The release matcher did not reach candidate comparison. Compile the exact reader source closure separately to test the bounded public histories.",
+    "askedBy": "Spring Batch domain (Codex)"
+  }
+}
