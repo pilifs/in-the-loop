@@ -65,12 +65,14 @@ def replay(queue, added, started, invoke, outcome):
     def is_alive(pid):
         return loop_alive if pid == loop_pid else alive(pid)
 
+    # The simulated workspace has a valid committed parent but no jj repository.
     seen = {}
     with patch.object(queue, "now", return_value=started["time"]), patch.object(queue, "who", return_value=started["by"]), \
             patch.object(single_run.conductor, "now", return_value=started["time"]), \
             patch.object(single_run.uuid, "uuid4", return_value=uuid.UUID(started["session"])), \
             patch.object(queue, "commit"), patch.object(queue, "onto_line", return_value="replay workspace"), \
             patch.object(single_run.run_common, "workspaces", return_value={queue.DEFAULTS["workspace"]: root}), \
+            patch.object(single_run.run_common, "working_parents", return_value=["a" * 40]), \
             patch.object(single_run.run_common, "detached", detach), patch.object(single_run.run_common, "alive", is_alive):
         if outcome != "uninterrupted":
             process = multiprocessing.get_context("fork").Process(target=interrupt_next, args=(queue, root, run.name))

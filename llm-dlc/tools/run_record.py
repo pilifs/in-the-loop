@@ -258,21 +258,45 @@ def setup_record_owed(data: dict, root: Path) -> dict | None:
     return None
 
 
+def _review_span(text: str) -> tuple[int, int] | None:
+    """Match a single review section, ignoring example headings inside Markdown fences."""
+    start = fence = None
+    offset = 0
+    for line in text.splitlines(keepends=True):
+        stripped = line.lstrip()
+        if fence:
+            if stripped.startswith(fence) and not stripped.rstrip().strip(fence[0]):
+                fence = None
+        elif block := re.match(r"^(`{3,}|~{3,})", stripped):
+            fence = block.group(1)
+        elif start is not None and (re.match(r"^#{1,2}(?:[ \t]|$)", line) or line.startswith("<!-- durable-brief:")):
+            return start, offset
+        elif start is None and line.rstrip() == REVIEW_SECTION:
+            start = offset
+        offset += len(line)
+    return None if start is None else (start, len(text))
+
+
+def outside_review_notes(text: str) -> str:
+    if span := _review_span(text):
+        text = text[:span[0]] + text[span[1]:]
+    return text.rstrip()
+
+
 def review_notes_of(text: str) -> str | None:
-    """The fixer's REVIEW_SECTION section in a brief, from its heading to the next H1/H2 heading or EOF."""
-    m = re.search(rf"^{re.escape(REVIEW_SECTION)}[ \t]*$.*?(?=^#{{1,2}} |\Z)", text, flags=re.M | re.S)
-    if not m:
-        return None
-    found = m.group(0).rstrip()
-    return None if found.strip() == REVIEW_SECTION else found
+    """Read the same section the dispatcher compares and the watcher mirrors."""
+    if span := _review_span(text):
+        found = text[slice(*span)].rstrip()
+        if found != REVIEW_SECTION:
+            return found
+    return None
 
 
 def with_review_notes(text: str, section: str) -> str:
-    """TEXT with SECTION replacing an existing REVIEW_SECTION section, or appended cleanly at the end."""
-    m = re.search(rf"^{re.escape(REVIEW_SECTION)}[ \t]*$.*?(?=^#{{1,2}} |\Z)", text, flags=re.M | re.S)
-    if m:
-        old = m.group(0).rstrip()
-        return text.replace(old, section.rstrip(), 1)
+    """Replace just the matched section, leaving fenced examples and later sections intact."""
+    if span := _review_span(text):
+        end = span[0] + len(text[slice(*span)].rstrip())
+        return text[:span[0]] + section.rstrip() + text[end:]
     return text.rstrip() + "\n\n" + section.rstrip() + "\n"
 
 

@@ -3,7 +3,7 @@
 
 Supports:
   inspect, diff, preview-migrate, export, amend, adopt-defaults, rebind,
-  portability, import-preview, deliver, sync-entry
+  portability, import-preview, review-notes, deliver, sync-entry
 
 Available standalone (`python3 llm-dlc/tools/brief_records.py ...`) or as
 `python3 llm-dlc/tools/brief_queue.py brief ...`.
@@ -35,6 +35,7 @@ import session_costs
 import single_run
 
 REPO = Path(__file__).resolve().parents[2]
+FINAL_WARNING = "The final pass by the original domain agent could not complete."
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 
 
@@ -186,6 +187,13 @@ def _parse_loop_record_header(path: Path) -> dict:
     return out
 
 
+def _session_rule(phase: str, settings: dict) -> str:
+    # The final pass uses the session bound at domain launch, even for session=new.
+    if phase == "final":
+        return "fixed"
+    return settings.get("session" if phase == "domain" else f"{phase}Session", "previous")
+
+
 def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict], list[dict]]:
     """Collect per-phase, per-attempt runs and runtime bindings from watch.json, turns.jsonl, and attempts."""
     runs_out: list[dict] = []
@@ -195,7 +203,7 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
     landed_map = entry.get("landed") or {}
     wb = entry.get("wholeBrief") or {}
 
-    for phase in ("generate", "setup", "domain", "review"):
+    for phase in queue_state.PHASES:
         run_name = runs_map.get(phase)
         if not run_name:
             continue
@@ -215,16 +223,19 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
         attempts_given = _attempt_receipts(home, folder, session_id)
         spent = session_costs.spent(run_obj.dir) if run_obj.dir.is_dir() else None
         legs = wdata.get("legs") or []
+        selection = _session_rule(phase, entry.get("settings") or {})
         if not legs:
             # Missing watch.json or pre-leg run: preserve what we know and label unknown parts
-            state = "completed" if f"{phase}-land" in (entry.get("done") or []) else "unknown-historical"
+            land_step = "domain-land" if phase in ("review", "final") else f"{phase}-land"
+            is_landed = land_step in (entry.get("done") or [])
+            state = "completed" if is_landed else "unknown-historical"
             bindings_out.append({
                 "phase": phase,
                 "attempt": 1,
                 "state": state,
                 "definitionSha256": rw.get("definitionSha256"),
                 "revision": rw.get("briefRevision"),
-                "selectionRule": (entry.get("settings") or {}).get("session" if phase == "domain" else f"{phase}Session", "previous"),
+                "selectionRule": selection,
                 "bindingPoint": "phase-start",
                 "run": run_name,
                 "client": client,
@@ -240,7 +251,7 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
                 "phase": phase,
                 "attempt": 1,
                 "attemptKind": "original",
-                "status": "established" if f"{phase}-land" in (entry.get("done") or []) else "unknown",
+                "status": "established" if is_landed else "unknown",
                 "definitionSha256": rw.get("definitionSha256"),
                 "briefRevision": rw.get("briefRevision"),
                 "client": client,
@@ -300,13 +311,12 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
             if binding_info and binding_info.get("bindingFile"):
                 receipts.append(binding_info["bindingFile"])
 
-            sel_key = "session" if phase == "domain" else f"{phase}Session"
             handover_info = entry.get("handover") if phase == "domain" else (entry.get("reviewHandover") if phase == "review" else None)
             bindings_out.append({
                 "phase": phase,
                 "attempt": idx,
                 "state": b_state,
-                "selectionRule": (entry.get("settings") or {}).get(sel_key, "previous"),
+                "selectionRule": selection,
                 "bindingPoint": "attempt-launch" if idx > 1 else "phase-start",
                 "run": run_name,
                 "client": leg_client,
@@ -510,12 +520,17 @@ def _collect_results_evidence(root: Path, copy_path: str | None, entry: dict | N
     result_rev = None
     pub_state = "pending-publication"
 
+    final_status = ((entry or {}).get("finalNote") or {}).get("status")
+    if final_status == "warning":
+        caveats.append(FINAL_WARNING)
     if entry:
         est = entry.get("state")
         if est == "done":
             status = "completed"
             pub_state = "published"
-        elif est in ("domain", "setup", "generate", "review"):
+        elif final_status == "pending":
+            status = "blocked"
+        elif est in queue_state.PHASES:
             status = "running"
         elif est == "removed":
             status = "withdrawn"
@@ -639,7 +654,11 @@ def _collect_results_evidence(root: Path, copy_path: str | None, entry: dict | N
         last = runs[-1]
         prof = f"{last.get('client') or '?'} / {last.get('model') or '?'} {last.get('effort') or '?'}"
         base_tok = f" at `{last['baseRevision'][:12]}`" if last.get("baseRevision") else ""
-        if status == "running":
+        if status == "blocked" and final_status == "pending":
+            summary = "The original domain agent’s final pass is pending."
+        elif status == "completed" and final_status == "warning":
+            summary = "The brief landed with a warning on the final pass."
+        elif status == "running":
             summary = f"In progress: `{last.get('phase')}` attempt {last.get('attempt', 1)} running ({prof}{base_tok}); results page pending."
         elif status == "completed":
             summary = f"Completed `{last.get('phase')}` attempt {last.get('attempt', 1)} ({prof}); results page not separately committed."
@@ -1026,7 +1045,7 @@ def record_launch_on_file(root: Path, entry: dict, phase: str, run_name: str, ra
             "phase": phase,
             "attempt": attempt,
             "state": "running",
-            "selectionRule": "new" if phase == "setup" else settings.get("session" if phase == "domain" else f"{phase}Session", "previous"),
+            "selectionRule": "new" if phase == "setup" else _session_rule(phase, settings),
             "bindingPoint": "phase-start",
             "definitionSha256": consumed,
             "revision": revision,
@@ -1137,6 +1156,7 @@ def record_landing_on_file(root: Path, entry: dict, phase: str, run_name: str, l
     })
     ch3 = False
     if phase == "domain":
+        warning = (entry.get("finalNote") or {}).get("status") == "warning"
         doc, ch3 = durable_brief.deliver_event(doc, {
             "eventId": f"land-res-{ev_key}",
             "kind": "result-recorded",
@@ -1144,7 +1164,8 @@ def record_landing_on_file(root: Path, entry: dict, phase: str, run_name: str, l
             "actor": "brief_queue.py",
             "reason": f"Landed {run_name} at {landed_commit or 'HEAD'}",
             "payload": {
-                "status": "failed" if failed else "completed",
+                "status": "failed" if failed else "completed-with-caveats" if warning else "completed",
+                **({"caveats": [FINAL_WARNING]} if warning else {}),
                 "summary": f"Domain run {run_name} landed at {landed_commit or 'current line'}.",
                 "consumedDefinitionSha256": consumed,
                 "consumedRevision": revision,
@@ -1164,24 +1185,7 @@ def record_review_notes_on_file(path: Path, review_run: str, notes: str, *, at: 
     if not durable_brief.is_durable_text(raw):
         return False
     doc = durable_brief.parse(raw, strict=True)
-    digest = durable_brief.sha256_bytes(notes.encode("utf-8"))
-    stamp = at or durable_brief.now_utc()
-    doc, changed = durable_brief.deliver_event(doc, {
-        "eventId": f"review-notes-{review_run}-{digest[:12]}",
-        "kind": "annotation",
-        "at": stamp,
-        "actor": review_run,
-        "changelogKind": "review-notes",
-        "affected": ["annotations.reviewNotes"],
-        "reason": f"Recorded pre-landing review & fixer notes from {review_run}",
-        "eventRef": review_run,
-        "payload": {
-            "kind": "review-notes",
-            "reviewRun": review_run,
-            "sha256": digest,
-            "text": notes,
-        },
-    })
+    doc, changed = durable_brief.add_review_notes(doc, review_run, notes, at or durable_brief.now_utc())
     if changed:
         durable_brief.write_atomic(path, doc["raw"])
     return changed
@@ -1271,6 +1275,11 @@ def parser(sub) -> None:
         pt.add_argument("--queue-root", type=Path)
         pt.add_argument("--json", action="store_true")
 
+    notes = bp.add_parser("review-notes", help="add the reviewer's Markdown section from stdin to the delivery ledger")
+    notes.add_argument("file", type=Path)
+    notes.add_argument("--run", required=True, help="the reviewer run name")
+    notes.add_argument("--json", action="store_true")
+
     dv = bp.add_parser("deliver", help="idempotently deliver a runtime/result/changelog JSON event into a durable brief")
     dv.add_argument("file", type=Path)
     dv.add_argument("--event", type=Path, required=True)
@@ -1316,6 +1325,8 @@ def _format_inspect_text(doc: dict) -> str:
             lines.append(f"  {pname:8s}  {pdoc.get('client')} / {pdoc.get('model')} ({pdoc.get('effort')}) · session={pdoc.get('session')}")
         else:
             lines.append(f"  {pname:8s}  inactive")
+    if final := next((r for r in reversed(doc["delivery"].get("runs") or []) if r.get("phase") == "final"), None):
+        lines.append(f"  final     {final.get('runId')} · original domain session · {final.get('status')}")
     lines.append(f"runs:             {len(doc['delivery'].get('runs') or [])} · changelog entries: {len(doc['delivery'].get('changelog') or [])}")
     lines.append(f"results:          {res.get('status')} — {res.get('summary')}")
     return "\n".join(lines)
@@ -1565,6 +1576,15 @@ def execute(root: Path, args: argparse.Namespace) -> dict:
             for m in result["missingPrerequisites"]:
                 print(f"  MISSING [{m['kind']}] ({m['phase']}): {m['detail']} -> {m['rebindHint']}")
         return result
+
+    if op == "review-notes":
+        src = root / args.file.expanduser()
+        if not run_record.NAME.fullmatch(args.run) or not durable_brief.is_durable_text(src.read_text()):
+            raise durable_brief.Problem("review-notes needs a durable brief and a reviewer run name")
+        notes = sys.stdin.read().strip()
+        if run_record.review_notes_of(notes) != notes:
+            raise durable_brief.Problem(f"provide one nonempty {run_record.REVIEW_SECTION} section on stdin")
+        return {"reviewRun": args.run, "applied": record_review_notes_on_file(src, args.run, notes)}
 
     if op == "deliver":
         src = args.file.expanduser()

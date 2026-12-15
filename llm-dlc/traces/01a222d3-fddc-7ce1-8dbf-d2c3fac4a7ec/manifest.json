@@ -13,33 +13,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-15T07:56:06.584Z",
-  "duration_seconds": 1440617,
+  "ended": "2026-12-15T08:42:18.166Z",
+  "duration_seconds": 1443388,
   "stats": {
-    "turns": 112,
-    "api_calls": 5634,
-    "tool_calls": 10998,
-    "tool_errors": 246,
+    "turns": 113,
+    "api_calls": 5757,
+    "tool_calls": 11237,
+    "tool_errors": 249,
     "compactions": 13,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 12973254,
-      "output_tokens": 2147022,
-      "cache_read_input_tokens": 1660149585,
+      "input_tokens": 13046402,
+      "output_tokens": 2172458,
+      "cache_read_input_tokens": 1716300906,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5503,
-    "exec": 5162,
+    "Bash": 5621,
+    "exec": 5281,
     "wait": 167,
     "apply_patch": 49,
     "send_message": 45,
     "followup_task": 23,
-    "spawn_agent": 19,
+    "spawn_agent": 20,
     "request_user_input_async": 11,
-    "sleep": 10,
-    "send_message_to_user_async": 9
+    "send_message_to_user_async": 10,
+    "sleep": 10
   },
   "files_touched": [
     "llm-dlc/tools/redaction_rules.py",
@@ -267,24 +267,24 @@
     {
       "index": 13,
       "started": "2026-12-15T04:42:14.399Z",
-      "ended": "2026-12-15T07:56:06.584Z",
-      "turns": 5,
-      "api_calls": 391,
+      "ended": "2026-12-15T08:42:18.166Z",
+      "turns": 6,
+      "api_calls": 514,
       "usage": {
-        "input_tokens": 793978,
-        "output_tokens": 87934,
-        "cache_read_input_tokens": 103759397,
+        "input_tokens": 867126,
+        "output_tokens": 113370,
+        "cache_read_input_tokens": 159910718,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 417029
+      "peak_context_tokens": 488466
     }
   ],
   "log": {
-    "sha256": "944c690ba6dd669caabf39f0da0fc1b6f109ded81b0431fa7510d69cf1ab7f1f",
-    "bytes": 60398558,
-    "lines": 42856,
+    "sha256": "35167970291c7f34a6ea9cdc6b4d126e5d629c21ac38e1d7dd257d370f432542",
+    "bytes": 61144792,
+    "lines": 43833,
     "gzip_bytes": null,
-    "cutId": "3fa8aaf67b44fb11b18e248db0dfe0866d54ceb8d896a8d580ed54b223d22a74",
+    "cutId": "feaf5e368866c540403f6c9f2e2d673378472f033c15142499b169d9ea1537a2",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7611,6 +7611,14 @@
       "log_sha256": "885e060be5d9b6f32990a93d2a0ade7ecff905506e0a6107f441ef32aa19c92a"
     },
     {
+      "change_id": "myopwsxowplypprzzwnlrulmpwptuqpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return review fixes to the original domain session before landing",
+      "body": "Give the implementing conversation one final cycle in its private workspace when a reviewer changes the work. Skip notes and generated traces alone. Pin both completed controllers and the reviewed head, preserve incomplete edits, and warn and land the clean commits if the session is unavailable or the turn fails. Keep uncertain launches and changed heads pending for reconciliation.\n\nKeep older private queue readers compatible, expose the final run in reports and document the watcher handover. All 150 changed-test suites passed without retry with 2,624 tests executed. Replayed 905 queue transitions without differences and exercised isolated writer recovery, conversation binding and previous-reader compatibility. The test cost lint and retirement checks passed.",
+      "log_sha256": "a822adf60393ac62df6c3d73b70ce3a9e208fbaba3aca16ddfce546b28519676"
+    },
+    {
       "change_id": "zouzwtyzqsqtsztmkpqtntkzzqlvvqsr",
       "commit_id": null,
       "immutable": false,
@@ -7643,6 +7651,14 @@
       "log_sha256": "5d6e95f7b1bb64c45f7de7cf881bed4c94889a77f7015ccbee4f63225fd04d5e"
     },
     {
+      "change_id": "unzlnltuplqrtovmyxkklvpszmuupwvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete the private review handoff on the updated Factory line",
+      "body": "Keep the reviewed workflow and the current publication guard together. Match each resumed turn to the actual original conversation, leave interrupted controller exits recoverable, and count only substantive fixes for the final pass. Replay exact durable review annotations and use the same fenced Markdown boundaries when deciding whether to return and when mirroring notes.\n\nThe merge tool combined both session manifests. Verified both parent log inventories and change IDs, replayed 905 transitions without differences, and checked the matching Viewer on synthetic Factory data. The changed run passed 152 of 154 suites, including all review, controller and Viewer tests. The other two exposed a cached miss on the starting line and a race counting completed jobs as running. Those repairs are separate.",
+      "log_sha256": "d13c0e14d91efc7af2835c3c376d9b85d3c6110903f264a62d97432b2302ca28"
+    },
+    {
       "change_id": "osuokqpzxsyryormmsmvzvmxptwskovv",
       "commit_id": null,
       "immutable": false,
@@ -7657,6 +7673,22 @@
       "summary": "Add structured SNAPSHOT drift reporting and on-demand setup.py fallback --rebuild (Slice 4.2)",
       "body": "Detect external -SNAPSHOT parents, properties, and dependencies in template.declared_snapshots() and record them on task.describes.snapshots (excluding the module's own version). Add readiness.snapshot_drift() to extract timestamped Maven snapshot modules and compute driftDays/maxDriftDays against the fix commit timestamp in readiness receipts and setup records (flagging >=7 day drift under mayNot), while also keeping setup.record() from treating retained artifacts trees as rebuilt-inputs. Add on-demand setup.py fallback REQUEST --rebuild CASE [--source/--branch/--version/--tool/--why] reading profile.inputRepositories and declared snapshots to emit validated case.rebuild entries and judgments. Verified with jobs/test_template.py, jobs/test_setup.py, jobs.test_readiness.DownloadPhaseCapacityTest, llm-dlc/tools/test_architecture.py (76 tests), and test_costs.py lint.",
       "log_sha256": "944c690ba6dd669caabf39f0da0fc1b6f109ded81b0431fa7510d69cf1ab7f1f"
+    },
+    {
+      "change_id": "nqmkzqsmnskozxttuysswuktukuwnuro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the queue-read fix with the private domain review handoff",
+      "body": "Keep early setup's explicit start revision and root-parent validation, and leave the private workspace at its reviewed head during the final pass. The integration parent includes b59927c51730 and its subsequent inventory and metrics renders. The manifest resolver preserved both sessions' log and change histories.\n\nOf 154 selected suites, 152 passed initially. The two remaining fixtures now supply the simulated workspace parent and follow the current rebuild signature. Both suites passed on rerun. Also checked explicit and ticketed startup, permit retention, all 25 workflow replays and 905 queue transitions.",
+      "log_sha256": "4b4498cfa282fdf0ce31e992e231b10a1b657be21b9e377bac27527d32e062dd"
+    },
+    {
+      "change_id": "nryottytqttmmqxywpxqtutynkozqqqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the setup wait gate into the final domain handoff",
+      "body": "Carry the reviewed queue-read repair forward through 13261c5375. Preserve explicit setup revision selection, setup permits and batch settlement checks, job draining and wait summaries. Preserve the private workspace and final controller when review changes return to the author. Classify --force as a one-attempt setup wait override.\n\nVerified early setup and final review selection, eight focused launch and landing checks, 905 replayed queue transitions, and the rendered test-cost inventory. The first changed-test pass caught the missing flag classification. Reran the selected tests with retries disabled after registering it.",
+      "log_sha256": "35167970291c7f34a6ea9cdc6b4d126e5d629c21ac38e1d7dd257d370f432542"
     }
   ],
   "logs": {
@@ -9253,6 +9285,15 @@
       "gzip_bytes": 7421813,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/a7d84a30a3a8207173c1585a3ec8dc5ab901cc38cfe5429ab4536e9f84049a7a.jsonl.gz"
     },
+    "a822adf60393ac62df6c3d73b70ce3a9e208fbaba3aca16ddfce546b28519676": {
+      "bytes": 58760483,
+      "lines": 41261,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bed0768108559ef3abeda7feb256aaef9fb1ccf59cb41144aa39968b4764f73a",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
     "a8310fcdcd73966db088de6ace2cd58764ecf13b5ec46449a0e9a1a1f0e9e4b0": {
       "bytes": 16713579,
       "lines": 7746,
@@ -9709,6 +9750,15 @@
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     },
+    "d13c0e14d91efc7af2835c3c376d9b85d3c6110903f264a62d97432b2302ca28": {
+      "bytes": 59938512,
+      "lines": 42163,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9189cee7abf6edcd53173e907c5737167901da9bff1013c8e350cd31601ef01d",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
     "d16564e76b9b0879ad00d98c93fa2277958eff4b20e6bcc7bb8c26ac360553f4": {
       "bytes": 49194031,
       "lines": 22273,
@@ -10138,6 +10188,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "b71b9f297235b1e689046bbb584f315a4b1f1172d9a4a9fb85f218df88ce01b7",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "4b4498cfa282fdf0ce31e992e231b10a1b657be21b9e377bac27527d32e062dd": {
+      "url": null,
+      "bytes": 60709567,
+      "lines": 43150,
+      "gzip_bytes": null,
+      "cutId": "ca11dd1f634a31d1c84b1cb698b2ff131f30fba3ab50d606af22b66402ededbd",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "35167970291c7f34a6ea9cdc6b4d126e5d629c21ac38e1d7dd257d370f432542": {
+      "url": null,
+      "bytes": 61144792,
+      "lines": 43833,
+      "gzip_bytes": null,
+      "cutId": "feaf5e368866c540403f6c9f2e2d673378472f033c15142499b169d9ea1537a2",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }
