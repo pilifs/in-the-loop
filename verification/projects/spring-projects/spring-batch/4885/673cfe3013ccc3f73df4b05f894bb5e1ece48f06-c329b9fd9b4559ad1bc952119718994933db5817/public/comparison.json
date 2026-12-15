@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-batch/pull/4885",
+  "revisions": {
+    "parent": "673cfe3013ccc3f73df4b05f894bb5e1ece48f06",
+    "fix": "c329b9fd9b4559ad1bc952119718994933db5817"
+  },
+  "entry": "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder",
+  "questions": [
+    {
+      "id": "J04.1",
+      "role": "Intent",
+      "basis": "Issue #4757 reports the ignored mapper. The two possible mappings deliberately disagree.",
+      "deployment": "pins",
+      "control": "J04.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        },
+        "fix": {
+          "return": "[build threw java.lang.IllegalStateException(Either a TargetType or FieldSetMapper can be set, can't be both.), cause=null]"
+        }
+      },
+      "args": [
+        "targetFirst"
+      ],
+      "history": "Configure both options in the stated order.",
+      "prediction": "Build and read `Row(\"A\")`, then `null` → `IllegalStateException` at build identifying the two conflicting options. Zero custom calls on both.",
+      "refutation": "The merge builds, rejects only when reading, or reports a tokenizer error."
+    },
+    {
+      "id": "J04.2",
+      "role": "Variation",
+      "basis": "The ambiguity depends on which options are present.",
+      "deployment": "pins",
+      "control": "J04.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        },
+        "fix": {
+          "return": "[build threw java.lang.IllegalStateException(Either a TargetType or FieldSetMapper can be set, can't be both.), cause=null]"
+        }
+      },
+      "args": [
+        "customFirst"
+      ],
+      "history": "Reverse only the two mapping setter calls.",
+      "prediction": "Same `Row(\"A\")`, then `null` → same build failure, with zero custom calls.",
+      "refutation": "Reversing the setters allows the merge to build or calls the custom mapper on the parent."
+    },
+    {
+      "id": "J04.3",
+      "role": "Control",
+      "basis": "The single token names the sole record component.",
+      "deployment": "pins",
+      "control": "J04.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        },
+        "fix": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        }
+      },
+      "args": [
+        "target"
+      ],
+      "history": "Omit the custom mapper.",
+      "prediction": "Both build, return `Row(\"A\")` and reach EOF.",
+      "refutation": "A false conflict or missing value."
+    },
+    {
+      "id": "J04.4",
+      "role": "Challenge",
+      "basis": "A sole explicit mapper controls every data line. Its distinct value identifies the active path.",
+      "deployment": "pins",
+      "control": "J04.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, custom=A, item=Row[value=custom], EOF, close]"
+        },
+        "fix": {
+          "return": "[build, open, token=A, custom=A, item=Row[value=custom], EOF, close]"
+        }
+      },
+      "args": [
+        "custom"
+      ],
+      "history": "Keep the custom mapper alone and count calls through EOF.",
+      "prediction": "Both build, return `Row(\"custom\")`, then `null`, and invoke the mapper exactly once.",
+      "refutation": "A silent fallback to the raw value or an extra invocation at EOF."
+    }
+  ]
+}

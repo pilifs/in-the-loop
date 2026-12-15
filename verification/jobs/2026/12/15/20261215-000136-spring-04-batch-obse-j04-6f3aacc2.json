@@ -1,0 +1,74 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-000136-spring-04-batch-obse-j04-6f3aacc2",
+  "title": "Spring Batch #4885 · Reject ambiguous flat-file mapping at build time",
+  "description": "Run 4 J04 histories on both pinned deployments in fresh JVMs, with the same caller classes. One ASCII line in UTF-8 and one named field. Record the first failing phase. No whole-line mapper. Other mapping modes remain open. Both pins run with Spring 7.0.0-SNAPSHOT from 20251113.091409-1122.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-spring-batch-4885-2773e7fc4d57",
+  "batch": {
+    "id": "spring-04-batch-observations",
+    "row": "j04",
+    "work": "6f3aacc21f202a502939cbfcb23d25f7dd0496c5b579534e9c788d2020f89195"
+  },
+  "submitted": {
+    "at": "2026-12-15T00:01:36Z"
+  },
+  "needs": [
+    {
+      "readiness": "0ee8f651fa2212bdedd3af047f28c1e2ebbadcbc8bfd13352dfaba9ae4606411"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-batch/4885/673cfe3013ccc3f73df4b05f894bb5e1ece48f06-c329b9fd9b4559ad1bc952119718994933db5817 b3cc5dedfd83178f3f00388ded5f59fec3c35b6411413e364be83ef407fa066d",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-batch/4885/673cfe3013ccc3f73df4b05f894bb5e1ece48f06-c329b9fd9b4559ad1bc952119718994933db5817/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/spring-projects/spring-batch/4885/673cfe3013ccc3f73df4b05f894bb5e1ece48f06-c329b9fd9b4559ad1bc952119718994933db5817",
+    "key": "b3cc5dedfd83178f3f00388ded5f59fec3c35b6411413e364be83ef407fa066d",
+    "inputs": {
+      "verification/projects/spring-projects/spring-batch/4885/673cfe3013ccc3f73df4b05f894bb5e1ece48f06-c329b9fd9b4559ad1bc952119718994933db5817/comparison.json": "f6ba7eadcfa2b78bfc08f8b219b1c5eb560fbf29b77d4c2bd319ab3f74cc0328",
+      "verification/projects/spring-projects/spring-batch/4885/673cfe3013ccc3f73df4b05f894bb5e1ece48f06-c329b9fd9b4559ad1bc952119718994933db5817/plan.json": "e7a3b802671fa4624700d3ed1b94ca9c81897e1e1e57ab11d8183f55d53bf4b4",
+      "verification/projects/spring-projects/spring-batch/4885/673cfe3013ccc3f73df4b05f894bb5e1ece48f06-c329b9fd9b4559ad1bc952119718994933db5817/handoff.json": "a8af5fd59b41b48df04873cc6d595191d358ac76f080d0dff529229586ffe083",
+      "llm-dlc/tools/project_worker.py": "18a44377be151b637fd19d5eeb1c6c9ac57fc2f64e598090bd1ff5332dab9aeb",
+      "llm-dlc/tools/project_evidence.py": "882de4735a840347dbfdd1418fe6adb092c30e932a390afb75aae73c6b276327",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "44a5754acceab2940f79d0a70c2a139f8423e7d1381945330c07ada2d0e7c85a",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/spring-projects/spring-batch/4885/673cfe3013ccc3f73df4b05f894bb5e1ece48f06-c329b9fd9b4559ad1bc952119718994933db5817/public/comparison.json": "d9e2d2470269219793bd2bda7f4af12b5b819115588fcc1e85056d5fad2a395d",
+      "verification/projects/spring-projects/spring-batch/4885/673cfe3013ccc3f73df4b05f894bb5e1ece48f06-c329b9fd9b4559ad1bc952119718994933db5817/public/runtime.json": "6e6edf22bf273bca5d984775d78b2f0152af87e890934e09032a6658db6441ef",
+      "verification/projects/spring-projects/spring-batch/4885/673cfe3013ccc3f73df4b05f894bb5e1ece48f06-c329b9fd9b4559ad1bc952119718994933db5817/public/caller/LineHistory.java": "e0499adcfb90209d4bab45a427b62cea56e35f5f73cb53aa90e10613fa8a7c8c",
+      "verification/projects/spring-projects/spring-batch/4885/673cfe3013ccc3f73df4b05f894bb5e1ece48f06-c329b9fd9b4559ad1bc952119718994933db5817/public/caller/PublicCaller.java": "d8291375c13f909d08b0202c218b3b1851961a177655934da4cedce9b1820c4f"
+    }
+  },
+  "format": 6
+}

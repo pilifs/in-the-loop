@@ -1,0 +1,144 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5367",
+  "revisions": {
+    "parent": "2dd83d7342fe29e37147ecde4c389dacbdde906c",
+    "fix": "c91b8ac7b34b9738b2aba93ebe28b4024062545b"
+  },
+  "trees": {
+    "parent": "a4cd80acc40c553569f4cc1b00c39488f4042ea5",
+    "fix": "af7da8a25a3ed980f2f67ca2f1f7cffd4b85f859"
+  },
+  "changedFiles": 3,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-e1906849876c",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-batch-core/src/main/java/org/springframework/batch/core/ExitStatus.java",
+          "blob": "1303f854681726510ebd6cb7a5cdb82149e5c7b3",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-core",
+            "type": "jar",
+            "path": "spring-batch-core/pom.xml",
+            "blob": "30777ff31c60a32b6f86e503ff894b5531494a3c"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "spring-batch-core/src/main/java/org/springframework/batch/core/ExitStatus.java",
+          "blob": "0200839a77a619360b5d759859fcb8524a6ee47b",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-core",
+            "type": "jar",
+            "path": "spring-batch-core/pom.xml",
+            "blob": "30777ff31c60a32b6f86e503ff894b5531494a3c"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-e24975dbe866",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-batch-core/src/test/java/org/springframework/batch/core/ExitStatusTests.java",
+          "blob": "17a736d1db107baccb4ab003cfbc414e7c740576",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-core",
+            "type": "jar",
+            "path": "spring-batch-core/pom.xml",
+            "blob": "30777ff31c60a32b6f86e503ff894b5531494a3c"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "spring-batch-core/src/test/java/org/springframework/batch/core/ExitStatusTests.java",
+          "blob": "ab6fa6769e29234217adceaf2a6085544faae234",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-core",
+            "type": "jar",
+            "path": "spring-batch-core/pom.xml",
+            "blob": "30777ff31c60a32b6f86e503ff894b5531494a3c"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-bcf25441d3b9",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-batch-samples/src/main/java/org/springframework/batch/samples/chunking/local/LocalChunkingJobConfiguration.java",
+          "blob": "8032429f442846a1aea5d3672c7168b7ce7fa001",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-samples",
+            "type": "jar",
+            "path": "spring-batch-samples/pom.xml",
+            "blob": "e921c2d9f90155eb78c7ee9805beb0da74f9eadc"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "spring-batch-samples/src/main/java/org/springframework/batch/samples/chunking/local/LocalChunkingJobConfiguration.java",
+          "blob": "0ca3dbbed2842d2a51dc7758e2125a5789acda38",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-samples",
+            "type": "jar",
+            "path": "spring-batch-samples/pom.xml",
+            "blob": "e921c2d9f90155eb78c7ee9805beb0da74f9eadc"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

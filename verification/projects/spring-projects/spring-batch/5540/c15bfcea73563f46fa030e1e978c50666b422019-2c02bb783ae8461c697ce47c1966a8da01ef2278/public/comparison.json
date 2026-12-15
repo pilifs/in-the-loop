@@ -1,0 +1,116 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-batch/pull/5540",
+  "revisions": {
+    "parent": "c15bfcea73563f46fa030e1e978c50666b422019",
+    "fix": "2c02bb783ae8461c697ce47c1966a8da01ef2278"
+  },
+  "entry": "org.springframework.batch.infrastructure.item.database.JpaPagingItemReader",
+  "questions": [
+    {
+      "id": "J07.1",
+      "role": "Intent",
+      "basis": "The reader has acquired no manager. The issue reports the parent wrapper and cause.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException]"
+        },
+        "fix": {
+          "return": "[close=ok]"
+        }
+      },
+      "args": [
+        "idle"
+      ],
+      "history": "Call `close()` without opening.",
+      "prediction": "`ItemStreamException` caused by `NullPointerException` → normal return. No factory or manager calls on either.",
+      "refutation": "The merge allocates a manager, throws or calls a collaborator."
+    },
+    {
+      "id": "J07.2",
+      "role": "Variation",
+      "basis": "A failed creation also leaves no acquired manager.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException]"
+        },
+        "fix": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=ok]"
+        }
+      },
+      "args": [
+        "failed"
+      ],
+      "history": "Insert only a failed `open` before close. The factory throws a unique `IllegalStateException e` on its first call.",
+      "prediction": "Both opens throw `ItemStreamException` caused by `e`. Close fails as above → returns normally. One acquisition attempt and zero manager closes on each.",
+      "refutation": "The merge masks `e`, retries acquisition or fails cleanup."
+    },
+    {
+      "id": "J07.3",
+      "role": "Control",
+      "basis": "A successfully acquired manager must be released.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[create(m1), open=ok, close(m1), close=ok]"
+        },
+        "fix": {
+          "return": "[create(m1), open=ok, close(m1), close=ok]"
+        }
+      },
+      "args": [
+        "ordinary"
+      ],
+      "history": "Open successfully once and close once.",
+      "prediction": "Both return normally with trace `[create(m1),close(m1)]`.",
+      "refutation": "An omitted or duplicate release."
+    },
+    {
+      "id": "J07.4",
+      "role": "Challenge",
+      "basis": "The paging base marks the reader initialized before acquisition. Its close resets that state, making a second open possible.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, open2=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.IllegalStateException]"
+        },
+        "fix": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=ok, create(m2), open2=ok, close(m2), close2=ok]"
+        }
+      },
+      "args": [
+        "retry"
+      ],
+      "history": "After the failed open and cleanup in the variation, retry open on the same reader with the factory now succeeding, then close if opened.",
+      "prediction": "Parent retry fails with `ItemStreamException` caused by `IllegalStateException` before a second factory call → merge acquires and closes `m2` exactly once on attempt two.",
+      "refutation": "Parent can reopen, or merge returns normally from cleanup but rejects the next open."
+    },
+    {
+      "id": "J07.5",
+      "role": "Remaining defect",
+      "basis": "The first acquisition has already been released. A throwing factory cannot assign a successor, and the previously closed reference is still held by the reader.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+        },
+        "fix": {
+          "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+        }
+      },
+      "args": [
+        "reuse"
+      ],
+      "history": "Open successfully and close. On the same initialized reader fail acquisition two with e, then call close again. Both manager proxies accept and record every close.",
+      "prediction": "Predict that both revisions close m1 a second time after the failed reopen. No second manager is acquired. The second open must report e as its cause.",
+      "refutation": "The reader avoids the second close, closes a different manager, loses e or fails the first lifecycle. No inference about a real provider’s reaction to repeated close."
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5050",
+  "revisions": {
+    "parent": "b848638e5798a19d847798891b586908426487b0",
+    "fix": "d6ce9f60c3b89076224ed6ffc016b59bf1547b7e"
+  },
+  "trees": {
+    "parent": "b598f6df5991af63efd46b86a247557f307cb625",
+    "fix": "5ad3f7da79de66ed7ed57062219d179211878113"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-e1906849876c",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-batch-core/src/main/java/org/springframework/batch/core/job/parameters/JobParameter.java",
+          "blob": "30417e60f0a4333fcf00fa4210925745b0151659",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-core",
+            "type": "jar",
+            "path": "spring-batch-core/pom.xml",
+            "blob": "82622db796e45db280568dfad11798852a1be2d1"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "spring-batch-core/src/main/java/org/springframework/batch/core/job/parameters/JobParameter.java",
+          "blob": "ab40f81c172fa828dc3ae13a96ae32215f8c34ad",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-core",
+            "type": "jar",
+            "path": "spring-batch-core/pom.xml",
+            "blob": "82622db796e45db280568dfad11798852a1be2d1"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-e24975dbe866",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-batch-core/src/test/java/org/springframework/batch/core/JobParameterTests.java",
+          "blob": "ce4d22b220da3913667e0cb8fe48a37276c92fcd",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-core",
+            "type": "jar",
+            "path": "spring-batch-core/pom.xml",
+            "blob": "82622db796e45db280568dfad11798852a1be2d1"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "spring-batch-core/src/test/java/org/springframework/batch/core/JobParameterTests.java",
+          "blob": "f8e1bd59e48e09568c1087dd186f4f5b2acdab38",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-core",
+            "type": "jar",
+            "path": "spring-batch-core/pom.xml",
+            "blob": "82622db796e45db280568dfad11798852a1be2d1"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

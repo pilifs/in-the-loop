@@ -1,0 +1,161 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-batch/pull/4885",
+  "revisions": {
+    "parent": "673cfe3013ccc3f73df4b05f894bb5e1ece48f06",
+    "fix": "c329b9fd9b4559ad1bc952119718994933db5817"
+  },
+  "routingSha256": "360673ad26faf4bfde268605a091a2a1cf52faf2c368fc4490e61314e5bd441b",
+  "brief": "llm-dlc/loops/spring-04-batch.md",
+  "summary": "Spring Batch #4885 · Reject ambiguous flat-file mapping at build time",
+  "entry": "Create a named `FlatFileItemReaderBuilder<Row>` for a public `record Row(String value)` and a `ByteArrayResource` with one line `A`. Supply one `lineTokenizer` that returns a named `DefaultFieldSet` for `value`. Set `targetType(Row.class)` then a counting `fieldSetMapper` returning `Row(\"custom\")`. Call `build()`. On success, open with a fresh `ExecutionContext`, read to EOF and close. One ASCII line in UTF-8 and one named field. Record the first failing phase. No whole-line mapper. Other mapping modes remain open. Both pins run with Spring 7.0.0-SNAPSHOT from 20251113.091409-1122.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-batch/4885/673cfe3013ccc3f73df4b05f894bb5e1ece48f06-c329b9fd9b4559ad1bc952119718994933db5817/public",
+    "module": "spring-batch-infrastructure",
+    "provider": "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "6e6edf22bf273bca5d984775d78b2f0152af87e890934e09032a6658db6441ef",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-04-batch-observations",
+    "row": "j04"
+  },
+  "claims": [
+    {
+      "id": "J04.1",
+      "role": "Intent",
+      "basis": "Issue #4757 reports the ignored mapper. The two possible mappings deliberately disagree.",
+      "deployment": "pins",
+      "control": "J04.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        },
+        "fix": {
+          "return": "[build threw java.lang.IllegalStateException(Either a TargetType or FieldSetMapper can be set, can't be both.), cause=null]"
+        }
+      },
+      "domain": "Configure both options in the stated order.",
+      "statement": "Build and read `Row(\"A\")`, then `null` → `IllegalStateException` at build identifying the two conflicting options. Zero custom calls on both.",
+      "falsifier": "The merge builds, rejects only when reading, or reports a tokenizer error.",
+      "observerChallenge": {
+        "alternative": "The merge builds, rejects only when reading, or reports a tokenizer error.",
+        "observation": "Configure both options in the stated order. Build and read `Row(\"A\")`, then `null` → `IllegalStateException` at build identifying the two conflicting options. Zero custom calls on both.",
+        "independentControl": "J04.3 — Omit the custom mapper. The single token names the sole record component."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J04.2",
+      "role": "Variation",
+      "basis": "The ambiguity depends on which options are present.",
+      "deployment": "pins",
+      "control": "J04.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        },
+        "fix": {
+          "return": "[build threw java.lang.IllegalStateException(Either a TargetType or FieldSetMapper can be set, can't be both.), cause=null]"
+        }
+      },
+      "domain": "Reverse only the two mapping setter calls.",
+      "statement": "Same `Row(\"A\")`, then `null` → same build failure, with zero custom calls.",
+      "falsifier": "Reversing the setters allows the merge to build or calls the custom mapper on the parent.",
+      "observerChallenge": {
+        "alternative": "Reversing the setters allows the merge to build or calls the custom mapper on the parent.",
+        "observation": "Reverse only the two mapping setter calls. Same `Row(\"A\")`, then `null` → same build failure, with zero custom calls.",
+        "independentControl": "J04.3 — Omit the custom mapper. The single token names the sole record component."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J04.3",
+      "role": "Control",
+      "basis": "The single token names the sole record component.",
+      "deployment": "pins",
+      "control": "J04.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        },
+        "fix": {
+          "return": "[build, open, token=A, item=Row[value=A], EOF, close]"
+        }
+      },
+      "domain": "Omit the custom mapper.",
+      "statement": "Both build, return `Row(\"A\")` and reach EOF.",
+      "falsifier": "A false conflict or missing value.",
+      "observerChallenge": {
+        "alternative": "A false conflict or missing value.",
+        "observation": "Omit the custom mapper. Both build, return `Row(\"A\")` and reach EOF.",
+        "independentControl": "Omit the custom mapper. The single token names the sole record component."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J04.4",
+      "role": "Challenge",
+      "basis": "A sole explicit mapper controls every data line. Its distinct value identifies the active path.",
+      "deployment": "pins",
+      "control": "J04.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, token=A, custom=A, item=Row[value=custom], EOF, close]"
+        },
+        "fix": {
+          "return": "[build, open, token=A, custom=A, item=Row[value=custom], EOF, close]"
+        }
+      },
+      "domain": "Keep the custom mapper alone and count calls through EOF.",
+      "statement": "Both build, return `Row(\"custom\")`, then `null`, and invoke the mapper exactly once.",
+      "falsifier": "A silent fallback to the raw value or an extra invocation at EOF.",
+      "observerChallenge": {
+        "alternative": "A silent fallback to the raw value or an extra invocation at EOF.",
+        "observation": "Keep the custom mapper alone and count calls through EOF. Both build, return `Row(\"custom\")`, then `null`, and invoke the mapper exactly once.",
+        "independentControl": "J04.3 — Omit the custom mapper. The single token names the sole record component."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "EW-1 uses identical LineHistory.java in the J04 and J10 caller folders. Each case compiles its own copy and adapter. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219."
+}

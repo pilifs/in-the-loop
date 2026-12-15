@@ -1,0 +1,161 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5532",
+  "revisions": {
+    "parent": "980f8ccd7a4371108a890c1ee9204cdac7370b2e",
+    "fix": "abb16b8b795846ce2f7661636e23bc3b19e3de98"
+  },
+  "routingSha256": "ffb09976151a1c99d0cdb703cb9862d4b798561204f2a516162c3f6f80174641",
+  "brief": "llm-dlc/loops/spring-04-batch.md",
+  "summary": "Spring Batch #5532 · Deliver skip callbacks to an annotation-only listener",
+  "entry": "Create `new StepBuilder(\"step\",new ResourcelessJobRepository()).<String,String>chunk(1)` with a sequential reader consuming tokens, processor and writer. Tokens `R`, `P`, `W` throw `IllegalStateException` at read, process and write respectively, with the token as message. Consume `R` before throwing. Pass other tokens through. Enable `faultTolerant().skip(IllegalStateException.class)`. Use `listener(Object)` with public methods annotated only `@OnSkipInRead`, `@OnSkipInProcess`, `@OnSkipInWrite`. Build and execute with a fresh `StepExecution` as in the test. Record exit code, total skips and ordered callback phase, item where available, and cause message. No executor, retries configured by the caller, database or extra listener annotations. Observe the total and per-phase counts, successful writes and callback order in a fresh step per listener.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-batch/5532/980f8ccd7a4371108a890c1ee9204cdac7370b2e-abb16b8b795846ce2f7661636e23bc3b19e3de98/public",
+    "module": "spring-batch-core",
+    "provider": "org.springframework.batch.core.step.builder.ChunkOrientedStepBuilder",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "a8f3c90ae85dc0a812e775a0320429bc4d9bdd473b26385d4cfb7cc911c184f0",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-04-batch-observations",
+    "row": "j08"
+  },
+  "claims": [
+    {
+      "id": "J08.1",
+      "role": "Intent",
+      "basis": "The source sequence fixes failure phase and message. A chunk size of one serializes the observations.",
+      "deployment": "pins",
+      "control": "J08.3",
+      "expected": {
+        "parent": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
+        },
+        "fix": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[read(R), process(P,P), write(W,W)]"
+        }
+      },
+      "domain": "Consume `[R,P,W]` then EOF.",
+      "statement": "Both finish `COMPLETED` with three skips. Callback log `[]` → `[read(R),process(P,P),write(W,W)]`.",
+      "falsifier": "Skipped counts agree but an event is absent, duplicated or misattributed.",
+      "observerChallenge": {
+        "alternative": "Skipped counts agree but an event is absent, duplicated or misattributed.",
+        "observation": "Consume `[R,P,W]` then EOF. Both finish `COMPLETED` with three skips. Callback log `[]` → `[read(R),process(P,P),write(W,W)]`.",
+        "independentControl": "J08.3 — Consume `[A,B]` with no failures. Neither item met a skip condition."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J08.2",
+      "role": "Variation",
+      "basis": "Single-item execution preserves encounter order even when phases reverse.",
+      "deployment": "pins",
+      "control": "J08.3",
+      "expected": {
+        "parent": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
+        },
+        "fix": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W), process(P,P), read(R)]"
+        }
+      },
+      "domain": "Reverse only the tokens to `[W,P,R]`.",
+      "statement": "Both complete with three skips. `[]` → `[write(W,W),process(P,P),read(R)]`.",
+      "falsifier": "An order fixed by annotation type or a dropped final read skip.",
+      "observerChallenge": {
+        "alternative": "An order fixed by annotation type or a dropped final read skip.",
+        "observation": "Reverse only the tokens to `[W,P,R]`. Both complete with three skips. `[]` → `[write(W,W),process(P,P),read(R)]`.",
+        "independentControl": "J08.3 — Consume `[A,B]` with no failures. Neither item met a skip condition."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J08.3",
+      "role": "Control",
+      "basis": "Neither item met a skip condition.",
+      "deployment": "pins",
+      "control": "J08.3",
+      "expected": {
+        "parent": {
+          "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
+        },
+        "fix": {
+          "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
+        }
+      },
+      "domain": "Consume `[A,B]` with no failures.",
+      "statement": "Both complete, write `[A,B]` in order, report zero skips and emit no skip events.",
+      "falsifier": "A false callback or a lost successful item.",
+      "observerChallenge": {
+        "alternative": "A false callback or a lost successful item.",
+        "observation": "Consume `[A,B]` with no failures. Both complete, write `[A,B]` in order, report zero skips and emit no skip events.",
+        "independentControl": "Consume `[A,B]` with no failures. Neither item met a skip condition."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J08.4",
+      "role": "Challenge",
+      "basis": "One recognized method can enable a proxy for all methods. Isolating each one tests independent discovery.",
+      "deployment": "pins",
+      "control": "J08.3",
+      "expected": {
+        "parent": {
+          "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[] / P=COMPLETED skips=3 (1,1,1) written=[] events=[] / W=COMPLETED skips=3 (1,1,1) written=[] events=[]"
+        },
+        "fix": {
+          "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[read(R)] / P=COMPLETED skips=3 (1,1,1) written=[] events=[process(P,P)] / W=COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W)]"
+        }
+      },
+      "domain": "On `[R,P,W]`, run three fresh steps, each with just one of the three annotated methods.",
+      "statement": "Every run completes with three skips. Each parent log is empty. Each merge log contains only its own corresponding event from intent, once.",
+      "falsifier": "The three-method case works but any single annotation stays silent.",
+      "observerChallenge": {
+        "alternative": "The three-method case works but any single annotation stays silent.",
+        "observation": "On `[R,P,W]`, run three fresh steps, each with just one of the three annotated methods. Every run completes with three skips. Each parent log is empty. Each merge log contains only its own corresponding event from intent, once.",
+        "independentControl": "J08.3 — Consume `[A,B]` with no failures. Neither item met a skip condition."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219."
+}

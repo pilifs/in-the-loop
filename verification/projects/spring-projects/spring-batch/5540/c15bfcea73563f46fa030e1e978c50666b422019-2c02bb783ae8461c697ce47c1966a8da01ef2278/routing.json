@@ -1,0 +1,90 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5540",
+  "revisions": {
+    "parent": "c15bfcea73563f46fa030e1e978c50666b422019",
+    "fix": "2c02bb783ae8461c697ce47c1966a8da01ef2278"
+  },
+  "trees": {
+    "parent": "6685380d477d51e90543ea5592bf073edb1a7f81",
+    "fix": "eb0ebe978d49ee95c3338feb84034b6062a8cf3e"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-debf5a4aefc3",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/JpaPagingItemReader.java",
+          "blob": "584a9c39e75b829b50202fc494ea9903e76ae9d0",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-infrastructure",
+            "type": "jar",
+            "path": "spring-batch-infrastructure/pom.xml",
+            "blob": "7e886a4c973b8cf73be84a4ddc0ab7817afdace8"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/JpaPagingItemReader.java",
+          "blob": "e6a8b3701dedf5e3051379ca39a666a12741e5ec",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-infrastructure",
+            "type": "jar",
+            "path": "spring-batch-infrastructure/pom.xml",
+            "blob": "7e886a4c973b8cf73be84a4ddc0ab7817afdace8"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-a53ab0510fc6",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "fix",
+          "path": "spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/database/JpaPagingItemReaderTests.java",
+          "blob": "d9ad686525fc9d737a87857ecddde50b87c06c37",
+          "mode": "100644",
+          "change": "A",
+          "module": {
+            "id": "spring-batch-infrastructure",
+            "type": "jar",
+            "path": "spring-batch-infrastructure/pom.xml",
+            "blob": "7e886a4c973b8cf73be84a4ddc0ab7817afdace8"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

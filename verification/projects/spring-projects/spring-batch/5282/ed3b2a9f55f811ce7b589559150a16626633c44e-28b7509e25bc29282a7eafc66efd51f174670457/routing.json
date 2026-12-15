@@ -1,0 +1,88 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5282",
+  "revisions": {
+    "parent": "ed3b2a9f55f811ce7b589559150a16626633c44e",
+    "fix": "28b7509e25bc29282a7eafc66efd51f174670457"
+  },
+  "trees": {
+    "parent": "d757e803577354770b6feefda0738a59080481a0",
+    "fix": "e48cca5f3bc062e07fa410d39142a3d1c756e9aa"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-debf5a4aefc3",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.java",
+          "blob": "6ac72a964c66582ba2a7104bb4cffaffe294db74",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-infrastructure",
+            "type": "jar",
+            "path": "spring-batch-infrastructure/pom.xml",
+            "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.java",
+          "blob": "370738a96959bc74b6b9e217610db130cdfba2fc",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-infrastructure",
+            "type": "jar",
+            "path": "spring-batch-infrastructure/pom.xml",
+            "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+          }
+        },
+        {
+          "side": "parent",
+          "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/json/JacksonJsonObjectReader.java",
+          "blob": "5b766a0337ed8f5bc29ac860826f3ff94dabb63b",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-infrastructure",
+            "type": "jar",
+            "path": "spring-batch-infrastructure/pom.xml",
+            "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/json/JacksonJsonObjectReader.java",
+          "blob": "99bf8d9b97abab9918ed38f275a43286247ae868",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-infrastructure",
+            "type": "jar",
+            "path": "spring-batch-infrastructure/pom.xml",
+            "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

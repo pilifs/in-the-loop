@@ -1,0 +1,219 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5367",
+  "revisions": {
+    "parent": "2dd83d7342fe29e37147ecde4c389dacbdde906c",
+    "fix": "c91b8ac7b34b9738b2aba93ebe28b4024062545b"
+  },
+  "routingSha256": "de71c23890243ef374971c03f7a9c1cb573f9d8f0db7fb8296135551e5b79db8",
+  "brief": "llm-dlc/loops/spring-04-batch.md",
+  "summary": "Spring Batch #5367 · Combining statuses must leave an existing reference intact",
+  "entry": "Use fresh `a = new ExitStatus(\"FAILED\",\"d\")` and `b = new ExitStatus(\"FAILED\",\"d\",e)` with a unique exception `e`. Keep aliases to both. Capture the result of `a.and(b)` and read each object’s code, description and exception by identity. Reset the pair for each row. Use fresh statuses only. Observe identities within one JVM. No static constants are changed. The sample LocalChunkingJobConfiguration and other exit code combinations remain unexamined. J02.6 is supplemental.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-batch/5367/2dd83d7342fe29e37147ecde4c389dacbdde906c-c91b8ac7b34b9738b2aba93ebe28b4024062545b/public",
+    "module": "spring-batch-core",
+    "provider": "org.springframework.batch.core.ExitStatus",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "f7add5b923ec61a98b97cdd53be917a1b61627102b39f861801f3a034104da6c",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-04-batch-observations",
+    "row": "j02"
+  },
+  "claims": [
+    {
+      "id": "J02.1",
+      "role": "Intent",
+      "basis": "An immutable status must preserve all existing aliases. Equal descriptions need no concatenation.",
+      "deployment": "pins",
+      "control": "J02.3",
+      "expected": {
+        "parent": {
+          "return": "FAILED(d,e) / a=FAILED(d,e) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "domain": "Combine `a.and(b)` with duplicate descriptions.",
+      "statement": "Result has `(\"FAILED\",\"d\",e)` on both. The alias to `a` changes from carrying `e` on the parent to retaining `null` on the merge. `b` keeps `e` on both.",
+      "falsifier": "The merge contaminates `a`, loses `e` or duplicates the description.",
+      "observerChallenge": {
+        "alternative": "The merge contaminates `a`, loses `e` or duplicates the description.",
+        "observation": "Combine `a.and(b)` with duplicate descriptions. Result has `(\"FAILED\",\"d\",e)` on both. The alias to `a` changes from carrying `e` on the parent to retaining `null` on the merge. `b` keeps `e` on both.",
+        "independentControl": "J02.3 — Call `a.and(null)`. The null identity rule is explicit in `and` documentation."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J02.2",
+      "role": "Variation",
+      "basis": "The second operand contributes neither a new description nor a failure.",
+      "deployment": "pins",
+      "control": "J02.3",
+      "expected": {
+        "parent": {
+          "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "FAILED(d,e) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "domain": "Reverse only the operands to `b.and(a)`.",
+      "statement": "Both yield `(\"FAILED\",\"d\",e)` with `b` still carrying `e` and `a` still clear.",
+      "falsifier": "A missing failure or a change to either operand.",
+      "observerChallenge": {
+        "alternative": "A missing failure or a change to either operand.",
+        "observation": "Reverse only the operands to `b.and(a)`. Both yield `(\"FAILED\",\"d\",e)` with `b` still carrying `e` and `a` still clear.",
+        "independentControl": "J02.3 — Call `a.and(null)`. The null identity rule is explicit in `and` documentation."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J02.3",
+      "role": "Control",
+      "basis": "The null identity rule is explicit in `and` documentation.",
+      "deployment": "pins",
+      "control": "J02.3",
+      "expected": {
+        "parent": {
+          "return": "FAILED(d,null), same=true / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "FAILED(d,null), same=true / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "domain": "Call `a.and(null)`.",
+      "statement": "Both return the same `a` with `(\"FAILED\",\"d\",null)`.",
+      "falsifier": "Replacement or any changed field.",
+      "observerChallenge": {
+        "alternative": "Replacement or any changed field.",
+        "observation": "Call `a.and(null)`. Both return the same `a` with `(\"FAILED\",\"d\",null)`.",
+        "independentControl": "Call `a.and(null)`. The null identity rule is explicit in `and` documentation."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J02.4",
+      "role": "Challenge",
+      "basis": "A later operation on a shared input must leave an earlier immutable result usable.",
+      "deployment": "pins",
+      "control": "J02.3",
+      "expected": {
+        "parent": {
+          "return": "first=FAILED(d,e) then FAILED(d,f), second=FAILED(d,f) / a=FAILED(d,f) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "first=FAILED(d,e) then FAILED(d,e), second=FAILED(d,f) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "domain": "Compute `first = a.and(b)`, then combine the original `a` with a fresh twin of `b` carrying a different exception `f`.",
+      "statement": "`first.getExitException()` changes to `f` on the parent → still `e` on the merge. The second result carries `f` on both.",
+      "falsifier": "The merge rewrites `first` or returns the old failure in the second result.",
+      "observerChallenge": {
+        "alternative": "The merge rewrites `first` or returns the old failure in the second result.",
+        "observation": "Compute `first = a.and(b)`, then combine the original `a` with a fresh twin of `b` carrying a different exception `f`. `first.getExitException()` changes to `f` on the parent → still `e` on the merge. The second result carries `f` on both.",
+        "independentControl": "J02.3 — Call `a.and(null)`. The null identity rule is explicit in `and` documentation."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J02.5",
+      "role": "Remaining defect",
+      "basis": "The public replacement contract preserves other properties, but both revisions call the two-argument constructor.",
+      "deployment": "pins",
+      "control": "J02.3",
+      "expected": {
+        "parent": {
+          "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "domain": "On a fresh `b`, read `b.replaceExitCode(\"STOPPED\")`.",
+      "statement": "Predict both return `(\"STOPPED\",\"d\",null)` while `b` retains `e`. The promised preservation of the other properties would require `e` in the result.",
+      "falsifier": "Either replacement retains `e`, or the observed state differs from the prediction.",
+      "observerChallenge": {
+        "alternative": "Either replacement retains `e`, or the observed state differs from the prediction.",
+        "observation": "On a fresh `b`, read `b.replaceExitCode(\"STOPPED\")`. Predict both return `(\"STOPPED\",\"d\",null)` while `b` retains `e`. The promised preservation of the other properties would require `e` in the result.",
+        "independentControl": "J02.3 — Call `a.and(null)`. The null identity rule is explicit in `and` documentation."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J02.6",
+      "role": "Remaining defect",
+      "basis": "Only the description is being extended. The public contract preserves the other properties, but both branches for new text construct a two-argument status.",
+      "deployment": "pins",
+      "control": "J02.3",
+      "expected": {
+        "parent": {
+          "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        },
+        "fix": {
+          "return": "FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)"
+        }
+      },
+      "domain": "On a fresh b with failure e, call addExitDescription with the distinct string detail. Read the result and both aliases.",
+      "statement": "Predict FAILED, description ‘d; detail’ and no exception on both revisions. The original b should retain e. The documented same-properties contract requires e on the returned status too.",
+      "falsifier": "Either returned status preserves e, the text differs, or an input changes.",
+      "observerChallenge": {
+        "alternative": "Either returned status preserves e, the text differs, or an input changes.",
+        "observation": "On a fresh b with failure e, call addExitDescription with the distinct string detail. Read the result and both aliases. Predict FAILED, description ‘d; detail’ and no exception on both revisions. The original b should retain e. The documented same-properties contract requires e on the returned status too.",
+        "independentControl": "J02.3 — Call `a.and(null)`. The null identity rule is explicit in `and` documentation."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219."
+}
