@@ -4,6 +4,7 @@ import json
 
 from commit_writer import LINE, WriterError, path_scope
 import git_objects
+import projection_history
 from writer_checks import Evidence
 from writer_commit import preparation
 from writer_workspace import abandon_candidate, jj, refresh
@@ -36,7 +37,7 @@ def materialize(authority, revision, paths, destination):
                 target.chmod(0o755)
 
 
-def publish(authority, services, submission, before, files, message, *, fence=None, manifest=None):
+def publish(authority, services, submission, before, files, message, *, fence=None, manifest=None, projection=None):
     if result := authority.receipt(submission):
         return result
     paths = path_scope(list(files))
@@ -63,6 +64,15 @@ def publish(authority, services, submission, before, files, message, *, fence=No
             raise WriterError("private renderer changed an undeclared output")
         candidate = before
         if changed:
+            if projection == "metrics" and message == projection_history.SUBJECT:
+                # Inspect the whole snapshot before freezing the message. The requested
+                # revision can be older than the direct parent that supplied these bytes.
+                try:
+                    snapshot = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id")
+                except WriterError:
+                    snapshot = None  # A missing optional label cannot delay publication.
+                if snapshot and projection_history.pure_metrics(authority.root, before, snapshot):
+                    message += "\n\n" + projection_history.trailers(before)
             jj(folder, "describe", "-m", message, snapshot=True)
             candidate = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=True)
         evidence = Evidence(authority, services)

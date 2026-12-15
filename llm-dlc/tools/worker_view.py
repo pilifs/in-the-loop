@@ -228,12 +228,16 @@ def reused_inputs(root, entry):
         return set()
 
 
-def _brief_assets(tree: dict) -> dict[str, str]:
+# Even older editorial records can give away the answer to a blind reassessment.
+PINNED_ONLY = ("briefs", "itl/changes", "itl/highlights")
+
+
+def _pinned_assets(tree: dict) -> dict[str, str]:
     return {a["path"]: a["sha256"] for a in tree.get("assets") or []
-            if a["path"].startswith("briefs/")}
+            if any(a["path"].startswith(prefix + "/") for prefix in PINNED_ONLY)}
 
 
-def _brief_exclusions(root: Path, approved: dict[str, str]) -> set[str]:
+def _pinned_exclusions(root: Path, approved: dict[str, str]) -> set[str]:
     """Only a pinned file can be excepted. Never follow a folder link, or
     grant a whole folder because one of its files was explicitly selected."""
     hidden = set()
@@ -249,7 +253,12 @@ def _brief_exclusions(root: Path, approved: dict[str, str]) -> set[str]:
         else:
             for child in folder.iterdir():
                 visit(child)
-    visit(root / "briefs")
+    if (root / "itl").is_symlink():
+        raise Problem("a narrowed view needs a regular itl directory")
+    for prefix in PINNED_ONLY:
+        folder = root / prefix
+        if folder.exists() or folder.is_symlink():
+            visit(folder)
     return hidden
 
 
@@ -356,12 +365,9 @@ def hidden(root: Path, entry: dict) -> dict | None:
                     take(path)
         listing.update({path: blob for path, blob in records.items() if not narrated(path)})
     roots = [project, *RECORDS]
-    # Durable briefing material belongs to the authoring session. A narrowed
-    # member only sees supporting files explicitly listed in its view.
-    if (root / "briefs").exists() or (root / "briefs").is_symlink():
-        approved = _brief_assets(view)
-        hide.update(_brief_exclusions(root, approved))
-        keep = [k for k in keep if not under(k, ["briefs"]) or k in approved]
+    approved = _pinned_assets(view)
+    hide.update(_pinned_exclusions(root, approved))
+    keep = [k for k in keep if not under(k, PINNED_ONLY) or k in approved]
     intake = (entry.get("member") or {}).get("mergeIntake") or {}
     if registration := intake.get("path"):
         parts = Path(registration).parts
@@ -594,25 +600,25 @@ def materialize(root: Path, folder: Path, tree: dict) -> dict:
             shutil.rmtree(target) if target.is_dir() and not target.is_symlink() else target.unlink(missing_ok=True)
             discarded.append(path)
         mine = own_changes(folder, tree.get("line"))
-        # Neither a previous leg's edits nor a whole directory pattern can
-        # reveal a sibling's brief or new inputs that land between legs.
-        approved = _brief_assets(tree)
-        candidates = set(patterns(root, tree["hide"], tree.get("keep") or [])) | set(mine)
-        wanted = sorted({p for p in candidates if p.split("/")[0] != "briefs"} | approved.keys())
+        # Expand even older views around these roots. A previous leg or an
+        # entire directory pattern cannot opt a member into later outcomes.
+        approved = _pinned_assets(tree)
+        candidates = set(patterns(root, [*tree["hide"], *PINNED_ONLY], tree.get("keep") or [])) | set(mine)
+        related = lambda a, b: a == b or a.startswith(b + "/") or b.startswith(a + "/")
+        wanted = sorted({p for p in candidates if not any(related(p, prefix) for prefix in PINNED_ONLY)}
+                        | approved.keys())
         done = _jj(folder, "sparse", "set", "--clear", *[arg for path in wanted for arg in ("--add", path)])
         if done.returncode:
             raise Problem(f"jj sparse set: {(done.stderr or done.stdout).strip()[-300:]}")
-        related = lambda a, b: a == b or a.startswith(b + "/") or b.startswith(a + "/")
         left = [path for path in tree["hide"] if (folder / path).exists() and not any(related(path, own) for own in mine)]
         if left:
             raise Problem(f"{len(left)} hidden path(s) are still in the checkout ({', '.join(left[:3])})")
-        if (folder / "briefs").exists() or (folder / "briefs").is_symlink():
-            if _brief_exclusions(folder, approved):
-                raise Problem("unapproved brief inputs are still in the checkout")
+        if _pinned_exclusions(folder, approved):
+            raise Problem("unapproved brief or history inputs are still in the checkout")
         for path, digest in approved.items():
             with (folder / path).open("rb") as f:
                 if hashlib.file_digest(f, "sha256").hexdigest() != digest:
-                    raise Problem("approved brief inputs differ from the worker view")
+                    raise Problem("approved brief or history inputs differ from the worker view")
         quiet = search_ignore(folder, tree.get("watch") or [])
     except (Problem, OSError) as exc:
         _jj(folder, "sparse", "reset")

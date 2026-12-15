@@ -30,6 +30,7 @@ $VERIFY_MACHINE_CONFIG; read by every checkout and workspace on the machine), th
 """
 
 import argparse
+from collections import Counter
 import datetime as dt
 import difflib
 import fcntl
@@ -5077,6 +5078,7 @@ def collect_locked(args, config):
         print(json.dumps(report, indent=2)) if args.json else print("nothing to collect")
         return 0
     applied_any, lines, fresh = False, [], []
+    outcomes = {}
     tally = {"applied": 0, "none": 0, "kept": 0, "conflicts": 0}
     for job_id in ids:
         src = state / job_id
@@ -5210,6 +5212,7 @@ def collect_locked(args, config):
         else:
             release_staged(None, config, job_id, src, dest, result, result, sealed)
         fresh.append(job_id)
+        outcomes[job_id] = collect_outcome(job_id, result)
         applied_any = applied_any or bool(applied)
         tally["applied"] += bool(applied)
         tally["none"] += not result["outputs"]
@@ -5225,14 +5228,17 @@ def collect_locked(args, config):
     batch.assembly_records.recover_pending(spool)
     earlier = []
     for job_id in collected_not_committed(config["runner"]["state_dir"]):
-        if job_id in fresh:
+        if job_id in outcomes:
             continue
         try:
             kept_result = json.loads((layout.find_result(ROOT, job_id) / "result.json").read_text())
         except (OSError, ValueError, TypeError):
             continue
+        if not isinstance(kept_result, dict):
+            continue
         was = kept_result.get("collected") or {}
         earlier.append(job_id)
+        outcomes[job_id] = collect_outcome(job_id, kept_result)
         applied_any = applied_any or bool(was.get("applied"))       # what regenerates from them may never have run
         report["uncommitted"].append({"id": job_id, "status": kept_result.get("status"), "applied": was.get("applied") or [],
                                       "conflicts": was.get("conflicts") or [], "attention": kept_result.get("attention") or []})
@@ -5258,7 +5264,7 @@ def collect_locked(args, config):
         told = ([collect_totals(tally, len(fresh)) + " " + " ".join(lines)] if fresh else []) + \
                ([f"{len(earlier)} result(s) were written into the working copy by an earlier collect that no commit followed, and are "
                  f"recorded with this one: {', '.join(earlier)}."] if earlier else [])
-        report["commit"] = {"summary": f"Record verification results for {len(fresh) + len(earlier)} job(s)", "body": " ".join(told)}
+        report["commit"] = {"summary": collect_subject(outcomes), "body": " ".join(told)}
         say("\nFor the commit message (python3 llm-dlc/tools/sync.py commit -m ... -m ...):")
         say(f"  {report['commit']['summary']}")
         say("  " + report["commit"]["body"])
@@ -5471,6 +5477,67 @@ def release_staged(capture, config, job_id, src, dest, collected, staged, sealed
     aside.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(src, aside)
     return False
+
+
+def collect_outcome(job_id, result):
+    """Keep only public labels and job status. A process can pass without delivering
+    a required output, and a passed job can refute a claim."""
+    if not isinstance(result, dict) or result.get("id") != job_id:
+        return "unknown", None, None
+    status = result.get("status")
+    if status not in STATUS_ORDER and status != "incomplete":
+        status = "unknown"
+    job = result.get("job")
+    spec = job.get("spec") if isinstance(job, dict) else None
+    group = spec.get("batch") if isinstance(spec, dict) and spec.get("id") == job_id else None
+    name = group.get("id") if isinstance(group, dict) else None
+    if not isinstance(name, str) or not batch.NAME.fullmatch(name):
+        return status, None, None
+    row, attempt = group.get("row"), result.get("attempt")
+    if (spec.get("supersedes") or not isinstance(attempt, dict) or attempt.get("number") != 1
+            or not isinstance(row, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,39}", row)):
+        row = None
+    return status, name, row
+
+
+def collect_subject(outcomes):
+    """Describe exactly the jobs owed a commit. Only name a range of unique,
+    contiguous numbered rows of one batch, never an inferred run or verdict."""
+    if not outcomes:
+        return "Job results"
+    counts = Counter(status for status, _, _ in outcomes.values())
+    order = ("passed", "failed", "timeout", "out-of-memory", "error", "cancelled", "incomplete", "unknown")
+    totals = ", ".join(f"{counts[s]} {s}" for s in order if counts[s])
+    batches = {name for _, name, _ in outcomes.values()}
+    name = batches.pop() if len(batches) == 1 else None
+    generic = f"Job results · {totals}"
+    if not name:
+        return generic
+    fallback = f"{name} · {totals}"
+    if len(fallback) > 100:
+        return generic
+    rows = {row: status for status, _, row in outcomes.values()}
+    if None in rows or len(rows) != len(outcomes):
+        return fallback
+    first, last = min(rows), max(rows)
+    label = first
+    if len(rows) > 1:
+        if (not re.fullmatch(r"[a-zA-Z][0-9]{1,6}", first)
+                or any(len(row) != len(first) or row[0] != first[0] or not (row[1:].isascii() and row[1:].isdigit()) for row in rows)
+                or int(last[1:]) - int(first[1:]) + 1 != len(rows)):
+            return fallback
+        label = f"{first.upper()}–{last.upper()}"
+    elif re.fullmatch(r"[a-zA-Z][0-9]{1,6}", first):
+        label = first.upper()
+    if counts["passed"] + counts["failed"] == len(rows):
+        passed = counts["passed"]
+        failures = sorted(row.upper() for row in rows if rows[row] == "failed")
+        if passed and len(failures) <= 2:
+            totals = f"{passed} job{'s' if passed != 1 else ''} passed"
+            if failures:
+                totals += f", {' and '.join(failures)} failed"
+    subject = f"{name} {label} · {totals}"
+    return subject if len(subject) <= 100 else fallback
 
 
 def collect_totals(tally, jobs):

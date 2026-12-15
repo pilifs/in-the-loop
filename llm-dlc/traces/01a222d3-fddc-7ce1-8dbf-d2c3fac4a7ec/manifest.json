@@ -13,37 +13,35 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-15T00:50:20.805Z",
-  "duration_seconds": 1415071,
+  "ended": "2026-12-15T01:53:00.643Z",
+  "duration_seconds": 1418831,
   "stats": {
-    "turns": 97,
-    "api_calls": 4673,
-    "tool_calls": 9341,
-    "tool_errors": 219,
+    "turns": 98,
+    "api_calls": 4764,
+    "tool_calls": 9501,
+    "tool_errors": 222,
     "compactions": 11,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 11189559,
-      "output_tokens": 1893296,
-      "cache_read_input_tokens": 1371569779,
+      "input_tokens": 11564397,
+      "output_tokens": 1915474,
+      "cache_read_input_tokens": 1403653212,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4739,
-    "exec": 4351,
+    "Bash": 4810,
+    "exec": 4437,
     "wait": 164,
     "apply_patch": 49,
+    "followup_task": 11,
     "sleep": 10,
-    "followup_task": 8,
     "send_message_to_user_async": 8,
     "request_user_input_async": 6,
     "spawn_agent": 4,
     "send_message": 2
   },
   "files_touched": [
-    "llm-dlc/tools/redaction_rules.py",
-    "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/code/in-the-loop-junit6281-contract/verification/experiments/java-pr-fast-follow/audit.py",
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
@@ -74,6 +72,8 @@
     "~/code/in-the-loop-workflow-replay/verification/replay/workflow-corpus.json",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-workflow-state/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop/llm-dlc/tools/redaction_rules.py",
+    "~/code/in-the-loop/llm-dlc/tools/test_performance.py",
     "~/code/scripts/analysis/formal-verification-product-opportunities-2026-12-04.md",
     "~/code/scripts/analysis/in-the-loop-history-implementation-plan.md",
     "~/code/scripts/analysis/in-the-loop-promotion-log-throughput-brief.md",
@@ -239,24 +239,24 @@
     {
       "index": 11,
       "started": "2026-12-14T23:13:23.450Z",
-      "ended": "2026-12-15T00:50:20.805Z",
-      "turns": 4,
-      "api_calls": 296,
+      "ended": "2026-12-15T01:53:00.643Z",
+      "turns": 5,
+      "api_calls": 387,
       "usage": {
-        "input_tokens": 420759,
-        "output_tokens": 83718,
-        "cache_read_input_tokens": 62804595,
+        "input_tokens": 795597,
+        "output_tokens": 105896,
+        "cache_read_input_tokens": 94888028,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 303242
+      "peak_context_tokens": 380188
     }
   ],
   "log": {
-    "sha256": "877249765bf468fbe61ebc90b99a6af59903120422bb5d1546293589ca2cab72",
-    "bytes": 50921735,
-    "lines": 35441,
+    "sha256": "48b413b715604cb0c1688227d9e9c050f6065aba1c0b32557d6f5bb8c6c33013",
+    "bytes": 51717224,
+    "lines": 36166,
     "gzip_bytes": null,
-    "cutId": "14d322bf8b2f634cd37306174ac5e95e10a05c3d81fe8abdabcdc1e05c872a9d",
+    "cutId": "fa9f80290f7fd0170de375c014138444d304b12b068a549f704a07b939bbccb9",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7359,6 +7359,46 @@
       "log_sha256": "647e758166ec8a81f9c684d5ec812e171a1273c3a52d41e8e7aee0b45d3c3eee"
     },
     {
+      "change_id": "mrputzolnknlzkttsqnrsvzqqyplyuvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show job outcomes and review grades in Git history",
+      "body": "Collectors describe the jobs actually owed a commit and identify failed rows when a single contiguous batch supports that claim. Prepared reviews distinguish observations, refutations, open questions and routine record updates. Link the main history views from the README. Replayed both Spring Core failure batches and ran the changed selection with retries disabled. All 159 suites passed, with 2,794 tests executed and two skipped.",
+      "log_sha256": "98275c4e6df2a4fba27693ae24b9a8b3f9d6fa3d88ddb7ff33e6709d8141a152"
+    },
+    {
+      "change_id": "uquyotyxrwroprlzrrwmyrovwkxkzkol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record consequential changes with their producing Git commits",
+      "body": "Keep immutable Markdown in itl/changes with evidence digests, scoped assessment checks and explicit revision links. Prepare notes on both review publication paths, verify them on recovery, and preserve the original introduction across merges. Reserve itl/highlights for future editorial work. Replayed public review records and tested a clean clone, dropped and concurrent notes, a lost acknowledgement and a return to an earlier result. The 159 selected suites passed with two skips. Both skipped calibrations passed separately with the available checker. Rechecked all six note tests after a month-boundary assertion and ran cost lint.",
+      "log_sha256": "2d492c1cee70ec80ee60ba3fc60b28dda99baf6d85b16e819accda3d3e2ad32b"
+    },
+    {
+      "change_id": "yrwyvnnskltlssvuwklvqkylvquxlsvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Identify metrics-only publications for optional Git log filtering",
+      "body": "Label only the renderer’s verified single-parent output with the input actually used. The local log filter checks the trailers, paths and authored README bytes again. Merges, other projections and unlabelled history remain visible. In a disposable clone all 141 selected suites passed with 2,501 tests and no retries. Verified the eight changed files against the tested objects, checked the accompanying change note and confirmed the old 307-commit history stays visible.",
+      "log_sha256": "ab49006745163eb5f2a92ed094b8bfae55e383a521b635af70ec7075d5f2ea65"
+    },
+    {
+      "change_id": "mokqztuotmtzrsmkrronxquzplrxovxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare metrics schedules without changing writer deliveries",
+      "body": "Join requests to admitted inputs and confirmed checkpoints in a read-only report. Count actual publications, delayed work, coverage gaps and opportunities under both clocks. Explain why a single render can cover multiple modeled deadlines. No scheduling, queue, viewer or release policy changed. All 15 selected suites passed with 494 tests, then all nine measurement tests passed after the comparison was added. Cost lint and the retirement register passed. The first sample covered 495 landings and 172 metrics commits.",
+      "log_sha256": "13a8c19fb2257758934af5eb12f5512e37c3e99aa9d48d49625bd091646d0f31"
+    },
+    {
+      "change_id": "sumyvzxpnnwlswkwsyoyxlqrmoyoklrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recognize itl as a project directory in the layout check",
+      "body": "The new change records live under itl/changes. Name the namespace in the root layout check and exercise it beside an unrelated runtime directory that must still warn. All 142 selected suites passed with 2,510 tests, no retries or skips.",
+      "log_sha256": "f4b27ac4b76926abe0cf5be33a66d311bd0a5a1a606a6c058d58e4c890bad29a"
+    },
+    {
       "change_id": "ymtmrnlrvnlslzsxkonkwmmpxluzutpz",
       "commit_id": null,
       "immutable": false,
@@ -7381,6 +7421,14 @@
       "summary": "Record verification results for 1 job(s)",
       "body": "Outputs applied for 1 of the 1 job(s). 20261215-005647-spring-05-data-pin-pin-276769cb: passed: 1 passed step(s) in 4.0s, peak 125.3 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "877249765bf468fbe61ebc90b99a6af59903120422bb5d1546293589ca2cab72"
+    },
+    {
+      "change_id": "ynzytrxowvxvtusqrkpzoypsyvkpnomu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep prior outcomes out of blind views and verify history lookups",
+      "body": "Merge the reviewed readable-history changes with the brief intake line. Apply the pinned asset boundary to change notes and editorial stories. Resolve note origins against complete history and the correct workspace parent, avoid upgrading incomplete review evidence, and match schedule estimates to the actual debounce and first covering checkpoint. The manifest merge retained all 375 prior log bindings. After resolving it with the repository merge tool, all 170 selected suites passed without retries. They ran 2,903 tests and skipped two optional checker calibrations that passed separately. Cost lint and the retirement register passed.",
+      "log_sha256": "48b413b715604cb0c1688227d9e9c050f6065aba1c0b32557d6f5bb8c6c33013"
     }
   ],
   "logs": {
@@ -7401,6 +7449,15 @@
       "lines": 22809,
       "gzip_bytes": 9510855,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/0138f4cfe499ceae9d86fceba0e860a93bcc98699db8701db4019ad8070d6c78.jsonl.gz"
+    },
+    "0190d7f7483a08a4f6dc722afba82be1013c9c097f77791e8038d84d92977e86": {
+      "bytes": 48360984,
+      "lines": 33074,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5f0ad96752ada38b59002b06db2f6d202fe889b6fac90ab50b9a91ce7e02198c",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
     },
     "01b0563dbff7a026c52b7d57f13e2c9a0769011b51ecc62530c7254ae30f0a05": {
       "bytes": 56372572,
@@ -7432,6 +7489,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "356dd8657fee4f32521db9238d32a1ecb74dce3e51c9e752ce0f1f6e9475e546",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "08c770b43f8ad449829268bf7ec5781308f3bd8573ec5e1ed94cd260c497d093": {
+      "bytes": 49053364,
+      "lines": 33343,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ca74b033ad76cd02b8d6ffed398a4055f12c0aaf9c8f4157e2c16338bc9f6a46",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     },
@@ -7494,6 +7560,15 @@
       "lines": 22833,
       "gzip_bytes": 9513949,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/12a01163b95ee1779e2e0955f2a777a837ddfe33470b35da1325ecd7d09e7ad5.jsonl.gz"
+    },
+    "13a8c19fb2257758934af5eb12f5512e37c3e99aa9d48d49625bd091646d0f31": {
+      "bytes": 50709021,
+      "lines": 35091,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "93fb39b889f8816a7c0b4885f075f599dd5aab05d0db2ddf5c58d157d07506e0",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
     },
     "141dbe1492a943a1c9e1e775493236f1c8ea04ee10c631caae80f55bdfe1c081": {
       "bytes": 21094110,
@@ -7648,6 +7723,15 @@
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     },
+    "23cc08fe52e2294aa10e2275a9becc11a0c00025b16310d5bbda746bca051adb": {
+      "bytes": 48342315,
+      "lines": 33032,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0dd0233fa6d33047c15cc46db6f4fb416657e600838dc64a15c80bb5b4aa73cf",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
     "25fc6239e047793a973f9b4323656ba2295d20c849468c67102119d04e8d5051": {
       "bytes": 35102970,
       "lines": 15751,
@@ -7752,6 +7836,15 @@
       "lines": 15418,
       "gzip_bytes": 6790475,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/2c6e644e89d2e03ce88acaa8fa22e79acb6fe89323cf8f2b144188d9bbcc2f23.jsonl.gz"
+    },
+    "2d492c1cee70ec80ee60ba3fc60b28dda99baf6d85b16e819accda3d3e2ad32b": {
+      "bytes": 50443840,
+      "lines": 34678,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a85e189cdc7821b5fb6b53278f71910cb4757bd38184045431afe96871795515",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
     },
     "30354749de927dc32343417bbd5ec2df0d0f4e246cb5cfbbbafbdbd8f5fd2826": {
       "bytes": 14307708,
@@ -8152,6 +8245,15 @@
       "gzip_bytes": 6080671,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/6349b910a76e2510c9e0243bf1c56c2b8733d435bd25cab0265b9044f8899295.jsonl.gz"
     },
+    "647e758166ec8a81f9c684d5ec812e171a1273c3a52d41e8e7aee0b45d3c3eee": {
+      "bytes": 49107345,
+      "lines": 33381,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ed46855d295d1a2fdded9166998e2e27d2d73cae5bc09abf2888cc25fe9ed508",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
     "64d3cec6126d4be01ae2db2471e585141a09234ad8f0ccaa7f692cf41722da92": {
       "bytes": 23143278,
       "lines": 9389,
@@ -8482,6 +8584,15 @@
       "gzip_bytes": 2679580,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/87691e6871bc7256485fcf55c50305919a59e73a41b8662f09403917ddb36935.jsonl.gz"
     },
+    "877249765bf468fbe61ebc90b99a6af59903120422bb5d1546293589ca2cab72": {
+      "bytes": 50921735,
+      "lines": 35441,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "14d322bf8b2f634cd37306174ac5e95e10a05c3d81fe8abdabcdc1e05c872a9d",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
     "8797abd6186cdb4f61617591099a5aec2a34f7b9bd57208a210df31558f6d206": {
       "bytes": 32305370,
       "lines": 14139,
@@ -8616,6 +8727,15 @@
       "lines": 18138,
       "gzip_bytes": 7815331,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/9700a37598f13ff0a2dfd603925c3564d06cff024d6196ab42c39647042b62c5.jsonl.gz"
+    },
+    "98275c4e6df2a4fba27693ae24b9a8b3f9d6fa3d88ddb7ff33e6709d8141a152": {
+      "bytes": 50011170,
+      "lines": 34058,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f4e7fd8e20d308f9b3799370e0b2a6aa22e2a9f1aa60bf42ff8d800e37f48b46",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
     },
     "98383efa6412181d6ca8fdcfe62f93c6602609ab0e757d6c768235df70dfe36f": {
       "bytes": 27965193,
@@ -8820,6 +8940,15 @@
       "lines": 3694,
       "gzip_bytes": 1410460,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/aad1dcc82b5cb6074d594a30e036353a6e7e3bdd953e803f05945d6bff68c64b.jsonl.gz"
+    },
+    "ab49006745163eb5f2a92ed094b8bfae55e383a521b635af70ec7075d5f2ea65": {
+      "bytes": 50666790,
+      "lines": 35011,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "03c7408ba76cb1435038c1014f462f04def2b8893dd30f1eaaefe47ca38d7c36",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
     },
     "ab7e310bd6b59ceed0a4d304fbbcb2c72af0228b39d25c31107e3992c8c01ef3": {
       "bytes": 14273895,
@@ -9556,6 +9685,15 @@
       "gzip_bytes": 2945525,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/f3f0db507ff3b7353a1f94a540ba1812acc5fa54c0810303b0d48793e6a62209.jsonl.gz"
     },
+    "f4b27ac4b76926abe0cf5be33a66d311bd0a5a1a606a6c058d58e4c890bad29a": {
+      "bytes": 50893128,
+      "lines": 35379,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e245f20b98622687bae84a5468158accee8bdde5dc03775ecbda44aedf361b53",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
     "f53d4a7f71bcf9a3f040dfca0524a95ed3513419f17940110b9197d27ff1f601": {
       "bytes": 29066167,
       "lines": 12252,
@@ -9631,48 +9769,12 @@
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     },
-    "23cc08fe52e2294aa10e2275a9becc11a0c00025b16310d5bbda746bca051adb": {
+    "48b413b715604cb0c1688227d9e9c050f6065aba1c0b32557d6f5bb8c6c33013": {
       "url": null,
-      "bytes": 48342315,
-      "lines": 33032,
+      "bytes": 51717224,
+      "lines": 36166,
       "gzip_bytes": null,
-      "cutId": "0dd0233fa6d33047c15cc46db6f4fb416657e600838dc64a15c80bb5b4aa73cf",
-      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-      "generation": 1
-    },
-    "0190d7f7483a08a4f6dc722afba82be1013c9c097f77791e8038d84d92977e86": {
-      "url": null,
-      "bytes": 48360984,
-      "lines": 33074,
-      "gzip_bytes": null,
-      "cutId": "5f0ad96752ada38b59002b06db2f6d202fe889b6fac90ab50b9a91ce7e02198c",
-      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-      "generation": 1
-    },
-    "08c770b43f8ad449829268bf7ec5781308f3bd8573ec5e1ed94cd260c497d093": {
-      "url": null,
-      "bytes": 49053364,
-      "lines": 33343,
-      "gzip_bytes": null,
-      "cutId": "ca74b033ad76cd02b8d6ffed398a4055f12c0aaf9c8f4157e2c16338bc9f6a46",
-      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-      "generation": 1
-    },
-    "647e758166ec8a81f9c684d5ec812e171a1273c3a52d41e8e7aee0b45d3c3eee": {
-      "url": null,
-      "bytes": 49107345,
-      "lines": 33381,
-      "gzip_bytes": null,
-      "cutId": "ed46855d295d1a2fdded9166998e2e27d2d73cae5bc09abf2888cc25fe9ed508",
-      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-      "generation": 1
-    },
-    "877249765bf468fbe61ebc90b99a6af59903120422bb5d1546293589ca2cab72": {
-      "url": null,
-      "bytes": 50921735,
-      "lines": 35441,
-      "gzip_bytes": null,
-      "cutId": "14d322bf8b2f634cd37306174ac5e95e10a05c3d81fe8abdabcdc1e05c872a9d",
+      "cutId": "fa9f80290f7fd0170de375c014138444d304b12b068a549f704a07b939bbccb9",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }
