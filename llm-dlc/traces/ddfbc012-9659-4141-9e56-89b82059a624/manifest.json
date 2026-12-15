@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T07:55:54Z",
-  "duration_seconds": 9382,
+  "ended": "2026-12-15T08:01:28Z",
+  "duration_seconds": 9716,
   "stats": {
     "turns": 6,
-    "api_calls": 361,
-    "tool_calls": 616,
-    "tool_errors": 15,
+    "api_calls": 380,
+    "tool_calls": 643,
+    "tool_errors": 16,
     "compactions": 2,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 3033303,
-      "output_tokens": 318750,
-      "cache_read_input_tokens": 101113227,
+      "input_tokens": 3465855,
+      "output_tokens": 335041,
+      "cache_read_input_tokens": 109680850,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 252,
-    "Bash": 205,
-    "Edit": 81,
+    "Read": 260,
+    "Bash": 214,
+    "Edit": 90,
     "manage_task": 55,
-    "update_steps": 18,
+    "update_steps": 19,
     "Write": 3,
     "AskUserQuestion": 2
   },
@@ -101,24 +101,24 @@
     {
       "index": 2,
       "started": "2026-12-15T07:08:17Z",
-      "ended": "2026-12-15T07:55:54Z",
+      "ended": "2026-12-15T08:01:28Z",
       "turns": 1,
-      "api_calls": 149,
+      "api_calls": 168,
       "usage": {
-        "input_tokens": 851750,
-        "output_tokens": 140194,
-        "cache_read_input_tokens": 37962072,
+        "input_tokens": 1284302,
+        "output_tokens": 156485,
+        "cache_read_input_tokens": 46529695,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 446118
+      "peak_context_tokens": 488330
     }
   ],
   "log": {
-    "sha256": "b627e92deb17b6b7920bd2d0b1048a8752aca9045135494f971ad1fc59aa1b4a",
-    "bytes": 4070164,
-    "lines": 1042,
+    "sha256": "1f3574be3ba2acfffee6d189a98c8f1334ccf5c22069b2cdfd3e9c1e36b8cef8",
+    "bytes": 4206967,
+    "lines": 1092,
     "gzip_bytes": null,
-    "cutId": "48f0bb9f0c94371ad5e29b5539d6c773f43ced66701b14d5a23736f4bf43542c",
+    "cutId": "c65b74546bc33a600c5f0c7fc2bb1438636684ce863975d32c6920af9b5e5d9a",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -387,6 +387,14 @@
       "summary": "Add CI-informed JDK selection fallback in template.py (Slice 4.1)",
       "body": "Add template.ci_jdk_hint() reading .java-version, .sdkmanrc, and .github/workflows/*.yml (scalar java-version and matrix lists) at the pinned commit. Apply the hint in template.expanded() only when explicit case overrides, buildJdkId, profile jdk/jdkRules, and Gradle daemon JVM criteria leave JDK choice open, while still honoring Maven Enforcer javaBounds. Record the provenance file in task.describes.jdkFrom when the CI heuristic selected the JDK. Verified with jobs/test_template.py (26 tests) and test_costs.py lint.",
       "log_sha256": "b627e92deb17b6b7920bd2d0b1048a8752aca9045135494f971ad1fc59aa1b4a"
+    },
+    {
+      "change_id": "tkttvkyykymlzyuzwluwwzxwsqtwuklr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add structured SNAPSHOT drift reporting and on-demand setup.py fallback --rebuild (Slice 4.2)",
+      "body": "Detect external -SNAPSHOT parents, properties, and dependencies in template.declared_snapshots() and record them on task.describes.snapshots (excluding the module's own version). Add readiness.snapshot_drift() to extract timestamped Maven snapshot modules and compute driftDays/maxDriftDays against the fix commit timestamp in readiness receipts and setup records (flagging >=7 day drift under mayNot), while also keeping setup.record() from treating retained artifacts trees as rebuilt-inputs. Add on-demand setup.py fallback REQUEST --rebuild CASE [--source/--branch/--version/--tool/--why] reading profile.inputRepositories and declared snapshots to emit validated case.rebuild entries and judgments. Verified with jobs/test_template.py, jobs/test_setup.py, jobs.test_readiness.DownloadPhaseCapacityTest, llm-dlc/tools/test_architecture.py (76 tests), and test_costs.py lint.",
+      "log_sha256": "1f3574be3ba2acfffee6d189a98c8f1334ccf5c22069b2cdfd3e9c1e36b8cef8"
     }
   ],
   "logs": {
@@ -621,6 +629,15 @@
       "lines": 1042,
       "gzip_bytes": null,
       "cutId": "48f0bb9f0c94371ad5e29b5539d6c773f43ced66701b14d5a23736f4bf43542c",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "1f3574be3ba2acfffee6d189a98c8f1334ccf5c22069b2cdfd3e9c1e36b8cef8": {
+      "url": null,
+      "bytes": 4206967,
+      "lines": 1092,
+      "gzip_bytes": null,
+      "cutId": "c65b74546bc33a600c5f0c7fc2bb1438636684ce863975d32c6920af9b5e5d9a",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }

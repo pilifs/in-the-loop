@@ -3454,13 +3454,36 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                 may_not += [f"{item['case']} {item['task']}: {line}" for line in lines]
                 if conditions:
                     ready[-1]["conditions"] = conditions
-                kept = next((row["tree"] for row in ((receipt.get("offline") or {}).get("outputs") or []) if isinstance(row.get("tree"), dict)), None)
+                kept = next((row["tree"] for row in ((receipt.get("offline") or {}).get("outputs") or [])
+                             if row.get("path") != "artifacts" and isinstance(row.get("tree"), dict)), None)
                 if kept:
                     ready[-1]["tree"] = kept
                     chosen = (item["operation"].get("describes") or {}).get("chosen") or []
                     may.append(f"{item['case']} {item['task']}: its inputs were rebuilt ("
                                + ", ".join(f"{c['source']} at {c['commit'][:12]}" + (f", committed {c['commitTime']}" if c.get("commitTime") else "") for c in chosen)
                                + f") and kept as the tree {kept['sha256'][:12]} ({kept.get('files')} file(s)), which the case's other tasks read at their door.")
+                artifacts_tree = next((row["tree"] for row in ((receipt.get("offline") or {}).get("outputs") or [])
+                                       if row.get("path") == "artifacts" and isinstance(row.get("tree"), dict) and row["tree"].get("kept")), None)
+                if artifacts_tree:
+                    ready[-1]["retainedArtifacts"] = artifacts_tree
+                fix_rev = ((item.get("case") and next((c.get("revisions") or {}).get("fix") for c in request["cases"] if c["case"] == item["case"])) or None)
+                fix_ts = None
+                if fix_rev:
+                    case_obj = next((c for c in request["cases"] if c["case"] == item["case"]), None)
+                    src_obj = source_of(request, case_obj["source"]) if case_obj else None
+                    if src_obj:
+                        try:
+                            m_path = storage.host_path(src_obj["mirror"])
+                            shown_ts = git(m_path, "show", "-s", "--format=%ct", f"{fix_rev}^{{commit}}", check=False)
+                            if shown_ts.returncode == 0 and shown_ts.stdout.decode().strip().isdigit():
+                                fix_ts = int(shown_ts.stdout.decode().strip())
+                        except (OSError, storage.Held):
+                            pass
+                drift = readiness.snapshot_drift((receipt.get("bundle") or {}).get("files") or [], fix_commit_time=fix_ts) or receipt.get("snapshotDrift")
+                if drift:
+                    ready[-1]["snapshotDrift"] = drift
+                    if (days := drift.get("maxDriftDays")) is not None and abs(days) >= 7:
+                        may_not.append(f"{item['case']} {item['task']}: resolved {drift['count']} timestamped -SNAPSHOT module(s) with up to {days:+.1f} day(s) drift from the fix commit (latest {drift['latest']}).")
                 for warning in receipt.get("warnings") or []:
                     may_not.append(f"{item['case']} {item['task']}: {warning}")
             elif receipt:
@@ -4112,6 +4135,107 @@ def cmd_hold_jdks(args) -> int:
     return 1 if wrong else 0
 
 
+def _fallback_rebuild(args, path: Path, request: dict, folder: str) -> int:
+    """Emit `case.rebuild` entries on demand from the case's repository profile (`inputRepositories`) and its declared
+    `-SNAPSHOT` dependencies, without eagerly rebuilding during `expand`."""
+    case_id = args.rebuild
+    case = next((c for c in request["cases"] if c["case"] == case_id), None)
+    if case is None:
+        raise Problem(f"the request has no case {case_id!r}: its cases are {', '.join(c['case'] for c in request['cases'])}")
+    consumer_src = source_of(request, case["source"])
+    repository = template.repository_of(consumer_src.get("url") or "")
+    profile = template.profile_of(repository)
+    inputs = list(profile.get("inputRepositories") or [])
+    if not inputs:
+        raise Problem(f"case {case_id}: profile {repository!r} declares no `inputRepositories` to rebuild from")
+    if getattr(args, "source", None):
+        wanted_src = args.source.strip().lower()
+        inputs = [r for r in inputs if r["repository"].rstrip("/").rsplit("/", 1)[-1].lower() == wanted_src or r["repository"].lower() == wanted_src]
+        if not inputs:
+            raise Problem(f"case {case_id}: profile {repository!r} has no inputRepository matching {args.source!r}")
+    mirror = storage.host_path(consumer_src["mirror"])
+    fix = (case.get("revisions") or {}).get("fix")
+    base = ((template.options_of(case) or {}).get("base") or profile.get("base") or "").strip("/")
+    snaps = template.declared_snapshots(mirror, fix, base) if fix and (mirror / "HEAD").is_file() else []
+    record_ = json.loads((ROOT / folder / "setup-record.json").read_text()) if (ROOT / folder / "setup-record.json").is_file() else None
+    withheld_row = next((w for w in (record_ or {}).get("withheld") or [] if w.get("case") == case_id and w.get("task") == template.TASK), None)
+    default_why = (getattr(args, "why", None) or
+                   (f"rebuild drifted or missing -SNAPSHOT input after {template.TASK} was withheld ({withheld_row.get('outcome')}: {str(withheld_row.get('why') or '')[:160]})"
+                    if withheld_row else "rebuild drifted or missing -SNAPSHOT input at the case's fix commit time"))
+
+    def match_version(inp: dict) -> str | None:
+        if getattr(args, "version", None):
+            return args.version
+        repo_slug = inp["repository"].rstrip("/").rsplit("/", 1)[-1].lower()
+        provides = [p.lower() for p in inp.get("provides") or []]
+        artifacts = {p.split(":", 1)[1] for p in provides if ":" in p}
+        for s in snaps:
+            coord = (s.get("coordinates") or "").lower()
+            if coord and any(coord.startswith(p + ":") or coord.startswith(p) for p in provides):
+                return s["version"]
+        for s in snaps:
+            prop = (s.get("property") or "").lower()
+            if prop and (repo_slug in prop or any(art in prop for art in artifacts)):
+                return s["version"]
+        return None
+
+    sources = list(request["sources"])
+    existing_rebuild = list(case.get("rebuild") or [])
+    added, calls = [], []
+    for inp in inputs:
+        version = match_version(inp)
+        if not version:
+            continue
+        repo_path = inp["repository"].strip().rstrip("/")
+        repo_url = repo_path if "://" in repo_path else f"https://{repo_path}.git"
+        slug = repo_path.rsplit("/", 1)[-1]
+        existing_src = next((s for s in sources if s["name"] == slug or (s.get("url") or "").rstrip("/").removesuffix(".git").lower() == repo_url.removesuffix(".git").lower()), None)
+        if existing_src is None:
+            if storage.configured():
+                mirror_ref = storage.mirror_name({"url": repo_url})
+            else:
+                mirror_ref = str(Path(consumer_src["mirror"]).parent / f"{slug}.git")
+            existing_src = {"name": slug, "url": repo_url, "mirror": mirror_ref}
+            sources.append(existing_src)
+        src_name = existing_src["name"]
+        branch = getattr(args, "branch", None) or inp.get("branch") or "main"
+        rebuild_tool = getattr(args, "tool", None) or inp.get("tool") or "maven"
+        if any(r.get("source") == src_name and r.get("version") == version for r in existing_rebuild):
+            continue
+        row = {
+            "source": src_name,
+            "branch": branch,
+            "version": version,
+            "provides": list(inp.get("provides") or []),
+            "why": default_why,
+            **({"tool": rebuild_tool} if rebuild_tool != "maven" else {}),
+        }
+        existing_rebuild.append(row)
+        added.append(row)
+        calls.append({"case": case_id, "rely": "may-not",
+                      "what": f"{case_id} rebuilds {src_name} ({version} on {branch}) at the case's fix commit time",
+                      "why": default_why})
+    if not added:
+        raise Problem(f"case {case_id}: no profile inputRepository matched a declared -SNAPSHOT (pass --version / --source to specify explicitly)")
+    new_cases = [{**c, "rebuild": existing_rebuild} if c["case"] == case_id else c for c in request["cases"]]
+    changed = {**request, "sources": sources, "cases": new_cases}
+    wrong = problems(changed)
+    if wrong:
+        raise Problem("with the rebuild entry the request is not valid:\n  " + "\n  ".join(wrong))
+    write_json(path, as_filed(changed, path))
+    numbers = []
+    for call in calls:
+        said = argparse.Namespace(request=str(path), by="python3 jobs/setup.py fallback --rebuild",
+                                  what=call["what"], why=call["why"], case=call["case"], rely=call["rely"], supersedes=None)
+        import io
+        with contextlib.redirect_stdout(io.StringIO()) as printed:
+            _judge(said)
+        numbers.append(json.loads(printed.getvalue())["number"])
+    print(json.dumps({"request": rel(path), "case": case_id, "rebuilds": added, "judgments": numbers,
+                      "next": [f"python3 jobs/setup.py pin {rel(path)}   (pin the rebuilt input revision, then lock, expand, and tasks)"]}, indent=1))
+    return 0
+
+
 def _fallback(args) -> int:
     """The ladder for a template case whose `landed-tests` was withheld because a SNAPSHOT its build needs has gone
     from every repository the request names (VF-097 item 12). One step a call, each recorded as a judgment call of
@@ -4120,11 +4244,15 @@ def _fallback(args) -> int:
     1. the changed module built from its exact pinned sources (a task `exact-sources`), where the case has none yet;
     2. where that task was withheld too, the released inputs: the release of the pin's own version and the ones
        beside it, for each side, under the user's standing decision of 2026-11-26.
+    Or, with `--rebuild CASE`, emit an on-demand `rebuild` entry from `profile.inputRepositories` and the case's
+    declared `-SNAPSHOT` dependencies.
 
     Nothing is added to a case that is ready, or whose task was withheld for another reason: that is the agent's."""
     path = Path(args.request)
     request = load(path)
     folder = folder_of(request)
+    if getattr(args, "rebuild", None):
+        return _fallback_rebuild(args, path, request, folder)
     record_ = json.loads((ROOT / folder / "setup-record.json").read_text()) if (ROOT / folder / "setup-record.json").is_file() else None
     if record_ is None:
         raise Problem(f"write the setup record first (python3 jobs/setup.py record {rel(path)}): the ladder reads what was withheld from it")
@@ -4450,6 +4578,13 @@ def main(argv=None) -> int:
         p = sub.add_parser(name, help=about)
         p.add_argument("request", help="the setup request (itl-setup-request/v1)")
         p.set_defaults(func=func)
+        if name == "fallback":
+            p.add_argument("--rebuild", metavar="CASE", help="emit an on-demand `rebuild` entry for CASE from its profile's `inputRepositories`")
+            p.add_argument("--source", help="with --rebuild: select one inputRepository by name")
+            p.add_argument("--branch", help="with --rebuild: branch to walk at the fix commit time (default main)")
+            p.add_argument("--version", help="with --rebuild: explicit -SNAPSHOT version (default inferred from the pin's build files)")
+            p.add_argument("--tool", choices=("maven", "gradle"), help="with --rebuild: build tool for the input repository")
+            p.add_argument("--why", help="with --rebuild: rationale recorded on the rebuild entry and judgment")
         if name == "wait":
             p.add_argument("--phase", choices=("pin", "tasks"), default="pin")
             p.add_argument("--timeout", type=float, default=180, help="maximum seconds to wait in this cycle (default 180)")

@@ -435,6 +435,62 @@ def maven_java_bounds(pom: str) -> tuple[int, int | None]:
     return low, high
 
 
+def declared_snapshots(mirror: Path, revision: str, base: str = "") -> list[dict]:
+    """External `-SNAPSHOT` parents, properties, and dependency coordinates declared at the pinned commit.
+    Excludes the project's own `<version>` / `version=` declaration."""
+    prefix = base.strip("/") + "/" if base.strip("/") else ""
+    found, seen = [], set()
+
+    def add(role: str, version: str, *, coordinates: str | None = None, prop: str | None = None) -> None:
+        key = (role, coordinates or "", prop or "", version)
+        if key in seen:
+            return
+        seen.add(key)
+        found.append({"role": role, "version": version,
+                      **({"coordinates": coordinates} if coordinates else {}),
+                      **({"property": prop} if prop else {})})
+
+    pom = show(mirror, revision, f"{prefix}pom.xml")
+    if pom:
+        clean = re.sub(r"<!--.*?-->", "", pom, flags=re.S)
+        props = {}
+        if prop_block := re.search(r"<properties\b[^>]*>(.*?)</properties>", clean, re.S):
+            for m in re.finditer(r"<([A-Za-z0-9_.-]+)>([^<]+)</\1>", prop_block.group(1)):
+                name, val = m.group(1).strip(), m.group(2).strip()
+                props[name] = val
+                if val.endswith("-SNAPSHOT"):
+                    add("property", val, prop=name)
+        if parent := re.search(r"<parent\b[^>]*>(.*?)</parent>", clean, re.S):
+            part = lambda tag: (re.search(rf"<{tag}>\s*([^<\s]+)\s*</{tag}>", parent.group(1)) or [None, None])[1]
+            g, a, v = part("groupId"), part("artifactId"), part("version")
+            if g and a and v and v.endswith("-SNAPSHOT"):
+                add("parent", v, coordinates=f"{g}:{a}:{v}")
+        for dep in re.finditer(r"<dependency\b[^>]*>(.*?)</dependency>", clean, re.S):
+            part = lambda tag: (re.search(rf"<{tag}>\s*([^<\s]+)\s*</{tag}>", dep.group(1)) or [None, None])[1]
+            g, a, v = part("groupId"), part("artifactId"), part("version")
+            if not (g and a and v) or g.startswith("${project."):
+                continue
+            if v.startswith("${") and v.endswith("}"):
+                v = props.get(v[2:-1], v)
+            if v.endswith("-SNAPSHOT") and "${" not in v:
+                add("dependency", v, coordinates=f"{g}:{a}:{v}")
+
+    gradle_props = show(mirror, revision, f"{prefix}gradle.properties")
+    if gradle_props:
+        for m in re.finditer(r"^\s*([A-Za-z0-9_.-]+)\s*=\s*([A-Za-z0-9_.-]+-SNAPSHOT)\s*$", gradle_props, re.M):
+            if m.group(1) != "version":
+                add("property", m.group(2), prop=m.group(1))
+    toml = show(mirror, revision, f"{prefix}gradle/libs.versions.toml")
+    if toml:
+        for m in re.finditer(r'^\s*([A-Za-z0-9_.-]+)\s*=\s*["\']([A-Za-z0-9_.-]+-SNAPSHOT)["\']', toml, re.M):
+            add("property", m.group(2), prop=m.group(1))
+    for build_file in ("build.gradle", "build.gradle.kts"):
+        text = show(mirror, revision, f"{prefix}{build_file}") or ""
+        for m in re.finditer(r'["\']([A-Za-z0-9_.-]+):([A-Za-z0-9_.-]+):([A-Za-z0-9_.-]+-SNAPSHOT)["\']', text):
+            add("dependency", m.group(3), coordinates=f"{m.group(1)}:{m.group(2)}:{m.group(3)}")
+    return found
+
+
 def ci_jdk_hint(mirror: Path, revision: str, base: str = "", files: set[str] | None = None) -> dict | None:
     """Fallback JDK feature hint read from `.java-version`, `.sdkmanrc`, or `.github/workflows/*.yml` at the pinned
     commit. Used only when explicit case overrides, build toolchains/daemon criteria, profile `jdk`/`jdkRules`, and
@@ -978,6 +1034,7 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     # built artifacts folder by tree digest when present so domain workers verify and reuse setup JARs without rebuilding.
     declared = [{"path": o, **({"archives": True} if o.startswith("artifacts-") else {})} for o in outputs]
     declared.append({"path": "artifacts", "tree": True, "optional": True})
+    snaps = declared_snapshots(mirror, revisions["fix"], base)
     task = {"name": TASK, "level": "tests-run" if runs_tests else "builds", "independent": True, "timeout": int(profile.get("timeout") or (5400 if heavy else 3600)),
             "title": f"{case['case']}: build the jars" + (" and run the landed test classes" if runs_tests else "") + ", at the fix and at the parent (the task template)",
             "steps": [{"name": name, "run": step(name)} for name in ("fix", "parent")],
@@ -989,6 +1046,7 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
             "describes": {"template": SCRIPT, "templateSha256": behavior_digest(tool),
                           "spec": {"path": spec_path, "sha256": digest}, "build": f"{tool} on JDK {run_on}",
                           **({"jdkFrom": f"{ci_used['source']} (JDK {ci_used['feature']})"} if ci_used else {}),
+                          **({"snapshots": snaps} if snaps else {}),
                           **({} if runs_tests else {"tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds"}),
                           "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
                           "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",

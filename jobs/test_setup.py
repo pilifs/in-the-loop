@@ -738,6 +738,42 @@ class WhatThePinJobFinds(Fixture):
         self.assertTrue(any("gradle.properties" in p and "root POM" not in p for p in gradle_blocked["problems"]), gradle_blocked["problems"])
 
     @cost("tool")
+    def test_fallback_rebuild_emits_rebuild_entries_from_profile_input_repositories(self):
+        # Commit a POM declaring a Spring Data SNAPSHOT parent and Spring Data Commons property on a spring-data-elasticsearch source.
+        (self.upstream / "pom.xml").write_text(
+            "<project><modelVersion>4.0.0</modelVersion>"
+            "<parent><groupId>org.springframework.data.build</groupId><artifactId>spring-data-parent</artifactId><version>4.0.0-SNAPSHOT</version></parent>"
+            "<groupId>org.springframework.data</groupId><artifactId>spring-data-elasticsearch</artifactId><version>6.0.0-SNAPSHOT</version>"
+            "<properties><spring-data-commons.version>4.0.0-SNAPSHOT</spring-data-commons.version></properties>"
+            "</project>\n"
+        )
+        snap_fix = self.commit("declare spring-data snapshots")
+        self.git("fetch", "-q", str(self.upstream), "main:main", cwd=self.mirror)
+        req = {
+            "schema": setup.REQUEST, "batch": "snap-rebuild", "created": "2026-12-15T00:00:00+00:00",
+            "sources": [{"name": "sde", "url": "https://github.com/spring-projects/spring-data-elasticsearch.git", "mirror": str(self.mirror)}],
+            "cases": [{"case": "D04", "source": "sde", "revisions": {"fix": snap_fix, "parent": self.parent}, "template": "landed-tests", "tasks": []}],
+        }
+        req_path = self.dir / "snap-req.json"
+        req_path.write_text(json.dumps(req, indent=2) + "\n")
+        import io
+        import contextlib
+        buf = io.StringIO()
+        with unittest.mock.patch.object(setup, "ROOT", self.dir), \
+             unittest.mock.patch.object(setup.storage, "configured", return_value=None), \
+             contextlib.redirect_stdout(buf):
+            rc = setup.main(["fallback", str(req_path), "--rebuild", "D04", "--branch", "4.0.x"])
+        self.assertEqual(rc, 0)
+        said = json.loads(buf.getvalue())
+        self.assertEqual(said["case"], "D04")
+        self.assertEqual({r["source"] for r in said["rebuilds"]}, {"spring-data-build", "spring-data-commons"})
+        self.assertTrue(all(r["version"] == "4.0.0-SNAPSHOT" and r["branch"] == "4.0.x" for r in said["rebuilds"]))
+        updated = json.loads(req_path.read_text())
+        self.assertEqual(setup.problems(updated), [])
+        self.assertEqual(len(updated["cases"][0]["rebuild"]), 2)
+        self.assertEqual(len(said["judgments"]), 2)
+
+    @cost("tool")
     def test_a_mirror_is_cloned_from_a_repository_on_loopback_under_the_fetchers_rule_and_refused_from_a_source_not_allowed(self):
         """The online path of a pin: `git clone --mirror`, once, from a source the machine allows. The repository
         on loopback stands for a git host, and counts as outside here, as in the fetcher's own tests."""

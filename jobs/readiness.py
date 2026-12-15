@@ -192,6 +192,51 @@ def parent_of(pom: str) -> tuple | None:
     return found if all(found) and not any("$" in x for x in found) else None
 
 
+SNAPSHOT_STAMP = re.compile(r"-(\d{8})\.(\d{6})-\d+\.(?:pom|jar|module)$")
+
+
+def snapshot_drift(bundle_files: list[dict], fix_commit_time: int | float | None = None) -> dict | None:
+    """Extract timestamped Maven `-SNAPSHOT` artifacts from a bundle's file list and measure their age/drift against
+    `fix_commit_time` (Unix seconds, when known). Returns None if the bundle contains no timestamped snapshots."""
+    seen: dict[str, tuple[float, str]] = {}
+    for row in bundle_files or []:
+        path = str(row.get("path") or "")
+        if "-SNAPSHOT/" not in path:
+            continue
+        m = SNAPSHOT_STAMP.search(path)
+        if not m:
+            continue
+        try:
+            ts = dt.datetime.strptime(m.group(1) + m.group(2), "%Y%m%d%H%M%S").replace(tzinfo=dt.timezone.utc)
+        except ValueError:
+            continue
+        module_dir = path.rsplit("/", 1)[0]
+        epoch = ts.timestamp()
+        iso = ts.isoformat(timespec="seconds")
+        if module_dir not in seen or epoch > seen[module_dir][0]:
+            seen[module_dir] = (epoch, iso)
+    if not seen:
+        return None
+    modules = []
+    for mod_dir in sorted(seen):
+        epoch, iso = seen[mod_dir]
+        entry = {"module": mod_dir, "snapshotTime": iso}
+        if fix_commit_time is not None:
+            entry["driftDays"] = round((epoch - float(fix_commit_time)) / 86400.0, 1)
+        modules.append(entry)
+    epochs = [e for e, _ in seen.values()]
+    out = {
+        "count": len(modules),
+        "earliest": min(iso for _, iso in seen.values()),
+        "latest": max(iso for _, iso in seen.values()),
+        "modules": modules[:20],
+    }
+    if fix_commit_time is not None:
+        drifts = [m["driftDays"] for m in modules]
+        out["maxDriftDays"] = max(drifts, key=abs)
+    return out
+
+
 def now() -> str:
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
 
@@ -3240,6 +3285,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 kept = store.produce(out / row["path"], row["tree"]["sha256"])
                 row["tree"]["kept"] = storage.PRODUCED + store.access + "/" + row["tree"]["sha256"] if operation.get("storage") else str(kept)
         receipt.update(state="ready", outcome="ready", bundle={"path": str(store.bundle(k)), "digest": manifest["digest"], "files": manifest["files"]})
+        if drift := snapshot_drift(manifest["files"]):
+            receipt["snapshotDrift"] = drift
     except Withheld as e:
         receipt.update(state="failed", stage=e.stage, outcome=e.outcome, why=e.why, **({"asked": e.asked} if e.asked else {}))
         failed = store.root / "failed" / staging.name      # kept for whoever reads the diagnosis; never a bundle

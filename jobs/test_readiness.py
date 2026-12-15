@@ -1465,6 +1465,20 @@ class DownloadPhaseCapacityTest(unittest.TestCase):
             self.assertIn("missing-sib.jar", joined)
             self.assertIn("local.jar", joined)
 
+    def test_snapshot_drift_extracts_timestamped_snapshots_and_computes_drift_days(self):
+        import datetime as dt
+        self.assertIsNone(readiness.snapshot_drift([{"path": "m2/org/junit/junit-bom/5.11.0/junit-bom-5.11.0.pom"}]))
+        fix_ts = dt.datetime(2026, 12, 1, 0, 0, 0, tzinfo=dt.timezone.utc).timestamp()
+        files = [
+            {"path": "m2/org/springframework/spring-core/7.0.0-SNAPSHOT/spring-core-7.0.0-20261211.000000-4.jar"},
+            {"path": "m2/org/springframework/spring-core/7.0.0-SNAPSHOT/spring-core-7.0.0-20261211.000000-4.pom"},
+            {"path": "m2/org/springframework/spring-beans/7.0.0-SNAPSHOT/spring-beans-7.0.0-20261204.120000-2.jar"},
+        ]
+        drift = readiness.snapshot_drift(files, fix_commit_time=fix_ts)
+        self.assertEqual((drift["count"], drift["maxDriftDays"]), (2, 10.0))
+        self.assertEqual(drift["earliest"], "2026-12-04T12:00:00+00:00")
+        self.assertEqual(drift["latest"], "2026-12-11T00:00:00+00:00")
+
 
 if __name__ == "__main__":
     unittest.main()

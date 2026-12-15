@@ -13,33 +13,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-15T06:37:10.923Z",
-  "duration_seconds": 1435881,
+  "ended": "2026-12-15T07:56:06.584Z",
+  "duration_seconds": 1440617,
   "stats": {
-    "turns": 111,
-    "api_calls": 5439,
-    "tool_calls": 10623,
-    "tool_errors": 237,
+    "turns": 112,
+    "api_calls": 5634,
+    "tool_calls": 10998,
+    "tool_errors": 246,
     "compactions": 13,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 12446909,
-      "output_tokens": 2102594,
-      "cache_read_input_tokens": 1591174901,
+      "input_tokens": 12973254,
+      "output_tokens": 2147022,
+      "cache_read_input_tokens": 1660149585,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5316,
-    "exec": 4981,
+    "Bash": 5503,
+    "exec": 5162,
     "wait": 167,
     "apply_patch": 49,
     "send_message": 45,
-    "followup_task": 20,
-    "spawn_agent": 16,
+    "followup_task": 23,
+    "spawn_agent": 19,
     "request_user_input_async": 11,
     "sleep": 10,
-    "send_message_to_user_async": 8
+    "send_message_to_user_async": 9
   },
   "files_touched": [
     "llm-dlc/tools/redaction_rules.py",
@@ -267,24 +267,24 @@
     {
       "index": 13,
       "started": "2026-12-15T04:42:14.399Z",
-      "ended": "2026-12-15T06:37:10.923Z",
-      "turns": 4,
-      "api_calls": 196,
+      "ended": "2026-12-15T07:56:06.584Z",
+      "turns": 5,
+      "api_calls": 391,
       "usage": {
-        "input_tokens": 267633,
-        "output_tokens": 43506,
-        "cache_read_input_tokens": 34784713,
+        "input_tokens": 793978,
+        "output_tokens": 87934,
+        "cache_read_input_tokens": 103759397,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 262454
+      "peak_context_tokens": 417029
     }
   ],
   "log": {
-    "sha256": "5d6e95f7b1bb64c45f7de7cf881bed4c94889a77f7015ccbee4f63225fd04d5e",
-    "bytes": 58780976,
-    "lines": 41297,
+    "sha256": "944c690ba6dd669caabf39f0da0fc1b6f109ded81b0431fa7510d69cf1ab7f1f",
+    "bytes": 60398558,
+    "lines": 42856,
     "gzip_bytes": null,
-    "cutId": "1a074d7b28965429d93f2768cc8416e589b7b407bb5c9fcb4a579b1bbcfa6aee",
+    "cutId": "3fa8aaf67b44fb11b18e248db0dfe0866d54ceb8d896a8d580ed54b223d22a74",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7641,6 +7641,14 @@
       "summary": "Job results · 4 passed",
       "body": "Outputs applied for 4 of the 4 job(s). 20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed: passed: 3 passed step(s) in 8m01s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-060922-boot-u01-u05-archive-u05-landed-tests-77718002: passed: 3 passed step(s) in 7m49s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-061504-resolve-6b745a1c8477-u04-build-the-jars: passed: 1 passed step(s) in 9m52s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-061504-resolve-c6ce7d34aa23-u01-build-the-jars: passed: 1 passed step(s) in 11m28s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.",
       "log_sha256": "5d6e95f7b1bb64c45f7de7cf881bed4c94889a77f7015ccbee4f63225fd04d5e"
+    },
+    {
+      "change_id": "tkttvkyykymlzyuzwluwwzxwsqtwuklr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add structured SNAPSHOT drift reporting and on-demand setup.py fallback --rebuild (Slice 4.2)",
+      "body": "Detect external -SNAPSHOT parents, properties, and dependencies in template.declared_snapshots() and record them on task.describes.snapshots (excluding the module's own version). Add readiness.snapshot_drift() to extract timestamped Maven snapshot modules and compute driftDays/maxDriftDays against the fix commit timestamp in readiness receipts and setup records (flagging >=7 day drift under mayNot), while also keeping setup.record() from treating retained artifacts trees as rebuilt-inputs. Add on-demand setup.py fallback REQUEST --rebuild CASE [--source/--branch/--version/--tool/--why] reading profile.inputRepositories and declared snapshots to emit validated case.rebuild entries and judgments. Verified with jobs/test_template.py, jobs/test_setup.py, jobs.test_readiness.DownloadPhaseCapacityTest, llm-dlc/tools/test_architecture.py (76 tests), and test_costs.py lint.",
+      "log_sha256": "944c690ba6dd669caabf39f0da0fc1b6f109ded81b0431fa7510d69cf1ab7f1f"
     }
   ],
   "logs": {
@@ -10104,6 +10112,15 @@
       "lines": 41297,
       "gzip_bytes": null,
       "cutId": "1a074d7b28965429d93f2768cc8416e589b7b407bb5c9fcb4a579b1bbcfa6aee",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "944c690ba6dd669caabf39f0da0fc1b6f109ded81b0431fa7510d69cf1ab7f1f": {
+      "url": null,
+      "bytes": 60398558,
+      "lines": 42856,
+      "gzip_bytes": null,
+      "cutId": "3fa8aaf67b44fb11b18e248db0dfe0866d54ceb8d896a8d580ed54b223d22a74",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }

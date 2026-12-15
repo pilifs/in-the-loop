@@ -1,0 +1,91 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a278a9-fae1-74d1-8e57-fe1fd5bc31b3",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Thoroughly analyze recent proof runs in this project to find product enhancements. For example: any methods that can be made more efficient, any excessive or repetitive scripting that can be ported ba",
+  "client": {
+    "tool": "codex",
+    "version": "0.177.4"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-15T07:49:21.716Z",
+  "ended": "2026-12-15T08:00:28.582Z",
+  "duration_seconds": 667,
+  "stats": {
+    "turns": 1,
+    "api_calls": 58,
+    "tool_calls": 104,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 203076,
+    "usage": {
+      "input_tokens": 198910,
+      "output_tokens": 21772,
+      "cache_read_input_tokens": 7278024,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 48,
+    "exec": 48,
+    "apply_patch": 4,
+    "spawn_agent": 3,
+    "followup_task": 1
+  },
+  "files_touched": [
+    "briefs/inbox/manual/registered-schedule-checks.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-15T07:49:21.716Z",
+      "ended": "2026-12-15T08:00:28.582Z",
+      "turns": 1,
+      "api_calls": 58,
+      "usage": {
+        "input_tokens": 198910,
+        "output_tokens": 21772,
+        "cache_read_input_tokens": 7278024,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 203076
+    }
+  ],
+  "log": {
+    "sha256": "bfc46ea491f70ba5ba5140c7e0d67175c537c3c1c280d3b2091e02d4892331bc",
+    "bytes": 1489962,
+    "lines": 444,
+    "gzip_bytes": null,
+    "cutId": "896d69df8002be480f441447bac277b482f0112a593f2d0068a9c80f6daadae1",
+    "generation": 1,
+    "stream": "01a278a9-fae1-74d1-8e57-fe1fd5bc31b3"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "tkttvkyykymlzyuzwluwwzxwsqtwuklr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add structured SNAPSHOT drift reporting and on-demand setup.py fallback --rebuild (Slice 4.2)",
+      "body": "Detect external -SNAPSHOT parents, properties, and dependencies in template.declared_snapshots() and record them on task.describes.snapshots (excluding the module's own version). Add readiness.snapshot_drift() to extract timestamped Maven snapshot modules and compute driftDays/maxDriftDays against the fix commit timestamp in readiness receipts and setup records (flagging >=7 day drift under mayNot), while also keeping setup.record() from treating retained artifacts trees as rebuilt-inputs. Add on-demand setup.py fallback REQUEST --rebuild CASE [--source/--branch/--version/--tool/--why] reading profile.inputRepositories and declared snapshots to emit validated case.rebuild entries and judgments. Verified with jobs/test_template.py, jobs/test_setup.py, jobs.test_readiness.DownloadPhaseCapacityTest, llm-dlc/tools/test_architecture.py (76 tests), and test_costs.py lint.",
+      "log_sha256": "bfc46ea491f70ba5ba5140c7e0d67175c537c3c1c280d3b2091e02d4892331bc"
+    }
+  ],
+  "logs": {
+    "bfc46ea491f70ba5ba5140c7e0d67175c537c3c1c280d3b2091e02d4892331bc": {
+      "url": null,
+      "bytes": 1489962,
+      "lines": 444,
+      "gzip_bytes": null,
+      "cutId": "896d69df8002be480f441447bac277b482f0112a593f2d0068a9c80f6daadae1",
+      "stream": "01a278a9-fae1-74d1-8e57-fe1fd5bc31b3",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

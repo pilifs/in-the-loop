@@ -916,6 +916,32 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.assertEqual(over["task"]["describes"]["build"], "maven on JDK 21")
         self.assertNotIn("jdkFrom", over["task"]["describes"])
 
+    @cost("tool")
+    def test_declared_snapshots_detects_external_maven_and_gradle_snapshots_excluding_own_version(self):
+        work = self.dir / "snap-work"
+        subprocess.run(["git", "init", "-q", str(work)], check=True)
+        for k, v in (("user.name", "t"), ("user.email", "t@example.invalid")):
+            subprocess.run(["git", "-C", str(work), "config", k, v], check=True)
+        (work / "pom.xml").write_text(
+            "<project><modelVersion>4.0.0</modelVersion>"
+            "<parent><groupId>org.springframework.data.build</groupId><artifactId>spring-data-parent</artifactId><version>4.0.0-SNAPSHOT</version></parent>"
+            "<groupId>org.example</groupId><artifactId>app</artifactId><version>1.0.0-SNAPSHOT</version>"
+            "<properties><spring-framework.version>7.0.0-SNAPSHOT</spring-framework.version></properties>"
+            "<dependencies><dependency><groupId>org.springframework</groupId><artifactId>spring-core</artifactId><version>${spring-framework.version}</version></dependency></dependencies>"
+            "</project>\n"
+        )
+        (work / "gradle.properties").write_text("version=2.0.0-SNAPSHOT\nspringBootVersion=4.0.0-SNAPSHOT\n")
+        subprocess.run(["git", "-C", str(work), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(work), "commit", "-q", "-m", "snaps"], check=True)
+        rev = subprocess.run(["git", "-C", str(work), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+        snaps = template.declared_snapshots(work, rev)
+        self.assertTrue(any(s.get("role") == "parent" and s.get("coordinates") == "org.springframework.data.build:spring-data-parent:4.0.0-SNAPSHOT" for s in snaps), snaps)
+        self.assertTrue(any(s.get("role") == "property" and s.get("property") == "spring-framework.version" for s in snaps), snaps)
+        self.assertTrue(any(s.get("role") == "dependency" and s.get("coordinates") == "org.springframework:spring-core:7.0.0-SNAPSHOT" for s in snaps), snaps)
+        self.assertTrue(any(s.get("role") == "property" and s.get("property") == "springBootVersion" for s in snaps), snaps)
+        # Own project versions are never reported as external snapshots.
+        self.assertFalse(any(s.get("version") in ("1.0.0-SNAPSHOT", "2.0.0-SNAPSHOT") for s in snaps), snaps)
+
 
 if __name__ == "__main__":
     unittest.main()
