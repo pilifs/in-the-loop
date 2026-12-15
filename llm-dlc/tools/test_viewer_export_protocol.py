@@ -344,7 +344,7 @@ def write_receipt(
     return p
 
 
-V2_BUNDLE_SHA256 = "8e7189bcfb4ba9065772a52878ccd1c57a6ce1715184065d73ad7af2eb3ac232"
+V2_BUNDLE_SHA256 = "47f2827965a7ec229c0a0e15e928d8389babab3b73133fd20d3ef81af84eea72"
 INTEROP_SHA256 = "5506dd795ff5d592b0c5eb0236399be8a8f3fae476a95fd2fc43c72b87640874"
 
 
@@ -1109,6 +1109,27 @@ class TestProtocolAndInterop(unittest.TestCase):
                 gc_live = ob.gc(ls, ["dest-a"], live_max_age_seconds=300, now="2026-12-09T12:00:00.000Z")
                 self.assertEqual(gc_live["expiredUnacked"], [b1.batch_id])
                 self.assertEqual(ls.spool_stats()["droppedBatchesTotal"], 1)
+
+    def test_publication_cannot_precede_occurred_at(self) -> None:
+        v = wire.validator()
+        for row_type, _key, data in synthetic_record_rows():
+            if row_type not in ("case", "change", "issue"):
+                continue
+            good = dict(data, publication={
+                "v": 1,
+                "occurredAt": "2026-12-09T13:27:00Z",
+                "publishedAt": "2026-12-09T13:27:31.237Z",
+                "gitAvailable": False,
+            })
+            self.assertEqual(v.check_element(row_type, good, forbid_dev_only=True), [])
+            bad = dict(data, publication={
+                "v": 1,
+                "occurredAt": "2026-12-10T00:00:00Z",
+                "publishedAt": "2026-12-09T13:27:31.237Z",
+                "gitAvailable": False,
+            })
+            self.assertIn("publication cannot precede the original event",
+                          v.check_element(row_type, bad, forbid_dev_only=True))
 
 
 if __name__ == "__main__":

@@ -62,7 +62,7 @@ follow the links from these pages instead of remembered paths.
 | [`lib/`](lib/README.md) | `jvmcontract`, the verifier, in Rust: a class-file reader, a bytecode interpreter and its own bounded model checker, with JBMC as a second engine. It derives contracts without a JVM and proves without `javac` | [Layout](lib/README.md#layout) |
 | [`jobs/`](jobs/README.md) | The job pipeline: builds, tests, setup and proofs are queued as jobs, not run inside a session, and run under memory and CPU caps, each with a recorded result. `python3 jobs/pipeline.py view` gives every job one state and its reason | [What it owns](jobs/README.md#what-the-pipeline-owns-and-what-a-workload-owns) |
 | [`verification/`](verification/README.md) | The verification workload on that pipeline (preparing and interpreting proof jobs), its artifacts, and the historical jobs and results | [Layout](verification/README.md#layout) |
-| [`llm-dlc/`](llm-dlc/README.md) | How the repository is built: runs and the tools under them, every commit published with the redacted session that made it, and [what was retired](llm-dlc/retired.md) | [Layout](llm-dlc/README.md#layout) |
+| [`llm-dlc/`](llm-dlc/README.md) | How the repository is built: runs and the tools under them, session records and the [publication policy](llm-dlc/publication-guard.md), and [what was retired](llm-dlc/retired.md) | [Layout](llm-dlc/README.md#layout) |
 
 ## Explore it, or reproduce a result
 
@@ -129,7 +129,7 @@ machine. It is retired with its last release, 0.10.0:
 
 ## For agents
 
-- [`CLAUDE.md`](CLAUDE.md) is the procedure: every session is traced and published with the commits it made.
+- [`CLAUDE.md`](CLAUDE.md) is the procedure: every session is traced. The [publication guard](llm-dlc/publication-guard.md) is in local rehearsal.
 - To find examples close to a task: `python3 examples/tools/find.py`
   ([`examples/README.md`](examples/README.md#find-an-example)).
 - Proofs, model checks, builds and setup are queued as jobs ([`jobs/README.md`](jobs/README.md); for proof jobs,

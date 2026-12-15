@@ -34,7 +34,8 @@ def record_request(s, authority, state, inventory, folder, skipped):
     repo = authority.baseline()["repository"]
     old, new = state["base"], state["commit"]
     logical = key([repo, "RequestPromotion", old, new])
-    if not authority.ancestor(new, authority.ref(LINE)):
+    from publication_guard.gates import public_target
+    if not public_target(authority.root, new, promotion=True) and not authority.ancestor(new, authority.ref(LINE)):
         raise WriterError("the selected revision is outside the admitted canonical history")
     if problems := s.decisions.decision_problems(new):
         raise WriterError("the selected revision has unresolved decision provenance")
@@ -302,8 +303,10 @@ def release(s, authority, revision, skipped, queue_only):
 
 
 def request_checkpoint(s, authority, revision, queue_only):
-    target = checkpoint.resolve(s, revision)
-    if target["conflict"] or not authority.ancestor(target["commit"], authority.ref(LINE)):
+    from publication_guard.gates import selected
+    projection = selected(s, revision)
+    target = projection or checkpoint.resolve(s, revision)
+    if target["conflict"] or not projection and not authority.ancestor(target["commit"], authority.ref(LINE)):
         raise WriterError("checkpoint selection must be a conflict-free admitted revision")
     head, before = target["commit"], checkpoint.remote_ref(s, "develop")
     if not before:
@@ -342,6 +345,9 @@ def checkpoint_effect(s, authority, event):
         if cmd["state"] == "completed":
             return cmd["answer"]
         before, head = cmd["payload"]["before"], cmd["payload"]["target"]
+        from publication_guard import current
+        from publication_guard.gates import acknowledge, public_target
+        public_target(s.repo.REPO, head)
         observed = checkpoint.remote_ref(s, "develop")
         if observed not in (before, head):
             if observed and authority.ancestor(head, observed):
@@ -364,6 +370,8 @@ def checkpoint_effect(s, authority, event):
         saved = json.loads(path.read_bytes()) if path.is_file() else {}
         if (saved.get("before"), saved.get("after")) != (before, head):
             raise WriterError("observed remote target has no matching checkpoint transition receipt")
+        if guard := current(s.repo.REPO):
+            acknowledge(guard, before, head)
         with ledger.transaction():
             result = ledger.fact(
                 event["repository"],

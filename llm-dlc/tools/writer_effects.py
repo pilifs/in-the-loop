@@ -19,6 +19,8 @@ CONSUMERS = (
     "projections",
     "notify",
     "review-intake",
+    "disclosure",
+    "public-projection",
     "review",
     "classify",
     "candidate-page",
@@ -33,7 +35,7 @@ CONSUMERS = (
 )
 
 
-MAINTENANCE_DRAIN = ("private-transfer", "notify", "projections", "review-intake", "review")
+MAINTENANCE_DRAIN = ("disclosure", "public-projection", "private-transfer", "notify", "projections", "review-intake", "review")
 MAINTENANCE_PROJECTIONS = ("finding-numbers", "test-costs", "script-inventory", "candidate-page", "metrics")
 MAINTENANCE_CONSUMERS = MAINTENANCE_DRAIN + MAINTENANCE_PROJECTIONS
 LEASE_SECONDS = 300
@@ -92,6 +94,13 @@ def maintenance(services, authority):
         due |= _due_consumers(authority, ("review",))
     if "review" in due:
         receipts.extend(consume(services, authority, "review", 4))
+    if due.intersection(("review", "projections")):
+        due |= _due_consumers(authority, ("disclosure", "public-projection"))
+    if "disclosure" in due:
+        receipts.extend(consume(services, authority, "disclosure", 16))
+        due |= _due_consumers(authority, ("public-projection",))
+    if "public-projection" in due:
+        receipts.extend(consume(services, authority, "public-projection", 16))
     for name in MAINTENANCE_PROJECTIONS:
         if name in due:
             receipts.extend(consume(services, authority, name, 1))
@@ -99,6 +108,8 @@ def maintenance(services, authority):
 
 
 def consume(s, authority, name, limit):
+    import finding_disclosure
+    from publication_guard import projection
     import writer_attention
     import writer_polls
     import writer_projections
@@ -119,6 +130,8 @@ def consume(s, authority, name, limit):
         "projections": lambda e: writer_projections.schedule(authority, e),
         "notify": lambda e: writer_attention.landing(authority, e),
         "review": lambda e: writer_reviews.apply(s, authority, e),
+        "disclosure": lambda e: finding_disclosure.deliver(authority, e),
+        "public-projection": lambda e: projection.deliver(authority, e),
         "review-intake": lambda e: writer_reviews.intake(authority, e),
         "classify": lambda e: writer_projections.apply_decisions(s, authority, e),
         "site": lambda e: writer_projections.site(authority, e),

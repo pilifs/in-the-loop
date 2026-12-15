@@ -221,6 +221,10 @@ class R2Client:
     def request(self, method: str, bucket: str, key: str, body: bytes = b"", headers: dict[str, str] | None = None,
                 timeout: float = 300) -> int:
         """The response status; raises RuntimeError for any other than 2xx (404 too, except for HEAD)."""
+        if method == "PUT":
+            from publication_guard.gates import refuse_legacy
+            refuse_legacy(repo_context.REPO)
+            refuse_legacy(Path.cwd())
         real_cdn(f"R2 {method}", self.state_root())
         path = "/" + urllib.parse.quote(f"{bucket}/{key}", safe="/-_.~")
         signed = self.signed_headers(method, path, headers or {}, hashlib.sha256(body).hexdigest(),
@@ -260,7 +264,11 @@ def put_log(services: Services, key: str, path: Path, *, client) -> None:
     """Put a log in R2 at key ("raw-traces/SESSION/SHA.jsonl.gz" in CDN_BUCKET): through the S3 API
     with an R2 token, through wrangler otherwise. Raises RuntimeError if it fails. In a rehearsal the bucket is a
     folder (cdn_folder), which like the bucket creates an object only where there is none."""
-    if (folder := services.traces.cdn_folder()) is not None:
+    from publication_guard.gates import trace
+    folder = services.traces.cdn_folder()
+    if trace(services, key, path, folder):
+        return
+    if folder is not None:
         dest = folder / key
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_name(f".{dest.name}.{os.getpid()}.{threading.get_ident()}")
@@ -331,6 +339,8 @@ def wrangler_holds(services: Services, key: str, path: Path) -> str:
 
 
 def wrangler_put(services: Services, key: str, path: Path) -> subprocess.CompletedProcess:
+    from publication_guard.gates import refuse_legacy
+    refuse_legacy(services.repo.REPO)
     services.traces.real_cdn("wrangler r2 object put")
     perf.count("subprocess wrangler r2 put")
     with transfers.budget().admit("wrangler", "PUT", write=True, size=path.stat().st_size) as slot:

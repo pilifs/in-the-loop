@@ -1508,6 +1508,14 @@
       "log_sha256": "1925d7691ea30edf4beb2f9151156970f622b6fe3b0851de3d7fc40a45aef723"
     },
     {
+      "change_id": "nozwllppusksmqnsxyxtllupksmkyvsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden publication guard validation, disclosure delivery, and egress checks",
+      "body": "Enforce occurredAt <= publishedAt in viewer_export/wire.py (matching Viewer StreamValidator), clamp clock-skewed path publishedAt in projection.py and viewer_export/disclosure.py, and compare timestamps via parsed datetimes. Fix finding_disclosure.deliver() to materialize bound evidence for typed source-based confirmations and preserve manifest-checked wanted files, and allow doubt on confirmed control failures without dropping the agent's private reason. Guard projection.tree() against overwriting directories with blobs, exclude non-tree trace/commit units from unassigned path subtraction, mark priorExposure on interrupted checkpoint acknowledgement in gates._advance(), convert corrupt gzip traces to WriterError, and support --checkpoint public in checkpoint.reviewable(). Harden vault.py (64-hex unit validation, symlink rejection), disclosure.py (0o600 preview files, containment check), viewer_export/live.py (protected outbox repo_root check), viewer_export/disclosure.py (null-safe assessment, hex64 trace URL check, GC fallback), and link-check llm-dlc/publication-guard.md in test_architecture.py.\n\nVerified: all 54 tests in test_finding_disclosure, test_publication_guard, test_viewer_disclosure, test_viewer_export_protocol, test_architecture, test_viewer_snapshot, and test_viewer_export_integration; test_costs.py run --changed --tier unit (151/151 files, 2,017 tests); test_costs.py lint; retired.py check; and agent_client.py instructions for codex and agy.",
+      "log_sha256": "ff40536320cb9ce4634c2d1d61b495859eeeb7c7fd622ef686d05fb7882e59ee"
+    },
+    {
       "change_id": "zouzwtyzqsqtsztmkpqtntkzzqlvvqsr",
       "commit_id": null,
       "immutable": false,
@@ -1541,6 +1549,15 @@
     }
   ],
   "logs": {
+    "002da9914edf6553d9a7fcf547a665632b7be38a5dfa1b82141181610a8494cc": {
+      "bytes": 12002614,
+      "lines": 3071,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "93a519268719e94f9fa4ef038548454562053e3c342ccccfba0a49467a225431",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
     "03f363dc666bc6994a88d8b4aa42a3ef83743ab49ec68b54f683717e3fdd36f5": {
       "bytes": 3673621,
       "lines": 944,
@@ -2162,20 +2179,20 @@
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/c130c022-258d-42fb-af03-3ee40eb95c73",
       "generation": 1
     },
+    "ff40536320cb9ce4634c2d1d61b495859eeeb7c7fd622ef686d05fb7882e59ee": {
+      "bytes": 11986607,
+      "lines": 3061,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "312e410934518d21ea61775a2f6c0bf001cd1cb4b524bc494ea8b38ce4ee7e78",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
     "ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd": {
       "bytes": 2669464,
       "lines": 587,
       "gzip_bytes": 748631,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd.jsonl.gz"
-    },
-    "002da9914edf6553d9a7fcf547a665632b7be38a5dfa1b82141181610a8494cc": {
-      "url": null,
-      "bytes": 12002614,
-      "lines": 3071,
-      "gzip_bytes": null,
-      "cutId": "93a519268719e94f9fa4ef038548454562053e3c342ccccfba0a49467a225431",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-      "generation": 1
     }
   },
   "redaction_policy": 11,

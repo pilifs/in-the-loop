@@ -50,6 +50,7 @@ to find it. Don't start one, and don't look for its commands.
   message reads, **end it**: answer `stop`, say why, and the user decides what comes next. Ending the loop is
   almost always better than a run that goes on under a message that no longer fits.
 - **Never write into the agent's session**, and leave the files of the folder it works in alone while it runs.
+- Check `sync.py writer status` for a separate `public` selection. In a protected rehearsal, report the private line and public receipt separately. For every checkpoint instruction below, use `--rev public` against the isolated destination. A disclosure wait never delays the next job or cycle. Leave human decisions to the private worklist. [Procedure](../../../llm-dlc/publication-guard.md)
 - **`main` is not pushed** unless the user asks. Checkpoints to `develop` are yours to make, without asking
   (`python3 llm-dlc/tools/sync.py checkpoint --rev REV`, from the default workspace): after a cycle whose commits
   you have read and would let continue, when the run lands, and when the user asks for a snapshot to plan from.

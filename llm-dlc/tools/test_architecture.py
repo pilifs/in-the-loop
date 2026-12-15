@@ -20,7 +20,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-PAGES = ("ARCHITECTURE.md", "README.md", "briefs/README.md", "llm-dlc/early-setup.md", "examples/tools/targets/README.md")
+PAGES = ("ARCHITECTURE.md", "README.md", "briefs/README.md", "llm-dlc/early-setup.md", "llm-dlc/publication-guard.md", "examples/tools/targets/README.md")
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 HEADING = re.compile(r"^#{1,6} +(.+?)\s*$")
 

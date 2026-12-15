@@ -645,6 +645,10 @@ class SchemaValidator:
             return [f"unknown element type {row_type!r}"]
         errors: list[str] = []
         self._validate_node(data, schema, row_type, errors, forbid_dev_only=forbid_dev_only)
+        if not errors and row_type in ("case", "change", "issue") and isinstance(data, dict) and "publication" in data:
+            pub = data["publication"]
+            if parse_iso_datetime(pub["occurredAt"]) > parse_iso_datetime(pub["publishedAt"]):
+                errors.append("publication cannot precede the original event")
         return errors
 
     def validate_element(
@@ -691,9 +695,16 @@ class SchemaValidator:
             errors.append(str(exc))
             return errors
         if not is_deleted:
-            errors.extend(
-                self.check_element(row_type, envelope["data"], forbid_dev_only=forbid_dev_only)
-            )
+            data = envelope["data"]
+            errors.extend(self.check_element(row_type, data, forbid_dev_only=forbid_dev_only))
+            if not errors and row_type == "live-state" and "activity" in data:
+                from . import activity
+                neutral = activity.state(envelope["at"], [])
+                if (envelope["source"]["sha"] is not None
+                        or format_protocol_ts(neutral["asOf"]) != envelope["at"]
+                        or data["activity"]["asOf"] != neutral["asOf"]
+                        or data != {**neutral, "activity": data["activity"]}):
+                    errors.append("activity requires a pooled roster and minute with no source identity")
         return errors
 
     def strip_dev_only(self, row_type: str, data: Any) -> Any:

@@ -5,6 +5,19 @@ objects, watcher files and the writer's read-only ledger. It never starts a run,
 checkpoint, uploads a log, acknowledges a delivery or opens an exporter outbox for writing.
 [The continuous exporter](../../viewer-export.md) owns both sequence numbers and delivery.
 
+## Protected rehearsal
+
+A repository under the publication guard requires a new private cut at the verified public
+boundary. Capture binds the release generation, projected commit and private writer cursor.
+The current display can advance on clearance while the verified public Git pin stays fixed.
+Only a current selection can build or verify. The exporter's signed handoff rechecks the
+seed against the approved inventory before assigning public sequence numbers.
+
+Runtime records require an approved projection. A live watcher file cannot provide ownership.
+Supplying a watcher root enables trace custody checks. The protected cut never samples live
+queue records or private landing files directly. Public totals cover authorized inputs only.
+See the [rehearsal limits and recovery procedure](../../viewer-export.md#disclosure-rehearsal).
+
 ## Take a private cut
 
 Use the actual integration checkout for the watcher. Let the factory supply its configured

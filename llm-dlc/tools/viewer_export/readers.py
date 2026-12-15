@@ -2196,21 +2196,30 @@ def read_pinned_bundle(
     Every yielded row has exact shape {"type": str, "key": str, "data": dict},
     sorted by (type, key) in UTF-8 byte order, schema-validated and redacted.
     """
+    from . import disclosure
+    view = disclosure.selection(inputs.repo_root, inputs.git_sha)
+    if view is not None:
+        return disclosure.read(inputs, types, view)
+    return _read_bundle(inputs, types)
+
+
+def _read_bundle(inputs, types, *, projected=False):
     want = set(types) if types is not None else set(wire.RECORD_TYPES)
     unknown = want - wire.RECORD_TYPE_SET
     if unknown:
         raise wire.ValidationError(f"unknown record types requested: {sorted(unknown)}")
 
     git = GitPinned(inputs.repo_root, inputs.git_sha) if inputs.git_sha else None
-    wroot = resolve_watcher_root(inputs.repo_root, inputs.watcher_root)
+    wroot = inputs.watcher_root if projected else resolve_watcher_root(inputs.repo_root, inputs.watcher_root)
     coverage = wire.default_coverage("unavailable")
     diagnostics: list[str] = []
     collected: list[tuple[str, str, dict[str, Any]]] = []
 
     q_bundle: dict[str, Any] | None = None
-    if want & {"queue", "family", "case", "session", "brief"}:
+    if want & {"queue", "family", "case", "session", "brief"} and (
+            not projected or (wroot / "llm-dlc/loop-summaries/queue.json").is_file()):
         q_bundle = read_queue_bundle(
-            git, wroot, history=None if "case" in want else False,
+            git, wroot, history=None if "case" in want and not projected else False,
             include_dev_only=inputs.include_dev_only, home_dir=inputs.home_dir
         )
         diagnostics.extend(q_bundle["notes"])
@@ -2313,7 +2322,7 @@ def read_pinned_bundle(
             for k, d in sc_rows:
                 collected.append(("site-copy", k, d))
 
-    if "landing" in want:
+    if "landing" in want and (not projected or (wroot / "llm-dlc/loop-summaries").is_dir()):
         l_rows, _cursors, l_cov, l_notes = read_landings(
             wroot, include_dev_only=inputs.include_dev_only, home_dir=inputs.home_dir
         )

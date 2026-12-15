@@ -1075,6 +1075,12 @@ def push(s: Services, head: str, base: str, tag: str, tag_object: str, main_too:
     afterwards and its state is what counts: it is returned with the answer (None when it could not be read). With
     `main_too` off only the tag is sent (the remote already holds the commit as `main` and not the tag: a remote
     that took the two apart), as an update of one ref, which asks nothing of the remote that any remote lacks."""
+    from publication_guard.gates import send
+    return send(s.repo.REPO, head, base, lambda: _send(s, head, base, tag, tag_object, main_too),
+                branch=MAIN, tag=tag, tag_object=tag_object)
+
+
+def _send(s, head, base, tag, tag_object, main_too):
     if main_too and (base == head or not is_ancestor(s, base, head)):
         # The lease alone would let `main` go from BASE to a commit that does not hold it: asked here, whoever calls.
         return False, f"{base[:12]} is not an earlier commit of {head[:12]}'s line: {MAIN} only ever moves forward, and nothing was sent", None
@@ -1328,7 +1334,8 @@ def _release(s: Services, rev: str, dry: bool, skipped: str | None, *, request=N
         if why := promotion_records.out_of_bounds(s):
             return no(why)
     try:
-        target = checkpoint.resolve(s, rev)
+        from publication_guard.gates import selected
+        target = selected(s, rev, promotion=True) or checkpoint.resolve(s, rev)
         there = observed(s, tag_name(target["commit"]))
         if expected_base and there["main"] != expected_base and there["tag_commit"] != target["commit"]:
             return no("the selected remote main changed after the promotion request")

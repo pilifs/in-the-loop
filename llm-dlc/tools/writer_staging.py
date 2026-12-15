@@ -58,7 +58,7 @@ def current(authority):
 
 
 @contextmanager
-def candidate(authority, prepared, collected, case):
+def candidate(authority, prepared, collected, case, *, inputs=None):
     """Rebuild from two immutable roots. Never read the checkout's mutable case or result files."""
     with writer_workspace.scratch("stage-review-") as tmp:
         source, frozen, output = (Path(tmp) / part for part in ("source", "input", "output"))
@@ -76,6 +76,8 @@ def candidate(authority, prepared, collected, case):
         for name, digest in manifest["files"].items():
             if preparation.sha(members / name) != digest:
                 raise WriterError("a staged review member changed before visibility")
+        if inputs is not None:
+            inputs.update(snapshot=load(frozen / "input.json"), manifest=manifest)
         yield members, review, manifest
 
 

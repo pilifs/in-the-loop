@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextvars
 import json
 import os
 import signal
@@ -215,6 +216,10 @@ def build_status(
         "records": rec_status,
         "live": live_status,
     }
+    from publication_guard import current
+    if guard := current(repo_root):
+        view = guard.view()
+        raw_report["disclosure"] = {k: view[k] for k in ("generation", "commit", "boundary", "active")}
     redacted, _ = wire.redact_payload(raw_report)
     return redacted
 
@@ -480,6 +485,9 @@ def _serve_lane(args, epoch, lane, stop, errors):
                 allow_dev_only=args.include_dev_only,
             )
 
+        from publication_guard import protected
+        wake = ledger_reader.read_authority_snapshot(args.root).ledger_path if records and protected(args.root) else None
+        last_wake = 0
         ticks = failures = 0
         sweep = 0
         audit = time.monotonic() + args.full_scan_interval
@@ -517,7 +525,25 @@ def _serve_lane(args, epoch, lane, stop, errors):
             if 0 < args.max_ticks <= ticks:
                 break
             delay = interval if not failures else max(interval, min(60, 2 ** failures))
-            stop.wait(max(0.05, start + delay - time.monotonic()))
+            remaining = max(0.05, start + delay - time.monotonic())
+            if not wake:
+                stop.wait(remaining)
+            else:
+                # A new decision or public checkpoint interrupts even a failed
+                # tick's backoff. Re-open the ledger after a restore.
+                with ledger_reader.writer_ledger.Ledger(wake, readonly=True) as reader:
+                    seq = max(last_wake, store.ledger_cursor()[0])
+                    until = time.monotonic() + remaining
+                    while not stop.wait(min(0.25, remaining)):
+                        event = reader.db.execute("""SELECT seq FROM events WHERE seq>? AND kind IN
+                            ('DisclosureProjected','DevelopCheckpointPublished','TraceWithdrawn',
+                             'TracePublished') ORDER BY seq DESC LIMIT 1""", (seq,)).fetchone()
+                        if event:
+                            last_wake = event[0]
+                            break
+                        remaining = until - time.monotonic()
+                        if remaining <= 0:
+                            break
         return ticks, bool(failures)
 
 
@@ -541,7 +567,11 @@ def _cmd_serve(args: argparse.Namespace) -> int:
             print(f"viewer_export: {lane} worker stopped ({type(exc).__name__})", file=sys.stderr)
 
     lanes = ("records", "live") if args.lane == "both" else (args.lane,)
-    threads = [threading.Thread(target=worker, args=(lane,), name="export-" + lane) for lane in lanes]
+    # Only the trusted records renderer inherits the isolated rehearsal capability.
+    threads = []
+    for lane in lanes:
+        context = contextvars.copy_context() if lane == "records" else contextvars.Context()
+        threads.append(threading.Thread(target=context.run, args=(worker, lane), name="export-" + lane))
     previous = {sig: signal.signal(sig, lambda *_: stop.set()) for sig in (signal.SIGINT, signal.SIGTERM)}
     try:
         for thread in threads:
