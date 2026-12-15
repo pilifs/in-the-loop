@@ -12,6 +12,46 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## Which jobs need a pass before collection?
+
+[Open or reproduce the admissions review](../tools/loop_review/admissions.md).
+The storage job’s proposed warning depends on two separate decisions.
+At 09:41:48 UTC on December 9, the [pilot switch](../../verification/results/2026/12/09/20261209-092959-switch-the-spring-pilot-and-prove-its-wh-e27f3b44ad2e/result.json) started 45 seconds before its prerequisite was collected.
+Two jobs that needed the switch then supplied passes to the storage job.
+One [finished at 09:56:04](../../verification/results/2026/12/09/20261209-095347-verify-mounted-pilot-timers-and-rehearse/result.json).
+The same local runner admitted the storage job nine seconds later, 30 seconds before collecting that pass.
+The two exceptions below were derived by following the earlier passes from the time proposal.
+Removing either one made the warning comparison unsupported.
+
+| Wait for collection | Preserved | Intended | Unexpected | Dependent | Unknown | Storage warning available |
+|---|---:|---:|---:|---:|---:|---|
+| Original gate | 85 | 0 | 0 | 0 | 196 | Yes |
+| All jobs, only verification changes intended | 71 | 3 | 5 | 6 | 196 | No |
+| Verification only | 76 | 3 | 0 | 6 | 196 | No |
+| Except the storage job alone | 76 | 3 | 0 | 6 | 196 | No |
+| Except the pilot switch alone | 81 | 4 | 0 | 0 | 196 | No |
+| Except both | 82 | 3 | 0 | 0 | 196 | Yes |
+
+Of 4,031 jobs at `73efcaff`, 281 named job prerequisites.
+Of those, 196 lacked admission times.
+The remaining 85 named 161 prerequisite edges, including four satisfied by a passing replacement of a failed pin.
+Ten passes were collected later.
+Two of the ten consumers already depended on an earlier divergence under the broad proposal.
+Eight of the fourteen directly or indirectly affected jobs had passed.
+These are observations under the original schedule.
+The review holds readiness and capacity fixed and gives no forecast of a different schedule.
+
+The runner code digests at all 23 reported commits matched, with identical prerequisite code.
+The local promotion at `76d884bd` had exact matches for 74 of the 85 jobs, including 11 with matching brief launch evidence.
+The tagged promotion recorded a skipped default run.
+This establishes local tree contents only.
+
+The 7,106,043-byte history reproduced the review in a median 352 ms for the broad change and 346 ms for the two exceptions on verification jobs.
+Each measurement covers seven fresh Python 3.14 processes with warm files, including startup, verification of the time proposal and output.
+The reader ran on this host without network, checkout, site packages or an executable search path.
+All nine browser choices at 390 and 1,280 pixels matched their portable commands.
+An independent import from Git reproduced the private ZIP and HTML byte for byte.
+
 ## A runner interrupted while claiming a job
 
 The shared machine budget charges every file in the claims directory.

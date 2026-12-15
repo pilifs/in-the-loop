@@ -279,6 +279,11 @@ The run controller, worker view and admission workflow read the same [run record
 [Factory policy review](llm-dlc/tools/loop_review/README.md) applies the runner’s time rules to committed inputs.
 [Capture](llm-dlc/tools/loop_review/capture.py) consumes the viewer’s reconciled jobs before rendering and joins explicit run identities to the queue journal.
 [The engine](llm-dlc/tools/loop_review/engine.py) checks the baseline, compares a proposed budget or duration warning and leaves changed worker requests unanswered.
+[Admission review](llm-dlc/tools/loop_review/admissions.md) checks the explicit job prerequisite gate at recorded admissions.
+The [importer](llm-dlc/tools/loop_review/admission_capture.py) retains the worker assignment and [rebuilds the runner digest](llm-dlc/tools/loop_review/worker_version.py) from the reported revision.
+The [reader](llm-dlc/tools/loop_review/admission.py) applies the [runner’s prerequisite rule](jobs/scheduling.py) to earlier passes, follows replacements and tests a proposal to wait for collection.
+It can derive per-job exceptions needed to preserve a reviewed time change and checks them together.
+The [private export](llm-dlc/tools/loop_review/admissions.py) includes the same inputs and reader as the [browser comparison](llm-dlc/tools/loop_review/admission_page.py).
 [The local CLI](llm-dlc/tools/loop.py) can capture, replay, diff and verify a review, including its preceding proposal.
 [Branching a changed request](llm-dlc/tools/loop_review/branch.md) rebuilds a review from Git and drafts one independently submitted test with its original script, pinned source, proposed threshold and a new job ID.
 [The branch reader](llm-dlc/tools/loop_review/branch.py) checks the job against that selection and rebuilds the test count from a digest-matched, collected step log.
@@ -765,8 +770,8 @@ The system timer uses the existing ordinary archive reader to supply a release p
 
 ## What is not built yet
 
-[Factory policy review](llm-dlc/loops/getintheloop-north-star-results.md) covers time decisions on individually admitted jobs.
-Replaying admission and dependent queue effects needs a complete ordered record of the scheduler’s inputs.
+[Factory policy review](llm-dlc/loops/getintheloop-north-star-results.md) covers time decisions and the job prerequisite gate at recorded admissions.
+Replaying complete scheduling decisions, including resource contention and later queue order, needs an ordered record of the scheduler’s other inputs.
 General branch execution beyond independent tests, independent witness receipts and replicated recovery remain open.
 
 Publishing guarded evidence to production still needs separate long-lived key custody, an isolated release service and protected collector destinations. The local rehearsal uses ephemeral keys. Unsupported private material stays in the writer's outstanding coverage until it has its own producer binding. [Activation and rollback](llm-dlc/publication-guard.md#activation-and-rollback)

@@ -5,7 +5,7 @@ import unittest
 from unittest import mock
 
 from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
-from loop_review import downstream, session_capture, session_case, session_replay as sessions
+from loop_review import admission, admissions, downstream, session_capture, session_case, session_replay as sessions
 from test_viewer_snapshot_jobs import fixture
 
 
@@ -29,6 +29,41 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_gate_exceptions_must_cover_the_earlier_and_the_hidden_change(self):
+        def moment(n):
+            return f"2026-12-15T00:00:{n:02d}Z"
+
+        def job(key, start, status="passed"):
+            return dict(id=key, purpose="test", runnerCommit="a" * 40, runnerDigest="b" * 64, status=status,
+                        admittedAt=moment(start), startedAt=moment(start), finishedAt=moment(start + 1),
+                        collectedAt=moment(start + 6))
+
+        # A failed pin has a replacement. Its consumer will also supersede it,
+        # but cannot use its own future pass. IDs are out of execution order.
+        history = dict(schema=files.HISTORY, sourceGaps=0, revision="a" * 40,
+                       jobs=[job("consumer", 7), job("pin", 0, "failed"), job("retry", 2), job("setup", 5)])
+        inputs = {k: dict(needs=n, supersedes=p, attemptNumber=1) for k, n, p in [
+            ("pin", [], None), ("retry", [], "pin"), ("setup", ["pin"], "pin"), ("consumer", ["setup"], None)]}
+        version = dict(scheduler=files.source_digest(admission.scheduling), digests=["b" * 64])
+        data = dict(schema=admission.HISTORY, history=history, inputs=inputs, promotion=None, versions={"a" * 40: version})
+        context, gates = admission.context(data, "pin")
+        self.assertEqual(gates[0]["needs"][0]["by"], "retry")
+        context["evidence"]["consumer"]["time"] = dict(outcome="intended", open=False)
+        policy = dict(admissions.BASE, collectBefore="test", allow=["test"])
+        report = admission.compare(context, gates, policy)
+        self.assertEqual([r["outcome"] for r in report["rows"]], ["intended", "dependent"])
+        repair = admission.protect(report)
+        self.assertEqual(repair["keep"], ["consumer", "setup"])
+        self.assertEqual(admission.compare(context, gates, repair)["summary"]["lost"], 0)
+        for key in repair["keep"]:
+            self.assertEqual(admission.compare(context, gates, dict(policy, keep=[key]))["summary"]["lost"], 1)
+        context["evidence"]["retry"]["time"] = dict(outcome="intended", open=True)
+        self.assertEqual(admission.compare(context, gates, repair)["summary"]["dependent"], 2)
+        history["jobs"][2]["collectedAt"] = moment(5)
+        self.assertEqual(admission.compare(*admission.context(data, "pin"), policy)["summary"]["unknown"], 2)
+        version["digests"] = ["c" * 64]
+        self.assertEqual(admission.compare(*admission.context(data, "pin"), policy)["summary"]["matched"], 0)
+
     def test_review_at_443240_tokens(self):
         case = bundle.read(Path(__file__).parent / "loop_review/examples/review-at-boundary.json")
         history = session_capture.checkout(case["revision"], case["through"])

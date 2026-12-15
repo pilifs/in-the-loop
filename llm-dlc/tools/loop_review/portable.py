@@ -4,21 +4,27 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from . import ROOT
 
-MODULES = ("__init__", "bundle", "delivery", "downstream", "edits", "engine", "files", "observation", "page",
+MODULES = ("__init__", "admission", "admission_page", "admissions", "bundle", "delivery", "downstream",
+           "edits", "engine", "files", "observation", "page",
            "projection", "recheck", "session_case", "session_page", "session_replay", "sessions")
 
 
 def reader():
     tools = ROOT / "llm-dlc/tools"
     inputs = {"__main__.py": tools / "loop.py", "inbox_policy.py": tools / "inbox_policy.py",
+              "scheduling.py": ROOT / "jobs/scheduling.py",
               "handover_policy.py": tools / "handover_policy.py",
               "timeout_policy.py": ROOT / "jobs/timeout_policy.py", "LICENSE": ROOT / "LICENSE",
               "LICENSE-CC-BY-4.0": ROOT / "LICENSE-CC-BY-4.0"}
     for name in MODULES:
         path = f"loop_review/{name}.py"
         inputs[path] = tools / path
+    return archive({name: path.read_bytes() for name, path in inputs.items()})
+
+
+def archive(inputs):
     out = io.BytesIO()
-    with ZipFile(out, "w") as archive:
-        for name, path in sorted(inputs.items()):
-            archive.writestr(ZipInfo(name), path.read_bytes(), compress_type=ZIP_DEFLATED)
+    with ZipFile(out, "w") as target:
+        for name, raw in sorted(inputs.items()):
+            target.writestr(ZipInfo(name), raw, compress_type=ZIP_DEFLATED)
     return out.getvalue()

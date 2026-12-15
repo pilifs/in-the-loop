@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Review factory budgets, phase launches and session handovers without dispatching work."""
+"""Review factory admissions, budgets, phase launches and session handovers without dispatching work."""
 import argparse
 import json
 import re
@@ -43,6 +43,24 @@ def parser():
         pack.add_argument("package", type=Path)
         pack.add_argument("--private", type=Path, required=True, help="separate, private file for later openings")
         pack.add_argument("--promotion", help="compare against the local promotion tag at this exact commit")
+    gate = commands.add_parser("admissions", help="review explicit job prerequisites at admission", allow_abbrev=False)
+    gate.add_argument("history", type=Path, nargs="?" if not PORTABLE else None)
+    if not PORTABLE:
+        gate.add_argument("--rev", help="exact commit to import instead of a portable history")
+        gate.add_argument("--promotion", help="check imported files against this locally promoted commit")
+        gate.add_argument("--save", type=Path, help="save a private history from Git")
+        gate.add_argument("--package", type=Path, help="make a private ZIP with the history, reader and HTML")
+    gate.add_argument("--collect-before", choices=("all", *engine.PURPOSES), help="require collected passes for these consumers")
+    gate.add_argument("--allow", action="append", choices=("all", *engine.PURPOSES), help="intended changed consumer purposes")
+    gate.add_argument("--at", metavar="JOB", help="apply the gate from this job's admission second")
+    gate.add_argument("--keep-job", action="append", metavar="JOB", help="keep the original gate for this consumer")
+    gate.add_argument("--time-review", type=Path, help="also evaluate the effects of this time review on the same jobs")
+    gate.add_argument("--protect-time", action="store_true", help="derive gate exceptions needed to retain time changes")
+    gate.add_argument("--expect", metavar="SHA256", help="require this admission report digest")
+    gate.add_argument("--html", type=Path, help="save an interactive comparison with alternative gates")
+    gate.add_argument("--focus", metavar="JOB", help="open the browser review on this consumer or provider")
+    gate.add_argument("--json", action="store_true", help="print the report with its evidence")
+    gate.add_argument("--check", action="store_true", help="fail on surprises or unsupported time changes")
     case = commands.add_parser("check-sessions", help="check recorded expectations against this reader", allow_abbrev=False)
     case.add_argument("case", type=Path, help="reviewed regression case")
     case.add_argument("--history", type=Path, required=PORTABLE, help="use a portable history instead of the checkout journal")
@@ -353,6 +371,9 @@ def main():
         sha = files.save(args.history, history)
         print(f"Captured {len(history['jobs']):,} jobs at {history['revision']} · SHA-256 {sha}")
         return 0
+    if args.command == "admissions":
+        from loop_review import admissions
+        return admissions.run(args, offline)
     if args.command == "check-sessions":
         from loop_review import session_case
         return session_case.run(args, offline)

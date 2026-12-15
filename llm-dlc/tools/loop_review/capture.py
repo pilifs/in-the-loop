@@ -115,10 +115,12 @@ def project(job, receipt, runs, sources):
     return row
 
 
-def capture(git):
+def capture(git, *, observe=None):
     runs, audit, rows = lineage.by_run(git), Audit(), []
     for batch, refs in job_history.reconciled(git, audit):
         for key, (job, receipt) in batch.items():
+            if observe:
+                observe(job, receipt)
             sources = [dict(path=s["locator"], sha256=s["sha256"]) for ref in refs[key]
                        if not (s := audit.inputs[ref])["format"].startswith("assembly-")]
             try:
