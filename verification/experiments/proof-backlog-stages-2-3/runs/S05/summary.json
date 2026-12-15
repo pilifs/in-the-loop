@@ -1,0 +1,1866 @@
+{
+  "card": "S05",
+  "registration": "8ed1b2bcd483016c512753de879979a6dadb3849305662ebea7dc82e73d8efdd",
+  "job": "20261215-100843-backlog-23-wave-a-s05-8972980e",
+  "source": "f3555b3d28cfe062cc71ec7c0fd7b54cdde789dd",
+  "deployments": {
+    "jre": {
+      "parent": {
+        "classpath": [
+          {
+            "file": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+            "sha256": "e1467900eabf03eee940b4122d51a3bc63e68504821baea988f6a875714e819e"
+          },
+          {
+            "file": "failureaccess-1.0.3.jar",
+            "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+          },
+          {
+            "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+            "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+          },
+          {
+            "file": "jspecify-1.0.1.jar",
+            "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+          },
+          {
+            "file": "error_prone_annotations-2.51.0.jar",
+            "sha256": "51a6d8348c7e307e47183859c07597dc8a2899c5d1b6f18a471bccaa3203d5cf"
+          },
+          {
+            "file": "j2objc-annotations-3.1.jar",
+            "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+          }
+        ],
+        "providers": {
+          "com.google.common.primitives.Ints": [
+            0,
+            "b103179683bd3f020a8053d73e97aeb1a30e8cad911d097e5f22f43b013851f3"
+          ]
+        },
+        "checks": [
+          {
+            "id": "whole",
+            "role": "primary",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 33.461,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#whole(int,int,int,int,int,int,int,int,int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/jre/parent/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "n >= 1 && n <= 7",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "whole.json",
+            "sha256": "1beae56cba27d3bc601c5398c9650f0a7a6048b0e54409370dd35009cac95952",
+            "usage": {
+              "cpuSeconds": 33.4521,
+              "peakRssBytes": 186261504,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 33.4 s as whole(n=3, distance=-2147483648, a=-100000, b=-99984, c=-100000, d=-100000, e=-100000, f=-100000, g=-100000), shrunk to the input above in 627 interpreter runs, replayed in the interpreter; domain n: int \u00d7 distance: int \u00d7 a: int \u00d7 b: int \u00d7 c: int \u00d7 d: int \u00d7 e: int \u00d7 f: int \u00d7 g: int",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "interpreter",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "model": [
+              3,
+              -2147483648,
+              0,
+              0,
+              -1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "true"
+              }
+            },
+            "observations": {
+              "parent": "[0, -1, 0] expected=[-1, 0, 0]",
+              "fix": "[-1, 0, 0] expected=[-1, 0, 0]"
+            },
+            "replaySeconds": 0.1898,
+            "candidate": "refuted"
+          },
+          {
+            "id": "range",
+            "role": "primary",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 47.401,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#range(int,int,int,int,int,int,int,int,int,int,int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/jre/parent/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "n >= 1 && n <= 7 && lo >= 0 && lo < hi && hi <= n",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "range.json",
+            "sha256": "4624d1981171215b731ffd69bf72690a02be243daa4f5f1b04c3bdec45048b92",
+            "usage": {
+              "cpuSeconds": 47.3881,
+              "peakRssBytes": 253190144,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 47.3 s as range(n=7, lo=4, hi=7, distance=-2147483648, a=-100000, b=-100000, c=-100000, d=-100000, e=-100000, f=-99984, g=-100000), shrunk to the input above in 722 interpreter runs, replayed in the interpreter; domain n: int \u00d7 lo: int \u00d7 hi: int \u00d7 distance: int \u00d7 a: int \u00d7 b: int \u00d7 c: int \u00d7 d: int \u00d7 e: int \u00d7 f: int \u00d7 g: int",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "interpreter",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "model": [
+              3,
+              0,
+              3,
+              -2147483648,
+              0,
+              0,
+              -1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "true"
+              }
+            },
+            "observations": {
+              "parent": "[0, -1, 0] expected=[-1, 0, 0]",
+              "fix": "[-1, 0, 0] expected=[-1, 0, 0]"
+            },
+            "replaySeconds": 0.1656,
+            "candidate": "refuted"
+          },
+          {
+            "id": "control",
+            "role": "positive",
+            "status": "exited",
+            "exit": 0,
+            "seconds": 0.041,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#control(int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/jre/parent/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "d == -1",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "control.json",
+            "sha256": "90ed71a35693b26e462fa4ecaa826a1a6e674518516e20d59d5992570199694a",
+            "usage": {
+              "cpuSeconds": 0.0312,
+              "peakRssBytes": 63602688,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over d: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "candidate": "established"
+          },
+          {
+            "id": "wrong",
+            "role": "negative",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.021,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#wrong(int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/jre/parent/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "left == 9",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "wrong.json",
+            "sha256": "e715c1d93905be5a9edc276e8fbdc9ece022e51f52c4f22282e9e8a147660210",
+            "usage": {
+              "cpuSeconds": 0.0191,
+              "peakRssBytes": 63602688,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain left: int",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "interpreter",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "model": [
+              9
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "observations": {
+              "parent": "[9, 3, 4, 5, 1, 2, 8] expected=[9, 4, 5, 1, 2, 3, 8]",
+              "fix": "[9, 4, 5, 1, 2, 3, 8] expected=[9, 4, 5, 1, 2, 3, 8]"
+            },
+            "replaySeconds": 0.1644,
+            "candidate": "refuted"
+          }
+        ],
+        "flags": [],
+        "predicateClasses": {
+          "Study.class": "4312e56d02ad25c3b0f0a052108d956611af1d784c6ecac93366036f9157238d"
+        },
+        "replayClasses": {
+          "HistoryReadback.class": "ceea11902abee38a063395ae698c826ba4b7ab41ee528c72d2542c116b7a8344",
+          "PublicCaller.class": "5b28e6cf4eca05bdc0f5ffca1ddf642c2ef05786d70743d0791bc2014a0e27b5",
+          "Readback.class": "7e25b46413d0b27c5e18729082e26918e5935e662a4ac8c4cb18229bdd443685",
+          "Replay.class": "17dd75013946e9d089fa6ae1ae9d4fd88726959636e3b6cae230668f6784718e"
+        },
+        "points": [
+          {
+            "id": "S05.1",
+            "args": [
+              "intent"
+            ],
+            "expected": {
+              "return": "[2, 3, 1]/[3, 1, 2]"
+            },
+            "actual": {
+              "return": "[2, 3, 1]/[3, 1, 2]"
+            },
+            "match": true
+          },
+          {
+            "id": "S05.3",
+            "args": [
+              "control"
+            ],
+            "expected": {
+              "return": "[2, 3, 1]/[2, 3, 1]"
+            },
+            "actual": {
+              "return": "[2, 3, 1]/[2, 3, 1]"
+            },
+            "match": true
+          },
+          {
+            "id": "S05.4",
+            "args": [
+              "challenge"
+            ],
+            "expected": {
+              "return": "[9, 3, 4, 5, 1, 2, 8]/[4, 5, 1, 2, 3] / [-7, 3, 4, 5, 1, 2, 42]/[4, 5, 1, 2, 3]"
+            },
+            "actual": {
+              "return": "[9, 3, 4, 5, 1, 2, 8]/[4, 5, 1, 2, 3] / [-7, 3, 4, 5, 1, 2, 42]/[4, 5, 1, 2, 3]"
+            },
+            "match": true
+          },
+          {
+            "id": "S05.2",
+            "args": [
+              "reverse"
+            ],
+            "expected": {
+              "return": "[2, 1, 3]"
+            },
+            "actual": {
+              "return": "[2, 1, 3]"
+            },
+            "match": true
+          },
+          {
+            "id": "control",
+            "args": [
+              -1
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "wrong",
+            "args": [
+              9
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          }
+        ],
+        "boundaries": [
+          {
+            "id": "whole",
+            "args": [
+              1,
+              -2147483648,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "whole",
+            "args": [
+              3,
+              -2147483648,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          },
+          {
+            "id": "range",
+            "args": [
+              7,
+              1,
+              6,
+              -2147483648,
+              9,
+              1,
+              2,
+              3,
+              4,
+              5,
+              8
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          },
+          {
+            "id": "range",
+            "args": [
+              7,
+              6,
+              7,
+              2147483647,
+              9,
+              1,
+              2,
+              3,
+              4,
+              5,
+              8
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          }
+        ],
+        "pointSeconds": 0.3994
+      },
+      "fix": {
+        "classpath": [
+          {
+            "file": "guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+            "sha256": "1ed2e564f2240df101673dc5fb78feb701e681db01ec393acb30971cbd4b4ad2"
+          },
+          {
+            "file": "failureaccess-1.0.3.jar",
+            "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+          },
+          {
+            "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+            "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+          },
+          {
+            "file": "jspecify-1.0.1.jar",
+            "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+          },
+          {
+            "file": "error_prone_annotations-2.51.0.jar",
+            "sha256": "51a6d8348c7e307e47183859c07597dc8a2899c5d1b6f18a471bccaa3203d5cf"
+          },
+          {
+            "file": "j2objc-annotations-3.1.jar",
+            "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+          }
+        ],
+        "providers": {
+          "com.google.common.primitives.Ints": [
+            0,
+            "a4d8122a32572f2ab80c2d8aadb66d4c8072f2e3d953abf91caa8a2b732f95f1"
+          ]
+        },
+        "checks": [
+          {
+            "id": "whole",
+            "role": "primary",
+            "status": "exited",
+            "exit": 0,
+            "seconds": 15.97,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#whole(int,int,int,int,int,int,int,int,int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/jre/fix/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "n >= 1 && n <= 7",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "whole.json",
+            "sha256": "14bc31b44646f5272a2ac9800d08588783805064af5bd2826497a9e8e1ed8973",
+            "usage": {
+              "cpuSeconds": 15.9619,
+              "peakRssBytes": 177659904,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int \u00d7 distance: int \u00d7 a: int \u00d7 b: int \u00d7 c: int \u00d7 d: int \u00d7 e: int \u00d7 f: int \u00d7 g: int in 15.9 s; loops unwound 32 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "candidate": "established"
+          },
+          {
+            "id": "range",
+            "role": "primary",
+            "status": "exited",
+            "exit": 0,
+            "seconds": 23.609,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#range(int,int,int,int,int,int,int,int,int,int,int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/jre/fix/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "n >= 1 && n <= 7 && lo >= 0 && lo < hi && hi <= n",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "range.json",
+            "sha256": "038707c84182e81dfbe479dfa27ae59009256542a90b4d84bd361896e192fa91",
+            "usage": {
+              "cpuSeconds": 23.6006,
+              "peakRssBytes": 197824512,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int \u00d7 lo: int \u00d7 hi: int \u00d7 distance: int \u00d7 a: int \u00d7 b: int \u00d7 c: int \u00d7 d: int \u00d7 e: int \u00d7 f: int \u00d7 g: int in 23.6 s; loops unwound 32 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "candidate": "established"
+          },
+          {
+            "id": "control",
+            "role": "positive",
+            "status": "exited",
+            "exit": 0,
+            "seconds": 0.052,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#control(int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/jre/fix/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "d == -1",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "control.json",
+            "sha256": "defb3d6f2b1be6a6e2583b7bee51c10b7295f4e4e9037112a4697a2f35ed4d91",
+            "usage": {
+              "cpuSeconds": 0.0412,
+              "peakRssBytes": 63602688,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over d: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "candidate": "established"
+          },
+          {
+            "id": "wrong",
+            "role": "negative",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.031,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#wrong(int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/jre/fix/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "left == 9",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "wrong.json",
+            "sha256": "c0d7e3f5ae4ec71bdd6a2ee723beb355c7a348c4226af339dbe520fde0128239",
+            "usage": {
+              "cpuSeconds": 0.0284,
+              "peakRssBytes": 63602688,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain left: int",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "interpreter",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "model": [
+              9
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "observations": {
+              "parent": "[9, 3, 4, 5, 1, 2, 8] expected=[9, 4, 5, 1, 2, 3, 8]",
+              "fix": "[9, 4, 5, 1, 2, 3, 8] expected=[9, 4, 5, 1, 2, 3, 8]"
+            },
+            "replaySeconds": 0.1713,
+            "candidate": "refuted"
+          }
+        ],
+        "flags": [],
+        "predicateClasses": {
+          "Study.class": "4312e56d02ad25c3b0f0a052108d956611af1d784c6ecac93366036f9157238d"
+        },
+        "replayClasses": {
+          "HistoryReadback.class": "ceea11902abee38a063395ae698c826ba4b7ab41ee528c72d2542c116b7a8344",
+          "PublicCaller.class": "5b28e6cf4eca05bdc0f5ffca1ddf642c2ef05786d70743d0791bc2014a0e27b5",
+          "Readback.class": "7e25b46413d0b27c5e18729082e26918e5935e662a4ac8c4cb18229bdd443685",
+          "Replay.class": "17dd75013946e9d089fa6ae1ae9d4fd88726959636e3b6cae230668f6784718e"
+        },
+        "points": [
+          {
+            "id": "S05.1",
+            "args": [
+              "intent"
+            ],
+            "expected": {
+              "return": "[3, 1, 2]/[3, 1, 2]"
+            },
+            "actual": {
+              "return": "[3, 1, 2]/[3, 1, 2]"
+            },
+            "match": true
+          },
+          {
+            "id": "S05.3",
+            "args": [
+              "control"
+            ],
+            "expected": {
+              "return": "[2, 3, 1]/[2, 3, 1]"
+            },
+            "actual": {
+              "return": "[2, 3, 1]/[2, 3, 1]"
+            },
+            "match": true
+          },
+          {
+            "id": "S05.4",
+            "args": [
+              "challenge"
+            ],
+            "expected": {
+              "return": "[9, 4, 5, 1, 2, 3, 8]/[4, 5, 1, 2, 3] / [-7, 4, 5, 1, 2, 3, 42]/[4, 5, 1, 2, 3]"
+            },
+            "actual": {
+              "return": "[9, 4, 5, 1, 2, 3, 8]/[4, 5, 1, 2, 3] / [-7, 4, 5, 1, 2, 3, 42]/[4, 5, 1, 2, 3]"
+            },
+            "match": true
+          },
+          {
+            "id": "S05.2",
+            "args": [
+              "reverse"
+            ],
+            "expected": {
+              "return": "[1, 3, 2]"
+            },
+            "actual": {
+              "return": "[1, 3, 2]"
+            },
+            "match": true
+          },
+          {
+            "id": "control",
+            "args": [
+              -1
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "wrong",
+            "args": [
+              9
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          }
+        ],
+        "boundaries": [
+          {
+            "id": "whole",
+            "args": [
+              1,
+              -2147483648,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "whole",
+            "args": [
+              3,
+              -2147483648,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "range",
+            "args": [
+              7,
+              1,
+              6,
+              -2147483648,
+              9,
+              1,
+              2,
+              3,
+              4,
+              5,
+              8
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "range",
+            "args": [
+              7,
+              6,
+              7,
+              2147483647,
+              9,
+              1,
+              2,
+              3,
+              4,
+              5,
+              8
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          }
+        ],
+        "pointSeconds": 0.4081
+      }
+    },
+    "android": {
+      "parent": {
+        "classpath": [
+          {
+            "file": "guava-999.0.0-HEAD-android-SNAPSHOT.jar",
+            "sha256": "4e571e66c95f5f1d75c19f6692865eb21a30176fabdddb7fc471a0756cc86355"
+          },
+          {
+            "file": "failureaccess-1.0.3.jar",
+            "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+          },
+          {
+            "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+            "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+          },
+          {
+            "file": "jspecify-1.0.1.jar",
+            "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+          },
+          {
+            "file": "error_prone_annotations-2.51.0.jar",
+            "sha256": "51a6d8348c7e307e47183859c07597dc8a2899c5d1b6f18a471bccaa3203d5cf"
+          },
+          {
+            "file": "j2objc-annotations-3.1.jar",
+            "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+          }
+        ],
+        "providers": {
+          "com.google.common.primitives.Ints": [
+            0,
+            "5a80a5e4845b162403b48db08daef2830d22cb7a18466f81d13441b0f9f3541f"
+          ]
+        },
+        "checks": [
+          {
+            "id": "whole",
+            "role": "primary",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 29.04,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#whole(int,int,int,int,int,int,int,int,int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/android/parent/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-parent-android/guava-999.0.0-HEAD-android-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "n >= 1 && n <= 7",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "whole.json",
+            "sha256": "281e2bf7c148e1829f3fd92caadde4fd9166f8dff96ba7bfe23ff6f01e81a42a",
+            "usage": {
+              "cpuSeconds": 29.0237,
+              "peakRssBytes": 190611456,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 29.0 s as whole(n=3, distance=-2147483648, a=-100000, b=-99984, c=-100000, d=-100000, e=-100000, f=-100000, g=-100000), shrunk to the input above in 627 interpreter runs, replayed in the interpreter; domain n: int \u00d7 distance: int \u00d7 a: int \u00d7 b: int \u00d7 c: int \u00d7 d: int \u00d7 e: int \u00d7 f: int \u00d7 g: int",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "interpreter",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "model": [
+              3,
+              -2147483648,
+              0,
+              0,
+              -1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "true"
+              }
+            },
+            "observations": {
+              "parent": "[0, -1, 0] expected=[-1, 0, 0]",
+              "fix": "[-1, 0, 0] expected=[-1, 0, 0]"
+            },
+            "replaySeconds": 0.1615,
+            "candidate": "refuted"
+          },
+          {
+            "id": "range",
+            "role": "primary",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 44.67,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#range(int,int,int,int,int,int,int,int,int,int,int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/android/parent/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-parent-android/guava-999.0.0-HEAD-android-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "n >= 1 && n <= 7 && lo >= 0 && lo < hi && hi <= n",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "range.json",
+            "sha256": "5489187a677ff704b652a7d5d1969f98bb503556f5037f473553a7ed64a8241b",
+            "usage": {
+              "cpuSeconds": 44.647,
+              "peakRssBytes": 252747776,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 44.6 s as range(n=7, lo=4, hi=7, distance=-2147483648, a=-100000, b=-100000, c=-100000, d=-100000, e=-100000, f=-99984, g=-100000), shrunk to the input above in 722 interpreter runs, replayed in the interpreter; domain n: int \u00d7 lo: int \u00d7 hi: int \u00d7 distance: int \u00d7 a: int \u00d7 b: int \u00d7 c: int \u00d7 d: int \u00d7 e: int \u00d7 f: int \u00d7 g: int",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "interpreter",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "model": [
+              3,
+              0,
+              3,
+              -2147483648,
+              0,
+              0,
+              -1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "true"
+              }
+            },
+            "observations": {
+              "parent": "[0, -1, 0] expected=[-1, 0, 0]",
+              "fix": "[-1, 0, 0] expected=[-1, 0, 0]"
+            },
+            "replaySeconds": 0.1677,
+            "candidate": "refuted"
+          },
+          {
+            "id": "control",
+            "role": "positive",
+            "status": "exited",
+            "exit": 0,
+            "seconds": 0.031,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#control(int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/android/parent/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-parent-android/guava-999.0.0-HEAD-android-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "d == -1",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "control.json",
+            "sha256": "58fdb474a3d9a65f6b74c39a4ef2348834aae1835c2a83557404293191e83313",
+            "usage": {
+              "cpuSeconds": 0.0303,
+              "peakRssBytes": 63602688,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over d: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "candidate": "established"
+          },
+          {
+            "id": "wrong",
+            "role": "negative",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.031,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#wrong(int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/android/parent/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-parent-android/guava-999.0.0-HEAD-android-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "left == 9",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "wrong.json",
+            "sha256": "7cc64a6b6d43e88ee06ea2f65334e8247a02f32c4eff1e6870d0fcd9ff64d441",
+            "usage": {
+              "cpuSeconds": 0.021,
+              "peakRssBytes": 63602688,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain left: int",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "interpreter",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "model": [
+              9
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "observations": {
+              "parent": "[9, 3, 4, 5, 1, 2, 8] expected=[9, 4, 5, 1, 2, 3, 8]",
+              "fix": "[9, 4, 5, 1, 2, 3, 8] expected=[9, 4, 5, 1, 2, 3, 8]"
+            },
+            "replaySeconds": 0.2039,
+            "candidate": "refuted"
+          }
+        ],
+        "flags": [],
+        "predicateClasses": {
+          "Study.class": "4312e56d02ad25c3b0f0a052108d956611af1d784c6ecac93366036f9157238d"
+        },
+        "replayClasses": {
+          "HistoryReadback.class": "ceea11902abee38a063395ae698c826ba4b7ab41ee528c72d2542c116b7a8344",
+          "PublicCaller.class": "5b28e6cf4eca05bdc0f5ffca1ddf642c2ef05786d70743d0791bc2014a0e27b5",
+          "Readback.class": "7e25b46413d0b27c5e18729082e26918e5935e662a4ac8c4cb18229bdd443685",
+          "Replay.class": "17dd75013946e9d089fa6ae1ae9d4fd88726959636e3b6cae230668f6784718e"
+        },
+        "points": [
+          {
+            "id": "S05.1",
+            "args": [
+              "intent"
+            ],
+            "expected": {
+              "return": "[2, 3, 1]/[3, 1, 2]"
+            },
+            "actual": {
+              "return": "[2, 3, 1]/[3, 1, 2]"
+            },
+            "match": true
+          },
+          {
+            "id": "S05.3",
+            "args": [
+              "control"
+            ],
+            "expected": {
+              "return": "[2, 3, 1]/[2, 3, 1]"
+            },
+            "actual": {
+              "return": "[2, 3, 1]/[2, 3, 1]"
+            },
+            "match": true
+          },
+          {
+            "id": "S05.4",
+            "args": [
+              "challenge"
+            ],
+            "expected": {
+              "return": "[9, 3, 4, 5, 1, 2, 8]/[4, 5, 1, 2, 3] / [-7, 3, 4, 5, 1, 2, 42]/[4, 5, 1, 2, 3]"
+            },
+            "actual": {
+              "return": "[9, 3, 4, 5, 1, 2, 8]/[4, 5, 1, 2, 3] / [-7, 3, 4, 5, 1, 2, 42]/[4, 5, 1, 2, 3]"
+            },
+            "match": true
+          },
+          {
+            "id": "S05.2",
+            "args": [
+              "reverse"
+            ],
+            "expected": {
+              "return": "[2, 1, 3]"
+            },
+            "actual": {
+              "return": "[2, 1, 3]"
+            },
+            "match": true
+          },
+          {
+            "id": "control",
+            "args": [
+              -1
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "wrong",
+            "args": [
+              9
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          }
+        ],
+        "boundaries": [
+          {
+            "id": "whole",
+            "args": [
+              1,
+              -2147483648,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "whole",
+            "args": [
+              3,
+              -2147483648,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          },
+          {
+            "id": "range",
+            "args": [
+              7,
+              1,
+              6,
+              -2147483648,
+              9,
+              1,
+              2,
+              3,
+              4,
+              5,
+              8
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          },
+          {
+            "id": "range",
+            "args": [
+              7,
+              6,
+              7,
+              2147483647,
+              9,
+              1,
+              2,
+              3,
+              4,
+              5,
+              8
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          }
+        ],
+        "pointSeconds": 0.3651
+      },
+      "fix": {
+        "classpath": [
+          {
+            "file": "guava-999.0.0-HEAD-android-SNAPSHOT.jar",
+            "sha256": "99df9aa8e7c7be27d62e37d9864f4f638ba5725953472845322926318a4434d7"
+          },
+          {
+            "file": "failureaccess-1.0.3.jar",
+            "sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+          },
+          {
+            "file": "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+            "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+          },
+          {
+            "file": "jspecify-1.0.1.jar",
+            "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+          },
+          {
+            "file": "error_prone_annotations-2.51.0.jar",
+            "sha256": "51a6d8348c7e307e47183859c07597dc8a2899c5d1b6f18a471bccaa3203d5cf"
+          },
+          {
+            "file": "j2objc-annotations-3.1.jar",
+            "sha256": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+          }
+        ],
+        "providers": {
+          "com.google.common.primitives.Ints": [
+            0,
+            "f28707e066bc3dc6686ebff3e71a713e9cf245c1fe0d8ca51b12193a52ab065e"
+          ]
+        },
+        "checks": [
+          {
+            "id": "whole",
+            "role": "primary",
+            "status": "exited",
+            "exit": 0,
+            "seconds": 15.323,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#whole(int,int,int,int,int,int,int,int,int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/android/fix/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-fix-android/guava-999.0.0-HEAD-android-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "n >= 1 && n <= 7",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "whole.json",
+            "sha256": "1b49555d64f75c6c7335d088aaf604a171007e5f8756a5bf44af4cfdb73d91f5",
+            "usage": {
+              "cpuSeconds": 15.3167,
+              "peakRssBytes": 168468480,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int \u00d7 distance: int \u00d7 a: int \u00d7 b: int \u00d7 c: int \u00d7 d: int \u00d7 e: int \u00d7 f: int \u00d7 g: int in 15.3 s; loops unwound 32 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "candidate": "established"
+          },
+          {
+            "id": "range",
+            "role": "primary",
+            "status": "exited",
+            "exit": 0,
+            "seconds": 22.355,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#range(int,int,int,int,int,int,int,int,int,int,int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/android/fix/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-fix-android/guava-999.0.0-HEAD-android-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "n >= 1 && n <= 7 && lo >= 0 && lo < hi && hi <= n",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "range.json",
+            "sha256": "9807b8168eda081ad2072e523c8179bed74e25bfde5d85bc71ab849e95938551",
+            "usage": {
+              "cpuSeconds": 22.3475,
+              "peakRssBytes": 193662976,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int \u00d7 lo: int \u00d7 hi: int \u00d7 distance: int \u00d7 a: int \u00d7 b: int \u00d7 c: int \u00d7 d: int \u00d7 e: int \u00d7 f: int \u00d7 g: int in 22.3 s; loops unwound 32 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "candidate": "established"
+          },
+          {
+            "id": "control",
+            "role": "positive",
+            "status": "exited",
+            "exit": 0,
+            "seconds": 0.041,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#control(int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/android/fix/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-fix-android/guava-999.0.0-HEAD-android-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "d == -1",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "control.json",
+            "sha256": "045d164ed74b4ed8102121fd84d06f141a46dadea37c212826aadde430c6b81f",
+            "usage": {
+              "cpuSeconds": 0.0333,
+              "peakRssBytes": 63602688,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over d: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "candidate": "established"
+          },
+          {
+            "id": "wrong",
+            "role": "negative",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.031,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#wrong(int)",
+              "--classes",
+              "/tmp/tmpcnx3xwxv/android/fix/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-fix-android/guava-999.0.0-HEAD-android-SNAPSHOT.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar:/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "left == 9",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "wrong.json",
+            "sha256": "929abe9d4a773b7cda75b70da5a562779ebe76d93c55fd0ab7782a44e035525b",
+            "usage": {
+              "cpuSeconds": 0.0252,
+              "peakRssBytes": 63602688,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain left: int",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "interpreter",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "model": [
+              9
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "observations": {
+              "parent": "[9, 3, 4, 5, 1, 2, 8] expected=[9, 4, 5, 1, 2, 3, 8]",
+              "fix": "[9, 4, 5, 1, 2, 3, 8] expected=[9, 4, 5, 1, 2, 3, 8]"
+            },
+            "replaySeconds": 0.1709,
+            "candidate": "refuted"
+          }
+        ],
+        "flags": [],
+        "predicateClasses": {
+          "Study.class": "4312e56d02ad25c3b0f0a052108d956611af1d784c6ecac93366036f9157238d"
+        },
+        "replayClasses": {
+          "HistoryReadback.class": "ceea11902abee38a063395ae698c826ba4b7ab41ee528c72d2542c116b7a8344",
+          "PublicCaller.class": "5b28e6cf4eca05bdc0f5ffca1ddf642c2ef05786d70743d0791bc2014a0e27b5",
+          "Readback.class": "7e25b46413d0b27c5e18729082e26918e5935e662a4ac8c4cb18229bdd443685",
+          "Replay.class": "17dd75013946e9d089fa6ae1ae9d4fd88726959636e3b6cae230668f6784718e"
+        },
+        "points": [
+          {
+            "id": "S05.1",
+            "args": [
+              "intent"
+            ],
+            "expected": {
+              "return": "[3, 1, 2]/[3, 1, 2]"
+            },
+            "actual": {
+              "return": "[3, 1, 2]/[3, 1, 2]"
+            },
+            "match": true
+          },
+          {
+            "id": "S05.3",
+            "args": [
+              "control"
+            ],
+            "expected": {
+              "return": "[2, 3, 1]/[2, 3, 1]"
+            },
+            "actual": {
+              "return": "[2, 3, 1]/[2, 3, 1]"
+            },
+            "match": true
+          },
+          {
+            "id": "S05.4",
+            "args": [
+              "challenge"
+            ],
+            "expected": {
+              "return": "[9, 4, 5, 1, 2, 3, 8]/[4, 5, 1, 2, 3] / [-7, 4, 5, 1, 2, 3, 42]/[4, 5, 1, 2, 3]"
+            },
+            "actual": {
+              "return": "[9, 4, 5, 1, 2, 3, 8]/[4, 5, 1, 2, 3] / [-7, 4, 5, 1, 2, 3, 42]/[4, 5, 1, 2, 3]"
+            },
+            "match": true
+          },
+          {
+            "id": "S05.2",
+            "args": [
+              "reverse"
+            ],
+            "expected": {
+              "return": "[1, 3, 2]"
+            },
+            "actual": {
+              "return": "[1, 3, 2]"
+            },
+            "match": true
+          },
+          {
+            "id": "control",
+            "args": [
+              -1
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "wrong",
+            "args": [
+              9
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          }
+        ],
+        "boundaries": [
+          {
+            "id": "whole",
+            "args": [
+              1,
+              -2147483648,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "whole",
+            "args": [
+              3,
+              -2147483648,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "range",
+            "args": [
+              7,
+              1,
+              6,
+              -2147483648,
+              9,
+              1,
+              2,
+              3,
+              4,
+              5,
+              8
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "range",
+            "args": [
+              7,
+              6,
+              7,
+              2147483647,
+              9,
+              1,
+              2,
+              3,
+              4,
+              5,
+              8
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          }
+        ],
+        "pointSeconds": 0.3774
+      }
+    }
+  },
+  "guardReader": "32c5be4fbcfdfafa5c66b6bcd683f107afe0a046d47d44c488ca80a889985fb7",
+  "product": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e",
+  "jdk": {
+    "name": "17.0.21.0+9-tem",
+    "release": "9568390645661374febde48f3c7a019f21cb116d6e4c627de29c119aa7bd0efc"
+  }
+}

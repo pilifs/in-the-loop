@@ -1,0 +1,729 @@
+{
+  "card": "S02",
+  "registration": "7be15910b0e514c990e761b69bd269d798e29a0e2d7a61e0c5f308546662378b",
+  "job": "20261215-100843-backlog-23-wave-a-s02-5a71a10e",
+  "source": "f3555b3d28cfe062cc71ec7c0fd7b54cdde789dd",
+  "deployments": {
+    "pins": {
+      "parent": {
+        "classpath": [
+          {
+            "file": "commons-collections4-4.6.0-SNAPSHOT.jar",
+            "sha256": "fd760ec3ee2000011ca6b47f33d68dec664ea70c7d1a90c2558d844c473d19d3"
+          }
+        ],
+        "providers": {
+          "org.apache.commons.collections4.MapUtils": [
+            0,
+            "ef6e4d657f4839fb829dc3c7889788b689c50ac131b39a0055a3c5fee4007a7c"
+          ]
+        },
+        "checks": [
+          {
+            "id": "lookup",
+            "role": "primary",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.022,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#lookup(int,int,int)",
+              "--classes",
+              "/tmp/tmp_mhrvrti/pins/parent/classes",
+              "--classpath",
+              "/tmp/tmp_mhrvrti/jars/parent/commons-collections4-4.6.0-SNAPSHOT.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "present >= 0 && present <= 1",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "lookup.json",
+            "sha256": "dacd16256e85fa645095d473df499b486f009863d5fa87159802adbff858eea3",
+            "usage": {
+              "cpuSeconds": 0.0154,
+              "peakRssBytes": 64237568,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "unverifiable",
+              "complete": false,
+              "vacuity": null,
+              "proof": null,
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.TreeMap.<init>()V@jdk-21.0.13 (java.util.TreeMap.<init>() at org.apache.commons.collections4.MapUtils.<clinit>:87). With --gaps assume it assumes instead that java.util.TreeMap.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+          },
+          {
+            "id": "control",
+            "role": "positive",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.051,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#control(int)",
+              "--classes",
+              "/tmp/tmp_mhrvrti/pins/parent/classes",
+              "--classpath",
+              "/tmp/tmp_mhrvrti/jars/parent/commons-collections4-4.6.0-SNAPSHOT.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "x == 127",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "control.json",
+            "sha256": "b9172dc27c8063b45aed0016a1c38c7a4adaf173b8f230dc764b0a7aa9434b49",
+            "usage": {
+              "cpuSeconds": 0.0448,
+              "peakRssBytes": 64237568,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "unverifiable",
+              "complete": false,
+              "vacuity": null,
+              "proof": null,
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.TreeMap.<init>()V@jdk-21.0.13 (java.util.TreeMap.<init>() at org.apache.commons.collections4.MapUtils.<clinit>:87). With --gaps assume it assumes instead that java.util.TreeMap.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+          },
+          {
+            "id": "wrong",
+            "role": "negative",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.041,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#wrong(int)",
+              "--classes",
+              "/tmp/tmp_mhrvrti/pins/parent/classes",
+              "--classpath",
+              "/tmp/tmp_mhrvrti/jars/parent/commons-collections4-4.6.0-SNAPSHOT.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "x == 127",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "wrong.json",
+            "sha256": "665019940146ba56e09be5e02cf328b48ad6443834626e0db42fad6d91cdd4c3",
+            "usage": {
+              "cpuSeconds": 0.0343,
+              "peakRssBytes": 64237568,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "unverifiable",
+              "complete": false,
+              "vacuity": null,
+              "proof": null,
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.TreeMap.<init>()V@jdk-21.0.13 (java.util.TreeMap.<init>() at org.apache.commons.collections4.MapUtils.<clinit>:87). With --gaps assume it assumes instead that java.util.TreeMap.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+          }
+        ],
+        "flags": [],
+        "predicateClasses": {
+          "Study$Log.class": "0658849d2acdbe4d6a42fa681e41de2f27805d0228f7378df9824a0bf9eb9e57",
+          "Study.class": "318d06399fd7f441b2be844c2a7c0d48765d8e0ccf4c3003ffad0d476eb53f40"
+        },
+        "replayClasses": {
+          "HistoryReadback.class": "c7f34d27455cfbecf80d6de9e01f12a340cb0b5729f6ab22b15560dd4a87ac09",
+          "PublicCaller.class": "b8bab43aecafe905f6f59e9fc268dc9bd5d9c35c9747dbe5e1fca25f5ee2ea30",
+          "Readback.class": "419aa5e38a3e7aa610b851438e32fb0728a55a9283c9d3ec2d5d009c23b69564",
+          "Replay.class": "e3e02e0b53aa1c305c7eb6bfd2848390bde72d2927a24a6db7e07d65465d69e9"
+        },
+        "points": [
+          {
+            "id": "S02.1",
+            "args": [
+              "1"
+            ],
+            "expected": {
+              "return": "-24,[]"
+            },
+            "actual": {
+              "return": "-24,[]"
+            },
+            "match": true
+          },
+          {
+            "id": "S02.2",
+            "args": [
+              "2"
+            ],
+            "expected": {
+              "return": "24,[]"
+            },
+            "actual": {
+              "return": "24,[]"
+            },
+            "match": true
+          },
+          {
+            "id": "S02.3",
+            "args": [
+              "3"
+            ],
+            "expected": {
+              "return": "127,[]"
+            },
+            "actual": {
+              "return": "127,[]"
+            },
+            "match": true
+          },
+          {
+            "id": "S02.4",
+            "args": [
+              "4"
+            ],
+            "expected": {
+              "return": "-1,[k]"
+            },
+            "actual": {
+              "return": "-1,[k]"
+            },
+            "match": true
+          },
+          {
+            "id": "S02.5",
+            "args": [
+              "equal"
+            ],
+            "expected": {
+              "return": "127,[]"
+            },
+            "actual": {
+              "return": "127,[]"
+            },
+            "match": true
+          },
+          {
+            "id": "control",
+            "args": [
+              127
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "wrong",
+            "args": [
+              127
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          }
+        ],
+        "boundaries": [
+          {
+            "id": "lookup",
+            "args": [
+              0,
+              0,
+              2147483647
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          },
+          {
+            "id": "lookup",
+            "args": [
+              1,
+              -2147483648,
+              -2147483648
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          },
+          {
+            "id": "lookup",
+            "args": [
+              1,
+              127,
+              127
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          }
+        ],
+        "pointSeconds": 0.6519
+      },
+      "fix": {
+        "classpath": [
+          {
+            "file": "commons-collections4-4.6.0-SNAPSHOT.jar",
+            "sha256": "018df158cd9b2672ace577ffcb94e2db654e0bdf5509bb7be065e07f668ebaeb"
+          }
+        ],
+        "providers": {
+          "org.apache.commons.collections4.MapUtils": [
+            0,
+            "e8e6b9299bf1b607231473af89d629a1d98e46e8b352333e252ee44717b72cef"
+          ]
+        },
+        "checks": [
+          {
+            "id": "lookup",
+            "role": "primary",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.031,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#lookup(int,int,int)",
+              "--classes",
+              "/tmp/tmp_mhrvrti/pins/fix/classes",
+              "--classpath",
+              "/tmp/tmp_mhrvrti/jars/fix/commons-collections4-4.6.0-SNAPSHOT.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "present >= 0 && present <= 1",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "lookup.json",
+            "sha256": "b6832f436064c8e777280aea0d1462a76559d7115bd5847d6f0670dbb5529c39",
+            "usage": {
+              "cpuSeconds": 0.0233,
+              "peakRssBytes": 64237568,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "unverifiable",
+              "complete": false,
+              "vacuity": null,
+              "proof": null,
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.TreeMap.<init>()V@jdk-21.0.13 (java.util.TreeMap.<init>() at org.apache.commons.collections4.MapUtils.<clinit>:87). With --gaps assume it assumes instead that java.util.TreeMap.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+          },
+          {
+            "id": "control",
+            "role": "positive",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.041,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#control(int)",
+              "--classes",
+              "/tmp/tmp_mhrvrti/pins/fix/classes",
+              "--classpath",
+              "/tmp/tmp_mhrvrti/jars/fix/commons-collections4-4.6.0-SNAPSHOT.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "x == 127",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "control.json",
+            "sha256": "773a07b59e4601405401c7d6f2a80e50f2a6d1d623a4bc012d2aba1bed50d9e9",
+            "usage": {
+              "cpuSeconds": 0.0367,
+              "peakRssBytes": 64237568,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "unverifiable",
+              "complete": false,
+              "vacuity": null,
+              "proof": null,
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.TreeMap.<init>()V@jdk-21.0.13 (java.util.TreeMap.<init>() at org.apache.commons.collections4.MapUtils.<clinit>:87). With --gaps assume it assumes instead that java.util.TreeMap.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+          },
+          {
+            "id": "wrong",
+            "role": "negative",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.041,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#wrong(int)",
+              "--classes",
+              "/tmp/tmp_mhrvrti/pins/fix/classes",
+              "--classpath",
+              "/tmp/tmp_mhrvrti/jars/fix/commons-collections4-4.6.0-SNAPSHOT.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "x == 127",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "wrong.json",
+            "sha256": "b427ac70a5c140aada3fd615b53bfdb95cac5043c45e73e1e20de0cd8e791b49",
+            "usage": {
+              "cpuSeconds": 0.0398,
+              "peakRssBytes": 64237568,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "unverifiable",
+              "complete": false,
+              "vacuity": null,
+              "proof": null,
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.TreeMap.<init>()V@jdk-21.0.13 (java.util.TreeMap.<init>() at org.apache.commons.collections4.MapUtils.<clinit>:87). With --gaps assume it assumes instead that java.util.TreeMap.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption"
+          }
+        ],
+        "flags": [],
+        "predicateClasses": {
+          "Study$Log.class": "0658849d2acdbe4d6a42fa681e41de2f27805d0228f7378df9824a0bf9eb9e57",
+          "Study.class": "318d06399fd7f441b2be844c2a7c0d48765d8e0ccf4c3003ffad0d476eb53f40"
+        },
+        "replayClasses": {
+          "HistoryReadback.class": "c7f34d27455cfbecf80d6de9e01f12a340cb0b5729f6ab22b15560dd4a87ac09",
+          "PublicCaller.class": "b8bab43aecafe905f6f59e9fc268dc9bd5d9c35c9747dbe5e1fca25f5ee2ea30",
+          "Readback.class": "419aa5e38a3e7aa610b851438e32fb0728a55a9283c9d3ec2d5d009c23b69564",
+          "Replay.class": "e3e02e0b53aa1c305c7eb6bfd2848390bde72d2927a24a6db7e07d65465d69e9"
+        },
+        "points": [
+          {
+            "id": "S02.1",
+            "args": [
+              "1"
+            ],
+            "expected": {
+              "return": "1000,[]"
+            },
+            "actual": {
+              "return": "1000,[]"
+            },
+            "match": true
+          },
+          {
+            "id": "S02.2",
+            "args": [
+              "2"
+            ],
+            "expected": {
+              "return": "-1000,[]"
+            },
+            "actual": {
+              "return": "-1000,[]"
+            },
+            "match": true
+          },
+          {
+            "id": "S02.3",
+            "args": [
+              "3"
+            ],
+            "expected": {
+              "return": "127,[]"
+            },
+            "actual": {
+              "return": "127,[]"
+            },
+            "match": true
+          },
+          {
+            "id": "S02.4",
+            "args": [
+              "4"
+            ],
+            "expected": {
+              "return": "2147483647,[k]"
+            },
+            "actual": {
+              "return": "2147483647,[k]"
+            },
+            "match": true
+          },
+          {
+            "id": "S02.5",
+            "args": [
+              "equal"
+            ],
+            "expected": {
+              "return": "127,[]"
+            },
+            "actual": {
+              "return": "127,[]"
+            },
+            "match": true
+          },
+          {
+            "id": "control",
+            "args": [
+              127
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "wrong",
+            "args": [
+              127
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          }
+        ],
+        "boundaries": [
+          {
+            "id": "lookup",
+            "args": [
+              0,
+              0,
+              2147483647
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "lookup",
+            "args": [
+              1,
+              -2147483648,
+              -2147483648
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "lookup",
+            "args": [
+              1,
+              127,
+              127
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          }
+        ],
+        "pointSeconds": 0.6201
+      }
+    }
+  },
+  "guardReader": "32c5be4fbcfdfafa5c66b6bcd683f107afe0a046d47d44c488ca80a889985fb7",
+  "product": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e",
+  "jdk": {
+    "name": "21.0.13.0+9-tem",
+    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+  },
+  "roles": {
+    "eligible": [
+      "S02.1",
+      "S02.2",
+      "S02.3",
+      "S02.4",
+      "S02.5"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "ef024dcb9c62827ebcee3ecbc34d175d530e3b788428bfd055f6de8d870f4b88",
+        "jobReceiptSha256": "5a245721e573dc0cee93f5504d543f1118aebe9253dfe0a025afc01bf2075d99",
+        "revisions": {
+          "parent": "b219ccbe7b95250abd3ba3143edf340b7fad1943",
+          "fix": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "ef024dcb9c62827ebcee3ecbc34d175d530e3b788428bfd055f6de8d870f4b88",
+        "jobReceiptSha256": "5a245721e573dc0cee93f5504d543f1118aebe9253dfe0a025afc01bf2075d99",
+        "revisions": {
+          "parent": "b219ccbe7b95250abd3ba3143edf340b7fad1943",
+          "fix": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "ef024dcb9c62827ebcee3ecbc34d175d530e3b788428bfd055f6de8d870f4b88",
+        "jobReceiptSha256": "5a245721e573dc0cee93f5504d543f1118aebe9253dfe0a025afc01bf2075d99",
+        "revisions": {
+          "parent": "b219ccbe7b95250abd3ba3143edf340b7fad1943",
+          "fix": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "buildChanges": []
+}

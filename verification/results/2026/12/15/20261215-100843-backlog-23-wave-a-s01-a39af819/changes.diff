@@ -1,0 +1,2207 @@
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S01/pins/fix/control.json
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#control(int)",
++    "domain": "x: int",
++    "assume": "x == 2131899478",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "/tmp/jvmcontract-property-982-1797344148213937495-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#control(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 13
++      }
++    ],
++    "output": "✗ Study#control(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "/tmp/jvmcontract-property-982-1797344148213937495-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.002731937,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 2,
++        "merges": 0,
++        "solver_calls": 1,
++        "solving_seconds": 0.000019897,
++        "gates_evaluated": 63,
++        "evaluating_seconds": 2.705e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 64,
++        "clauses": 94,
++        "seconds": 0.002389645,
++        "loading_seconds": 0.000247402,
++        "decoding_seconds": 0.000046476,
++        "encoding_seconds": 0.000035959,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13",
++          "kind": "jdk-static-method",
++          "call": "java.lang.Long.numberOfTrailingZeros(long)",
++          "sites": [
++            "org.apache.commons.lang3.BitField.<init>:86"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.002,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.002,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 64,
++            "clauses": 94
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.011,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.002,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.009
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "x",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "x: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "x == 2131899478",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S01/pins/fix/highByte.json
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#highByte(int)",
++    "domain": "x: int",
++    "assume": "true",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "/tmp/jvmcontract-property-980-1797344148160192184-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#highByte(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 5
++      }
++    ],
++    "output": "✗ Study#highByte(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "/tmp/jvmcontract-property-980-1797344148160192184-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.004302548,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 1,
++        "merges": 0,
++        "solver_calls": 0,
++        "solving_seconds": 0.0,
++        "gates_evaluated": 0,
++        "evaluating_seconds": 0.0,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 1,
++        "clauses": 1,
++        "seconds": 0.003937956,
++        "loading_seconds": 0.000314007,
++        "decoding_seconds": 0.00005892,
++        "encoding_seconds": 3.667e-6,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13",
++          "kind": "jdk-static-method",
++          "call": "java.lang.Long.numberOfTrailingZeros(long)",
++          "sites": [
++            "org.apache.commons.lang3.BitField.<init>:86"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.004,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.004,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 1,
++            "clauses": 1
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.013,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.004,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.009
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "x",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "x: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "true",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S01/pins/fix/highNibble.json
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#highNibble(long)",
++    "domain": "x: long",
++    "assume": "true",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:97). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "/tmp/jvmcontract-property-981-1797344148182129150-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#highNibble(long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:97). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 9
++      }
++    ],
++    "output": "✗ Study#highNibble(long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:97). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "/tmp/jvmcontract-property-981-1797344148182129150-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.004679564,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 2,
++        "merges": 0,
++        "solver_calls": 1,
++        "solving_seconds": 0.000018755,
++        "gates_evaluated": 1,
++        "evaluating_seconds": 1.463e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 2,
++        "clauses": 1,
++        "seconds": 0.004339778,
++        "loading_seconds": 0.000195747,
++        "decoding_seconds": 0.000049583,
++        "encoding_seconds": 0.000016651,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13",
++          "kind": "jdk-static-method",
++          "call": "java.lang.Long.numberOfTrailingZeros(long)",
++          "sites": [
++            "org.apache.commons.lang3.BitField.<init>:97"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.004,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.004,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 2,
++            "clauses": 1
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.018,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.004,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.013
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "x",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "x: long"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "true",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S01/pins/fix/wrong.json
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#wrong(int)",
++    "domain": "x: int",
++    "assume": "x == 2131899478",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "/tmp/jvmcontract-property-983-1797344148236630326-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#wrong(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 16
++      }
++    ],
++    "output": "✗ Study#wrong(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "/tmp/jvmcontract-property-983-1797344148236630326-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.005014061,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 2,
++        "merges": 0,
++        "solver_calls": 1,
++        "solving_seconds": 0.000020298,
++        "gates_evaluated": 63,
++        "evaluating_seconds": 2.785e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 64,
++        "clauses": 94,
++        "seconds": 0.00465586,
++        "loading_seconds": 0.000290593,
++        "decoding_seconds": 0.000051315,
++        "encoding_seconds": 0.000044862,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13",
++          "kind": "jdk-static-method",
++          "call": "java.lang.Long.numberOfTrailingZeros(long)",
++          "sites": [
++            "org.apache.commons.lang3.BitField.<init>:86"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.005,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.004,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 64,
++            "clauses": 94
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.018,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.005,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.013
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "x",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "x: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "x == 2131899478",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S01/pins/parent/control.json
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#control(int)",
++    "domain": "x: int",
++    "assume": "x == 2131899478",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "/tmp/jvmcontract-property-978-1797344148116521232-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#control(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 13
++      }
++    ],
++    "output": "✗ Study#control(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "/tmp/jvmcontract-property-978-1797344148116521232-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.005043506,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 2,
++        "merges": 0,
++        "solver_calls": 1,
++        "solving_seconds": 0.00004315,
++        "gates_evaluated": 63,
++        "evaluating_seconds": 2.986e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 64,
++        "clauses": 94,
++        "seconds": 0.004652464,
++        "loading_seconds": 0.000439653,
++        "decoding_seconds": 0.000059492,
++        "encoding_seconds": 0.000070603,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13",
++          "kind": "jdk-static-method",
++          "call": "java.lang.Long.numberOfTrailingZeros(long)",
++          "sites": [
++            "org.apache.commons.lang3.BitField.<init>:86"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.005,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.004,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 64,
++            "clauses": 94
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.013,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.005,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.008
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "x",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "x: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "x == 2131899478",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S01/pins/parent/highByte.json
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#highByte(int)",
++    "domain": "x: int",
++    "assume": "true",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "/tmp/jvmcontract-property-976-1797344148074228091-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#highByte(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 5
++      }
++    ],
++    "output": "✗ Study#highByte(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "/tmp/jvmcontract-property-976-1797344148074228091-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.004342634,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 1,
++        "merges": 0,
++        "solver_calls": 0,
++        "solving_seconds": 0.0,
++        "gates_evaluated": 0,
++        "evaluating_seconds": 0.0,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 1,
++        "clauses": 1,
++        "seconds": 0.003710149,
++        "loading_seconds": 0.000286895,
++        "decoding_seconds": 0.000058198,
++        "encoding_seconds": 3.157e-6,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13",
++          "kind": "jdk-static-method",
++          "call": "java.lang.Long.numberOfTrailingZeros(long)",
++          "sites": [
++            "org.apache.commons.lang3.BitField.<init>:86"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.004,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.003,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 1,
++            "clauses": 1
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.012,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.004,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.008
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "x",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "x: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "true",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S01/pins/parent/highNibble.json
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#highNibble(long)",
++    "domain": "x: long",
++    "assume": "true",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:97). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "/tmp/jvmcontract-property-977-1797344148093468727-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#highNibble(long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:97). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 9
++      }
++    ],
++    "output": "✗ Study#highNibble(long) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:97). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "/tmp/jvmcontract-property-977-1797344148093468727-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.002299817,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 2,
++        "merges": 0,
++        "solver_calls": 1,
++        "solving_seconds": 0.000013345,
++        "gates_evaluated": 1,
++        "evaluating_seconds": 1.302e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 2,
++        "clauses": 1,
++        "seconds": 0.002067883,
++        "loading_seconds": 0.000197319,
++        "decoding_seconds": 0.000036589,
++        "encoding_seconds": 0.000017014,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13",
++          "kind": "jdk-static-method",
++          "call": "java.lang.Long.numberOfTrailingZeros(long)",
++          "sites": [
++            "org.apache.commons.lang3.BitField.<init>:97"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.002,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.002,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 2,
++            "clauses": 1
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.01,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.002,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.008
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "x",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "x: long"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "true",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S01/pins/parent/wrong.json
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#wrong(int)",
++    "domain": "x: int",
++    "assume": "x == 2131899478",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "/tmp/jvmcontract-property-979-1797344148138153508-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#wrong(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 16
++      }
++    ],
++    "output": "✗ Study#wrong(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "/tmp/jvmcontract-property-979-1797344148138153508-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.004513924,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 2,
++        "merges": 0,
++        "solver_calls": 1,
++        "solving_seconds": 0.000020098,
++        "gates_evaluated": 63,
++        "evaluating_seconds": 0.000016831,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 64,
++        "clauses": 94,
++        "seconds": 0.004210275,
++        "loading_seconds": 0.000275467,
++        "decoding_seconds": 0.000047199,
++        "encoding_seconds": 0.000040775,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13",
++          "kind": "jdk-static-method",
++          "call": "java.lang.Long.numberOfTrailingZeros(long)",
++          "sites": [
++            "org.apache.commons.lang3.BitField.<init>:86"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.004,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.004,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 64,
++            "clauses": 94
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.013,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.004,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.009
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "x",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "x: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "x == 2131899478",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S01/summary.json
+@@ -0,0 +1,868 @@
++{
++  "card": "S01",
++  "registration": "c36bcd1c9ecec3aa489bba4c8e6fe991272784a14a792dd3a20f94059d7e4131",
++  "job": "20261215-100843-backlog-23-wave-a-s01-a39af819",
++  "source": "f3555b3d28cfe062cc71ec7c0fd7b54cdde789dd",
++  "deployments": {
++    "pins": {
++      "parent": {
++        "classpath": [
++          {
++            "file": "commons-lang3-3.21.0-SNAPSHOT.jar",
++            "sha256": "5a9b44214f735d365e01a116d61f3f9afd49948b004d4c674b7b9a1ff11f306d"
++          }
++        ],
++        "providers": {
++          "org.apache.commons.lang3.BitField": [
++            0,
++            "9c73cf678811df0c9498eaacba65ad225f9f8c9b3d6949875f85e3939fbd462b"
++          ]
++        },
++        "checks": [
++          {
++            "id": "highByte",
++            "role": "primary",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.023,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#highByte(int)",
++              "--classes",
++              "/tmp/tmp3laz0j0q/pins/parent/classes",
++              "--classpath",
++              "/tmp/tmp3laz0j0q/jars/parent/commons-lang3-3.21.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "true",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "highByte.json",
++            "sha256": "1e42f6821f33d00c0b37f5c29483ebf40348840d2d1d0c7bd333aa51f61fa143",
++            "usage": {
++              "cpuSeconds": 0.0172,
++              "peakRssBytes": 64266240,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++          },
++          {
++            "id": "highNibble",
++            "role": "primary",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.021,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#highNibble(long)",
++              "--classes",
++              "/tmp/tmp3laz0j0q/pins/parent/classes",
++              "--classpath",
++              "/tmp/tmp3laz0j0q/jars/parent/commons-lang3-3.21.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "true",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "highNibble.json",
++            "sha256": "b70ed06e17d6c5ff002280415ffbafb5e80295c44cf9e83af8759bdc42b51147",
++            "usage": {
++              "cpuSeconds": 0.0122,
++              "peakRssBytes": 64266240,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:97). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++          },
++          {
++            "id": "control",
++            "role": "positive",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.021,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#control(int)",
++              "--classes",
++              "/tmp/tmp3laz0j0q/pins/parent/classes",
++              "--classpath",
++              "/tmp/tmp3laz0j0q/jars/parent/commons-lang3-3.21.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "x == 2131899478",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "control.json",
++            "sha256": "7f9027a45c01412e97695dcd78533917439a6bdd4b8c56dd0c5c9c45c5a6a4f6",
++            "usage": {
++              "cpuSeconds": 0.0178,
++              "peakRssBytes": 64266240,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++          },
++          {
++            "id": "wrong",
++            "role": "negative",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.021,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#wrong(int)",
++              "--classes",
++              "/tmp/tmp3laz0j0q/pins/parent/classes",
++              "--classpath",
++              "/tmp/tmp3laz0j0q/jars/parent/commons-lang3-3.21.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "x == 2131899478",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "wrong.json",
++            "sha256": "05cdc8d9a893d98b76b8d38b77b39d3c790b8764b7a8f9ff9ac710469c69677e",
++            "usage": {
++              "cpuSeconds": 0.0175,
++              "peakRssBytes": 64266240,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++          }
++        ],
++        "flags": [],
++        "predicateClasses": {
++          "Study.class": "fb6b6c842c2a44b8c242cc323055d6cb8794c440272703bfb17769c371f96030"
++        },
++        "replayClasses": {
++          "HistoryReadback.class": "c7f34d27455cfbecf80d6de9e01f12a340cb0b5729f6ab22b15560dd4a87ac09",
++          "PublicCaller.class": "d1f851abf535f9a123e9d90cca46851032c744ed700b47ca6fe7c148f788aecd",
++          "Readback.class": "b22b6a99c5073404fcfc0f483c3b264ee9cf939ef3f410f830f59b4bb110e638",
++          "Replay.class": "e3e02e0b53aa1c305c7eb6bfd2848390bde72d2927a24a6db7e07d65465d69e9"
++        },
++        "points": [
++          {
++            "id": "S01.1",
++            "args": [
++              "1"
++            ],
++            "expected": {
++              "return": "-1"
++            },
++            "actual": {
++              "return": "-1"
++            },
++            "match": true
++          },
++          {
++            "id": "S01.2",
++            "args": [
++              "2"
++            ],
++            "expected": {
++              "return": "127"
++            },
++            "actual": {
++              "return": "127"
++            },
++            "match": true
++          },
++          {
++            "id": "S01.3",
++            "args": [
++              "3"
++            ],
++            "expected": {
++              "return": "255"
++            },
++            "actual": {
++              "return": "255"
++            },
++            "match": true
++          },
++          {
++            "id": "S01.4",
++            "args": [
++              "4"
++            ],
++            "expected": {
++              "return": "f000000000001234,-1"
++            },
++            "actual": {
++              "return": "f000000000001234,-1"
++            },
++            "match": true
++          },
++          {
++            "id": "control",
++            "args": [
++              2131899478
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "wrong",
++            "args": [
++              2131899478
++            ],
++            "expected": {
++              "return": "false"
++            },
++            "actual": {
++              "return": "false"
++            },
++            "match": true
++          }
++        ],
++        "boundaries": [
++          {
++            "id": "highByte",
++            "args": [
++              -2147483648
++            ],
++            "expected": {
++              "return": "false"
++            },
++            "actual": {
++              "return": "false"
++            },
++            "match": true
++          },
++          {
++            "id": "highByte",
++            "args": [
++              2147483647
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "highByte",
++            "args": [
++              0
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "highNibble",
++            "args": [
++              -9223372036854775808
++            ],
++            "expected": {
++              "return": "false"
++            },
++            "actual": {
++              "return": "false"
++            },
++            "match": true
++          },
++          {
++            "id": "highNibble",
++            "args": [
++              9223372036854775807
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "highNibble",
++            "args": [
++              0
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          }
++        ],
++        "pointSeconds": 1.0409
++      },
++      "fix": {
++        "classpath": [
++          {
++            "file": "commons-lang3-3.21.0-SNAPSHOT.jar",
++            "sha256": "651890c005be2b3218da6d39c00f2da1ac55dd0419a84d8bc637618237c13a4b"
++          }
++        ],
++        "providers": {
++          "org.apache.commons.lang3.BitField": [
++            0,
++            "6d6562c481f50d9b8f9f40133c2f5dc045c27a2ecd348d989b8007804acd4033"
++          ]
++        },
++        "checks": [
++          {
++            "id": "highByte",
++            "role": "primary",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.021,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#highByte(int)",
++              "--classes",
++              "/tmp/tmp3laz0j0q/pins/fix/classes",
++              "--classpath",
++              "/tmp/tmp3laz0j0q/jars/fix/commons-lang3-3.21.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "true",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "highByte.json",
++            "sha256": "474fda307902925a3c106467317df641ea9331f16c91f1541b330c1a957ec0e0",
++            "usage": {
++              "cpuSeconds": 0.0177,
++              "peakRssBytes": 64266240,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++          },
++          {
++            "id": "highNibble",
++            "role": "primary",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.031,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#highNibble(long)",
++              "--classes",
++              "/tmp/tmp3laz0j0q/pins/fix/classes",
++              "--classpath",
++              "/tmp/tmp3laz0j0q/jars/fix/commons-lang3-3.21.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "true",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "highNibble.json",
++            "sha256": "3b366f6213b049396a940d84da6a04e6783a8698c6f5852567d7b3e08a904637",
++            "usage": {
++              "cpuSeconds": 0.0216,
++              "peakRssBytes": 64266240,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:97). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++          },
++          {
++            "id": "control",
++            "role": "positive",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.021,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#control(int)",
++              "--classes",
++              "/tmp/tmp3laz0j0q/pins/fix/classes",
++              "--classpath",
++              "/tmp/tmp3laz0j0q/jars/fix/commons-lang3-3.21.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "x == 2131899478",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "control.json",
++            "sha256": "1ea5cc3aa16ad7ed2559dbfd01555d6c4748f8fe9ff90ebacc843bb2fd2f4eab",
++            "usage": {
++              "cpuSeconds": 0.0146,
++              "peakRssBytes": 64266240,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++          },
++          {
++            "id": "wrong",
++            "role": "negative",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.031,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#wrong(int)",
++              "--classes",
++              "/tmp/tmp3laz0j0q/pins/fix/classes",
++              "--classpath",
++              "/tmp/tmp3laz0j0q/jars/fix/commons-lang3-3.21.0-SNAPSHOT.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "x == 2131899478",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "wrong.json",
++            "sha256": "e1825e9a672b0a27e109b31e54ada0572424ffcf8c22e81fa353dcca1d08cd70",
++            "usage": {
++              "cpuSeconds": 0.0229,
++              "peakRssBytes": 64266240,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Long.numberOfTrailingZeros(J)I@jdk-21.0.13 (java.lang.Long.numberOfTrailingZeros(long) at org.apache.commons.lang3.BitField.<init>:86). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++          }
++        ],
++        "flags": [],
++        "predicateClasses": {
++          "Study.class": "fb6b6c842c2a44b8c242cc323055d6cb8794c440272703bfb17769c371f96030"
++        },
++        "replayClasses": {
++          "HistoryReadback.class": "c7f34d27455cfbecf80d6de9e01f12a340cb0b5729f6ab22b15560dd4a87ac09",
++          "PublicCaller.class": "d1f851abf535f9a123e9d90cca46851032c744ed700b47ca6fe7c148f788aecd",
++          "Readback.class": "b22b6a99c5073404fcfc0f483c3b264ee9cf939ef3f410f830f59b4bb110e638",
++          "Replay.class": "e3e02e0b53aa1c305c7eb6bfd2848390bde72d2927a24a6db7e07d65465d69e9"
++        },
++        "points": [
++          {
++            "id": "S01.1",
++            "args": [
++              "1"
++            ],
++            "expected": {
++              "return": "255"
++            },
++            "actual": {
++              "return": "255"
++            },
++            "match": true
++          },
++          {
++            "id": "S01.2",
++            "args": [
++              "2"
++            ],
++            "expected": {
++              "return": "127"
++            },
++            "actual": {
++              "return": "127"
++            },
++            "match": true
++          },
++          {
++            "id": "S01.3",
++            "args": [
++              "3"
++            ],
++            "expected": {
++              "return": "255"
++            },
++            "actual": {
++              "return": "255"
++            },
++            "match": true
++          },
++          {
++            "id": "S01.4",
++            "args": [
++              "4"
++            ],
++            "expected": {
++              "return": "f000000000001234,15"
++            },
++            "actual": {
++              "return": "f000000000001234,15"
++            },
++            "match": true
++          },
++          {
++            "id": "control",
++            "args": [
++              2131899478
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "wrong",
++            "args": [
++              2131899478
++            ],
++            "expected": {
++              "return": "false"
++            },
++            "actual": {
++              "return": "false"
++            },
++            "match": true
++          }
++        ],
++        "boundaries": [
++          {
++            "id": "highByte",
++            "args": [
++              -2147483648
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "highByte",
++            "args": [
++              2147483647
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "highByte",
++            "args": [
++              0
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "highNibble",
++            "args": [
++              -9223372036854775808
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "highNibble",
++            "args": [
++              9223372036854775807
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "highNibble",
++            "args": [
++              0
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          }
++        ],
++        "pointSeconds": 0.6524
++      }
++    }
++  },
++  "guardReader": "32c5be4fbcfdfafa5c66b6bcd683f107afe0a046d47d44c488ca80a889985fb7",
++  "product": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e",
++  "jdk": {
++    "name": "21.0.13.0+9-tem",
++    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
++  },
++  "roles": {
++    "eligible": [
++      "S01.1",
++      "S01.2",
++      "S01.3",
++      "S01.4"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "299cf11ec0c3f675fe4519aff391b6862be1a73bb4d9cae12dc171e9142a69f4",
++        "jobReceiptSha256": "195fe47c140b21dae15949f655a5fe7fb674216913792622b3f5699c69cb1b07",
++        "revisions": {
++          "parent": "1a7ffb62400e6d7a666943de7f0c81d218ea7d0c",
++          "fix": "98dc24990bf93234cf63ed5c5dd43a4f07847baa"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "299cf11ec0c3f675fe4519aff391b6862be1a73bb4d9cae12dc171e9142a69f4",
++        "jobReceiptSha256": "195fe47c140b21dae15949f655a5fe7fb674216913792622b3f5699c69cb1b07",
++        "revisions": {
++          "parent": "1a7ffb62400e6d7a666943de7f0c81d218ea7d0c",
++          "fix": "98dc24990bf93234cf63ed5c5dd43a4f07847baa"
++        }
++      },
++      "checker": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "21.0.13+9-LTS",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "resolved": {
++          "version": "21.0.13+9-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++        },
++        "receiptKey": "299cf11ec0c3f675fe4519aff391b6862be1a73bb4d9cae12dc171e9142a69f4",
++        "jobReceiptSha256": "195fe47c140b21dae15949f655a5fe7fb674216913792622b3f5699c69cb1b07",
++        "revisions": {
++          "parent": "1a7ffb62400e6d7a666943de7f0c81d218ea7d0c",
++          "fix": "98dc24990bf93234cf63ed5c5dd43a4f07847baa"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "buildChanges": []
++}

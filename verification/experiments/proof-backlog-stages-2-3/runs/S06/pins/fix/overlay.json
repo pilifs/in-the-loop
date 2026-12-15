@@ -1,0 +1,257 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "verified",
+    "target": "Study#overlay(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+    "domain": "n: int × p: int × m: int × offset: int × k: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int × h: int × i: int × extra: int",
+    "assume": "n >= 0 && n <= 5 && p >= 0 && p <= n && m >= 0 && m <= 4 && offset >= 0 && offset <= m && k >= 0 && k <= m - offset",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": null,
+    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int × p: int × m: int × offset: int × k: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int × h: int × i: int × extra: int in 1.6 s; loops unwound 32 times with unwinding assertions",
+    "problem": null,
+    "statement": "/tmp/jvmcontract-property-581-1797344467992932435-0/harness/PropertyHarness.java",
+    "findings": [],
+    "output": "✓ Study#overlay(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) satisfies `result` on every input where n >= 0 && n <= 5 && p >= 0 && p <= n && m >= 0 && m <= 4 && offset >= 0 && offset <= m && k >= 0 && k <= m - offset (jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int × p: int × m: int × offset: int × k: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int × h: int × i: int × extra: int in 1.6 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: overlay(n=4, p=4, m=4, offset=4, k=0, a=15, b=15, c=15, d=15, e=15, f=15, g=15, h=15, i=15, extra=15) reaches the calls\n",
+    "work": "/tmp/jvmcontract-property-581-1797344467992932435-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 1.639207491,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 96,
+      "stage": null,
+      "native": {
+        "paths": 180,
+        "merges": 0,
+        "solver_calls": 5409,
+        "solving_seconds": 1.456696062,
+        "gates_evaluated": 624874,
+        "evaluating_seconds": 0.020577084,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 18902,
+        "clauses": 60429,
+        "seconds": 1.636936288,
+        "loading_seconds": 0.001234698,
+        "decoding_seconds": 0.000168287,
+        "encoding_seconds": 0.078674039,
+        "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 60.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 60.0,
+          "seconds": 1.637,
+          "ended": "verified",
+          "ending": "verified",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 0.1,
+            "encoding": 0.079,
+            "solving": 1.457,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 18902,
+            "clauses": 60429
+          }
+        },
+        {
+          "checker": "native",
+          "purpose": "probe",
+          "stage": null,
+          "budget_seconds": 58.361,
+          "seconds": 0.005,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.004,
+            "encoding": 0.0,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 1493,
+            "clauses": 3164
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 1.663,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 1.642,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.021
+      }
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "p",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "m",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "offset",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "k",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "a",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "d",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "e",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "f",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "g",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "h",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "i",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "extra",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "n: int × p: int × m: int × offset: int × k: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int × h: int × i: int × extra: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "n >= 0 && n <= 5 && p >= 0 && p <= n && m >= 0 && m <= 4 && offset >= 0 && offset <= m && k >= 0 && k <= m - offset",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": true
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "17.0.21"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null,
+      "vacuity": {
+        "status": "non-vacuous",
+        "basis": "probe",
+        "text": "Some input in the domain reaches the calls: the tool's own checker found overlay(n=4, p=4, m=4, offset=4, k=0, a=15, b=15, c=15, d=15, e=15, f=15, g=15, h=15, i=15, extra=15).",
+        "witness": "overlay(n=4, p=4, m=4, offset=4, k=0, a=15, b=15, c=15, d=15, e=15, f=15, g=15, h=15, i=15, extra=15)"
+      }
+    }
+  }
+]

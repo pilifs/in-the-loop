@@ -1,0 +1,539 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Study#copy(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+    "domain": "n: int × m: int × at: int × replacement: int × a: int × b: int × c: int × d: int × e: int × s: int × t: int × u: int × v: int × w: int × x: int × y: int",
+    "assume": "n >= 0 && n <= 5 && m >= 0 && m <= 7 && at >= 0 && (at < n || at < m || (m == 0 && n == 0 && at == 0))",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "copy(n=0, m=1, at=0, replacement=0, a=0, b=0, c=0, d=0, e=0, s=0, t=0, u=0, v=0, w=0, x=0, y=0)",
+      "outcome": "throws ArrayIndexOutOfBoundsException(\"arraycopy: last source index out of bounds\")",
+      "values": [
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "found": "copy(n=4, m=5, at=0, replacement=15, a=15, b=15, c=15, d=15, e=15, s=15, t=15, u=15, v=15, w=15, x=15, y=15)",
+      "shrink_runs": 30,
+      "inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "m",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "at",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "replacement",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "a",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "b",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "c",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "d",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "e",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "s",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "t",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "u",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "v",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "w",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "x",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "y",
+          "type": "int",
+          "value": 0
+        }
+      ],
+      "found_inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "m",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "at",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "replacement",
+          "type": "int",
+          "value": 15
+        },
+        {
+          "name": "a",
+          "type": "int",
+          "value": 15
+        },
+        {
+          "name": "b",
+          "type": "int",
+          "value": 15
+        },
+        {
+          "name": "c",
+          "type": "int",
+          "value": 15
+        },
+        {
+          "name": "d",
+          "type": "int",
+          "value": 15
+        },
+        {
+          "name": "e",
+          "type": "int",
+          "value": 15
+        },
+        {
+          "name": "s",
+          "type": "int",
+          "value": 15
+        },
+        {
+          "name": "t",
+          "type": "int",
+          "value": 15
+        },
+        {
+          "name": "u",
+          "type": "int",
+          "value": 15
+        },
+        {
+          "name": "v",
+          "type": "int",
+          "value": 15
+        },
+        {
+          "name": "w",
+          "type": "int",
+          "value": 15
+        },
+        {
+          "name": "x",
+          "type": "int",
+          "value": 15
+        },
+        {
+          "name": "y",
+          "type": "int",
+          "value": 15
+        }
+      ],
+      "call": {
+        "class": "Study",
+        "class_file": "Study.class",
+        "classes": "after",
+        "method": "copy",
+        "descriptor": "(IIIIIIIIIIIIIIII)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "n",
+            "type": "int",
+            "value": 0,
+            "from": "n"
+          },
+          {
+            "name": "m",
+            "type": "int",
+            "value": 1,
+            "from": "m"
+          },
+          {
+            "name": "at",
+            "type": "int",
+            "value": 0,
+            "from": "at"
+          },
+          {
+            "name": "replacement",
+            "type": "int",
+            "value": 0,
+            "from": "replacement"
+          },
+          {
+            "name": "a",
+            "type": "int",
+            "value": 0,
+            "from": "a"
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "value": 0,
+            "from": "b"
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "value": 0,
+            "from": "c"
+          },
+          {
+            "name": "d",
+            "type": "int",
+            "value": 0,
+            "from": "d"
+          },
+          {
+            "name": "e",
+            "type": "int",
+            "value": 0,
+            "from": "e"
+          },
+          {
+            "name": "s",
+            "type": "int",
+            "value": 0,
+            "from": "s"
+          },
+          {
+            "name": "t",
+            "type": "int",
+            "value": 0,
+            "from": "t"
+          },
+          {
+            "name": "u",
+            "type": "int",
+            "value": 0,
+            "from": "u"
+          },
+          {
+            "name": "v",
+            "type": "int",
+            "value": 0,
+            "from": "v"
+          },
+          {
+            "name": "w",
+            "type": "int",
+            "value": 0,
+            "from": "w"
+          },
+          {
+            "name": "x",
+            "type": "int",
+            "value": 0,
+            "from": "x"
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "value": 0,
+            "from": "y"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as copy(n=4, m=5, at=0, replacement=15, a=15, b=15, c=15, d=15, e=15, s=15, t=15, u=15, v=15, w=15, x=15, y=15), shrunk to the input above in 30 interpreter runs, replayed in the interpreter; domain n: int × m: int × at: int × replacement: int × a: int × b: int × c: int × d: int × e: int × s: int × t: int × u: int × v: int × w: int × x: int × y: int",
+    "problem": null,
+    "statement": "/tmp/jvmcontract-property-464-1797344463642788437-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Study#copy(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) violated: `result` where n >= 0 && n <= 5 && m >= 0 && m <= 7 && at >= 0 && (at < n || at < m || (m == 0 && n == 0 && at == 0)):\n  copy(n=0, m=1, at=0, replacement=0, a=0, b=0, c=0, d=0, e=0, s=0, t=0, u=0, v=0, w=0, x=0, y=0)\n    outcome: throws ArrayIndexOutOfBoundsException(\"arraycopy: last source index out of bounds\")",
+        "uri": null,
+        "line": 7
+      }
+    ],
+    "output": "✗ Property of Study#copy(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) violated: `result` where n >= 0 && n <= 5 && m >= 0 && m <= 7 && at >= 0 && (at < n || at < m || (m == 0 && n == 0 && at == 0)):\n  copy(n=0, m=1, at=0, replacement=0, a=0, b=0, c=0, d=0, e=0, s=0, t=0, u=0, v=0, w=0, x=0, y=0)\n    outcome: throws ArrayIndexOutOfBoundsException(\"arraycopy: last source index out of bounds\")\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as copy(n=4, m=5, at=0, replacement=15, a=15, b=15, c=15, d=15, e=15, s=15, t=15, u=15, v=15, w=15, x=15, y=15), shrunk to the input above in 30 interpreter runs, replayed in the interpreter; domain n: int × m: int × at: int × replacement: int × a: int × b: int × c: int × d: int × e: int × s: int × t: int × u: int × v: int × w: int × x: int × y: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/jvmcontract-property-464-1797344463642788437-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.008473178,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 96,
+      "stage": "[0:20]",
+      "native": {
+        "paths": 1,
+        "merges": 0,
+        "solver_calls": 13,
+        "solving_seconds": 0.000198823,
+        "gates_evaluated": 567,
+        "evaluating_seconds": 0.00001164,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 1527,
+        "clauses": 3108,
+        "seconds": 0.007740446,
+        "loading_seconds": 0.001505408,
+        "decoding_seconds": 0.000127723,
+        "encoding_seconds": 0.000655863,
+        "witness_seconds": 0.000033342
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 60.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 60.0,
+          "seconds": 0.008,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.002,
+            "lowering": 0.0,
+            "symbolic": 0.005,
+            "encoding": 0.001,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 1527,
+            "clauses": 3108
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.042,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.008,
+        "replay": 0.012,
+        "jvm": 0.0,
+        "other": 0.022
+      }
+    },
+    "replay": {
+      "by": "interpreter",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "m",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "at",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "replacement",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "a",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "d",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "e",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "s",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "t",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "u",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "v",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "w",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "x",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "n: int × m: int × at: int × replacement: int × a: int × b: int × c: int × d: int × e: int × s: int × t: int × u: int × v: int × w: int × x: int × y: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "n >= 0 && n <= 5 && m >= 0 && m <= 7 && at >= 0 && (at < n || at < m || (m == 0 && n == 0 && at == 0))",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "17.0.21"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]

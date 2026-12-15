@@ -1,0 +1,516 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Study#overlay(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+    "domain": "n: int × p: int × m: int × offset: int × k: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int × h: int × i: int × extra: int",
+    "assume": "n >= 0 && n <= 5 && p >= 0 && p <= n && m >= 0 && m <= 4 && offset >= 0 && offset <= m && k >= 0 && k <= m - offset",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "overlay(n=1, p=0, m=1, offset=0, k=1, a=0, b=0, c=0, d=0, e=0, f=0, g=0, h=0, i=0, extra=0)",
+      "outcome": "false",
+      "values": [
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "found": "overlay(n=4, p=2, m=4, offset=0, k=1, a=255, b=0, c=0, d=0, e=0, f=0, g=0, h=0, i=0, extra=0)",
+      "shrink_runs": 23,
+      "inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "p",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "m",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "k",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "a",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "b",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "c",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "d",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "e",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "f",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "g",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "h",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "i",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "extra",
+          "type": "int",
+          "value": 0
+        }
+      ],
+      "found_inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "p",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "m",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "k",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "a",
+          "type": "int",
+          "value": 255
+        },
+        {
+          "name": "b",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "c",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "d",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "e",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "f",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "g",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "h",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "i",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "extra",
+          "type": "int",
+          "value": 0
+        }
+      ],
+      "call": {
+        "class": "Study",
+        "class_file": "Study.class",
+        "classes": "after",
+        "method": "overlay",
+        "descriptor": "(IIIIIIIIIIIIIII)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "n",
+            "type": "int",
+            "value": 1,
+            "from": "n"
+          },
+          {
+            "name": "p",
+            "type": "int",
+            "value": 0,
+            "from": "p"
+          },
+          {
+            "name": "m",
+            "type": "int",
+            "value": 1,
+            "from": "m"
+          },
+          {
+            "name": "offset",
+            "type": "int",
+            "value": 0,
+            "from": "offset"
+          },
+          {
+            "name": "k",
+            "type": "int",
+            "value": 1,
+            "from": "k"
+          },
+          {
+            "name": "a",
+            "type": "int",
+            "value": 0,
+            "from": "a"
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "value": 0,
+            "from": "b"
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "value": 0,
+            "from": "c"
+          },
+          {
+            "name": "d",
+            "type": "int",
+            "value": 0,
+            "from": "d"
+          },
+          {
+            "name": "e",
+            "type": "int",
+            "value": 0,
+            "from": "e"
+          },
+          {
+            "name": "f",
+            "type": "int",
+            "value": 0,
+            "from": "f"
+          },
+          {
+            "name": "g",
+            "type": "int",
+            "value": 0,
+            "from": "g"
+          },
+          {
+            "name": "h",
+            "type": "int",
+            "value": 0,
+            "from": "h"
+          },
+          {
+            "name": "i",
+            "type": "int",
+            "value": 0,
+            "from": "i"
+          },
+          {
+            "name": "extra",
+            "type": "int",
+            "value": 0,
+            "from": "extra"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 1.3 s searching inputs in [-100000:100000] as overlay(n=4, p=2, m=4, offset=0, k=1, a=255, b=0, c=0, d=0, e=0, f=0, g=0, h=0, i=0, extra=0), shrunk to the input above in 23 interpreter runs, replayed in the interpreter; domain n: int × p: int × m: int × offset: int × k: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int × h: int × i: int × extra: int",
+    "problem": null,
+    "statement": "/tmp/jvmcontract-property-426-1797344466071281143-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Study#overlay(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) violated: `result` where n >= 0 && n <= 5 && p >= 0 && p <= n && m >= 0 && m <= 4 && offset >= 0 && offset <= m && k >= 0 && k <= m - offset:\n  overlay(n=1, p=0, m=1, offset=0, k=1, a=0, b=0, c=0, d=0, e=0, f=0, g=0, h=0, i=0, extra=0)\n    outcome: false",
+        "uri": null,
+        "line": 12
+      }
+    ],
+    "output": "✗ Property of Study#overlay(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int) violated: `result` where n >= 0 && n <= 5 && p >= 0 && p <= n && m >= 0 && m <= 4 && offset >= 0 && offset <= m && k >= 0 && k <= m - offset:\n  overlay(n=1, p=0, m=1, offset=0, k=1, a=0, b=0, c=0, d=0, e=0, f=0, g=0, h=0, i=0, extra=0)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 1.3 s searching inputs in [-100000:100000] as overlay(n=4, p=2, m=4, offset=0, k=1, a=255, b=0, c=0, d=0, e=0, f=0, g=0, h=0, i=0, extra=0), shrunk to the input above in 23 interpreter runs, replayed in the interpreter; domain n: int × p: int × m: int × offset: int × k: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int × h: int × i: int × extra: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/jvmcontract-property-426-1797344466071281143-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 1.293669784,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 96,
+      "stage": "[-100000:100000]",
+      "native": {
+        "paths": 148,
+        "merges": 0,
+        "solver_calls": 4373,
+        "solving_seconds": 1.144827923,
+        "gates_evaluated": 495101,
+        "evaluating_seconds": 0.015148275,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 20997,
+        "clauses": 66042,
+        "seconds": 1.2913704670000001,
+        "loading_seconds": 0.001443042,
+        "decoding_seconds": 0.000402043,
+        "encoding_seconds": 0.063521351,
+        "witness_seconds": 0.000739061
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 60.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 60.0,
+          "seconds": 1.291,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 0.08,
+            "encoding": 0.064,
+            "solving": 1.145,
+            "trace": 0.001,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 20997,
+            "clauses": 66042
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 1.323,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 1.291,
+        "replay": 0.009,
+        "jvm": 0.0,
+        "other": 0.023
+      }
+    },
+    "replay": {
+      "by": "interpreter",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "p",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "m",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "offset",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "k",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "a",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "d",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "e",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "f",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "g",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "h",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "i",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "extra",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "n: int × p: int × m: int × offset: int × k: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int × h: int × i: int × extra: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "n >= 0 && n <= 5 && p >= 0 && p <= n && m >= 0 && m <= 4 && offset >= 0 && offset <= m && k >= 0 && k <= m - offset",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "17.0.21"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]

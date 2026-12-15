@@ -1,0 +1,799 @@
+{
+  "card": "S03",
+  "registration": "87875d7b5c01f92954b2d419e09fd78e63d456d1c7699967bf4ad36d13acce61",
+  "job": "20261215-100843-backlog-23-wave-a-s03-ab739820",
+  "source": "f3555b3d28cfe062cc71ec7c0fd7b54cdde789dd",
+  "deployments": {
+    "pins": {
+      "parent": {
+        "classpath": [
+          {
+            "file": "commons-io-2.23.0-SNAPSHOT.jar",
+            "sha256": "3bbbbfb5d3eed3e5028f70b565f2ff8b619041e440ab16de906edacc7f515bc6"
+          }
+        ],
+        "providers": {
+          "org.apache.commons.io.input.CharSequenceReader": [
+            0,
+            "87a9ad8021ae66a23248f423f25a4c64886cd2245e58478cc48f601a2f6d57a6"
+          ]
+        },
+        "checks": [
+          {
+            "id": "skip",
+            "role": "primary",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 1.551,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#skip(int,int,long,int,int,int,int,int,int,int)",
+              "--classes",
+              "/tmp/tmpuy5l0ve5/pins/parent/classes",
+              "--classpath",
+              "/tmp/tmpuy5l0ve5/jars/parent/commons-io-2.23.0-SNAPSHOT.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "n >= 0 && n <= 7 && p >= 0 && p <= n && r >= 0",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "skip.json",
+            "sha256": "6d13e10421fc260013fd4c368fc72479436c63aca629f1ef8f34cc3cc2c54b60",
+            "usage": {
+              "cpuSeconds": 1.5406,
+              "peakRssBytes": 64012288,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 1.5 s, replayed in the interpreter; domain n: int \u00d7 p: int \u00d7 r: long \u00d7 a: int \u00d7 b: int \u00d7 c: int \u00d7 d: int \u00d7 e: int \u00d7 f: int \u00d7 g: int",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "interpreter",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "model": [
+              2,
+              1,
+              9223372036854775807,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "true"
+              }
+            },
+            "observations": {
+              "parent": "skip=-1 expected=1 suffix=[0, 0, -1] reset=[0, -1]",
+              "fix": "skip=1 expected=1 suffix=[-1] reset=[0, -1]"
+            },
+            "replaySeconds": 0.1911,
+            "candidate": "refuted"
+          },
+          {
+            "id": "control",
+            "role": "positive",
+            "status": "exited",
+            "exit": 0,
+            "seconds": 0.031,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#control(int)",
+              "--classes",
+              "/tmp/tmpuy5l0ve5/pins/parent/classes",
+              "--classpath",
+              "/tmp/tmpuy5l0ve5/jars/parent/commons-io-2.23.0-SNAPSHOT.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "r == 1",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "control.json",
+            "sha256": "940e30b311b7a93d71120c3240b9c4003aff97623536cf20f7a7b04d5d26f409",
+            "usage": {
+              "cpuSeconds": 0.022,
+              "peakRssBytes": 64012288,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over r: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "candidate": "established"
+          },
+          {
+            "id": "wrong",
+            "role": "negative",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.031,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#wrong(int)",
+              "--classes",
+              "/tmp/tmpuy5l0ve5/pins/parent/classes",
+              "--classpath",
+              "/tmp/tmpuy5l0ve5/jars/parent/commons-io-2.23.0-SNAPSHOT.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "r == 1",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "wrong.json",
+            "sha256": "531e90ceccca1b478580de4baaeb7451d1c62abb3d31ec7fc2f756302ab5b23b",
+            "usage": {
+              "cpuSeconds": 0.0238,
+              "peakRssBytes": 64012288,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain r: int",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "interpreter",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "model": [
+              1
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "observations": {
+              "parent": "skip=1 expected=1 suffix=[-1] reset=[99, -1]",
+              "fix": "skip=1 expected=1 suffix=[-1] reset=[99, -1]"
+            },
+            "replaySeconds": 0.2007,
+            "candidate": "refuted"
+          }
+        ],
+        "flags": [],
+        "predicateClasses": {
+          "Study.class": "c964c0b03ac66ab48e1d07f7d09dda4211f03510cb85c3f741fd0f9c447f7aa2"
+        },
+        "replayClasses": {
+          "HistoryReadback.class": "c7f34d27455cfbecf80d6de9e01f12a340cb0b5729f6ab22b15560dd4a87ac09",
+          "PublicCaller.class": "cefea8b854c6450e377e5368c74a2c416c558d8c23450d0568af0c7135b4c35d",
+          "Readback.class": "c26e245629767db9a6a95112d8a37358141a844f0b99e7d521f4a5b76db0c892",
+          "Replay.class": "e3e02e0b53aa1c305c7eb6bfd2848390bde72d2927a24a6db7e07d65465d69e9"
+        },
+        "points": [
+          {
+            "id": "S03.1",
+            "args": [
+              "1"
+            ],
+            "expected": {
+              "return": "-1,98,99"
+            },
+            "actual": {
+              "return": "-1,98,99"
+            },
+            "match": true
+          },
+          {
+            "id": "S03.2",
+            "args": [
+              "2"
+            ],
+            "expected": {
+              "return": "-2,97,99"
+            },
+            "actual": {
+              "return": "-2,97,99"
+            },
+            "match": true
+          },
+          {
+            "id": "S03.3",
+            "args": [
+              "3"
+            ],
+            "expected": {
+              "return": "1,-1,99"
+            },
+            "actual": {
+              "return": "1,-1,99"
+            },
+            "match": true
+          },
+          {
+            "id": "S03.4",
+            "args": [
+              "4"
+            ],
+            "expected": {
+              "return": "0,99"
+            },
+            "actual": {
+              "return": "0,99"
+            },
+            "match": true
+          },
+          {
+            "id": "control",
+            "args": [
+              1
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "wrong",
+            "args": [
+              1
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          }
+        ],
+        "boundaries": [
+          {
+            "id": "skip",
+            "args": [
+              0,
+              0,
+              0,
+              97,
+              98,
+              99,
+              0,
+              55296,
+              57343,
+              56320
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "skip",
+            "args": [
+              3,
+              2,
+              9223372036854775807,
+              97,
+              98,
+              99,
+              0,
+              55296,
+              57343,
+              56320
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          },
+          {
+            "id": "skip",
+            "args": [
+              7,
+              7,
+              0,
+              97,
+              98,
+              99,
+              0,
+              55296,
+              57343,
+              56320
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          }
+        ],
+        "pointSeconds": 0.4703
+      },
+      "fix": {
+        "classpath": [
+          {
+            "file": "commons-io-2.23.0-SNAPSHOT.jar",
+            "sha256": "8c6c58147a47262680a40c4b8946050d9982a1d707bafde938512006c057b751"
+          }
+        ],
+        "providers": {
+          "org.apache.commons.io.input.CharSequenceReader": [
+            0,
+            "303259ea0d13d363dc6e8e547b338ea626b860dfc239e20260e52cffbab9c292"
+          ]
+        },
+        "checks": [
+          {
+            "id": "skip",
+            "role": "primary",
+            "status": "exited",
+            "exit": 0,
+            "seconds": 1.156,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#skip(int,int,long,int,int,int,int,int,int,int)",
+              "--classes",
+              "/tmp/tmpuy5l0ve5/pins/fix/classes",
+              "--classpath",
+              "/tmp/tmpuy5l0ve5/jars/fix/commons-io-2.23.0-SNAPSHOT.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "n >= 0 && n <= 7 && p >= 0 && p <= n && r >= 0",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "skip.json",
+            "sha256": "b55b4672c57a1a229ca24e56e9a57bb1ab1c0ca69287745154091d791f05a5fd",
+            "usage": {
+              "cpuSeconds": 1.1526,
+              "peakRssBytes": 64012288,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int \u00d7 p: int \u00d7 r: long \u00d7 a: int \u00d7 b: int \u00d7 c: int \u00d7 d: int \u00d7 e: int \u00d7 f: int \u00d7 g: int in 1.1 s; loops unwound 32 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "candidate": "established"
+          },
+          {
+            "id": "control",
+            "role": "positive",
+            "status": "exited",
+            "exit": 0,
+            "seconds": 0.031,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#control(int)",
+              "--classes",
+              "/tmp/tmpuy5l0ve5/pins/fix/classes",
+              "--classpath",
+              "/tmp/tmpuy5l0ve5/jars/fix/commons-io-2.23.0-SNAPSHOT.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "r == 1",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "control.json",
+            "sha256": "ac87b7c0e7c14cb6c4e78f2f3af077223cda7b0ff12d58c224b236d9e1c639e8",
+            "usage": {
+              "cpuSeconds": 0.024,
+              "peakRssBytes": 64012288,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over r: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "candidate": "established"
+          },
+          {
+            "id": "wrong",
+            "role": "negative",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.031,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#wrong(int)",
+              "--classes",
+              "/tmp/tmpuy5l0ve5/pins/fix/classes",
+              "--classpath",
+              "/tmp/tmpuy5l0ve5/jars/fix/commons-io-2.23.0-SNAPSHOT.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "r == 1",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "wrong.json",
+            "sha256": "cd8a16343a3d6ba4ceba8406578b9f3446aa5aeedca7f45ba61bf8015bb7edec",
+            "usage": {
+              "cpuSeconds": 0.0222,
+              "peakRssBytes": 64012288,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain r: int",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "interpreter",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "model": [
+              1
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "observations": {
+              "parent": "skip=1 expected=1 suffix=[-1] reset=[99, -1]",
+              "fix": "skip=1 expected=1 suffix=[-1] reset=[99, -1]"
+            },
+            "replaySeconds": 0.1947,
+            "candidate": "refuted"
+          }
+        ],
+        "flags": [],
+        "predicateClasses": {
+          "Study.class": "c964c0b03ac66ab48e1d07f7d09dda4211f03510cb85c3f741fd0f9c447f7aa2"
+        },
+        "replayClasses": {
+          "HistoryReadback.class": "c7f34d27455cfbecf80d6de9e01f12a340cb0b5729f6ab22b15560dd4a87ac09",
+          "PublicCaller.class": "cefea8b854c6450e377e5368c74a2c416c558d8c23450d0568af0c7135b4c35d",
+          "Readback.class": "c26e245629767db9a6a95112d8a37358141a844f0b99e7d521f4a5b76db0c892",
+          "Replay.class": "e3e02e0b53aa1c305c7eb6bfd2848390bde72d2927a24a6db7e07d65465d69e9"
+        },
+        "points": [
+          {
+            "id": "S03.1",
+            "args": [
+              "1"
+            ],
+            "expected": {
+              "return": "1,-1,99"
+            },
+            "actual": {
+              "return": "1,-1,99"
+            },
+            "match": true
+          },
+          {
+            "id": "S03.2",
+            "args": [
+              "2"
+            ],
+            "expected": {
+              "return": "1,-1,99"
+            },
+            "actual": {
+              "return": "1,-1,99"
+            },
+            "match": true
+          },
+          {
+            "id": "S03.3",
+            "args": [
+              "3"
+            ],
+            "expected": {
+              "return": "1,-1,99"
+            },
+            "actual": {
+              "return": "1,-1,99"
+            },
+            "match": true
+          },
+          {
+            "id": "S03.4",
+            "args": [
+              "4"
+            ],
+            "expected": {
+              "return": "0,99"
+            },
+            "actual": {
+              "return": "0,99"
+            },
+            "match": true
+          },
+          {
+            "id": "control",
+            "args": [
+              1
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "wrong",
+            "args": [
+              1
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          }
+        ],
+        "boundaries": [
+          {
+            "id": "skip",
+            "args": [
+              0,
+              0,
+              0,
+              97,
+              98,
+              99,
+              0,
+              55296,
+              57343,
+              56320
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "skip",
+            "args": [
+              3,
+              2,
+              9223372036854775807,
+              97,
+              98,
+              99,
+              0,
+              55296,
+              57343,
+              56320
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "skip",
+            "args": [
+              7,
+              7,
+              0,
+              97,
+              98,
+              99,
+              0,
+              55296,
+              57343,
+              56320
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          }
+        ],
+        "pointSeconds": 0.4776
+      }
+    }
+  },
+  "guardReader": "32c5be4fbcfdfafa5c66b6bcd683f107afe0a046d47d44c488ca80a889985fb7",
+  "product": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e",
+  "jdk": {
+    "name": "21.0.13.0+9-tem",
+    "release": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898"
+  },
+  "roles": {
+    "eligible": [
+      "S03.1",
+      "S03.2",
+      "S03.3",
+      "S03.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098",
+        "jobReceiptSha256": "491f8104fc68387df15e2a663857a9bdaa273e5a49f886b58e6ee7e55fc41b30",
+        "revisions": {
+          "parent": "841736875c179084964a688753c3857003e709a1",
+          "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098",
+        "jobReceiptSha256": "491f8104fc68387df15e2a663857a9bdaa273e5a49f886b58e6ee7e55fc41b30",
+        "revisions": {
+          "parent": "841736875c179084964a688753c3857003e709a1",
+          "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098",
+        "jobReceiptSha256": "491f8104fc68387df15e2a663857a9bdaa273e5a49f886b58e6ee7e55fc41b30",
+        "revisions": {
+          "parent": "841736875c179084964a688753c3857003e709a1",
+          "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "buildChanges": []
+}

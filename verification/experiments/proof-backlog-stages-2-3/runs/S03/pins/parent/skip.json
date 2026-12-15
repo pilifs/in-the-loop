@@ -1,0 +1,348 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Study#skip(int,int,long,int,int,int,int,int,int,int)",
+    "domain": "n: int × p: int × r: long × a: int × b: int × c: int × d: int × e: int × f: int × g: int",
+    "assume": "n >= 0 && n <= 7 && p >= 0 && p <= n && r >= 0",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "skip(n=2, p=1, r=9223372036854775807, a=0, b=0, c=0, d=0, e=0, f=0, g=0)",
+      "outcome": "false",
+      "values": [
+        "2",
+        "1",
+        "9223372036854775807",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "shrink_runs": 68,
+      "inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "p",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "r",
+          "type": "long",
+          "value": "9223372036854775807"
+        },
+        {
+          "name": "a",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "b",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "c",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "d",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "e",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "f",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "g",
+          "type": "int",
+          "value": 0
+        }
+      ],
+      "call": {
+        "class": "Study",
+        "class_file": "Study.class",
+        "classes": "after",
+        "method": "skip",
+        "descriptor": "(IIJIIIIIII)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "n",
+            "type": "int",
+            "value": 2,
+            "from": "n"
+          },
+          {
+            "name": "p",
+            "type": "int",
+            "value": 1,
+            "from": "p"
+          },
+          {
+            "name": "r",
+            "type": "long",
+            "value": "9223372036854775807",
+            "from": "r"
+          },
+          {
+            "name": "a",
+            "type": "int",
+            "value": 0,
+            "from": "a"
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "value": 0,
+            "from": "b"
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "value": 0,
+            "from": "c"
+          },
+          {
+            "name": "d",
+            "type": "int",
+            "value": 0,
+            "from": "d"
+          },
+          {
+            "name": "e",
+            "type": "int",
+            "value": 0,
+            "from": "e"
+          },
+          {
+            "name": "f",
+            "type": "int",
+            "value": 0,
+            "from": "f"
+          },
+          {
+            "name": "g",
+            "type": "int",
+            "value": 0,
+            "from": "g"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 1.5 s, replayed in the interpreter; domain n: int × p: int × r: long × a: int × b: int × c: int × d: int × e: int × f: int × g: int",
+    "problem": null,
+    "statement": "/tmp/jvmcontract-property-862-1797344521340023762-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Study#skip(int,int,long,int,int,int,int,int,int,int) violated: `result` where n >= 0 && n <= 7 && p >= 0 && p <= n && r >= 0:\n  skip(n=2, p=1, r=9223372036854775807, a=0, b=0, c=0, d=0, e=0, f=0, g=0)\n    outcome: false",
+        "uri": null,
+        "line": 9
+      }
+    ],
+    "output": "✗ Property of Study#skip(int,int,long,int,int,int,int,int,int,int) violated: `result` where n >= 0 && n <= 7 && p >= 0 && p <= n && r >= 0:\n  skip(n=2, p=1, r=9223372036854775807, a=0, b=0, c=0, d=0, e=0, f=0, g=0)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 1.5 s, replayed in the interpreter; domain n: int × p: int × r: long × a: int × b: int × c: int × d: int × e: int × f: int × g: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/jvmcontract-property-862-1797344521340023762-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 1.5149384179999998,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 96,
+      "stage": null,
+      "native": {
+        "paths": 287,
+        "merges": 0,
+        "solver_calls": 3104,
+        "solving_seconds": 1.3067452130000001,
+        "gates_evaluated": 537846,
+        "evaluating_seconds": 0.012769283,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 36945,
+        "clauses": 120331,
+        "seconds": 1.505654753,
+        "loading_seconds": 0.00103162,
+        "decoding_seconds": 0.000174565,
+        "encoding_seconds": 0.077800743,
+        "witness_seconds": 0.002841455
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 60.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 60.0,
+          "seconds": 1.506,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 0.117,
+            "encoding": 0.078,
+            "solving": 1.307,
+            "trace": 0.003,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 36945,
+            "clauses": 120331
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 1.535,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 1.506,
+        "replay": 0.011,
+        "jvm": 0.0,
+        "other": 0.018
+      }
+    },
+    "replay": {
+      "by": "interpreter",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "p",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "r",
+            "type": "long",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "a",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "d",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "e",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "f",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "g",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "n: int × p: int × r: long × a: int × b: int × c: int × d: int × e: int × f: int × g: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "n >= 0 && n <= 7 && p >= 0 && p <= n && r >= 0",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]

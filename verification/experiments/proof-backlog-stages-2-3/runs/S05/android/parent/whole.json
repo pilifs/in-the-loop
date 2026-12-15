@@ -1,0 +1,378 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Study#whole(int,int,int,int,int,int,int,int,int)",
+    "domain": "n: int × distance: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int",
+    "assume": "n >= 1 && n <= 7",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "whole(n=3, distance=-2147483648, a=0, b=0, c=-1, d=0, e=0, f=0, g=0)",
+      "outcome": "false",
+      "values": [
+        "3",
+        "-2147483648",
+        "0",
+        "0",
+        "-1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "found": "whole(n=3, distance=-2147483648, a=-100000, b=-99984, c=-100000, d=-100000, e=-100000, f=-100000, g=-100000)",
+      "shrink_runs": 627,
+      "inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "distance",
+          "type": "int",
+          "value": -2147483648
+        },
+        {
+          "name": "a",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "b",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "c",
+          "type": "int",
+          "value": -1
+        },
+        {
+          "name": "d",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "e",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "f",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "g",
+          "type": "int",
+          "value": 0
+        }
+      ],
+      "found_inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 3
+        },
+        {
+          "name": "distance",
+          "type": "int",
+          "value": -2147483648
+        },
+        {
+          "name": "a",
+          "type": "int",
+          "value": -100000
+        },
+        {
+          "name": "b",
+          "type": "int",
+          "value": -99984
+        },
+        {
+          "name": "c",
+          "type": "int",
+          "value": -100000
+        },
+        {
+          "name": "d",
+          "type": "int",
+          "value": -100000
+        },
+        {
+          "name": "e",
+          "type": "int",
+          "value": -100000
+        },
+        {
+          "name": "f",
+          "type": "int",
+          "value": -100000
+        },
+        {
+          "name": "g",
+          "type": "int",
+          "value": -100000
+        }
+      ],
+      "call": {
+        "class": "Study",
+        "class_file": "Study.class",
+        "classes": "after",
+        "method": "whole",
+        "descriptor": "(IIIIIIIII)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "n",
+            "type": "int",
+            "value": 3,
+            "from": "n"
+          },
+          {
+            "name": "distance",
+            "type": "int",
+            "value": -2147483648,
+            "from": "distance"
+          },
+          {
+            "name": "a",
+            "type": "int",
+            "value": 0,
+            "from": "a"
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "value": 0,
+            "from": "b"
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "value": -1,
+            "from": "c"
+          },
+          {
+            "name": "d",
+            "type": "int",
+            "value": 0,
+            "from": "d"
+          },
+          {
+            "name": "e",
+            "type": "int",
+            "value": 0,
+            "from": "e"
+          },
+          {
+            "name": "f",
+            "type": "int",
+            "value": 0,
+            "from": "f"
+          },
+          {
+            "name": "g",
+            "type": "int",
+            "value": 0,
+            "from": "g"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 29.0 s as whole(n=3, distance=-2147483648, a=-100000, b=-99984, c=-100000, d=-100000, e=-100000, f=-100000, g=-100000), shrunk to the input above in 627 interpreter runs, replayed in the interpreter; domain n: int × distance: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int",
+    "problem": null,
+    "statement": "/tmp/jvmcontract-property-1236-1797344589856468958-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Study#whole(int,int,int,int,int,int,int,int,int) violated: `result` where n >= 1 && n <= 7:\n  whole(n=3, distance=-2147483648, a=0, b=0, c=-1, d=0, e=0, f=0, g=0)\n    outcome: false",
+        "uri": null,
+        "line": 19
+      }
+    ],
+    "output": "✗ Property of Study#whole(int,int,int,int,int,int,int,int,int) violated: `result` where n >= 1 && n <= 7:\n  whole(n=3, distance=-2147483648, a=0, b=0, c=-1, d=0, e=0, f=0, g=0)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 29.0 s as whole(n=3, distance=-2147483648, a=-100000, b=-99984, c=-100000, d=-100000, e=-100000, f=-100000, g=-100000), shrunk to the input above in 627 interpreter runs, replayed in the interpreter; domain n: int × distance: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/jvmcontract-property-1236-1797344589856468958-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 28.995200124,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 96,
+      "stage": null,
+      "native": {
+        "paths": 57,
+        "merges": 0,
+        "solver_calls": 860,
+        "solving_seconds": 28.646675517,
+        "gates_evaluated": 163365,
+        "evaluating_seconds": 0.007625681,
+        "divisions": 10,
+        "divisions_built": 8,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 177836,
+        "clauses": 647296,
+        "seconds": 28.982076848,
+        "loading_seconds": 0.000710117,
+        "decoding_seconds": 0.000118413,
+        "encoding_seconds": 0.198069567,
+        "witness_seconds": 0.022708696
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 60.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 60.0,
+          "seconds": 28.982,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 0.114,
+            "encoding": 0.198,
+            "solving": 28.647,
+            "trace": 0.023,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 177836,
+            "clauses": 647296
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 29.022,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 28.982,
+        "replay": 0.016,
+        "jvm": 0.0,
+        "other": 0.024
+      }
+    },
+    "replay": {
+      "by": "interpreter",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "distance",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "a",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "d",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "e",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "f",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "g",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "n: int × distance: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "n >= 1 && n <= 7",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "17.0.21"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]

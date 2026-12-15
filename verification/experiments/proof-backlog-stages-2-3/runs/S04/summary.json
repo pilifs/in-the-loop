@@ -1,0 +1,797 @@
+{
+  "card": "S04",
+  "registration": "5feb786264c5497cd40b1a985a8d2677522a9e8288711fcc6a9cf748a532b58b",
+  "job": "20261215-100843-backlog-23-wave-a-s04-626a5115",
+  "source": "f3555b3d28cfe062cc71ec7c0fd7b54cdde789dd",
+  "deployments": {
+    "pins": {
+      "parent": {
+        "classpath": [
+          {
+            "file": "fastutil-8.5.14.jar",
+            "sha256": "56baf43368a3246cfe255494d49e77007597aef604ddaac280f300c29e15cc0b"
+          }
+        ],
+        "providers": {
+          "it.unimi.dsi.fastutil.ints.IntImmutableList": [
+            0,
+            "88a6311e715fc4dfc77d29aac23d30551cce5c38d36cce7adeab1b11ba82077f"
+          ]
+        },
+        "checks": [
+          {
+            "id": "copy",
+            "role": "primary",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.053,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#copy(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+              "--classes",
+              "/tmp/tmpewu5_5hb/pins/parent/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R04-parent/fastutil-8.5.14.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "n >= 0 && n <= 5 && m >= 0 && m <= 7 && at >= 0 && (at < n || at < m || (m == 0 && n == 0 && at == 0))",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "copy.json",
+            "sha256": "c23ba446ad2f0a7fb7b48223bab20a81523b740dcd532442b86ce8c150175c62",
+            "usage": {
+              "cpuSeconds": 0.049,
+              "peakRssBytes": 99020800,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as copy(n=4, m=5, at=0, replacement=15, a=15, b=15, c=15, d=15, e=15, s=15, t=15, u=15, v=15, w=15, x=15, y=15), shrunk to the input above in 30 interpreter runs, replayed in the interpreter; domain n: int \u00d7 m: int \u00d7 at: int \u00d7 replacement: int \u00d7 a: int \u00d7 b: int \u00d7 c: int \u00d7 d: int \u00d7 e: int \u00d7 s: int \u00d7 t: int \u00d7 u: int \u00d7 v: int \u00d7 w: int \u00d7 x: int \u00d7 y: int",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "interpreter",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "model": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "replayed": {
+              "parent": {
+                "throws": "java.lang.ArrayIndexOutOfBoundsException"
+              },
+              "fix": {
+                "return": "true"
+              }
+            },
+            "observations": {
+              "parent": "copy threw java.lang.ArrayIndexOutOfBoundsException finalDest=[0] list=[]",
+              "fix": "same=true out=[0] dst=[0] finalDest=[-1] list=[]"
+            },
+            "replaySeconds": 0.2173,
+            "candidate": "refuted"
+          },
+          {
+            "id": "control",
+            "role": "positive",
+            "status": "exited",
+            "exit": 0,
+            "seconds": 0.041,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#control(int)",
+              "--classes",
+              "/tmp/tmpewu5_5hb/pins/parent/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R04-parent/fastutil-8.5.14.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "pad == 77",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "control.json",
+            "sha256": "39affe399fa5e1f74c96fb4874688177ecc2dc2fadb48a6535e22eb3d64b9732",
+            "usage": {
+              "cpuSeconds": 0.0336,
+              "peakRssBytes": 99020800,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over pad: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "candidate": "established"
+          },
+          {
+            "id": "wrong",
+            "role": "negative",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.041,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#wrong(int)",
+              "--classes",
+              "/tmp/tmpewu5_5hb/pins/parent/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R04-parent/fastutil-8.5.14.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "pad == 77",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "wrong.json",
+            "sha256": "429ec26f22185c982cab6d7fc5b6de4e192e396dc6b216db437eca8e120b8dc2",
+            "usage": {
+              "cpuSeconds": 0.0359,
+              "peakRssBytes": 99020800,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000], replayed in the interpreter; domain pad: int",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "interpreter",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "model": [
+              77
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "observations": {
+              "parent": "copy threw java.lang.ArrayIndexOutOfBoundsException finalDest=[77, 77, 77, 77, 77] list=[0, 1, 2, 3]",
+              "fix": "same=true out=[0, 1, 2, 3, 77] dst=[0, 1, 2, 3, 77] finalDest=[99, 1, 2, 3, 77] list=[0, 1, 2, 3]"
+            },
+            "replaySeconds": 0.2186,
+            "candidate": "refuted"
+          }
+        ],
+        "flags": [],
+        "predicateClasses": {
+          "Study.class": "0bab77d38c67cd00404e9536ca47e7c0ad3c78036f5956ab64c58dd995b12909"
+        },
+        "replayClasses": {
+          "HistoryReadback.class": "ceea11902abee38a063395ae698c826ba4b7ab41ee528c72d2542c116b7a8344",
+          "PublicCaller.class": "ced9a83ebcdc611c9afeeb16ba0ad19c9749711d71ff5aa026972131c127dddc",
+          "Readback.class": "b04888eab1203a7a20f16e091791975b69ad4e4f4dd7d467071f89fbaa260d0a",
+          "Replay.class": "17dd75013946e9d089fa6ae1ae9d4fd88726959636e3b6cae230668f6784718e"
+        },
+        "points": [
+          {
+            "id": "S04.1",
+            "args": [
+              "intent"
+            ],
+            "expected": {
+              "throws": "java.lang.ArrayIndexOutOfBoundsException"
+            },
+            "actual": {
+              "throws": "java.lang.ArrayIndexOutOfBoundsException"
+            },
+            "match": true
+          },
+          {
+            "id": "S04.3",
+            "args": [
+              "control"
+            ],
+            "expected": {
+              "return": "false/[0, 1, 2, 3]/[77, 77]"
+            },
+            "actual": {
+              "return": "false/[0, 1, 2, 3]/[77, 77]"
+            },
+            "match": true
+          },
+          {
+            "id": "S04.4",
+            "args": [
+              "challenge"
+            ],
+            "expected": {
+              "throws": "java.lang.ArrayIndexOutOfBoundsException"
+            },
+            "actual": {
+              "throws": "java.lang.ArrayIndexOutOfBoundsException"
+            },
+            "match": true
+          },
+          {
+            "id": "S04.2",
+            "args": [
+              "seven"
+            ],
+            "expected": {
+              "throws": "java.lang.ArrayIndexOutOfBoundsException"
+            },
+            "actual": {
+              "throws": "java.lang.ArrayIndexOutOfBoundsException"
+            },
+            "match": true
+          },
+          {
+            "id": "S04.4b",
+            "args": [
+              "shortWrite"
+            ],
+            "expected": {
+              "return": "[77, 77]/0"
+            },
+            "actual": {
+              "return": "[77, 77]/0"
+            },
+            "match": true
+          },
+          {
+            "id": "control",
+            "args": [
+              77
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "wrong",
+            "args": [
+              77
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          }
+        ],
+        "boundaries": [
+          {
+            "id": "copy",
+            "args": [
+              0,
+              0,
+              0,
+              99,
+              0,
+              1,
+              2,
+              3,
+              4,
+              77,
+              77,
+              77,
+              77,
+              77,
+              77,
+              77
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "copy",
+            "args": [
+              5,
+              2,
+              4,
+              99,
+              0,
+              1,
+              2,
+              3,
+              4,
+              77,
+              77,
+              77,
+              77,
+              77,
+              77,
+              77
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "copy",
+            "args": [
+              4,
+              7,
+              6,
+              99,
+              0,
+              1,
+              2,
+              3,
+              4,
+              77,
+              77,
+              77,
+              77,
+              77,
+              77,
+              77
+            ],
+            "expected": {
+              "throws": "java.lang.ArrayIndexOutOfBoundsException"
+            },
+            "actual": {
+              "throws": "java.lang.ArrayIndexOutOfBoundsException"
+            },
+            "match": true
+          }
+        ],
+        "pointSeconds": 0.485
+      },
+      "fix": {
+        "classpath": [
+          {
+            "file": "fastutil-8.5.14.jar",
+            "sha256": "e41643063842d50ed70ca0b702c9365de994466fdd76c782f970efc1b0e329bd"
+          }
+        ],
+        "providers": {
+          "it.unimi.dsi.fastutil.ints.IntImmutableList": [
+            0,
+            "32141ce44326b0c10d5e891ee11ebd676ad13a22aa2e4c39d453729a44e62f1e"
+          ]
+        },
+        "checks": [
+          {
+            "id": "copy",
+            "role": "primary",
+            "status": "exited",
+            "exit": 0,
+            "seconds": 0.142,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#copy(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+              "--classes",
+              "/tmp/tmpewu5_5hb/pins/fix/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R04-fix/fastutil-8.5.14.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "n >= 0 && n <= 5 && m >= 0 && m <= 7 && at >= 0 && (at < n || at < m || (m == 0 && n == 0 && at == 0))",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "copy.json",
+            "sha256": "e6cf9d40efc6aa7df1372ee0e576ed10b361eb5749a5d211410f0c769c6e0eb4",
+            "usage": {
+              "cpuSeconds": 0.1378,
+              "peakRssBytes": 99020800,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int \u00d7 m: int \u00d7 at: int \u00d7 replacement: int \u00d7 a: int \u00d7 b: int \u00d7 c: int \u00d7 d: int \u00d7 e: int \u00d7 s: int \u00d7 t: int \u00d7 u: int \u00d7 v: int \u00d7 w: int \u00d7 x: int \u00d7 y: int in 0.1 s; loops unwound 32 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "candidate": "established"
+          },
+          {
+            "id": "control",
+            "role": "positive",
+            "status": "exited",
+            "exit": 0,
+            "seconds": 0.031,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#control(int)",
+              "--classes",
+              "/tmp/tmpewu5_5hb/pins/fix/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R04-fix/fastutil-8.5.14.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "pad == 77",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "control.json",
+            "sha256": "7dd54208a2dcfa1ee3d3fcd995b68e7da6fa9ee4d800298600fb8155ea947edd",
+            "usage": {
+              "cpuSeconds": 0.0278,
+              "peakRssBytes": 99020800,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over pad: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "candidate": "established"
+          },
+          {
+            "id": "wrong",
+            "role": "negative",
+            "status": "exited",
+            "exit": 1,
+            "seconds": 0.041,
+            "argv": [
+              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+              "prove",
+              "Study#wrong(int)",
+              "--classes",
+              "/tmp/tmpewu5_5hb/pins/fix/classes",
+              "--classpath",
+              "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R04-fix/fastutil-8.5.14.jar",
+              "--engine",
+              "native",
+              "--gaps",
+              "strict",
+              "--assume",
+              "pad == 77",
+              "--assert",
+              "result",
+              "--unwind",
+              "32",
+              "--max-array-length",
+              "96",
+              "--timeout",
+              "60",
+              "--json"
+            ],
+            "output": "wrong.json",
+            "sha256": "6dcc9f004a28394152ee462d4097b0739fb37b4fc33a5e8d1df014f8b003e3a3",
+            "usage": {
+              "cpuSeconds": 0.0336,
+              "peakRssBytes": 99020800,
+              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000], replayed in the interpreter; domain pad: int",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "interpreter",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "model": [
+              77
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "observations": {
+              "parent": "copy threw java.lang.ArrayIndexOutOfBoundsException finalDest=[77, 77, 77, 77, 77] list=[0, 1, 2, 3]",
+              "fix": "same=true out=[0, 1, 2, 3, 77] dst=[0, 1, 2, 3, 77] finalDest=[99, 1, 2, 3, 77] list=[0, 1, 2, 3]"
+            },
+            "replaySeconds": 0.2308,
+            "candidate": "refuted"
+          }
+        ],
+        "flags": [],
+        "predicateClasses": {
+          "Study.class": "0bab77d38c67cd00404e9536ca47e7c0ad3c78036f5956ab64c58dd995b12909"
+        },
+        "replayClasses": {
+          "HistoryReadback.class": "ceea11902abee38a063395ae698c826ba4b7ab41ee528c72d2542c116b7a8344",
+          "PublicCaller.class": "ced9a83ebcdc611c9afeeb16ba0ad19c9749711d71ff5aa026972131c127dddc",
+          "Readback.class": "b04888eab1203a7a20f16e091791975b69ad4e4f4dd7d467071f89fbaa260d0a",
+          "Replay.class": "17dd75013946e9d089fa6ae1ae9d4fd88726959636e3b6cae230668f6784718e"
+        },
+        "points": [
+          {
+            "id": "S04.1",
+            "args": [
+              "intent"
+            ],
+            "expected": {
+              "return": "true/[0, 1, 2, 3, 77]/0"
+            },
+            "actual": {
+              "return": "true/[0, 1, 2, 3, 77]/0"
+            },
+            "match": true
+          },
+          {
+            "id": "S04.3",
+            "args": [
+              "control"
+            ],
+            "expected": {
+              "return": "false/[0, 1, 2, 3]/[77, 77]"
+            },
+            "actual": {
+              "return": "false/[0, 1, 2, 3]/[77, 77]"
+            },
+            "match": true
+          },
+          {
+            "id": "S04.4",
+            "args": [
+              "challenge"
+            ],
+            "expected": {
+              "return": "true/[0, 1, 2, 3, 77]/0 / true/[0, 1, 2, 3, 88, 88, 88]/0"
+            },
+            "actual": {
+              "return": "true/[0, 1, 2, 3, 77]/0 / true/[0, 1, 2, 3, 88, 88, 88]/0"
+            },
+            "match": true
+          },
+          {
+            "id": "S04.2",
+            "args": [
+              "seven"
+            ],
+            "expected": {
+              "return": "true/[0, 1, 2, 3, 77, 77, 77]/0"
+            },
+            "actual": {
+              "return": "true/[0, 1, 2, 3, 77, 77, 77]/0"
+            },
+            "match": true
+          },
+          {
+            "id": "S04.4b",
+            "args": [
+              "shortWrite"
+            ],
+            "expected": {
+              "return": "[77, 77]/0"
+            },
+            "actual": {
+              "return": "[77, 77]/0"
+            },
+            "match": true
+          },
+          {
+            "id": "control",
+            "args": [
+              77
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "wrong",
+            "args": [
+              77
+            ],
+            "expected": {
+              "return": "false"
+            },
+            "actual": {
+              "return": "false"
+            },
+            "match": true
+          }
+        ],
+        "boundaries": [
+          {
+            "id": "copy",
+            "args": [
+              0,
+              0,
+              0,
+              99,
+              0,
+              1,
+              2,
+              3,
+              4,
+              77,
+              77,
+              77,
+              77,
+              77,
+              77,
+              77
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "copy",
+            "args": [
+              5,
+              2,
+              4,
+              99,
+              0,
+              1,
+              2,
+              3,
+              4,
+              77,
+              77,
+              77,
+              77,
+              77,
+              77,
+              77
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          },
+          {
+            "id": "copy",
+            "args": [
+              4,
+              7,
+              6,
+              99,
+              0,
+              1,
+              2,
+              3,
+              4,
+              77,
+              77,
+              77,
+              77,
+              77,
+              77,
+              77
+            ],
+            "expected": {
+              "return": "true"
+            },
+            "actual": {
+              "return": "true"
+            },
+            "match": true
+          }
+        ],
+        "pointSeconds": 0.5654
+      }
+    }
+  },
+  "guardReader": "32c5be4fbcfdfafa5c66b6bcd683f107afe0a046d47d44c488ca80a889985fb7",
+  "product": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e",
+  "jdk": {
+    "name": "17.0.21.0+9-tem",
+    "release": "9568390645661374febde48f3c7a019f21cb116d6e4c627de29c119aa7bd0efc"
+  }
+}

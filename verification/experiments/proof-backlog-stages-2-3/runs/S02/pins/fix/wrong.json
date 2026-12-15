@@ -1,0 +1,164 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "unverifiable",
+    "target": "Study#wrong(int)",
+    "domain": "x: int",
+    "assume": "x == 127",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": null,
+    "proof": null,
+    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.TreeMap.<init>()V@jdk-21.0.13 (java.util.TreeMap.<init>() at org.apache.commons.collections4.MapUtils.<clinit>:87). With --gaps assume it assumes instead that java.util.TreeMap.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+    "statement": "/tmp/jvmcontract-property-907-1797344142489604287-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "unverifiable",
+        "message": "Study#wrong(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.TreeMap.<init>()V@jdk-21.0.13 (java.util.TreeMap.<init>() at org.apache.commons.collections4.MapUtils.<clinit>:87). With --gaps assume it assumes instead that java.util.TreeMap.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+        "uri": null,
+        "line": 24
+      }
+    ],
+    "output": "✗ Study#wrong(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.TreeMap.<init>()V@jdk-21.0.13 (java.util.TreeMap.<init>() at org.apache.commons.collections4.MapUtils.<clinit>:87). With --gaps assume it assumes instead that java.util.TreeMap.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption\n",
+    "work": "/tmp/jvmcontract-property-907-1797344142489604287-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.026833928,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 96,
+      "stage": null,
+      "native": {
+        "paths": 2,
+        "merges": 0,
+        "solver_calls": 259,
+        "solving_seconds": 0.011914753,
+        "gates_evaluated": 3612,
+        "evaluating_seconds": 0.000206862,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 6797,
+        "clauses": 20293,
+        "seconds": 0.02557512,
+        "loading_seconds": 0.001381343,
+        "decoding_seconds": 0.000157809,
+        "encoding_seconds": 0.005908748,
+        "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "gaps": [
+        {
+          "id": "jdk-constructor:java.util.TreeMap.<init>()V@jdk-21.0.13",
+          "kind": "jdk-constructor",
+          "call": "java.util.TreeMap.<init>()",
+          "sites": [
+            "org.apache.commons.collections4.MapUtils.<clinit>:87"
+          ],
+          "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
+          "treatment": "refused"
+        }
+      ],
+      "deadline_seconds": 60.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 60.0,
+          "seconds": 0.026,
+          "ended": "no-verdict",
+          "ending": "no-verdict",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 0.006,
+            "encoding": 0.006,
+            "solving": 0.012,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 6797,
+            "clauses": 20293
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.036,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.026,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.01
+      }
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "x",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "x: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "x == 127",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]
