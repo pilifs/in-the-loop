@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-pilot-review-staging: seven of proof-backlog-stages-2-3's eight pilot project reviews fail staging and land unstaged
+### VF-134: seven of proof-backlog-stages-2-3's eight pilot project reviews fail staging and land unstaged
 
 - **Status**: open. For a follow-up brief: find the mismatch, then publish the seven reviews or run their public jobs again.
 - **Raised**: 2026-12-15 by the watcher, at the end of proof-backlog-stages-2-3's domain phase (Codex gpt-6.3-astra at max, product session `dace6fcc`), prepared tip `b1667b57ad1a` ("Seal wave B and the final proof backlog scorecard").
