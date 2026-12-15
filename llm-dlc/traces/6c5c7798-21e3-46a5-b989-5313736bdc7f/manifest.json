@@ -12,30 +12,30 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-15T08:53:48.762Z",
-  "duration_seconds": 2561182,
+  "ended": "2026-12-15T08:57:36.964Z",
+  "duration_seconds": 2561410,
   "stats": {
     "turns": 4236,
-    "api_calls": 19109,
-    "tool_calls": 16652,
+    "api_calls": 19120,
+    "tool_calls": 16665,
     "tool_errors": 168,
     "compactions": 46,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 47212,
-      "output_tokens": 7883705,
-      "cache_read_input_tokens": 6038641984,
-      "cache_creation_input_tokens": 27972740
+      "input_tokens": 47238,
+      "output_tokens": 7889093,
+      "cache_read_input_tokens": 6040204816,
+      "cache_creation_input_tokens": 27983402
     }
   },
   "tools": {
-    "Bash": 16008,
+    "Bash": 16018,
     "SendMessage": 305,
     "Edit": 102,
-    "ToolSearch": 53,
+    "ToolSearch": 54,
     "Read": 48,
     "Write": 40,
-    "TaskStop": 36,
+    "TaskStop": 38,
     "AskUserQuestion": 31,
     "ListAgents": 10,
     "Skill": 5,
@@ -761,24 +761,24 @@
     {
       "index": 46,
       "started": "2026-12-15T08:37:43.650Z",
-      "ended": "2026-12-15T08:53:48.762Z",
+      "ended": "2026-12-15T08:57:36.964Z",
       "turns": 4,
-      "api_calls": 31,
+      "api_calls": 42,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 18725,
-        "cache_read_input_tokens": 3704736,
-        "cache_creation_input_tokens": 122889
+        "input_tokens": 92,
+        "output_tokens": 24113,
+        "cache_read_input_tokens": 5267568,
+        "cache_creation_input_tokens": 133551
       },
-      "peak_context_tokens": 137188
+      "peak_context_tokens": 147848
     }
   ],
   "log": {
-    "sha256": "e6b7220c6d4841aab53d5134c409b34869c465bda93617834601ef5b77cd028b",
-    "bytes": 72167987,
-    "lines": 94258,
+    "sha256": "6485ae74a30817965cf708087cc6cd2393cce529a202eca547d4fa7109ad7a17",
+    "bytes": 72216381,
+    "lines": 94313,
     "gzip_bytes": null,
-    "cutId": "14bd6dc7881147980c1ded0ed54372dec74f276e0535cfc573b4233bef1b1e15",
+    "cutId": "6d63cc5ab4220758c9e06ffd1067cb3cf0c4c932f6e408d541a5d45b8e5559b1",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -53733,6 +53733,14 @@
       "summary": "Merge the setup review fixes onto the current line",
       "body": "Merges mroowqkp (0d861317, six defects found reviewing the setup commits 28020cf491..cd5c88a457) onto the line at 333ba6c1. Its producer session had moved on to new work, so the watcher made the merge in a workspace of its own. ARCHITECTURE.md: the setup paragraph is one line. The line's Slice 4.2 extended the setup.py fallback sentence (--rebuild CASE, snapshotDrift). The fix rewrote the resolver's fail-fast sentence (an HTTP refusal fails fast; a dropped connection or a fetch-run timeout goes on to the rounds). Both are kept. lib/tests/costs.json: jobs/test_readiness.py is 55 unit tests (the line added one, the fix two), matching its 55 rows and 55 test definitions; test_costs.py lint agrees. The trace manifest of session a1aeeaae and the index files were rebuilt by sync.py regenerate. Verified in the merge: test_case_task (28), test_door (34), test_evidence (9), test_readiness (55), test_architecture (6), test_prune_workspaces (17), all passed.",
       "log_sha256": "e6b7220c6d4841aab53d5134c409b34869c465bda93617834601ef5b77cd028b"
+    },
+    {
+      "change_id": "lztkzvmtmzlmqvwxwzttxxkvttwpsolq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Update the advance setup policy",
+      "body": "Keep the foreground turn and apply the preparation decision at the next watcher poll.",
+      "log_sha256": "6485ae74a30817965cf708087cc6cd2393cce529a202eca547d4fa7109ad7a17"
     }
   ],
   "logs": {
@@ -75138,6 +75146,15 @@
       "lines": 94258,
       "gzip_bytes": null,
       "cutId": "14bd6dc7881147980c1ded0ed54372dec74f276e0535cfc573b4233bef1b1e15",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "6485ae74a30817965cf708087cc6cd2393cce529a202eca547d4fa7109ad7a17": {
+      "url": null,
+      "bytes": 72216381,
+      "lines": 94313,
+      "gzip_bytes": null,
+      "cutId": "6d63cc5ab4220758c9e06ffd1067cb3cf0c4c932f6e408d541a5d45b8e5559b1",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

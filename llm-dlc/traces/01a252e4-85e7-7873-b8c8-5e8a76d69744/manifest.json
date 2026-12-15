@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-15T08:02:04.956Z",
-  "duration_seconds": 634626,
+  "ended": "2026-12-15T08:51:22.283Z",
+  "duration_seconds": 637584,
   "stats": {
-    "turns": 70,
-    "api_calls": 3364,
-    "tool_calls": 6680,
+    "turns": 72,
+    "api_calls": 3395,
+    "tool_calls": 6734,
     "tool_errors": 118,
-    "compactions": 10,
+    "compactions": 11,
     "peak_context_tokens": 550152,
     "usage": {
-      "input_tokens": 7115775,
-      "output_tokens": 1188997,
-      "cache_read_input_tokens": 981503394,
+      "input_tokens": 7211387,
+      "output_tokens": 1200813,
+      "cache_read_input_tokens": 985495568,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3425,
-    "exec": 3071,
+    "Bash": 3451,
+    "exec": 3099,
     "send_message": 63,
     "apply_patch": 54,
     "followup_task": 26,
@@ -245,24 +245,38 @@
     {
       "index": 10,
       "started": "2026-12-15T07:00:10.139Z",
-      "ended": "2026-12-15T08:02:04.956Z",
-      "turns": 2,
-      "api_calls": 198,
+      "ended": "2026-12-15T08:46:13.326Z",
+      "turns": 3,
+      "api_calls": 206,
       "usage": {
-        "input_tokens": 288605,
-        "output_tokens": 55015,
-        "cache_read_input_tokens": 40158399,
+        "input_tokens": 295666,
+        "output_tokens": 59636,
+        "cache_read_input_tokens": 42554429,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 296837
+      "peak_context_tokens": 305579
+    },
+    {
+      "index": 11,
+      "started": "2026-12-15T08:46:13.343Z",
+      "ended": "2026-12-15T08:51:22.283Z",
+      "turns": 1,
+      "api_calls": 23,
+      "usage": {
+        "input_tokens": 88551,
+        "output_tokens": 7195,
+        "cache_read_input_tokens": 1596144,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 97771
     }
   ],
   "log": {
-    "sha256": "ec8fe23441d302363b8883c5a8708b1c6cd69d2b2b5ab3ab0607d7eccc52e9d6",
-    "bytes": 42457102,
-    "lines": 26564,
+    "sha256": "0f40b4998a7b443e72f8a0c4068acde54e6aa3b03b28146e7ef6753fa0f3a6ca",
+    "bytes": 43161528,
+    "lines": 26808,
     "gzip_bytes": null,
-    "cutId": "e9f6f768b9c346aa0dfc7274713dbe909112b866a63ad58cb4abaa0f08be7b68",
+    "cutId": "c94ac0e070c235819209c1bf333bf1a0dfbd52d4001e76894e314331e7e2db27",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2467,6 +2481,14 @@
       "summary": "Flush a stopped phase’s local results when its other jobs finished elsewhere",
       "body": "Two workspaces with finished results for the same stopped phase could each wait for the other until the 30-minute deadline. Count only work still in progress as a reason to wait. A result staged elsewhere cannot start local collection or hold up this workspace’s own results.\n\nAdded a split-workspace regression that failed before the fix. Test-cost lint and all 154 suites selected since 62d4337f passed, with 2,700 tests executed and none skipped. Isolated replays confirmed one collection across two watchers and two review commits for 21 cases.",
       "log_sha256": "ec8fe23441d302363b8883c5a8708b1c6cd69d2b2b5ab3ab0607d7eccc52e9d6"
+    },
+    {
+      "change_id": "lztkzvmtmzlmqvwxwzttxxkvttwpsolq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Update the advance setup policy",
+      "body": "Keep the foreground turn and apply the preparation decision at the next watcher poll.",
+      "log_sha256": "0f40b4998a7b443e72f8a0c4068acde54e6aa3b03b28146e7ef6753fa0f3a6ca"
     }
   ],
   "logs": {
@@ -3547,6 +3569,15 @@
       "lines": 26564,
       "gzip_bytes": null,
       "cutId": "e9f6f768b9c346aa0dfc7274713dbe909112b866a63ad58cb4abaa0f08be7b68",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "0f40b4998a7b443e72f8a0c4068acde54e6aa3b03b28146e7ef6753fa0f3a6ca": {
+      "url": null,
+      "bytes": 43161528,
+      "lines": 26808,
+      "gzip_bytes": null,
+      "cutId": "c94ac0e070c235819209c1bf333bf1a0dfbd52d4001e76894e314331e7e2db27",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }
