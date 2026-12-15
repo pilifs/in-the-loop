@@ -1,0 +1,483 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars",
+  "title": "Resolve readiness b5aeb3f7060c: U15: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 13m03s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars.json",
+    "sha256": "856aa5cd54406bd92a5ba085b4bc6bf70c0b3b07f5034d66e87695bc37b1c29c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars",
+      "title": "Resolve readiness b5aeb3f7060c: U15: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "description": "Makes the operation in verification/readiness/b5aeb3f7060c5676b59d82e9584b14346b97dd98c7be3f604d3b9b5f36a69a6d.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261215-070000-boot-u11-u15-message-u15-landed-tests-676ea49c.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "b5aeb3f7060c5676b59d82e9584b14346b97dd98c7be3f604d3b9b5f36a69a6d"
+        ],
+        "download-admission": [
+          "on-miss"
+        ],
+        "proof-producer": [
+          "prep-boot-u11-u15-messages-dc5f614eb111"
+        ],
+        "proof-family": [
+          "boot-u11-u15-messages"
+        ],
+        "early-setup": [
+          "dc5f614eb1114ddbb1984bd05ce432cd"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261215-070000-boot-u11-u15-message-u15-landed-tests-676ea49c"
+        ],
+        "paths": [
+          "verification/readiness/b5aeb3f7060c5676b59d82e9584b14346b97dd98c7be3f604d3b9b5f36a69a6d.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "U15",
+      "submitted": {
+        "at": "2026-12-15T07:29:02+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "3bbdf4512cab520c14ff73a6b4b6caab4fecfd4a"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "60m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/b5aeb3f7060c5676b59d82e9584b14346b97dd98c7be3f604d3b9b5f36a69a6d.json --receipt verification/readiness/receipts/b5aeb3f7060c5676b59d82e9584b14346b97dd98c7be3f604d3b9b5f36a69a6d.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/b5aeb3f7060c5676b59d82e9584b14346b97dd98c7be3f604d3b9b5f36a69a6d.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ],
+      "format": 9
+    }
+  },
+  "sourceCommit": "3bbdf4512cab520c14ff73a6b4b6caab4fecfd4a",
+  "runnerRoles": {
+    "source": "3bbdf4512cab520c14ff73a6b4b6caab4fecfd4a",
+    "requiredLevel": 9,
+    "capabilities": [
+      "labels.early-setup"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "0f50128003f8c70ea2eb1ffc4234c97216cdbd59",
+        "digest": "4c22d68d0b6f7d162407d9ccaecc2d5ea6eca54aa09f48fcad147c9b9706add5",
+        "formatLevel": 9
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "0f50128003f8c70ea2eb1ffc4234c97216cdbd59",
+        "digest": "4c22d68d0b6f7d162407d9ccaecc2d5ea6eca54aa09f48fcad147c9b9706add5",
+        "formatLevel": 9
+      }
+    }
+  },
+  "startedAt": "2026-12-15T07:29:50+00:00",
+  "finishedAt": "2026-12-15T07:43:34+00:00",
+  "wallSeconds": 824.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1062490,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "4c22d68d0b6f7d162407d9ccaecc2d5ea6eca54aa09f48fcad147c9b9706add5",
+      "commit": "0f50128003f8c70ea2eb1ffc4234c97216cdbd59",
+      "formatLevel": 9
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 3600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6835204096,
+    "wallSeconds": 783.1,
+    "cpuSeconds": 1871.3,
+    "memoryOfEstimate": 1.06,
+    "durationOfEstimate": 0.22
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/b5aeb3f7060c5676b59d82e9584b14346b97dd98c7be3f604d3b9b5f36a69a6d.json --receipt verification/readiness/receipts/b5aeb3f7060c5676b59d82e9584b14346b97dd98c7be3f604d3b9b5f36a69a6d.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 783.075,
+      "cpuSeconds": 1871.308,
+      "cpuThrottledSeconds": 132.258,
+      "peakMemoryBytes": 6835204096,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 3,
+        "bytes": 353,
+        "sha256": "141d8bbeef266c23f95939c106570f8d5c58d71b3886b4e492afd992bed95dde",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "/home/filip/code/in-the-loop/jobs/archives.py:137: UserWarning: Overlapped entries: 'META-INF/gradle-plugins/com.gradle.develocity.properties' (possible zip bomb)",
+        "  with archive.open(info) as contents:",
+        "readiness b5aeb3f7060c: ready after 1 fetch run(s) and 1 round(s), 1050 file(s) fetched; round 1 ran through with no network and asked for nothing new"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/b5aeb3f7060c5676b59d82e9584b14346b97dd98c7be3f604d3b9b5f36a69a6d.json",
+      "change": "added",
+      "bytes": 1562428,
+      "sha256": "6ca70da791fe71ad4e9b85d1cfd5c89a0d17103d900b824a8277d8614ea62814",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-15T07:49:16+00:00",
+    "applied": [
+      "verification/readiness/receipts/b5aeb3f7060c5676b59d82e9584b14346b97dd98c7be3f604d3b9b5f36a69a6d.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "6633a19d23ac1c94cb54e38292eccd9e2e987c262756a846ef2138f9e05cdafa",
+    "disk": {
+      "resultBytes": 36864,
+      "retainedBytes": 6036185088
+    }
+  },
+  "attempt": {
+    "id": "20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars.001.b047bb",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars/001-b047bb",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 40.2,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/b5aeb3f7060c5676b59d82e9584b14346b97dd98c7be3f604d3b9b5f36a69a6d.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars.001.b047bb"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 48.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 824.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 40.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 783.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1871.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 783.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-15T07:29:02+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-15T07:29:48+00:00",
+      "admittedAt": "2026-12-15T07:29:50+00:00",
+      "startedAt": "2026-12-15T07:29:50+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 48.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "ready",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "b5aeb3f7060c5676b59d82e9584b14346b97dd98c7be3f604d3b9b5f36a69a6d",
+        "verdict": "ready",
+        "stage": null,
+        "outcome": "ready",
+        "why": null,
+        "level": "tests-run",
+        "rounds": 1,
+        "fetch": {
+          "files": 1050,
+          "bytes": 483564305,
+          "seconds": 60.955,
+          "reused": 927,
+          "reusedBytes": 464654485,
+          "outside": {
+            "files": 123,
+            "bytes": 18909820
+          },
+          "doorAsked": {
+            "questions": 1196,
+            "outside": 124,
+            "cachedAbsent": 17
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-context/7.0.10-SNAPSHOT/spring-context-7.0.10-20261016.104357-125.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/60/60f9e3cf244daefc69cddbd4c1210ed53e4e62bf?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-web/7.0.10-SNAPSHOT/spring-web-7.0.10-20261016.104357-125.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/a2/a2264ba493404d715d38add3f97d902e934080cb?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-aop/7.0.10-SNAPSHOT/spring-aop-7.0.10-20261016.104357-125.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/54/54692d52efab0270b77c9056ed1bcac136faed2d?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-beans/7.0.10-SNAPSHOT/spring-beans-7.0.10-20261016.104357-125.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/58/585b003184b65dbae41eecca570a84ce672bcce5?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-expression/7.0.10-SNAPSHOT/spring-expression-7.0.10-20261016.104357-125.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/8c/8c67aef46aacf022a503af6eecab7aeba5ca827d?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-core/7.0.10-SNAPSHOT/spring-core-7.0.10-20261016.104357-125.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/ce/ced5dc8eaa64056ad5f5bbc16e791d9cfe72fc12?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-test/7.0.10-SNAPSHOT/spring-test-7.0.10-20261016.104357-125.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/63/637004a7a33c285190cd810b97baef5914ad2a8a?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/io/projectreactor/reactor-core/3.8.8-SNAPSHOT/reactor-core-3.8.8-20261016.063046-46.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/7c/7c2a9f633a1abbfa41f98321f94a8bfc486ce86c?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-redis/4.0.8-SNAPSHOT/spring-data-redis-4.0.8-20261015.100000-21.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/6a/6a7b3269de37da6ad033686a9272129407df36ff?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-tx/7.0.10-SNAPSHOT/spring-tx-7.0.10-20261016.104357-125.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/2d/2d73d70b80f50d2ed5d624cefff9a036fbc0d58b?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-commons/4.0.8-SNAPSHOT/spring-data-commons-4.0.8-20261014.082740-8.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/dd/dd49ce3e531a9725cade3fd4b7354536a9ed32df?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-relational/4.0.8-SNAPSHOT/spring-data-relational-4.0.8-20261015.080402-19.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/62/62c153538a91294022465fd0278b62a8567fc3aa?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-r2dbc/4.0.8-SNAPSHOT/spring-data-r2dbc-4.0.8-20261015.080402-19.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/bc/bc7030dd8eb60868141695c14ffd3afe650097e5?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/org/springframework/spring-jdbc/7.0.10-SNAPSHOT/spring-jdbc-7.0.10-20261016.104357-125.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/ef/ef17327f9803c5d506a6b50081c7e3ef0a3b57e8?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/io/projectreactor/netty/reactor-netty-http/1.3.8-SNAPSHOT/reactor-netty-http-1.3.8-20261022.061939-75.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/c4/c48824c8ed528a0e880b572874ded8557f919bfe?…",
+              "code": 302
+            },
+            {
+              "from": "https://repo.spring.io/snapshot/io/projectreactor/netty/reactor-netty-core/1.3.8-SNAPSHOT/reactor-netty-core-1.3.8-20261022.061939-75.jar",
+              "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/52/52c95f4f8235d89ca4e62e8a77bf9f34f9e7bf7c?…",
+              "code": 302
+            }
+          ],
+          "downloadWaitSeconds": 0.001
+        },
+        "reused": false,
+        "bundleDigest": "219c2ccec99f5281fb8e344273883e812b033c76bbf6eb14e16ec7041f02660b",
+        "downloadWaitSeconds": 0.001,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T074334Z-34693686581a578a",
+      "outputs": "20261215T074334Z-422858370e6268b3",
+      "diff": "20261215T074334Z-486994b81dd2ccee"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars.001.b047bb",
+    "generation": "c9ba0843d1bee7ff894b3a640bed94c8",
+    "access": "ordinary",
+    "review": {
+      "members": 36,
+      "bytes": 1606020,
+      "allocation": "bd80d2f3953724fc04a4938db9a356bf",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 202323582976,
+    "peakBytes": 6580535296,
+    "endBytes": 6036164608,
+    "retainedBytes": 6036164608,
+    "samples": 25,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 6580514816,
+        "bytes": 6036144128,
+        "inodes": 216448
+      }
+    }
+  }
+}

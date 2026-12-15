@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T07:47:45Z",
-  "duration_seconds": 8893,
+  "ended": "2026-12-15T07:50:46Z",
+  "duration_seconds": 9074,
   "stats": {
     "turns": 6,
-    "api_calls": 335,
-    "tool_calls": 583,
+    "api_calls": 345,
+    "tool_calls": 599,
     "tool_errors": 15,
     "compactions": 2,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 2944597,
-      "output_tokens": 299719,
-      "cache_read_input_tokens": 90140915,
+      "input_tokens": 2986986,
+      "output_tokens": 307391,
+      "cache_read_input_tokens": 94192517,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 243,
-    "Bash": 191,
-    "Edit": 74,
+    "Read": 250,
+    "Bash": 196,
+    "Edit": 77,
     "manage_task": 55,
-    "update_steps": 15,
+    "update_steps": 16,
     "Write": 3,
     "AskUserQuestion": 2
   },
@@ -101,24 +101,24 @@
     {
       "index": 2,
       "started": "2026-12-15T07:08:17Z",
-      "ended": "2026-12-15T07:47:45Z",
+      "ended": "2026-12-15T07:50:46Z",
       "turns": 1,
-      "api_calls": 123,
+      "api_calls": 133,
       "usage": {
-        "input_tokens": 763044,
-        "output_tokens": 121163,
-        "cache_read_input_tokens": 26989760,
+        "input_tokens": 805433,
+        "output_tokens": 128835,
+        "cache_read_input_tokens": 31041362,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 385935
+      "peak_context_tokens": 420116
     }
   ],
   "log": {
-    "sha256": "11dc1d8e6ec3eb338e67cf8bc9147811529e2fe84a7f0bb275861f74e3f8d2be",
-    "bytes": 3900788,
-    "lines": 971,
+    "sha256": "e7b78b250897de2895cd5530d20831b7ee9f714c15d4bee5ff7d016d825ad9db",
+    "bytes": 4003693,
+    "lines": 1002,
     "gzip_bytes": null,
-    "cutId": "04f8ada26b2ba14284a76de357e0a6f7c9e15f716882058320240f7265bf5367",
+    "cutId": "c674ed2b355c4814f43c91c09c6ffbb58125befc1ae321e370a6b29e235062c1",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -347,6 +347,14 @@
       "summary": "Add multi-release Java detection, Maven runtime module parity, and runtime retention audit (Slice 3.1)",
       "body": "Extend MAIN_FILE in case_task.py and release_candidates in template.py to recognize multi-release source trees (src/main/java[1-9][0-9]*/) and strip META-INF/versions/<N>/ prefixes in case_task.inventory() so multi-release changed classes match. Generalize gradle_jar_modules to extra_jar_modules across both Maven and Gradle so unchanged modules explicitly named in template.runtime are always built and retained. Add strict post-build runtime retention auditing in case_task.audit_runtime_retention() and readiness.check_outputs() (emitting missing-runtime-module / missing-retained-bytes and recognizing them in consumer_failure) so cases requesting runtime closures cannot pass readiness with 0 JARs, missing own/sibling JARs, or missing retained runtime/<sha256> bytes. Verified with jobs/test_case_task.py, jobs/test_template.py, jobs/test_classpath.py, jobs.test_readiness.DownloadPhaseCapacityTest (63 tests), and test_costs.py lint.",
       "log_sha256": "11dc1d8e6ec3eb338e67cf8bc9147811529e2fe84a7f0bb275861f74e3f8d2be"
+    },
+    {
+      "change_id": "sxqzrxqrktmstryxsvknnzrmvrvkrunq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 4 passed",
+      "body": "Outputs applied for 4 of the 4 job(s). 20261215-072902-resolve-00c368c562c0-u12-build-the-jars: passed: 1 passed step(s) in 11m57s, peak 6.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-7bcac12b5b18-u13-build-the-jars: passed: 1 passed step(s) in 12m16s, peak 6.8 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars: passed: 1 passed step(s) in 13m03s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-de1591454b66-u11-build-the-jars: passed: 1 passed step(s) in 12m13s, peak 6.7 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the boot-u01-u05-archives-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "e7b78b250897de2895cd5530d20831b7ee9f714c15d4bee5ff7d016d825ad9db"
     }
   ],
   "logs": {
@@ -536,6 +544,15 @@
       "lines": 971,
       "gzip_bytes": null,
       "cutId": "04f8ada26b2ba14284a76de357e0a6f7c9e15f716882058320240f7265bf5367",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "e7b78b250897de2895cd5530d20831b7ee9f714c15d4bee5ff7d016d825ad9db": {
+      "url": null,
+      "bytes": 4003693,
+      "lines": 1002,
+      "gzip_bytes": null,
+      "cutId": "c674ed2b355c4814f43c91c09c6ffbb58125befc1ae321e370a6b29e235062c1",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }

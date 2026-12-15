@@ -468,6 +468,14 @@
       "summary": "Add multi-release Java detection, Maven runtime module parity, and runtime retention audit (Slice 3.1)",
       "body": "Extend MAIN_FILE in case_task.py and release_candidates in template.py to recognize multi-release source trees (src/main/java[1-9][0-9]*/) and strip META-INF/versions/<N>/ prefixes in case_task.inventory() so multi-release changed classes match. Generalize gradle_jar_modules to extra_jar_modules across both Maven and Gradle so unchanged modules explicitly named in template.runtime are always built and retained. Add strict post-build runtime retention auditing in case_task.audit_runtime_retention() and readiness.check_outputs() (emitting missing-runtime-module / missing-retained-bytes and recognizing them in consumer_failure) so cases requesting runtime closures cannot pass readiness with 0 JARs, missing own/sibling JARs, or missing retained runtime/<sha256> bytes. Verified with jobs/test_case_task.py, jobs/test_template.py, jobs/test_classpath.py, jobs.test_readiness.DownloadPhaseCapacityTest (63 tests), and test_costs.py lint.",
       "log_sha256": "202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d"
+    },
+    {
+      "change_id": "sxqzrxqrktmstryxsvknnzrmvrvkrunq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 4 passed",
+      "body": "Outputs applied for 4 of the 4 job(s). 20261215-072902-resolve-00c368c562c0-u12-build-the-jars: passed: 1 passed step(s) in 11m57s, peak 6.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-7bcac12b5b18-u13-build-the-jars: passed: 1 passed step(s) in 12m16s, peak 6.8 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars: passed: 1 passed step(s) in 13m03s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-de1591454b66-u11-build-the-jars: passed: 1 passed step(s) in 12m13s, peak 6.7 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the boot-u01-u05-archives-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d"
     }
   ],
   "logs": {
