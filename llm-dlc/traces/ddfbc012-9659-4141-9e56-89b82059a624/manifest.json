@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T06:51:08Z",
-  "duration_seconds": 5496,
+  "ended": "2026-12-15T06:51:52Z",
+  "duration_seconds": 5540,
   "stats": {
     "turns": 5,
-    "api_calls": 167,
-    "tool_calls": 324,
+    "api_calls": 170,
+    "tool_calls": 327,
     "tool_errors": 11,
     "compactions": 1,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 1878172,
-      "output_tokens": 149987,
-      "cache_read_input_tokens": 42595301,
+      "input_tokens": 1886124,
+      "output_tokens": 150613,
+      "cache_read_input_tokens": 43840903,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 146,
-    "Bash": 106,
+    "Bash": 109,
     "manage_task": 41,
     "Edit": 23,
     "update_steps": 6,
@@ -71,24 +71,24 @@
     {
       "index": 1,
       "started": "2026-12-15T06:03:41Z",
-      "ended": "2026-12-15T06:51:08Z",
+      "ended": "2026-12-15T06:51:52Z",
       "turns": 3,
-      "api_calls": 135,
+      "api_calls": 138,
       "usage": {
-        "input_tokens": 857639,
-        "output_tokens": 80539,
-        "cache_read_input_tokens": 32698314,
+        "input_tokens": 865591,
+        "output_tokens": 81165,
+        "cache_read_input_tokens": 33943916,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 413322
+      "peak_context_tokens": 419221
     }
   ],
   "log": {
-    "sha256": "c5c3c33c5fb3b43321f3bcdec7d6ba8c7e733b634e95b4b117807d38f50dbbbd",
-    "bytes": 2557042,
-    "lines": 514,
+    "sha256": "f38de3ac0cbc33078e1b55902d4a327651f8681800ea2da571d071a3214fdf7a",
+    "bytes": 2568845,
+    "lines": 519,
     "gzip_bytes": null,
-    "cutId": "1a9efaf7f911332e051ef46880fe0334cb9a75fed4222540980d1af54888cd89",
+    "cutId": "195a7b2d03bd90bde5c4817ffaab42d6180636ed4eb87891147ea045996d81e9",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -221,6 +221,14 @@
       "summary": "Record advance setup activity",
       "body": "Record only the selected preparations. The ordinary queue retains its turn.",
       "log_sha256": "c5c3c33c5fb3b43321f3bcdec7d6ba8c7e733b634e95b4b117807d38f50dbbbd"
+    },
+    {
+      "change_id": "yplluwuprlwwlqonoxsyppqwrstrmxyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fail fast on broken fetch runs and add per-case repository scoping",
+      "body": "Withhold immediately in readiness.resolve when a failing fetch run hits repository-unavailable at the door (preventing 50-round closed-door loops on HTTP 401/503 repositories) or fails with a deterministic build/environment diagnostic and zero dependency misses (skipping a redundant offline round 1). Add template.repositories and template.excludeRepositories in jobs/template.py so individual cases can replace or omit batch/profile repositories idempotently across expansions and rebuilds. Verified: jobs/test_door.py, jobs/test_readiness.py, jobs/test_template.py, jobs/test_setup_hardening.py, llm-dlc/tools/test_architecture.py (120 tests, 0 failures), and test_costs.py lint.",
+      "log_sha256": "f38de3ac0cbc33078e1b55902d4a327651f8681800ea2da571d071a3214fdf7a"
     }
   ],
   "logs": {
@@ -311,6 +319,15 @@
       "lines": 514,
       "gzip_bytes": null,
       "cutId": "1a9efaf7f911332e051ef46880fe0334cb9a75fed4222540980d1af54888cd89",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "f38de3ac0cbc33078e1b55902d4a327651f8681800ea2da571d071a3214fdf7a": {
+      "url": null,
+      "bytes": 2568845,
+      "lines": 519,
+      "gzip_bytes": null,
+      "cutId": "195a7b2d03bd90bde5c4817ffaab42d6180636ed4eb87891147ea045996d81e9",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }

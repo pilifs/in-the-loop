@@ -811,6 +811,33 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         # A task that is not the template's has nothing of the kind.
         self.assertIsNone(setup.template_decisions({**item, "operation": {"describes": {}}}, {}, FOLDER))
 
+    @cost("tool")
+    def test_case_template_can_exclude_or_replace_batch_repositories_idempotently(self):
+        central = "https://repo.maven.apache.org/maven2/"
+        bad = "https://repo.spring.io/plugins-release/"
+        asked = self.asked(self.maven_fix, self.maven_parent, resolveFrom=[central, bad],
+                           said={"task": "landed-tests", "excludeRepositories": [bad.rstrip("/")]})
+        first = template.expanded(asked, asked["cases"][0], FOLDER, [], self.profiles)
+        self.assertEqual(first["case"]["operation"]["repositories"], [central, "https://snapshots.example.invalid/"])
+        # Re-expanding after writing case.operation keeps the excluded repo out.
+        asked["cases"][0]["operation"] = first["case"]["operation"]
+        second = template.expanded(asked, asked["cases"][0], FOLDER, [], self.profiles)
+        self.assertEqual(second["case"]["operation"]["repositories"], [central, "https://snapshots.example.invalid/"])
+        # Explicit template.repositories replaces request.resolveFrom and profile.repositories.
+        only_central = self.asked(self.maven_fix, self.maven_parent, resolveFrom=[central, bad],
+                                  said={"task": "landed-tests", "repositories": [central]})
+        replaced = template.expanded(only_central, only_central["cases"][0], FOLDER, [], self.profiles)
+        self.assertEqual(replaced["case"]["operation"]["repositories"], [central])
+        # Both at once or non-URL values are refused.
+        both = self.asked(self.maven_fix, self.maven_parent, resolveFrom=[central, bad],
+                          said={"task": "landed-tests", "repositories": [central], "excludeRepositories": [bad]})
+        with self.assertRaisesRegex(template.Problem, "not both"):
+            template.expanded(both, both["cases"][0], FOLDER, [], self.profiles)
+        invalid = self.asked(self.maven_fix, self.maven_parent, resolveFrom=[central],
+                             said={"task": "landed-tests", "excludeRepositories": ["not-a-url"]})
+        with self.assertRaisesRegex(template.Problem, "non-empty list of repository URLs"):
+            template.expanded(invalid, invalid["cases"][0], FOLDER, [], self.profiles)
+
 
 if __name__ == "__main__":
     unittest.main()

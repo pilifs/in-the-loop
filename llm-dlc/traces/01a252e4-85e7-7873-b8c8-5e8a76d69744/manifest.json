@@ -2405,6 +2405,14 @@
       "summary": "Record advance setup activity",
       "body": "Record only the selected preparations. The ordinary queue retains its turn.",
       "log_sha256": "27b23ac4507812afbe00bdd3a87075be6cfe32f172c0a9193bc67a229e3b1b2b"
+    },
+    {
+      "change_id": "yplluwuprlwwlqonoxsyppqwrstrmxyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fail fast on broken fetch runs and add per-case repository scoping",
+      "body": "Withhold immediately in readiness.resolve when a failing fetch run hits repository-unavailable at the door (preventing 50-round closed-door loops on HTTP 401/503 repositories) or fails with a deterministic build/environment diagnostic and zero dependency misses (skipping a redundant offline round 1). Add template.repositories and template.excludeRepositories in jobs/template.py so individual cases can replace or omit batch/profile repositories idempotently across expansions and rebuilds. Verified: jobs/test_door.py, jobs/test_readiness.py, jobs/test_template.py, jobs/test_setup_hardening.py, llm-dlc/tools/test_architecture.py (120 tests, 0 failures), and test_costs.py lint.",
+      "log_sha256": "27b23ac4507812afbe00bdd3a87075be6cfe32f172c0a9193bc67a229e3b1b2b"
     }
   ],
   "logs": {

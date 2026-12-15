@@ -606,9 +606,11 @@ def options_of(case: dict) -> dict | None:
     `jdk` (the feature version the build tool runs on), `jdkExact` ({feature: the exact release a claim names}),
     `aliases` ([{"offeredAs", "jdk", "judgment"}]), `runtime` (true, or the modules: keep each one's runtime
     closure, for a brief that names a runtime observation), `withoutPrepared` (the profile's prepared files this
-    case leaves out, taking their recorded alternative), and `set` with `why`: settings of this case alone, in a
-    profile's words (a flag only this case's claims need; one that readied the task belongs in the profile, and the
-    record says so until it is there)."""
+    case leaves out, taking their recorded alternative), `repositories` (an explicit repository list that replaces
+    the request's `resolveFrom` and the profile's repositories for this case alone), `excludeRepositories` (URLs
+    omitted from the request's `resolveFrom` and the profile's repositories for this case alone), and `set` with `why`:
+    settings of this case alone, in a profile's words (a flag only this case's claims need; one that readied the task
+    belongs in the profile, and the record says so until it is there)."""
     said = case.get("template")
     if said is None:
         return None
@@ -928,19 +930,37 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
                           **({"aliases": aliases} if aliases else {})},
             "consumer": {"stopOnFailure": False, "steps": consumer, "outputs": [f"{out}/{o}" for o in outputs] + [f"{out}/tests-transplant.json"]}}
     # The case's operation: what the case itself says stays, the door is the template's, and its repositories are
-    # the request's, then the profile's as it is now, then what the case names beyond them. (An expansion is run
-    # again, and what the one before wrote is then in the case: a profile's new repository must still reach it.)
+    # the request's, then the profile's as it is now, then what the case names beyond them — unless the case scopes
+    # its own repositories (`repositories` to replace, or `excludeRepositories` to drop batch/profile entries).
+    # (An expansion is run again, and what the one before wrote is then in the case: a profile's new repository must
+    # still reach it, while excluded or replaced entries stay out.)
+    if options.get("repositories") is not None and options.get("excludeRepositories") is not None:
+        raise Problem(f"case {case['case']}: set either template `repositories` or `excludeRepositories`, not both")
+    for repo_key in ("repositories", "excludeRepositories"):
+        if options.get(repo_key) is not None:
+            vals = options[repo_key]
+            if not isinstance(vals, list) or not vals or not all(isinstance(u, str) and re.match(r"(https?|file)://", u) for u in vals):
+                raise Problem(f"case {case['case']}: template `{repo_key}` must be a non-empty list of repository URLs")
     own = dict(case.get("operation") or {})
     existing_door = {**request.get("operation",{}).get("door",{}), **own.pop("door", {})}
-    repositories = [*(request.get("resolveFrom") or []), *[r for r in profile.get("repositories") or [] if r not in (request.get("resolveFrom") or [])]]
-    beyond = [r for r in own.pop("repositories", None) or [] if r not in repositories]
+    prior_repos = own.pop("repositories", None) or []
+    if options.get("repositories") is not None:
+        effective_repos = list(dict.fromkeys(options["repositories"]))
+        explicit_repos = True
+    else:
+        excluded = {r.rstrip("/") for r in (options.get("excludeRepositories") or [])}
+        base_repos = [*(request.get("resolveFrom") or []), *[r for r in profile.get("repositories") or [] if r not in (request.get("resolveFrom") or [])]]
+        filtered = [r for r in base_repos if r.rstrip("/") not in excluded]
+        beyond = [r for r in prior_repos if r not in base_repos and r.rstrip("/") not in excluded]
+        effective_repos = filtered + beyond
+        explicit_repos = bool(profile.get("repositories") or beyond or excluded)
     # What the door takes by a digest of the profile's: its pins, and a prepared file where the build also asks a
     # repository for it (the same file, vouched for once). And the Ivy repositories the build names.
     pins = [{k: p[k] for k in ("path", "url", "sha256", "sha512") if k in p} for p in profile.get("pins") or []]
     for entry in profile.get("prepared") or []:
         for version, digest_ in sorted((entry.get("sha256") or {}).items()):
             address = (entry.get("from") or entry["url"]).replace("{version}", version)
-            under = next((r for r in repositories + beyond if address.startswith(r.rstrip("/") + "/")), None)
+            under = next((r for r in effective_repos if address.startswith(r.rstrip("/") + "/")), None)
             if under and not any(p.get("path") == address[len(under.rstrip("/")) + 1:] for p in pins):
                 pins.append({"path": address[len(under.rstrip("/")) + 1:], "sha256": digest_})
     held_by = [{k: row[k] for k in ("repository", "groups", "absent") if k in row} for row in profile.get("content") or []]
@@ -955,12 +975,12 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     more, more_tools, more_specs = [], [], {}
     if case.get("rebuild"):
         rebuilt = rebuild_task(request, case, folder, spec["jdk"], spec["jdks"], door=door,
-                               repositories=repositories + beyond, resources=options.get("rebuildResources") or profile.get("rebuildResources"))
+                               repositories=effective_repos, resources=options.get("rebuildResources") or profile.get("rebuildResources"))
         more, more_tools, more_specs = [rebuilt["task"]], rebuilt["tools"], {rebuilt["specPath"]: rebuilt["spec"]}
         tools += [t for t in more_tools if t["id"] not in {x["id"] for x in tools}]
     return {"tools": tools, "spec": spec, "specPath": spec_path, "task": task, "tasks": more, "specs": more_specs,
             "case": {"jdk": spec["jdk"], "tools": [t["id"] for t in tools],
-                     "operation": {**own, "door": door, **({"repositories": repositories + beyond} if profile.get("repositories") or beyond else {})}}}
+                     "operation": {**own, "door": door, **({"repositories": effective_repos} if explicit_repos else {})}}}
 
 
 def rebuild_task(request: dict, case: dict, folder: str, jdk: str, jdks: list[dict], *, door=None, repositories=None, resources=None) -> dict:

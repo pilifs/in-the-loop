@@ -800,6 +800,30 @@ raise SystemExit(bool(missing))
         self.assertEqual((receipt["state"], receipt["replaced"]), ("ready", [{"repository": gone, "by": self.url}]), receipt.get("why"))
         self.assertEqual({f["source"] for f in receipt["fetchRun"]["fetched"] if f["phase"] == "the fetch run"}, {self.url + p[3:] for p in NESTED})
 
+    def test_a_failed_fetch_run_with_unavailable_repository_or_deterministic_build_error_fails_fast(self):
+        # HTTP 401 from an upstream repository -> door 503 -> failed fetch_run must withhold at fetch/repository-unavailable with 0 offline rounds.
+        class Unauthorized(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(401)
+                self.end_headers()
+            def log_message(self, *args):
+                pass
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Unauthorized)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        dead = f"http://127.0.0.1:{server.server_address[1]}/"
+        receipt = self.resolve(self.operation(door={}, task=self.task(), repositories=[dead]))
+        self.assertEqual((receipt["state"], receipt["stage"], receipt["outcome"], receipt["rounds"]),
+                         ("failed", "fetch", "repository-unavailable", []), receipt.get("why"))
+        # A deterministic compile/toolchain error in the fetch run (no dependency errors, no door refusals) skips offline round 1.
+        compile_err = {"steps": [{"name": "fix", "run": "echo '[ERROR] COMPILATION ERROR :'; echo '[ERROR] NullAway JSpecifyMode requires JDK 22+'; exit 1"}]}
+        failed = self.resolve(self.operation(door={}, task=compile_err, pinned=[]), n=2)
+        self.assertEqual((failed["state"], failed["stage"], failed["outcome"], failed["rounds"]),
+                         ("failed", "consumer", "maven-build", []), failed.get("why"))
+        self.assertIn("NullAway JSpecifyMode requires JDK 22+", failed["why"])
+        self.assertEqual(failed["starts"], {"fetchRun": 1, "offline": 0})
+
 
 if __name__ == "__main__":
     unittest.main()

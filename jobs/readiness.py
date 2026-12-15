@@ -2184,6 +2184,43 @@ def consumer_failure(step: dict, text: str, *, phase: str = "offline") -> Withhe
     return reason("undiagnosed", "named nothing it lacks" + (f": {tail}" if tail else ""))
 
 
+DETERMINISTIC_CONSUMER = frozenset({
+    "out-of-memory", "timeout", "toolchain-missing", "unsupported-release",
+    "build-tool-version", "maven-model", "maven-extension", "maven-enforcer",
+})
+DEPENDENCY_ERROR = re.compile(
+    r"(?i)(?:could not resolve|could not find|failure to find|non-resolvable|"
+    r"could not transfer|could not download|unresolved dependency|the door answered)"
+)
+
+
+def fetch_run_failure(record: dict) -> Withheld | None:
+    """When a fetch run behind an open door fails with a deterministic build/environment error and no dependency
+    misses or door refusals, fail fast instead of running an identical offline round."""
+    if record.get("exitedZero"):
+        return None
+    door_said = record.get("door") or {}
+    if door_said.get("refused") or door_said.get("unverifiable"):
+        return None
+    stopped = next((s for s in record.get("steps") or [] if s["exitCode"] not in
+                    (s["expectExit"] if isinstance(s.get("expectExit"), list) else [s.get("expectExit", 0)])), None)
+    log_path = Path(record["log"]) if record.get("log") else None
+    if stopped is None or log_path is None or not log_path.is_file():
+        return None
+    text = log_path.read_text(errors="replace")
+    if missing_coordinates(text) or missing_files(text):
+        return None
+    with log_path.open("rb") as step_log:
+        step_log.seek(stopped["logStart"])
+        diagnostic = step_log.read(stopped["logEnd"] - stopped["logStart"]).decode(errors="replace")
+    failure = consumer_failure(stopped, diagnostic, phase="in the fetch run")
+    if failure.outcome in DETERMINISTIC_CONSUMER:
+        return failure
+    if failure.outcome in ("maven-build", "gradle-build") and not DEPENDENCY_ERROR.search(text):
+        return failure
+    return None
+
+
 def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], list[str]]:
     rows, wrong = [], []
     for spec in operation.get("outputs") or []:
@@ -2619,6 +2656,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             if warm:
                 record["retainedCaches"] = warm
             fault = next((r for r in said["refused"] if r["outcome"] in ("unauthorized-source", "digest-mismatch", "unnamed-repository")), None)
+            if fault is None and not ok:
+                fault = next((r for r in said["refused"] if r["outcome"] == "repository-unavailable"), None)
             if fault:      # not something the task lacks: a source the machine may not ask or the operation does not name, or a file that is not what its repository says
                 receipt.setdefault("fetchRun", record)
                 raise Withheld("fetch", fault["outcome"], fault["why"], asked=fault["asked"] if fault["outcome"] in ("unauthorized-source", "unnamed-repository") else None)
@@ -2631,6 +2670,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             staged += [{**fetch_pinned(pin, staging, allow, store), "phase": "pinned"} for _, pin in need]
             pinned, need = list(staged), []
             receipt["fetchRun"] = fetch_run("fetch", pinned)
+            if not receipt["fetchRun"]["exitedZero"] and (early := fetch_run_failure(receipt["fetchRun"])):
+                raise early
             # A fetch run that did not exit 0 may have stopped before it had asked for everything (a request of its
             # tool's that timed out): the first round's misses are then likely one layer of several.
             deeper = 0 if receipt["fetchRun"]["exitedZero"] else 1
