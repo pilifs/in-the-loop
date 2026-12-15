@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-batch/pull/5393",
+  "revisions": {
+    "parent": "899411a7bfc4da01ed8260c7c709c61d1488deac",
+    "fix": "5ef9af379755ce6d5ec34945e72f98cc085f3a13"
+  },
+  "entry": "org.springframework.batch.infrastructure.item.file.mapping.RecordFieldSetMapper",
+  "questions": [
+    {
+      "id": "J03.1",
+      "role": "Intent",
+      "basis": "An empty numeric token converts to an absent boxed value. The record accepts null.",
+      "deployment": "pins",
+      "control": "J03.3",
+      "expected": {
+        "parent": {
+          "return": "java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null"
+        },
+        "fix": {
+          "return": "User(null,foo)"
+        }
+      },
+      "args": [
+        "empty"
+      ],
+      "history": "Map `[\"\",\"foo\"]` with names `[\"id\",\"name\"]`.",
+      "prediction": "`IllegalArgumentException` naming `id` → `User(null,\"foo\")`.",
+      "refutation": "The merge rejects the field, inserts zero or loses `\"foo\"`."
+    },
+    {
+      "id": "J03.2",
+      "role": "Variation",
+      "basis": "The mapper documents matching by component name.",
+      "deployment": "pins",
+      "control": "J03.3",
+      "expected": {
+        "parent": {
+          "return": "java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null"
+        },
+        "fix": {
+          "return": "User(null,foo)"
+        }
+      },
+      "args": [
+        "reverse"
+      ],
+      "history": "Reverse only the order of the named pairs to `name=\"foo\"` followed by `id=\"\"`.",
+      "prediction": "Same `id` conversion rejection → `User(null,\"foo\")`.",
+      "refutation": "Mapping follows physical position or a different field fails."
+    },
+    {
+      "id": "J03.3",
+      "role": "Control",
+      "basis": "The explicit numeric zero is present.",
+      "deployment": "pins",
+      "control": "J03.3",
+      "expected": {
+        "parent": {
+          "return": "User(0,foo)"
+        },
+        "fix": {
+          "return": "User(0,foo)"
+        }
+      },
+      "args": [
+        "zero"
+      ],
+      "history": "Supply `[\"0\",\"foo\"]` in original order.",
+      "prediction": "Both return `User(0,\"foo\")`.",
+      "refutation": "Either treats zero as absent or changes the name."
+    },
+    {
+      "id": "J03.4",
+      "role": "Challenge",
+      "basis": "Each canonical constructor call uses that row alone.",
+      "deployment": "pins",
+      "control": "J03.3",
+      "expected": {
+        "parent": {
+          "return": "first=User(7,foo) / second=java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null / retained=User(7,foo)"
+        },
+        "fix": {
+          "return": "first=User(7,foo) / second=User(null,foo), distinct=true / retained=User(7,foo)"
+        }
+      },
+      "args": [
+        "reuse"
+      ],
+      "history": "Reuse one mapper on `id=\"7\"` then `id=\"\"`, retaining the first record. Keep `name=\"foo\"` throughout.",
+      "prediction": "Both retain `User(7,\"foo\")`. Second mapping rejects `id` → yields a distinct `User(null,\"foo\")`.",
+      "refutation": "The merge leaks `7` into the second record or changes the first."
+    }
+  ]
+}

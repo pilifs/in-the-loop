@@ -1,0 +1,773 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5540",
+  "kind": "landed",
+  "summary": "Spring Batch #5540 · Close an idle paging reader without acquiring a manager",
+  "revisions": {
+    "parent": "c15bfcea73563f46fa030e1e978c50666b422019",
+    "fix": "2c02bb783ae8461c697ce47c1966a8da01ef2278"
+  },
+  "compare": "https://github.com/spring-projects/spring-batch/compare/c15bfcea73563f46fa030e1e978c50666b422019...2c02bb783ae8461c697ce47c1966a8da01ef2278",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "J07.1",
+      "role": "Intent",
+      "basis": "The reader has acquired no manager. The issue reports the parent wrapper and cause.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException]"
+        },
+        "fix": {
+          "return": "[close=ok]"
+        }
+      },
+      "domain": "Call `close()` without opening.",
+      "statement": "`ItemStreamException` caused by `NullPointerException` → normal return. No factory or manager calls on either.",
+      "falsifier": "The merge allocates a manager, throws or calls a collaborator.",
+      "observerChallenge": {
+        "alternative": "The merge allocates a manager, throws or calls a collaborator.",
+        "observation": "Call `close()` without opening. `ItemStreamException` caused by `NullPointerException` → normal return. No factory or manager calls on either.",
+        "independentControl": "J07.3 — Open successfully once and close once. A successfully acquired manager must be released."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J07.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J07.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[close=ok]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J07.2",
+      "role": "Variation",
+      "basis": "A failed creation also leaves no acquired manager.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException]"
+        },
+        "fix": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=ok]"
+        }
+      },
+      "domain": "Insert only a failed `open` before close. The factory throws a unique `IllegalStateException e` on its first call.",
+      "statement": "Both opens throw `ItemStreamException` caused by `e`. Close fails as above → returns normally. One acquisition attempt and zero manager closes on each.",
+      "falsifier": "The merge masks `e`, retries acquisition or fails cleanup.",
+      "observerChallenge": {
+        "alternative": "The merge masks `e`, retries acquisition or fails cleanup.",
+        "observation": "Insert only a failed `open` before close. The factory throws a unique `IllegalStateException e` on its first call. Both opens throw `ItemStreamException` caused by `e`. Close fails as above → returns normally. One acquisition attempt and zero manager closes on each.",
+        "independentControl": "J07.3 — Open successfully once and close once. A successfully acquired manager must be released."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J07.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J07.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=ok]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J07.3",
+      "role": "Control",
+      "basis": "A successfully acquired manager must be released.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[create(m1), open=ok, close(m1), close=ok]"
+        },
+        "fix": {
+          "return": "[create(m1), open=ok, close(m1), close=ok]"
+        }
+      },
+      "domain": "Open successfully once and close once.",
+      "statement": "Both return normally with trace `[create(m1),close(m1)]`.",
+      "falsifier": "An omitted or duplicate release.",
+      "observerChallenge": {
+        "alternative": "An omitted or duplicate release.",
+        "observation": "Open successfully once and close once. Both return normally with trace `[create(m1),close(m1)]`.",
+        "independentControl": "Open successfully once and close once. A successfully acquired manager must be released."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J07.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[create(m1), open=ok, close(m1), close=ok]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J07.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[create(m1), open=ok, close(m1), close=ok]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J07.4",
+      "role": "Challenge",
+      "basis": "The paging base marks the reader initialized before acquisition. Its close resets that state, making a second open possible.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, open2=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.IllegalStateException]"
+        },
+        "fix": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=ok, create(m2), open2=ok, close(m2), close2=ok]"
+        }
+      },
+      "domain": "After the failed open and cleanup in the variation, retry open on the same reader with the factory now succeeding, then close if opened.",
+      "statement": "Parent retry fails with `ItemStreamException` caused by `IllegalStateException` before a second factory call → merge acquires and closes `m2` exactly once on attempt two.",
+      "falsifier": "Parent can reopen, or merge returns normally from cleanup but rejects the next open.",
+      "observerChallenge": {
+        "alternative": "Parent can reopen, or merge returns normally from cleanup but rejects the next open.",
+        "observation": "After the failed open and cleanup in the variation, retry open on the same reader with the factory now succeeding, then close if opened. Parent retry fails with `ItemStreamException` caused by `IllegalStateException` before a second factory call → merge acquires and closes `m2` exactly once on attempt two.",
+        "independentControl": "J07.3 — Open successfully once and close once. A successfully acquired manager must be released."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J07.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, open2=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.IllegalStateException]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J07.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=ok, create(m2), open2=ok, close(m2), close2=ok]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J07.5",
+      "role": "Remaining defect",
+      "basis": "The first acquisition has already been released. A throwing factory cannot assign a successor, and the previously closed reference is still held by the reader.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+        },
+        "fix": {
+          "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+        }
+      },
+      "domain": "Open successfully and close. On the same initialized reader fail acquisition two with e, then call close again. Both manager proxies accept and record every close.",
+      "statement": "Predict that both revisions close m1 a second time after the failed reopen. No second manager is acquired. The second open must report e as its cause.",
+      "falsifier": "The reader avoids the second close, closes a different manager, loses e or fails the first lifecycle. No inference about a real provider’s reaction to repeated close.",
+      "observerChallenge": {
+        "alternative": "The reader avoids the second close, closes a different manager, loses e or fails the first lifecycle. No inference about a real provider’s reaction to repeated close.",
+        "observation": "Open successfully and close. On the same initialized reader fail acquisition two with e, then call close again. Both manager proxies accept and record every close. Predict that both revisions close m1 a second time after the failed reopen. No second manager is acquired. The second open must report e as its cause.",
+        "independentControl": "J07.3 — Open successfully once and close once. A successfully acquired manager must be released."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J07.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J07.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-000136-spring-04-batch-obse-j07-cf38313d",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "aad0ecde59dfe4c0aec6b170b8602f10555a9c68",
+      "finishedAt": "2026-12-15T00:28:03+00:00",
+      "receiptSha256": "92f602e12250a9785a1d91b170a6f0e5538902d2ae174009b265f1a5044a65d3",
+      "specification": "../../../../../jobs/2026/12/15/20261215-000136-spring-04-batch-obse-j07-cf38313d.json",
+      "wallSeconds": 133.3,
+      "evidence": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-04-batch/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/954b1325a6132da9ff691fb78e9031d8457aa4a4bae8a65636e19de505511f1b.json",
+        "job": "20261214-210208-spring-04-batch-j07-landed-tests-c9c86cde",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "J07.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10
+    },
+    "timeToFirstUsefulSeconds": 1587.0,
+    "maintainerQuestions": 1,
+    "openFormalSides": 0
+  },
+  "questions": [
+    "After closing a manager successfully and then failing to acquire another, may cleanup call close again on the previously released manager? J07.5 distinguishes a permitted repeat from an ownership defect."
+  ],
+  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219.",
+  "planSha256": "e8a4aad1599f57465b3cc9d084b24cf63ad8f3c3599bc6725ac7bf0a1982e931",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "d30df94ab9eef80bf3c98e8c6ff4aaaab9068a171c62771b4a180fb461ca54d9"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-batch/pull/5540",
+    "revisions": {
+      "parent": "c15bfcea73563f46fa030e1e978c50666b422019",
+      "fix": "2c02bb783ae8461c697ce47c1966a8da01ef2278"
+    },
+    "trees": {
+      "parent": "6685380d477d51e90543ea5592bf073edb1a7f81",
+      "fix": "eb0ebe978d49ee95c3338feb84034b6062a8cf3e"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-debf5a4aefc3",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/JpaPagingItemReader.java",
+            "blob": "584a9c39e75b829b50202fc494ea9903e76ae9d0",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "7e886a4c973b8cf73be84a4ddc0ab7817afdace8"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/database/JpaPagingItemReader.java",
+            "blob": "e6a8b3701dedf5e3051379ca39a666a12741e5ec",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "7e886a4c973b8cf73be84a4ddc0ab7817afdace8"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-a53ab0510fc6",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/database/JpaPagingItemReaderTests.java",
+            "blob": "d9ad686525fc9d737a87857ecddde50b87c06c37",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "7e886a4c973b8cf73be84a4ddc0ab7817afdace8"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "J07.1",
+      "domain": "Call `close()` without opening.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "`ItemStreamException` caused by `NullPointerException` → normal return. No factory or manager calls on either.",
+      "basis": "The reader has acquired no manager. The issue reports the parent wrapper and cause.",
+      "falsifier": "The merge allocates a manager, throws or calls a collaborator.",
+      "control": "J07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException]"
+        },
+        "fix": {
+          "return": "[close=ok]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "observed": {
+            "return": "[close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "observed": {
+            "return": "[close=ok]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J07.2",
+      "domain": "Insert only a failed `open` before close. The factory throws a unique `IllegalStateException e` on its first call.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both opens throw `ItemStreamException` caused by `e`. Close fails as above → returns normally. One acquisition attempt and zero manager closes on each.",
+      "basis": "A failed creation also leaves no acquired manager.",
+      "falsifier": "The merge masks `e`, retries acquisition or fails cleanup.",
+      "control": "J07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException]"
+        },
+        "fix": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=ok]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "observed": {
+            "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "observed": {
+            "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=ok]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J07.3",
+      "domain": "Open successfully once and close once.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return normally with trace `[create(m1),close(m1)]`.",
+      "basis": "A successfully acquired manager must be released.",
+      "falsifier": "An omitted or duplicate release.",
+      "control": "J07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[create(m1), open=ok, close(m1), close=ok]"
+        },
+        "fix": {
+          "return": "[create(m1), open=ok, close(m1), close=ok]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "observed": {
+            "return": "[create(m1), open=ok, close(m1), close=ok]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "observed": {
+            "return": "[create(m1), open=ok, close(m1), close=ok]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J07.4",
+      "domain": "After the failed open and cleanup in the variation, retry open on the same reader with the factory now succeeding, then close if opened.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent retry fails with `ItemStreamException` caused by `IllegalStateException` before a second factory call → merge acquires and closes `m2` exactly once on attempt two.",
+      "basis": "The paging base marks the reader initialized before acquisition. Its close resets that state, making a second open possible.",
+      "falsifier": "Parent can reopen, or merge returns normally from cleanup but rejects the next open.",
+      "control": "J07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, open2=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.IllegalStateException]"
+        },
+        "fix": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=ok, create(m2), open2=ok, close(m2), close2=ok]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "observed": {
+            "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, open2=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.IllegalStateException]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "observed": {
+            "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=ok, create(m2), open2=ok, close(m2), close2=ok]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J07.5",
+      "domain": "Open successfully and close. On the same initialized reader fail acquisition two with e, then call close again. Both manager proxies accept and record every close.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Predict that both revisions close m1 a second time after the failed reopen. No second manager is acquired. The second open must report e as its cause.",
+      "basis": "The first acquisition has already been released. A throwing factory cannot assign a successor, and the previously closed reference is still held by the reader.",
+      "falsifier": "The reader avoids the second close, closes a different manager, loses e or fails the first lifecycle. No inference about a real provider’s reaction to repeated close.",
+      "control": "J07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+        },
+        "fix": {
+          "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "observed": {
+            "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+          "observed": {
+            "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 5
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "J07.1",
+      "J07.2",
+      "J07.3",
+      "J07.4",
+      "J07.5"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "954b1325a6132da9ff691fb78e9031d8457aa4a4bae8a65636e19de505511f1b",
+        "jobReceiptSha256": "6d245322252c066d566155bcd83bd9efd59a71d9882db95c319dd4b8fe8e9fa5",
+        "revisions": {
+          "parent": "c15bfcea73563f46fa030e1e978c50666b422019",
+          "fix": "2c02bb783ae8461c697ce47c1966a8da01ef2278"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "954b1325a6132da9ff691fb78e9031d8457aa4a4bae8a65636e19de505511f1b",
+        "jobReceiptSha256": "6d245322252c066d566155bcd83bd9efd59a71d9882db95c319dd4b8fe8e9fa5",
+        "revisions": {
+          "parent": "c15bfcea73563f46fa030e1e978c50666b422019",
+          "fix": "2c02bb783ae8461c697ce47c1966a8da01ef2278"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": [
+    {
+      "id": "RC-75fcad9b1e",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "J07.5",
+      "role": "Remaining defect",
+      "statement": "Predict that both revisions close m1 a second time after the failed reopen. No second manager is acquired. The second open must report e as its cause.",
+      "domain": "Open successfully and close. On the same initialized reader fail acquisition two with e, then call close again. Both manager proxies accept and record every close.",
+      "observed": {
+        "parent": {
+          "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+        },
+        "fix": {
+          "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json",
+        "fix": "runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json"
+      },
+      "observedSha256": "0e3efd2ec5535c35596119653b9faf9d74c0fcd71d1b19473e555a4425b8647a",
+      "expected": {
+        "parent": {
+          "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+        },
+        "fix": {
+          "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+        }
+      }
+    },
+    {
+      "id": "RC-8d19d47a6c",
+      "kind": "question",
+      "shape": "question",
+      "question": "After closing a manager successfully and then failing to acquire another, may cleanup call close again on the previously released manager? J07.5 distinguishes a permitted repeat from an ownership defect.",
+      "observedSha256": "b347bf6ae9b8215712a3a460ccc1b8ec1e998d97434136f8459489c9f6d66b96"
+    }
+  ]
+}

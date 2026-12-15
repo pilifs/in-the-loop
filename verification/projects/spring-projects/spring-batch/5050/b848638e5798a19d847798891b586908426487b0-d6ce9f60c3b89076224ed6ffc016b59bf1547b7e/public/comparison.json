@@ -1,0 +1,135 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-batch/pull/5050",
+  "revisions": {
+    "parent": "b848638e5798a19d847798891b586908426487b0",
+    "fix": "d6ce9f60c3b89076224ed6ffc016b59bf1547b7e"
+  },
+  "entry": "org.springframework.batch.core.job.parameters.JobParameter",
+  "questions": [
+    {
+      "id": "J01.1",
+      "role": "Intent",
+      "basis": "The constructor requires a name for every parameter in the namespace.",
+      "deployment": "pins",
+      "control": "J01.3",
+      "expected": {
+        "parent": {
+          "return": "name=<null>, value=v, type=java.lang.String, identifying=true"
+        },
+        "fix": {
+          "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+        }
+      },
+      "args": [
+        "missing"
+      ],
+      "history": "Use `(null, \"v\")` for name and value.",
+      "prediction": "Record `(null,\"v\",String.class,true)` → `IllegalArgumentException` with `name must not be null`.",
+      "refutation": "A parent rejection or an unnamed record on the merge.",
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      }
+    },
+    {
+      "id": "J01.2",
+      "role": "Variation",
+      "basis": "The flag selects participation in job identity, independently of naming.",
+      "deployment": "pins",
+      "control": "J01.3",
+      "expected": {
+        "parent": {
+          "return": "name=<null>, value=v, type=java.lang.String, identifying=false"
+        },
+        "fix": {
+          "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+        }
+      },
+      "args": [
+        "unidentified"
+      ],
+      "history": "Change only `identifying` to `false`.",
+      "prediction": "Same unnamed record with flag `false` → the same name error.",
+      "refutation": "Only identifying parameters reject the missing name.",
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      }
+    },
+    {
+      "id": "J01.3",
+      "role": "Control",
+      "basis": "Every required input is present.",
+      "deployment": "pins",
+      "control": "J01.3",
+      "expected": {
+        "parent": {
+          "return": "name=p, value=v, type=java.lang.String, identifying=true"
+        },
+        "fix": {
+          "return": "name=p, value=v, type=java.lang.String, identifying=true"
+        }
+      },
+      "args": [
+        "valid"
+      ],
+      "history": "Use `(\"p\",\"v\")`.",
+      "prediction": "Both return `(\"p\",\"v\",String.class,true)`.",
+      "refutation": "Any exception or altered component.",
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      }
+    },
+    {
+      "id": "J01.4",
+      "role": "Challenge",
+      "basis": "The overload supplies the identifying flag. Only the value is absent.",
+      "deployment": "pins",
+      "control": "J01.3",
+      "expected": {
+        "parent": {
+          "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+        },
+        "fix": {
+          "return": "java.lang.IllegalArgumentException(value must not be null), cause=null"
+        }
+      },
+      "args": [
+        "overload"
+      ],
+      "history": "Call the three-argument constructor with `(\"p\",null,String.class)`.",
+      "prediction": "Both throw `IllegalArgumentException`. The message changes from `name must not be null` to `value must not be null`.",
+      "refutation": "Either accepts the input or the merge blames the name.",
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      }
+    }
+  ]
+}

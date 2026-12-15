@@ -1,0 +1,225 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-batch/pull/733",
+  "revisions": {
+    "parent": "5ee6699ce3197878daa2ae0de18fd3b1d5958d4b",
+    "fix": "e5855c7e6bfb70ed7aea359c8a297dd87a4e9b23"
+  },
+  "routingSha256": "b4372f5cb7911657436390a2145fe3c19a435bbc79f51931e8b3b88616698e91",
+  "brief": "llm-dlc/loops/spring-04-batch.md",
+  "summary": "Spring Batch #733 · Treat hash-prefixed lines as data when comments are disabled",
+  "entry": "Create `new FlatFileItemReaderBuilder<String>().name(\"lines\")` with a UTF-8 `ByteArrayResource` and a `lineMapper` that records `(text,physicalLineNumber)` and returns the text. Set `comments(new String[0])`, build, open with an empty `ExecutionContext`, read until `null` and close. Compare the returned texts against the ordered mapper trace. Partial build. Compile the pinned builder and its transitive Batch sources with JDK 8 and Spring Context 5.2.0.RELEASE. The upstream plugin fetch remains open. Two UTF-8 lines only. The direct reader and the full Gradle deployment remain open.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-batch/733/5ee6699ce3197878daa2ae0de18fd3b1d5958d4b-e5855c7e6bfb70ed7aea359c8a297dd87a4e9b23/public",
+    "module": "spring-batch-infrastructure",
+    "provider": "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder",
+    "setupTask": "reader-sources",
+    "runtimeSha256": "18000764eda52ec461ae08eaf43b83de17c38d389000c286e7afcbc4dae14e92",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "reader-sources",
+      "match": "exact",
+      "version": "1.8.0_512",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    },
+    "observation": {
+      "task": "reader-sources",
+      "match": "exact",
+      "version": "1.8.0_512",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-04-batch-observations",
+    "row": "j10"
+  },
+  "claims": [
+    {
+      "id": "J10.1",
+      "role": "Intent",
+      "basis": "No line starts with any member of an empty set. Both input lines are data.",
+      "deployment": "pins",
+      "control": "J10.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, map(B,2), item=B, EOF, close]"
+        },
+        "fix": {
+          "return": "[build, open, map(#A,1), item=#A, map(B,2), item=B, EOF, close]"
+        }
+      },
+      "domain": "Use `#A\\nB\\n` with the empty prefix list.",
+      "statement": "`[(B,2)]` → `[(#A,1),(B,2)]`, followed by EOF.",
+      "falsifier": "The merge skips `#A`, renumbers `B` or produces a trailing empty record.",
+      "observerChallenge": {
+        "alternative": "The merge skips `#A`, renumbers `B` or produces a trailing empty record.",
+        "observation": "Use `#A\\nB\\n` with the empty prefix list. `[(B,2)]` → `[(#A,1),(B,2)]`, followed by EOF.",
+        "independentControl": "J10.3 — Set `comments(\"#\")` on the original input. The configured prefix excludes the first line but cannot change its physical position."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "fcd0e01f7441fba52d749b481e2028396747355bc349d2b9a2f73e37e3da4db2",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        },
+        "fix": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "695905c51800f0855e53fce2bbb76804b815ad7494001ee98cb7cff7d5446370",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        }
+      }
+    },
+    {
+      "id": "J10.2",
+      "role": "Variation",
+      "basis": "Moving a data line to the end must preserve its text.",
+      "deployment": "pins",
+      "control": "J10.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, map(B,1), item=B, EOF, close]"
+        },
+        "fix": {
+          "return": "[build, open, map(B,1), item=B, map(#A,2), item=#A, EOF, close]"
+        }
+      },
+      "domain": "Reverse only the lines to `B\\n#A\\n`.",
+      "statement": "`[(B,1)]` → `[(B,1),(#A,2)]`, followed by EOF.",
+      "falsifier": "A dropped last line or wrong physical index.",
+      "observerChallenge": {
+        "alternative": "A dropped last line or wrong physical index.",
+        "observation": "Reverse only the lines to `B\\n#A\\n`. `[(B,1)]` → `[(B,1),(#A,2)]`, followed by EOF.",
+        "independentControl": "J10.3 — Set `comments(\"#\")` on the original input. The configured prefix excludes the first line but cannot change its physical position."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "fcd0e01f7441fba52d749b481e2028396747355bc349d2b9a2f73e37e3da4db2",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        },
+        "fix": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "695905c51800f0855e53fce2bbb76804b815ad7494001ee98cb7cff7d5446370",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        }
+      }
+    },
+    {
+      "id": "J10.3",
+      "role": "Control",
+      "basis": "The configured prefix excludes the first line but cannot change its physical position.",
+      "deployment": "pins",
+      "control": "J10.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, map(B,2), item=B, EOF, close]"
+        },
+        "fix": {
+          "return": "[build, open, map(B,2), item=B, EOF, close]"
+        }
+      },
+      "domain": "Set `comments(\"#\")` on the original input.",
+      "statement": "Both return only `B` at line `2`, then EOF.",
+      "falsifier": "The comment leaks or `B` becomes line `1`.",
+      "observerChallenge": {
+        "alternative": "The comment leaks or `B` becomes line `1`.",
+        "observation": "Set `comments(\"#\")` on the original input. Both return only `B` at line `2`, then EOF.",
+        "independentControl": "Set `comments(\"#\")` on the original input. The configured prefix excludes the first line but cannot change its physical position."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "fcd0e01f7441fba52d749b481e2028396747355bc349d2b9a2f73e37e3da4db2",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        },
+        "fix": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "695905c51800f0855e53fce2bbb76804b815ad7494001ee98cb7cff7d5446370",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        }
+      }
+    },
+    {
+      "id": "J10.4",
+      "role": "Challenge",
+      "basis": "The PR explicitly groups omitted and empty configuration. A conditional special case for explicit emptiness would separate them.",
+      "deployment": "pins",
+      "control": "J10.3",
+      "expected": {
+        "parent": {
+          "return": "omitted=[build, open, map(B,2), item=B, EOF, close] / empty=[build, open, map(B,2), item=B, EOF, close]"
+        },
+        "fix": {
+          "return": "omitted=[build, open, map(#A,1), item=#A, map(B,2), item=B, EOF, close] / empty=[build, open, map(#A,1), item=#A, map(B,2), item=B, EOF, close]"
+        }
+      },
+      "domain": "Omit the comments call and compare against an explicitly empty list on the original input.",
+      "statement": "Parent gives `[(B,2)]` in both histories → merge gives `[(#A,1),(B,2)]` in both.",
+      "falsifier": "The two builder histories diverge or both keep filtering on the merge.",
+      "observerChallenge": {
+        "alternative": "The two builder histories diverge or both keep filtering on the merge.",
+        "observation": "Omit the comments call and compare against an explicitly empty list on the original input. Parent gives `[(B,2)]` in both histories → merge gives `[(#A,1),(B,2)]` in both.",
+        "independentControl": "J10.3 — Set `comments(\"#\")` on the original input. The configured prefix excludes the first line but cannot change its physical position."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "fcd0e01f7441fba52d749b481e2028396747355bc349d2b9a2f73e37e3da4db2",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        },
+        "fix": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "695905c51800f0855e53fce2bbb76804b815ad7494001ee98cb7cff7d5446370",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        }
+      }
+    }
+  ],
+  "questions": [],
+  "priorWork": "EW-1 uses identical LineHistory.java in the J04 and J10 caller folders. Each case compiles its own copy and adapter. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219. Supplemental setup task at 3755f425b480.",
+  "limitations": [
+    "Partial build. Compile the pinned builder and its transitive Batch sources with JDK 8 and Spring Context 5.2.0.RELEASE. The upstream plugin fetch remains open. Two UTF-8 lines only. The direct reader and the full Gradle deployment remain open."
+  ],
+  "setupLimitation": {
+    "operation": "Resolve io.spring.gradle:spring-io-plugin:0.0.5.RELEASE in the original Gradle build. The release matcher then stopped at its mirror lookup. Only the separate pinned source build ran.",
+    "receipts": [
+      {
+        "title": "First withheld fetch",
+        "path": "verification/results/2026/12/14/20261214-211302-resolve-490f15a0c683-j10-build-the-jars/result.json"
+      },
+      {
+        "title": "Supplemental build and earlier release attempts",
+        "path": "verification/setups/spring-04-batch/setup-record.md"
+      }
+    ]
+  }
+}

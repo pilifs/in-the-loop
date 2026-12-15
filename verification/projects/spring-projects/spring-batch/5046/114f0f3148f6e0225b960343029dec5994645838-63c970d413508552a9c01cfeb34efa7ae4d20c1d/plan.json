@@ -1,0 +1,161 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5046",
+  "revisions": {
+    "parent": "114f0f3148f6e0225b960343029dec5994645838",
+    "fix": "63c970d413508552a9c01cfeb34efa7ae4d20c1d"
+  },
+  "routingSha256": "f7cf299d57829bd2f902e74da4ac767b66ffa16735c8ca2fffa15699cdf35dbd",
+  "brief": "llm-dlc/loops/spring-04-batch.md",
+  "summary": "Spring Batch #5046 · Forward the stream lifecycle through a mapping writer",
+  "entry": "Store a `MappingItemWriter<String,Integer>` mapping `String::length` in an `ItemWriter<String>` variable. Supply a recording `ItemStreamWriter<Integer>`. If the outer writer is an `ItemStream`, open it with context `c`, then always call `write(Chunk.of(\"a\",\"bbb\"))`. If stream-capable, update with `c` and close. Record ordered events, mapped items and context identity. One two-item chunk. Discover stream support through ItemWriter. The ordinary writer control measures downstream effects only. No managed step or rollback.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-batch/5046/114f0f3148f6e0225b960343029dec5994645838-63c970d413508552a9c01cfeb34efa7ae4d20c1d/public",
+    "module": "spring-batch-infrastructure",
+    "provider": "org.springframework.batch.infrastructure.item.support.MappingItemWriter",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "04899947dcdd990814745eb8b4ec2487801fdc0bfa5536a2fcfee7a09c1e1444",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-04-batch-observations",
+    "row": "j05"
+  },
+  "claims": [
+    {
+      "id": "J05.1",
+      "role": "Intent",
+      "basis": "The decorator contract includes downstream state management. The lengths follow directly from the two strings.",
+      "deployment": "pins",
+      "control": "J05.3",
+      "expected": {
+        "parent": {
+          "return": "[write[1, 3]] / c={} / d={}"
+        },
+        "fix": {
+          "return": "[open(c), write[1, 3], update(c), close] / c={} / d={}"
+        }
+      },
+      "domain": "Use the stream-capable downstream.",
+      "statement": "`[write(1,3)]` → `[open(c),write(1,3),update(c),close]`, exactly once each.",
+      "falsifier": "Missing, duplicate or reordered calls, or a substituted context.",
+      "observerChallenge": {
+        "alternative": "Missing, duplicate or reordered calls, or a substituted context.",
+        "observation": "Use the stream-capable downstream. `[write(1,3)]` → `[open(c),write(1,3),update(c),close]`, exactly once each.",
+        "independentControl": "J05.3 — Supply a plain recording `ItemWriter<Integer>` without stream methods. An ordinary writer offers no lifecycle callbacks."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J05.2",
+      "role": "Variation",
+      "basis": "A pointwise mapping retains encounter order.",
+      "deployment": "pins",
+      "control": "J05.3",
+      "expected": {
+        "parent": {
+          "return": "[write[3, 1]] / c={} / d={}"
+        },
+        "fix": {
+          "return": "[open(c), write[3, 1], update(c), close] / c={} / d={}"
+        }
+      },
+      "domain": "Reverse only the chunk to `[\"bbb\",\"a\"]`.",
+      "statement": "`[write(3,1)]` → `[open(c),write(3,1),update(c),close]`.",
+      "falsifier": "Sorted, stale or reversed lengths.",
+      "observerChallenge": {
+        "alternative": "Sorted, stale or reversed lengths.",
+        "observation": "Reverse only the chunk to `[\"bbb\",\"a\"]`. `[write(3,1)]` → `[open(c),write(3,1),update(c),close]`.",
+        "independentControl": "J05.3 — Supply a plain recording `ItemWriter<Integer>` without stream methods. An ordinary writer offers no lifecycle callbacks."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J05.3",
+      "role": "Control",
+      "basis": "An ordinary writer offers no lifecycle callbacks.",
+      "deployment": "pins",
+      "control": "J05.3",
+      "expected": {
+        "parent": {
+          "return": "[write[1, 3]] / c={} / d={}"
+        },
+        "fix": {
+          "return": "[write[1, 3]] / c={} / d={}"
+        }
+      },
+      "domain": "Supply a plain recording `ItemWriter<Integer>` without stream methods.",
+      "statement": "Only `[write(1,3)]` reaches the downstream on both and the caller finishes normally.",
+      "falsifier": "A cast failure, skipped write or duplicate write.",
+      "observerChallenge": {
+        "alternative": "A cast failure, skipped write or duplicate write.",
+        "observation": "Supply a plain recording `ItemWriter<Integer>` without stream methods. Only `[write(1,3)]` reaches the downstream on both and the caller finishes normally.",
+        "independentControl": "Supply a plain recording `ItemWriter<Integer>` without stream methods. An ordinary writer offers no lifecycle callbacks."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J05.4",
+      "role": "Challenge",
+      "basis": "The checkpoint belongs to the argument of update. Reading both contexts exposes a cached open argument.",
+      "deployment": "pins",
+      "control": "J05.3",
+      "expected": {
+        "parent": {
+          "return": "[write[1, 3]] / c={} / d={}"
+        },
+        "fix": {
+          "return": "[open(c), write[1, 3], update(d), close] / c={} / d={seen=2}"
+        }
+      },
+      "domain": "Pass a different context `d` at update. Have the downstream write the number of items to key `seen` on its update argument.",
+      "statement": "Parent leaves both empty. Merge stores `2` in `d` alone, with event order `open(c),write(1,3),update(d),close`.",
+      "falsifier": "A missing count, a write into `c`, or an incorrect downstream count.",
+      "observerChallenge": {
+        "alternative": "A missing count, a write into `c`, or an incorrect downstream count.",
+        "observation": "Pass a different context `d` at update. Have the downstream write the number of items to key `seen` on its update argument. Parent leaves both empty. Merge stores `2` in `d` alone, with event order `open(c),write(1,3),update(d),close`.",
+        "independentControl": "J05.3 — Supply a plain recording `ItemWriter<Integer>` without stream methods. An ordinary writer offers no lifecycle callbacks."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219."
+}

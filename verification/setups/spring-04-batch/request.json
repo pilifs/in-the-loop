@@ -1398,6 +1398,61 @@
               "verification/setups/spring-04-batch/out/J09/landed-tests/tests-transplant.json"
             ]
           }
+        },
+        {
+          "name": "reader-sources",
+          "level": "builds",
+          "title": "J09 · Compile pinned reader sources and their transitive Batch dependencies with javac 8",
+          "timeout": 900,
+          "independent": true,
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J09.json fix a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b"
+            },
+            {
+              "name": "parent",
+              "run": "python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J09.json parent a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "operation": {
+            "repositories": [
+              "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+              "https://repo.maven.apache.org/maven2/"
+            ]
+          },
+          "resources": {
+            "cpus": 2,
+            "duration": "3m",
+            "memory": "2G"
+          },
+          "describes": {
+            "build": "JDK 8 reader source subset, module resources and Gradle-resolved external dependencies only",
+            "entrySources": [
+              "json/JsonItemReader",
+              "json/JacksonJsonObjectReader"
+            ],
+            "dependencies": [
+              "org.springframework:spring-core:5.2.4.RELEASE",
+              "com.fasterxml.jackson.core:jackson-databind:2.10.1"
+            ],
+            "excludes": "Full Gradle build, its plugins and upstream tests. No external Batch classes.",
+            "adapterSha256": "a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b",
+            "caseTaskSha256": "5c4e9746feda22685ee248f817f925c43a63bb7e35be5026064b9674269c2951",
+            "specSha256": "6050cfebf05304ae8e2d95d39fb1c93296150a00c430cb71c444aa6f945b25d6"
+          },
+          "missing": "The original build requires spring-io-plugin 0.0.5.RELEASE. The release matcher did not reach candidate comparison. Compile the exact reader source closure separately to test the bounded public histories.",
+          "askedBy": "Spring Batch domain (Codex)"
         }
       ],
       "released": {
@@ -1551,6 +1606,59 @@
               "verification/setups/spring-04-batch/out/J10/landed-tests/tests-transplant.json"
             ]
           }
+        },
+        {
+          "name": "reader-sources",
+          "level": "builds",
+          "title": "J10 · Compile pinned reader sources and their transitive Batch dependencies with javac 8",
+          "timeout": 900,
+          "independent": true,
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J10.json fix a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b"
+            },
+            {
+              "name": "parent",
+              "run": "python3 verification/setups/spring-04-batch/reader_sources.py verification/setups/spring-04-batch/cases/J10.json parent a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b"
+            }
+          ],
+          "outputs": [
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "operation": {
+            "repositories": [
+              "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+              "https://repo.maven.apache.org/maven2/"
+            ]
+          },
+          "resources": {
+            "cpus": 2,
+            "duration": "3m",
+            "memory": "2G"
+          },
+          "describes": {
+            "build": "JDK 8 reader source subset, module resources and Gradle-resolved external dependencies only",
+            "entrySources": [
+              "file/builder/FlatFileItemReaderBuilder"
+            ],
+            "dependencies": [
+              "org.springframework:spring-context:5.2.0.RELEASE"
+            ],
+            "excludes": "Full Gradle build, its plugins and upstream tests. No external Batch classes.",
+            "adapterSha256": "a2bc2117322a3ed9a740e1eabfcb2634b205022b4517024fc89c65526ee9c49b",
+            "caseTaskSha256": "5c4e9746feda22685ee248f817f925c43a63bb7e35be5026064b9674269c2951",
+            "specSha256": "68886aceed460138d62df32053d561e4cecdd012a7c7243618d06e474f8a38b0"
+          },
+          "missing": "The original build requires spring-io-plugin 0.0.5.RELEASE. The release matcher did not reach candidate comparison. Compile the exact reader source closure separately to test the bounded public histories.",
+          "askedBy": "Spring Batch domain (Codex)"
         }
       ],
       "released": {

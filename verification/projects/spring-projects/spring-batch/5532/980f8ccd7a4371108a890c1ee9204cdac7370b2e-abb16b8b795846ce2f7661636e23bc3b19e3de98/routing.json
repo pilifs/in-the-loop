@@ -1,0 +1,103 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5532",
+  "revisions": {
+    "parent": "980f8ccd7a4371108a890c1ee9204cdac7370b2e",
+    "fix": "abb16b8b795846ce2f7661636e23bc3b19e3de98"
+  },
+  "trees": {
+    "parent": "fdf4fabe5319f9c3a0f122b4c7d4a87d60adc818",
+    "fix": "bbc312471d893956116c3e3753bf63301752b6b5"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-e1906849876c",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-batch-core/src/main/java/org/springframework/batch/core/step/builder/ChunkOrientedStepBuilder.java",
+          "blob": "0738c5352c70ed0cdd6d09d5fee8d5c6cc019015",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-core",
+            "type": "jar",
+            "path": "spring-batch-core/pom.xml",
+            "blob": "91c61d61bcbd917fff2f388859ef017e48880b4f"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "spring-batch-core/src/main/java/org/springframework/batch/core/step/builder/ChunkOrientedStepBuilder.java",
+          "blob": "3cb9710b5d58a2194a41e70a01a1eca6e92e53a6",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-core",
+            "type": "jar",
+            "path": "spring-batch-core/pom.xml",
+            "blob": "91c61d61bcbd917fff2f388859ef017e48880b4f"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-e24975dbe866",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-batch-core/src/test/java/org/springframework/batch/core/step/item/ChunkOrientedStepTests.java",
+          "blob": "20ce43cfbe6fb2b89b2593edd6a90e82c1b6ecb5",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-core",
+            "type": "jar",
+            "path": "spring-batch-core/pom.xml",
+            "blob": "91c61d61bcbd917fff2f388859ef017e48880b4f"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "spring-batch-core/src/test/java/org/springframework/batch/core/step/item/ChunkOrientedStepTests.java",
+          "blob": "34eac0fddf6d0cf34333559402f8bdc936b2bf47",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-core",
+            "type": "jar",
+            "path": "spring-batch-core/pom.xml",
+            "blob": "91c61d61bcbd917fff2f388859ef017e48880b4f"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

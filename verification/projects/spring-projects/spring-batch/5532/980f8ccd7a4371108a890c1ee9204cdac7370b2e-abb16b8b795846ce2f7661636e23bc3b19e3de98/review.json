@@ -1,0 +1,641 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5532",
+  "kind": "landed",
+  "summary": "Spring Batch #5532 · Deliver skip callbacks to an annotation-only listener",
+  "revisions": {
+    "parent": "980f8ccd7a4371108a890c1ee9204cdac7370b2e",
+    "fix": "abb16b8b795846ce2f7661636e23bc3b19e3de98"
+  },
+  "compare": "https://github.com/spring-projects/spring-batch/compare/980f8ccd7a4371108a890c1ee9204cdac7370b2e...abb16b8b795846ce2f7661636e23bc3b19e3de98",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "J08.1",
+      "role": "Intent",
+      "basis": "The source sequence fixes failure phase and message. A chunk size of one serializes the observations.",
+      "deployment": "pins",
+      "control": "J08.3",
+      "expected": {
+        "parent": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
+        },
+        "fix": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[read(R), process(P,P), write(W,W)]"
+        }
+      },
+      "domain": "Consume `[R,P,W]` then EOF.",
+      "statement": "Both finish `COMPLETED` with three skips. Callback log `[]` → `[read(R),process(P,P),write(W,W)]`.",
+      "falsifier": "Skipped counts agree but an event is absent, duplicated or misattributed.",
+      "observerChallenge": {
+        "alternative": "Skipped counts agree but an event is absent, duplicated or misattributed.",
+        "observation": "Consume `[R,P,W]` then EOF. Both finish `COMPLETED` with three skips. Callback log `[]` → `[read(R),process(P,P),write(W,W)]`.",
+        "independentControl": "J08.3 — Consume `[A,B]` with no failures. Neither item met a skip condition."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J08.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J08.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[read(R), process(P,P), write(W,W)]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J08.2",
+      "role": "Variation",
+      "basis": "Single-item execution preserves encounter order even when phases reverse.",
+      "deployment": "pins",
+      "control": "J08.3",
+      "expected": {
+        "parent": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
+        },
+        "fix": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W), process(P,P), read(R)]"
+        }
+      },
+      "domain": "Reverse only the tokens to `[W,P,R]`.",
+      "statement": "Both complete with three skips. `[]` → `[write(W,W),process(P,P),read(R)]`.",
+      "falsifier": "An order fixed by annotation type or a dropped final read skip.",
+      "observerChallenge": {
+        "alternative": "An order fixed by annotation type or a dropped final read skip.",
+        "observation": "Reverse only the tokens to `[W,P,R]`. Both complete with three skips. `[]` → `[write(W,W),process(P,P),read(R)]`.",
+        "independentControl": "J08.3 — Consume `[A,B]` with no failures. Neither item met a skip condition."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J08.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J08.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W), process(P,P), read(R)]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J08.3",
+      "role": "Control",
+      "basis": "Neither item met a skip condition.",
+      "deployment": "pins",
+      "control": "J08.3",
+      "expected": {
+        "parent": {
+          "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
+        },
+        "fix": {
+          "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
+        }
+      },
+      "domain": "Consume `[A,B]` with no failures.",
+      "statement": "Both complete, write `[A,B]` in order, report zero skips and emit no skip events.",
+      "falsifier": "A false callback or a lost successful item.",
+      "observerChallenge": {
+        "alternative": "A false callback or a lost successful item.",
+        "observation": "Consume `[A,B]` with no failures. Both complete, write `[A,B]` in order, report zero skips and emit no skip events.",
+        "independentControl": "Consume `[A,B]` with no failures. Neither item met a skip condition."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J08.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J08.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J08.4",
+      "role": "Challenge",
+      "basis": "One recognized method can enable a proxy for all methods. Isolating each one tests independent discovery.",
+      "deployment": "pins",
+      "control": "J08.3",
+      "expected": {
+        "parent": {
+          "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[] / P=COMPLETED skips=3 (1,1,1) written=[] events=[] / W=COMPLETED skips=3 (1,1,1) written=[] events=[]"
+        },
+        "fix": {
+          "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[read(R)] / P=COMPLETED skips=3 (1,1,1) written=[] events=[process(P,P)] / W=COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W)]"
+        }
+      },
+      "domain": "On `[R,P,W]`, run three fresh steps, each with just one of the three annotated methods.",
+      "statement": "Every run completes with three skips. Each parent log is empty. Each merge log contains only its own corresponding event from intent, once.",
+      "falsifier": "The three-method case works but any single annotation stays silent.",
+      "observerChallenge": {
+        "alternative": "The three-method case works but any single annotation stays silent.",
+        "observation": "On `[R,P,W]`, run three fresh steps, each with just one of the three annotated methods. Every run completes with three skips. Each parent log is empty. Each merge log contains only its own corresponding event from intent, once.",
+        "independentControl": "J08.3 — Consume `[A,B]` with no failures. Neither item met a skip condition."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "J08.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[] / P=COMPLETED skips=3 (1,1,1) written=[] events=[] / W=COMPLETED skips=3 (1,1,1) written=[] events=[]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J08.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[read(R)] / P=COMPLETED skips=3 (1,1,1) written=[] events=[process(P,P)] / W=COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W)]"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-000136-spring-04-batch-obse-j08-a1bd335c",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "aad0ecde59dfe4c0aec6b170b8602f10555a9c68",
+      "finishedAt": "2026-12-15T00:28:53+00:00",
+      "receiptSha256": "c26cafc7db6a8bbbb4514dd676cbb570cb856983b4b3ddaea2eceb5bbe3a9734",
+      "specification": "../../../../../jobs/2026/12/15/20261215-000136-spring-04-batch-obse-j08-a1bd335c.json",
+      "wallSeconds": 196.0,
+      "evidence": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/spring-04-batch/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/832b640bc6c596c5bdbf3a9244b4511c24702e1e6683084030c0ad59df51c6be.json",
+        "job": "20261214-210208-spring-04-batch-j08-landed-tests-4b234a28",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "J08.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 1637.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219.",
+  "planSha256": "99eab8e4701f98a102c3918b173fb592919a4da71695f67a4736850717957351",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "72a0da9161d2446767e34c8a61a754eeef2f18ec3a29ace291b2506cc13fa75f"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-batch/pull/5532",
+    "revisions": {
+      "parent": "980f8ccd7a4371108a890c1ee9204cdac7370b2e",
+      "fix": "abb16b8b795846ce2f7661636e23bc3b19e3de98"
+    },
+    "trees": {
+      "parent": "fdf4fabe5319f9c3a0f122b4c7d4a87d60adc818",
+      "fix": "bbc312471d893956116c3e3753bf63301752b6b5"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-e1906849876c",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-core/src/main/java/org/springframework/batch/core/step/builder/ChunkOrientedStepBuilder.java",
+            "blob": "0738c5352c70ed0cdd6d09d5fee8d5c6cc019015",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-core",
+              "type": "jar",
+              "path": "spring-batch-core/pom.xml",
+              "blob": "91c61d61bcbd917fff2f388859ef017e48880b4f"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-core/src/main/java/org/springframework/batch/core/step/builder/ChunkOrientedStepBuilder.java",
+            "blob": "3cb9710b5d58a2194a41e70a01a1eca6e92e53a6",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-core",
+              "type": "jar",
+              "path": "spring-batch-core/pom.xml",
+              "blob": "91c61d61bcbd917fff2f388859ef017e48880b4f"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-e24975dbe866",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-core/src/test/java/org/springframework/batch/core/step/item/ChunkOrientedStepTests.java",
+            "blob": "20ce43cfbe6fb2b89b2593edd6a90e82c1b6ecb5",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-core",
+              "type": "jar",
+              "path": "spring-batch-core/pom.xml",
+              "blob": "91c61d61bcbd917fff2f388859ef017e48880b4f"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-core/src/test/java/org/springframework/batch/core/step/item/ChunkOrientedStepTests.java",
+            "blob": "34eac0fddf6d0cf34333559402f8bdc936b2bf47",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-core",
+              "type": "jar",
+              "path": "spring-batch-core/pom.xml",
+              "blob": "91c61d61bcbd917fff2f388859ef017e48880b4f"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "J08.1",
+      "domain": "Consume `[R,P,W]` then EOF.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Both finish `COMPLETED` with three skips. Callback log `[]` → `[read(R),process(P,P),write(W,W)]`.",
+      "basis": "The source sequence fixes failure phase and message. A chunk size of one serializes the observations.",
+      "falsifier": "Skipped counts agree but an event is absent, duplicated or misattributed.",
+      "control": "J08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
+        },
+        "fix": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[read(R), process(P,P), write(W,W)]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "observed": {
+            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "observed": {
+            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[read(R), process(P,P), write(W,W)]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J08.2",
+      "domain": "Reverse only the tokens to `[W,P,R]`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both complete with three skips. `[]` → `[write(W,W),process(P,P),read(R)]`.",
+      "basis": "Single-item execution preserves encounter order even when phases reverse.",
+      "falsifier": "An order fixed by annotation type or a dropped final read skip.",
+      "control": "J08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
+        },
+        "fix": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W), process(P,P), read(R)]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "observed": {
+            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "observed": {
+            "return": "COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W), process(P,P), read(R)]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J08.3",
+      "domain": "Consume `[A,B]` with no failures.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both complete, write `[A,B]` in order, report zero skips and emit no skip events.",
+      "basis": "Neither item met a skip condition.",
+      "falsifier": "A false callback or a lost successful item.",
+      "control": "J08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
+        },
+        "fix": {
+          "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "observed": {
+            "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "observed": {
+            "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J08.4",
+      "domain": "On `[R,P,W]`, run three fresh steps, each with just one of the three annotated methods.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Every run completes with three skips. Each parent log is empty. Each merge log contains only its own corresponding event from intent, once.",
+      "basis": "One recognized method can enable a proxy for all methods. Isolating each one tests independent discovery.",
+      "falsifier": "The three-method case works but any single annotation stays silent.",
+      "control": "J08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[] / P=COMPLETED skips=3 (1,1,1) written=[] events=[] / W=COMPLETED skips=3 (1,1,1) written=[] events=[]"
+        },
+        "fix": {
+          "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[read(R)] / P=COMPLETED skips=3 (1,1,1) written=[] events=[process(P,P)] / W=COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W)]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "observed": {
+            "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[] / P=COMPLETED skips=3 (1,1,1) written=[] events=[] / W=COMPLETED skips=3 (1,1,1) written=[] events=[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j08-a1bd335c/observations.json",
+          "observed": {
+            "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[read(R)] / P=COMPLETED skips=3 (1,1,1) written=[] events=[process(P,P)] / W=COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W)]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "J08.1",
+      "J08.2",
+      "J08.3",
+      "J08.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "832b640bc6c596c5bdbf3a9244b4511c24702e1e6683084030c0ad59df51c6be",
+        "jobReceiptSha256": "00b54796043c2fc8e96b766a868cc658ea1b77f83084fc3d0dbb29e9ea83ddfe",
+        "revisions": {
+          "parent": "980f8ccd7a4371108a890c1ee9204cdac7370b2e",
+          "fix": "abb16b8b795846ce2f7661636e23bc3b19e3de98"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "832b640bc6c596c5bdbf3a9244b4511c24702e1e6683084030c0ad59df51c6be",
+        "jobReceiptSha256": "00b54796043c2fc8e96b766a868cc658ea1b77f83084fc3d0dbb29e9ea83ddfe",
+        "revisions": {
+          "parent": "980f8ccd7a4371108a890c1ee9204cdac7370b2e",
+          "fix": "abb16b8b795846ce2f7661636e23bc3b19e3de98"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}

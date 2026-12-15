@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-batch/pull/5532",
+  "revisions": {
+    "parent": "980f8ccd7a4371108a890c1ee9204cdac7370b2e",
+    "fix": "abb16b8b795846ce2f7661636e23bc3b19e3de98"
+  },
+  "entry": "org.springframework.batch.core.step.builder.ChunkOrientedStepBuilder",
+  "questions": [
+    {
+      "id": "J08.1",
+      "role": "Intent",
+      "basis": "The source sequence fixes failure phase and message. A chunk size of one serializes the observations.",
+      "deployment": "pins",
+      "control": "J08.3",
+      "expected": {
+        "parent": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
+        },
+        "fix": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[read(R), process(P,P), write(W,W)]"
+        }
+      },
+      "args": [
+        "all"
+      ],
+      "history": "Consume `[R,P,W]` then EOF.",
+      "prediction": "Both finish `COMPLETED` with three skips. Callback log `[]` → `[read(R),process(P,P),write(W,W)]`.",
+      "refutation": "Skipped counts agree but an event is absent, duplicated or misattributed."
+    },
+    {
+      "id": "J08.2",
+      "role": "Variation",
+      "basis": "Single-item execution preserves encounter order even when phases reverse.",
+      "deployment": "pins",
+      "control": "J08.3",
+      "expected": {
+        "parent": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[]"
+        },
+        "fix": {
+          "return": "COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W), process(P,P), read(R)]"
+        }
+      },
+      "args": [
+        "reverse"
+      ],
+      "history": "Reverse only the tokens to `[W,P,R]`.",
+      "prediction": "Both complete with three skips. `[]` → `[write(W,W),process(P,P),read(R)]`.",
+      "refutation": "An order fixed by annotation type or a dropped final read skip."
+    },
+    {
+      "id": "J08.3",
+      "role": "Control",
+      "basis": "Neither item met a skip condition.",
+      "deployment": "pins",
+      "control": "J08.3",
+      "expected": {
+        "parent": {
+          "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
+        },
+        "fix": {
+          "return": "COMPLETED skips=0 (0,0,0) written=[A, B] events=[]"
+        }
+      },
+      "args": [
+        "ordinary"
+      ],
+      "history": "Consume `[A,B]` with no failures.",
+      "prediction": "Both complete, write `[A,B]` in order, report zero skips and emit no skip events.",
+      "refutation": "A false callback or a lost successful item."
+    },
+    {
+      "id": "J08.4",
+      "role": "Challenge",
+      "basis": "One recognized method can enable a proxy for all methods. Isolating each one tests independent discovery.",
+      "deployment": "pins",
+      "control": "J08.3",
+      "expected": {
+        "parent": {
+          "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[] / P=COMPLETED skips=3 (1,1,1) written=[] events=[] / W=COMPLETED skips=3 (1,1,1) written=[] events=[]"
+        },
+        "fix": {
+          "return": "R=COMPLETED skips=3 (1,1,1) written=[] events=[read(R)] / P=COMPLETED skips=3 (1,1,1) written=[] events=[process(P,P)] / W=COMPLETED skips=3 (1,1,1) written=[] events=[write(W,W)]"
+        }
+      },
+      "args": [
+        "alone"
+      ],
+      "history": "On `[R,P,W]`, run three fresh steps, each with just one of the three annotated methods.",
+      "prediction": "Every run completes with three skips. Each parent log is empty. Each merge log contains only its own corresponding event from intent, once.",
+      "refutation": "The three-method case works but any single annotation stays silent."
+    }
+  ]
+}

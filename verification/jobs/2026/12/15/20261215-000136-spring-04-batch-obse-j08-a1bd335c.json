@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-000136-spring-04-batch-obse-j08-a1bd335c",
+  "title": "Spring Batch #5532 · Deliver skip callbacks to an annotation-only listener",
+  "description": "Run 4 J08 histories on both pinned deployments in fresh JVMs, with the same caller classes. No executor, retries configured by the caller, database or extra listener annotations. Observe the total and per-phase counts, successful writes and callback order in a fresh step per listener.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-spring-batch-5532-1f76a51c654a",
+  "batch": {
+    "id": "spring-04-batch-observations",
+    "row": "j08",
+    "work": "a1bd335ceb29348ce22dba83d29e06ead4ef7a4c040f6b84939f968727d0467c"
+  },
+  "submitted": {
+    "at": "2026-12-15T00:01:36Z"
+  },
+  "needs": [
+    {
+      "readiness": "832b640bc6c596c5bdbf3a9244b4511c24702e1e6683084030c0ad59df51c6be"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-batch/5532/980f8ccd7a4371108a890c1ee9204cdac7370b2e-abb16b8b795846ce2f7661636e23bc3b19e3de98 edb1fb89d250eb7d4f1ff3e0177d05c2eb86dfa02c875284a2a832591bcbf672",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-batch/5532/980f8ccd7a4371108a890c1ee9204cdac7370b2e-abb16b8b795846ce2f7661636e23bc3b19e3de98/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/spring-projects/spring-batch/5532/980f8ccd7a4371108a890c1ee9204cdac7370b2e-abb16b8b795846ce2f7661636e23bc3b19e3de98",
+    "key": "edb1fb89d250eb7d4f1ff3e0177d05c2eb86dfa02c875284a2a832591bcbf672",
+    "inputs": {
+      "verification/projects/spring-projects/spring-batch/5532/980f8ccd7a4371108a890c1ee9204cdac7370b2e-abb16b8b795846ce2f7661636e23bc3b19e3de98/comparison.json": "e3eebba0ec9b473a74bf184f5b2f290fd84e7c5318f3149d7139b2b34e7d06ea",
+      "verification/projects/spring-projects/spring-batch/5532/980f8ccd7a4371108a890c1ee9204cdac7370b2e-abb16b8b795846ce2f7661636e23bc3b19e3de98/plan.json": "99eab8e4701f98a102c3918b173fb592919a4da71695f67a4736850717957351",
+      "verification/projects/spring-projects/spring-batch/5532/980f8ccd7a4371108a890c1ee9204cdac7370b2e-abb16b8b795846ce2f7661636e23bc3b19e3de98/handoff.json": "76e0896671cd930f2148aa444745299e628285719cb740cd878800dabdf4f5ae",
+      "llm-dlc/tools/project_worker.py": "18a44377be151b637fd19d5eeb1c6c9ac57fc2f64e598090bd1ff5332dab9aeb",
+      "llm-dlc/tools/project_evidence.py": "882de4735a840347dbfdd1418fe6adb092c30e932a390afb75aae73c6b276327",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "44a5754acceab2940f79d0a70c2a139f8423e7d1381945330c07ada2d0e7c85a",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/spring-projects/spring-batch/5532/980f8ccd7a4371108a890c1ee9204cdac7370b2e-abb16b8b795846ce2f7661636e23bc3b19e3de98/public/comparison.json": "7dc9d95e8b3606a678e8e0f2f8266dec39eedb0bb01adc39703dfc316d5817e2",
+      "verification/projects/spring-projects/spring-batch/5532/980f8ccd7a4371108a890c1ee9204cdac7370b2e-abb16b8b795846ce2f7661636e23bc3b19e3de98/public/runtime.json": "a8f3c90ae85dc0a812e775a0320429bc4d9bdd473b26385d4cfb7cc911c184f0",
+      "verification/projects/spring-projects/spring-batch/5532/980f8ccd7a4371108a890c1ee9204cdac7370b2e-abb16b8b795846ce2f7661636e23bc3b19e3de98/public/caller/PublicCaller.java": "6d5fb89c769bc24ab1ba23f5000a2fe003337f62b447bfc3f1246c493adb8ef5"
+    }
+  },
+  "format": 6
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-batch/pull/3682",
+  "revisions": {
+    "parent": "0ecc0521908a9892e4e18e09cee20dfd20580871",
+    "fix": "b9fa9c37867829762e61e499c1d16a20b1c9e9c9"
+  },
+  "entry": "org.springframework.batch.item.json.JsonItemReader",
+  "questions": [
+    {
+      "id": "J09.1",
+      "role": "Intent",
+      "basis": "The stream convention is a short class name followed by `.read.count`. Exactly one record was consumed.",
+      "deployment": "pins",
+      "control": "J09.3",
+      "expected": {
+        "parent": {
+          "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
+        },
+        "fix": {
+          "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent"
+        }
+      },
+      "args": [
+        "first"
+      ],
+      "history": "Leave the reader unnamed.",
+      "prediction": "`open` throws `IllegalArgumentException` for a missing key prefix → first id `1` and `c.getInt(\"JsonItemReader.read.count\") == 1`.",
+      "refutation": "An opening failure, wrong key or count, or the wrong first id."
+    },
+    {
+      "id": "J09.2",
+      "role": "Variation",
+      "basis": "The counter measures consumed objects independently of their field values.",
+      "deployment": "pins",
+      "control": "J09.3",
+      "expected": {
+        "parent": {
+          "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
+        },
+        "fix": {
+          "return": "first=2 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent"
+        }
+      },
+      "args": [
+        "reverse"
+      ],
+      "history": "Reverse only the two JSON objects.",
+      "prediction": "Same parent failure → first id `2` and the same key with count `1`.",
+      "refutation": "The id or count tracks the wrong quantity."
+    },
+    {
+      "id": "J09.3",
+      "role": "Control",
+      "basis": "An explicit component name selects its own checkpoint namespace.",
+      "deployment": "pins",
+      "control": "J09.3",
+      "expected": {
+        "parent": {
+          "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=absent, importA.read.count=1"
+        },
+        "fix": {
+          "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=absent, importA.read.count=1"
+        }
+      },
+      "args": [
+        "named"
+      ],
+      "history": "Call `setName(\"importA\")` before opening the original input.",
+      "prediction": "Both read id `1` and write `importA.read.count` equal to `1`, without a `JsonItemReader.read.count` entry.",
+      "refutation": "A default key replaces or duplicates the requested key."
+    },
+    {
+      "id": "J09.4",
+      "role": "Challenge",
+      "basis": "Removing the single consumed item from `[1,2]` leaves `[2]`. A second instance cannot depend on the old stream position.",
+      "deployment": "pins",
+      "control": "J09.3",
+      "expected": {
+        "parent": {
+          "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
+        },
+        "fix": {
+          "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent / restart=2,EOF / close=ok"
+        }
+      },
+      "args": [
+        "restart"
+      ],
+      "history": "On a successful unnamed checkpoint, open a fresh unnamed reader on the original resource with the saved context and read to EOF.",
+      "prediction": "Parent fails before producing the checkpoint. The merge yields id `2` then `null`.",
+      "refutation": "A replay of item `1`, skipped item `2`, or an extra item."
+    }
+  ]
+}

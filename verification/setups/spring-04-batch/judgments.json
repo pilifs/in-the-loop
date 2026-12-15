@@ -129,5 +129,21 @@
     "case": "J01",
     "rely": "may",
     "at": "2026-12-14T23:23:28+00:00"
+  },
+  {
+    "by": "Spring Batch domain (Codex)",
+    "what": "J09 reader-sources uses the exact JsonItemReader and JacksonJsonObjectReader sources on JDK 8 with Jackson 2.10.1 and Spring Core 5.2.4.RELEASE.",
+    "why": "Both pins expose a springVersion override with a 5.2.4.BUILD-SNAPSHOT default. Use the same corresponding release for both isolated source builds. No external Batch classes. The original plugin fetch f496324f03d6 stays withheld. This cannot establish a full module build, its tests or the original snapshot bytes.",
+    "case": "J09",
+    "rely": "may-not",
+    "at": "2026-12-14T23:59:41+00:00"
+  },
+  {
+    "by": "Spring Batch domain (Codex)",
+    "what": "J10 reader-sources uses the pinned builder and its transitive Batch source dependencies on JDK 8 with the original Spring Context 5.2.0.RELEASE.",
+    "why": "The original plugin fetch 490f15a0c683 stays withheld. The partial javac build permits the two-line observations only. The independent dependency project runs no plugin of the upstream build and supplies no Batch binaries.",
+    "case": "J10",
+    "rely": "may-not",
+    "at": "2026-12-14T23:59:41+00:00"
   }
 ]

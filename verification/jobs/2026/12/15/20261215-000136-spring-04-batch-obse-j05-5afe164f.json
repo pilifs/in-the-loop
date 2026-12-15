@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-000136-spring-04-batch-obse-j05-5afe164f",
+  "title": "Spring Batch #5046 · Forward the stream lifecycle through a mapping writer",
+  "description": "Run 4 J05 histories on both pinned deployments in fresh JVMs, with the same caller classes. One two-item chunk. Discover stream support through ItemWriter. The ordinary writer control measures downstream effects only. No managed step or rollback.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-spring-batch-5046-01eaa4aec89f",
+  "batch": {
+    "id": "spring-04-batch-observations",
+    "row": "j05",
+    "work": "5afe164f552af3b01bf477fa6c706e19d8d7bea019406174692c3188a4ca0b6f"
+  },
+  "submitted": {
+    "at": "2026-12-15T00:01:36Z"
+  },
+  "needs": [
+    {
+      "readiness": "c8bffbecc0833bc4ed4f30b922cd044948bf718960df2f04e4e390f72a3a5f21"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "5m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-batch/5046/114f0f3148f6e0225b960343029dec5994645838-63c970d413508552a9c01cfeb34efa7ae4d20c1d ddd250d07e0ec9d1caf8feb00ea1a01b4bcbe84f54f6a86e9bfd836336edd87f",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-batch/5046/114f0f3148f6e0225b960343029dec5994645838-63c970d413508552a9c01cfeb34efa7ae4d20c1d/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/spring-projects/spring-batch/5046/114f0f3148f6e0225b960343029dec5994645838-63c970d413508552a9c01cfeb34efa7ae4d20c1d",
+    "key": "ddd250d07e0ec9d1caf8feb00ea1a01b4bcbe84f54f6a86e9bfd836336edd87f",
+    "inputs": {
+      "verification/projects/spring-projects/spring-batch/5046/114f0f3148f6e0225b960343029dec5994645838-63c970d413508552a9c01cfeb34efa7ae4d20c1d/comparison.json": "9fc2a89b76138c60f99454dfd1f99cc962e3c764e6419908d44648ca971576ef",
+      "verification/projects/spring-projects/spring-batch/5046/114f0f3148f6e0225b960343029dec5994645838-63c970d413508552a9c01cfeb34efa7ae4d20c1d/plan.json": "e08bc0ba8b1f2e2084c455c2a4f52034b79667d7fe5bb4114837498446814ef7",
+      "verification/projects/spring-projects/spring-batch/5046/114f0f3148f6e0225b960343029dec5994645838-63c970d413508552a9c01cfeb34efa7ae4d20c1d/handoff.json": "45f8b47ff95c49b979fba8f86e6e300df6567408841947f93f831dc25596a481",
+      "llm-dlc/tools/project_worker.py": "18a44377be151b637fd19d5eeb1c6c9ac57fc2f64e598090bd1ff5332dab9aeb",
+      "llm-dlc/tools/project_evidence.py": "882de4735a840347dbfdd1418fe6adb092c30e932a390afb75aae73c6b276327",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "44a5754acceab2940f79d0a70c2a139f8423e7d1381945330c07ada2d0e7c85a",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/spring-projects/spring-batch/5046/114f0f3148f6e0225b960343029dec5994645838-63c970d413508552a9c01cfeb34efa7ae4d20c1d/public/comparison.json": "5c9f034543aaacdf5ec31c95e08e9bd96dcc0ab51b4472ffa2a1805f70e898e7",
+      "verification/projects/spring-projects/spring-batch/5046/114f0f3148f6e0225b960343029dec5994645838-63c970d413508552a9c01cfeb34efa7ae4d20c1d/public/runtime.json": "04899947dcdd990814745eb8b4ec2487801fdc0bfa5536a2fcfee7a09c1e1444",
+      "verification/projects/spring-projects/spring-batch/5046/114f0f3148f6e0225b960343029dec5994645838-63c970d413508552a9c01cfeb34efa7ae4d20c1d/public/caller/PublicCaller.java": "a01683d8f15c88e47d921db3570f61765c52a885475118c317e55d9c0cccd35f"
+    }
+  },
+  "format": 6
+}

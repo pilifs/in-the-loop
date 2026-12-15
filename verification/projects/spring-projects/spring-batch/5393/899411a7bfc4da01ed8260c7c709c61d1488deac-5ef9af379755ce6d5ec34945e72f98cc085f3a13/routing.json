@@ -1,0 +1,103 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5393",
+  "revisions": {
+    "parent": "899411a7bfc4da01ed8260c7c709c61d1488deac",
+    "fix": "5ef9af379755ce6d5ec34945e72f98cc085f3a13"
+  },
+  "trees": {
+    "parent": "427b706142ec0c9256f48df3ea4a7c8a17e4e53a",
+    "fix": "f2479776cb97b54e1a502f401f2b8b0b34b431c8"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-debf5a4aefc3",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/mapping/RecordFieldSetMapper.java",
+          "blob": "13227ec96eed175be993ce7018c9bf3b823d895c",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-infrastructure",
+            "type": "jar",
+            "path": "spring-batch-infrastructure/pom.xml",
+            "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/file/mapping/RecordFieldSetMapper.java",
+          "blob": "5bccf26adc84cf3b9be4cd75b75d88c60bfaa017",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-infrastructure",
+            "type": "jar",
+            "path": "spring-batch-infrastructure/pom.xml",
+            "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-a53ab0510fc6",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/file/mapping/RecordFieldSetMapperTests.java",
+          "blob": "081a7abb32da08388af8a86ce11ca3f2655d3939",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-infrastructure",
+            "type": "jar",
+            "path": "spring-batch-infrastructure/pom.xml",
+            "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "spring-batch-infrastructure/src/test/java/org/springframework/batch/infrastructure/item/file/mapping/RecordFieldSetMapperTests.java",
+          "blob": "41d815563bea4ea6010d78f4d6864667cfbd70f4",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "spring-batch-infrastructure",
+            "type": "jar",
+            "path": "spring-batch-infrastructure/pom.xml",
+            "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+          }
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

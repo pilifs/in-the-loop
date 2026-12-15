@@ -1,0 +1,192 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5540",
+  "revisions": {
+    "parent": "c15bfcea73563f46fa030e1e978c50666b422019",
+    "fix": "2c02bb783ae8461c697ce47c1966a8da01ef2278"
+  },
+  "routingSha256": "ddbb9e0e93195de76376f6c14c793cc1e1f963bd74e6cd92790be380854db10e",
+  "brief": "llm-dlc/loops/spring-04-batch.md",
+  "summary": "Spring Batch #5540 · Close an idle paging reader without acquiring a manager",
+  "entry": "Construct `JpaPagingItemReader<Object>` with a recording `EntityManagerFactory`. Set query string `select o from Object o` and call `afterPropertiesSet()`. Record calls to `createEntityManager(Map)` and to each returned manager’s `close()`. Use fresh `ExecutionContext` objects and capture errors from open and close separately. Never call `read()`. Recording Jakarta interfaces only. No reads, provider or database. The J07.5 supplemental history measures calls to the previous manager without assuming that a second close throws.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-batch/5540/c15bfcea73563f46fa030e1e978c50666b422019-2c02bb783ae8461c697ce47c1966a8da01ef2278/public",
+    "module": "spring-batch-infrastructure",
+    "provider": "org.springframework.batch.infrastructure.item.database.JpaPagingItemReader",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "4d337c3ede7682bb9c373c749caa026c3effd1a68db666ab2a3995e8aac4a749",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-04-batch-observations",
+    "row": "j07"
+  },
+  "claims": [
+    {
+      "id": "J07.1",
+      "role": "Intent",
+      "basis": "The reader has acquired no manager. The issue reports the parent wrapper and cause.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException]"
+        },
+        "fix": {
+          "return": "[close=ok]"
+        }
+      },
+      "domain": "Call `close()` without opening.",
+      "statement": "`ItemStreamException` caused by `NullPointerException` → normal return. No factory or manager calls on either.",
+      "falsifier": "The merge allocates a manager, throws or calls a collaborator.",
+      "observerChallenge": {
+        "alternative": "The merge allocates a manager, throws or calls a collaborator.",
+        "observation": "Call `close()` without opening. `ItemStreamException` caused by `NullPointerException` → normal return. No factory or manager calls on either.",
+        "independentControl": "J07.3 — Open successfully once and close once. A successfully acquired manager must be released."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J07.2",
+      "role": "Variation",
+      "basis": "A failed creation also leaves no acquired manager.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException]"
+        },
+        "fix": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=ok]"
+        }
+      },
+      "domain": "Insert only a failed `open` before close. The factory throws a unique `IllegalStateException e` on its first call.",
+      "statement": "Both opens throw `ItemStreamException` caused by `e`. Close fails as above → returns normally. One acquisition attempt and zero manager closes on each.",
+      "falsifier": "The merge masks `e`, retries acquisition or fails cleanup.",
+      "observerChallenge": {
+        "alternative": "The merge masks `e`, retries acquisition or fails cleanup.",
+        "observation": "Insert only a failed `open` before close. The factory throws a unique `IllegalStateException e` on its first call. Both opens throw `ItemStreamException` caused by `e`. Close fails as above → returns normally. One acquisition attempt and zero manager closes on each.",
+        "independentControl": "J07.3 — Open successfully once and close once. A successfully acquired manager must be released."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J07.3",
+      "role": "Control",
+      "basis": "A successfully acquired manager must be released.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[create(m1), open=ok, close(m1), close=ok]"
+        },
+        "fix": {
+          "return": "[create(m1), open=ok, close(m1), close=ok]"
+        }
+      },
+      "domain": "Open successfully once and close once.",
+      "statement": "Both return normally with trace `[create(m1),close(m1)]`.",
+      "falsifier": "An omitted or duplicate release.",
+      "observerChallenge": {
+        "alternative": "An omitted or duplicate release.",
+        "observation": "Open successfully once and close once. Both return normally with trace `[create(m1),close(m1)]`.",
+        "independentControl": "Open successfully once and close once. A successfully acquired manager must be released."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J07.4",
+      "role": "Challenge",
+      "basis": "The paging base marks the reader initialized before acquisition. Its close resets that state, making a second open possible.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, open2=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.IllegalStateException]"
+        },
+        "fix": {
+          "return": "[create#1 threw e, open=org.springframework.batch.infrastructure.item.ItemStreamException>e, close=ok, create(m2), open2=ok, close(m2), close2=ok]"
+        }
+      },
+      "domain": "After the failed open and cleanup in the variation, retry open on the same reader with the factory now succeeding, then close if opened.",
+      "statement": "Parent retry fails with `ItemStreamException` caused by `IllegalStateException` before a second factory call → merge acquires and closes `m2` exactly once on attempt two.",
+      "falsifier": "Parent can reopen, or merge returns normally from cleanup but rejects the next open.",
+      "observerChallenge": {
+        "alternative": "Parent can reopen, or merge returns normally from cleanup but rejects the next open.",
+        "observation": "After the failed open and cleanup in the variation, retry open on the same reader with the factory now succeeding, then close if opened. Parent retry fails with `ItemStreamException` caused by `IllegalStateException` before a second factory call → merge acquires and closes `m2` exactly once on attempt two.",
+        "independentControl": "J07.3 — Open successfully once and close once. A successfully acquired manager must be released."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "J07.5",
+      "role": "Remaining defect",
+      "basis": "The first acquisition has already been released. A throwing factory cannot assign a successor, and the previously closed reference is still held by the reader.",
+      "deployment": "pins",
+      "control": "J07.3",
+      "expected": {
+        "parent": {
+          "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+        },
+        "fix": {
+          "return": "[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]"
+        }
+      },
+      "domain": "Open successfully and close. On the same initialized reader fail acquisition two with e, then call close again. Both manager proxies accept and record every close.",
+      "statement": "Predict that both revisions close m1 a second time after the failed reopen. No second manager is acquired. The second open must report e as its cause.",
+      "falsifier": "The reader avoids the second close, closes a different manager, loses e or fails the first lifecycle. No inference about a real provider’s reaction to repeated close.",
+      "observerChallenge": {
+        "alternative": "The reader avoids the second close, closes a different manager, loses e or fails the first lifecycle. No inference about a real provider’s reaction to repeated close.",
+        "observation": "Open successfully and close. On the same initialized reader fail acquisition two with e, then call close again. Both manager proxies accept and record every close. Predict that both revisions close m1 a second time after the failed reopen. No second manager is acquired. The second open must report e as its cause.",
+        "independentControl": "J07.3 — Open successfully once and close once. A successfully acquired manager must be released."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [
+    "After closing a manager successfully and then failing to acquire another, may cleanup call close again on the previously released manager? J07.5 distinguishes a permitted repeat from an ownership defect."
+  ],
+  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219."
+}

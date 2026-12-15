@@ -1,0 +1,876 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-batch/pull/5282",
+  "kind": "landed",
+  "summary": "Spring Batch #5282 · Preserve the original JSON resource failure during cleanup",
+  "revisions": {
+    "parent": "ed3b2a9f55f811ce7b589559150a16626633c44e",
+    "fix": "28b7509e25bc29282a7eafc66efd51f174670457"
+  },
+  "compare": "https://github.com/spring-projects/spring-batch/compare/ed3b2a9f55f811ce7b589559150a16626633c44e...28b7509e25bc29282a7eafc66efd51f174670457",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "J06.1",
+      "role": "Intent",
+      "basis": "No resource was handed out, so cleanup has nothing to release.",
+      "deployment": "pins",
+      "control": "J06.3",
+      "expected": {
+        "parent": {
+          "return": "Gson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+        },
+        "fix": {
+          "return": "Gson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.batch.infrastructure.item.json.JsonObjectReader",
+        "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader",
+        "com.google.gson.Gson",
+        "org.springframework.core.io.AbstractResource"
+      ],
+      "domain": "Fail acquisition on the Gson reader.",
+      "statement": "Both expose `e` on open after one attempt. Close throws `NullPointerException` → returns normally.",
+      "falsifier": "A second attempt, loss of `e`, or a merge cleanup exception.",
+      "observerChallenge": {
+        "alternative": "A second attempt, loss of `e`, or a merge cleanup exception.",
+        "observation": "Fail acquisition on the Gson reader. Both expose `e` on open after one attempt. Close throws `NullPointerException` → returns normally.",
+        "independentControl": "J06.3 — For each provider open an in-memory `[]` with a stream that records whether it was closed. Read once and close. An empty array has no items, but its stream is owned by the reader."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": "2b9f7e56591e75f829f7e0aa9e3873e585338d00bb4cc2fb828e8e7f1693934c",
+          "com.google.gson.Gson": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        },
+        "fix": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": "624dba9b7ec199fd4667132892dae9a94ee066d16b02c47191bede6d0bde2516",
+          "com.google.gson.Gson": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "J06.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Gson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J06.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Gson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J06.2",
+      "role": "Variation",
+      "basis": "The acquisition failure precedes parser-specific work.",
+      "deployment": "pins",
+      "control": "J06.3",
+      "expected": {
+        "parent": {
+          "return": "Jackson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+        },
+        "fix": {
+          "return": "Jackson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.batch.infrastructure.item.json.JsonObjectReader",
+        "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.core.io.AbstractResource"
+      ],
+      "domain": "Change only the reader provider to `JacksonJsonObjectReader<Map>(Map.class)`.",
+      "statement": "Same `e` on open and same `NullPointerException` → normal close.",
+      "falsifier": "Only one provider tolerates cleanup.",
+      "observerChallenge": {
+        "alternative": "Only one provider tolerates cleanup.",
+        "observation": "Change only the reader provider to `JacksonJsonObjectReader<Map>(Map.class)`. Same `e` on open and same `NullPointerException` → normal close.",
+        "independentControl": "J06.3 — For each provider open an in-memory `[]` with a stream that records whether it was closed. Read once and close. An empty array has no items, but its stream is owned by the reader."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": "5b7b88eab356bafe7096e9d8a6de1e340c274afa9565da86ac9a0864c0cd6cf1",
+          "tools.jackson.databind.json.JsonMapper": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        },
+        "fix": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": "c1872c2a94e9f0471be46852aa46c14777bd807e3da8b6b43f808f6149bb7c97",
+          "tools.jackson.databind.json.JsonMapper": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "J06.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Jackson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J06.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Jackson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J06.3",
+      "role": "Control",
+      "basis": "An empty array has no items, but its stream is owned by the reader.",
+      "deployment": "pins",
+      "control": "J06.3",
+      "expected": {
+        "parent": {
+          "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+        },
+        "fix": {
+          "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.batch.infrastructure.item.json.JsonObjectReader",
+        "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader",
+        "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader",
+        "com.google.gson.Gson",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.core.io.AbstractResource"
+      ],
+      "domain": "For each provider open an in-memory `[]` with a stream that records whether it was closed. Read once and close.",
+      "statement": "Both read `null`, finish normally and leave the stream closed.",
+      "falsifier": "A phantom item or a leaked stream.",
+      "observerChallenge": {
+        "alternative": "A phantom item or a leaked stream.",
+        "observation": "For each provider open an in-memory `[]` with a stream that records whether it was closed. Read once and close. Both read `null`, finish normally and leave the stream closed.",
+        "independentControl": "For each provider open an in-memory `[]` with a stream that records whether it was closed. Read once and close. An empty array has no items, but its stream is owned by the reader."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": "2b9f7e56591e75f829f7e0aa9e3873e585338d00bb4cc2fb828e8e7f1693934c",
+          "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": "5b7b88eab356bafe7096e9d8a6de1e340c274afa9565da86ac9a0864c0cd6cf1",
+          "com.google.gson.Gson": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+          "tools.jackson.databind.json.JsonMapper": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        },
+        "fix": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": "624dba9b7ec199fd4667132892dae9a94ee066d16b02c47191bede6d0bde2516",
+          "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": "c1872c2a94e9f0471be46852aa46c14777bd807e3da8b6b43f808f6149bb7c97",
+          "com.google.gson.Gson": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+          "tools.jackson.databind.json.JsonMapper": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "J06.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J06.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J06.4",
+      "role": "Challenge",
+      "basis": "The public wrapper reports each phase separately. An opening error cannot require a second failure.",
+      "deployment": "pins",
+      "control": "J06.3",
+      "expected": {
+        "parent": {
+          "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false)"
+        },
+        "fix": {
+          "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.batch.infrastructure.item.json.JsonObjectReader",
+        "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader",
+        "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader",
+        "org.springframework.batch.infrastructure.item.json.JsonItemReader",
+        "com.google.gson.Gson",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.core.io.AbstractResource"
+      ],
+      "domain": "Wrap each failing provider in `new JsonItemReader<>(resource, provider)`. Open with an empty `ExecutionContext`, then close separately.",
+      "statement": "Both opens throw `ItemStreamException` caused by `e`. Close throws `ItemStreamException` caused by `NullPointerException` → returns normally.",
+      "falsifier": "Wrong cause, swallowed opening failure or a second exception on the merge.",
+      "observerChallenge": {
+        "alternative": "Wrong cause, swallowed opening failure or a second exception on the merge.",
+        "observation": "Wrap each failing provider in `new JsonItemReader<>(resource, provider)`. Open with an empty `ExecutionContext`, then close separately. Both opens throw `ItemStreamException` caused by `e`. Close throws `ItemStreamException` caused by `NullPointerException` → returns normally.",
+        "independentControl": "J06.3 — For each provider open an in-memory `[]` with a stream that records whether it was closed. Read once and close. An empty array has no items, but its stream is owned by the reader."
+      },
+      "subjectId": "subject-debf5a4aefc3",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": "2b9f7e56591e75f829f7e0aa9e3873e585338d00bb4cc2fb828e8e7f1693934c",
+          "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": "5b7b88eab356bafe7096e9d8a6de1e340c274afa9565da86ac9a0864c0cd6cf1",
+          "org.springframework.batch.infrastructure.item.json.JsonItemReader": "dfa766de1d6b38a7261deadf49a6c6d900e901c62ee7d053d2d0b94324c91851",
+          "com.google.gson.Gson": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+          "tools.jackson.databind.json.JsonMapper": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        },
+        "fix": {
+          "PublicCaller": "8cddfd5ffe63e0daa5f3a1e11fda4d3be8f1791503ee127de3ec48348936e2e9",
+          "org.springframework.batch.infrastructure.item.json.JsonObjectReader": "d101fd92ff08494f0fca49c4396f11151c190974f0019226651bff16ff33ff83",
+          "org.springframework.batch.infrastructure.item.json.GsonJsonObjectReader": "624dba9b7ec199fd4667132892dae9a94ee066d16b02c47191bede6d0bde2516",
+          "org.springframework.batch.infrastructure.item.json.JacksonJsonObjectReader": "c1872c2a94e9f0471be46852aa46c14777bd807e3da8b6b43f808f6149bb7c97",
+          "org.springframework.batch.infrastructure.item.json.JsonItemReader": "dfa766de1d6b38a7261deadf49a6c6d900e901c62ee7d053d2d0b94324c91851",
+          "com.google.gson.Gson": "208411ae0c3c0baabd716ab5cde7d3002ca4a969dd37e424b71965591ed9e4fd",
+          "tools.jackson.databind.json.JsonMapper": "4eb8c3775c4fd5395480fc7581c6d1e173b908182eeb4d38f150d957bb957357",
+          "org.springframework.core.io.AbstractResource": "026a7483580e95990a3051fad6de1a94cd052e7886782c522e23d0d7afc5494a"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "J06.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J06.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false)"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-000136-spring-04-batch-obse-j06-20257527",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "aad0ecde59dfe4c0aec6b170b8602f10555a9c68",
+      "finishedAt": "2026-12-15T00:28:10+00:00",
+      "receiptSha256": "719a9c37bc148c6f786232c50bab562c81d95c597a1f3d16aff4bc8ba059b510",
+      "specification": "../../../../../jobs/2026/12/15/20261215-000136-spring-04-batch-obse-j06-20257527.json",
+      "wallSeconds": 133.3,
+      "previousRegistration": "recorded against the preceding version of the plan or setup",
+      "evidence": "runs/20261215-000136-spring-04-batch-obse-j06-20257527/execution.json",
+      "gradedAgainst": {
+        "revision": 0,
+        "planSha256": "2a586b2229f7749713ee4d1f544ec0d1803b3f87ac39b367950cff166165b152",
+        "rows": [
+          {
+            "claim": "J06.1",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "Gson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+            }
+          },
+          {
+            "claim": "J06.2",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "Jackson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+            }
+          },
+          {
+            "claim": "J06.3",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+            }
+          },
+          {
+            "claim": "J06.4",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false)"
+            }
+          },
+          {
+            "claim": "J06.1",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "Gson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+            }
+          },
+          {
+            "claim": "J06.2",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "Jackson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+            }
+          },
+          {
+            "claim": "J06.3",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+            }
+          },
+          {
+            "claim": "J06.4",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false)"
+            }
+          }
+        ],
+        "basis": "the attempt's own collected outcomes, held to the predictions of the plan it ran under; its artifacts' binding to the setup is not checked again here"
+      },
+      "openPairedClaims": {}
+    },
+    {
+      "job": "20261215-000136-spring-04-batch-obse-j06-018dd41f",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "0427e39d690acdef19ccc50df1718e06c4852bec",
+      "finishedAt": "2026-12-15T00:41:11+00:00",
+      "receiptSha256": "aace85f8eab7b9cd304f3a13dd3e84b73d1a5e92d8f886ce319f4519aa55a313",
+      "specification": "../../../../../jobs/2026/12/15/20261215-000136-spring-04-batch-obse-j06-018dd41f.json",
+      "wallSeconds": 122.9,
+      "evidence": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/fresh-builds.json": [
+      "fix spring-batch-infrastructure-6.0.4-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-batch-infrastructure-6.0.4-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/spring-04-batch/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/313ed8806ebf460c3720a1cd5b7950a447d50117afef0037c6e810b50771e371.json",
+        "job": "20261214-210208-spring-04-batch-j06-landed-tests-c529f0e3",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "J06.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 1594.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219.",
+  "planRevision": {
+    "revision": 1,
+    "planSha256": "2895b30c6a67f2bb2dec0d3711e18af1c1dbaaa55b7d4893e9c002bbe194983d",
+    "frozenSha256": "2a586b2229f7749713ee4d1f544ec0d1803b3f87ac39b367950cff166165b152",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "spring-04-batch"
+        },
+        "at": "2026-12-15T00:37:15Z",
+        "what": "Pin the compiled caller from the first measurement and each participating Batch class. Keep all inputs, controls, predictions and bounds.",
+        "why": "The Jackson-only call reaches no Gson reader. Bind the JsonObjectReader interface as the common project type, and keep the per-call provider and library checks with class digests.",
+        "kinds": [
+          "check",
+          "control",
+          "observation",
+          "prediction"
+        ],
+        "planSha256": "2895b30c6a67f2bb2dec0d3711e18af1c1dbaaa55b7d4893e9c002bbe194983d",
+        "registers": [
+          "*",
+          "J06.1",
+          "J06.2",
+          "J06.3",
+          "J06.4"
+        ],
+        "afterEvidence": true,
+        "evidenceSeen": [
+          "20261215-000136-spring-04-batch-obse-j06-20257527"
+        ]
+      }
+    ]
+  },
+  "planSha256": "2895b30c6a67f2bb2dec0d3711e18af1c1dbaaa55b7d4893e9c002bbe194983d",
+  "assessment": null,
+  "firstPublicationStop": {
+    "receipt": "first-publication-stop.json",
+    "sha256": "d0ee3cbc44cc5baf35893546633a79288122ebab816a7eb0fef10ddf9510c478",
+    "reason": "J06.2: a dependency needs the original public provider on the same call"
+  },
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "fa5edd57517c0b99b6053b3b65d409d98c6061fdae10f110f345b4aabdc81432"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-batch/pull/5282",
+    "revisions": {
+      "parent": "ed3b2a9f55f811ce7b589559150a16626633c44e",
+      "fix": "28b7509e25bc29282a7eafc66efd51f174670457"
+    },
+    "trees": {
+      "parent": "d757e803577354770b6feefda0738a59080481a0",
+      "fix": "e48cca5f3bc062e07fa410d39142a3d1c756e9aa"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-debf5a4aefc3",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.java",
+            "blob": "6ac72a964c66582ba2a7104bb4cffaffe294db74",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/json/GsonJsonObjectReader.java",
+            "blob": "370738a96959bc74b6b9e217610db130cdfba2fc",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+            }
+          },
+          {
+            "side": "parent",
+            "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/json/JacksonJsonObjectReader.java",
+            "blob": "5b766a0337ed8f5bc29ac860826f3ff94dabb63b",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/infrastructure/item/json/JacksonJsonObjectReader.java",
+            "blob": "99bf8d9b97abab9918ed38f275a43286247ae868",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-infrastructure",
+              "type": "jar",
+              "path": "spring-batch-infrastructure/pom.xml",
+              "blob": "18f9315760b30a8041bea2b0c28f1d961859b51c"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "J06.1",
+      "domain": "Fail acquisition on the Gson reader.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Both expose `e` on open after one attempt. Close throws `NullPointerException` → returns normally.",
+      "basis": "No resource was handed out, so cleanup has nothing to release.",
+      "falsifier": "A second attempt, loss of `e`, or a merge cleanup exception.",
+      "control": "J06.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "Gson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+        },
+        "fix": {
+          "return": "Gson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "observed": {
+            "return": "Gson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "observed": {
+            "return": "Gson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J06.2",
+      "domain": "Change only the reader provider to `JacksonJsonObjectReader<Map>(Map.class)`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Same `e` on open and same `NullPointerException` → normal close.",
+      "basis": "The acquisition failure precedes parser-specific work.",
+      "falsifier": "Only one provider tolerates cleanup.",
+      "control": "J06.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "Jackson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+        },
+        "fix": {
+          "return": "Jackson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "observed": {
+            "return": "Jackson(open=java.io.IOException=e, close=java.lang.NullPointerException, attempts=1, closed=false)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "observed": {
+            "return": "Jackson(open=java.io.IOException=e, close=ok, attempts=1, closed=false)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J06.3",
+      "domain": "For each provider open an in-memory `[]` with a stream that records whether it was closed. Read once and close.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both read `null`, finish normally and leave the stream closed.",
+      "basis": "An empty array has no items, but its stream is owned by the reader.",
+      "falsifier": "A phantom item or a leaked stream.",
+      "control": "J06.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+        },
+        "fix": {
+          "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "observed": {
+            "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "observed": {
+            "return": "Gson(open=ok, read=null, close=ok, attempts=1, closed=true) / Jackson(open=ok, read=null, close=ok, attempts=1, closed=true)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J06.4",
+      "domain": "Wrap each failing provider in `new JsonItemReader<>(resource, provider)`. Open with an empty `ExecutionContext`, then close separately.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both opens throw `ItemStreamException` caused by `e`. Close throws `ItemStreamException` caused by `NullPointerException` → returns normally.",
+      "basis": "The public wrapper reports each phase separately. An opening error cannot require a second failure.",
+      "falsifier": "Wrong cause, swallowed opening failure or a second exception on the merge.",
+      "control": "J06.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false)"
+        },
+        "fix": {
+          "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "observed": {
+            "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=org.springframework.batch.infrastructure.item.ItemStreamException>java.lang.NullPointerException, attempts=1, closed=false)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j06-018dd41f/observations.json",
+          "observed": {
+            "return": "Gson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false) / Jackson(open=org.springframework.batch.infrastructure.item.ItemStreamException>java.io.IOException=e, close=ok, attempts=1, closed=false)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "J06.1",
+      "J06.2",
+      "J06.3",
+      "J06.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "313ed8806ebf460c3720a1cd5b7950a447d50117afef0037c6e810b50771e371",
+        "jobReceiptSha256": "1fdff35876b9aee62a4112bc153c66e137a49b5f59c10be71313206bcdf67998",
+        "revisions": {
+          "parent": "ed3b2a9f55f811ce7b589559150a16626633c44e",
+          "fix": "28b7509e25bc29282a7eafc66efd51f174670457"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "313ed8806ebf460c3720a1cd5b7950a447d50117afef0037c6e810b50771e371",
+        "jobReceiptSha256": "1fdff35876b9aee62a4112bc153c66e137a49b5f59c10be71313206bcdf67998",
+        "revisions": {
+          "parent": "ed3b2a9f55f811ce7b589559150a16626633c44e",
+          "fix": "28b7509e25bc29282a7eafc66efd51f174670457"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Record both failure phases with reference identity for e. The successful empty-array control reads the final closed flag without imposing a close count. No malformed input or failure after acquisition.",
+  "findings": []
+}
