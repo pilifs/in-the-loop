@@ -10,11 +10,11 @@ from pathlib import Path
 import json
 import subprocess
 
-ALLOWED_ROOT_DIRS = frozenset({"examples", "jobs", "lib", "llm-dlc", "verification"})
+ALLOWED_ROOT_DIRS = frozenset({"examples", "itl", "jobs", "lib", "llm-dlc", "verification"})
 
 
 def stray_root_folders(repo: Path) -> list[str]:
-    """Warn on unignored non-dot top-level directories outside the repository's five parts (VF-125)."""
+    """Warn on unignored non-dot top-level directories outside the repository's declared layout (VF-125)."""
     if not repo.is_dir():
         return []
     candidates = sorted(p.name for p in repo.iterdir()
