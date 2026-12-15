@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-u06-u10-json-conversion
-revision: 2
-definitionSha256: 315d6fc2dce64a21e708cc53dfc534aa5d560c346a6c0637e06746478d1a0236
-predecessor: 4fda1c063dc20d63f704743e1f95a42797bc672d1e7f9ed10fafeed35442c1b1
+revision: 3
+definitionSha256: 221370682efb9fc9505358df60a6e12c06765a0074a11d6a6bf936b687511747
+predecessor: 315d6fc2dce64a21e708cc53dfc534aa5d560c346a6c0637e06746478d1a0236
 recordKind: runnable
 ---
 
@@ -222,9 +222,9 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
       "copyPath": "llm-dlc/loops/boot-u06-u10-json-conversion.md",
       "kind": "legacy-import"
     },
-    "predecessor": "4fda1c063dc20d63f704743e1f95a42797bc672d1e7f9ed10fafeed35442c1b1",
+    "predecessor": "315d6fc2dce64a21e708cc53dfc534aa5d560c346a6c0637e06746478d1a0236",
     "queueName": "boot-u06-u10-json-conversion",
-    "revision": 2
+    "revision": 3
   },
   "members": {},
   "prompts": {
@@ -277,12 +277,12 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
         },
         "session": {
           "bindingPoint": "phase-start",
-          "rule": "previous",
+          "rule": "new",
           "scope": {
-            "client": "codex",
+            "client": "claude",
             "kind": "pull-requests"
           },
-          "value": "previous"
+          "value": "new"
         }
       },
       "generate": {
@@ -355,11 +355,11 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
     "launchArgs": {},
     "origins": {
       "aimsToUnblock": "built-in",
-      "client": "kind pull-requests",
+      "client": "amended",
       "continue": "built-in",
       "cycles": "built-in",
       "earlySetup": "amended",
-      "effort": "kind pull-requests",
+      "effort": "amended",
       "first": "built-in",
       "generate": "entry",
       "generateClient": "kind pull-requests",
@@ -373,7 +373,7 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
       "holdAfter": "built-in",
       "kind": "entry",
       "memory": "built-in",
-      "model": "kind pull-requests",
+      "model": "amended",
       "prompt": "kind pull-requests",
       "proofMode": "built-in",
       "review": "built-in",
@@ -385,7 +385,7 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
       "reviewFirst": "built-in",
       "reviewHandover": "built-in",
       "reviewSession": "built-in",
-      "session": "kind pull-requests",
+      "session": "amended",
       "setup": "kind pull-requests",
       "setupClient": "built-in",
       "setupContinue": "built-in",
@@ -395,15 +395,15 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
     },
     "phases": {
       "domain": {
-        "client": "codex",
-        "effort": "max",
+        "client": "claude",
+        "effort": "xhigh",
         "enabled": true,
         "handover": "compact",
         "handoverCompactAt": "450k",
-        "model": "gpt-6.3-astra",
+        "model": "claude-fable-5-2",
         "prompt": "aspirational",
         "proofMode": "as-briefed",
-        "session": "previous"
+        "session": "new"
       },
       "generate": {
         "client": "codex",
@@ -453,8 +453,8 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-u06-u10-json-conversion` · **Revision:** `2` · **Record kind:** `runnable`
-- **Definition SHA-256:** `315d6fc2dce64a21e708cc53dfc534aa5d560c346a6c0637e06746478d1a0236` · **Predecessor:** `4fda1c063dc20d63f704743e1f95a42797bc672d1e7f9ed10fafeed35442c1b1`
+- **Brief ID:** `boot-u06-u10-json-conversion` · **Revision:** `3` · **Record kind:** `runnable`
+- **Definition SHA-256:** `221370682efb9fc9505358df60a6e12c06765a0074a11d6a6bf936b687511747` · **Predecessor:** `315d6fc2dce64a21e708cc53dfc534aa5d560c346a6c0637e06746478d1a0236`
 
 ### Runs and Results
 
@@ -477,6 +477,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-15T06:11:08Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Record the previous settings before the reviewed update |
 | 2026-12-15T06:11:08Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.artifacts.enabled, settings.execution.earlySetup, settings.origins.earlySetup | The user enabled early setup for the remaining briefs that support it |
+| 2026-12-15T09:29:36Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.rule, runtimeRules.phases.domain.session.scope.client, runtimeRules.phases.domain.session.value, settings… | The user moved the remaining Boot U briefs' domain work to Claude Fable 5.2 at xhigh after boot-u01's Codex filter stop (VF-061). U06 starts… |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -492,6 +493,10 @@ Not yet executed.
     "ev-f315029de2f10131": {
       "at": "2026-12-15T06:11:08Z",
       "kind": "created"
+    },
+    "ev-f867945d210ad02f": {
+      "at": "2026-12-15T09:29:36Z",
+      "kind": "settings-change"
     }
   },
   "briefId": "boot-u06-u10-json-conversion",
@@ -546,9 +551,91 @@ Not yet executed.
       "priorDefinitionSha256": "4fda1c063dc20d63f704743e1f95a42797bc672d1e7f9ed10fafeed35442c1b1",
       "priorRevision": 1,
       "reason": "The user enabled early setup for the remaining briefs that support it"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "runtimeRules.phases.domain.session.rule",
+        "runtimeRules.phases.domain.session.scope.client",
+        "runtimeRules.phases.domain.session.value",
+        "settings.origins.client",
+        "settings.origins.effort",
+        "settings.origins.model",
+        "settings.origins.session",
+        "settings.phases.domain.client",
+        "settings.phases.domain.effort",
+        "settings.phases.domain.model",
+        "settings.phases.domain.session"
+      ],
+      "at": "2026-12-15T09:29:36Z",
+      "changes": [
+        {
+          "after": "new",
+          "before": "previous",
+          "field": "runtimeRules.phases.domain.session.rule"
+        },
+        {
+          "after": "claude",
+          "before": "codex",
+          "field": "runtimeRules.phases.domain.session.scope.client"
+        },
+        {
+          "after": "new",
+          "before": "previous",
+          "field": "runtimeRules.phases.domain.session.value"
+        },
+        {
+          "after": "amended",
+          "before": "kind pull-requests",
+          "field": "settings.origins.client"
+        },
+        {
+          "after": "amended",
+          "before": "kind pull-requests",
+          "field": "settings.origins.effort"
+        },
+        {
+          "after": "amended",
+          "before": "kind pull-requests",
+          "field": "settings.origins.model"
+        },
+        {
+          "after": "amended",
+          "before": "kind pull-requests",
+          "field": "settings.origins.session"
+        },
+        {
+          "after": "claude",
+          "before": "codex",
+          "field": "settings.phases.domain.client"
+        },
+        {
+          "after": "xhigh",
+          "before": "max",
+          "field": "settings.phases.domain.effort"
+        },
+        {
+          "after": "claude-fable-5-2",
+          "before": "gpt-6.3-astra",
+          "field": "settings.phases.domain.model"
+        },
+        {
+          "after": "new",
+          "before": "previous",
+          "field": "settings.phases.domain.session"
+        }
+      ],
+      "eventId": "ev-f867945d210ad02f",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "221370682efb9fc9505358df60a6e12c06765a0074a11d6a6bf936b687511747",
+      "newRevision": 3,
+      "priorDefinitionSha256": "315d6fc2dce64a21e708cc53dfc534aa5d560c346a6c0637e06746478d1a0236",
+      "priorRevision": 2,
+      "reason": "The user moved the remaining Boot U briefs' domain work to Claude Fable 5.2 at xhigh after boot-u01's Codex filter stop (VF-061). U06 starts a fresh Fable session that the later Boot briefs continue."
     }
   ],
-  "definitionSha256": "315d6fc2dce64a21e708cc53dfc534aa5d560c346a6c0637e06746478d1a0236",
+  "definitionSha256": "221370682efb9fc9505358df60a6e12c06765a0074a11d6a6bf936b687511747",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
