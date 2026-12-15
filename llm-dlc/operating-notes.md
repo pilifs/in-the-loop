@@ -812,6 +812,8 @@ private archive.
 
 ## What a review found reaches the register's candidates by itself
 
+Use the [confirmation procedure](finding-confirmation.md) for a Refuted claim, including a matched prediction of a remaining defect. On initial and resumed domain turns inspect the visible case with `review_candidates.py worklist --case FOLDER --prepare --json`. A narrower follow-up may omit an earlier observation. Registration, a matched prediction and a completed investigation each answer a different question. A failed control needs diagnosis before attributing a defect. Preserve the proof, use a local preview, and include its path in the handoff. Late evidence appears on the worklist. Check every field in the frozen request for public Git before using `record`. Filing choices remain the user's.
+
 Nobody carries a review's finding to the register by hand. Publication writes what a review found into its record, a
 landing renders [`verification/review-candidates.md`](../verification/review-candidates.md) from every published
 review and commits it alone when it changed ("Bring the review candidates up to the landed reviews"; the landing's

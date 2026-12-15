@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from viewer_snapshot import snapshot_evidence as evidence
 from viewer_snapshot.snapshot_inventory import Audit
-from viewer_export import wire
+from viewer_export import readers, wire
 import review_findings
 
 
@@ -106,14 +106,110 @@ class Evidence(unittest.TestCase):
         }
         audit = collect(docs)
         report = audit.details["findings"]
-        self.assertEqual(report["confirmed"], [cited])
+        self.assertEqual(report["confirmed"], [])
+        self.assertEqual(report["legacy"], [])
+        self.assertEqual(report["publicHistory"], [])
         self.assertEqual(report["citationsWithoutClassification"], [cited])
         self.assertEqual(report["stale"], [stale])
+        from unittest import mock
+        import finding_confirmation
+        with mock.patch.object(finding_confirmation, "PUBLIC_HISTORY", frozenset([stale])):
+            historical = collect(docs).rows["issue", stale]["data"]
+            self.assertIsNotNone(historical["pr"])
+            self.assertEqual((historical["statement"], historical["why"], historical["publicStatus"]), ("", None, "stale"))
         self.assertEqual(report["orphanDecisions"], [orphan])
         self.assertEqual(audit.rows["issue", pending]["data"]["publicStatus"], "candidate")
         self.assertNotIn(("site-copy", "home.main"), audit.rows)
         self.assertEqual(audit.details["siteCopy"]["drafts"], ["home.main"])
         self.assertEqual(audit.details["siteCopy"]["placeholders"], {"home.main": 2})
+
+    def test_register_mentions_and_unrelated_assessments_cannot_promote_unreviewed_claims(self):
+        doc = review()
+        doc["claims"] = [dict(id="q" + str(i), role="Remaining defect", statement="Hidden pending statement",
+                              sides={s: {"observed": s, "conclusion": "matched"} for s in ("parent", "fix")})
+                         for i in range(6)]
+        ids = [r["id"] for r in review_findings.findings(doc)]
+        classes = ("intended", "regression", "left-in-place", "artefact", "question")
+        decisions = {k: {"classification": v, "why": "legacy interpretation"} for k, v in zip(ids, classes)}
+        docs = {PR + "review.json": doc, PR + "comparison.json": {"submittedAt": "2026-12-01"},
+                evidence.candidates.DECISIONS: {"schema": "review-candidates/v1", "decisions": decisions},
+                evidence.candidates.REGISTER_PAGE: "### VF-065 register\n#### Entries\n**1. Cases** " + " ".join(ids)}
+        audit = collect(docs)
+        self.assertEqual(audit.details["findings"]["legacy"], sorted(ids[1:3]))
+        self.assertEqual(audit.details["findings"]["confirmed"], [])
+        self.assertNotIn("Hidden pending", wire.canonical_json(audit.rows["issue", ids[-1]]))
+        self.assertEqual(audit.rows["issue", ids[0]]["data"]["statement"], "")
+        docs[PR + "narrow/review.json"] = review()
+        docs[PR + "narrow/comparison.json"] = {"submittedAt": "2026-12-02"}
+        fresh = collect(docs).details["findings"]
+        self.assertEqual((fresh["confirmed"], fresh["legacy"], fresh["superseded"]), ([], [], sorted(ids)))
+
+    def test_evidence_is_relative_to_its_owner_and_requires_a_pinned_regular_file(self):
+        doc = review()
+        base = PR + "assessments/new/"
+        sides = doc["claims"][0]["sides"]
+        doc["claims"][0].update(role="Remaining defect")
+        for side in ("parent", "fix"):
+            sides[side] = {"receipt": "../../runs/shared.json", "observed": side, "conclusion": "matched"}
+        docs = {base + "review.json": doc, PR + "runs/shared.json": {"a": 1}}
+        def links():
+            rows, _, notes = readers.read_issues(Pin(docs))
+            return rows[0][1]["links"]["evidence"], notes
+        self.assertEqual(links(), (PR + "runs/shared.json", []))
+        sides["fix"]["receipt"] = "verification/experiments/result.json"
+        docs[sides["fix"]["receipt"]] = {"ok": True}
+        self.assertEqual(links(), ("verification/experiments/result.json", []))
+        for bad in ("runs/missing.json", "../../../../../.state/file.json", "/host/receipt.json",
+                    "https://example.org/receipt.json"):
+            sides["fix"]["receipt"] = bad
+            link, notes = links()
+            self.assertEqual(link, PR + "runs/shared.json")
+            self.assertEqual(len(notes), 1)
+        del docs[PR + "runs/shared.json"]
+        self.assertIsNone(links()[0])
+        # Missing receipt downgrades an assessment and clears its positive summary.
+        from viewer_export import finding_records
+        sample_row = {
+            "id": review_findings.findings(doc)[0]["id"],
+            "review": base + "review.json",
+            "evidence": {"parent": "../../runs/shared.json", "fix": "../../runs/shared.json"},
+            "role": "Remaining defect",
+            "kind": "remaining-defect",
+            "polarity": "matched-defect",
+            "expected": {},
+            "choice": "pending",
+            "confirmation": {
+                "title": "t", "summary": "Positive claim", "scope": "s", "date": "2026-12-14",
+                "lastTested": "2026-12-13", "review": "reviewed", "interpretation": "breach",
+                "surface": "public-api", "impact": "demonstrated", "origin": "introduced",
+                "upstream": "unchecked", "action": "hold", "obligation": "o", "control": "c",
+                "issues": [], "fixes": [], "public": True,
+                "checks": [{"target": "merge", "result": "reproduced", "detail": "d", "evidence": PR + "runs/shared.json"}],
+            },
+            "decision": {"assessments": [{"proposal": {"date": "2026-12-14", "summary": "Positive claim", "public": True}}]},
+        }
+        primary, other = sample_row["id"], "RC-1234567890"
+        members = [primary, other]
+        sample_row["confirmation"].update(primary=primary, members=members)
+        downgraded = finding_records.public_assessment(
+            sample_row, {"parent": None, "fix": None}, set(members), finding_records.Inputs(), None
+        )
+        self.assertEqual(downgraded["status"], "unresolved")
+        self.assertEqual(downgraded["review"], "needs-review")
+        self.assertEqual(downgraded["summary"], "Evidence changed. The earlier decision needs review.")
+        # Both public witnesses must still agree about their group. The viewer
+        # can count the surviving witness even when the primary lost its evidence.
+        receipts = dict.fromkeys(("parent", "fix"), PR + "runs/other.json")
+        sibling = dict(sample_row, id=other, evidence=receipts)
+        active = finding_records.public_assessment(sibling, receipts, set(members), finding_records.Inputs(), None)
+        self.assertEqual(active["status"], "external")
+        for result in (downgraded, active):
+            self.assertEqual((result["primary"], result["members"]), (primary, members))
+        # Actual removal takes precedence over retaining the primary alias.
+        private = finding_records.public_assessment(sibling, receipts, {other}, finding_records.Inputs(), None)
+        self.assertEqual((private["primary"], private["members"], private["status"]),
+                         (other, [other], "unresolved"))
+        self.assertNotIn(primary, wire.canonical_json(private))
 
     def test_prefix_collision_stops_ambiguous_identity(self):
         docs = {PR + suffix + "/review.json": {**review(), "url": "https://github.com/acme/demo/commit/"

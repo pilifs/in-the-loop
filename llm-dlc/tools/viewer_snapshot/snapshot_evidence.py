@@ -7,7 +7,8 @@ import posixpath
 import re
 import tempfile
 
-from viewer_export import readers, wire
+from viewer_export import readers, wire, finding_records
+import finding_confirmation
 import review_candidates as candidates
 
 INDEX = "examples/index.json"
@@ -209,7 +210,7 @@ def _changes(pin, audit, sources, reviews, details):
                                   assessments=assessments, submissionOrderDifferences=order_differences))
 
 
-def _issues(pin, audit, sources, reviews, raw):
+def _issues(git, pin, audit, sources, reviews, raw, finding_assessments):
     # A calls review_candidates.joined on a scratch tree of just these pinned blobs.
     # The register is also needed independently to account for unclassified citations.
     refs = []
@@ -222,7 +223,20 @@ def _issues(pin, audit, sources, reviews, raw):
             elif reviews:
                 audit.partial("issue", f"missing {path}")
         refs.append(audit.input("issue", path, blob, "imported" if blob else "missing", format=fmt))
-    rows, coverage, notes = readers.read_issues(pin)
+    inputs = finding_records.Inputs()
+    rows, coverage, notes = readers.read_issues(
+        pin, evidence_git=git, inputs=inputs, finding_assessments=finding_assessments,
+        session_lookup=lambda sid: audit.rows.get(("session", sid), {}).get("data"))
+    # A report-only edit, control or release receipt can change the public
+    # decision even when both observations in the review are identical.
+    checked = {}
+    checked_paths = sorted(inputs.paths)
+    for start in range(0, len(checked_paths), 64):
+        batch = checked_paths[start:start + 64]
+        bound = git.read_many(sorted(finding_records.regular_paths(git, batch)))
+        for path in batch:
+            checked[path] = audit.input("issue", path, bound.get(path),
+                                        "imported" if path in bound else "missing", format="finding input")
     if coverage == "complete":
         audit.complete("issue")
     for note in notes:
@@ -235,8 +249,8 @@ def _issues(pin, audit, sources, reviews, raw):
         register.write_bytes(raw.get(candidates.REGISTER_PAGE, b""))
         entries = candidates.register_entries(Path(scratch))
     cited = {cid for body in entries.values() for cid in candidates.ID.findall(body)}
-    published = set(candidates.ID.findall(raw.get(candidates.PAGE, b"").decode("utf-8")))
-    published.update(f["id"] for d in reviews.values() for f in d.get("findings", [])
+    recorded = set(candidates.ID.findall(raw.get(candidates.PAGE, b"").decode("utf-8")))
+    recorded.update(f["id"] for d in reviews.values() for f in d.get("findings", [])
                      if isinstance(f, dict) and isinstance(f.get("id"), str))
     joined = dict(rows)
     # Currentness depends on later assessments too, even when they drop the finding.
@@ -249,17 +263,36 @@ def _issues(pin, audit, sources, reviews, raw):
     for path, doc in reviews.items():
         pairs[pair(doc)].extend(sources[path])
     for key, data in rows:
-        audit.row("issue", key, data, refs + pairs[pair(reviews[data["links"]["review"]])])
-    lost = sorted(published - joined.keys())
+        review = inputs.owners[key]
+        evidence = refs + pairs[pair(reviews[review])]
+        latest = (decisions.get(key) or {}).get("assessments") or []
+        if latest:
+            evidence.extend(checked[p] for p in latest[-1]["binding"]["files"] if p in checked)
+            plan = review.removesuffix("review.json") + "plan.json"
+            if plan in checked:
+                evidence.append(checked[plan])
+        projected = data.get("assessment", {})
+        for role in ("discoverySession", "confirmationSession"):
+            if sid := projected.get(role):
+                evidence.extend(audit.provenance.get("session", {}).get(sid, ()))
+        audit.row("issue", key, data, evidence)
+    # A citation or a generated-page anchor proves inventory, never public visibility.
+    known = joined.keys() | inputs.suppressed
+    lost = sorted(recorded - known)
     if lost:
         audit.partial("issue", f"{len(lost)} historical candidates absent from current join")
     audit.detail("findings", {
         "statuses": dict(Counter(d["publicStatus"] for _, d in rows)),
-        "confirmed": sorted(k for k, d in rows if d["current"] and d["publicStatus"] == "registered"),
+        "confirmed": sorted({a["primary"] for _, d in rows if (a := d.get("assessment"))
+                             and a["status"] == "external"}),
+        "legacy": sorted(k for k, d in rows if finding_records.legacy_positive(d)),
+        "publicHistory": sorted(finding_confirmation.PUBLIC_HISTORY & joined.keys()),
+        "suppressed": len(inputs.suppressed),
         "superseded": sorted(k for k, d in rows if d["current"] is False),
         "stale": sorted(k for k, d in rows if d["publicStatus"] == "stale"),
-        "lostCandidates": lost, "orphanDecisions": sorted(decisions.keys() - joined.keys()),
-        "orphanCitations": sorted(cited - joined.keys()), "registerEntries": len(entries),
+        "lostCandidates": lost, "orphanDecisions": sorted(
+            k for k in decisions.keys() - known if not k.startswith("proof-")),
+        "orphanCitations": sorted(cited - known), "registerEntries": len(entries),
         "citationsWithoutClassification": sorted(k for k in cited if not isinstance(decisions.get(k), dict)
                                                   or not decisions[k].get("classification")),
     })
@@ -297,7 +330,7 @@ def _site_copy(git, audit):
                               "notes": notes})
 
 
-def collect(git, audit):
+def collect(git, audit, *, finding_assessments=False):
     """Normalize the seed using pinned source documents, with a private evidence index."""
     pin = _Selected(git)
     projects = set(git.list_paths("verification/projects"))
@@ -430,5 +463,5 @@ def collect(git, audit):
         audit.partial("change", f"{len(orphan)} unindexed example files")
     details = _sidecars(git, audit, sources, references, receipts, digests, schemas, unsupported)
     _changes(pin, audit, sources, reviews, dict(details, orphanEvidence=orphan, unsupported=unsupported))
-    _issues(pin, audit, sources, reviews, raw)
+    _issues(git, pin, audit, sources, reviews, raw, finding_assessments)
     _site_copy(git, audit)

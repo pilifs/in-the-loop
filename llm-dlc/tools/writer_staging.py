@@ -145,7 +145,8 @@ def stage(root, pair):
                         raise WriterError("stored private review differs from its verified inputs")
                 else:
                     bundle.rename(home)
-        return receipt
+        import finding_confirmation
+        return {**receipt, **finding_confirmation.handoff(review)}
 
 
 def requalify(authority, consumer, prior, *, work=None):

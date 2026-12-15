@@ -8,7 +8,7 @@ from typing import Any, Callable, Sequence
 
 from . import ledger_reader
 from . import outbox as _outbox
-from . import readers, coverage_policy
+from . import readers, coverage_policy, finding_records
 from . import store as _store
 from . import wire
 
@@ -60,6 +60,11 @@ class RecordsCycleResult:
         }
 
 
+def check_assessment_mode(seed, enabled):
+    if not enabled and any(r.type == "issue" and "assessment" in r.data for r in seed.rows):
+        raise wire.SeedError("this seed contains finding assessments and requires --finding-assessments")
+
+
 class RecordsEngine:
     """Drives the records lane: seed adoption, ledger scan, checkpoint diffing, runtime refresh, atomic outbox."""
 
@@ -73,6 +78,7 @@ class RecordsEngine:
         traces_state_root: Path | None = None,
         originals_home: Path | None = None,
         allow_dev_only: bool = False,
+        finding_assessments: bool = False,
         home_dir: str | None = None,
     ) -> None:
         self.repo_root = Path(repo_root).resolve()
@@ -86,6 +92,7 @@ class RecordsEngine:
             Path(originals_home) if originals_home is not None else _default_originals_home()
         )
         self.allow_dev_only = allow_dev_only
+        self.finding_assessments = finding_assessments
         self.home_dir = home_dir
         self._case_history = None
 
@@ -118,6 +125,7 @@ class RecordsEngine:
         after_rename_hook: Callable[[Path], None] | None = None,
     ) -> dict[str, Any]:
         seed = wire.load_seed_dir(seed_dir, allow_dev_only=self.allow_dev_only)
+        check_assessment_mode(seed, self.finding_assessments)
         if decision is not None:
             coverage_policy.authorize(seed, decision, self.store.environment, destinations, self.repo_root)
         if dry_run:
@@ -324,11 +332,15 @@ class RecordsEngine:
                   else prior_fences)
         fence_sessions = self.store.sessions_for_destinations(fences ^ prior_fences)
         prime = self.store.get_meta("usage_index_primed") != "3"
+        # Rebuild on either edge of the opt-in, even at a stationary checkpoint.
+        issue_mode = "assessment-v1" if self.finding_assessments else "legacy-v2"
+        issue_mode_changed = issue_mode != self.store.get_meta("issue_mode")
         journal_changed = self._case_history is None or auth.journal_oid != self.store.get_meta("queue_journal")
         dirty_cases = self._case_history.changed() if self._case_history else set()
         work = {"sessionRowsRead": 0, "fullSessionScans": 0, "briefScans": 0, "landingFilesRead": 0,
                 "changedFences": len(fences ^ prior_fences)}
-        if (not (prime or journal_changed or dirty_cases or force_reconcile or checkpoint_advanced or queue_changed or landing_changed
+        if (not (prime or issue_mode_changed or journal_changed or dirty_cases or force_reconcile
+                 or checkpoint_advanced or queue_changed or landing_changed
                  or facts_changed or fences != prior_fences or resolved_dirty_ids)
                 and all(r["kind"] == "landed" for r in dirty_rows)):
             return RecordsCycleResult(status="dry-run" if dry_run else "noop", scanned_events=len(events),
@@ -359,7 +371,8 @@ class RecordsEngine:
         changed_cats: set[str] = set()
         if checkpoint_advanced:
             diff_paths = git.diff_paths(prev_pin, target_pin_sha)
-            changed_cats = ledger_reader.classify_changed_paths(diff_paths)
+            changed_cats = ledger_reader.classify_changed_paths(
+                diff_paths, issue_inputs=self.store.get_meta_json("issue_paths", []))
             notes.append(
                 f"checkpoint advanced {prev_pin[:12]}..{target_pin_sha[:12]} ({len(diff_paths)} changed paths)"
             )
@@ -515,20 +528,7 @@ class RecordsEngine:
                             if rec is not None and rec.origin != "seed":
                                 explicit_deletions[("change", gone_cid)] = pin_commit_at
 
-        # 5d. Review candidates & findings register (pinned review_candidates.joined).
-        if force_reconcile or ("issue" in changed_cats):
-            iss_rows, iss_cov, iss_notes = readers.read_issues(
-                git, include_dev_only=self.allow_dev_only, home_dir=self.home_dir
-            )
-            notes.extend(iss_notes)
-            if iss_cov == "complete":
-                coverage["issue"] = "complete"
-                for ik, idata in iss_rows:
-                    upserts[("issue", ik)] = (idata, pin_commit_at)
-                complete_types.add("issue")
-                allow_seed_prune_types.add("issue")
-
-        # 5e. Sessions, usage-day attribution, trace-archive & withdrawal fences!
+        # 5d. Sessions, usage-day attribution, trace-archive & withdrawal fences!
         # Also detect newly created withdrawal fences on disk even if no Git commit or ledger event ran!
         changed_session_ids: set[str] = set(fence_sessions)
         queue_hashes = self.store.get_meta_json("queue_sessions", {})
@@ -605,6 +605,36 @@ class RecordsEngine:
                 upserts["trace-archive", "archive"] = (archive_data, pin_commit_at)
             usage.update(sb["contributions"])
             destinations.update(sb["destinations"])
+
+        # 5e. Use the same public session state as the current batch. New,
+        # withdrawn and re-published sessions may change at a stationary Git pin.
+        issue_inputs = None
+        linked_sessions = set(self.store.get_meta_json("issue_sessions", []))
+        if (force_reconcile or issue_mode_changed or "issue" in changed_cats or
+                (linked_sessions and (full_sess_scan or linked_sessions & changed_session_ids))):
+            def session_lookup(sid):
+                if ("session", sid) in upserts:
+                    return upserts["session", sid][0]
+                if full_sess_scan or sid in changed_session_ids:
+                    return None
+                rec = self.store.get_record("session", sid)
+                return rec.data if rec else None
+
+            issue_inputs = finding_records.Inputs()
+            iss_rows, iss_cov, iss_notes = readers.read_issues(
+                git, include_dev_only=self.allow_dev_only, home_dir=self.home_dir,
+                finding_assessments=self.finding_assessments, session_lookup=session_lookup, inputs=issue_inputs)
+            notes.extend(iss_notes)
+            if iss_cov == "complete":
+                changed_cats.add("issue")
+                coverage["issue"] = "complete"
+                for ik, idata in iss_rows:
+                    upserts[("issue", ik)] = (idata, pin_commit_at)
+                complete_types.add("issue")
+                allow_seed_prune_types.add("issue")
+            elif self.store.list_records("issue"):
+                # Never advance or discard dependency invalidations on an unreadable decision.
+                raise wire.ExportError("cannot resolve the pinned issue inventory: " + "; ".join(iss_notes))
 
         # 5f. Commit-day (strictly counted once per unique commit on confirmed public checkpoint!).
         if force_reconcile:
@@ -760,6 +790,10 @@ class RecordsEngine:
                         del_list.append(("usage-day", key, batch_source["at"]))
             for rel, cursor in new_cursors.items():
                 self.store.set_file_cursor(rel, **cursor)
+            if issue_inputs is not None and iss_cov == "complete":
+                self.store._set_meta(db, "issue_mode", issue_mode)
+                self.store._set_meta_json(db, "issue_paths", sorted(issue_inputs.paths))
+                self.store._set_meta_json(db, "issue_sessions", sorted(issue_inputs.sessions))
             self.store._set_meta(db, "checked_line", auth.line_sha)
             self.store._set_meta(db, "landing_stamp", landing_stamp)
             self.store._set_meta(db, "queue_stamp", queue_stamp)

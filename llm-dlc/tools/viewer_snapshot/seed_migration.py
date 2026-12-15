@@ -121,11 +121,11 @@ def upgrade(old, mapping):
         yield dict(type=kind, key=key, data=data)
 
 
-def compare(folder, root, git, old, origin, aliases=(), discrepancy=None):
+def compare(folder, root, git, old, origin, aliases=(), discrepancy=None, *, finding_assessments=False):
     # Backfill from the pinned sources independently of the direct normalized file.
     # The direct and migration paths share the historical decoders and evidence rules.
     report = load(root / "inventory/inventory.json")
-    fresh = inventory.collect(git, root / "capture")
+    fresh = inventory.collect(git, root / "capture", finding_assessments=finding_assessments)
     if (fresh.coverage != report["coverage"]
             or fresh.provenance != load(root / "inventory/provenance.json")):
         raise ValueError("backfill evidence differs from the frozen inventory")
