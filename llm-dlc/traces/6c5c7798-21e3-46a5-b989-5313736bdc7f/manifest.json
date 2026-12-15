@@ -53559,6 +53559,14 @@
       "summary": "Stop masking build errors as zero-tests and preserve failed receipt why",
       "body": "Return immediately in jobs/case_task.py when the underlying build fails so case_task: zero-tests / missing-jar diagnostics are only emitted after a passing build. Prioritize compiler, toolchain, Maven, and Gradle diagnostics ahead of case_task markers in readiness.consumer_failure while skipping blank/separator [ERROR] lines and retaining concrete detail lines. Preserve a sanitized portable one-line why summary on failed ordinary routed receipts in replay_storage.public_readiness so triage and setup.py fallback can read the blocker while keeping ready and scoped receipts compact. Verified: jobs/test_case_task.py, jobs/test_readiness.py, llm-dlc/tools/test_architecture.py (74 tests, 0 failures), and test_costs.py lint.",
       "log_sha256": "45f8d32eff151435cb0d0ec161dd0c694cc9ae301ac18430cc70e7856d115088"
+    },
+    {
+      "change_id": "znzwlwqztwoxxuvkmqssnykpyxwnpyzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "45f8d32eff151435cb0d0ec161dd0c694cc9ae301ac18430cc70e7856d115088"
     }
   ],
   "logs": {

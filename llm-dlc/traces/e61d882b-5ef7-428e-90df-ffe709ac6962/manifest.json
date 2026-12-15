@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-15T06:47:21.757Z",
-  "duration_seconds": 2398178,
+  "ended": "2026-12-15T06:47:59.769Z",
+  "duration_seconds": 2398216,
   "stats": {
     "turns": 878,
-    "api_calls": 10316,
-    "tool_calls": 8915,
+    "api_calls": 10319,
+    "tool_calls": 8917,
     "tool_errors": 85,
     "compactions": 37,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 124261,
-      "output_tokens": 6957952,
-      "cache_read_input_tokens": 3280854130,
-      "cache_creation_input_tokens": 19688825
+      "input_tokens": 124267,
+      "output_tokens": 6961788,
+      "cache_read_input_tokens": 3282074520,
+      "cache_creation_input_tokens": 19692757
     }
   },
   "tools": {
-    "Bash": 8069,
+    "Bash": 8071,
     "SendMessage": 290,
     "Edit": 133,
     "Read": 115,
@@ -716,24 +716,24 @@
     {
       "index": 37,
       "started": "2026-12-14T23:11:32.084Z",
-      "ended": "2026-12-15T06:47:21.757Z",
+      "ended": "2026-12-15T06:47:59.769Z",
       "turns": 19,
-      "api_calls": 177,
+      "api_calls": 180,
       "usage": {
-        "input_tokens": 408,
-        "output_tokens": 155893,
-        "cache_read_input_tokens": 42336126,
-        "cache_creation_input_tokens": 369442
+        "input_tokens": 414,
+        "output_tokens": 159729,
+        "cache_read_input_tokens": 43556516,
+        "cache_creation_input_tokens": 373374
       },
-      "peak_context_tokens": 406156
+      "peak_context_tokens": 410088
     }
   ],
   "log": {
-    "sha256": "aff5fc8f953ec00e9fd22cf1a163792978917b186d3b75ba198287b1000e8e9b",
-    "bytes": 48073675,
-    "lines": 46891,
+    "sha256": "acee20d7198cd3a2447b6594e0dc7347b4caa5c63643702ce38b51f64f81747f",
+    "bytes": 48087324,
+    "lines": 46902,
     "gzip_bytes": null,
-    "cutId": "d890ba39b3f09ea1807c10e43dbcea954764e342f24f5058bbf4ebcc73bf5500",
+    "cutId": "3b8c92e7cccb69bf609ab2a18c8f0620e66fcc4dc5bbafc6a0ff22339acc18fb",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -43715,6 +43715,14 @@
       "summary": "Stop masking build errors as zero-tests and preserve failed receipt why",
       "body": "Return immediately in jobs/case_task.py when the underlying build fails so case_task: zero-tests / missing-jar diagnostics are only emitted after a passing build. Prioritize compiler, toolchain, Maven, and Gradle diagnostics ahead of case_task markers in readiness.consumer_failure while skipping blank/separator [ERROR] lines and retaining concrete detail lines. Preserve a sanitized portable one-line why summary on failed ordinary routed receipts in replay_storage.public_readiness so triage and setup.py fallback can read the blocker while keeping ready and scoped receipts compact. Verified: jobs/test_case_task.py, jobs/test_readiness.py, llm-dlc/tools/test_architecture.py (74 tests, 0 failures), and test_costs.py lint.",
       "log_sha256": "aff5fc8f953ec00e9fd22cf1a163792978917b186d3b75ba198287b1000e8e9b"
+    },
+    {
+      "change_id": "znzwlwqztwoxxuvkmqssnykpyxwnpyzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "acee20d7198cd3a2447b6594e0dc7347b4caa5c63643702ce38b51f64f81747f"
     }
   ],
   "logs": {
@@ -54413,6 +54421,15 @@
       "lines": 46891,
       "gzip_bytes": null,
       "cutId": "d890ba39b3f09ea1807c10e43dbcea954764e342f24f5058bbf4ebcc73bf5500",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "acee20d7198cd3a2447b6594e0dc7347b4caa5c63643702ce38b51f64f81747f": {
+      "url": null,
+      "bytes": 48087324,
+      "lines": 46902,
+      "gzip_bytes": null,
+      "cutId": "3b8c92e7cccb69bf609ab2a18c8f0620e66fcc4dc5bbafc6a0ff22339acc18fb",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T06:47:08Z",
-  "duration_seconds": 5256,
+  "ended": "2026-12-15T06:51:08Z",
+  "duration_seconds": 5496,
   "stats": {
     "turns": 5,
-    "api_calls": 147,
-    "tool_calls": 291,
-    "tool_errors": 10,
+    "api_calls": 167,
+    "tool_calls": 324,
+    "tool_errors": 11,
     "compactions": 1,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 1812602,
-      "output_tokens": 136908,
-      "cache_read_input_tokens": 34688790,
+      "input_tokens": 1878172,
+      "output_tokens": 149987,
+      "cache_read_input_tokens": 42595301,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 137,
-    "Bash": 95,
-    "manage_task": 34,
-    "Edit": 18,
-    "update_steps": 5,
+    "Read": 146,
+    "Bash": 106,
+    "manage_task": 41,
+    "Edit": 23,
+    "update_steps": 6,
     "AskUserQuestion": 1,
     "Write": 1
   },
@@ -45,9 +45,12 @@
     "jobs/replay_storage.py",
     "jobs/setup.py",
     "jobs/storage.md",
+    "jobs/template.py",
     "jobs/test_case_task.py",
+    "jobs/test_door.py",
     "jobs/test_readiness.py",
     "jobs/test_setup.py",
+    "jobs/test_template.py",
     "~/.gemini/antigravity-cli/brain/ddfbc012-9659-4141-9e56-89b82059a624/setup-improvements-plan.md"
   ],
   "context_windows": [
@@ -68,24 +71,24 @@
     {
       "index": 1,
       "started": "2026-12-15T06:03:41Z",
-      "ended": "2026-12-15T06:47:08Z",
+      "ended": "2026-12-15T06:51:08Z",
       "turns": 3,
-      "api_calls": 115,
+      "api_calls": 135,
       "usage": {
-        "input_tokens": 792069,
-        "output_tokens": 67460,
-        "cache_read_input_tokens": 24791803,
+        "input_tokens": 857639,
+        "output_tokens": 80539,
+        "cache_read_input_tokens": 32698314,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 372003
+      "peak_context_tokens": 413322
     }
   ],
   "log": {
-    "sha256": "d3f9e93ec4734cd76c485f0f85c1dafbb11ce523b3f4196254a871e0c502699a",
-    "bytes": 2424641,
-    "lines": 457,
+    "sha256": "c5c3c33c5fb3b43321f3bcdec7d6ba8c7e733b634e95b4b117807d38f50dbbbd",
+    "bytes": 2557042,
+    "lines": 514,
     "gzip_bytes": null,
-    "cutId": "f35def3b24df3bfa1eca92ca90c4d31bc88b664f8cb325f2817864a01f56c6da",
+    "cutId": "1a9efaf7f911332e051ef46880fe0334cb9a75fed4222540980d1af54888cd89",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -210,6 +213,14 @@
       "summary": "Stop masking build errors as zero-tests and preserve failed receipt why",
       "body": "Return immediately in jobs/case_task.py when the underlying build fails so case_task: zero-tests / missing-jar diagnostics are only emitted after a passing build. Prioritize compiler, toolchain, Maven, and Gradle diagnostics ahead of case_task markers in readiness.consumer_failure while skipping blank/separator [ERROR] lines and retaining concrete detail lines. Preserve a sanitized portable one-line why summary on failed ordinary routed receipts in replay_storage.public_readiness so triage and setup.py fallback can read the blocker while keeping ready and scoped receipts compact. Verified: jobs/test_case_task.py, jobs/test_readiness.py, llm-dlc/tools/test_architecture.py (74 tests, 0 failures), and test_costs.py lint.",
       "log_sha256": "d3f9e93ec4734cd76c485f0f85c1dafbb11ce523b3f4196254a871e0c502699a"
+    },
+    {
+      "change_id": "znzwlwqztwoxxuvkmqssnykpyxwnpyzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "c5c3c33c5fb3b43321f3bcdec7d6ba8c7e733b634e95b4b117807d38f50dbbbd"
     }
   ],
   "logs": {
@@ -291,6 +302,15 @@
       "lines": 457,
       "gzip_bytes": null,
       "cutId": "f35def3b24df3bfa1eca92ca90c4d31bc88b664f8cb325f2817864a01f56c6da",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "c5c3c33c5fb3b43321f3bcdec7d6ba8c7e733b634e95b4b117807d38f50dbbbd": {
+      "url": null,
+      "bytes": 2557042,
+      "lines": 514,
+      "gzip_bytes": null,
+      "cutId": "1a9efaf7f911332e051ef46880fe0334cb9a75fed4222540980d1af54888cd89",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }
