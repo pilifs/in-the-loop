@@ -161,6 +161,20 @@ def merged_in(root: Path, workspace: str) -> bool:
     return is_ancestor(root, commit_id(root, f"{workspace}@-"), tip)
 
 
+def unlanded_workspace(workspace: str) -> str:
+    return f"the workspace {workspace} has commits the line lacks: land its run first"
+
+
+def start_obstruction_cleared(root: Path, step: str, workspace: str, problem: str) -> bool:
+    """Recheck just the old ancestry refusal. The start still runs every onto_line check."""
+    if not workspace or problem != f"{step}: {unlanded_workspace(workspace)}":
+        return False
+    try:
+        return merged_in(root, workspace)
+    except (Problem, OSError):
+        return False
+
+
 def onto_line(root: Path, workspace: str) -> str:
     """The workspace, moved to the line's last commit so that a run starts from everything landed: refused while it
     holds uncommitted work or commits the line lacks. A workspace that does not exist yet is made by `start`."""
@@ -184,7 +198,7 @@ def onto_line(root: Path, workspace: str) -> str:
     if left:
         raise Problem(f"the workspace {workspace} has uncommitted files ({', '.join(left[:5])}): land or finish them first")
     if not is_ancestor(root, incoming, heads[0]):
-        raise Problem(f"the workspace {workspace} has commits the line lacks: land its run first")
+        raise Problem(unlanded_workspace(workspace))
     if dirty:
         jj(folder, "restore", "--", *dirty)  # generated trace output only: sync.py writes it again
     r = jj(folder, "new", heads[0])
