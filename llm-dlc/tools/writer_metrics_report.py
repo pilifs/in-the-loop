@@ -24,7 +24,7 @@ from commit_writer import full_sha
 from viewer_export import coverage_policy
 from viewer_export.readers import GitPinned
 from writer_ledger import Ledger
-from writer_projections import layout, metric_sessions
+from writer_projections import METRICS_WINDOW, layout, metric_sessions
 
 
 def distribution(values):
@@ -51,7 +51,7 @@ class Request:
     event: str
 
 
-def opportunities(landings, requests, now, *, quiet=None, bound=1800, views=()):
+def opportunities(landings, requests, now, *, quiet=None, bound=METRICS_WINDOW, views=()):
     """Ideal eligibility clock, no contention. The input is the latest
     indexed canonical tree at expiry, including work scheduled late. Use
     every intervening edit even when the same path changed twice.
@@ -79,7 +79,7 @@ def opportunities(landings, requests, now, *, quiet=None, bound=1800, views=()):
                 batch_late += 1
             else:
                 batch.append(ordered[pos])
-            # schedule() debounces every pending delivery. Only at consumption
+            # The legacy policy debounced every pending delivery. Only at consumption
             # does metric_scope() recognize a delayed, already covered input.
             if quiet is not None:
                 due = min(limit, ordered[pos].created + quiet)
@@ -453,7 +453,7 @@ def report(path, repo=None, *, observations=None, now=None):
     renders = [(line[i - 1].revision, line[j - 1].revision) for i, j, _ in views if j > i]
     if views:
         details["storedViewDiffersFromHighWater"] = current_input != line[max(v[0] for v in views) - 1].revision
-    current = opportunities(line, requests, now, quiet=45, bound=120, views=views)
+    baseline = opportunities(line, requests, now, quiet=45, bound=120, views=views)
     return {
         "schema": "itl-writer-metrics-report/v1",
         "observed": {
@@ -472,8 +472,8 @@ def report(path, repo=None, *, observations=None, now=None):
             "observedRetries": dict(sampled.retries),
         },
         "simulation": {
-            "quiet45Bound120": current, "oldestPlus1800": opportunities(line, requests, now, views=views),
-            "baselineOpportunitiesMinusLinkedViews": current["opportunities"] - len(views),
+            "quiet45Bound120": baseline, "oldestPlus1800": opportunities(line, requests, now, views=views),
+            "baselineOpportunitiesMinusLinkedViews": baseline["opportunities"] - len(views),
             "assumptions": [
                 "Latest indexed input at each deadline, ready transfers, immediate successful rendering.",
                 "Coverage includes late requests. A render opportunity may be a no-op.",

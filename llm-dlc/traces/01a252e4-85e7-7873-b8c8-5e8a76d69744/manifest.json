@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-15T06:50:42.143Z",
-  "duration_seconds": 630343,
+  "ended": "2026-12-15T07:30:47.735Z",
+  "duration_seconds": 632749,
   "stats": {
-    "turns": 68,
-    "api_calls": 3165,
-    "tool_calls": 6286,
-    "tool_errors": 111,
-    "compactions": 9,
+    "turns": 69,
+    "api_calls": 3318,
+    "tool_calls": 6596,
+    "tool_errors": 117,
+    "compactions": 10,
     "peak_context_tokens": 550152,
     "usage": {
-      "input_tokens": 6826849,
-      "output_tokens": 1131444,
-      "cache_read_input_tokens": 940951182,
+      "input_tokens": 7071866,
+      "output_tokens": 1178447,
+      "cache_read_input_tokens": 968640710,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3228,
-    "exec": 2874,
+    "Bash": 3386,
+    "exec": 3026,
     "send_message": 63,
     "apply_patch": 54,
     "followup_task": 26,
@@ -231,24 +231,38 @@
     {
       "index": 9,
       "started": "2026-12-15T04:42:02.969Z",
-      "ended": "2026-12-15T06:50:42.143Z",
+      "ended": "2026-12-15T07:00:10.121Z",
       "turns": 2,
-      "api_calls": 284,
+      "api_calls": 285,
       "usage": {
-        "input_tokens": 411938,
-        "output_tokens": 81841,
-        "cache_read_input_tokens": 65622869,
+        "input_tokens": 412259,
+        "output_tokens": 84379,
+        "cache_read_input_tokens": 66016682,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 393829
+      "peak_context_tokens": 394134
+    },
+    {
+      "index": 10,
+      "started": "2026-12-15T07:00:10.139Z",
+      "ended": "2026-12-15T07:30:47.735Z",
+      "turns": 1,
+      "api_calls": 152,
+      "usage": {
+        "input_tokens": 244696,
+        "output_tokens": 44465,
+        "cache_read_input_tokens": 27295715,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 253295
     }
   ],
   "log": {
-    "sha256": "27b23ac4507812afbe00bdd3a87075be6cfe32f172c0a9193bc67a229e3b1b2b",
-    "bytes": 39222879,
-    "lines": 25066,
+    "sha256": "c03feebc6d1da703d3a25c901e51f38d0173bf02659366921928e921954bf5a7",
+    "bytes": 41984219,
+    "lines": 26205,
     "gzip_bytes": null,
-    "cutId": "aa9e57112540fb68d501843ba1ee1c733b68344d0463b1d5ef822eea509e4995",
+    "cutId": "f5df353d2bf4e893414f60fc3b5f6b4f51b83161ef576a0c097861bdcec63acd",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2437,6 +2451,14 @@
       "summary": "Fail fast on broken fetch runs and add per-case repository scoping",
       "body": "Withhold immediately in readiness.resolve when a failing fetch run hits repository-unavailable at the door (preventing 50-round closed-door loops on HTTP 401/503 repositories) or fails with a deterministic build/environment diagnostic and zero dependency misses (skipping a redundant offline round 1). Add template.repositories and template.excludeRepositories in jobs/template.py so individual cases can replace or omit batch/profile repositories idempotently across expansions and rebuilds. Verified: jobs/test_door.py, jobs/test_readiness.py, jobs/test_template.py, jobs/test_setup_hardening.py, llm-dlc/tools/test_architecture.py (120 tests, 0 failures), and test_costs.py lint.",
       "log_sha256": "27b23ac4507812afbe00bdd3a87075be6cfe32f172c0a9193bc67a229e3b1b2b"
+    },
+    {
+      "change_id": "orwtmsyonwnuzxykwykusnmkmqpszmnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Batch metrics and job results over 30 minutes and publish ready reviews by brief",
+      "body": "Give the oldest routine metrics request and the oldest successful job their own fixed 30-minute deadlines. Both watchers retain staged results through admission and flush early for urgent work, dependencies, explicit collection, waiting batches and stopped phases. Keep evidence collection independent of metrics renders.\n\nLease the ready reviews of each pinned brief together and admit their independently checked outputs in one transaction. Per-case receipt lookups survive a lost acknowledgement, preserve change notes and keep retry and disclosure decisions separate.\n\nTest inventory and lint passed. All 156 changed suites passed, with 2,729 tests and a verified retry of the archive uploader timing test. A disposable maintenance run published 21 synthetic cases in two commits and verified all 21 receipts. A two-job replay crossed both watcher paths with one commit at the deadline.",
+      "log_sha256": "c03feebc6d1da703d3a25c901e51f38d0173bf02659366921928e921954bf5a7"
     }
   ],
   "logs": {
@@ -3501,6 +3523,15 @@
       "lines": 1978,
       "gzip_bytes": 695911,
       "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/fc522e7e9ff5a6591a744339247a7acd0fa5b3255219d9db45149eb1cb6826d2.jsonl.gz"
+    },
+    "c03feebc6d1da703d3a25c901e51f38d0173bf02659366921928e921954bf5a7": {
+      "url": null,
+      "bytes": 41984219,
+      "lines": 26205,
+      "gzip_bytes": null,
+      "cutId": "f5df353d2bf4e893414f60fc3b5f6b4f51b83161ef576a0c097861bdcec63acd",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
     }
   },
   "redaction_policy": 11,

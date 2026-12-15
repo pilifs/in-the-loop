@@ -283,7 +283,7 @@ A cycle under way always finishes, compact included. When the count reaches 0 th
 
 It commits locally and pushes nothing. It has no spending limit.
 
-**The verification queue** ([`../verification/README.md`](../verification/README.md)) is kept by the watcher of a run: at each look `single_run.py wait` collects and commits the results that are back and starts the runner (`pipeline.py run`, no model) when jobs wait and none is at work. A session with no watcher runs [`/run-verification`](../.claude/skills/run-verification/SKILL.md), which runs, collects, triages, resubmits and commits until the queue is clear. Until 2026-11-27 a loop of its own, `verification-loop.sh`, started a fresh Sonnet session for that whenever the queue had work; it is retired ([`retired.md`](retired.md#verification-loop)).
+**The verification queue** ([`../verification/README.md`](../verification/README.md)) is kept by the watcher of a run: `single_run.py wait` batches ordinary successful results for up to 30 minutes, collects urgent work early and starts the runner (`pipeline.py run`, no model) when jobs wait and none is at work. A session with no watcher runs [`/run-verification`](../.claude/skills/run-verification/SKILL.md), which runs, collects, triages, resubmits and commits until the queue is clear. Until 2026-11-27 a loop of its own, `verification-loop.sh`, started a fresh Sonnet session for that whenever the queue had work; it is retired ([`retired.md`](retired.md#verification-loop)).
 
 ### Retired loops
 
@@ -363,9 +363,9 @@ in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a 
   the line's last commit, when the checkout is busy; `single_run.py land NAME` then brings its commits to the
   default line (moved forward when that line has not moved, else by a merge whose generated trace files are
   written again; a merge that conflicts in real work is taken back). The watcher keeps the verification queue
-  itself: at each look `wait` collects the results that are back and commits them with the paths a commit of
-  results holds and nothing else (`pipeline.py collect`, `sync.py commit --only $(pipeline.py commit-paths)`), and
-  starts the runner (`pipeline.py run`, no model) when jobs wait and none is at work. It does neither when
+  itself. At each look `wait` checks whether a [collection](../jobs/README.md) is due. It commits the available
+  results together after 30 minutes or earlier for urgent work and stopped phases. Explicit `collect` and
+  `jobs` commands can flush the batch. Independently, the watcher starts the runner (`pipeline.py run`, no model) when jobs wait and none is at work. It does neither when
   another run's watcher keeps the queue or the checkout is not the default workspace. A run whose agent only waits on jobs is stopped, `single_run.py jobs NAME` waits for the queue, and
   `start NAME` continues the same session. That leg keeps the leg before's count of cycles and its setting of
   the queue unless it is given its own (`--cycles N`, 0 for none; `--verification`), and `start` prints what it

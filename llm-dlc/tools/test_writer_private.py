@@ -2,6 +2,7 @@
 import contextlib
 from datetime import datetime, timedelta, timezone
 import io
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -21,26 +22,95 @@ from cost_tier import cost  # noqa: E402
 
 
 class Private(unittest.TestCase):
-    def test_collect_coalesces_only_a_recent_success_in_a_running_batch(self):
+    def test_both_watchers_batch_until_the_oldest_finish_and_flush_urgent_work(self):
         now = datetime.now(timezone.utc)
 
-        def finished(age):
+        def finished(age, **fields):
             return {"id": str(age), "state": "finished", "result": {"finishedAt": (now - timedelta(seconds=age)).isoformat(),
-                    "status": "passed"}, "batch": {"id": "batch"}}
+                    "status": "passed", **fields}, "batch": {"id": str(age)}}
 
-        running = {"id": "slow", "state": "running", "batch": {"id": "batch"}}
+        def defer(*jobs, **status):
+            return queue_keeping.batch_settling({"jobs": jobs, **status}, now=now)
 
-        def defer(*jobs):
-            return queue_keeping.batch_settling({"jobs": jobs}, now=now)
+        self.assertTrue(defer(finished(1799), finished(1)))
+        self.assertTrue(defer(finished(1), collectionRequestedAt=now.timestamp() - 2))
+        self.assertFalse(defer(finished(1800), finished(1)))
+        self.assertFalse(defer(finished(-1)))
+        self.assertFalse(defer(finished(1, finishedAt=None)))
+        self.assertFalse(defer(finished(2), finished(1, status="failed")))
+        self.assertFalse(defer(finished(1, attention=["inspect"])))
+        self.assertFalse(defer({**finished(1), "workload": "resolution"}))
+        self.assertFalse(defer(finished(1), {"state": "waiting", "needs": [{"job": "1"}]}))
+        self.assertFalse(defer(finished(1), collectionRequestedAt=now.timestamp()))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            status = {"jobs": [finished(1)]}
+            (root / "jobs").mkdir()
+            (root / "jobs/pipeline.py").touch()
+            with (mock.patch.object(queue_keeping, "queue", return_value=status),
+                  mock.patch.object(queue_keeping, "writer", side_effect=lambda _: contextlib.nullcontext()),
+                  mock.patch.object(queue_keeping, "project_deliveries", return_value=None),
+                  mock.patch.object(queue_keeping, "commit_collection", return_value=({}, ["1"], None)) as commit):
+                self.assertIsNone(queue_keeping.collect(mock.Mock(root=root), automatic=True))
+                self.assertIsNone(queue_keeping.tend_watch(root))
+                commit.assert_not_called()
+                status["jobs"] = [finished(1800)]
+                self.assertEqual(queue_keeping.tend_watch(root), {"collected": ["1"]})
+                commit.assert_called_once()
+                status["jobs"] = [finished(1)]
+            self.assertFalse(queue_keeping.collection_due(root, status))
+            self.assertTrue(queue_keeping.collection_due(root, status, automatic=False))
+            import single_run
+            run = single_run.Run(root, "short")
+            run.update(verification="on")
+            with (mock.patch.object(single_run, "reconcile_capacity"),
+                  mock.patch.object(queue_keeping, "collect", return_value=None) as collect,
+                  mock.patch.object(queue_keeping, "queue", return_value={"jobs": []}),
+                  contextlib.redirect_stdout(io.StringIO())):
+                self.assertEqual(single_run.cmd_jobs(run, 0), 0)
+                collect.assert_called_once_with(run, automatic=False)
+            # A stopped phase's last result should not turn a possible landing into
+            # another waiting cycle. A different run can continue independently.
+            owner = {"proof-producer": ["short"]}
+            status["jobs"][0]["labels"] = owner
+            run.update(loop={"ended": None})
+            self.assertFalse(queue_keeping.collection_due(root, status))
+            run.update(loop={"ended": "2026-12-15T00:00:00Z"})
+            other = {"id": "2", "state": "running", "labels": owner}
+            status["jobs"].append(other)
+            self.assertFalse(queue_keeping.collection_due(root, status))
+            other["labels"] = {"proof-producer": ["long"]}
+            self.assertTrue(queue_keeping.collection_due(root, status))
+            status["jobs"] = [finished(1)]
+            self.assertTrue(queue_keeping.collection_due(root, {**status, "stagedForRelease": ["1"]}))
+            self.assertTrue(queue_keeping.collection_due(root, {**status, "collectedNotCommitted": ["1"]}))
+            marker = root / "verification/.state/assembly-staging/job/attempt/result.json"
+            marker.parent.mkdir(parents=True)
+            marker.touch()
+            self.assertTrue(queue_keeping.collection_due(root, status))
 
-        self.assertTrue(defer(running, finished(118), finished(8)))
-        self.assertFalse(defer(running, finished(120), finished(8)))
-        self.assertFalse(defer(running, finished(45)))
-        self.assertFalse(defer(finished(2)))
-        self.assertFalse(defer(running, {**finished(1), "workload": "resolution"}))
-        self.assertFalse(defer(running, {**finished(1), "batch": {"id": "other"}}))
+    def test_collection_keeps_staged_results_across_a_failed_group_commit(self):
+        batch = {"collected": [{"id": "j1"}, {"id": "j2"}], "stagedKept": ["j1", "j2"],
+                 "commit": {"summary": "Two jobs", "body": "Both passed"}}
 
-    def test_metrics_burst_respects_quiet_time_and_the_per_delivery_deadline(self):
+        def pipeline(root, command, *args):
+            if command == "commit-paths":
+                return subprocess.CompletedProcess([], 0, "verification/results")
+            self.assertIn("--keep-staged", args)
+            return subprocess.CompletedProcess([], 0, json.dumps(batch))
+        with (mock.patch.object(queue_keeping, "pipeline", side_effect=pipeline),
+              mock.patch.object(queue_keeping, "release_staged") as release,
+              mock.patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 1, "", "stale")) as commit):
+            root = Path.cwd()
+            self.assertEqual(queue_keeping.commit_collection(root, "watcher")[2], "stale")
+            commit.assert_called_once()
+            release.assert_not_called()
+            batch.update(uncommitted=batch["collected"], collected=[])
+            commit.return_value = subprocess.CompletedProcess([], 0)
+            self.assertEqual(queue_keeping.commit_collection(root, "watcher")[1:], (["j1", "j2"], None))
+            release.assert_called_once_with(root, ["j1", "j2"])
+
+    def test_metrics_deadline_tracks_the_oldest_request_across_replay(self):
         with tempfile.TemporaryDirectory() as tmp, Ledger(Path(tmp) / "events") as ledger:
             host = mock.Mock()
             host.ledger.side_effect = lambda: contextlib.nullcontext(ledger)
@@ -48,11 +118,14 @@ class Private(unittest.TestCase):
                 with mock.patch("writer_ledger.time.time", return_value=n):
                     writer_projections.schedule(host, {"id": str(n), "repository": "repo", "after": str(n),
                         "evidence": {"changedPaths": ["llm-dlc/traces/s/manifest.json"]}})
-            self.assertIsNone(ledger.claim("metrics", now=219))
-            first = ledger.claim("metrics", now=220)
+            with mock.patch("writer_ledger.time.time", return_value=1880):
+                writer_projections.schedule(host, {"id": "100", "repository": "repo", "after": "100",
+                    "evidence": {"changedPaths": ["llm-dlc/traces/s/manifest.json"]}})
+            self.assertIsNone(ledger.claim("metrics", now=1899))
+            first = ledger.claim("metrics", now=1900)
             self.assertEqual(first["event"]["revision"], "100")
-            self.assertIsNone(ledger.claim("metrics", now=234))
-            self.assertIsNotNone(ledger.claim("metrics", now=235))
+            self.assertIsNone(ledger.claim("metrics", now=1929))
+            self.assertIsNotNone(ledger.claim("metrics", now=1930))
 
     @cost("tool")
     def test_prepared_cuts_are_scanned_without_gzip_and_rechecked_on_damage(self):
@@ -147,12 +220,14 @@ Path("llm-dlc/index.json").write_text(" ".join(sys.argv[4:]))
             with mock.patch("writer_ledger.time.time", return_value=100 + i * 10):
                 rows += writer_effects.maintenance(services, writer)
         self.assertFalse([r for r in rows if r["consumer"] == "metrics"])
-        with mock.patch("writer_ledger.time.time", return_value=175):
-            for _ in range(4):
-                rows += writer_effects.maintenance(services, writer)
+        with mock.patch("writer_ledger.time.time", return_value=1900):
+            rows += writer_effects.maintenance(services, writer)
         metrics = [r for r in rows if r["consumer"] == "metrics"]
-        self.assertEqual([r["state"] for r in metrics], ["done"] * 4, metrics)
-        self.assertEqual([r["result"].get("state") for r in metrics], [None, "covered", "covered", "covered"])
+        self.assertEqual([r["state"] for r in metrics], ["done"], metrics)
+        with writer.ledger() as ledger:
+            self.assertEqual(ledger.consumer_progress("metrics")[0]["outstanding"], 0)
+            self.assertEqual(ledger.db.execute("""SELECT count(*) FROM deliveries
+                WHERE consumer='metrics' AND json_extract(detail,'$.state')='covered'""").fetchone()[0], 3)
         self.assertEqual((host.root / "llm-dlc/index.json").read_text(), "s0 s1 s2 s3")
         subjects = subprocess.check_output(["git", "log", "--format=%s", f"{host.base}..{LINE}"],
                                           cwd=host.root, text=True).splitlines()

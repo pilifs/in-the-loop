@@ -37,7 +37,7 @@ def materialize(authority, revision, paths, destination):
                 target.chmod(0o755)
 
 
-def publish(authority, services, submission, before, files, message, *, fence=None, manifest=None, projection=None):
+def publish(authority, services, submission, before, files, message, *, fence=None, manifest=None, reviews=None, projection=None):
     if result := authority.receipt(submission):
         return result
     paths = path_scope(list(files))
@@ -82,6 +82,8 @@ def publish(authority, services, submission, before, files, message, *, fence=No
             checked = evidence.evaluate(row, satisfied)
             if manifest:
                 checked["preparedManifest"] = manifest
+            if reviews:
+                checked["preparedReviews"] = reviews
             return checked
 
         result = authority.admit(request["attempt"], evaluate, fence=fence)

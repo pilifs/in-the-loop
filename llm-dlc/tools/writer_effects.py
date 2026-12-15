@@ -90,7 +90,14 @@ def maintenance(services, authority):
     if "projections" in due:
         due |= _due_consumers(authority, ("review-intake", *MAINTENANCE_PROJECTIONS))
     if "review-intake" in due:
-        receipts.extend(consume(services, authority, "review-intake", 16))
+        # Finish this snapshot before choosing review groups. A single landing
+        # can supply several intake records for each case of a large brief.
+        with authority.ledger() as ledger:
+            now = time.time()
+            count = ledger.db.execute("""SELECT count(*) FROM deliveries WHERE consumer='review-intake'
+                AND ((state IN ('pending','retry') AND due<=?) OR (state='leased' AND expiry<=?))""",
+                (now, now)).fetchone()[0]
+        receipts.extend(consume(services, authority, "review-intake", count))
         due |= _due_consumers(authority, ("review",))
     if "review" in due:
         receipts.extend(consume(services, authority, "review", 4))
@@ -129,7 +136,7 @@ def consume(s, authority, name, limit):
         "checkpoint": lambda e: writer_publication.checkpoint_effect(s, authority, e),
         "projections": lambda e: writer_projections.schedule(authority, e),
         "notify": lambda e: writer_attention.landing(authority, e),
-        "review": lambda e: writer_reviews.apply(s, authority, e),
+        "review": lambda events: writer_reviews.apply_batch(s, authority, events),
         "disclosure": lambda e: finding_disclosure.deliver(authority, e),
         "public-projection": lambda e: projection.deliver(authority, e),
         "review-intake": lambda e: writer_reviews.intake(authority, e),
@@ -147,6 +154,7 @@ def consume(s, authority, name, limit):
         limit=limit,
         lease_seconds=LEASE_SECONDS,
         handler_version=writer_reviews.HANDLER if name == "review" else None,
+        group_reviews=name == "review",
     )
 
 
@@ -177,7 +185,7 @@ def transfer(event):
 
 
 @contextlib.contextmanager
-def _renew_while_active(authority, lease, seconds):
+def _renew_while_active(authority, leases, seconds):
     """A live transfer or render can take longer than the crash recovery window."""
     finished = threading.Event()
 
@@ -185,8 +193,9 @@ def _renew_while_active(authority, lease, seconds):
         while not finished.wait(min(MAX_RENEWAL_INTERVAL, seconds / 3)):
             try:
                 # SQLite connections belong to the thread that opened them.
-                with authority.ledger() as ledger:
-                    if not ledger.renew(lease, seconds):
+                with authority.ledger() as ledger, ledger.transaction():
+                    # Renew every live member, even if an earlier token was lost.
+                    if not sum(ledger.renew(lease, seconds) for lease in leases):
                         return
             except sqlite3.OperationalError:
                 # Contention can outlast a busy timeout. The next tick and settlement
@@ -224,7 +233,8 @@ def _deliver(handler, lease, handler_version):
     return ("blocked" if result.get("state") == "launch_unknown" else "done"), result
 
 
-def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None, handler_version=None):
+def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None, handler_version=None,
+         group_reviews=False):
     receipts = []
     with authority.effect_lock(), authority.ledger() as ledger:
         authority.reconcile(ledger)
@@ -238,40 +248,56 @@ def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None
             generation = authority.mode()
             if generation["mode"] != "active":
                 break
-            lease = ledger.claim(consumer, seconds=lease_seconds, event=event)
-            if lease is None:
+            if group_reviews:
+                leases = ledger.claim_reviews(lease_seconds)
+            else:
+                lease = ledger.claim(consumer, seconds=lease_seconds, event=event)
+                leases = [lease] if lease else []
+            if not leases:
                 break
             try:
-                with _renew_while_active(authority, lease, lease_seconds):
-                    state, result = _deliver(handler, lease, handler_version)
-                # The matching projection might already have run between observing a missing
-                # registration and parking its delivery. Fence that race with admission.
-                with authority.lock() if state == "waiting" else contextlib.nullcontext():
-                    if authority.mode() != generation:
-                        state, result = "retry", {"reason": "writer generation changed during delivery. Reconcile its receipt"}
-                    elif state == "waiting" and result["revision"] != authority.ref(LINE):
-                        state, result = "retry", {"reason": "stale case observation"}
-                    accepted = ledger.settle(
-                        lease, state, result, delay=min(600, 2 ** min(lease["try"], 9)) if state == "retry" else 0
-                    )
+                with _renew_while_active(authority, leases, lease_seconds):
+                    deliver = handler
+                    if group_reviews:
+                        try:
+                            outcomes = handler([lease["event"] for lease in leases])
+                        except Exception as exc:
+                            outcomes = {lease["event"]["id"]: exc for lease in leases}
+
+                        def deliver(item):
+                            result = outcomes[item["id"]]
+                            if isinstance(result, Exception):
+                                raise result
+                            return result
+
+                    for lease in leases:
+                        state, result = _deliver(deliver, lease, handler_version)
+                        receipts.append(_settle(authority, ledger, generation, lease, state, result))
             except BaseException:
-                # The token check is a no-op if settlement or another worker already won.
-                with contextlib.suppress(Exception):
-                    ledger.release_lease(lease)
+                for lease in leases:
+                    with contextlib.suppress(Exception):
+                        ledger.release_lease(lease)
                 raise
-            if (
-                accepted
-                and consumer == "private-transfer"
-                and (state == "done" or "awaiting verified private transfer" in str(result.get("reason", "")))
-            ):
-                ledger.db.execute("UPDATE deliveries SET due=0 WHERE consumer='metrics' AND state='retry'")
-            receipts.append(
-                {
-                    "event": lease["event"]["id"],
-                    "consumer": consumer,
-                    "state": state if accepted else "lease-lost",
-                    "try": lease["try"],
-                    "result": result,
-                }
-            )
     return receipts
+
+
+def _settle(authority, ledger, generation, lease, state, result):
+    consumer = lease["consumer"]
+    # The matching projection might already have run between observing a missing
+    # registration and parking its delivery. Fence that race with admission.
+    with authority.lock() if state == "waiting" else contextlib.nullcontext():
+        if authority.mode() != generation:
+            state, result = "retry", {"reason": "writer generation changed during delivery. Reconcile its receipt"}
+        elif state == "waiting" and result["revision"] != authority.ref(LINE):
+            state, result = "retry", {"reason": "stale case observation"}
+        accepted = ledger.settle(
+            lease, state, result, delay=min(600, 2 ** min(lease["try"], 9)) if state == "retry" else 0
+        )
+    if (
+        accepted
+        and consumer == "private-transfer"
+        and (state == "done" or "awaiting verified private transfer" in str(result.get("reason", "")))
+    ):
+        ledger.db.execute("UPDATE deliveries SET due=0 WHERE consumer='metrics' AND state='retry'")
+    return {"event": lease["event"]["id"], "consumer": consumer, "state": state if accepted else "lease-lost",
+            "try": lease["try"], "result": result}

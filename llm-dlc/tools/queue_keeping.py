@@ -37,6 +37,7 @@ from run_common import CAN_START, OUTSTANDING, Problem, Run, alive, detached, he
 import run_common
 
 
+COLLECTION_WINDOW = 30 * 60
 QUEUE_LOOK = 30  # seconds between two looks of `wait` at the verification queue
 WATCH_RUNNER_STATE = "verification/.state/watch-runner.json"
 WATCH_RUNNER_LOG = "verification/.state/runner.log"
@@ -99,72 +100,99 @@ def release_staged(root, jobs):
 
 
 def batch_settling(status, *, now=None):
-    """One look's grace for a burst, at most two minutes from the oldest finish."""
+    """A rolling deadline from the first successful finish, including across restarts."""
     from datetime import datetime, timezone
 
     now = now or datetime.now(timezone.utc)
-    batches = {(row.get("batch") or {}).get("id") for row in status["jobs"] if row["state"] == "running"}
-    batches.discard(None)
     finished = [row for row in status["jobs"] if row["state"] == "finished"]
-    if not batches or not finished:
+    if not finished or status.get("drain") or status.get("collectedNotCommitted") or status.get("stagedForRelease"):
         return False
-    ages = []
+    needed = {need.get("by") or need.get("job") for job in status["jobs"] for need in job.get("needs") or [] if need.get("job")}
     for row in finished:
         result = row.get("result") or {}
-        if ((row.get("batch") or {}).get("id") not in batches or row.get("workload") == "resolution"
-                or row.get("purpose") == "resolve" or result.get("status") != "passed"):
+        if (row["id"] in needed or row.get("workload") == "resolution" or row.get("purpose") == "resolve"
+                or result.get("status") != "passed" or result.get("attention") or result.get("pipelineError")):
             return False
         try:
-            ages.append((now - datetime.fromisoformat(result.get("finishedAt"))).total_seconds())
-        except (TypeError, ValueError):
+            at = datetime.fromisoformat(result.get("finishedAt"))
+            if not 0 <= (now - at).total_seconds() < COLLECTION_WINDOW:
+                return False
+            if at.timestamp() <= status.get("collectionRequestedAt", 0) <= now.timestamp():
+                return False
+        except (TypeError, ValueError, OverflowError):
             return False
-    return 0 <= min(ages) < 45 and max(ages) < 120
+    return True
 
 
-def collect(run: Run) -> dict | None:
-    """Collect the results that are back (jobs/pipeline.py collect --json) and commit them with the paths a commit
-    of results holds and nothing else (`sync.py commit --only $(pipeline.py commit-paths)`), as the verification
-    loop's sessions did: the watcher is then the one session that commits in the default working copy while a
-    run is under way, its merges and its collections one after the other. None when nothing waited. What is in
-    `attention` (a job that did not pass, outputs not applied, anything a result flags) is for the watcher to
-    triage."""
+def closing_phase(root, jobs):
+    """A stopped phase can land or resume as soon as its last staged jobs are collected."""
+    import run_record
+
+    finished, active = set(), set()
+    for row in jobs:
+        if row.get("supersededBy") or row["state"] not in OUTSTANDING:
+            continue
+        owner = (row.get("labels") or {}).get("proof-producer")
+        if isinstance(owner, list) and len(owner) == 1 and isinstance(owner[0], str):
+            (finished if row["state"] == "finished" else active).add(owner[0])
+    for name in finished - active:
+        if run_record.NAME.fullmatch(name):
+            loop = run_record.Run(root, name).read().get("loop") or {}
+            if loop.get("ended"):
+                return True
+    return False
+
+
+def collection_due(root, status, *, automatic=True):
+    if not status:
+        return False
+    staging = root / "verification/.state/assembly-staging"
+    if (status.get("collectedNotCommitted") or status.get("stagedForRelease")
+            or (staging.is_dir() and next(staging.glob("*/*/result.json"), None) is not None)):
+        return True
+    return bool(in_state(status, "finished")) and (
+        not automatic or not batch_settling(status) or closing_phase(root, status["jobs"]))
+
+
+def commit_collection(root, attribution):
+    """Both keepers hold the writer lock through collection, admission and verified release."""
+    r = pipeline(root, "collect", "--json", "--keep-staged")
+    try:
+        said = json.loads(r.stdout) if r.returncode == 0 else None
+    except ValueError:
+        said = None
+    if not isinstance(said, dict):
+        raise Problem(f"pipeline.py collect failed: {(r.stderr or r.stdout).strip()[-600:]}")
+    ids = [row["id"] for row in said["collected"]] + [row["id"] for row in said.get("uncommitted") or []]
+    failure = None
+    if ids:
+        title, body = (run_common.portable(said["commit"][part], root) for part in ("summary", "body"))
+        paths = pipeline(root, "commit-paths")
+        if paths.returncode or not paths.stdout.split():
+            raise Problem("pipeline.py commit-paths failed to identify the collection scope")
+        c = subprocess.run([sys.executable, str(root / "llm-dlc" / "tools" / "sync.py"), "commit", "--only",
+                            *paths.stdout.split(), "-m", title, "-m", f"{body} {attribution}"],
+                           cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        if c.returncode:
+            failure = (c.stderr or c.stdout).strip()[-600:] or f"collection commit exited {c.returncode}"
+    if not failure and (kept := said.get("stagedKept")):
+        release_staged(root, kept)
+    return said, ids, failure
+
+
+def collect(run: Run, *, automatic=False) -> dict | None:
+    """An explicit collect flushes the batch. A watcher also receives earlier attempts from its inbox."""
     root = run.root
     with writer(root):
-        status = queue(root)
-        # Results that are back, or results an earlier collect wrote here and no commit followed (its keeper was stopped).
-        staging = root / "verification/.state/assembly-staging"
-        interrupted = staging.is_dir() and next(staging.glob("*/*/result.json"), None) is not None
-        if not status or not (in_state(status, "finished") or status.get("collectedNotCommitted")
-                              or status.get("stagedForRelease") or interrupted):
+        if not collection_due(root, queue(root), automatic=automatic):
             return project_deliveries(run)
-        if (not interrupted and not status.get("collectedNotCommitted") and not status.get("stagedForRelease")
-                and batch_settling(status)):
-            return project_deliveries(run)
-        r = pipeline(root, "collect", "--json", "--keep-staged")
-        try:
-            said = json.loads(r.stdout) if r.returncode == 0 else None
-        except ValueError:
-            said = None
-        if said is None:
-            raise Problem(f"pipeline.py collect failed: {(r.stderr or r.stdout).strip()[-600:]}")
-        ids = [row["id"] for row in said["collected"]] + [row["id"] for row in said.get("uncommitted") or []]
-        staged_kept = list(said.get("stagedKept") or [])
+        said, ids, failure = commit_collection(
+            root, f"Collected by the watcher of the {run.name} run, which keeps the queue while the run is under way.")
         if not ids:
             if said.get("integrityFailures"):
                 return {"collected": [], "attention": said["integrityFailures"]}
-            if staged_kept:
-                release_staged(root, staged_kept)
-            return None  # every result here was collected before and is committed: nothing new to commit
-        # Keep paths in the pipeline's generated collection message useful in another checkout.
-        title, body = (run_common.portable(said["commit"][part], root) for part in ("summary", "body"))
+            return None
         hooks = [h for h in said.get("hooks") or [] if h.get("exitCode")]
-        paths = pipeline(root, "commit-paths").stdout.split()
-        c = subprocess.run([sys.executable, str(root / "llm-dlc" / "tools" / "sync.py"), "commit", "--only", *paths,
-                            "-m", title, "-m", f"{body} Collected by the watcher of the {run.name} run, which keeps the "
-                                               f"queue while the run is under way."],
-                           cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-        if c.returncode == 0 and staged_kept:
-            release_staged(root, staged_kept)
     results, attention = [], list(said.get("integrityFailures") or [])
     for job in ids:
         try:
@@ -185,8 +213,8 @@ def collect(run: Run) -> dict | None:
                           "attention": [hook.get("output") or ""]})
     out = {"collected": results, "attention": attention, "commit": head_change(root)}
     project_deliveries(run)  # Own attempts returned above, with durable history available from status.
-    if c.returncode != 0:
-        out["commitReported"] = (c.stderr or c.stdout).strip()[-600:]
+    if failure:
+        out["commitReported"] = failure
     return out
 
 
@@ -285,24 +313,18 @@ def tend_watch(root: Path) -> dict | None:
     if not status:
         return None
     done: dict = {}
-    staging = root / "verification/.state/assembly-staging"
-    interrupted = staging.is_dir() and next(staging.glob("*/*/result.json"), None) is not None
-    if in_state(status, "finished") or status.get("collectedNotCommitted") or interrupted:
+    if collection_due(root, status):
         try:
             with writer(root):
-                r = pipeline(root, "collect", "--json")
-                said = json.loads(r.stdout) if r.returncode == 0 else None
-                if isinstance(said, dict):
-                    ids = [row["id"] for row in said.get("collected") or []] + [row["id"] for row in said.get("uncommitted") or []]
-                    if ids:
-                        title, body = (run_common.portable(said["commit"][part], root) for part in ("summary", "body"))
-                        paths = pipeline(root, "commit-paths").stdout.split()
-                        subprocess.run([sys.executable, str(root / "llm-dlc" / "tools" / "sync.py"), "commit", "--only", *paths,
-                                        "-m", title, "-m", f"{body} Collected by the queue watcher (`brief_queue.py watch`)."],
-                                       cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-                        done["collected"] = ids
-        except (Problem, OSError, ValueError):
-            pass
+                said, ids, failure = commit_collection(root, "Collected by the queue watcher (`brief_queue.py watch`).")
+                if failure:
+                    done["collectionError"] = failure
+                elif ids:
+                    done["collected"] = ids
+                if said.get("integrityFailures"):
+                    done["integrityFailures"] = said["integrityFailures"]
+        except (Problem, OSError, ValueError) as exc:
+            done["collectionError"] = str(exc)
         status = queue(root) or status
     if [r for r in status.get("readiness") or [] if r.get("unanswered")]:
         try:
@@ -455,13 +477,13 @@ def completed_work(run: Run, got: dict | None, early: dict | None, first: dict |
     return None
 
 
-def tend(run: Run) -> dict | None:
+def tend(run: Run, *, drain=False) -> dict | None:
     """The watcher's part in the queue, at each look of `wait`. A verification loop running here keeps it as it
     did (it runs, collects and commits, in sessions of its own), and the watcher only announces jobs to it
     (tend_queue, below). Otherwise the watcher keeps it: it collects and commits what is back, and starts the
     runner when jobs wait. Returns what to tell the watcher, if anything."""
     try:
-        got = collect(run)
+        got = collect(run, automatic=not drain)
     except Problem as e:
         if run.read().get("collectFailed") == str(e):
             return None  # said once; the next look tries again

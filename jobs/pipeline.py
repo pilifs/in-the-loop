@@ -3185,6 +3185,7 @@ def repo_store(root: Path = None) -> Path | None:
     return None
 
 
+COLLECT_THROUGH = "verification-collect-through"  # shared, advisory wake for cross-workspace waits
 STAGED_ELSEWHERE = "verification-staged.json"   # in the shared store, beside the lock: see carried_workspaces
 
 
@@ -4317,6 +4318,12 @@ def lifecycle_view(config, revs, full=()):
     except (OSError, ValueError):
         last_collect = None
     job_attention.annotate(rows, last_collect)
+    requested = None
+    if finished and (store := repo_store()):
+        try:
+            requested = (store / COLLECT_THROUGH).stat().st_mtime
+        except OSError:
+            pass
     idle = None
     if all(v == "available" for k, v in available.items() if k in ("queue", "live")):
         # Nothing running, nothing that could start, nothing to collect. Unknown when the queue or the state could not be read.
@@ -4359,6 +4366,7 @@ def lifecycle_view(config, revs, full=()):
         # reading, by whoever keeps the queue (`collect` names them again and gives the message).
         "collectedNotCommitted": collected_not_committed(state),
         # Also wake the keeper after a crash between admission and release.
+        **({"collectionRequestedAt": requested} if requested is not None else {}),
         "stagedForRelease": sorted(i for i in staged if (state / "results" / i / AWAITING_ADMISSION).is_file()),
         "readiness": sorted(requests.values(), key=lambda e: e["key"]),
         # What this machine's runner may fetch from, and what a waiting request asks for beside it.
@@ -4689,8 +4697,19 @@ def wait_for_batch(args):
     someone acts outside the queue (a runner of a newer line, a drain lifted), and each says what it waits for. A
     wait over held rows used to stay open to its timeout: two of them kept a finished run's cycle open for hours."""
     start = time.monotonic()
+    requested = False
     while True:
         seen = batch_view(args, args.batch)
+        # Only a real waiter that can progress by collecting needs an early flush.
+        # Use one shared timestamp. No paths or content from a sibling are trusted.
+        if (not requested and seen["idle"] is not None and any(r.get("awaitsCollect") for r in seen["rows"])
+                and all(r["state"] in batch.SETTLED or r.get("held") for r in seen["rows"])
+                and (store := repo_store())):
+            try:
+                (store / COLLECT_THROUGH).touch()
+                requested = True
+            except OSError:
+                pass  # the ordinary collection deadline still applies
         outcome = "unknown" if seen["idle"] is None else "settled" if seen["settled"] else "held" if seen["allHeld"] else \
             "timeout" if time.monotonic() - start >= args.timeout else None
         if outcome:

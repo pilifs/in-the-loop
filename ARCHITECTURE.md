@@ -458,8 +458,9 @@ listed as runnable against the spool to catch results that arrived during the vi
 write-once job paths together. Paths changed more than once use their own Git history, including merge
 resolutions. A result held by another head awaits
 collection. The review worker retains the registration, plan, original receipts and renderer version. It verifies
-every generated file and installs the complete review through one scoped writer transaction. Its logical submission
-recovers an acknowledgement lost after that transaction. Independent consumers render the candidate register,
+every generated file. Maintenance groups ready cases by the brief path in the pinned plan. One scoped
+transaction publishes the group and its per-case receipt aliases. Each command can recover independently
+from a lost acknowledgement, including for a review with no changes. Independent consumers render the candidate register,
 test costs, script inventory and metrics from committed inputs. [Change notes](llm-dlc/history.md) live in the original producer's commits.
 [The builder and reader](llm-dlc/tools/change_log.py) bind a public identity, previous revision and evidence hashes.
 The producer prepares selected reviews before freezing the candidate. The independent review writer binds its
@@ -487,9 +488,12 @@ The revision-bound `check --trace-inputs --json` checks inputs independently of 
 projections. Its cached verdicts are scoped to that check. A private check verifies the producer's
 pinned segments and scans their bytes. A missing projection
 for that preparation is pending. The inventory test allows the private line's own script changes.
-The collector can wait for a recent batch to settle, with a 45-second quiet period and a 120-second
-age limit. Failed results, readiness resolutions and interrupted collections bypass the delay.
-New metrics deliveries use the same quiet period and deadline. [Job inputs](jobs/README.md#collected-inputs-in-a-private-workspace)
+Both automatic [collection paths](llm-dlc/tools/queue_keeping.py) share one 30-minute window from
+the oldest successful finish. One scoped collector commit covers the available jobs across batches.
+Failures, attention, readiness resolution, job dependencies, drains, interrupted work, a stopped phase’s
+last results and a cross-workspace batch wait that needs its outputs bring collection forward. Manual collection remains immediate.
+The oldest outstanding metrics request becomes due after 30 minutes. One successful render
+covers the unclaimed requests included in its pinned input. New arrivals leave that deadline in place. [Job inputs](jobs/README.md#collected-inputs-in-a-private-workspace)
 
 The queue owns the approved brief, prerequisites and operator hold. The run controller owns the selected
 parent, per-leg reservation and launcher receipt. A worker with a lost spawn acknowledgement waits for evidence

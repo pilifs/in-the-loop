@@ -105,13 +105,12 @@ class MetricsReport(unittest.TestCase):
         self.assertEqual(row["fromIndexToRequestSeconds"]["max"], 80)
         self.assertEqual(row["fromRequestToIndexedRenderSeconds"]["count"], 1)
         self.assertEqual(row["sampledViewToPinSeconds"]["max"], None)
-        # Even an already-covered delivery extends the scheduler's quiet period.
+        # Even an already-covered delivery extended the legacy scheduler's quiet period.
         # It must not enter the size, age or ownership of the next batch.
         h.request("three", "input-c", 175)
         pending = report.report(self.path, now=225)["simulation"]["quiet45Bound120"]
         self.assertEqual((pending["opportunities"], pending["stillWaiting"]), (1, 1))
-        # Compare with the real scheduler. The consumer would recognize input-b as
-        # covered, but input-c is still pending when input-b arrives late.
+        # The active scheduler leaves input-c's deadline alone when input-b arrives late.
         with Ledger(self.path.with_name("scheduler")) as scheduled:
             host = mock.Mock()
             host.ledger.side_effect = lambda: contextlib.nullcontext(scheduled)
@@ -119,8 +118,8 @@ class MetricsReport(unittest.TestCase):
                 with mock.patch("writer_ledger.time.time", return_value=created):
                     writer_projections.schedule(host, {"repository": "test", "id": source, "after": source,
                                                        "evidence": {"changedPaths": ["llm-dlc/traces/s/manifest.json"]}})
-            self.assertIsNone(scheduled.claim("metrics", now=225))
-            self.assertIsNotNone(scheduled.claim("metrics", now=230))
+            self.assertIsNone(scheduled.claim("metrics", now=1974))
+            self.assertEqual(scheduled.claim("metrics", now=1975)["event"]["revision"], "input-c")
         h.request("four", "input-d", 215, delay=20)
         h.land("pub2", 225, ["llm-dlc/index.json"], submission="projection/pub2")
         h.view("input-c", "input-d", "pub2")
