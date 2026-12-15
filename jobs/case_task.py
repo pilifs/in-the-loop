@@ -2054,7 +2054,7 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
     (out / f"artifacts-{side}.json").write_text(json.dumps(kept, indent=1, sort_keys=True) + "\n")
     found = sum(len(j["changedClasses"]) for j in kept["jars"])
     print(f"{len(sources)} source file(s), {len(made)} generated; changed classes found: {found}")
-    if not found:
+    if code == 0 and not found:      # javac that failed says why itself: no line of ours stands in for its errors
         print(f"case_task: zero-changed-classes {step} compiled no changed classes")
     return 0 if code == 0 and found else 1
 

@@ -247,10 +247,11 @@ class PruneTest(unittest.TestCase):
 
     @cost("tool")
     def test_prefix_age_json_audit_and_active_proof_line_queue_ownership(self):
-        import hashlib
         import json
+        sys.path.insert(0, str(SCRIPT.parent))
+        import proof_line
         project = "github.com/spring-projects/spring-batch#4768"
-        active_name = "proof-line-" + hashlib.sha256(project.encode()).hexdigest()[:18]
+        active_name = "proof-line-" + proof_line.digest(project)[:18]      # the name the queue gives the case's workspace
         stale_name = "proof-line-deadbeef0011223344"
         active_ws = self.root.parent / f"repo-{active_name}"
         stale_ws = self.root.parent / f"repo-{stale_name}"
@@ -287,6 +288,36 @@ class PruneTest(unittest.TestCase):
         self.assertEqual(json.loads(out)["safeCount"], 2)
         # --json cannot be combined with --delete.
         self.assertEqual(self.prune("--json", "--delete", stale_name)[0], 2)
+
+
+class QueueOwners(unittest.TestCase):
+    """The queue's workspaces, read from its file alone: no repository is made."""
+
+    def test_queue_owners_are_named_as_the_queue_names_its_workspaces(self):
+        import json
+        sys.path.insert(0, str(SCRIPT.parent))
+        import proof_line
+        import proving
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            queue = root / "llm-dlc/loop-summaries/queue.json"
+            queue.parent.mkdir(parents=True)
+            aside = {"name": "aside", "state": "setup", "project": "github.com/o/r#2", "deadLetter": {"blocker": {}}}
+            archived = {"name": "archived", "state": "domain", "project": "github.com/o/r#3",
+                        "deadLetter": {"blocker": {}, "archive": {"outcome": "superseded", "reason": "r"}}}
+            queue.write_text(json.dumps({
+                "entries": [{"name": "live", "state": "domain", "project": "github.com/o/r#1"},
+                            {"name": "finished", "state": "done", "project": "github.com/o/r#4"}],
+                "deadLetter": [aside, archived],
+                "proving": {"k": {"generation": 2, "workspace": proving.workspace("k", 2)}, "c": {"closed": {"session": "s"}}}}))
+            owners = prune_workspaces.active_queue_owners(root)
+        named = lambda project: "proof-line-" + proof_line.digest(project)[:18]
+        self.assertIn(named("github.com/o/r#1"), owners)
+        self.assertIn("set-aside queue entry aside", owners[named("github.com/o/r#2")])     # a release resumes it there
+        self.assertNotIn(named("github.com/o/r#3"), owners)                                 # archived: nobody resumes it
+        self.assertNotIn(named("github.com/o/r#4"), owners)
+        self.assertIn(proving.workspace("k", 2), owners)
+        self.assertNotIn(proving.workspace("c"), owners)
 
 
 if __name__ == "__main__":

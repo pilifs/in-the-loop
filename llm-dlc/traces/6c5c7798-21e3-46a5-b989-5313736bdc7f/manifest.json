@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-15T08:37:43.596Z",
-  "duration_seconds": 2560217,
+  "ended": "2026-12-15T08:53:48.762Z",
+  "duration_seconds": 2561182,
   "stats": {
-    "turns": 4234,
-    "api_calls": 19078,
-    "tool_calls": 16622,
+    "turns": 4236,
+    "api_calls": 19109,
+    "tool_calls": 16652,
     "tool_errors": 168,
     "compactions": 46,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 47146,
-      "output_tokens": 7864980,
-      "cache_read_input_tokens": 6034937248,
-      "cache_creation_input_tokens": 27849851
+      "input_tokens": 47212,
+      "output_tokens": 7883705,
+      "cache_read_input_tokens": 6038641984,
+      "cache_creation_input_tokens": 27972740
     }
   },
   "tools": {
-    "Bash": 15978,
+    "Bash": 16008,
     "SendMessage": 305,
     "Edit": 102,
     "ToolSearch": 53,
@@ -761,24 +761,24 @@
     {
       "index": 46,
       "started": "2026-12-15T08:37:43.650Z",
-      "ended": "2026-12-15T08:37:43.596Z",
-      "turns": 2,
-      "api_calls": 0,
+      "ended": "2026-12-15T08:53:48.762Z",
+      "turns": 4,
+      "api_calls": 31,
       "usage": {
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "cache_read_input_tokens": 0,
-        "cache_creation_input_tokens": 0
+        "input_tokens": 66,
+        "output_tokens": 18725,
+        "cache_read_input_tokens": 3704736,
+        "cache_creation_input_tokens": 122889
       },
-      "peak_context_tokens": 0
+      "peak_context_tokens": 137188
     }
   ],
   "log": {
-    "sha256": "daf3e414e05872b2c86b340e4b9e149bd96d6beb1647e4e48d30bfcb3113fae5",
-    "bytes": 72023031,
-    "lines": 94098,
+    "sha256": "e6b7220c6d4841aab53d5134c409b34869c465bda93617834601ef5b77cd028b",
+    "bytes": 72167987,
+    "lines": 94258,
     "gzip_bytes": null,
-    "cutId": "7f860c6ebe69271ceeaec15cb682e3dcb28957fb9c79a4a47c50af21467a7a48",
+    "cutId": "14bd6dc7881147980c1ded0ed54372dec74f276e0535cfc573b4233bef1b1e15",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -53725,6 +53725,14 @@
       "summary": "Record advance setup activity",
       "body": "Record only the selected preparations. The ordinary queue retains its turn.",
       "log_sha256": "daf3e414e05872b2c86b340e4b9e149bd96d6beb1647e4e48d30bfcb3113fae5"
+    },
+    {
+      "change_id": "qzrpkvrnvwzqnyxlpvuvlyurnxomrury",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the setup review fixes onto the current line",
+      "body": "Merges mroowqkp (0d861317, six defects found reviewing the setup commits 28020cf491..cd5c88a457) onto the line at 333ba6c1. Its producer session had moved on to new work, so the watcher made the merge in a workspace of its own. ARCHITECTURE.md: the setup paragraph is one line. The line's Slice 4.2 extended the setup.py fallback sentence (--rebuild CASE, snapshotDrift). The fix rewrote the resolver's fail-fast sentence (an HTTP refusal fails fast; a dropped connection or a fetch-run timeout goes on to the rounds). Both are kept. lib/tests/costs.json: jobs/test_readiness.py is 55 unit tests (the line added one, the fix two), matching its 55 rows and 55 test definitions; test_costs.py lint agrees. The trace manifest of session a1aeeaae and the index files were rebuilt by sync.py regenerate. Verified in the merge: test_case_task (28), test_door (34), test_evidence (9), test_readiness (55), test_architecture (6), test_prune_workspaces (17), all passed.",
+      "log_sha256": "e6b7220c6d4841aab53d5134c409b34869c465bda93617834601ef5b77cd028b"
     }
   ],
   "logs": {
@@ -75121,6 +75129,15 @@
       "lines": 94098,
       "gzip_bytes": null,
       "cutId": "7f860c6ebe69271ceeaec15cb682e3dcb28957fb9c79a4a47c50af21467a7a48",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "e6b7220c6d4841aab53d5134c409b34869c465bda93617834601ef5b77cd028b": {
+      "url": null,
+      "bytes": 72167987,
+      "lines": 94258,
+      "gzip_bytes": null,
+      "cutId": "14bd6dc7881147980c1ded0ed54372dec74f276e0535cfc573b4233bef1b1e15",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
