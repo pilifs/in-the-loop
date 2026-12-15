@@ -163,6 +163,8 @@ def write(root: Path, data: dict, *, before=None, events=(), intake=None, record
     if before is None:
         before = migrate(copy.deepcopy(old)) if old else {"entries": []}
     rows = run_common.portable_value([*audit_rows(before, data, events), *records], root)
+    # Hash the same v1 bytes we install, while auditing the full logical transitions.
+    stored = storage_record(data)
     if rows:
         # Each row's file is named now, so that a recovery writes exactly these files, whenever it runs.
         with journal_lock(root):
@@ -170,8 +172,8 @@ def write(root: Path, data: dict, *, before=None, events=(), intake=None, record
         if intake is not None:
             # Remember exact journal files for a retry, even after other entries advance.
             intake["journal"] = files
-        attempts.write_durably(intent(root), {"before": digest(old), "after": digest(data), "rows": rows, "files": files})
-    attempts.write_durably(path, data)
+        attempts.write_durably(intent(root), {"before": digest(old), "after": digest(stored), "rows": rows, "files": files})
+    attempts.write_durably(path, stored)
     if rows:
         recover_audit(root)
 
@@ -266,7 +268,7 @@ def everywhere(data: dict) -> list[dict]:
 # phase so returning a blocked entry can resume the original run. nextStep is derived.
 
 Actor = Literal["person", "watcher", "run", "queue"]
-PHASES = ("generate", "setup", "domain", "review")
+PHASES = ("generate", "setup", "domain", "review", "final")
 STEPS = frozenset([*(f"{p}-{edge}" for p in PHASES for edge in ("start", "land")),
                    "brief", "notes", "checkpoint", "cleanup", "classify", "source-handoff", "reuse-handoff", "publish"])
 ACTIVE = frozenset(("queued", *PHASES))
@@ -343,7 +345,11 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
             raise Problem(f"unknown queue phase {phase!r}")
         if state in PHASES and PHASES.index(phase) < PHASES.index(state):
             raise Problem(f"cannot start {phase} after {state}")
-        if state in PHASES and state != phase and state + "-land" not in entry["done"] and not (state == "domain" and phase == "review"):
+        if phase == "final" and (state not in ("review", "final") or "review-start" not in entry["done"]
+                                 or not entry["runs"].get("review") or "domain-land" in entry["done"]):
+            raise Problem("the final pass requires an unlanded review")
+        if (state in PHASES and state != phase and state + "-land" not in entry["done"]
+                and (state, phase) not in (("domain", "review"), ("review", "final"))):
             raise Problem(f"cannot start {phase} before {state} lands")
         entry["state"] = phase
     elif event == "reuse-setup":
@@ -404,7 +410,9 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
                 or not {"domain-start", "domain-land"} <= set(entry["done"])):
             raise Problem("a round handoff requires its round")
         entry["awaiting"] = record
-        entry["done"] = [s for s in entry["done"] if s not in ("domain-start", "review-start", "domain-land")]
+        entry["done"] = [s for s in entry["done"] if s not in ("domain-start", "review-start", "final-start", "domain-land")]
+        entry["runs"].pop("final", None)
+        entry.pop("finalNote", None)
         entry["runs"].pop("review", None)
         entry.pop("reviewNote", None)
         entry.pop("reviewHandover", None)
@@ -551,6 +559,7 @@ class EntryFields(TypedDict, total=False):
     retries: int
     reviewHandover: dict
     reviewNote: dict
+    finalNote: dict
     rounds: dict
     routingFile: str
     routingSha256: str
@@ -637,6 +646,65 @@ def legacy_sessions(data: dict) -> dict:
     return out
 
 
+def storage_record(data):
+    """Keep v1 readers in private workspaces able to identify the review owner.
+
+    The final controller is part of the same private review on disk. Older workspaces
+    reject unknown states, runs, completed steps and top-level entry fields on every
+    commit. Preserve those four pieces together under the extensible review record.
+    """
+    def pack(entry):
+        if "final" not in entry["runs"] and "finalNote" not in entry:
+            return entry
+        row = dict(entry, runs=dict(entry["runs"]), done=list(entry["done"]))
+        detail = {}
+        if "finalNote" in row:
+            detail["note"] = row.pop("finalNote")
+        if "final" in row["runs"]:
+            detail["run"] = row["runs"].pop("final")
+        if row["state"] == "final":
+            row["state"] = "review"
+            detail["active"] = True
+        if "final-start" in row["done"]:
+            detail["startIndex"] = row["done"].index("final-start")
+            row["done"].remove("final-start")
+        row["reviewNote"] = {**row.get("reviewNote", {}), "finalPass": detail}
+        return row
+
+    return {**data, **{k: [pack(e) for e in data[k]] for k in ENTRY_LISTS if k in data}}
+
+
+def expand_reviews(data):
+    """Expand the review extension in a freshly parsed queue, also used by lightweight readers."""
+    for key in ENTRY_LISTS:
+        if not isinstance(data.get(key), list):
+            continue
+        for entry in data[key]:
+            review = entry.get("reviewNote") if isinstance(entry, dict) else None
+            if not isinstance(review, dict) or "finalPass" not in review:
+                continue
+            detail = review.pop("finalPass")
+            runs, done = entry.get("runs"), entry.get("done")
+            if (not isinstance(detail, dict) or not isinstance(runs, dict) or not isinstance(done, list)
+                    or "finalNote" in entry or "final" in runs or "final-start" in done
+                    or detail.get("active") and entry.get("state") != "review"):
+                raise ValueError("invalid or duplicated final review")
+            if not review:
+                del entry["reviewNote"]
+            if "note" in detail:
+                entry["finalNote"] = detail["note"]
+            if "run" in detail:
+                runs["final"] = detail["run"]
+            if detail.get("active"):
+                entry["state"] = "final"
+            if "startIndex" in detail:
+                index = detail["startIndex"]
+                if type(index) is not int or not 0 <= index <= len(done) or "final" not in runs:
+                    raise ValueError("invalid final review step")
+                done.insert(index, "final-start")
+    return data
+
+
 def migrate(data: dict) -> dict:
     version = data.get("version", 0)
     if type(version) is not int or version not in (0, 1):
@@ -667,7 +735,10 @@ def migrate(data: dict) -> dict:
                 entry.setdefault("done", [])
                 entry.setdefault("runs", {})
         data["version"] = 1
-    return data
+    try:
+        return expand_reviews(data)
+    except ValueError as exc:
+        raise Problem(str(exc)) from exc
 
 
 def hold_source(hold: dict) -> str:

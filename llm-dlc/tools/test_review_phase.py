@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -38,6 +39,24 @@ REPO = TOOLS.parents[1]
 
 
 class ReviewNotesAndSettingsTest(unittest.TestCase):
+    def test_only_generated_traces_and_the_review_section_are_exempt_from_the_return_to_domain(self):
+        from final_review import reason_to_skip
+
+        def classify(before, after, extra=""):
+            files = "llm-dlc/traces/demo/manifest.json\nllm-dlc/index.json\nbrief.md\n" + extra
+            result = lambda text: SimpleNamespace(returncode=0, stdout=text)
+            with (mock.patch("landing.is_ancestor", return_value=True),
+                  mock.patch("run_common.jj", side_effect=[result(files), result(before), result(after)])):
+                return reason_to_skip(None, "brief.md", "before", "after")
+
+        before = "# Scope\nBuild a reader.\n"
+        noted = before + "\n\n## Review & Fixer Notes\n\nNo changes.\n"
+        self.assertTrue(classify(before, noted))
+        self.assertTrue(classify(noted, noted.replace("No changes.", "Reviewed.")))
+        self.assertIsNone(classify(before, noted.replace("reader", "writer")))
+        self.assertIsNone(classify(before, noted + "\n## New scope\nTest the writer.\n"))
+        self.assertIsNone(classify(before, noted, "docs.md\n"))
+
     def test_retry_only_a_known_transient_before_reservation(self):
         with (mock.patch.object(brief_queue, "run_state", return_value="none"),
               mock.patch.object(brief_queue, "review_launch_state", return_value="recorded") as status,
@@ -94,7 +113,7 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
             ("agy", "gemini-4-neon", "xhigh", "previous", "1", "compact", "450k"),
         )
         self.assertEqual(origin["review"], "opposing family (kind product)")
-        self.assertEqual(brief_queue.steps_of(s), ("domain-start", "review-start", "domain-land", "checkpoint", "cleanup"))
+        self.assertEqual(brief_queue.steps_of(s), ("domain-start", "review-start", "final-start", "domain-land", "checkpoint", "cleanup"))
 
         # Codex domain session also defaults to Gemini 4 Neon xhigh.
         codex_prod = {"name": "b2", "settings": {"client": "codex", "model": "gpt-6.2-astra", "effort": "max"},
@@ -131,6 +150,7 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
         s_pw, origin_pw = queue_settings.resolved({"defaults": {"review": "gemini-4-neon"}, "kinds": kinds, "entries": []}, pw)
         self.assertEqual((s_pw["review"], origin_pw["review"]), ("none", "workflow"))
         self.assertNotIn("review-start", brief_queue.steps_of(s_pw))
+        self.assertNotIn("final-start", brief_queue.steps_of(s_pw))
 
     def test_review_settings_validation_and_inline_texts(self):
         with self.assertRaisesRegex(queue_settings.Problem, "reviewCycles"):
@@ -187,19 +207,26 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
         self.assertIn("review-start", entry["done"])
 
         entry2 = {
-            "name": "b2", "state": "domain", "done": ["domain-start", "review-start", "domain-land"],
-            "runs": {"domain": "b2", "review": "b2-review"},
-            "reviewNote": {"status": "skipped", "reason": "await-round", "at": "t"},
+            "name": "b2", "state": "domain", "done": ["domain-start"],
+            "runs": {"domain": "b2"},
             "reviewHandover": {"did": "nothing"},
             "staged": {"round": "r1", "planSha256": "a" * 64},
             "rounds": {"r1": {"planSha256": "a" * 64, "membersOnLine": True}},
         }
+        for phase in ("review", "final"):
+            queue_state.bind_run(entry2, phase, "b2-" + phase)
+            queue_state.transition(entry2, "phase-start", "queue", "private controller", phase=phase)
+            queue_state.transition(entry2, "step-finished", "queue", "launched", step=phase + "-start")
+        queue_state.update_entry(entry2, reviewNote={"status": "ok"}, finalNote={"status": "ok", "head": ["a" * 40]})
+        queue_state.transition(entry2, "step-finished", "queue", "landed together", step="domain-land")
         queue_state.transition(entry2, "await-round", "queue", "waiting",
                                record={"round": "r1", "planSha256": "a" * 64, "phase": "domain", "run": "b2", "since": "t"})
         self.assertEqual(entry2["done"], [])
         self.assertNotIn("review", entry2["runs"])
         self.assertNotIn("reviewNote", entry2)
         self.assertNotIn("reviewHandover", entry2)
+        self.assertNotIn("final", entry2["runs"])
+        self.assertNotIn("finalNote", entry2)
 
 
 @cost("tool")
@@ -364,7 +391,17 @@ class SingleRunReviewCommandTest(unittest.TestCase):
             writer_runs.started(auth, review, ticket["id"], 456)
             with mock.patch.object(writer_runs.writer_polls, "from_end"):
                 writer_runs.ended(auth, review, ticket["id"], 0)
-            with mock.patch.dict(entry["runs"], review=review.name), writer_workspace.queue_landing(self.root, entry):
+            entry["runs"].update(review=review.name, final="product-final")
+            entry["state"] = "final"
+            self.assertEqual(writer_workspace.private_phase(self.ws), owner)
+            with writer_workspace.queue_landing(self.root, entry), self.assertRaises(single_run.run_common.Problem):
+                writer_workspace.land(domain, "ws", None, auth)
+            for status in ("ok", "warning"):
+                with mock.patch.dict(entry, finalNote={"status": status, "head": [base]}), \
+                        writer_workspace.queue_landing(self.root, entry), self.assertRaises(single_run.run_common.Problem):
+                    writer_workspace.land(domain, "ws", None, auth)
+            with mock.patch.dict(entry, finalNote={"status": "ok", "head": [head]}), \
+                    writer_workspace.queue_landing(self.root, entry):
                 landed = writer_workspace.land(domain, "ws", None, auth)
                 self.assertEqual(writer_workspace.land(domain, "ws", None, auth)["receipt"], landed["receipt"])
             self.assertTrue(auth.ancestor(head, auth.ref(writer_runs.LINE)))
@@ -580,7 +617,6 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
     jj = test_single_run.SingleRunTest.jj
     end = test_single_run.SingleRunTest.end
     tool = test_single_run.SingleRunTest.tool
-    wait = test_single_run.SingleRunTest.wait
     calls = test_single_run.SingleRunTest.calls
     prompts = test_single_run.SingleRunTest.prompts
     run_dir = test_single_run.SingleRunTest.run_dir
@@ -600,6 +636,12 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
 
     def data(self, *args):
         return json.loads(self.queue(*args)[1])
+
+    def wait(self, run, kind=None):
+        # Poll the stand-in more frequently than a live agent. Keep the real deadline.
+        with mock.patch.object(single_run, "time", wraps=time) as clock:
+            clock.sleep.side_effect = lambda delay: time.sleep(min(delay, 0.05))
+            return test_single_run.SingleRunTest.wait(self, run, kind=kind)
 
     def finish(self, run):
         self.wait(run)
@@ -677,7 +719,8 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         rev1_record = json.loads((self.run_dir("prod-one-review") / "watch.json").read_text())
         self.assertEqual(rev1_record["cycles"], 1)
         rev1_session = rev1_record["session"]
-        dom1_session = json.loads((self.run_dir("prod-one") / "watch.json").read_text())["session"]
+        domain = single_run.Run(self.root, "prod-one").read()
+        dom1_session = domain["session"]
         self.assertNotEqual(rev1_session, dom1_session, "review session is kept separate from domain session")
 
         # With reviewCycles=1, the fixer runs its single cycle and exits on its own without waiting for a verdict.
@@ -693,20 +736,46 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         repo_brief.write_text(repo_brief.read_text() + "\n## Review & Fixer Notes\n\n- **Fixes applied:** Hardened feature1.\n- **Notes / follow-ups:** None.\n")
         subprocess.run(["jj", "--quiet", "commit", "-m", "Fixer hardening and notes"], cwd=ws, check=True, capture_output=True)
 
-        # 3. `next --finished` lands BOTH domain + fixer commits in one landing, mirrors notes to external source,
-        #    checkpoints develop, and starts prod-two!
-        out = self.data("next", "--finished")
+        # 3. The original domain conversation returns for one turn on the exact reviewer delta.
+        review_head, = single_run.run_common.working_parents(ws)
+        out = self.data("next", "--finished", "prod-one-review")
+        self.assertEqual((out["started"], out["phase"]), ("prod-one-final", "final"))
+        self.assertFalse(self.checkpoints)
+        self.assertFalse((self.root / "feature1.txt").exists())
+        self.wait("prod-one-final", kind="ended")
+        final = single_run.Run(self.root, "prod-one-final").read()
+        for key in ("client", "model", "effort", "session", "workspace"):
+            self.assertEqual(final[key], domain[key], key)
+        self.assertEqual(final["cycles"], 1)
+        pin = final["queue"]["finalReview"]
+        self.assertEqual((pin["base"], pin["head"]), (rev1_record["review"]["head"], review_head))
+        work = [call for call in self.calls() if call.get("work")][-1]
+        args = work["args"]
+        self.assertEqual(args[args.index("--resume") + 1], dom1_session)
+        self.assertEqual(Path(work["cwd"]), ws)
+        for token in (pin["base"], pin["head"], "llm-dlc/loops/prod-one.md", "## Review & Fixer Notes"):
+            self.assertIn(token, args[args.index("-p") + 1])
+        self.assertEqual(single_run.run_common.working_parents(ws), [final["loop"]["finalHead"]])
+        self.assertNotEqual(final["loop"]["finalHead"], review_head)
+        self.assertEqual(self.data("next")["stopped"], "prod-one-final")
+
+        # 4. One landing brings all three commits, mirrors notes, checkpoints and starts prod-two.
+        out = self.data("next", "--finished", "prod-one-final")
         self.assertEqual(out["done"], ["prod-one"])
         self.assertEqual(out["steps"], ["prod-one: domain-land", "prod-one: checkpoint", "prod-one: cleanup"])
         self.assertEqual((out["brief"], out["started"]), ("prod-two", "prod-two"))
         self.assertEqual((self.root / "feature1.txt").read_text(), "initial + fixer fix\n")
+        self.assertTrue((self.root / "work.txt").read_text().startswith("turn 3 at "))
+        self.assertEqual(len(self.checkpoints), 1)
         self.assertIn("## Review & Fixer Notes", (self.root / "llm-dlc/loops/prod-one.md").read_text())
         self.assertIn("Hardened feature1.", ext1.read_text(), "review notes mirrored back to external source brief")
         self.assertTrue(any("mirrored" in line for line in out.get("forTheUser") or []))
-        rev1_after = json.loads((self.run_dir("prod-one-review") / "watch.json").read_text())
-        self.assertTrue(rev1_after.get("landed"), "review run is marked landed alongside domain run")
+        landing = single_run.Run(self.root, "prod-one").read()["landed"]
+        self.assertTrue(landing)
+        for run in ("prod-one-review", "prod-one-final"):
+            self.assertEqual(single_run.Run(self.root, run).read()["landed"], landing)
 
-        # 4. prod-two finishes -> its review run CONTINUES prod-one-review's persistent session!
+        # 5. The next review continues its own persistent session.
         self.finish("prod-two")
         ws = self._ws()
         (ws / "feature2.txt").write_text("two\n")
@@ -732,6 +801,7 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         self.assertEqual(out["done"], ["skip-me"])
         self.assertEqual(out["steps"], ["skip-me: domain-land", "skip-me: checkpoint", "skip-me: cleanup"])
         self.assertFalse(self.run_dir("skip-me-review").exists())
+        self.assertFalse(self.run_dir("skip-me-final").exists())
 
         # 2. Intermediate await-round skips review-start on the round-staging landing.
         b_round = self.analysis / "round-work.md"
@@ -752,6 +822,7 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         self.assertIn("round-work: domain-land", out["steps"], "proceeded straight to domain-land")
         self.assertIn("needsHandoff", out, "reached round handoff without launching a review agent")
         self.assertFalse(self.run_dir("round-work-review").exists())
+        self.assertFalse(self.run_dir("round-work-final").exists())
 
     @cost("tool")
     def test_review_start_failure_waits_for_a_reasoned_waiver(self):
@@ -785,6 +856,7 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         out = self.data("next", "--finished", "fail-start")
         self.assertEqual(out["done"], ["fail-start"])
         self.assertEqual((self.root / "good.txt").read_text(), "updated work\n")
+        self.assertFalse(self.run_dir("fail-start-final").exists())
         self.assertTrue(any("review waived" in line and "offline" in line for line in out.get("forTheUser") or []))
 
     @cost("tool")
@@ -808,11 +880,23 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         (ws / "clean.txt").write_text("half-written fixer edit\n")
 
         out = self.data("next", "--finished")
-        self.assertEqual(out["done"], ["dirty-fixer"], "dirty fixer crash must never block landing")
-        self.assertEqual((self.root / "clean.txt").read_text(), "from domain\n", "uncommitted fixer edit restored cleanly")
+        self.assertEqual(out["started"], "dirty-fixer-final")
+        self.assertEqual((ws / "clean.txt").read_text(), "from domain\n")
         saved_diff = self.run_dir("dirty-fixer-review") / "uncommitted-from-review.diff"
         self.assertTrue(saved_diff.is_file(), "partial uncommitted diff preserved in review run dir")
         self.assertIn("half-written fixer edit", saved_diff.read_text())
+        self.wait("dirty-fixer-final", kind="ended")
+        partial = ws / "left.txt"
+        partial.write_text("unfinished domain follow-up\n")
+        out = self.data("next", "--finished")
+        self.assertEqual(out.get("finalPending"), "dirty-fixer-final", out)
+        self.assertEqual(partial.read_text(), "unfinished domain follow-up\n")
+        self.assertIn("half-written fixer edit", saved_diff.read_text())
+        self.assertFalse(self.checkpoints)
+        partial.unlink()
+        out = self.data("next", "--finished")
+        self.assertEqual(out["done"], ["dirty-fixer"])
+        self.assertEqual((self.root / "clean.txt").read_text(), "from domain\n")
         self.assertTrue(any("pre-landing review warning" in line and "uncommitted" in line for line in out.get("forTheUser") or []))
 
     @cost("tool")
@@ -832,10 +916,105 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         out = self.data("next", "--finished")
         self.assertEqual(out.get("heldAt"), "review-start")
         self.assertFalse(self.run_dir("held-work-review").exists())
-        # Resume -> starts review-start!
-        self.data("resume")
-        out2 = self.data("next", "--finished")
-        self.assertEqual((out2["brief"], out2["started"]), ("held-work", "held-work-review"))
+        # The watcher may pause again before the final turn, which may need no further edits.
+        with mock.patch.dict(os.environ, STANDIN_MODES="idle"):
+            self.data("resume")
+            out2 = self.data("next", "--finished")
+            self.assertEqual((out2["brief"], out2["started"]), ("held-work", "held-work-review"))
+            self.wait("held-work-review", kind="ended")
+            # A substantive change to the brief itself still counts, even when bundled with notes.
+            copy = ws / "llm-dlc/loops/held-work.md"
+            copy.write_text(run_record.with_review_notes(copy.read_text() + "\nKeep the regression test.\n",
+                                                         "## Review & Fixer Notes\n\nFixed an omission."))
+            self.jj("commit", "-m", "Correct brief and record review", cwd=ws)
+            after_review = single_run.run_common.working_parents(ws)
+            self.data("hold", "--reason", "pause before final")
+            self.assertEqual(self.data("next", "--finished").get("heldAt"), "final-start")
+            self.assertFalse(self.run_dir("held-work-final").exists())
+            self.assertFalse(self.checkpoints)
+            self.data("resume")
+            self.assertEqual(self.data("next", "--finished")["started"], "held-work-final")
+            self.wait("held-work-final", kind="ended")
+        self.assertEqual(single_run.run_common.working_parents(ws), after_review)
+        self.assertEqual(self.data("next", "--finished")["done"], ["held-work"])
+        self.assertEqual(len(self.checkpoints), 1)
+        self.assertIn("Keep the regression test.", (self.root / "llm-dlc/loops/held-work.md").read_text())
+
+    def _review(self, name, mode):
+        brief = self.analysis / f"{name}.md"
+        brief.write_text("# A product change\n\nExercise the handover.\n")
+        self.data("add", brief, "kind=product", "cycles=1")
+        self.data("next")
+        self.wait(name, kind="ended")
+        with mock.patch.dict(os.environ, STANDIN_MODES=mode):
+            self.assertEqual(self.data("next", "--finished")["started"], f"{name}-review")
+            self.wait(f"{name}-review", kind="ended")
+        return self._ws()
+
+    @cost("tool")
+    def test_a_reviewer_with_no_commit_leaves_no_final_pass_even_on_crash(self):
+        ws = self._review("no-commit", "idle")
+        run = single_run.Run(self.root, "no-commit-review")
+        run.update(loop={**run.read()["loop"], "status": 1})
+        (ws / "left.txt").write_text("partial review\n")
+        self.data("hold", "--reason", "no new starts")
+        out = self.data("next", "--finished")
+        self.assertEqual(out["done"], ["no-commit"])
+        self.assertFalse(self.run_dir("no-commit-final").exists())
+        self.assertFalse((self.root / "left.txt").exists())
+        self.assertIn("partial review", (run.dir / "uncommitted-from-review.diff").read_text())
+
+    @cost("tool")
+    def test_a_notes_only_review_mirrors_the_notes_without_a_final_turn(self):
+        ws = self._review("notes-only", "idle")
+        brief = ws / "llm-dlc/loops/notes-only.md"
+        brief.write_text(run_record.with_review_notes(brief.read_text(), "## Review & Fixer Notes\n\nLooks good."))
+        self.jj("commit", "-m", "Record review notes", cwd=ws)
+        out = self.data("next", "--finished")
+        self.assertEqual(out["done"], ["notes-only"])
+        self.assertFalse(self.run_dir("notes-only-final").exists())
+        self.assertIn("Looks good.", (self.analysis / "notes-only.md").read_text())
+
+    @cost("tool")
+    def test_lost_domain_session_warns_and_lands_without_a_replacement(self):
+        ws = self._review("lost-session", "commit")
+        session = single_run.Run(self.root, "lost-session").read()["session"]
+        single_run.run_common.transcript(ws, session).unlink()
+        count = len(self.calls())
+        out = self.data("next", "--finished")
+        self.assertEqual(out["done"], ["lost-session"])
+        self.assertEqual(len(self.calls()), count)
+        self.assertTrue((self.root / "work.txt").read_text().startswith("turn 2 at "))
+        self.assertTrue(any("final" in line.lower() and "session" in line.lower() for line in out["forTheUser"]), out)
+
+    @cost("tool")
+    def test_failed_final_turn_lands_clean_commits_and_warns(self):
+        self._review("final-error", "commit")
+        self.assertEqual(self.data("next", "--finished")["started"], "final-error-final")
+        self.wait("final-error-final", kind="ended")
+        final = single_run.Run(self.root, "final-error-final")
+        final.update(loop={**final.read()["loop"], "status": 1})
+        out = self.data("next", "--finished")
+        self.assertEqual(out["done"], ["final-error"])
+        self.assertTrue((self.root / "work.txt").read_text().startswith("turn 3 at "))
+        self.assertTrue(any("final" in line.lower() and "warning" in line.lower() for line in out["forTheUser"]), out)
+
+    @cost("tool")
+    def test_partial_final_changes_are_saved_apart_from_the_landed_commits(self):
+        self._review("unfinished-final", "commit")
+        with mock.patch.dict(os.environ, STANDIN_MODES="leave"):
+            self.assertEqual(self.data("next", "--finished")["started"], "unfinished-final-final")
+            self.wait("unfinished-final-final", kind="ended")
+        final = single_run.Run(self.root, "unfinished-final-final")
+        snapshot = final.read()["loop"]["finalDirty"]
+        self.assertRegex(snapshot, r"^[0-9a-f]{40}$")
+        out = self.data("next", "--finished")
+        self.assertEqual(out["done"], ["unfinished-final"])
+        self.assertFalse((self.root / "left.txt").exists())
+        self.assertTrue((self.root / "work.txt").read_text().startswith("turn 2 at "))
+        self.assertIn("not committed", (final.dir / "uncommitted-from-final.diff").read_text())
+        self.assertEqual(self.jj("file", "show", "-r", snapshot, "left.txt"), "not committed\n")
+        self.assertTrue(any("uncommitted" in line for line in out["forTheUser"]), out)
 
     @cost("tool")
     def test_dirty_zero_commit_workspace_midrun_review_none_and_waiver_while_held(self):
@@ -880,6 +1059,7 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         self.data("hold", "--reason", "pause new starts")
         out3 = self.data("next", "--finished", "edge-review")
         self.assertEqual(out3["done"], ["edge-review"])
+        self.assertFalse(self.run_dir("edge-review-final").exists())
         self.assertEqual((self.root / "uncommitted.txt").read_text(), "unsaved work\n")
 
 

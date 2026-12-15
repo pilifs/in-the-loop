@@ -119,7 +119,8 @@ AGENTS = "agents"
 PHASE_KEYS = {"generate": ("generateClient", "generate", "generateEffort", "generateSession", "generateCompactAt", "generateKind"),
               "setup": ("setupClient", "setup", "setupEffort"),
               "domain": ("client", "model", "effort", "session", "handover", "handoverCompactAt", "prompt", "proofMode"),
-              "review": ("reviewClient", "review", "reviewEffort", "reviewSession", "reviewCycles", "reviewHandover", "reviewCompactAt")}
+              "review": ("reviewClient", "review", "reviewEffort", "reviewSession", "reviewCycles", "reviewHandover", "reviewCompactAt"),
+              "final": ("client", "model", "effort", "session", "cycles", "memory")}
 # The inline texts, and what each may have filled in.
 TEXT_KEYS = {"first": ("brief",), "continue": ("brief",), "setupFirst": ("brief", "record"), "setupContinue": ("brief", "record"),
              "reviewFirst": ("brief", "base", "head", "commits", "domain_run", "section"),

@@ -35,6 +35,7 @@ import session_costs
 import single_run
 
 REPO = Path(__file__).resolve().parents[2]
+FINAL_WARNING = "The final pass by the original domain agent could not complete."
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 
 
@@ -186,6 +187,13 @@ def _parse_loop_record_header(path: Path) -> dict:
     return out
 
 
+def _session_rule(phase: str, settings: dict) -> str:
+    # The final pass uses the session bound at domain launch, even for session=new.
+    if phase == "final":
+        return "fixed"
+    return settings.get("session" if phase == "domain" else f"{phase}Session", "previous")
+
+
 def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict], list[dict]]:
     """Collect per-phase, per-attempt runs and runtime bindings from watch.json, turns.jsonl, and attempts."""
     runs_out: list[dict] = []
@@ -195,7 +203,7 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
     landed_map = entry.get("landed") or {}
     wb = entry.get("wholeBrief") or {}
 
-    for phase in ("generate", "setup", "domain", "review"):
+    for phase in queue_state.PHASES:
         run_name = runs_map.get(phase)
         if not run_name:
             continue
@@ -215,6 +223,7 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
         attempts_given = _attempt_receipts(home, folder, session_id)
         spent = session_costs.spent(run_obj.dir) if run_obj.dir.is_dir() else None
         legs = wdata.get("legs") or []
+        selection = _session_rule(phase, entry.get("settings") or {})
         if not legs:
             # Missing watch.json or pre-leg run: preserve what we know and label unknown parts
             state = "completed" if f"{phase}-land" in (entry.get("done") or []) else "unknown-historical"
@@ -224,7 +233,7 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
                 "state": state,
                 "definitionSha256": rw.get("definitionSha256"),
                 "revision": rw.get("briefRevision"),
-                "selectionRule": (entry.get("settings") or {}).get("session" if phase == "domain" else f"{phase}Session", "previous"),
+                "selectionRule": selection,
                 "bindingPoint": "phase-start",
                 "run": run_name,
                 "client": client,
@@ -300,13 +309,12 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
             if binding_info and binding_info.get("bindingFile"):
                 receipts.append(binding_info["bindingFile"])
 
-            sel_key = "session" if phase == "domain" else f"{phase}Session"
             handover_info = entry.get("handover") if phase == "domain" else (entry.get("reviewHandover") if phase == "review" else None)
             bindings_out.append({
                 "phase": phase,
                 "attempt": idx,
                 "state": b_state,
-                "selectionRule": (entry.get("settings") or {}).get(sel_key, "previous"),
+                "selectionRule": selection,
                 "bindingPoint": "attempt-launch" if idx > 1 else "phase-start",
                 "run": run_name,
                 "client": leg_client,
@@ -510,12 +518,17 @@ def _collect_results_evidence(root: Path, copy_path: str | None, entry: dict | N
     result_rev = None
     pub_state = "pending-publication"
 
+    final_status = ((entry or {}).get("finalNote") or {}).get("status")
+    if final_status == "warning":
+        caveats.append(FINAL_WARNING)
     if entry:
         est = entry.get("state")
         if est == "done":
             status = "completed"
             pub_state = "published"
-        elif est in ("domain", "setup", "generate", "review"):
+        elif final_status == "pending":
+            status = "blocked"
+        elif est in queue_state.PHASES:
             status = "running"
         elif est == "removed":
             status = "withdrawn"
@@ -639,7 +652,11 @@ def _collect_results_evidence(root: Path, copy_path: str | None, entry: dict | N
         last = runs[-1]
         prof = f"{last.get('client') or '?'} / {last.get('model') or '?'} {last.get('effort') or '?'}"
         base_tok = f" at `{last['baseRevision'][:12]}`" if last.get("baseRevision") else ""
-        if status == "running":
+        if status == "blocked" and final_status == "pending":
+            summary = "The original domain agent’s final pass is pending."
+        elif status == "completed" and final_status == "warning":
+            summary = "The brief landed with a warning on the final pass."
+        elif status == "running":
             summary = f"In progress: `{last.get('phase')}` attempt {last.get('attempt', 1)} running ({prof}{base_tok}); results page pending."
         elif status == "completed":
             summary = f"Completed `{last.get('phase')}` attempt {last.get('attempt', 1)} ({prof}); results page not separately committed."
@@ -1026,7 +1043,7 @@ def record_launch_on_file(root: Path, entry: dict, phase: str, run_name: str, ra
             "phase": phase,
             "attempt": attempt,
             "state": "running",
-            "selectionRule": "new" if phase == "setup" else settings.get("session" if phase == "domain" else f"{phase}Session", "previous"),
+            "selectionRule": "new" if phase == "setup" else _session_rule(phase, settings),
             "bindingPoint": "phase-start",
             "definitionSha256": consumed,
             "revision": revision,
@@ -1137,6 +1154,7 @@ def record_landing_on_file(root: Path, entry: dict, phase: str, run_name: str, l
     })
     ch3 = False
     if phase == "domain":
+        warning = (entry.get("finalNote") or {}).get("status") == "warning"
         doc, ch3 = durable_brief.deliver_event(doc, {
             "eventId": f"land-res-{ev_key}",
             "kind": "result-recorded",
@@ -1144,7 +1162,8 @@ def record_landing_on_file(root: Path, entry: dict, phase: str, run_name: str, l
             "actor": "brief_queue.py",
             "reason": f"Landed {run_name} at {landed_commit or 'HEAD'}",
             "payload": {
-                "status": "failed" if failed else "completed",
+                "status": "failed" if failed else "completed-with-caveats" if warning else "completed",
+                **({"caveats": [FINAL_WARNING]} if warning else {}),
                 "summary": f"Domain run {run_name} landed at {landed_commit or 'current line'}.",
                 "consumedDefinitionSha256": consumed,
                 "consumedRevision": revision,
@@ -1316,6 +1335,8 @@ def _format_inspect_text(doc: dict) -> str:
             lines.append(f"  {pname:8s}  {pdoc.get('client')} / {pdoc.get('model')} ({pdoc.get('effort')}) · session={pdoc.get('session')}")
         else:
             lines.append(f"  {pname:8s}  inactive")
+    if final := next((r for r in reversed(doc["delivery"].get("runs") or []) if r.get("phase") == "final"), None):
+        lines.append(f"  final     {final.get('runId')} · original domain session · {final.get('status')}")
     lines.append(f"runs:             {len(doc['delivery'].get('runs') or [])} · changelog entries: {len(doc['delivery'].get('changelog') or [])}")
     lines.append(f"results:          {res.get('status')} — {res.get('summary')}")
     return "\n".join(lines)

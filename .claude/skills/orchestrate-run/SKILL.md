@@ -23,7 +23,7 @@ of it is a summary.**
 | A domain run | one agent toward the outcome, on the user's two texts | this page | `single_run.py start` |
 | A setup phase | a setup agent does a brief's mechanical setup before its domain run | [`setup.md`](setup.md) | `single_run.py setup` |
 | A generation phase | a brief author writes a brief from a list of pull requests | [`generation.md`](generation.md) | `single_run.py generate` |
-| A pre-landing review phase | a fixer agent reviews unlanded product commits, fixes what it is confident about, and notes the rest without blocking | [`review.md`](review.md) | `single_run.py review` |
+| A pre-landing review phase | a fixer reviews private product commits, then the original domain session checks any fixes before one landing | [`review.md`](review.md) | `single_run.py review` |
 | A queue of briefs | briefs run one after the other, each through its phases | [`queue.md`](queue.md) | `brief_queue.py next` |
 
 The pages are in `.claude/skills/orchestrate-run/`, with [`redaction.md`](redaction.md) for the redaction decisions a

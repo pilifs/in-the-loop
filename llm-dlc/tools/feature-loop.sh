@@ -304,6 +304,12 @@ CODEX_THREAD=
 if [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
   CODEX_THREAD=$(python3 "$AGENT_CLIENT" thread --session "$SESSION_ID" --cwd "$ROOT" 2>/dev/null) || CODEX_THREAD=
 fi
+# A final review cannot silently switch conversations if its binding disappeared after reservation.
+if [[ -n "${FEATURE_LOOP_REQUIRE_RESUME:-}" ]] &&
+   [[ -n "$FRESH" || ( "$FEATURE_LOOP_REQUIRE_RESUME" != bound && "$FEATURE_LOOP_REQUIRE_RESUME" != "$CODEX_THREAD" ) ]]; then
+  echo "feature-loop.sh: the original domain conversation is unavailable for final review" >&2
+  exit 1
+fi
 thread_line() {
   if [[ "$CLIENT" == agy ]]; then
     echo "Agy conversation $1 carries session $SESSION_ID."
@@ -457,7 +463,7 @@ run_claude() {
   local codex_compact=()
   [[ -n "$COMPACT_AT" ]] && codex_compact=(--compact-at "$COMPACT_AT")
   local agent_options=()
-  if [[ -n "${FEATURE_LOOP_SINGLE_PARENT:-}" ]]; then
+  if [[ -n "${FEATURE_LOOP_SINGLE_PARENT:-}" || -n "${FEATURE_LOOP_REQUIRE_RESUME:-}" ]]; then
     case "$CLIENT" in
       codex)
         agent_options=(--no-subagents)

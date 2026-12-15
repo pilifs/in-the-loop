@@ -174,6 +174,38 @@ class Lifecycle(unittest.TestCase):
         self.assertEqual(prior["settings"]["earlySetup"], "no")
         self.assertEqual(prior["lifecycle"]["preparations"], data["preparations"])
 
+    def test_final_pass_keeps_its_own_run_and_domain_model_after_restart(self):
+        from viewer_export import LivePublisher, LiveStore, Outbox, new_epoch
+        epoch = new_epoch()
+        self.watch.write_text(json.dumps(dict(name="small", legs=[dict(started=at(3))])))
+        self.turns.write_text(turn(1, 4, 0.25))
+        pinned = dict(client="codex", model="astra", session="private", effort="high")
+        self.entry.update(state="final", runs=dict(domain="original", review="reviewer", final="small"),
+                          done=["domain-start", "review-start", "final-start"],
+                          settings=dict(model="changed", review="reviewer-model"),
+                          ranWith=dict(final=dict(phase="final", settings=pinned)),
+                          finalNote=dict(status="pending", reason="private"))
+        self.queue.write_text(json.dumps(dict(entries=[self.entry])))
+        case = readers.read_queue_bundle(None, self.root)["cases"][0][1]
+        wire.validator().validate_element("case", case, forbid_dev_only=True)
+        self.assertNotIn("private", json.dumps(case))
+        last, = [e for e in case["lifecycle"]["executions"] if e["phase"] == "final"]
+        self.assertEqual((last["run"], last["model"], last["usd"]), ("small", "astra", 0.25))
+        for action in ("final-warning", "final-skipped"):
+            events = [dict(action=action, name="case-a", time=at(5), why="private")]
+            history = life.lifecycle(self.root, self.entry, events)
+            self.assertIn(action, [stage["step"] for stage in history["stages"]])
+            self.assertNotIn("private", str(history))
+        with patch("viewer_export.ledger_reader.read_authority_snapshot") as snapshot, LiveStore(
+                self.root / "store", "dev", epoch) as store:
+            snapshot.return_value.ledger_path = None
+            pub = LivePublisher(repo_root=self.root, watcher_root=self.root,
+                                outbox=Outbox(self.root / "out", epoch), live_store=store)
+            self.assertTrue(pub.reconcile_watcher_legs(now=at(4)))
+            self.assertFalse(pub.reconcile_watcher_legs(now=at(5)))
+            running, = pub.build_live_state(as_of=at(5))["running"]
+            self.assertEqual((running["phase"], running["model"]), ("final", "astra"))
+
     def test_early_setup_live_restart_keeps_the_foreground_turn(self):
         from viewer_export import LivePublisher, LiveStore, Outbox, new_epoch
         epoch = new_epoch()

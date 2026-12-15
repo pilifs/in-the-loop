@@ -94,8 +94,9 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         notes into both copies of the brief and commit; move the workspace onto the line again and start the domain
         run; when that has finished, if `review` is configured (default for `product` briefs: persistent Gemini Neon
         xhigh fixer, 1 cycle), start the pre-landing review run in the same workspace. A failed launch stays
-        pending for another named --finished or a watcher waiver (waive-review RUN --reason TEXT). Once the
-        review finishes, land the workspace regardless of findings, mirror `## Review & Fixer Notes` back to
+        pending for another named --finished or a watcher waiver (waive-review RUN --reason TEXT). If the
+        reviewer changes work beyond notes or generated traces, give the original domain session one final
+        cycle. A failed final pass warns. Land the clean workspace once, mirror `## Review & Fixer Notes` back to
         the external brief if one exists, checkpoint develop, clear what is safe to clear, and go on to the next
         brief. A run that has stopped is taken as finished only with --finished: one stopped to wait on its jobs is
         continued with `single_run.py jobs` and `start`, not handed over. It never promotes `main` and never runs the
@@ -211,6 +212,7 @@ import dead_letter
 import durable_brief
 import queue_blockers
 import families
+import final_review
 import landing
 import project_pr
 import project_routing
@@ -592,10 +594,10 @@ def lane(data: dict) -> list[dict]:
 def _watcher_landing_active(root: Path, entry: dict) -> bool:
     """Whether an entry's active, unlanded domain run froze watcherLanding=True (so review-start stays required)."""
     domain = (entry.get("runs") or {}).get("domain")
-    if (not domain or entry.get("project") or entry.get("state") not in ("domain", "review")
+    if (not domain or entry.get("project") or entry.get("state") not in ("domain", "review", "final")
             or "domain-land" in entry.get("done", ())):
         return False
-    if (entry.get("ranWith") or {}).get("domain", {}).get("watcherLanding"):
+    if entry["runs"].get("review") or (entry.get("ranWith") or {}).get("domain", {}).get("watcherLanding"):
         return True
     try:
         record = single_run.Run(root, domain).read()
@@ -604,34 +606,43 @@ def _watcher_landing_active(root: Path, entry: dict) -> bool:
     return bool((record.get("queue") or {}).get("watcherLanding")) and not record.get("landed")
 
 
-def _review_run_name(entry: dict) -> str:
-    if existing := (entry.get("runs") or {}).get("review"):
+def _review_run_name(entry: dict, phase="review") -> str:
+    if existing := (entry.get("runs") or {}).get(phase):
         return existing
     generation = entry.get("generation") or 0
     name = entry["name"]
     suffix = f"g{generation}" if isinstance(generation, int) else str(generation)
-    candidate = f"{name}-{suffix}-review" if generation else f"{name}-review"
+    candidate = f"{name}-{suffix}-{phase}" if generation else f"{name}-{phase}"
     if single_run.NAME.fullmatch(candidate):
         return candidate
     # Run names have a 48-character limit. Distinguish even entries with a common long prefix.
     tag = hashlib.sha256(json.dumps([name, generation]).encode()).hexdigest()[:12]
-    return f"{name[:28]}-{tag}-review"
+    return f"{name[:28]}-{tag}-{phase}"
+
+
+def _entry_steps(root, entry, settings):
+    steps = steps_of(settings, review_required=_watcher_landing_active(root, entry))
+    done = entry.get("done", ())
+    if ("domain-land" in done or ("review-start" in done and not entry["runs"].get("review"))
+            or (entry.get("finalNote") or {}).get("status") in ("skipped", "warning", "ok")):
+        return tuple(step for step in steps if step != "final-start")
+    return steps
 
 
 def due_run(root: Path, data: dict, entry: dict) -> tuple[str | None, str | None]:
     """The run of the phase an entry is in the middle of (started, not landed), and how it stands; (None, None) else."""
-    due = next((n for n in steps_of(effective(data, entry), review_required=_watcher_landing_active(root, entry))
+    due = next((n for n in _entry_steps(root, entry, effective(data, entry))
                 if n not in entry["done"]), None)
     if not due:
         return None, None
-    if due == "review-start":
-        run = (entry.get("runs") or {}).get("domain")
+    if due in ("review-start", "final-start"):
+        run = (entry.get("runs") or {}).get("domain" if due == "review-start" else "review")
         return run, run_state(root, run) if run else None
     if not due.endswith("-land"):
         return None, None
     phase = due.split("-")[0]
     if phase == "domain" and (entry.get("runs") or {}).get("review"):
-        run = entry["runs"]["review"]
+        run = entry["runs"].get("final") or entry["runs"]["review"]
         return run, run_state(root, run) if run else None
     run = (entry.get("runs") or {}).get(phase)
     return run, run_state(root, run) if run else None
@@ -1098,8 +1109,11 @@ def add(root: Path, source: Path, name: str | None = None, where: str | None = N
     if entry.get(SETTINGS_BY):
         # And what it will run with, each setting with where it comes from (its own, its kind's, the queue's): a
         # kind's setting is read again when a phase starts, so a later `defaults --kind` still reaches it.
-        phases = [p for p in ("generate", "setup", "domain", "review") if f"{p}-start" in steps_of(took)]
-        queue_state.update_entry(entry, runsWith={p: {k: f"{took[k]} ({origin.get(k, 'built-in')})" for k in PHASE_KEYS[p]} for p in phases})
+        phases = [p for p in PHASE_KEYS if f"{p}-start" in steps_of(took)]
+        runs_with = {p: {k: f"{took[k]} ({origin.get(k, 'built-in')})" for k in PHASE_KEYS[p]} for p in phases}
+        if "final" in runs_with:
+            runs_with["final"].update(session="original domain session", cycles="1 (final pass)")
+        queue_state.update_entry(entry, runsWith=runs_with)
     return entry
 
 
@@ -2089,21 +2103,9 @@ def _review_parents(folder: Path) -> list[str]:
     return parents
 
 
-def _uncommitted_files(folder: Path) -> list[str]:
-    """Non-regenerable files modified in FOLDER's working copy (@), or [] if clean or unreadable."""
-    proc = run_common.jj(folder, "diff", "-r", "@", "--name-only")
-    if proc.returncode != 0:
-        return []
-    return [line.strip() for line in proc.stdout.splitlines() if line.strip() and not landing.regenerable(folder, line.strip())]
-
-
-def _prepare_review_for_landing(root: Path, entry: dict, domain_run: str, review_run: str) -> list[str]:
-    """Inspect a finished pre-landing review run without ever blocking landing.
-
-    If the fixer ended with an error/sign-in or left uncommitted files in the workspace, log a warning, save any
-    uncommitted diff to the review run directory and restore `@` cleanly so landing succeeds, and return any pending
-    watcher decision paths belonging to the review run.
-    """
+def _inspect_reviewer(root, entry, folder):
+    """Handle partial reviewer edits once, before the original session gets the workspace back."""
+    review_run = entry["runs"]["review"]
     rev_obj = single_run.Run(root, review_run)
     rev_data = rev_obj.read()
     loop = rev_data.get("loop") or {}
@@ -2117,21 +2119,8 @@ def _prepare_review_for_landing(root: Path, entry: dict, domain_run: str, review
         code = loop.get("status") if loop.get("status") not in (None, 0) else loop.get("exit")
         warnings.append(f"{review_run} ended with non-zero status ({code})")
 
-    workspace = rev_data.get("workspace") or single_run.Run(root, domain_run).read().get("workspace")
-    folder = (run_common.workspaces(root).get(workspace) if workspace else None) or rev_obj.folder
-    if workspace and folder and folder.is_dir():
-        dirty = _uncommitted_files(folder)
-        if dirty:
-            diff_text = run_common.jj(folder, "diff", "-r", "@").stdout
-            rev_obj.dir.mkdir(parents=True, exist_ok=True)
-            diff_path = rev_obj.dir / "uncommitted-from-review.diff"
-            diff_path.write_text(diff_text)
-            run_common.jj(folder, "restore")
-            shown_files = ", ".join(dirty[:5]) + (f", +{len(dirty) - 5} more" if len(dirty) > 5 else "")
-            warnings.append(
-                f"{review_run} left {len(dirty)} uncommitted file(s) ({shown_files}); saved diff to "
-                f"{run_common.portable(str(diff_path), root)} and restored workspace before landing"
-            )
+    if saved := final_review.preserve_partial(rev_obj, folder, "review"):
+        warnings.append(saved)
 
     if warnings:
         reason = "; ".join(warnings)
@@ -2139,13 +2128,6 @@ def _prepare_review_for_landing(root: Path, entry: dict, domain_run: str, review
         log(root, "review-warning", entry["name"], run=review_run, why=reason)
     else:
         queue_state.update_entry(entry, reviewNote={"status": "ok", "run": review_run, "at": now()})
-
-    try:
-        return landing.pending_decision_paths(rev_obj)
-    except run_common.Problem as exc:
-        why = recordable(root, str(exc))[:300]
-        log(root, "review-warning", entry["name"], run=review_run, why=f"review decisions skipped ({why})")
-        return []
 
 
 def _mirror_review_notes(root: Path, entry: dict, review_run: str) -> str | None:
@@ -2377,35 +2359,201 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
                     f"`brief_queue.py next --finished`"}
 
 
+def _final_note(root, entry, status, run, reason, head=None):
+    note = {"status": status, "run": run, "reason": recordable(root, reason)[:650], "at": now()}
+    if head:
+        note["head"] = [head]
+    queue_state.update_entry(entry, finalNote=note)
+    if status != "ok":
+        log(root, "final-" + status, entry["name"], why=note["reason"], run=run, head=note.get("head"))
+    if status == "pending":
+        return {"finalPending": run, "reason": note["reason"],
+                "next": f"check the workspace and controller with single_run.py status {run}, "
+                        f"then retry brief_queue.py next --finished {run}"}
+
+
+def _launch_final(root, data, entry, run, domain, selection):
+    """One turn of the actual implementing session, independent of subsequent changes to queue defaults."""
+    session = domain.get("session")
+    if not session or session == single_run.Run(root, selection["reviewRun"]).read().get("session"):
+        raise Problem("the original domain session is missing or also acted as reviewer")
+    _check_unflagged_session(data, session, "final review")
+    if held := session_holder(root, data, session, entry):
+        raise Problem(f"the domain session is already in use by {held[1]}")
+    settings = {k: domain.get(k) for k in PHASE_KEYS["final"]}
+    settings["cycles"] = "1"
+    if not all(settings.values()):
+        raise Problem("cannot recover the original domain settings")
+    original = domain.get("queue") or entry.get("ranWith", {}).get("domain") or {}
+    ran = {k: original[k] for k in ("kind", "briefId", "briefRevision", "definitionSha256", "artifacts") if k in original}
+    ran.setdefault("kind", entry.get("kind") or "product")
+    ran.update(entry=entry["name"], phase="final", watcherLanding=True, finalReview=selection, settings=settings,
+               **{"from": {k: "one final pass" if k == "cycles" else "domain run" for k in settings}})
+    if "briefId" in ran:
+        ran["requestedEnvelope"] = {"memory": settings["memory"], "cycles": "1"}
+    warning = (entry.get("reviewNote") or {}).get("reason", "")
+    text = final_review.prompt(entry["copy"], selection, warning)
+    out = run_tool(root, "start", run, "--workspace", domain["workspace"], "--brief", entry["copy"],
+                   "--session", session, "--client", settings["client"], "--model", settings["model"],
+                   "--effort", settings["effort"], "--memory", settings["memory"], "--cycles", "1",
+                   "--prompt", text, "--continue", text, "--queue-record", json.dumps(ran, sort_keys=True))
+    if out.get("state") in ("launch_unknown", "cancelled") or run_state(root, run) == "none":
+        raise Problem("the final review has no confirmed launch")
+
+
+def _bind_final(root, data, entry, run, domain, base, recovered):
+    record = run.read()
+    ran = record.get("queue") or {}
+    selected = ran.get("finalReview") or {}
+    if (ran.get("phase") != "final" or ran.get("entry") != entry["name"]
+            or selected.get("domainRun") != entry["runs"]["domain"] or selected.get("base") != base
+            or selected.get("reviewRun") != entry["runs"]["review"]
+            or record.get("workspace") != domain.get("workspace") or record.get("session") != domain.get("session")
+            or record.get("memberGeneration", entry.get("generation") or 0) != (entry.get("generation") or 0)):
+        raise Problem("the existing final run belongs to another handover")
+    session_record.note(data, record["session"], client=record["client"], kind=ran["kind"], entry=entry["name"],
+                        phase="final", run=run.name, at=now(), workspace=record["workspace"])
+    queue_state.bind_run(entry, "final", run.name)
+    queue_state.transition(entry, "phase-start", "queue", "return reviewed changes to their author", phase="final")
+    queue_state.run_settings(entry, "final", ran)
+    queue_state.discard_field(entry, "finalNote", None)
+    with contextlib.suppress(durable_brief.Problem, OSError):
+        brief_records.record_launch_on_file(root, entry, "final", run.name, ran, record)
+    return {"started": run.name, "phase": "final", "workspace": record["workspace"],
+            "session": record["session"], "model": record["model"], "ranWith": ran,
+            **({"recovered": True} if recovered else {}),
+            "next": f"single_run.py wait {run.name}, then brief_queue.py next --finished {run.name}"}
+
+
+def _start_final_step(root, data, entry, finished):
+    """Consume the fixer's finish. A known failure to resume is advisory. An unknown launch is not."""
+    import writer_runs
+    from writer_workspace import configured
+
+    domain_run, reviewer = (entry["runs"][p] for p in ("domain", "review"))
+    for name in (reviewer, domain_run):
+        if run_state(root, name) == "running":
+            return {"underWay": name, "next": f"single_run.py wait {name}"}
+    if not finished:
+        return {"stopped": reviewer, "next": f"brief_queue.py next --finished {reviewer}"}
+    domain = single_run.Run(root, domain_run).read()
+    if domain.get("landed"):
+        return None
+    fix = single_run.Run(root, reviewer).read()
+    run = single_run.Run(root, _review_run_name(entry, "final"))
+    authority = configured(root)
+    try:
+        folder = run_common.workspaces(root).get(domain.get("workspace"))
+        meta = fix.get("review") or {}
+        base = meta.get("head")
+        if (not folder or fix.get("workspace") != domain.get("workspace") or not base
+                or meta.get("domainRun") != domain_run or run_state(root, reviewer) != "stopped"):
+            raise Problem("cannot identify the stopped review and its original workspace")
+        if authority and writer_runs.check_finished_review(authority, root, entry) != base:
+            raise Problem("review start changed since its launch")
+        prior = run.read()
+        state = review_launch_state(authority, run.name, prior if prior.get("session") else None)
+        if state in ("launching", "launch_unknown", "superseded"):
+            raise Problem(f"reconcile the unconfirmed final launch {run.name} before landing")
+        # Check for a lost launch acknowledgement BEFORE touching any partial edits.
+        if prior.get("session"):
+            if authority and state not in ("started", "completed"):
+                raise Problem(f"the existing final run {run.name} has no launch receipt")
+            return _bind_final(root, data, entry, run, domain, base, True)
+        if state in ("started", "completed"):
+            raise Problem(f"the selected final run {run.name} has no local record")
+        if (entry.get("reviewNote") or {}).get("run") != reviewer:
+            _inspect_reviewer(root, entry, folder)
+        head, = _review_parents(folder)
+        if reason := final_review.reason_to_skip(folder, entry["copy"], base, head):
+            if authority and not writer_runs.cancel_pending_final(authority, run, entry):
+                raise Problem("a final launch must be reconciled before skipping")
+            return _final_note(root, entry, "skipped", reviewer, reason, head)
+        if data.get("hold") or families.park_hold(data):
+            return {"_held": True}
+
+        selection = {"domainRun": domain_run, "reviewRun": reviewer, "base": base, "head": head}
+        try:
+            _launch_final(root, data, entry, run.name, domain, selection)
+        except (Problem, OSError, ValueError, sqlite3.Error) as exc:
+            if (run.read().get("session") or authority and not writer_runs.cancel_pending_final(authority, run, entry)
+                    or _review_parents(folder) != [head]):
+                raise Problem(f"reconcile {run.name} before landing ({exc})") from exc
+            return _final_note(root, entry, "warning", reviewer, f"could not resume the domain session ({exc})", head)
+        return _bind_final(root, data, entry, run, domain, base, False)
+    except (Problem, run_common.Problem, OSError, ValueError, sqlite3.Error) as exc:
+        return _final_note(root, entry, "pending", reviewer, str(exc))
+
+
+def _finish_final(root, entry, name):
+    """Pin the exact result, even on an advisory failure. Never include changes after exit."""
+    import writer_runs
+    from writer_workspace import configured
+
+    run = single_run.Run(root, name)
+    record = run.read()
+    loop = record.get("loop") or {}
+    try:
+        domain = single_run.Run(root, entry["runs"]["domain"]).read()
+        folder = run_common.workspaces(root).get(domain.get("workspace"))
+        selection = (record.get("queue") or {}).get("finalReview") or {}
+        head = loop.get("finalHead")
+        if (not folder or record.get("workspace") != domain.get("workspace")
+                or record.get("session") != domain.get("session") or not head or not loop.get("ended")
+                or selection.get("reviewRun") != entry["runs"]["review"] or not selection.get("head")
+                or not landing.is_ancestor(folder, selection["head"], head)):
+            raise Problem("the final review has no matching completion for this workspace")
+        end = run_end(root, name)
+        warning = ""
+        if end["status"] != 0 or end["stopAsked"] or end["signIn"] or loop.get("needs"):
+            warning = f"{name} stopped early or failed (status {end['status']})"
+        if dirty := loop.get("finalDirty"):
+            warning = final_review.preserve_partial(run, folder, "final", expected=dirty) or "partial final work saved"
+        if _review_parents(folder) != [head]:
+            raise Problem("workspace moved since final review")
+        if authority := configured(root):
+            verified = writer_runs.final_completion(authority, run, entry, allow_failure=bool(warning))
+            if verified != head:
+                raise Problem("final review completion changed during handover")
+        return _final_note(root, entry, "warning" if warning else "ok", name, warning, head)
+    except (Problem, run_common.Problem, OSError, ValueError, sqlite3.Error) as exc:
+        return _final_note(root, entry, "pending", name, str(exc))
+
+
 def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -> dict | None:
     """Account for a stopped phase and land its workspace together with the watcher’s decisions."""
     run = entry["runs"][name.split("-")[0]]
     review_run = (entry.get("runs") or {}).get("review") if name == "domain-land" else None
-    if review_run:
-        rev_state = run_state(root, review_run)
-        if rev_state == "none":
-            raise Problem(f"missing run record for {review_run}. Reconcile the review before landing")
-        if rev_state == "running":
-            return {"underWay": review_run, "next": f"`single_run.py wait {review_run}`: nothing to hand over yet"}
-        if rev_state == "stopped" and not finished:
-            return {"stopped": review_run, "next": f"if {review_run} has finished, `brief_queue.py next --finished`; if it needs "
-                                                    f"another pass, `single_run.py review {review_run}`"}
-        if run_state(root, run) == "running":
-            return {"underWay": run, "next": f"`single_run.py wait {run}`: nothing to hand over yet"}
-    else:
-        state = run_state(root, run)
+    final = entry["runs"].get("final") if review_run else None
+    active = final or review_run or run
+    for controller in filter(None, (final, review_run, run)):
+        state = run_state(root, controller)
         if state == "running":
-            return {"underWay": run, "next": f"`single_run.py wait {run}`: nothing to hand over yet"}
-        if name == "setup-land" and not entry.get("project"):
-            if owed := single_run.unfinished_setup(single_run.Run(root, run)):
-                return owed
-        if not finished:
-            return {"stopped": run, "next": f"if {run} has finished, `brief_queue.py next --finished`; if it only waits on "
-                                            f"its jobs, `single_run.py jobs {run}` and then `single_run.py start {run}`"}
-    rev_decisions: list[str] = []
-    if review_run:
-        rev_decisions = _prepare_review_for_landing(root, entry, run, review_run)
+            return {"underWay": controller, "next": f"single_run.py wait {controller}"}
+        if state == "none" and review_run:
+            raise Problem(f"missing run record for {controller}. Reconcile it before landing")
+    if name == "setup-land" and not entry.get("project"):
+        if owed := single_run.unfinished_setup(single_run.Run(root, run)):
+            return owed
+    if not finished:
+        return {"stopped": active, "next": f"if {active} has finished, brief_queue.py next --finished {active}. "
+                                           f"If waiting on jobs, check single_run.py jobs {active}."}
     landed = single_run.Run(root, run).read().get("landed")
+    landed_commit = None
+    if review_run and not landed:
+        if final and (pending := _finish_final(root, entry, final)):
+            return pending
+        note = entry.get("finalNote") or {}
+        folder = run_common.workspaces(root).get(single_run.Run(root, run).read().get("workspace"))
+        if (note.get("status") not in ("skipped", "warning", "ok") or not folder
+                or note.get("head") != _review_parents(folder)):
+            raise Problem("reviewed head changed or the final pass is still pending")
+        # A restart between recording the decision and admitting the head resumes landing alone.
+        if WORK is not None and data is WORK.data:
+            WORK.save()
+            WORK.refresh_entry(entry)
+            if entry.get("finalNote") != note or entry["runs"].get("domain") != run:
+                raise Problem("review selection changed during handover")
     if not landed and single_run.Run(root, run).read().get("workspace"):
         # The watcher's verdicts on the run, and the queue's log, are committed first: a landing that needs a
         # merge refuses while the default workspace has uncommitted files.
@@ -2420,12 +2568,14 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
                     "entry": entry["name"], "stage": kind, **({"case": entry["project"]} if entry.get("project") else {})}) as timing:
                 with timing.stage("commits", "watcher-decisions"):
                     try:
-                        mine = landing.pending_decision_paths(single_run.Run(root, run))
+                        mine = [path for controller in filter(None, (run, review_run, final))
+                                for path in landing.pending_decision_paths(single_run.Run(root, controller))]
                     except run_common.Problem as exc:
                         raise Problem(str(exc)) from exc
-                    commit(root, [*mine, *rev_decisions, LOG], f"Record the watcher’s decisions and queue log for {run}",
+                    commit(root, [*mine, LOG], f"Record the watcher’s decisions and queue log for {run}",
                            f"Record the watcher’s progress on the single-agent run {run}"
                            + (f" and its pre-landing review run {review_run}" if review_run else "")
+                           + (f" and final pass {final}" if final else "")
                            + " before landing its work.")
                 from writer_workspace import queue_landing
                 if name == "setup-land" and early_setup.adopted(entry):
@@ -2445,19 +2595,17 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
             budget = proof_line.HostBudget(root)
             if budget is not None:
                 budget.release(run)
-                if review_run:
-                    budget.release(review_run)
-        if review_run:
-            queue_state.remember_landing(entry, review_run, landed_commit)
-            single_run.Run(root, review_run).update(landed=landed_commit)
+                for controller in filter(None, (review_run, final)):
+                    budget.release(controller)
         if name == "domain-land" and not entry.get("project"):
             # The brief's own edit of its family's fork record is on the line now: what the queue put off while
             # the brief worked (fork_record_refresh) is written on top of it, before its next round's first fork.
             fork_record_refresh(root, data, families.key_of(entry), f"The brief {entry['name']} landed a leg.")
-    elif review_run and landed:
-        queue_state.remember_landing(entry, review_run, landed)
-        if not single_run.Run(root, review_run).read().get("landed"):
-            single_run.Run(root, review_run).update(landed=landed)
+    for controller in filter(None, (review_run, final)):
+        revision = landed or landed_commit
+        queue_state.remember_landing(entry, controller, revision)
+        if not single_run.Run(root, controller).read().get("landed"):
+            single_run.Run(root, controller).update(landed=revision)
     if review_run:
         if mirrored := _mirror_review_notes(root, entry, review_run):
             note = dict(entry.get("reviewNote") or {"status": "ok", "run": review_run, "at": now()})
@@ -2469,6 +2617,8 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
             brief_records.record_landing_on_file(root, entry, name.split("-")[0], run, revision)
             if review_run:
                 brief_records.record_landing_on_file(root, entry, "review", review_run, revision)
+            if final:
+                brief_records.record_landing_on_file(root, entry, "final", final, revision)
     # What "after each landing" is measured by: the dead-letter list is asked again when this count has moved,
     # and never because the queue committed a line of its own log (dead_letter.still_blocked). A run somebody
     # landed by hand (`single_run.py land`) counts here too, when this step meets it.
@@ -2686,6 +2836,8 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                         f"`brief_queue.py next --finished`"}
     if name == "review-start":
         return _start_review_step(root, data, entry, s, finished)
+    if name == "final-start":
+        return _start_final_step(root, data, entry, finished)
     if name in ("generate-land", "setup-land", "domain-land"):
         if name == "setup-land" and early_setup.adopted(entry):
             return land_phase(root, data, entry, name, True)
@@ -3023,12 +3175,12 @@ def steps_of(s: dict, *, review_required: bool = False) -> tuple[str, ...]:
         return tuple(f"{stage}-{edge}" for stage in brief_batch.STAGES for edge in ("start", "land"))
     if s["generate"] != "none":
         return STEPS_GENERATE + ("checkpoint",)
-    domain = (("domain-start", "review-start", "domain-land", "checkpoint", "cleanup")
+    domain = (("domain-start", "review-start", "final-start", "domain-land", "checkpoint", "cleanup")
               if (review_required or s.get("review", "none") != "none") else STEPS_DOMAIN)
     return (STEPS_SETUP if s["setup"] != "none" else ()) + domain
 
 
-START_STEPS = ("generate-start", "setup-start", "domain-start", "review-start")
+START_STEPS = ("generate-start", "setup-start", "domain-start", "review-start", "final-start")
 
 
 # -- the queue's own code, and a `next` that lands it
@@ -3523,7 +3675,7 @@ def cmd_next(root: Path, finished: bool, *, acknowledge=None, parked=None, resum
 # -- a wait on the queue itself
 
 # What a look of `watch` returns at once: something was landed, started, settled, set aside or returned.
-WATCH_EVENTS = ("preparations", "steps", "startedRuns", "started", "reviewPending", "done", "deadLettered", "unblocked", "refusedLandings", "families", "released",
+WATCH_EVENTS = ("preparations", "steps", "startedRuns", "started", "reviewPending", "finalPending", "done", "deadLettered", "unblocked", "refusedLandings", "families", "released",
                 "settledRounds", "awaitingRounds", "budgetStopped", "reconciled", "handoffsKept", "failedAt", "heldAfter")
 WATCH_LOOK = 30.0
 
@@ -3801,12 +3953,15 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                     and "domain-land" not in entry["done"] and not entry["runs"].get("review")
                     and (entry.get("reviewNote") or {}).get("status") in ("warning", "waived", "skipped")):
                 queue_state.transition(entry, "retry-review", "queue", "recheck unstarted review before landing")
-            todo = [n for n in steps_of(s, review_required=_watcher_landing_active(root, entry)) if n not in entry["done"]]
+            todo = [n for n in _entry_steps(root, entry, s) if n not in entry["done"]]
             stop = None
             for name in todo:
                 if name in entry["done"]:
                     continue
-                if name in START_STEPS and name != "review-start" and (data.get("hold") or families.park_hold(data)):
+                if name == "final-start" and (not entry["runs"].get("review") or "domain-land" in entry["done"]):
+                    # A skipped/waived review and an already landed brief owe no return to the author.
+                    continue
+                if name in START_STEPS and name not in ("review-start", "final-start") and (data.get("hold") or families.park_hold(data)):
                     # Held: what had finished is landed, checkpointed and cleared above; nothing new starts. The same
                     # for the active family when it is parked in the middle of its turn.
                     stop = "held"
@@ -3836,6 +3991,9 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                                   next="fix what it names, then run `brief_queue.py next` again: it carries on from this step")
                     stop = "failed"
                     break
+                if name == "final-start" and stop is None:
+                    # Nothing to return to the author, or the original session was unavailable.
+                    continue
                 if isinstance(stop, dict) and stop.get("_held"):
                     stop = "held"
                     held = {"brief": entry["name"], "heldAt": name, "hold": data.get("hold") or families.park_hold(data)}
@@ -3911,6 +4069,8 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
             else:
                 report.setdefault("forTheUser", []).append(
                     f"{name} is landed and on develop: promoting main and running the default tests are yours to decide")
+                if (final_note := entry.get("finalNote") or {}).get("status") == "warning":
+                    report["forTheUser"].append(f"{name}: final review warning — {final_note['reason']}")
                 if review_note:
                     status_ = review_note.get("status")
                     if status_ == "warning":
@@ -3983,7 +4143,7 @@ def said_moves(root: Path, report: dict) -> None:
 def progress(root: Path, s: dict, entry: dict) -> str:
     """What the queue has done for an entry that has begun, in a line: its runs and the step that is due."""
     runs = ", ".join(f"{kind} run {name} ({run_state(root, name)})" for kind, name in (entry.get("runs") or {}).items())
-    due = next((n for n in steps_of(s, review_required=_watcher_landing_active(root, entry)) if n not in entry["done"]), None)
+    due = next((n for n in _entry_steps(root, entry, s) if n not in entry["done"]), None)
     return (f"started: {runs or 'no run yet'}; next step {due or '-'}"
             + (f"; PROBLEM {entry['problem']}" if entry.get("problem") else ""))
 
@@ -4017,7 +4177,7 @@ def reconcile_rows(root: Path, data: dict, landed, to_settle: set[str] = frozens
             row.update(settles=True, next="its review is landed and reported: `next` or `reconcile` settles it as reported, and "
                                           "starts nothing for it")
         else:
-            due = next((n for n in steps_of(effective(data, e)) if n not in e["done"]), None)
+            due = next((n for n in _entry_steps(root, e, effective(data, e)) if n not in e["done"]), None)
             awaited, released = generator_wait(root, e), generator_released(root, e)
             row["next"] = (f"{why}: " + (awaited or f"next is {'generation' if due == 'generate-start' else due}")
                            + (f" ({released})" if released else "")
@@ -4063,7 +4223,7 @@ def describe(root: Path) -> dict:
         # What each phase's run cost by its own turns, each turn once (session_costs.py): never a session's total.
         costs = {k: {"usd": c["usd"], "turns": c["turns"], **({"unknownTurns": c["unknownTurns"]} if c["unknownTurns"] else {})}
                  for k, v in e.get("runs", {}).items() if (c := single_run.session_costs.spent(single_run.Run(root, v).dir))}
-        due = queue_state.next_step(e, steps_of(s, review_required=_watcher_landing_active(root, e)))
+        due = queue_state.next_step(e, _entry_steps(root, e, s))
         rows.append({"name": e["name"], "workflow": workflow_name(e), "state": e["state"], "source": e["source"], "runs": runs, "nextStep": due,
                      **({"briefPhases": batch_queue.state(sys.modules[__name__], root, e)} if e.get("wholeBrief") else {}),
                      **({"jobObservations": e["jobObservations"]} if e.get("jobObservations") else {}),
@@ -4089,6 +4249,7 @@ def describe(root: Path) -> dict:
                      **({"review": f"{s['reviewClient']} {s['review']} {s['reviewEffort']}, session {s['reviewSession']}, cycles {s['reviewCycles']}"}
                         if s.get("review", "none") != "none" else {}),
                      **({"reviewNote": e["reviewNote"]} if e.get("reviewNote") else {}),
+                     **({"finalNote": e["finalNote"]} if e.get("finalNote") else {}),
                      "setup": s["setup"]})
     folder = inbox()
     known = {Path(e["source"]).expanduser().resolve() for e in dead_letter.everywhere(data) if e["state"] != "removed"}
@@ -4109,7 +4270,7 @@ def describe(root: Path) -> dict:
             "families": families.view(root, data, sys.modules[__name__]),
             "rounds": round_handoff.status(sys.modules[__name__], root, data),
             **({"provingSessions": sessions_} if (sessions_ := proving.view(data, lambda e: next(
-                (n for n in steps_of(effective(data, e)) if n not in e.get("done", [])), None))) else {}),
+                (n for n in _entry_steps(root, e, effective(data, e)) if n not in e.get("done", [])), None))) else {}),
             "needsAPerson": single_run.people_needed(root),
             **({"hold": data["hold"]} if data.get("hold") else {}),
             "lastSession": sessions.get("lastSession"), "lastSessions": sessions.get("lastSessions") or {},
@@ -4205,7 +4366,7 @@ def named_blocker(root: Path, data: dict, e: dict) -> tuple[str | None, dict | N
     """The step that is due for an entry, and the blocker with a name that stands before it, if any: the checks the
     dispatcher makes before it starts a setup (the frozen routing) or a domain phase (the gate on the setup's
     handoff). It reads only."""
-    due = next((n for n in steps_of(effective(data, e)) if n not in e["done"]), None)
+    due = next((n for n in _entry_steps(root, e, effective(data, e)) if n not in e["done"]), None)
     try:
         if e.get("project") and due == "setup-start":
             directory = root / e["project"]
@@ -5062,7 +5223,7 @@ def cli_set(root: Path, args: argparse.Namespace):
         if "run" in over:
             if e.get("preparation") and "notes" not in e["done"]:
                 raise Problem("cannot replace the selected preparation during its handoff")
-            kind = next((k for k in ("review", "domain", "setup", "generate") if f"{k}-start" in e["done"] or e["state"] == k),
+            kind = next((k for k in ("final", "review", "domain", "setup", "generate") if f"{k}-start" in e["done"] or e["state"] == k),
                         "generate" if e.get("brief") else "setup")
             single_run.Run(root, over["run"])
             queue_state.transition(e, "follow-run", actor_role(), "operator selected a run",

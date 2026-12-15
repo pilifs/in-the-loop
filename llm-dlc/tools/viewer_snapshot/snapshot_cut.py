@@ -136,6 +136,7 @@ def freeze_history(git, watcher, tmp, cut):
     entries = json.loads((tmp / "watcher" / queue_state.QUEUE).read_bytes())
     if not valid_queue(entries):
         raise ValueError("watcher queue unavailable or intake pending, retry capture")
+    queue_state.expand_reviews(entries)
     events, _ = brief_lifecycle.by_entry(journal_events(GitPinned(git.repo_root, cut["line"])))
     names = {run for e in queue_state.everywhere(entries)
              for phase, run in brief_lifecycle.runs(e, events.get(e.get("name"), []))}

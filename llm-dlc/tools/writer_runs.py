@@ -248,7 +248,7 @@ def brief_at(authority, root, entry, generation):
 
 def review_origin(ledger, root, entry, domain, workspace, generation, brief):
     """A reviewer inherits a completed domain leg, even after the integration line advances."""
-    if (not entry or entry.get("state") not in ("domain", "review")
+    if (not entry or entry.get("state") not in ("domain", "review", "final")
             or not domain or (entry.get("runs") or {}).get("domain") != domain
             or "domain-land" in entry.get("done", ())
             or (entry.get("reviewNote") or {}).get("status") == "waived"):
@@ -268,6 +268,113 @@ def review_origin(ledger, root, entry, domain, workspace, generation, brief):
     return {"domain": domain, "receipt": cmd["answer"]["id"], "base": source["parent"], "workspace": workspace}
 
 
+def _finished_review(ledger, root, entry, workspace, generation, brief):
+    """Use both selected controllers, never just a stopped local process."""
+    runs = entry.get("runs") or {}
+    domain, reviewer = runs.get("domain"), runs.get("review")
+    if (entry.get("state") not in ("review", "final") or "review-start" not in entry.get("done", ())
+            or not domain or not reviewer or not workspace):
+        raise WriterError("final review needs an active review handover")
+    origin = review_origin(ledger, root, entry, domain, workspace, generation, brief)
+    selected = ledger.command(ledger.selected("run/" + reviewer)["command"])
+    fix = Run(root, reviewer)
+    record = fix.read()
+    source = selected["payload"] if selected else {}
+    prior = source.get("review") or {}
+    if (not selected or selected["state"] != "completed" or record.get("launchIntent") != selected["id"]
+            or selected["answer"]["id"] != record.get("endedLegReceipt")
+            or source.get("phase") != "review" or source.get("entry") != entry["name"]
+            or source.get("memberGeneration") != generation or record.get("workspace") != workspace
+            or any(prior.get(k) != v for k, v in origin.items())
+            or record.get("landed") or fix.running() or Run(root, domain).running()):
+        raise WriterError("final review needs the matching completed reviewer leg")
+    start = full_sha((record.get("review") or {}).get("head"))
+    if start != prior.get("initialHead", prior["head"]):
+        raise WriterError("the review no longer matches its initial selection")
+    return {**origin, "reviewReceipt": selected["answer"]["id"], "reviewStart": prior["head"], "initialHead": start}
+
+
+def check_finished_review(authority, root, entry):
+    """A skip or advisory failure needs the same predecessor receipts as a final launch."""
+    generation = entry.get("generation") or 0
+    brief = brief_at(authority, root, entry, generation)
+    workspace = Run(root, entry["runs"]["domain"]).read().get("workspace")
+    with authority.ledger() as ledger:
+        return _finished_review(ledger, root, entry, workspace, generation, brief)["initialHead"]
+
+
+def _final_origin(ledger, run, entry, workspace, generation, brief, handover, *, completing=False):
+    origin = _finished_review(ledger, run.root, entry, workspace, generation, brief)
+    runs = entry["runs"]
+    status = (entry.get("finalNote") or {}).get("status")
+    session = Run(run.root, origin["domain"]).read().get("session")
+    if (not session or run.name in (runs["domain"], runs["review"]) or runs.get("final") not in (None, run.name)
+            or (status in ("skipped", "warning", "ok") and not completing)
+            or handover.get("base") != origin["initialHead"] or handover.get("base") == handover.get("head")
+            or handover.get("domainRun") != runs["domain"] or handover.get("reviewRun") != runs["review"]):
+        raise WriterError("final review no longer belongs to the active review")
+    return {**origin, "finalReview": handover, "session": session}
+
+
+def _check_final_turn(ledger, entry_name, generation, run_name):
+    """Cover the gap between reserving the final agent and saving its name in the queue."""
+    if ledger.db.execute("""SELECT 1 FROM commands WHERE kind='ContinueRun'
+            AND state IN ('launching','launch_unknown','started','completed')
+            AND json_extract(payload,'$.phase')='final' AND json_extract(payload,'$.entry')=?
+            AND json_extract(payload,'$.memberGeneration')=? AND json_extract(payload,'$.run')!=? LIMIT 1""",
+            (entry_name, generation, run_name)).fetchone():
+        raise WriterError("the final review already owns this handover")
+
+
+def cancel_pending_final(authority, run, entry):
+    """Retire only this unreserved final ticket. A concurrent reservation needs reconciliation."""
+    with authority.lock(), authority.ledger() as ledger, ledger.transaction():
+        cmd = ledger.command(ledger.selected("run/" + run.name)["command"])
+        if not cmd:
+            return True
+        payload = cmd["payload"]
+        if (payload.get("entry") != entry["name"] or payload.get("phase") != "final"
+                or payload.get("memberGeneration") != (entry.get("generation") or 0)):
+            return False
+        if cmd["state"] == "cancelled":
+            return True
+        if cmd["state"] not in ("recorded", "preparing"):
+            return False
+        answer = {"state": "cancelled", "run": run.name, "reason": "final review could not start"}
+        ledger.answer(cmd["id"], "cancelled", answer)
+        ledger.cover_command(cmd["id"], "launch", answer)
+        return True
+
+
+def final_completion(authority, run, entry, *, allow_failure=False):
+    """Return the final controller's exact clean head. No later commit may ride on its completion."""
+    data = run.read()
+    generation = entry.get("generation") or 0
+    with authority.ledger() as ledger:
+        cmd = ledger.command(ledger.selected("run/" + run.name)["command"])
+        payload, end = (cmd["payload"], cmd["answer"] or {}) if cmd else ({}, {})
+        selected = payload.get("review") or {}
+        if (not cmd or cmd["state"] != "completed" or data.get("launchIntent") != cmd["id"]
+                or (entry.get("runs") or {}).get("final") != run.name or data.get("landed")
+                or payload.get("phase") != "final" or payload.get("entry") != entry["name"]
+                or payload.get("memberGeneration") != generation or end.get("id") != data.get("endedLegReceipt")
+                or not end.get("finalHead") or end.get("finalHead") != (data.get("loop") or {}).get("finalHead")
+                or end.get("finalDirty") != (data.get("loop") or {}).get("finalDirty")):
+            raise WriterError("final review needs a completion from its selected controller")
+        if not allow_failure and (end.get("outcome") != "clean" or end.get("status") != 0 or end.get("finalDirty")):
+            raise WriterError("final review did not finish cleanly")
+        origin = _final_origin(ledger, run, entry, data.get("workspace"), generation, payload.get("brief"),
+                               (data.get("queue") or {}).get("finalReview") or {}, completing=True)
+        if (data.get("session") != origin["session"] or any(selected.get(k) != v for k, v in origin.items())):
+            raise WriterError("the final review session or its predecessor changed")
+    head = full_sha(end["finalHead"])
+    folder = run_common.workspaces(run.root).get(selected["workspace"])
+    if not folder or run.running():
+        raise WriterError("final review needs its stopped workspace")
+    check_review_workspace(authority, folder, {"base": selected["head"], "head": head})
+    return head
+
+
 def check_review_workspace(authority, folder, selection):
     # Snapshot before reading @- so an intervening edit or a second parent cannot slip through.
     dirty = run_common.jj(folder, "diff", "--name-only")
@@ -282,7 +389,12 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     record = run.read()
     data = queue_state.read(run.root)
     queue = json.loads(args.queue_record) if getattr(args, "queue_record", None) else record.get("queue") or {}
+    if (record.get("queue") or {}).get("phase") == "final" and record.get("session") and queue != record["queue"]:
+        raise WriterError("the final review must keep its original handover")
     entry = next((row for row in data.get("entries", []) if row.get("name") == queue.get("entry")), {})
+    final = queue.get("phase") == "final"
+    if final and not entry:
+        raise WriterError("a final review needs the active brief")
     member_generation = (
         generation
         if generation is not None
@@ -301,7 +413,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     review = None
     reusable_qual = None
     always_private_continue = (
-        queue.get("phase") != "review"
+        queue.get("phase") not in ("review", "final")
         and bool(record.get("session"))
         and not record.get("landed")
         and bool(record.get("startRevision"))
@@ -323,7 +435,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     private_continue = always_private_continue
     if (
         not private_continue
-        and queue.get("phase") != "review"
+        and queue.get("phase") not in ("review", "final")
         and bool(record.get("session"))
         and not record.get("landed")
         and bool(record.get("startRevision"))
@@ -343,14 +455,25 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     private_head = None
     last_pending = None
     with authority.ledger() as ledger:
-        if queue.get("phase") == "review" and queue.get("entry"):
-            meta = (extra or {}).get("review") or record.get("review") or {}
-            review = review_origin(ledger, run.root, entry, meta.get("domainRun"), workspace,
-                                   member_generation, approved)
-            if meta.get("base") != review["base"]:
-                raise WriterError("review range must start at the authorized domain base")
+        if queue.get("phase") in ("review", "final") and queue.get("entry"):
+            if final:
+                meta = queue.get("finalReview") or {}
+                review = _final_origin(ledger, run, entry, workspace, member_generation, approved, meta)
+                if ((record.get("session") or getattr(args, "session", None)) != review["session"]
+                        or getattr(args, "fork", None) or not queue.get("watcherLanding")):
+                    raise WriterError("final review must resume the original domain session")
+                if (not authority.ancestor(meta["base"], review["reviewStart"])
+                        or not authority.ancestor(review["reviewStart"], full_sha(meta.get("head")))):
+                    raise WriterError("the final review lost the original review range")
+            else:
+                meta = (extra or {}).get("review") or record.get("review") or {}
+                review = review_origin(ledger, run.root, entry, meta.get("domainRun"), workspace,
+                                       member_generation, approved)
+                review["initialHead"] = full_sha(meta.get("head"))
+                if meta.get("base") != review["base"]:
+                    raise WriterError("review range must start at the authorized domain base")
             head = full_sha(meta.get("head"))
-            if record.get("session"):  # a later leg may include the reviewer's own fixes
+            if not final and record.get("session"):  # a later leg may include the reviewer's own fixes
                 folder = run_common.workspaces(run.root).get(workspace)
                 parents = run_common.working_parents(folder) if folder else []
                 if len(parents) != 1 or not authority.ancestor(head, parents[0]):
@@ -420,6 +543,8 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
                 if getattr(args, "start_revision", None) and args.start_revision != last["payload"]["parent"]:
                     raise WriterError("leg ID already names a different selected parent")
                 return last
+            if final and last["state"] == "completed":
+                raise WriterError("the domain agent already completed its final pass")
             if last["state"] in ("launching", "launch_unknown", "started"):
                 if getattr(args, "leg_id", None):
                     raise WriterError("an existing leg still owns this run's reservation")
@@ -468,7 +593,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     else:
         proof = parent_check(authority, services, parent, member_generation)
     leg = getattr(args, "leg_id", None) or str(len(record.get("legs") or []) + 1)
-    dep = dependency or record.get("endedLegReceipt") or (review and review["receipt"])
+    dep = dependency or record.get("endedLegReceipt") or (review and review.get("reviewReceipt", review["receipt"]))
     default_pin = None if getattr(args, "leg_id", None) else [parent, (approved or {}).get("digest")]
     if review and default_pin is not None:
         default_pin.extend([review, active["generation"]])
@@ -495,7 +620,12 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
         **({"review": review} if review else {}),
         **({"privateHead": private_head} if private_head else {}),
     }
-    with authority.lock(), authority.ledger() as ledger:
+    # A second start on a stopped predecessor must not replace its selection during
+    # next --finished. A settled round, in contrast, resumes inside that very handover.
+    restart = (record.get("session") and queue.get("phase") in ("domain", "review") and entry
+               and not entry.get("project") and not entry.get("awaiting"))
+    guard = _finish_lock(authority, try_only=True) if restart else contextlib.nullcontext()
+    with guard, authority.lock(), authority.ledger() as ledger:
         if current := ledger.command(logical):
             if current["payload"] != payload:
                 raise WriterError("leg identity already names different authorized input")
@@ -507,6 +637,13 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
             current = ledger.command(last_pending["id"])
             if selected != active or current["state"] not in ("recorded", "preparing"):
                 raise WriterError("run selection or launch changed during registration. Read the current leg again")
+        if restart:
+            current = next((row for row in queue_state.read(run.root).get("entries", [])
+                            if row["name"] == entry["name"]), {})
+            if ((current.get("runs") or {}).get("final")
+                    or (current.get("finalNote") or {}).get("status") in ("skipped", "warning", "ok")):
+                raise WriterError("the final review already owns this handover")
+            _check_final_turn(ledger, entry["name"], member_generation, run.name)
         return ledger.issue(
             authority.baseline()["repository"],
             logical,
@@ -568,17 +705,21 @@ def blocked(authority, ledger, run, command):
             return "the current start or spend limit would be exceeded"
     if payload.get("entry") and (not entry or (entry.get("generation") or 0) != payload["memberGeneration"]):
         return "stale member generation"
-    if payload.get("entry") and payload.get("phase") == "review":
+    if payload.get("entry") and payload.get("phase") in ("review", "final"):
         review = payload.get("review")
         if not review:
             return "legacy review ticket needs a new domain selection"
         try:
-            origin = review_origin(ledger, run.root, entry, review["domain"], review["workspace"],
-                                   payload["memberGeneration"], payload.get("brief"))
+            if payload["phase"] == "final":
+                origin = _final_origin(ledger, run, entry, review["workspace"], payload["memberGeneration"],
+                                       payload.get("brief"), review.get("finalReview") or {})
+            else:
+                origin = review_origin(ledger, run.root, entry, review["domain"], review["workspace"],
+                                       payload["memberGeneration"], payload.get("brief"))
         except WriterError as exc:
             return str(exc)
         if (any(review[k] != v for k, v in origin.items())
-                or (entry.get("runs") or {}).get("review") not in (None, run.name)
+                or (entry.get("runs") or {}).get(payload["phase"]) not in (None, run.name)
                 or authority.ancestor(review["head"], authority.ref(LINE))):
             return "review selection superseded or already landed"
     if entry and entry.get("selectedParent") and entry["selectedParent"] != payload["parent"]:
@@ -617,6 +758,9 @@ def reserve(authority, run, command, folder=None):
         if reason := blocked(authority, ledger, run, current):
             raise WriterError(reason)
         if review := current["payload"].get("review"):
+            if current["payload"]["phase"] == "final":
+                _check_final_turn(ledger, current["payload"]["entry"],
+                                  current["payload"]["memberGeneration"], run.name)
             if not folder or run_common.workspaces(run.root).get(review["workspace"]) != folder:
                 raise WriterError("review workspace no longer matches the launch ticket")
             check_review_workspace(authority, folder, review)
@@ -723,6 +867,8 @@ def ended(authority, run, identity, code):
                 "leg": cmd["payload"]["leg"],
                 "outcome": outcome,
                 "status": code,
+                **({k: data["loop"][k] for k in ("finalHead", "finalDirty") if k in (data.get("loop") or {})}
+                   if cmd["payload"].get("phase") == "final" else {}),
                 "memberGeneration": cmd["payload"]["memberGeneration"],
                 "pollGeneration": writer_polls.mode(ledger)["generation"],
             },
@@ -818,6 +964,23 @@ def reconcile_domain(authority, run, entry):
         raise WriterError("domain controller is still active or its identity changed before review")
 
 
+def _recover_final_exit(authority, run, cmd, loop):
+    """A reconciled dead controller can vouch only for the clean head it received."""
+    import conductor
+
+    choice = cmd["payload"]["review"]
+    folder = run_common.workspaces(run.root).get(choice["workspace"])
+    if (not folder or folder != run.folder or run.read().get("launchIntent") != cmd["id"]
+            or loop.get("launchIntent") != cmd["id"]):
+        raise WriterError("confirm the dead final controller and its workspace before recovery")
+    try:
+        check_review_workspace(authority, folder, choice)
+    except WriterError as exc:
+        raise WriterError(f"preserve later work and recover the clean reviewed head {choice['head']} "
+                          "before reconciling the interrupted final pass") from exc
+    run.update(loop={**loop, "ended": conductor.now(), "status": 137, "finalHead": choice["head"]})
+
+
 def stop(authority, run, *, expected_dead=None):
     aggregate = "run/" + identifier(run.name)
     folder = authority.directory / "run-locks"
@@ -897,7 +1060,11 @@ def stop(authority, run, *, expected_dead=None):
             started(authority, run, action[1], action[2])
             return "started"
         if action and action[0] == "ended":
-            ended(authority, run, action[1], action[2])
+            code = action[2]
+            if cmd["payload"].get("phase") == "final" and not loop.get("finalHead"):
+                _recover_final_exit(authority, run, cmd, loop)
+                code = 137
+            ended(authority, run, action[1], code)
             return "completed"
     return reconciled
 
@@ -1034,12 +1201,21 @@ def _drive(services, authority, command):
         return settled["answer"]
 
 
-def finish(authority, root, finished, acknowledge, advance, *, bind=False, carry=None):
+@contextlib.contextmanager
+def _finish_lock(authority, *, try_only=False):
     directory = authority.directory / "run-locks"
     directory.mkdir(parents=True, mode=0o700, exist_ok=True)
     name = key(["finish", "queue"])  # bare, entry and run spellings share one serialization point
     with (directory / name).open("ab") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | (fcntl.LOCK_NB if try_only else 0))
+        except BlockingIOError:
+            raise WriterError("a queue handover is in progress. Check its result before restarting") from None
+        yield
+
+
+def finish(authority, root, finished, acknowledge, advance, *, bind=False, carry=None):
+    with _finish_lock(authority):
         return _finish(authority, root, finished, acknowledge, advance, bind, carry)
 
 
@@ -1083,7 +1259,7 @@ def _finish(authority, root, finished, acknowledge, advance, bind=False, carry=N
         member, = matching
         runs = member.get("runs") or {}
         active = runs.get(member.get("state")) or (member.get("waiting") or {}).get("run")
-        run = named if named and named != member["name"] else active or runs.get("review") or runs.get("domain") or named
+        run = named if named and named != member["name"] else active or runs.get("final") or runs.get("review") or runs.get("domain") or named
         if not run:
             raise run_common.Problem("the entry has no active run to finish")
         generation = member.get("generation", 0)
@@ -1136,7 +1312,9 @@ def _finish(authority, root, finished, acknowledge, advance, bind=False, carry=N
                 return True
             if stage == "domain" and (row.get("runs") or {}).get("review") and "review-start" in done:
                 return True  # the next finish belongs to the review controller
-            if stage in ("domain", "review") and not row.get("project") and not row.get("wholeBrief"):
+            if stage == "review" and (row.get("runs") or {}).get("final") and "final-start" in done:
+                return True
+            if stage in ("domain", "review", "final") and not row.get("project") and not row.get("wholeBrief"):
                 return all(name in done for name in ("domain-land", "checkpoint", "cleanup"))
             return bool(stage and stage + "-land" in done)
 

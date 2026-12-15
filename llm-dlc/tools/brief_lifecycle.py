@@ -22,7 +22,8 @@ PREPARATION_STATES = ("reserved", "running", "waiting", "stopped", "ready", "blo
 PREPARATION_TIMES = ("started", "readyAt", "foregroundAt", "consumedAt", "blockedAt", "invalidatedAt", "cancelledAt")
 STAGES = {"add", "done", "remove", "release", "reopen", "archive-dead-letter", "dead-letter",
           "reported", "setup-continued", "setup-reused", "case-job-checkpoint", "review-pending",
-          "review-waived", "review-skipped", "review-warning", "delegate", "await-round", "settled"}
+          "review-waived", "review-skipped", "review-warning", "final-pending", "final-skipped", "final-warning",
+          "delegate", "await-round", "settled"}
 
 
 def _label(value, pattern=LABEL):
@@ -46,7 +47,7 @@ def _nonnegative(value):
 
 
 def _settings(doc, phase):
-    if phase == "domain":
+    if phase in ("domain", "final"):
         keys = ("client", "model", "effort")
     else:
         keys = (phase + "Client", phase, phase + "Effort")

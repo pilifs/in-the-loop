@@ -22,7 +22,7 @@ Inspect the brief ({brief}) and the diff (`jj --no-pager diff --from {base} --to
    - **Notes / follow-ups:** any uncertain findings, trade-offs, or caveats with file paths (or `None`).
    Commit the brief update via `python3 llm-dlc/tools/sync.py commit` so the working copy is completely clean.
 
-Keep edits tightly scoped to `{base}..{head}`. Do not push, promote, or start any runs (VF-045). End with a brief summary of what you fixed and noted.
+Keep edits tightly scoped to `{base}..{head}`. The queue returns substantive fixes to the original domain agent for a single final pass. Leave that handover to the watcher. Do not push, promote, or start any runs (VF-045). End with a brief summary of what you fixed and noted.
 
 ## Continue message
 

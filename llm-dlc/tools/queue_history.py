@@ -36,6 +36,9 @@ OBSERVATIONS = {
     "review-notes-mirrored": ("name", "run", "source"),
     "review-warning": ("name", "why"),
     "review-skipped": ("name", "domainRun", "why"),
+    "final-pending": ("name", "run", "why"),
+    "final-warning": ("name", "run", "why"),
+    "final-skipped": ("name", "run", "why"),
     "review-pending": ("name", "domainRun", "why"),
     "review-waived": ("name", "domainRun", "why"),
     "case-job-checkpoint": ("name", "run", "forEntry", "session", "commit", "at"),
@@ -62,7 +65,7 @@ def observation(row):
     if action == "review-warning":
         run = row.get("domainRun") or row.get("run")
         return isinstance(run, str) and bool(run.strip())
-    if action == "review-waived":
+    if action in ("review-waived", "final-warning", "final-skipped"):
         head = row.get("head")
         return isinstance(head, list) and len(head) == 1 and bool(re.fullmatch("[0-9a-f]{40}", str(head[0])))
     if action == "delegate-withdrawn":

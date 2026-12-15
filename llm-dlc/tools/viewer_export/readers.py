@@ -1416,6 +1416,8 @@ def read_queue_bundle(
         q = json.loads(raw_text)
         if not valid_queue(q):
             raise ValueError("expected an explicit inventory of named queue entries")
+        import queue_state
+        queue_state.expand_reviews(q)
     except (OSError, ValueError) as exc:
         return {
             "available": False,
