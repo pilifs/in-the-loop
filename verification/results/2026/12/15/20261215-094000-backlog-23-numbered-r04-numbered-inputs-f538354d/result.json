@@ -1,0 +1,405 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d",
+  "title": "r04: numbered-inputs on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.2s, peak 33.1 MiB (estimated 1m00s, 1.0 GiB)",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d.json",
+    "sha256": "5f07e8dd7e3aaee3d4660c3f259bcc4d299197ceb06ec5a368c53b79f3ae6fb6",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d",
+      "title": "r04: numbered-inputs on the prepared inputs",
+      "description": "A task of the setup backlog-23-numbered (request verification/setups/backlog-23-numbered/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/1c1a72dd7907f39e3f6e941e489b7c40d02cd94a33f7bacaa1f4021947d8ad68.json at the level readable, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "backlog-23-numbered"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level readable",
+      "case": "r04",
+      "batch": {
+        "id": "backlog-23-numbered",
+        "row": "r04-numbered-inputs",
+        "work": "f538354d610a51eb8ec1052ec7f32bcf6c04cd6e583e8d05317f6b2b3f435859"
+      },
+      "submitted": {
+        "by": "proof-backlog-stages-2-3 domain",
+        "at": "2026-12-15T09:40:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "1c1a72dd7907f39e3f6e941e489b7c40d02cd94a33f7bacaa1f4021947d8ad68"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "1m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Open exact pins and declared inputs",
+          "run": "mkdir -p verification/setups/backlog-23-numbered/out/r04/numbered-inputs && export ITL_READINESS_OUT=\"$PWD/verification/setups/backlog-23-numbered/out/r04/numbered-inputs\" && set -e\ntest -d \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"\ntest -d \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/7d/7d789153c82b2225f640261b2644fb60decafc6d5c01b9386f3e4e978231f46c\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/9d/9d56d08d322314793842355b79f860adad3688c6035ef9eded63fd9a0d29c489\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/cf/cfb42af01d4796e567f0e64be439712551e0909f576ecae61dacf502f6b1a3e8\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/f7/f7422de77287703879f04ad32df4fe8e24eee882654da34cd10121aaca1ef6aa\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" cat-file -e 27bfcbbc823897169942ddc9a9ff9538486426c5^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" cat-file -e db9a10bf3524923e8cd5be3f2b847002b8289f75^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" cat-file -e b1280ffeaaa3d666606fbe92f34219303fa5bbd7^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" cat-file -e 83c6d100950221189d5d6001d3b2e806213f3a98^{commit}",
+          "phase": "build"
+        }
+      ],
+      "outputs": []
+    }
+  },
+  "sourceCommit": "46be4ee88251bed6e0c23ff549f67240e569cf7e",
+  "runnerRoles": {
+    "source": "46be4ee88251bed6e0c23ff549f67240e569cf7e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "bee5915a177c7fa4031ec335a23fdd6da040c6cc",
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "formatLevel": 9
+      },
+      "inputs": [
+        {
+          "key": "1c1a72dd7907f39e3f6e941e489b7c40d02cd94a33f7bacaa1f4021947d8ad68",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261215-101108-resolve-1c1a72dd7907-r04-numbered-inputs",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "bee5915a177c7fa4031ec335a23fdd6da040c6cc",
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "formatLevel": 9
+      }
+    }
+  },
+  "startedAt": "2026-12-15T10:21:26+00:00",
+  "finishedAt": "2026-12-15T10:23:00+00:00",
+  "wallSeconds": 94.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3459096,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+      "commit": "bee5915a177c7fa4031ec335a23fdd6da040c6cc",
+      "formatLevel": 9
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 300
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 34656256,
+    "wallSeconds": 0.2,
+    "cpuSeconds": 0.0,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Open exact pins and declared inputs",
+      "run": "mkdir -p verification/setups/backlog-23-numbered/out/r04/numbered-inputs && export ITL_READINESS_OUT=\"$PWD/verification/setups/backlog-23-numbered/out/r04/numbered-inputs\" && set -e\ntest -d \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"\ntest -d \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/7d/7d789153c82b2225f640261b2644fb60decafc6d5c01b9386f3e4e978231f46c\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/9d/9d56d08d322314793842355b79f860adad3688c6035ef9eded63fd9a0d29c489\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/cf/cfb42af01d4796e567f0e64be439712551e0909f576ecae61dacf502f6b1a3e8\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/f7/f7422de77287703879f04ad32df4fe8e24eee882654da34cd10121aaca1ef6aa\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" cat-file -e 27bfcbbc823897169942ddc9a9ff9538486426c5^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" cat-file -e db9a10bf3524923e8cd5be3f2b847002b8289f75^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" cat-file -e b1280ffeaaa3d666606fbe92f34219303fa5bbd7^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-framework.git\" cat-file -e 83c6d100950221189d5d6001d3b2e806213f3a98^{commit}",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300,
+      "cancelled": false,
+      "wallSeconds": 0.21,
+      "cpuSeconds": 0.042,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 34656256,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-open-exact-pins-and-declared-i.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-15T10:33:14+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "a4f54ca4085a3b4c73ec8cf318d9b039ae375917e00435511753d63f6ef5f567",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 3745992704
+    }
+  },
+  "attempt": {
+    "id": "20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d.001.3ce1aa",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d/001-3ce1aa",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "1c1a72dd7907f39e3f6e941e489b7c40d02cd94a33f7bacaa1f4021947d8ad68",
+      "view": "/srv/in-the-loop/proof-data/work/20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d/20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d.001.3ce1aa/readiness/1c1a72dd7907f39e",
+      "env": "BACKLOG_23_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d/20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d.001.3ce1aa/readiness/1c1a72dd7907f39e/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d/20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d.001.3ce1aa/readiness/1c1a72dd7907f39e/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d/20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d.001.3ce1aa/readiness/1c1a72dd7907f39e/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-15T10:13:22+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256/7d/7d789153c82b2225f640261b2644fb60decafc6d5c01b9386f3e4e978231f46c",
+          "verified": true,
+          "sha256": "7d789153c82b2225f640261b2644fb60decafc6d5c01b9386f3e4e978231f46c",
+          "files": 1,
+          "bytes": 1457758
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256/9d/9d56d08d322314793842355b79f860adad3688c6035ef9eded63fd9a0d29c489",
+          "verified": true,
+          "sha256": "9d56d08d322314793842355b79f860adad3688c6035ef9eded63fd9a0d29c489",
+          "files": 1,
+          "bytes": 23943
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256/cf/cfb42af01d4796e567f0e64be439712551e0909f576ecae61dacf502f6b1a3e8",
+          "verified": true,
+          "sha256": "cfb42af01d4796e567f0e64be439712551e0909f576ecae61dacf502f6b1a3e8",
+          "files": 1,
+          "bytes": 1457829
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256/f7/f7422de77287703879f04ad32df4fe8e24eee882654da34cd10121aaca1ef6aa",
+          "verified": true,
+          "sha256": "f7422de77287703879f04ad32df4fe8e24eee882654da34cd10121aaca1ef6aa",
+          "files": 1,
+          "bytes": 23943
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261215-101108-resolve-1c1a72dd7907-r04-numbered-inputs",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 93.6,
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2486.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 94.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 93.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 0.2
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-15T10:10:45+00:00",
+      "admittedAt": "2026-12-15T10:21:26+00:00",
+      "startedAt": "2026-12-15T10:21:26+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 641.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 1c1a72dd7907 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-15T10:10:47+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T102300Z-307323719c970995"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d.001.3ce1aa",
+    "generation": "0419edaf7ccae46faca81305e47adea9",
+    "access": "ordinary",
+    "review": {
+      "members": 33,
+      "bytes": 1729,
+      "allocation": "bc4f4995a2a7dd0ed582c8a4ca64e49b",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 198578561024,
+    "peakBytes": 3745976320,
+    "endBytes": 3745976320,
+    "retainedBytes": 3745976320,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3745955840,
+        "bytes": 3745955840,
+        "inodes": 139419
+      }
+    }
+  }
+}
