@@ -35183,6 +35183,18 @@ change `wlozvuywwyvo` · [log `b24658241337`](https://terminalvalue.net/raw-trac
 
 The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.
 
+### Record the reviewed brief proof-backlog-stages-2-3
+
+change `lzxxrkqtuswt` · [log `b24658241337`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/b24658241337fa8f014f40d5e9166a17a9380c91c99ef6722b79d4177aedb062.jsonl.gz)
+
+Admit revision 1 of proof-backlog-stages-2-3 with its frozen plan and queue decision.
+
+### Record advance setup activity
+
+change `xvslkqromxtm` · [log `b24658241337`](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/b24658241337fa8f014f40d5e9166a17a9380c91c99ef6722b79d4177aedb062.jsonl.gz)
+
+Record only the selected preparations. The ordinary queue retains its turn.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/e61d882b-5ef7-428e-90df-ffe709ac6962/b24658241337fa8f014f40d5e9166a17a9380c91c99ef6722b79d4177aedb062.jsonl.gz) has every step in between: reasoning, tool calls and their results.
