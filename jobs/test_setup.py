@@ -1118,6 +1118,66 @@ class WhatThePinJobFinds(Fixture):
                 unittest.mock.patch.object(setup, "output_of", side_effect=lambda job, path: (json.dumps(outputs[path]).encode(), "passed")):
             self.assertEqual(setup.compose_lock(asked, "request.json", {"jobs": []})["state"], "pinned")
 
+    @cost("tool")
+    def test_storage_service_step_recognizes_generated_released_jobs_and_rejects_forgeries(self):
+        import pipeline
+        asked = self.request()
+        asked["cases"][0]["released"] = {"candidates": [{"coordinates": "g:made-up:1.1", "sources": "https://example.invalid/a-sources.jar", "jar": "https://example.invalid/a.jar"}]}
+        asked["cases"].append({**asked["cases"][0], "case": "S48-parent-release"})
+        manifest = setup.pin_manifest(asked, "verification/setups/made-up/request.json")
+        by_row = {row["row"]: {**manifest["template"], **row["override"]} for row in manifest["rows"]}
+        self.assertTrue(pipeline.storage_service_step(by_row["pin"], by_row["pin"]["steps"][0]))
+        self.assertTrue(pipeline.storage_service_step(by_row["released-S48"], by_row["released-S48"]["steps"][0]))
+        self.assertTrue(pipeline.storage_service_step(by_row["released-S48-parent-release"], by_row["released-S48-parent-release"]["steps"][0]))
+        # Case mismatch, traversal, mismatched output folder, or wrong step name must not run as a storage service.
+        rel_job = by_row["released-S48"]
+        rel_step = rel_job["steps"][0]
+        self.assertFalse(pipeline.storage_service_step({**rel_job, "case": "OTHER"}, rel_step))
+        self.assertFalse(pipeline.storage_service_step(rel_job, {**rel_step, "name": "other"}))
+        self.assertFalse(pipeline.storage_service_step(rel_job, {**rel_step, "run": rel_step["run"].replace("made-up/released-S48.json", "other/released-S48.json")}))
+        self.assertFalse(pipeline.storage_service_step(rel_job, {**rel_step, "run": rel_step["run"].replace("verification/setups/made-up/request.json", "verification/setups/../made-up/request.json")}))
+
+    @cost("tool")
+    def test_released_enforces_declared_read_when_storage_volume_is_active(self):
+        import storage
+        volume = self.dir / "volume"
+        journal = self.dir / "journal"
+        with unittest.mock.patch.object(storage, "check_folder") if self.dir.is_relative_to(Path("/tmp")) else contextlib.nullcontext():
+            router = storage.Router(volume, journal)
+            router.initialize()
+        releases = self.dir / "releases"
+        releases.mkdir()
+        src_jar = releases / "made-up-1.1-sources.jar"
+        with zipfile.ZipFile(src_jar, "w") as z:
+            z.writestr("a/B.java", "class B { int answer() { return 42; } }\n")
+        bin_jar = releases / "made-up-1.1.jar"
+        bin_jar.write_bytes(b"the released classes\n")
+        asked = self.request()
+        asked["cases"][0]["released"] = {"candidates": [{"coordinates": "g:made-up:1.1", "sources": str(src_jar), "jar": str(bin_jar)}]}
+        env = {"ITL_STORAGE_VOLUME": str(volume), "ITL_STORAGE_JOURNAL": str(journal), "ITL_STORAGE_ACCESS": "ordinary"}
+        with unittest.mock.patch.dict(os.environ, env):
+            found = setup.released(asked, "S48", self.dir / "scratch", [], ["127.0.0.1"])
+            self.assertEqual(found["state"], "matched")
+            # A private keys path or another job's work allocation in the volume is refused before reading.
+            bad_keys = {**asked, "keys": str(journal)}
+            with self.assertRaises(storage.Held):
+                setup.released(bad_keys, "S48", self.dir / "scratch", [], ["127.0.0.1"])
+            other_work = volume / "work/other-job/secret.jar"
+            other_work.parent.mkdir(parents=True)
+            other_work.write_bytes(b"secret")
+            bad_jar = json.loads(json.dumps(asked))
+            bad_jar["cases"][0]["released"]["candidates"][0]["jar"] = str(other_work)
+            with self.assertRaises(storage.Held):
+                setup.released(bad_jar, "S48", self.dir / "scratch", [], ["127.0.0.1"])
+            # A symlink sidecar (.sha1) pointing at the private journal is refused as well.
+            sidecar = Path(str(bin_jar) + ".sha1")
+            sidecar.symlink_to(journal)
+            try:
+                with self.assertRaises(storage.Held):
+                    setup.released(asked, "S48", self.dir / "scratch", [], ["127.0.0.1"])
+            finally:
+                sidecar.unlink(missing_ok=True)
+
 
 @cost("tool")
 @unittest.skipUnless(sandbox.probe()["enforced"], "this host cannot take a step's network away (bubblewrap)")

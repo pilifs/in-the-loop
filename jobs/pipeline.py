@@ -1306,6 +1306,11 @@ def storage_service_step(job, step):
     if labels.get("setup") and step.get("name") == "pin" and ".." not in step["run"]:
         return bool(re.fullmatch(r"python3 jobs/setup\.py pin (verification/[A-Za-z0-9_./-]+)/request\.json "
                                  r"--run --out \1/pins\.json --inputs [0-9a-f]{64}", step["run"]))
+    if labels.get("setup") and step.get("name") == "match" and ".." not in step["run"]:
+        matched = re.fullmatch(r"python3 jobs/setup\.py released (verification/[A-Za-z0-9_./-]+)/request\.json "
+                               r"--case ([A-Za-z0-9._-]+) --run --out \1/released-\2\.json --inputs [0-9a-f]{64}",
+                               step["run"])
+        return bool(matched and (not job.get("case") or job.get("case") == matched.group(2)))
     return False
 
 
@@ -2680,31 +2685,6 @@ class Runner:
                         p.is_symlink() or not (p.is_dir() or p.is_file()) for p in diagnostics.rglob("*")):
                     raise ValueError("test diagnostics must be regular files in the step's private directory")
                 shutil.move(str(diagnostics), log.parent / f"{i}-test-evidence")
-            run = spec["run"]
-            service = entry.get("storageLease") and storage_service_step(job, spec)
-            if service:
-                # A producer is the runner's installed service, never code supplied in the job's export.
-                # Do not give a submitted environment (including Python or shell startup hooks) this authority.
-                _, script, *arguments = shlex.split(run)
-                for argument in arguments:
-                    if argument.startswith("verification/") and not (work / argument).resolve().is_relative_to(work.resolve()):
-                        raise ValueError("producer input or output leaves the job export")
-                scope = batch.assembly_records.identity(job)
-                if scope and script == "jobs/setup.py":
-                    comparison = json.loads((work / scope["case"] / "comparison.json").read_bytes())
-                    if (comparison.get("setup") or {}).get("request") != arguments[1]:
-                        raise ValueError("storage producer request is outside the assigned setup")
-                if scope and script == "jobs/readiness.py" and job["labels"].get("proof-operation") != job["labels"].get("readiness"):
-                    raise ValueError("storage producer lacks the scoped readiness operation")
-                run = shlex.join([sys.executable, "-I", str(CODE / script), *arguments])
-                step_env = {**os.environ, **{k: v for k, v in env.items() if k.startswith("VERIFY_") and k not in job_env(job)},
-                            "VERIFY_REPO": str(work), "ITL_STORAGE_VOLUME": str(Path(self.runner["data_root"]).expanduser()),
-                            "ITL_STORAGE_JOURNAL": str(Path(self.runner["storage_journal"]).expanduser()),
-                            "ITL_STORAGE_ACCESS": storage.worker_access(scope),
-                            "VERIFY_JOB_ID": job["id"], "VERIFY_SOURCE_COMMIT": result["sourceCommit"],
-                            "VERIFY_ATTEMPT_ID": entry["attempt"].id, "TMPDIR": str(entry["attempt"].bulk / "tmp")}
-                workload_of(job).step_env(self, job, result, work, step_env)
-
             if entry.get("alone") and not service and (network == "none" or entry.get("storageLease")):
                 shutil.rmtree(entry["alone"] / "box" / str(i), ignore_errors=True)   # the step's home and /tmp: nothing of them is a result
             entry["stage"] = f"interpret step {i}"

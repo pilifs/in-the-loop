@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-15T03:42:54Z",
-  "duration_seconds": 449145,
+  "ended": "2026-12-15T06:36:26Z",
+  "duration_seconds": 459557,
   "stats": {
-    "turns": 27,
-    "api_calls": 909,
-    "tool_calls": 1730,
-    "tool_errors": 105,
-    "compactions": 7,
+    "turns": 28,
+    "api_calls": 978,
+    "tool_calls": 1915,
+    "tool_errors": 114,
+    "compactions": 8,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 6731472,
-      "output_tokens": 1027276,
-      "cache_read_input_tokens": 261219875,
+      "input_tokens": 8134357,
+      "output_tokens": 1106772,
+      "cache_read_input_tokens": 285101154,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 711,
-    "Bash": 680,
-    "Edit": 204,
-    "update_steps": 57,
-    "manage_task": 55,
+    "Read": 819,
+    "Bash": 717,
+    "Edit": 234,
+    "update_steps": 63,
+    "manage_task": 59,
     "Write": 9,
     "Agent": 6,
     "schedule": 4,
@@ -173,9 +173,33 @@
     "~/code/in-the-loop-product-review-fixer/llm-dlc/tools/single_run.py",
     "~/code/in-the-loop-product-review-fixer/llm-dlc/tools/test_review_phase.py",
     "~/code/in-the-loop-product-review-fixer/llm-dlc/tools/writer_runs.py",
+    "~/code/in-the-loop-publication-guard/llm-dlc/tools/checkpoint.py",
+    "~/code/in-the-loop-publication-guard/llm-dlc/tools/disclosure.py",
+    "~/code/in-the-loop-publication-guard/llm-dlc/tools/finding_disclosure.py",
+    "~/code/in-the-loop-publication-guard/llm-dlc/tools/publication_guard/gates.py",
+    "~/code/in-the-loop-publication-guard/llm-dlc/tools/publication_guard/projection.py",
+    "~/code/in-the-loop-publication-guard/llm-dlc/tools/publication_guard/vault.py",
+    "~/code/in-the-loop-publication-guard/llm-dlc/tools/test_architecture.py",
+    "~/code/in-the-loop-publication-guard/llm-dlc/tools/test_finding_disclosure.py",
+    "~/code/in-the-loop-publication-guard/llm-dlc/tools/test_publication_guard.py",
+    "~/code/in-the-loop-publication-guard/llm-dlc/tools/test_viewer_disclosure.py",
+    "~/code/in-the-loop-publication-guard/llm-dlc/tools/test_viewer_export_protocol.py",
+    "~/code/in-the-loop-publication-guard/llm-dlc/tools/viewer_export/disclosure.py",
+    "~/code/in-the-loop-publication-guard/llm-dlc/tools/viewer_export/live.py",
+    "~/code/in-the-loop-publication-guard/llm-dlc/tools/viewer_export/wire.py",
     "~/code/viewer-in-the-loop-early-setup/packages/client/src/screens/portfolio.ts",
     "~/code/viewer-in-the-loop-early-setup/packages/client/src/screens/preparation.ts",
-    "~/code/viewer-in-the-loop-early-setup/tools/test/brief-lifecycle.test.ts"
+    "~/code/viewer-in-the-loop-early-setup/tools/test/brief-lifecycle.test.ts",
+    "~/code/viewer-in-the-loop-publication-guard/apps/site/src/lib/live.ts",
+    "~/code/viewer-in-the-loop-publication-guard/apps/site/src/lib/store.ts",
+    "~/code/viewer-in-the-loop-publication-guard/apps/site/src/pages/live/index.astro",
+    "~/code/viewer-in-the-loop-publication-guard/apps/site/src/pages/live/log/[session]/[range].astro",
+    "~/code/viewer-in-the-loop-publication-guard/apps/site/test/live-streams.test.ts",
+    "~/code/viewer-in-the-loop-publication-guard/packages/client/src/live-workspace.ts",
+    "~/code/viewer-in-the-loop-publication-guard/packages/client/src/screens/live.ts",
+    "~/code/viewer-in-the-loop-publication-guard/packages/client/src/screens/publication.ts",
+    "~/code/viewer-in-the-loop-publication-guard/packages/compiler/src/index.ts",
+    "~/code/viewer-in-the-loop-publication-guard/packages/compiler/test/findings.test.ts"
   ],
   "context_windows": [
     {
@@ -279,24 +303,38 @@
     {
       "index": 7,
       "started": "2026-12-15T02:40:32Z",
-      "ended": "2026-12-15T03:42:54Z",
-      "turns": 1,
-      "api_calls": 64,
+      "ended": "2026-12-15T06:00:47Z",
+      "turns": 2,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 570463,
-        "output_tokens": 87725,
-        "cache_read_input_tokens": 21515228,
+        "input_tokens": 1071756,
+        "output_tokens": 89533,
+        "cache_read_input_tokens": 22509810,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 492709
+      "peak_context_tokens": 501178
+    },
+    {
+      "index": 8,
+      "started": "2026-12-15T06:00:47Z",
+      "ended": "2026-12-15T06:36:26Z",
+      "turns": 0,
+      "api_calls": 66,
+      "usage": {
+        "input_tokens": 901592,
+        "output_tokens": 77688,
+        "cache_read_input_tokens": 22886697,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 464405
     }
   ],
   "log": {
-    "sha256": "1925d7691ea30edf4beb2f9151156970f622b6fe3b0851de3d7fc40a45aef723",
-    "bytes": 10702728,
-    "lines": 2804,
+    "sha256": "002da9914edf6553d9a7fcf547a665632b7be38a5dfa1b82141181610a8494cc",
+    "bytes": 12002614,
+    "lines": 3071,
     "gzip_bytes": null,
-    "cutId": "316ffdc6ee023deccb221a63a48052a942c36277ea7d14ab3a6e18600ac41e18",
+    "cutId": "93a519268719e94f9fa4ef038548454562053e3c342ccccfba0a49467a225431",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -325,7 +363,7 @@
         "bytes": 872191,
         "lines": 101,
         "gzip_bytes": null,
-        "cutId": "c4ad81760ee74494b03b16d879147d84e21a3b3de15c440c349abe854e8a088f",
+        "cutId": "4965d8578896f46109b68fc06142cce34e31d4895f1d944c2adec7772290bc47",
         "generation": 1,
         "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/f05cc590-c8ff-46b0-9146-788a4c76815c"
       }
@@ -354,7 +392,7 @@
         "bytes": 934086,
         "lines": 92,
         "gzip_bytes": null,
-        "cutId": "00d56bb4b2d66c00354059f1cbae5d010313d82a943557c010dd880c96392ac5",
+        "cutId": "c1894d2072ffccb08ce55bf2aa91f54b00a7e1d663928ed488225192357492f5",
         "generation": 1,
         "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/c130c022-258d-42fb-af03-3ee40eb95c73"
       }
@@ -383,7 +421,7 @@
         "bytes": 1489499,
         "lines": 193,
         "gzip_bytes": null,
-        "cutId": "59187542780754080aa68a687909688e47da14b2ebced19a79966c47f28b6ccf",
+        "cutId": "8029e700f676e0f9d4cee51f44b73847e661faf5d57324f221c032cf22420d66",
         "generation": 1,
         "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/094173f1-5bdc-4765-b9ad-71728ddfe352"
       }
@@ -412,7 +450,7 @@
         "bytes": 1079402,
         "lines": 148,
         "gzip_bytes": null,
-        "cutId": "584e55467f42d3878f2b9b937f2c04729e09d1b3a00023904d2a0189cc0106af",
+        "cutId": "5d2ddc7d72de3fe490b2dd1b8ae0d8550aa3a8997712b1055597fec797da013f",
         "generation": 1,
         "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/4460074c-6514-4bbe-bfe2-346f8849bfff"
       }
@@ -441,7 +479,7 @@
         "bytes": 843771,
         "lines": 142,
         "gzip_bytes": null,
-        "cutId": "7db3c2155814f46e85b43bbd620e532d016a50999c68e6c665efaf997b0bf4ba",
+        "cutId": "726638ba5ac2179d333a046084b36b83e183b0615574d91e43319b4c80822602",
         "generation": 1,
         "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/1422a6ea-cfbd-4cbe-ac68-a9e29c6b6525"
       }
@@ -470,7 +508,7 @@
         "bytes": 1249382,
         "lines": 152,
         "gzip_bytes": null,
-        "cutId": "72fb0fcd708ef7448c8f1d44d9e094169b29a815ad6418bd18502e950b5ea131",
+        "cutId": "78bc4f3e1f38c3a331b8b52e13207ff75e8b381cede0e44a0d49f161f159998d",
         "generation": 1,
         "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/efaafa0e-1e14-4996-9184-e5ec4e50b357"
       }
@@ -1468,6 +1506,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "1925d7691ea30edf4beb2f9151156970f622b6fe3b0851de3d7fc40a45aef723"
+    },
+    {
+      "change_id": "zouzwtyzqsqtsztmkpqtntkzzqlvvqsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run setup.py released as a storage producer service (VF-133)",
+      "body": "Recognize generated setup.py released steps in pipeline.storage_service_step so routed runners invoke the runner-installed producer with validated arguments and host mirror access instead of failing in an empty HOME sandbox (VF-133). Remove the duplicate post-step producer setup block in run_steps, enforce storage.Router.declared_read on mirrors, keys, local release archives and their .sha1/.asc sidecars in setup.released, and document released-input steps alongside pin and resolution in ARCHITECTURE.md and jobs/storage.md. Verified: jobs/test_setup.py, jobs/test_storage.py, jobs/test_formats.py, jobs/test_view.py, verification/test_pipeline.py, llm-dlc/tools/test_architecture.py (all passing), and test_costs.py lint.",
+      "log_sha256": "002da9914edf6553d9a7fcf547a665632b7be38a5dfa1b82141181610a8494cc"
     }
   ],
   "logs": {
@@ -2097,6 +2143,15 @@
       "lines": 587,
       "gzip_bytes": 748631,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd.jsonl.gz"
+    },
+    "002da9914edf6553d9a7fcf547a665632b7be38a5dfa1b82141181610a8494cc": {
+      "url": null,
+      "bytes": 12002614,
+      "lines": 3071,
+      "gzip_bytes": null,
+      "cutId": "93a519268719e94f9fa4ef038548454562053e3c342ccccfba0a49467a225431",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
     }
   },
   "redaction_policy": 11,

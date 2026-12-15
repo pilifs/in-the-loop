@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T06:14:57Z",
-  "duration_seconds": 3325,
+  "ended": "2026-12-15T06:41:30Z",
+  "duration_seconds": 4918,
   "stats": {
-    "turns": 3,
-    "api_calls": 90,
-    "tool_calls": 210,
-    "tool_errors": 8,
+    "turns": 4,
+    "api_calls": 129,
+    "tool_calls": 264,
+    "tool_errors": 9,
     "compactions": 1,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 1444860,
-      "output_tokens": 100456,
-      "cache_read_input_tokens": 17972760,
+      "input_tokens": 1760540,
+      "output_tokens": 121618,
+      "cache_read_input_tokens": 28318519,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 109,
-    "Bash": 73,
-    "manage_task": 14,
+    "Read": 132,
+    "Bash": 87,
+    "manage_task": 31,
     "Edit": 9,
     "update_steps": 3,
     "AskUserQuestion": 1,
@@ -63,24 +63,24 @@
     {
       "index": 1,
       "started": "2026-12-15T06:03:41Z",
-      "ended": "2026-12-15T06:14:57Z",
-      "turns": 1,
-      "api_calls": 58,
+      "ended": "2026-12-15T06:41:30Z",
+      "turns": 2,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 424327,
-        "output_tokens": 31008,
-        "cache_read_input_tokens": 8075773,
+        "input_tokens": 740007,
+        "output_tokens": 52170,
+        "cache_read_input_tokens": 18421532,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 219857
+      "peak_context_tokens": 335806
     }
   ],
   "log": {
-    "sha256": "0370f0150a0f59bc90747938b2fe2cd62b198b8fe1089184eba4b59c4ed30cfb",
-    "bytes": 2022427,
-    "lines": 312,
+    "sha256": "b53228e0b4e04e48b1873b60244d709e3f49d03bf759dbf12168caabca50f8cf",
+    "bytes": 2332238,
+    "lines": 407,
     "gzip_bytes": null,
-    "cutId": "f6899034cb1e701216f5823d98e54072dca010ae81996eb5c632c7b274617a6f",
+    "cutId": "ef8e41cfb7d4c7cd7be8ee61c433423d162fe36492b3a5bf652bee43a51008eb",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -165,6 +165,14 @@
       "summary": "Queue the resolution of 5 readiness request(s) (verification pending)",
       "body": "Jobs: 20261215-061504-resolve-29f25ece4696-u05-build-the-jars, 20261215-061504-resolve-680e9ab354f5-u03-build-the-jars, 20261215-061504-resolve-6b745a1c8477-u04-build-the-jars, 20261215-061504-resolve-c6ce7d34aa23-u01-build-the-jars, 20261215-061504-resolve-cfb2bd879573-u02-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: 29f25ece4696 for 20261215-060922-boot-u01-u05-archive-u05-landed-tests-77718002; 680e9ab354f5 for 20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed; 6b745a1c8477 for 20261215-060922-boot-u01-u05-archive-u04-landed-tests-1a87c7b6; c6ce7d34aa23 for 20261215-060922-boot-u01-u05-archive-u01-landed-tests-0319a2a5; cfb2bd879573 for 20261215-060922-boot-u01-u05-archive-u02-landed-tests-c06574e6. Admitted by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.",
       "log_sha256": "0370f0150a0f59bc90747938b2fe2cd62b198b8fe1089184eba4b59c4ed30cfb"
+    },
+    {
+      "change_id": "zouzwtyzqsqtsztmkpqtntkzzqlvvqsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run setup.py released as a storage producer service (VF-133)",
+      "body": "Recognize generated setup.py released steps in pipeline.storage_service_step so routed runners invoke the runner-installed producer with validated arguments and host mirror access instead of failing in an empty HOME sandbox (VF-133). Remove the duplicate post-step producer setup block in run_steps, enforce storage.Router.declared_read on mirrors, keys, local release archives and their .sha1/.asc sidecars in setup.released, and document released-input steps alongside pin and resolution in ARCHITECTURE.md and jobs/storage.md. Verified: jobs/test_setup.py, jobs/test_storage.py, jobs/test_formats.py, jobs/test_view.py, verification/test_pipeline.py, llm-dlc/tools/test_architecture.py (all passing), and test_costs.py lint.",
+      "log_sha256": "b53228e0b4e04e48b1873b60244d709e3f49d03bf759dbf12168caabca50f8cf"
     }
   ],
   "logs": {
@@ -201,6 +209,15 @@
       "lines": 312,
       "gzip_bytes": null,
       "cutId": "f6899034cb1e701216f5823d98e54072dca010ae81996eb5c632c7b274617a6f",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "b53228e0b4e04e48b1873b60244d709e3f49d03bf759dbf12168caabca50f8cf": {
+      "url": null,
+      "bytes": 2332238,
+      "lines": 407,
+      "gzip_bytes": null,
+      "cutId": "ef8e41cfb7d4c7cd7be8ee61c433423d162fe36492b3a5bf652bee43a51008eb",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }

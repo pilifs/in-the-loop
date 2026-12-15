@@ -1400,6 +1400,23 @@ def released(request: dict, case_name: str, scratch: Path, allow=None, local=Non
     if case is None or not case.get("released"):
         raise Problem(f"case {case_name!r} has no `released` in the request")
     spec, revisions = case["released"], case.get("revisions") or {}
+    if os.environ.get("ITL_STORAGE_VOLUME"):
+        router = storage.configured()
+        scope = os.environ.get("ITL_STORAGE_ACCESS", "ordinary")
+        named = [source_of(request, case["source"])["mirror"]]
+        if request.get("keys"):
+            named.append(request["keys"])
+        for candidate in spec["candidates"]:
+            for field in ("sources", "jar"):
+                value = candidate.get(field)
+                for item in ([value] if isinstance(value, str) else list(value or [])):
+                    if isinstance(item, str) and "://" not in item:
+                        named.extend([item, item + ".sha1", item + ".asc"])
+        work_root = ROOT.resolve()
+        for path in named:
+            if not (isinstance(path, str) and not path.startswith(("/", "~/"))
+                    and storage.host_path(path).resolve().is_relative_to(work_root)):
+                router.declared_read(path, scope)
     side = spec.get("revision") or ("fix" if "fix" in revisions else next(iter(revisions), None))
     if side not in revisions:
         raise Problem(f"case {case_name}: `released.revision` names the side whose files are matched; it has {', '.join(revisions) or 'no revisions'}")

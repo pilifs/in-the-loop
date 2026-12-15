@@ -12,28 +12,28 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-15T06:08:28.616Z",
-  "duration_seconds": 2395845,
+  "ended": "2026-12-15T06:37:31.905Z",
+  "duration_seconds": 2397589,
   "stats": {
-    "turns": 875,
-    "api_calls": 10285,
-    "tool_calls": 8884,
+    "turns": 877,
+    "api_calls": 10300,
+    "tool_calls": 8898,
     "tool_errors": 85,
     "compactions": 37,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 124191,
-      "output_tokens": 6936338,
-      "cache_read_input_tokens": 3269013685,
-      "cache_creation_input_tokens": 19641433
+      "input_tokens": 124227,
+      "output_tokens": 6949689,
+      "cache_read_input_tokens": 3274547067,
+      "cache_creation_input_tokens": 19666491
     }
   },
   "tools": {
-    "Bash": 8039,
+    "Bash": 8052,
     "SendMessage": 290,
     "Edit": 133,
     "Read": 115,
-    "Write": 113,
+    "Write": 114,
     "ToolSearch": 54,
     "AskUserQuestion": 28,
     "ListAgents": 23,
@@ -94,6 +94,7 @@
     "~/.claude/projects/-home-user-code-in-the-loop/memory/cache-cleanup-check-references.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/develop-checkpoints.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/domain-prompt-texts-by-kind.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/download-bottleneck-check.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/fable-architecture-session.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/filter-stops-no-fallback.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/fresh-workspace-test-costs.md",
@@ -715,24 +716,24 @@
     {
       "index": 37,
       "started": "2026-12-14T23:11:32.084Z",
-      "ended": "2026-12-15T06:08:28.616Z",
-      "turns": 16,
-      "api_calls": 146,
+      "ended": "2026-12-15T06:37:31.905Z",
+      "turns": 18,
+      "api_calls": 161,
       "usage": {
-        "input_tokens": 338,
-        "output_tokens": 134279,
-        "cache_read_input_tokens": 30495681,
-        "cache_creation_input_tokens": 322050
+        "input_tokens": 374,
+        "output_tokens": 147630,
+        "cache_read_input_tokens": 36029063,
+        "cache_creation_input_tokens": 347108
       },
-      "peak_context_tokens": 355832
+      "peak_context_tokens": 382765
     }
   ],
   "log": {
-    "sha256": "46d1645528250eb6d6de828290a3594ac4a4ce0e39f54b267b8e23ba52d54584",
-    "bytes": 47900157,
-    "lines": 46754,
+    "sha256": "0f3fe4d9fbee105156d3066ee7b7ce71304920146e60ae637d7c3a39d69af597",
+    "bytes": 47986062,
+    "lines": 46827,
     "gzip_bytes": null,
-    "cutId": "043c5d25ac64ee095931785317ba546997f68494517448a1fa5a94ab070ceb68",
+    "cutId": "8e63550b532d91fe47ce859fbf6aff09f7e26f7c45c39339702d379629f72d31",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -43674,6 +43675,14 @@
       "summary": "Queue the resolution of 5 readiness request(s) (verification pending)",
       "body": "Jobs: 20261215-061504-resolve-29f25ece4696-u05-build-the-jars, 20261215-061504-resolve-680e9ab354f5-u03-build-the-jars, 20261215-061504-resolve-6b745a1c8477-u04-build-the-jars, 20261215-061504-resolve-c6ce7d34aa23-u01-build-the-jars, 20261215-061504-resolve-cfb2bd879573-u02-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: 29f25ece4696 for 20261215-060922-boot-u01-u05-archive-u05-landed-tests-77718002; 680e9ab354f5 for 20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed; 6b745a1c8477 for 20261215-060922-boot-u01-u05-archive-u04-landed-tests-1a87c7b6; c6ce7d34aa23 for 20261215-060922-boot-u01-u05-archive-u01-landed-tests-0319a2a5; cfb2bd879573 for 20261215-060922-boot-u01-u05-archive-u02-landed-tests-c06574e6. Admitted by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.",
       "log_sha256": "46d1645528250eb6d6de828290a3594ac4a4ce0e39f54b267b8e23ba52d54584"
+    },
+    {
+      "change_id": "zouzwtyzqsqtsztmkpqtntkzzqlvvqsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run setup.py released as a storage producer service (VF-133)",
+      "body": "Recognize generated setup.py released steps in pipeline.storage_service_step so routed runners invoke the runner-installed producer with validated arguments and host mirror access instead of failing in an empty HOME sandbox (VF-133). Remove the duplicate post-step producer setup block in run_steps, enforce storage.Router.declared_read on mirrors, keys, local release archives and their .sha1/.asc sidecars in setup.released, and document released-input steps alongside pin and resolution in ARCHITECTURE.md and jobs/storage.md. Verified: jobs/test_setup.py, jobs/test_storage.py, jobs/test_formats.py, jobs/test_view.py, verification/test_pipeline.py, llm-dlc/tools/test_architecture.py (all passing), and test_costs.py lint.",
+      "log_sha256": "0f3fe4d9fbee105156d3066ee7b7ce71304920146e60ae637d7c3a39d69af597"
     }
   ],
   "logs": {
@@ -54345,6 +54354,15 @@
       "lines": 46754,
       "gzip_bytes": null,
       "cutId": "043c5d25ac64ee095931785317ba546997f68494517448a1fa5a94ab070ceb68",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "0f3fe4d9fbee105156d3066ee7b7ce71304920146e60ae637d7c3a39d69af597": {
+      "url": null,
+      "bytes": 47986062,
+      "lines": 46827,
+      "gzip_bytes": null,
+      "cutId": "8e63550b532d91fe47ce859fbf6aff09f7e26f7c45c39339702d379629f72d31",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
