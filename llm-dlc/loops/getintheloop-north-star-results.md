@@ -5,10 +5,9 @@ Preserving the original rule for resolution leaves three historical passes to in
 The factory still runs its original policy.
 [Open the review or reproduce it offline](../tools/loop_review/README.md)
 
-## Stopping point
+## What a reviewer can do now
 
-Reached for a reviewer working with the factory’s recorded time decisions.
-A teammate can reproduce the baseline, identify the first changed request and first crossing, fork the rule, check the explanation from the source commit and inspect missing evidence.
+Working with the factory’s recorded time decisions, a teammate can reproduce the baseline, identify the first changed request and first crossing, fork the rule, check the explanation from the source commit and inspect missing evidence.
 A second comparison follows an earlier warning from a brief to a collected job without changing the worker request.
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
