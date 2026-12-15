@@ -1,0 +1,503 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7",
+  "title": "decoder-control · Verify the text and EOF distinction and the deliberately faulty reader on JDK 21. No new proof.",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.6s, peak 93.8 MiB (estimated 1m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (Original controls and frozen strict tasks) was held back 1.2s by its 1-CPU quota in 1.6s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7.json",
+    "sha256": "8ca219d93e23133ed854eab2764ab70f3711ab518ce4c18919b47bf1c0ef463c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7",
+      "title": "decoder-control · Verify the text and EOF distinction and the deliberately faulty reader on JDK 21. No new proof.",
+      "description": "Verify the text and EOF distinction and the deliberately faulty reader on JDK 21. No new proof. Preserve original controls and record first blockers by task.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "public:jvm"
+        ]
+      },
+      "case": "proof-backlog-stages-2-3",
+      "batch": {
+        "id": "backlog-23-mirrors",
+        "row": "decoder-control",
+        "work": "8d1954a7b70f45e483e448f431a557133986281ab3d6c4a598ebd05ce54dd790"
+      },
+      "submitted": {
+        "at": "2026-12-15T10:04:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "duration": "1m",
+        "timeout": "6m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Original controls and frozen strict tasks",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-backlog-stages-2-3/decoder/readback.py"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-backlog-stages-2-3/runs/decoder-control"
+      ]
+    }
+  },
+  "sourceCommit": "46be4ee88251bed6e0c23ff549f67240e569cf7e",
+  "runnerRoles": {
+    "source": "46be4ee88251bed6e0c23ff549f67240e569cf7e",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "bee5915a177c7fa4031ec335a23fdd6da040c6cc",
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "formatLevel": 9
+      },
+      "inputs": [
+        {
+          "key": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-095349-resolve-f3e9ee5f8e7f-check-the-fixed-rel",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "bee5915a177c7fa4031ec335a23fdd6da040c6cc",
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "formatLevel": 9
+      }
+    }
+  },
+  "startedAt": "2026-12-15T10:10:47+00:00",
+  "finishedAt": "2026-12-15T10:11:08+00:00",
+  "wallSeconds": 21.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3459096,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+      "commit": "bee5915a177c7fa4031ec335a23fdd6da040c6cc",
+      "formatLevel": 9
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 360.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 98304000,
+    "wallSeconds": 1.6,
+    "cpuSeconds": 1.4,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Original controls and frozen strict tasks",
+      "run": "python3 verification/experiments/proof-backlog-stages-2-3/decoder/readback.py",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 360.0,
+      "cancelled": false,
+      "wallSeconds": 1.604,
+      "cpuSeconds": 1.429,
+      "cpuThrottledSeconds": 1.188,
+      "peakMemoryBytes": 98304000,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-original-controls-and-frozen-s.log",
+        "lines": 0,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/decoder-control/control.json",
+      "change": "added",
+      "bytes": 3189,
+      "sha256": "4a0dd203ca26de607183e4139d93d1164d453c8703a0d12e5dad3a36d6bfcbdc",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-15T10:12:06+00:00",
+    "applied": [
+      "verification/experiments/proof-backlog-stages-2-3/runs/decoder-control/control.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "f113233261680c0b1603dcf6e20af6dcce78df6fdd60ce3af59c6ad687403163",
+    "disk": {
+      "resultBytes": 32768,
+      "retainedBytes": 3747074048
+    }
+  },
+  "attempt": {
+    "id": "20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7.001.2fc006",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7/001-2fc006",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368",
+      "view": "/srv/in-the-loop/proof-data/work/20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7/20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7.001.2fc006/readiness/f3e9ee5f8e7f2be4",
+      "env": "JVM_GATE_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7/20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7.001.2fc006/readiness/f3e9ee5f8e7f2be4/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7/20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7.001.2fc006/readiness/f3e9ee5f8e7f2be4/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7/20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7.001.2fc006/readiness/f3e9ee5f8e7f2be4/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T09:58:55+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256/a3/a38448c5aac161dee28887fbd59b617ed3577b8b26c710096c96e07799f01156",
+          "verified": true,
+          "sha256": "a38448c5aac161dee28887fbd59b617ed3577b8b26c710096c96e07799f01156",
+          "files": 1,
+          "bytes": 100329
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256/6c/6c2617dc157ecaaac744fb7d14efa9389b6364e3eb2fd3e083b558c51ddf5247",
+          "verified": true,
+          "sha256": "6c2617dc157ecaaac744fb7d14efa9389b6364e3eb2fd3e083b558c51ddf5247",
+          "files": 1,
+          "bytes": 24541
+        },
+        {
+          "path": "~/code/in-the-loop/verification/.state/tools/jvmcontract/cd805408db234130961a2767dd555a3c7a784371/jvmcontract",
+          "verified": true,
+          "sha256": "4ad9cf01f402d96579f8c736bc5d76b25701c3e629460d6e9f4807cda1c5a44e",
+          "files": 1,
+          "bytes": 18238120
+        },
+        {
+          "path": "~/code/in-the-loop/verification/.state/tools/jvmcontract/c2185382b876bf570f9902717316ada1ea1b989a/jvmcontract",
+          "verified": true,
+          "sha256": "d494b77fbb2635345778b565d66d383213ba3267020fbb3ba20a61c86facf061",
+          "files": 1,
+          "bytes": 18558288
+        },
+        {
+          "path": "~/.cache/in-the-loop/trusted-kernel/src/cadical-1.9.5/build/cadical",
+          "verified": true,
+          "sha256": "0fabbda6d757d7076ca003c8e9ffadd4ef893c3cacaabcf5986c415e0de74ec4",
+          "files": 1,
+          "bytes": 1220952
+        },
+        {
+          "path": "~/.cache/in-the-loop/trusted-kernel/src/cake_lpr-033aad53/cake_lpr",
+          "verified": true,
+          "sha256": "c14ff49853e890436d6a2fbf66a85b9492dad1dcd2d76254f16a89f2236c8a54",
+          "files": 1,
+          "bytes": 657224
+        },
+        {
+          "path": "~/tools/tla2tools.jar",
+          "verified": true,
+          "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+          "files": 1,
+          "bytes": 2274532
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": false
+        },
+        {
+          "path": "~/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3",
+          "verified": true,
+          "sha256": "fcd0ca765d1c0b4eac776f442ec0f10294b9a6416be91fad4e52fa19012c8d01",
+          "files": 1,
+          "bytes": 41746104
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256/f3/f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed",
+          "verified": true,
+          "sha256": "f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed",
+          "files": 1,
+          "bytes": 3023797
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256/77/77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5",
+          "verified": true,
+          "sha256": "77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5",
+          "files": 1,
+          "bytes": 19401
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256/1f/1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+          "verified": true,
+          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+          "files": 1,
+          "bytes": 3819
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-095349-resolve-f3e9ee5f8e7f-check-the-fixed-rel",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "c547288867c13e395b351e6b2923b36570cfc359",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 19.3,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-backlog-stages-2-3/runs/decoder-control",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7.001.2fc006"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 407.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 21.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 1.6
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-15T10:10:45+00:00",
+      "admittedAt": "2026-12-15T10:10:47+00:00",
+      "startedAt": "2026-12-15T10:10:47+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T101108Z-2600914513f7e356",
+      "outputs": "20261215T101108Z-3023865400130a86",
+      "diff": "20261215T101108Z-334796cad310a452"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7.001.2fc006",
+    "generation": "37112084eea8f79cb19cc4618a1fb05e",
+    "access": "ordinary",
+    "review": {
+      "members": 60,
+      "bytes": 1056346,
+      "allocation": "dc5a0cfa50c0aa9ae334450d10d98806",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 198627184640,
+    "peakBytes": 3747053568,
+    "endBytes": 3747053568,
+    "retainedBytes": 3747053568,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3747033088,
+        "bytes": 3747033088,
+        "inodes": 139457
+      }
+    }
+  }
+}
