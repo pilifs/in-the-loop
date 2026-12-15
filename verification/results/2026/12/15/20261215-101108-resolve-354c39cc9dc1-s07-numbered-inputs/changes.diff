@@ -1,0 +1,222 @@
+--- /dev/null
++++ b/verification/readiness/receipts/354c39cc9dc1938345b30144e0ec1088d5232c7aef783f2a2ba37f5d93ee491e.json
+@@ -0,0 +1,219 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "354c39cc9dc1938345b30144e0ec1088d5232c7aef783f2a2ba37f5d93ee491e",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "Read registered fixtures and toolchains only."
++    },
++    "view": {
++      "env": "BACKLOG_23_VIEW"
++    },
++    "schema": "itl-readiness-operation/v1",
++    "title": "s07: numbered-inputs (readable)",
++    "consumer": "s07",
++    "describes": {
++      "batch": "backlog-23-numbered",
++      "case": "s07",
++      "project": "https://github.com/apache/commons-io.git",
++      "revisions": {
++        "fix": "e806e6b5926993ec6348a78542b1e1377a765e88",
++        "parent": "cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0"
++      },
++      "task": "numbered-inputs"
++    },
++    "level": "readable",
++    "repositories": [
++      "https://repo.maven.apache.org/maven2/"
++    ],
++    "reads": [
++      {
++        "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-parent/commons-io-2.23.0-SNAPSHOT.jar",
++        "sha256": "acc7044d601b86f4366548c519ddbd86fe2d5b73322478b3ab5a2e6235c1455b"
++      },
++      {
++        "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-fix/commons-io-2.23.0-SNAPSHOT.jar",
++        "sha256": "82a92fb64d84989329ddb93f6df0b470c612fd17ec3f6b43defb7144377adfcc"
++      },
++      "~/.cache/in-the-loop/git-mirrors/commons-io.git",
++      {
++        "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/backlog-23-numbered/input-lock.json",
++      "entries": [
++        "revision:commons-io@cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0",
++        "revision:commons-io@e806e6b5926993ec6348a78542b1e1377a765e88",
++        "tool:jdk-17"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "Open exact pins and declared inputs",
++          "run": "set -e\ntest -d \"$HOME/.sdkman/candidates/java/17.0.21.0+9-tem\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-parent/commons-io-2.23.0-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-fix/commons-io-2.23.0-SNAPSHOT.jar\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" cat-file -e e806e6b5926993ec6348a78542b1e1377a765e88^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" cat-file -e cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0^{commit}"
++        }
++      ]
++    },
++    "outputs": [],
++    "resources": {
++      "cpus": 1,
++      "memory": "1G",
++      "duration": "1m"
++    }
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/354c39cc9dc1938345b30144e0ec1088d5232c7aef783f2a2ba37f5d93ee491e",
++    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++    "files": []
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/354c39cc9dc19383-c92f4f05",
++          "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-parent/commons-io-2.23.0-SNAPSHOT.jar",
++          "/home/filip/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-fix/commons-io-2.23.0-SNAPSHOT.jar",
++          "/home/filip/.cache/in-the-loop/git-mirrors/commons-io.git",
++          "/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "Open exact pins and declared inputs",
++        "run": "set -e\ntest -d \"$HOME/.sdkman/candidates/java/17.0.21.0+9-tem\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-parent/commons-io-2.23.0-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-fix/commons-io-2.23.0-SNAPSHOT.jar\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" cat-file -e e806e6b5926993ec6348a78542b1e1377a765e88^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" cat-file -e cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0^{commit}",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "logStart": 40,
++        "logEnd": 40
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261215-101108-resolve-354c39cc9dc1-s07-numbered-inputs/20261215-101108-resolve-354c39cc9dc1-s07-numbered-inputs.001.494e71/resolution/354c39cc9dc19383-8ebbd5cf/consumer-1.log",
++    "outputs": []
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.1,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "Read registered fixtures and toolchains only."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-parent/commons-io-2.23.0-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "acc7044d601b86f4366548c519ddbd86fe2d5b73322478b3ab5a2e6235c1455b",
++      "files": 1,
++      "bytes": 611387
++    },
++    {
++      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R12-fix/commons-io-2.23.0-SNAPSHOT.jar",
++      "verified": true,
++      "sha256": "82a92fb64d84989329ddb93f6df0b470c612fd17ec3f6b43defb7144377adfcc",
++      "files": 1,
++      "bytes": 611502
++    },
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++      "verified": true,
++      "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++      "files": 454,
++      "bytes": 332654293
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261215-101108-resolve-354c39cc9dc1-s07-numbered-inputs",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-15T10:13:26+00:00",
++  "at": "2026-12-15T10:13:27+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/backlog-23-numbered/input-lock.json",
++    "entries": [
++      "revision:commons-io@cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0",
++      "revision:commons-io@e806e6b5926993ec6348a78542b1e1377a765e88",
++      "tool:jdk-17"
++    ]
++  },
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "disk": {
++    "peakBytes": 36864,
++    "endBytes": 36864,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 8192
++  }
++}

@@ -1,0 +1,237 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "8c0a475677a59ba5980c9fdc42e8b6e9175d42662ef5724383258606e650b3dc",
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "Read registered fixtures and toolchains only."
+    },
+    "view": {
+      "env": "BACKLOG_23_VIEW"
+    },
+    "schema": "itl-readiness-operation/v1",
+    "title": "g01: numbered-inputs (readable)",
+    "consumer": "g01",
+    "describes": {
+      "batch": "backlog-23-numbered",
+      "case": "g01",
+      "project": "https://github.com/apache/commons-numbers.git",
+      "revisions": {
+        "before": "e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
+        "after": "8cfc04e8719d00bde40b3faba19180cc92e20f9e"
+      },
+      "task": "numbered-inputs"
+    },
+    "level": "readable",
+    "repositories": [
+      "https://repo.maven.apache.org/maven2/"
+    ],
+    "reads": [
+      "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
+      {
+        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+      },
+      {
+        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      },
+      {
+        "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+        "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42"
+      },
+      {
+        "path": "~/.sdkman/candidates/maven/3.10.0",
+        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/backlog-23-numbered/input-lock.json",
+      "entries": [
+        "revision:commons-numbers@8cfc04e8719d00bde40b3faba19180cc92e20f9e",
+        "revision:commons-numbers@e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
+        "tool:jdk-11",
+        "tool:jdk-21",
+        "tool:jdk-25",
+        "tool:maven"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "Open exact pins and declared inputs",
+          "run": "set -e\ntest -d \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"\ntest -d \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\ntest -d \"$HOME/.sdkman/candidates/java/11.0.33.0+10-tem\"\ntest -d \"$HOME/.sdkman/candidates/maven/3.10.0\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-numbers.git\" cat-file -e e7c172d2f4c7d171fed9060e77b5f91a20c36c91^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-numbers.git\" cat-file -e 8cfc04e8719d00bde40b3faba19180cc92e20f9e^{commit}"
+        }
+      ]
+    },
+    "outputs": [],
+    "resources": {
+      "cpus": 1,
+      "memory": "1G",
+      "duration": "1m"
+    }
+  },
+  "level": "readable",
+  "state": "ready",
+  "stage": null,
+  "outcome": "ready",
+  "why": null,
+  "bundle": {
+    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/8c0a475677a59ba5980c9fdc42e8b6e9175d42662ef5724383258606e650b3dc",
+    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "files": []
+  },
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/8c0a475677a59ba5-5c5e2e87",
+          "/home/filip/.cache/in-the-loop/git-mirrors/commons-numbers.git",
+          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "/home/filip/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "/home/filip/.sdkman/candidates/maven/3.10.0"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      }
+    },
+    "steps": [
+      {
+        "name": "Open exact pins and declared inputs",
+        "run": "set -e\ntest -d \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"\ntest -d \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\ntest -d \"$HOME/.sdkman/candidates/java/11.0.33.0+10-tem\"\ntest -d \"$HOME/.sdkman/candidates/maven/3.10.0\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-numbers.git\" cat-file -e e7c172d2f4c7d171fed9060e77b5f91a20c36c91^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/commons-numbers.git\" cat-file -e 8cfc04e8719d00bde40b3faba19180cc92e20f9e^{commit}",
+        "exitCode": 0,
+        "seconds": 0.0,
+        "logStart": 40,
+        "logEnd": 40
+      }
+    ],
+    "round": 1,
+    "log": "/srv/in-the-loop/proof-data/work/20261215-101108-resolve-8c0a475677a5-g01-numbered-inputs/20261215-101108-resolve-8c0a475677a5-g01-numbered-inputs.001.830c86/resolution/8c0a475677a59ba5-f36ebc57/consumer-1.log",
+    "outputs": []
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "passed",
+      "offlineSeconds": 0.1,
+      "askedNew": 0
+    }
+  ],
+  "fetch": {
+    "files": 0,
+    "bytes": 0,
+    "seconds": 0,
+    "reused": 0,
+    "reusedBytes": 0,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": [],
+    "downloadWaitSeconds": 0
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "Read registered fixtures and toolchains only."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "verified": true,
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "files": 454,
+      "bytes": 361757417
+    },
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "verified": true,
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "files": 399,
+      "bytes": 316636509
+    },
+    {
+      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+      "verified": true,
+      "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+      "files": 488,
+      "bytes": 325799546
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "verified": true,
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+      "files": 113,
+      "bytes": 11784219
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261215-101108-resolve-8c0a475677a5-g01-numbered-inputs",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-15T10:13:27+00:00",
+  "at": "2026-12-15T10:13:29+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/backlog-23-numbered/input-lock.json",
+    "entries": [
+      "revision:commons-numbers@8cfc04e8719d00bde40b3faba19180cc92e20f9e",
+      "revision:commons-numbers@e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
+      "tool:jdk-11",
+      "tool:jdk-21",
+      "tool:jdk-25",
+      "tool:maven"
+    ]
+  },
+  "starts": {
+    "fetchRun": 0,
+    "offline": 1
+  },
+  "resolution": {
+    "rounds": 1,
+    "fetchRuns": 0,
+    "ceiling": 50,
+    "ceilingFrom": "the resolver's backstop",
+    "askedNew": [
+      0
+    ],
+    "stopped": "ran-through",
+    "why": "round 1 ran through with no network and asked for nothing new"
+  },
+  "disk": {
+    "peakBytes": 36864,
+    "endBytes": 36864,
+    "samples": 2,
+    "seconds": 15.0,
+    "of": "the resolution's work folder and what it staged",
+    "bundleBytes": 8192
+  }
+}

@@ -1,0 +1,310 @@
+--- /dev/null
++++ b/verification/readiness/receipts/1e5a2c1b249105f6f2631edabe6f94ba7682748073d77ab6ef5788d2735aae5a.json
+@@ -0,0 +1,307 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "1e5a2c1b249105f6f2631edabe6f94ba7682748073d77ab6ef5788d2735aae5a",
++  "operation": {
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "Read registered fixtures and toolchains only."
++    },
++    "view": {
++      "env": "BACKLOG_23_VIEW"
++    },
++    "schema": "itl-readiness-operation/v1",
++    "title": "r03: numbered-inputs (readable)",
++    "consumer": "r03",
++    "describes": {
++      "batch": "backlog-23-numbered",
++      "case": "r03",
++      "project": "https://github.com/spring-projects/spring-boot.git",
++      "revisions": {
++        "before": "9b8decf99c9665f219cdd3a7c3fa9aaa61aec3ca",
++        "after": "e8de5a6d95ffb45cd532c2a863e6a726e159b7e3"
++      },
++      "task": "numbered-inputs"
++    },
++    "level": "readable",
++    "repositories": [
++      "https://repo.maven.apache.org/maven2/"
++    ],
++    "reads": [
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/83/83a03dd877d3674576f0da7b90755c8524af099ccf0607fc61aa971535ad7c60",
++        "sha256": "83a03dd877d3674576f0da7b90755c8524af099ccf0607fc61aa971535ad7c60"
++      },
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/93/930eda8f32058ce7e2b157dce17243dff0699ea91b9431a838fb2b86c8b99cac",
++        "sha256": "930eda8f32058ce7e2b157dce17243dff0699ea91b9431a838fb2b86c8b99cac"
++      },
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/9a/9aacd657e0904f0b9c2f5bccbc92456b73debd2106cf0232b33f86dea57ab1c7",
++        "sha256": "9aacd657e0904f0b9c2f5bccbc92456b73debd2106cf0232b33f86dea57ab1c7"
++      },
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/d8/d8bf5bec2f19e33e3b9afdfe145d34922139720592c5ad394af97ce4e8796e71",
++        "sha256": "d8bf5bec2f19e33e3b9afdfe145d34922139720592c5ad394af97ce4e8796e71"
++      },
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/d8/d8fbac5cac0b1b157c3b68aa0027cc83c343b218acd4b4dbb716402facd76e9a",
++        "sha256": "d8fbac5cac0b1b157c3b68aa0027cc83c343b218acd4b4dbb716402facd76e9a"
++      },
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/e0/e0a96d0bdd7fe67468d05e5b0808e8d549557c55dd7dc0b8404ffe2d3680a30b",
++        "sha256": "e0a96d0bdd7fe67468d05e5b0808e8d549557c55dd7dc0b8404ffe2d3680a30b"
++      },
++      {
++        "path": "~/.cache/in-the-loop/targets/sha256/f5/f53bd9b8bfc0e6beb9978f7b8533ffb9ed288367b5356fe713874f4396e6fb68",
++        "sha256": "f53bd9b8bfc0e6beb9978f7b8533ffb9ed288367b5356fe713874f4396e6fb68"
++      },
++      "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
++      }
++    ],
++    "lock": {
++      "file": "verification/setups/backlog-23-numbered/input-lock.json",
++      "entries": [
++        "revision:spring-boot@9b8decf99c9665f219cdd3a7c3fa9aaa61aec3ca",
++        "revision:spring-boot@e8de5a6d95ffb45cd532c2a863e6a726e159b7e3",
++        "tool:jdk-21",
++        "tool:jdk-25",
++        "tool:jdk-8"
++      ]
++    },
++    "task": {
++      "steps": [
++        {
++          "name": "Open exact pins and declared inputs",
++          "run": "set -e\ntest -d \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"\ntest -d \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\ntest -d \"$HOME/.sdkman/candidates/java/8.0.512.0+9-tem\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/83/83a03dd877d3674576f0da7b90755c8524af099ccf0607fc61aa971535ad7c60\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/93/930eda8f32058ce7e2b157dce17243dff0699ea91b9431a838fb2b86c8b99cac\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/9a/9aacd657e0904f0b9c2f5bccbc92456b73debd2106cf0232b33f86dea57ab1c7\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/d8/d8bf5bec2f19e33e3b9afdfe145d34922139720592c5ad394af97ce4e8796e71\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/d8/d8fbac5cac0b1b157c3b68aa0027cc83c343b218acd4b4dbb716402facd76e9a\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/e0/e0a96d0bdd7fe67468d05e5b0808e8d549557c55dd7dc0b8404ffe2d3680a30b\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/f5/f53bd9b8bfc0e6beb9978f7b8533ffb9ed288367b5356fe713874f4396e6fb68\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" cat-file -e 9b8decf99c9665f219cdd3a7c3fa9aaa61aec3ca^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" cat-file -e e8de5a6d95ffb45cd532c2a863e6a726e159b7e3^{commit}"
++        }
++      ]
++    },
++    "outputs": [],
++    "resources": {
++      "cpus": 1,
++      "memory": "1G",
++      "duration": "1m"
++    }
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/1e5a2c1b249105f6f2631edabe6f94ba7682748073d77ab6ef5788d2735aae5a",
++    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++    "files": []
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/1e5a2c1b249105f6-30441928",
++          "/home/filip/.cache/in-the-loop/targets/sha256/83/83a03dd877d3674576f0da7b90755c8524af099ccf0607fc61aa971535ad7c60",
++          "/home/filip/.cache/in-the-loop/targets/sha256/93/930eda8f32058ce7e2b157dce17243dff0699ea91b9431a838fb2b86c8b99cac",
++          "/home/filip/.cache/in-the-loop/targets/sha256/9a/9aacd657e0904f0b9c2f5bccbc92456b73debd2106cf0232b33f86dea57ab1c7",
++          "/home/filip/.cache/in-the-loop/targets/sha256/d8/d8bf5bec2f19e33e3b9afdfe145d34922139720592c5ad394af97ce4e8796e71",
++          "/home/filip/.cache/in-the-loop/targets/sha256/d8/d8fbac5cac0b1b157c3b68aa0027cc83c343b218acd4b4dbb716402facd76e9a",
++          "/home/filip/.cache/in-the-loop/targets/sha256/e0/e0a96d0bdd7fe67468d05e5b0808e8d549557c55dd7dc0b8404ffe2d3680a30b",
++          "/home/filip/.cache/in-the-loop/targets/sha256/f5/f53bd9b8bfc0e6beb9978f7b8533ffb9ed288367b5356fe713874f4396e6fb68",
++          "/home/filip/.cache/in-the-loop/git-mirrors/spring-boot.git",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.sdkman/candidates/java/8.0.512.0+9-tem"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "Open exact pins and declared inputs",
++        "run": "set -e\ntest -d \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"\ntest -d \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\ntest -d \"$HOME/.sdkman/candidates/java/8.0.512.0+9-tem\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/83/83a03dd877d3674576f0da7b90755c8524af099ccf0607fc61aa971535ad7c60\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/93/930eda8f32058ce7e2b157dce17243dff0699ea91b9431a838fb2b86c8b99cac\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/9a/9aacd657e0904f0b9c2f5bccbc92456b73debd2106cf0232b33f86dea57ab1c7\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/d8/d8bf5bec2f19e33e3b9afdfe145d34922139720592c5ad394af97ce4e8796e71\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/d8/d8fbac5cac0b1b157c3b68aa0027cc83c343b218acd4b4dbb716402facd76e9a\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/e0/e0a96d0bdd7fe67468d05e5b0808e8d549557c55dd7dc0b8404ffe2d3680a30b\"\ntest -r \"$HOME/.cache/in-the-loop/targets/sha256/f5/f53bd9b8bfc0e6beb9978f7b8533ffb9ed288367b5356fe713874f4396e6fb68\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" cat-file -e 9b8decf99c9665f219cdd3a7c3fa9aaa61aec3ca^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/spring-boot.git\" cat-file -e e8de5a6d95ffb45cd532c2a863e6a726e159b7e3^{commit}",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "logStart": 40,
++        "logEnd": 40
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261215-101108-resolve-1e5a2c1b2491-r03-numbered-inputs/20261215-101108-resolve-1e5a2c1b2491-r03-numbered-inputs.001.d0989b/resolution/1e5a2c1b249105f6-4874d988/consumer-1.log",
++    "outputs": []
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.2,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "Read registered fixtures and toolchains only."
++  },
++  "reads": [
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/83/83a03dd877d3674576f0da7b90755c8524af099ccf0607fc61aa971535ad7c60",
++      "verified": true,
++      "sha256": "83a03dd877d3674576f0da7b90755c8524af099ccf0607fc61aa971535ad7c60",
++      "files": 1,
++      "bytes": 95505
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/93/930eda8f32058ce7e2b157dce17243dff0699ea91b9431a838fb2b86c8b99cac",
++      "verified": true,
++      "sha256": "930eda8f32058ce7e2b157dce17243dff0699ea91b9431a838fb2b86c8b99cac",
++      "files": 1,
++      "bytes": 565912
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/9a/9aacd657e0904f0b9c2f5bccbc92456b73debd2106cf0232b33f86dea57ab1c7",
++      "verified": true,
++      "sha256": "9aacd657e0904f0b9c2f5bccbc92456b73debd2106cf0232b33f86dea57ab1c7",
++      "files": 1,
++      "bytes": 443787
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/d8/d8bf5bec2f19e33e3b9afdfe145d34922139720592c5ad394af97ce4e8796e71",
++      "verified": true,
++      "sha256": "d8bf5bec2f19e33e3b9afdfe145d34922139720592c5ad394af97ce4e8796e71",
++      "files": 1,
++      "bytes": 1426622
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/d8/d8fbac5cac0b1b157c3b68aa0027cc83c343b218acd4b4dbb716402facd76e9a",
++      "verified": true,
++      "sha256": "d8fbac5cac0b1b157c3b68aa0027cc83c343b218acd4b4dbb716402facd76e9a",
++      "files": 1,
++      "bytes": 23757
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/e0/e0a96d0bdd7fe67468d05e5b0808e8d549557c55dd7dc0b8404ffe2d3680a30b",
++      "verified": true,
++      "sha256": "e0a96d0bdd7fe67468d05e5b0808e8d549557c55dd7dc0b8404ffe2d3680a30b",
++      "files": 1,
++      "bytes": 1404534
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets/sha256/f5/f53bd9b8bfc0e6beb9978f7b8533ffb9ed288367b5356fe713874f4396e6fb68",
++      "verified": true,
++      "sha256": "f53bd9b8bfc0e6beb9978f7b8533ffb9ed288367b5356fe713874f4396e6fb68",
++      "files": 1,
++      "bytes": 938879
++    },
++    {
++      "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    },
++    {
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "verified": true,
++      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++      "files": 399,
++      "bytes": 316636509
++    },
++    {
++      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++      "verified": true,
++      "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
++      "files": 407,
++      "bytes": 205694412
++    }
++  ],
++  "resolvedBy": {
++    "job": "20261215-101108-resolve-1e5a2c1b2491-r03-numbered-inputs",
++    "host": "claude-vm"
++  },
++  "startedAt": "2026-12-15T10:13:27+00:00",
++  "at": "2026-12-15T10:13:29+00:00",
++  "attempts": [],
++  "lock": {
++    "file": "verification/setups/backlog-23-numbered/input-lock.json",
++    "entries": [
++      "revision:spring-boot@9b8decf99c9665f219cdd3a7c3fa9aaa61aec3ca",
++      "revision:spring-boot@e8de5a6d95ffb45cd532c2a863e6a726e159b7e3",
++      "tool:jdk-21",
++      "tool:jdk-25",
++      "tool:jdk-8"
++    ]
++  },
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "disk": {
++    "peakBytes": 36864,
++    "endBytes": 36864,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 8192
++  }
++}
