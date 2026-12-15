@@ -460,13 +460,17 @@ Hand the watcher a staged pilot plan. Start with corrected classification and re
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `dace6fcc-516` | unknown | `yypzmopqptqv` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | deferred | previous | phase-start | `previous` | — |
+| domain | running | previous | phase-start | `dace6fcc-5162-4f37-90bf-d02a496ffdb1` | — |
 | review | deferred | previous | phase-start | `previous` | — |
 
 ### Durable Changelog
@@ -495,6 +499,24 @@ Not yet executed.
     "ev-deb7a262454ab1ec": {
       "at": "2026-12-15T17:24:08Z",
       "kind": "settings-change"
+    },
+    "launch-bind-4cca14e7041854": {
+      "at": "2026-12-15T18:03:16Z",
+      "causalOrder": [
+        "2026-12-15T18:03:16Z",
+        "0-launch",
+        "4cca14e7041854"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-4cca14e7041854": {
+      "at": "2026-12-15T18:03:16Z",
+      "causalOrder": [
+        "2026-12-15T18:03:16Z",
+        "0-launch",
+        "4cca14e7041854"
+      ],
+      "kind": "run-recorded"
     }
   },
   "briefId": "maintenance-operations",
@@ -599,7 +621,31 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-15T18:03:16Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "yypzmopqptqvztuqruvutsnpmstvurks",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-15T18:03:16Z",
+        "0-launch",
+        "4cca14e7041854"
+      ],
+      "client": "codex",
+      "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "effort": "ultra",
+      "eventId": "launch-run-4cca14e7041854",
+      "model": "gpt-6.3-astra",
+      "phase": "domain",
+      "runId": "maintenance-operations",
+      "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+      "startedAt": "2026-12-15T18:03:16Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -614,14 +660,58 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-15T18:03:16Z",
+      "attempt": 1,
+      "baseRevision": "yypzmopqptqvztuqruvutsnpmstvurks",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-15T18:03:16Z",
+        "0-launch",
+        "4cca14e7041854"
+      ],
       "client": "codex",
+      "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
       "effort": "ultra",
+      "eventId": "launch-bind-4cca14e7041854",
+      "handover": {
+        "basis": "the usage of its last model call",
+        "contextTokens": 52037,
+        "did": "nothing",
+        "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+        "setting": "compact",
+        "threshold": 550000,
+        "why": "52,037 tokens of context, under the 550,000 of handoverCompactAt"
+      },
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "requestedSession": "previous",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "bindingFile": "llm-dlc/loop-summaries/agent-sessions/dace6fcc-5162-4f37-90bf-d02a496ffdb1.json",
+        "client": "codex",
+        "parent": {
+          "client": "claude",
+          "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+        },
+        "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+        "threadOrConversationId": "01a2759c-22eb-7a80-8083-c8ea647f06e3"
+      },
+      "revision": 3,
+      "run": "maintenance-operations",
       "selectionRule": "previous",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     },
     {
       "bindingPoint": "phase-start",
