@@ -124,6 +124,17 @@
           "signal": {"description": "The signal that ended the step's process, if one did.", "type": ["string", "null"]},
           "timedOut": {"type": "boolean"},
           "stoppedFor": {"description": "Why the runner stopped the step: stalled (past its timeout, no CPU and no output for the stall window) or ceiling (still working at the runner's max_timeout). Null when it ended by itself or was cancelled.", "enum": ["stalled", "ceiling", null]},
+          "timeoutJournal": {
+            "description": "Ordered stall observations as [elapsedSeconds, cpuSeconds or null, outputBytes] and the final monotonic poll. A truncated journal holds only a prefix.",
+            "type": "object", "required": ["schema", "samples", "lastPoll", "truncated"],
+            "properties": {
+              "schema": {"const": "step-timeout/v1"},
+              "samples": {"type": "array", "maxItems": 512, "items": {"type": "array", "minItems": 3, "maxItems": 3,
+                "prefixItems": [{"type": "number"}, {"type": ["number", "null"]}, {"type": "integer"}]}},
+              "lastPoll": {"type": ["number", "null"]},
+              "truncated": {"type": "boolean"}
+            }
+          },
           "overranTimeout": {"description": "The step ran past its timeout while still working and was left to run.", "type": "boolean"},
           "timeoutSeconds": {"description": "The step's timeout: where the runner starts looking for a stall, not a deadline.", "type": "number"},
           "cancelled": {"type": "boolean"},

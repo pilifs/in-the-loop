@@ -389,6 +389,8 @@ class PipelineTest(unittest.TestCase):
         step = r["steps"][0]
         self.assertTrue(step["timedOut"])
         self.assertEqual(step["stoppedFor"], "stalled")
+        self.assertEqual(pipeline.timeout_policy.replay(2, r["runner"]["maxTimeoutSeconds"], 3, step["timeoutJournal"]),
+                         {"stoppedFor": "stalled", "overranTimeout": True})
         self.assertTrue(any("stalled past its 2" in a for a in r["attention"]), r["attention"])
 
     def test_a_job_still_working_past_its_timeout_is_left_to_finish(self):
@@ -404,6 +406,10 @@ class PipelineTest(unittest.TestCase):
         for clock in range(9):
             self.assertIsNone(policy.stop(clock,lambda: (clock,0)), clock)
         self.assertEqual(policy.stop(8.01,lambda:(9,0)),"ceiling")
+        self.assertEqual(pipeline.timeout_policy.replay(1, 8, 2, policy.journal()),
+                         {"stoppedFor": "ceiling", "overranTimeout": True})
+        with self.assertRaisesRegex(ValueError, "unexpected timeout sample"):
+            pipeline.timeout_policy.replay(4, 8, 2, policy.journal())
 
     def test_a_job_still_working_at_the_ceiling_is_stopped(self):
         (self.repo.dir / "verification/pipeline.local.toml").write_text('[runner]\nstall_window = "2s"\nmax_timeout = "4s"\n')

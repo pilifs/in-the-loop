@@ -108,6 +108,23 @@ loop runs its agent in, so that nobody has to infer it later from times (VF-077)
 and not who collects. A job of the first format records it too. `submitted.phase` is there when the submitter
 says it (`--run-phase`): a loop's agent cannot read its run's phase from where it runs.
 
+### Step timeout evidence
+
+[The time rules](timeout_policy.py) give an explicit job timeout precedence over the default of four times
+the estimate with a five-minute floor. The machine ceiling caps both. A step can lower its own timeout.
+At a poll strictly past that timeout the runner starts sampling for a stall. Output growth or CPU use above
+1% resets the window, as does a missing CPU measurement. A poll strictly past the ceiling stops the step
+regardless of progress. The duration warning uses the ratio of total requested step time to the estimate,
+rounded to two decimals, strictly above two.
+
+Each new executed step carries a `step-timeout/v1` object in `timeoutJournal`.
+It records the ordered samples requested by the rule, the final poll in seconds since step start
+(null if there was no poll), and a truncation flag. Each sample holds elapsed seconds, CPU seconds
+(or null) and the output byte count. Polls that changed no decision between samples are omitted.
+Only the first 512 samples are kept per step. A truncated journal or an older receipt without one
+leaves the progress decision open. The journal covers the timeout rule alone.
+The runner can still cancel a step independently.
+
 ### What its result says
 
 One status word used to answer several questions. A result now keeps them apart, in a job of either format

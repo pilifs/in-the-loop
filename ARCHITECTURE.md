@@ -276,6 +276,13 @@ The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundarie
 
 The run controller, worker view and admission workflow read the same [run record](llm-dlc/tools/run_record.py). Its helpers also read command text and write run messages atomically. The [queue settings](llm-dlc/tools/queue_settings.py) supply entry names and insertion order. The queue controller records a stopped phase’s landing, and the [queue keeper](llm-dlc/tools/queue_keeping.py) reports a settled setup batch once.
 
+[Factory policy review](llm-dlc/tools/loop_review/README.md) applies the runner’s time rules to committed inputs.
+[Capture](llm-dlc/tools/loop_review/capture.py) consumes the viewer’s reconciled jobs before rendering and joins explicit run identities to the queue journal.
+[The engine](llm-dlc/tools/loop_review/engine.py) checks the baseline, compares a proposed budget or duration warning and leaves changed worker requests unanswered.
+[The local CLI](llm-dlc/tools/loop.py) can capture, replay, diff and verify a review, including its preceding proposal.
+Only the runner acts on live jobs.
+[Tests](llm-dlc/tools/test_loop_review.py) cover the evidence boundary, independent gaps and edited copies.
+
 The [workflow replay](verification/replay/README.md) checks command behavior across changes to the queue, run controller and trace tools using recorded inputs and a disposable store.
 
 ## Who owns what
@@ -292,6 +299,10 @@ The [Viewer export](llm-dlc/tools/viewer_export/) projects preparation attempts 
 brief lifecycle, preserving the existing wire representation when no preparation is configured or recorded.
 
 For an explicitly commissioned ordinary multi-PR batch, the brief queue freezes the source bytes, ordered comparison identities and shared-view policy. One controller and provider session own each required phase. The queue handover lock serializes external landings and internal claims. A start or continuation commits its claim and budget charge together under the queue lock. If another writer changed the queue during preparation, the watcher releases capacity and rechecks on the next poll. Each position keeps its plan, bounded setup history and review identity. Advance preparation spends from the assembly budget and uses dedicated workspaces. The active family keeps its domain turn. [Operator commands and receipt formats](llm-dlc/whole-brief.md)
+
+[Timeout policy](jobs/timeout_policy.py) computes the job budget, each step’s stall threshold, the progress check and the duration warning.
+The runner owns the clock, CPU and output measurements, and process signals.
+Each executed step keeps a bounded [observation journal](jobs/README.md#step-timeout-evidence) for replay under the original limits.
 
 The runner supplies the executable search path for its jobs. An empty-home worker receives the machine's ripgrep executable through one read-only mount. Submission and the worker check declared tool prerequisites against the same machine environment. [Step tools](jobs/README.md)
 
@@ -715,6 +726,10 @@ The routed runner charges scratch expansion to the data device and control recor
 The system timer uses the existing ordinary archive reader to supply a release plan or a bounded sample. A dedicated cleanup identity checks the bound generations or the member against the registered manifest, and reports its own UID. Its only purge exercise operates on a separate disposable journal and volume. The host operator installs the account, ACLs and system schedules. [Timer handover](jobs/storage.md#system-timer-handover)
 
 ## What is not built yet
+
+[Factory policy review](llm-dlc/loops/getintheloop-north-star-results.md) covers time decisions on individually admitted jobs.
+Replaying admission and dependent queue effects needs a complete ordered record of the scheduler’s inputs.
+Branch execution, independent witness receipts and replicated recovery remain open.
 
 Publishing guarded evidence to production still needs separate long-lived key custody, an isolated release service and protected collector destinations. The local rehearsal uses ephemeral keys. Unsupported private material stays in the writer's outstanding coverage until it has its own producer binding. [Activation and rollback](llm-dlc/publication-guard.md#activation-and-rollback)
 

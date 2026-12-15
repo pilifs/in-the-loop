@@ -190,7 +190,12 @@ def _investigate(git, audit, summary, needs, resolvers):
                    unknownReasons=dict(Counter(reasons.values())))
 
 
-def collect(git, audit, *, only=None, include_dev_only=False, home_dir=None):
+def reconciled(git, audit, *, only=None):
+    """Yield bounded batches of checked source records before any viewer projection.
+
+    Exhaust the iterator for the coverage account, including excluded identities.
+    """
+
     specs, results, attempts = defaultdict(list), defaultdict(list), defaultdict(dict)
     index_paths = []
     paths = set(git.list_paths(layout.JOBS, layout.RESULTS, "verification/assembly/attempts"))
@@ -251,10 +256,15 @@ def collect(git, audit, *, only=None, include_dev_only=False, home_dir=None):
                         if candidate in paths:
                             location = candidate
                 resolvers[readiness].append((key, result["status"], location, (output or {}).get("sha256")))
-        rows = readers.project_verified_jobs(verified, include_dev_only, home_dir)
-        for key, row in rows:
-            summary["derived"] += int(row["derived"])
-            audit.row("job", key, row, refs[key])
+        yield verified, refs
     _investigate(git, audit, summary, needs, resolvers)
     summary["flatCounts"] = dict(Counter(summary["flatMatches"].values()))
     audit.detail("jobs", summary)
+
+def collect(git, audit, *, only=None, include_dev_only=False, home_dir=None):
+    derived = 0
+    for verified, refs in reconciled(git, audit, only=only):
+        for key, row in readers.project_verified_jobs(verified, include_dev_only, home_dir):
+            derived += int(row["derived"])
+            audit.row("job", key, row, refs[key])
+    audit.details["jobs"]["derived"] = derived

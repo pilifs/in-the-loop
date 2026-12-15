@@ -1,0 +1,336 @@
+"""A self-contained, read-only view of a completed loop review."""
+from base64 import b64encode
+from hashlib import sha256
+import json
+
+from .engine import DEFAULT
+
+
+def render(report: dict) -> str:
+    """Allow only the fixed program and stylesheet. Report values enter the DOM as text."""
+    def integrity(text):
+        return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
+
+    payload = json.dumps(dict(report, baseline=DEFAULT), allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
+    policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
+              f"style-src {integrity(STYLE)}; script-src {integrity(SCRIPT)}")
+    return f"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{policy}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Runner policy review · In the Loop</title>
+<style>{STYLE}</style></head><body>
+<header><div class="wrap bar">
+  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+    <path d="M8 9V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v12M24 23v3a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V14"/>
+    <circle cx="8" cy="11" r="3"/><circle cx="24" cy="21" r="3"/>
+  </svg>
+  <strong>In the Loop</strong><span>Offline review</span><code id="revision"></code>
+</div></header>
+<noscript>This local file needs JavaScript to display the report.</noscript>
+<main class="wrap">
+  <div class="headline"><h1>Runner policy review</h1><span id="coverage"></span></div>
+  <div id="rules"></div><p id="intent"></p>
+  <section aria-label="Filter jobs" id="filters">
+    <div id="totals"></div>
+    <div class="toolbar"><div id="flags"></div>
+      <div><button id="change">First change →</button><button id="cross">First crossing →</button></div>
+    </div>
+  </section>
+  <div class="review">
+    <section id="catalog" aria-label="Jobs">
+      <input id="search" aria-label="Find a job, purpose, run or brief" placeholder="Find a job, run or brief" type="search" autocomplete="off" spellcheck="false">
+      <div class="line pager"><button id="prev" aria-label="Previous page">←</button>
+        <span role="status" id="count"></span><button id="next" aria-label="Next page">→</button>
+      </div>
+      <div id="list" role="group" aria-label="Matching jobs"></div>
+    </section>
+    <article id="job" aria-label="Selected job" tabindex="-1"></article>
+  </div>
+  <details><summary>Coverage, evidence gaps and revision</summary><div id="identity"></div></details>
+</main>
+<script id="report" type="application/json">{payload}</script>
+<script>{SCRIPT}</script></body></html>
+"""
+
+
+STYLE = """
+* {box-sizing:border-box}
+body {margin:0;background:#f5f7f6;color:#152f32;font:15px/1.45 system-ui,sans-serif;--edge:#d6e0df;--teal:#006d65;--muted:#51686b}
+code,h2 {font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+button,input {color:inherit;font:inherit;border:1px solid var(--edge);border-radius:7px;background:white;padding:8px 12px}
+button {cursor:pointer;font-weight:600;font-size:13px}
+button:hover:enabled {background:#edf6f4}
+button:disabled {cursor:default;color:#788989;background:transparent}
+:focus-visible {outline:3px solid #1480cf;outline-offset:2px}
+.wrap {width:min(1190px,94%);margin:auto}
+header {background:#0f3236;color:white}
+.bar,.line,.headline,.toolbar,.toolbar div,#rules {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar {min-height:56px;font-size:14px;color:#c4dedc}
+.bar strong {color:white;font-size:17px;margin-right:8px}
+.bar svg {color:#65d8b2}
+.bar code {margin-left:auto}
+.line,.headline,.toolbar {justify-content:space-between}
+.headline {margin:24px 0 10px}
+h1 {margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
+#rules {gap:4px 20px;font-size:14px}
+#rules b {color:var(--teal)}
+#coverage,p,dt,.pager,small {color:var(--muted)}
+p {margin:6px 0 14px;font-size:14px;overflow-wrap:anywhere}
+#totals {display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+#totals button {padding:10px 16px;text-align:left;overflow-wrap:anywhere}
+#totals strong {font-size:26px;font-weight:650;display:block;letter-spacing:-.03em}
+#totals span:before {content:"";display:inline-block;width:8px;height:8px;border-radius:100%;background:var(--tone);margin-right:7px}
+.preserved {--tone:#08695b;--tint:#e0f4ef}
+.intended {--tone:#2355a6;--tint:#e6efff}
+.unexpected,.alert {--tone:#a13711;--tint:#ffede3}
+.unknown {--tone:#59616a;--tint:#e9eef2}
+#totals button[aria-pressed=true],.toolbar button[aria-pressed=true] {border-color:#0f4847;background:#0f4847;color:white}
+#totals button[aria-pressed=true] span:before {background:#65d8b2}
+.toolbar {margin:14px 0;gap:8px}
+.toolbar div {gap:6px}
+.toolbar button {color:var(--teal)}
+.toolbar button:disabled {color:var(--muted);font-weight:400}
+.review {display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);gap:16px;align-items:start}
+#catalog,article {border:1px solid var(--edge);background:white;border-radius:12px;padding:16px;min-width:0}
+input {width:100%}
+.pager {padding:10px 0;font-size:13px}
+.pager button {padding:4px 10px;font-size:16px}
+#list {position:relative;max-height:60vh;overflow:auto;padding:4px;scrollbar-width:thin}
+#list button {display:block;width:100%;text-align:left;border:0;border-top:1px solid #e9eeee;border-radius:0;padding:12px 10px}
+#list code {display:block;font-size:12px;margin:6px 0 0}
+#list [aria-pressed=true] {background:#e8f5f2;box-shadow:inset 4px 0 var(--teal)}
+#list small {font-size:12px;font-weight:500;overflow-wrap:anywhere}
+.tag {display:inline-block;font-size:12px;font-weight:650;padding:3px 8px;background:var(--tint);color:var(--tone);border-radius:5px}
+article {padding:22px;overflow-wrap:anywhere}
+h2 {margin:8px 0 0;font-size:16px;font-weight:600}
+.notice {padding:10px 12px;background:var(--tint,#f1f5f4);color:var(--tone,#365553);border-radius:6px;font-size:14px;margin-top:10px}
+table {border-collapse:collapse;width:100%;font-size:14px;margin:16px 0 8px}
+td,th {border-bottom:1px solid var(--edge);padding:9px 6px;font-variant-numeric:tabular-nums;text-align:right}
+th {font-weight:600;font-size:13px}
+th:first-child {text-align:left}
+td:nth-child(3) {color:var(--teal);font-weight:600}
+tr.alert {background:var(--tint);color:var(--tone)}
+details {border-top:1px solid var(--edge);margin-top:16px;padding-top:12px}
+summary {font-size:14px;font-weight:600;cursor:pointer}
+dl {display:grid;grid-template-columns:minmax(105px,24%) 1fr;gap:7px 12px;font-size:14px;overflow-wrap:anywhere}
+dd {margin:0}
+.source {display:block;margin:8px 0;padding:10px;border-radius:6px;background:#f3f6f6}
+.source small {display:block;font-size:12px;margin-top:4px}
+main {padding-bottom:36px}
+@media(max-width:920px) {
+  th,td {font-size:12px;padding:7px 3px}
+  article {padding:14px}
+}
+@media(max-width:780px) {
+  .review {grid-template-columns:1fr}
+  #list {max-height:210px}
+  .headline {gap:0;margin-top:12px}
+  #totals {grid-template-columns:repeat(3,1fr);gap:5px}
+  #totals button {padding:6px;font-size:12px}
+  #totals strong {font-size:21px}
+  .bar span {display:none}
+  article,#catalog {padding:12px}
+  th,td {font-size:12px;padding:7px 3px}
+  #flags button {padding:7px 8px}
+}
+"""
+
+
+SCRIPT = r"""
+"use strict";
+const el = id => document.getElementById(id);
+const {revision,historySha256,baseline,policy,summary,rows,fork} = JSON.parse(el("report").textContent);
+const num = n => n.toLocaleString("en-US");
+const duration = n => Number.isFinite(n) ? (n && n % 60 === 0 ? n / 60 + "m" : num(n) + "s") : "—";
+const ratio = n => n == null ? "—" : n + "×";
+const warn = v => v == null ? "Unknown" : v ? "Warn" : "No warning";
+function add(parent, tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (cls) node.className = cls;
+  parent.append(node);
+  return node;
+}
+function fields(parent, values) {
+  const dl = add(parent, "dl");
+  for (const [label,value] of Object.entries(values)) {
+    add(dl, "dt", label);
+    add(dl, "dd", value ?? "Unknown");
+  }
+}
+function source(parent, path, digest) {
+  const block = add(parent, "code", path, "source");
+  add(block, "small", digest ? "SHA-256  " + digest : "Digest unavailable");
+}
+function section(parent, title) {
+  const d = add(parent, "details");
+  add(d, "summary", title);
+  return d;
+}
+el("revision").textContent = revision.slice(0,12);
+el("coverage").textContent = num(summary.assessed) + " of " + num(summary.total) + " jobs assessed";
+fields(el("identity"), {"Revision":revision, "History SHA-256":historySha256,
+  "Plans checked":num(summary.plans), "Warnings checked":num(summary.warnings),
+  "Stop decisions checked":num(summary.journals), "Jobs linked to briefs":num(summary.linkedBriefs),
+  "Source gaps":num(summary.sourceGaps), "Steps without times":num(summary.missingStepTimes),
+  "Reasons for unknowns":Object.entries(summary.gaps).map(([reason,n]) => num(n)+" "+reason).join(" · ") || "None"});
+for (const [label,before,after] of [
+  ["Stall checks after", ratio(baseline.multiplier), ratio(policy.multiplier)],
+  ["Minimum", duration(baseline.floor), duration(policy.floor)],
+  ["Warn above", ratio(baseline.warning), ratio(policy.warning)]]) {
+  add(add(el("rules"), "span", label + " "), "b", before === after ? before : before + " → " + after);
+}
+const exceptions = policy.keep.concat(policy.keepJobs);
+el("intent").textContent = (policy.allow.length ? "Changes allowed for " + policy.allow.join(", ") : "No changes declared")
+  + "." + (exceptions.length ? " Original rules retained for " + exceptions.join(", ") + "." : "");
+
+if (fork) {
+  add(el("intent"), "strong", " Fork restored " + num(fork.restored.length) + " decisions and covered "
+    + num(fork.coveredCrossings.length) + " previous crossings (" + num(fork.coveredPasses) + " historical passes).");
+  fields(el("identity"), {"Previous decisions SHA-256":fork.decisionsSha256,
+    "Previous proposal":JSON.stringify(fork.policy), "New crossings on this fork":num(fork.introducedCrossings.length)});
+}
+const outcomes = {preserved:"Preserved", intended:"Intended", unexpected:"Unexpected", unknown:"Unknown"};
+function badge(parent, row) {
+  add(parent, "span", outcomes[row.outcome], "tag " + row.outcome);
+}
+function inspect(row) {
+  const panel = el("job");
+  panel.replaceChildren();
+  if (!row) {
+    add(panel, "p", "No matching jobs. Try another filter or clear the search.");
+    return;
+  }
+  const e = row.evidence ?? {};
+  const top = add(panel, "div", null, "line");
+  badge(top, row);
+  add(top, "small", "Recorded result · " + (e.status ?? "unknown"));
+  add(panel, "h2", row.id);
+  add(panel, "p", [row.purpose, e.run].filter(Boolean).join(" · "));
+  for (const message of row.violations) add(panel, "div", "Invariant violation · " + message, "notice alert");
+  if (row.open) add(panel, "div", "The timeout changes the worker request. The outcome and duration warning remain open.", "notice");
+  else if (row.reason) add(panel, "div", row.reason, "notice");
+  else if (exceptions.includes(row.id) || exceptions.includes(row.purpose))
+    add(panel, "div", "This job retains the original rules.", "notice");
+
+  if (row.outcome !== "unknown" && (row.planGap || row.warningGap))
+    add(panel, "p", "Partial evidence · " + (row.planGap || row.warningGap));
+  if (fork?.coveredCrossings.includes(row.id)) add(panel, "p", "The previous proposal had a crossing here.");
+  const table = add(panel, "table");
+  const header = add(add(table, "thead"), "tr");
+  for (const title of ["Stall check", "Original", "Proposed", "Recorded time"]) add(header, "th", title).scope = "col";
+  const body = add(table, "tbody");
+  function comparison(label, before, after, observed, crossed) {
+    const tr = add(body, "tr", null, crossed ? "alert" : "");
+    add(tr, "th", label + (crossed ? " · New crossing" : "")).scope = "row";
+    for (const value of [before,after,observed]) add(tr, "td", value);
+  }
+  comparison("Job limit", duration(row.before?.timeout), duration(row.after?.timeout), "—");
+  for (const s of row.steps) comparison("Step " + s.index, duration(s.before), duration(s.after), duration(s.wall), s.crossed);
+  add(panel, "p", "Crossing the threshold starts checking for a stall. A working step can continue up to the ceiling.");
+  fields(panel, {"Estimate":duration(e.estimate), "Explicit timeout":e.explicit == null ? "—" : duration(e.explicit),
+    "Hard ceiling":duration(e.ceiling), "Job elapsed":duration(e.wall), "Step total / estimate":ratio(e.ratio),
+    "Warning":warn(row.before?.warning) + " → " + warn(row.after?.warning)});
+
+  const queue = section(panel, "Queue and worker history");
+  if (e.lineage) {
+    add(queue, "p", e.lineage.brief);
+    for (const event of e.lineage.events) {
+      add(queue, "strong", "#" + event.sequence + " · " + event.action + " · " + event.time);
+      if (event.position) add(queue, "p", [event.position, event.other].filter(Boolean).join(" "));
+      if (event.definitionSha256) source(queue, "Brief definition", event.definitionSha256);
+      source(queue, event.locator, event.sha256);
+    }
+  } else add(queue, "p", "No queue launch could be linked to this job.");
+  fields(queue, {"Attempt":e.attempt, "Written":e.writtenAt, "Announced":e.announcedAt,
+    "First seen":e.seenAt, "Admitted":e.admittedAt, "Started":e.startedAt,
+    "Finished":e.finishedAt, "Collected":e.collectedAt});
+  const refs = section(panel, "Evidence and digests");
+  fields(refs, {"Source commit":e.sourceCommit, "Runner commit":e.runnerCommit, "Runner digest":e.runnerDigest,
+    "Specification":e.specSha256, "Context":e.contextSha256, "Recorded request":row.recordedRequest,
+    "Proposed request":row.candidateRequest, "Stop decisions checked":row.checkedJournals});
+  for (const ref of e.sources ?? []) source(refs, ref.path, ref.sha256);
+}
+
+const labels = {total:"All jobs", ...outcomes, crossings:"New crossings", open:"Open outcomes", violations:"Violations"};
+const buttons = new Map();
+let filter = "total", matches = [], offset = 0, selected;
+const size = 30;
+const list = el("list"), search = el("search");
+function page(index, focus = false) {
+  offset = Math.floor(index / size) * size;
+  const end = Math.min(offset + size, matches.length);
+  el("count").textContent = (end ? num(offset+1) + "–" + num(end) + " of " : "") + num(matches.length) + " jobs";
+  el("prev").disabled = !offset;
+  el("next").disabled = end === matches.length;
+  list.replaceChildren();
+  for (let i = offset; i < end; ++i) {
+    const row = matches[i];
+    const b = add(list, "button");
+    const title = add(b, "span", null, "line");
+    badge(title, row);
+    add(title, "small", row.purpose);
+    add(b, "code", row.id);
+    b.onclick = () => select(i, true);
+  }
+  select(index, focus);
+}
+function select(index, focus) {
+  selected = matches[index];
+  for (const [i,b] of Array.from(list.children).entries()) {
+    const active = offset + i === index;
+    b.setAttribute("aria-pressed", active);
+    b.tabIndex = active ? 0 : -1;
+    if (active) {
+      if (focus) b.focus({preventScroll:true});
+      if (b.offsetTop < list.scrollTop || b.offsetTop + b.offsetHeight > list.scrollTop + list.clientHeight)
+        list.scrollTop = b.offsetTop;
+    }
+  }
+  inspect(selected);
+}
+function refresh(target) {
+  const q = search.value.trim().toLowerCase();
+  for (const [key,button] of buttons) button.setAttribute("aria-pressed", filter === key);
+  matches = rows.filter(r => {
+    const hit = filter === "total" || filter === r.outcome || (filter === "open" && r.open)
+      || (filter === "violations" && r.violations.length) || (filter === "crossings" && r.steps.some(s => s.crossed));
+    return hit && (!q || [r.id,r.purpose,r.evidence?.run,r.evidence?.lineage?.brief].some(v => v?.toLowerCase().includes(q)));
+  });
+  page(Math.max(0,matches.findIndex(r => r.id === target)));
+}
+for (const [key,label] of Object.entries(labels)) {
+  const count = num(summary[key]);
+  const flag = ["crossings", "open", "violations"].includes(key);
+  const button = add(el(flag ? "flags" : "totals"), "button", flag ? label + " · " + count : null, key);
+  if (!flag) {
+    add(button, "span", label);
+    add(button, "strong", count);
+  }
+  button.onclick = () => { filter = key; refresh(); };
+  buttons.set(key, button);
+}
+for (const [id,target] of [["change",summary.first], ["cross",summary.firstCrossing]]) {
+  el(id).disabled = !target;
+  el(id).onclick = () => {
+    search.value = "";
+    filter = id === "cross" ? "crossings" : "total";
+    refresh(target);
+    el("job").focus();
+  };
+}
+search.oninput = () => refresh();
+el("prev").onclick = () => page(offset-size);
+el("next").onclick = () => page(offset+size);
+list.onkeydown = event => {
+  if (!["ArrowUp","ArrowDown"].includes(event.key)) return;
+  event.preventDefault();
+  const index = matches.indexOf(selected) + (event.key === "ArrowUp" ? -1 : 1);
+  if (index < 0 || index >= matches.length) return;
+  if (index < offset || index >= offset+size) page(index, true);
+  else select(index, true);
+};
+refresh(summary.first);
+"""

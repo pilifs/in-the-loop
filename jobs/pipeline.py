@@ -101,6 +101,7 @@ sandbox = records.load("jobs_sandbox", Path(__file__).resolve().parent / "sandbo
 # What became of a job, each question apart: what its processes did, what it delivered, what it cost.
 lifecycle = records.load("jobs_lifecycle", Path(__file__).resolve().parent / "lifecycle.py")
 job_attention = records.load("jobs_attention", Path(__file__).resolve().parent / "job_attention.py")
+timeout_policy = records.load("jobs_timeout_policy", Path(__file__).resolve().parent / "timeout_policy.py")
 # Whether a committed job may start, and why not: one decision, for the runner and for every view.
 scheduling = records.load("jobs_scheduling", Path(__file__).resolve().parent / "scheduling.py")
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
@@ -584,17 +585,7 @@ def parse_bytes(value):
     return int(float(m[1]) * 1024 ** ("KMGT".index(unit) + 1)) if unit else int(float(m[1]))
 
 
-def parse_seconds(value):
-    """'90s', '10m', '1h30m' or a number of seconds."""
-    if isinstance(value, (int, float)):
-        return float(value)
-    text = str(value).strip()
-    if re.fullmatch(r"\d+(?:\.\d+)?", text):
-        return float(text)
-    parts = re.findall(r"(\d+(?:\.\d+)?)\s*([hms])", text)
-    if not parts or re.sub(r"\s", "", text) != "".join(n + u for n, u in parts):
-        raise ValueError(f"not a duration: {value!r} (use 90s, 10m, 1h30m, ...)")
-    return sum(float(n) * {"h": 3600, "m": 60, "s": 1}[u] for n, u in parts)
+parse_seconds = timeout_policy.parse_seconds
 
 
 def fmt_bytes(n):
@@ -1407,8 +1398,7 @@ def plan(job, config):
     limit = parse_bytes(resources["memoryLimit"]) if "memoryLimit" in resources else \
         min(max(int(estimate * 1.5), estimate), runner["job_memory_max"])
     duration = parse_seconds(resources.get("duration", defaults["duration"]))
-    timeout = parse_seconds(resources["timeout"]) if "timeout" in resources else max(4 * duration, 300)
-    timeout = min(timeout, runner["max_timeout"])
+    timeout = timeout_policy.job_limit(duration, resources, runner["max_timeout"])
     # What the job is taken to write at its peak (its work directory, its logs, what a resolution stages): its own
     # word, else the default. It is a reservation for the free-disk floor, not a cap: nothing stops a job at it.
     reserved = parse_bytes(resources.get("disk", defaults.get("disk", DEFAULTS["defaults"]["disk"])))
@@ -1705,33 +1695,7 @@ def session_cpu_seconds(sid):
     return total / tick
 
 
-class StepProgress:
-    """Decide when an overdue step has stalled. The caller supplies monotonic elapsed time and samples."""
-    def __init__(self, timeout, ceiling, stall_window):
-        self.timeout, self.ceiling, self.stall_window = timeout, ceiling, stall_window
-        self.overran = False
-        self.progress = None
-        self.checked = 0.0
-
-    def stop(self, elapsed, sample):
-        if elapsed > self.ceiling:
-            return "ceiling"
-        if elapsed <= self.timeout:
-            return None
-        self.overran = True
-        if self.progress is not None and elapsed - self.checked < min(self.stall_window, 30):
-            return None
-        self.checked = elapsed
-        cpu, size = sample()
-        if self.progress is None:
-            self.progress = (cpu or 0, size, elapsed)
-            return None
-        prior_cpu, prior_size, when = self.progress
-        if cpu is None or cpu - prior_cpu > 0.01 * (elapsed - when) or size != prior_size:
-            self.progress = (cpu or 0, size, elapsed)
-        elif elapsed - when >= self.stall_window:
-            return "stalled"
-        return None
+StepProgress = timeout_policy.StepProgress
 
 
 class Step:
@@ -1849,6 +1813,7 @@ class Step:
             "timedOut": timed_out,
             "stoppedFor": stopped_for if stopped_for != "cancelled" else None,
             "overranTimeout": policy.overran,
+            "timeoutJournal": policy.journal(),
             "timeoutSeconds": timeout,
             "cancelled": self.cancelled,
             "wallSeconds": round(wall, 3),
@@ -2623,8 +2588,7 @@ class Runner:
                 result["steps"].append({"index": i, "name": name, "run": spec["run"], "cwd": spec.get("cwd", "."),
                                         "status": "skipped", "why": why})
                 continue
-            timeout = min(parse_seconds(spec["timeout"]) if spec.get("timeout") else result["limits"]["timeoutSeconds"],
-                          result["limits"]["timeoutSeconds"])
+            timeout = timeout_policy.step_limit(result["limits"]["timeoutSeconds"], spec)
             network, offline = step_network(job, spec), None
             if network == "none":
                 # Shown, not assumed: the probe runs in the sandbox the step gets, and the result keeps what it saw.
@@ -2885,7 +2849,7 @@ class Runner:
         usage = result["usage"]
         if usage["memoryOfEstimate"] and usage["memoryOfEstimate"] > 1.5:
             attention.append(f"peak memory {fmt_bytes(peak)} is {usage['memoryOfEstimate']}× the estimate")
-        if usage["durationOfEstimate"] and usage["durationOfEstimate"] > 2:
+        if timeout_policy.warn(usage["durationOfEstimate"]):
             attention.append(f"took {fmt_seconds(wall)}, {usage['durationOfEstimate']}× the estimate")
         for unmet in delivered["unmet"]:
             if unmet["kind"] == "output":
@@ -6681,7 +6645,7 @@ def main(argv=None):
         p.add_argument("--memory-limit", help="hard cap (default 1.5x the estimate, within the runner's per-job maximum)")
         p.add_argument("--disk", help="rough peak disk the job writes, such as 4G (default 2G): its reservation for the runner's "
                        "free-disk floor, not a cap")
-        p.add_argument("--timeout", help="hard stop (default 4x the duration, at least 5m)")
+        p.add_argument("--timeout", help="start checking for a stall (default 4x the duration, at least 5m)")
         p.add_argument("--estimate-notes", help="what the estimate rests on")
 
     p = sub.add_parser("submit", help="write a job file")

@@ -1,0 +1,123 @@
+# Review a change to the factory
+
+The runner starts sampling for a stall after four times a job’s duration estimate, with a five-minute floor.
+What happens if it starts at the estimate instead?
+On [one pinned history](examples/earlier-stall-checks.json), 17 jobs had a step that newly crossed the threshold.
+Twelve of them passed.
+Keeping the original rule for dependency resolution [covers nine of those passes](examples/keep-resolution.json).
+
+Open that fork in a full clone with the recorded commit, using Python 3.11 or later.
+The command rebuilds the input from Git, checks both proposals and writes an interactive file you can open locally.
+
+```sh
+tool=llm-dlc/tools/loop.py
+examples=llm-dlc/tools/loop_review/examples
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/review.XXXXXXXX")
+python3 "$tool" verify "$examples/keep-resolution.json" --against-git --html "$out/review.html"
+echo "$out/review.html"
+```
+
+Select **First change** to see the budget decision, or **First crossing** to see a recorded step that ran past the new threshold while within the original one.
+The two jobs can differ.
+The list is in job ID order for reproducibility.
+It makes no claim about the order in which concurrent runners acted.
+Each job includes the available queue history, limits, recorded observations and evidence locators.
+
+## Change a rule
+
+Capture once and reuse the history.
+Without `--rev`, capture selects the committed workspace parent or Git HEAD.
+Each output needs a fresh path.
+The commands below use the same pin as the examples.
+
+```sh
+python3 "$tool" capture "$out/factory.loop" --rev 73efcaffb19e9e7c4bdada73914ec6077f4510e9
+python3 "$tool" replay "$out/factory.loop"
+python3 "$tool" diff "$out/factory.loop" --multiplier 1 --allow all --save "$out/early.json"
+python3 "$tool" diff "$out/factory.loop" --from-review "$out/early.json" --keep resolve \
+    --save "$out/fork.json" --html "$out/fork.html"
+python3 "$tool" verify "$out/factory.loop" "$out/fork.json"
+```
+
+A parent review must reproduce before its policy can be inherited.
+Use `--keep-job ID` to restore a single decision, `--keep PURPOSE` for a group, or change the proposed `--multiplier`, `--floor` (seconds) or `--warning` (ratio).
+Exceptions accumulate. A new `--allow` selection replaces the previous declaration of intent.
+It classifies differences by job purpose and grants no authority.
+A fork records its immediate parent’s policy and the digest of its decisions.
+The JSON report lists restored jobs, covered crossings and new crossings by ID.
+
+**Try a change that needs no fresh execution.**
+The runner warns when total requested step time exceeds twice the estimate, using the recorded two-decimal ratio.
+Suppose only verification jobs should get an earlier warning.
+
+```sh
+python3 "$tool" diff "$out/factory.loop" --warning 1.5 --allow verify --save "$out/warnings.json"
+python3 "$tool" diff "$out/factory.loop" --from-review "$out/warnings.json" \
+    --keep build --keep test --keep maintenance --keep legacy --keep resolve \
+    --check --save "$out/only.json" --html "$out/only.html"
+python3 "$tool" verify "$out/factory.loop" "$out/only.json" \
+    --job 20261209-095332-account-for-the-mounted-spring-project-a-c22db379ea41
+```
+
+The [broad change](examples/warnings.json) adds one intended warning and 11 surprises.
+The [narrower rule](examples/verify-only.json) retains that one warning.
+Its job ran a 467.634-second step against a 300-second estimate, a ratio of 1.56.
+The original and proposed worker requests match.
+The warning can change on that recorded observation.
+
+Use `--json` for the complete report or `--job ID` for one row.
+Every job appears once, including jobs with missing evidence.
+An unexplained baseline disagreement is a violation and excludes that job from scoring.
+Any violation causes a nonzero exit.
+`diff --check` also fails on unexpected differences.
+An unknown job contributes to the gap count even on a successful check.
+
+## What the comparison establishes
+
+* [Capture](capture.py) uses the viewer’s [reconciliation](../viewer_snapshot/job_history.py) at a single commit.
+  It checks the specification identity, embedded copy and digest, duplicate layouts and applicable index records.
+  An index alone cannot supply a result.
+  The cohort covers job IDs visible there, with one collected result per ID.
+  It cannot count undisclosed jobs or reconstruct every prior attempt.
+* [Queue context](lineage.py) requires an explicit submitted run, unique owner and admission.
+  It follows ordering and definition events up to the first matching launch.
+  A later job can belong to a resumed leg.
+  Missing clocks stay unknown. Collection and the committed index establish local availability only.
+* [Replay](engine.py) calls the [live rules](../../../jobs/timeout_policy.py) on recorded estimates, explicit overrides, ceilings and requested steps.
+  The duration warning is checked separately against the runner’s attention entry.
+  The comparison holds admission fixed for each job. It does not simulate cascading scheduler changes.
+  A step threshold starts stall checks. Only the separate runner ceiling stops work regardless of progress.
+  [Step journals](../../../jobs/README.md#step-timeout-evidence) allow a further baseline check where available.
+* The opaque context digest covers the specification digest, source, runner and roles, environment, attempt, readiness, original limits and start time as recorded.
+  A request binds that occurrence and its effective job timeout.
+  With a changed request the result stays open, including downstream warnings.
+  Step times and job hours then describe historical exposure only.
+  Missing CPU or output samples cannot be synthesized from elapsed time.
+  Neither a cancellation nor the cost of running the branch follows from a crossing.
+* [The CLI](../loop.py) installs a Python audit hook during historical replay to reject process and socket operations.
+  The reader has no dispatch adapter. The hook guards against accidental calls in this program.
+  Git capture and explicit source verification are separate operations.
+
+## Share and verify
+
+Treat histories and HTML as **private**.
+The HTML embeds every projected job, including jobs hidden by a filter.
+No command publishes anything. Apply the repository’s disclosure rules before sharing.
+A teammate with the pinned source can use just a small review receipt and the matching reader revision.
+With permission to share the history, a teammate can also verify offline with the same `loop.py`,
+`loop_review/{__init__,engine,files,page}.py` and `jobs/timeout_policy.py` in their repository layout.
+Use a trusted copy of that code.
+
+The [history file](files.py) holds a lowercase SHA-256 line followed by a single JSON line, each terminated by LF.
+The hash covers only the JSON bytes.
+Version 1 uses Python’s ASCII JSON encoding with sorted keys, compact separators and finite numbers.
+The payload records its schema, source commit, source gap count and jobs in ascending unique ID order.
+A review receipt binds the history, time rules and engine source hashes, policy, summary, optional fork and digest of the full deterministic report.
+Elapsed review timing and HTML styling sit outside the report.
+
+A digest can detect an edit against a trusted pin.
+It cannot authenticate the publisher or establish that a worker ran.
+Use `--expect SHA256` with an independently obtained history digest.
+Use `verify HISTORY RECEIPT --against-git` to compare the entire import with the pinned tree.
+A replacement history and matching receipt from the same untrusted source cannot establish provenance.
