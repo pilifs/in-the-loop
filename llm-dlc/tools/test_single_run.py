@@ -1684,6 +1684,86 @@ class BriefNamed(unittest.TestCase):
             self.assertFalse((base / "repo-early-setup-deadbeef").exists())
             self.assertTrue(any(args[:2] == ("workspace", "forget") for _, args in calls))
 
+    def test_setup_wait_gate_families_stand_and_summary_chatter_suppression(self):
+        import argparse
+        import families
+        import io
+        # 1. setup-agent-template.md explicitly tells Brief Workflow (pull-requests) setups to omit routingIndex.
+        tpl = (TOOLS.parent / "loops/setup-agent-template.md").read_text()
+        self.assertIn("Hand-written and Brief Workflow (`pull-requests`) briefs do not have a `.routing.json` sibling", tpl)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run = single_run.Run(root, "s-setup")
+            run.update(session="sess-1", setup={"record": "r.md"}, folder=str(root), legs=[{"started": "2026-12-15T00:00:00Z"}])
+            marker = root / "verification/.state/setup-waits/single-s-setup.json"
+            marker.parent.mkdir(parents=True)
+            marker.write_text(json.dumps({"batch": "b-tasks", "phase": "tasks", "leg": 1, "rows": {"c1": "job-1", "c2": "job-2"}}))
+
+            running_status = {"jobs": [
+                {"id": "job-1", "state": "running"},
+                {"id": "job-2", "state": "queued"},
+            ]}
+            held_status = {"jobs": [
+                {"id": "job-1", "state": "blocked", "why": "missing input"},
+                {"id": "job-2", "state": "held", "why": "needs newer runner"},
+            ]}
+            settled_status = {"jobs": [
+                {"id": "job-1", "state": "collected", "result": {"status": "passed"}},
+                {"id": "job-2", "state": "collected", "result": {"status": "passed"}},
+            ]}
+
+            # 2. families.stand reports `jobs` while setup jobs wait, `watcher` when all held, `landing` once settled.
+            api = mock.Mock()
+            api.effective.return_value = {"kind": "pull-requests"}
+            api.steps_of.return_value = ("setup-start", "setup-land", "notes")
+            api.run_state.return_value = "stopped"
+            entry = {"name": "b-brief", "done": ["setup-start"], "runs": {"setup": "s-setup"}}
+            with mock.patch("queue_keeping.queue", return_value=running_status):
+                self.assertEqual(families.stand(root, {}, entry, api), "jobs")
+                # 3. setup_wait_gate blocks premature continue in _start unless --force is given.
+                gate = single_run.setup_wait_gate(run)
+                self.assertIsNotNone(gate)
+                self.assertEqual(gate["left"], 2)
+                args = argparse.Namespace(force=False, workspace=None, brief=None)
+                with self.assertRaisesRegex(single_run.Problem, "still waits on 2 unsettled job\\(s\\) in batch b-tasks"):
+                    single_run._start(run, args)
+            with mock.patch("queue_keeping.queue", return_value=held_status):
+                self.assertEqual(families.stand(root, {}, entry, api), "watcher")
+                self.assertIsNone(single_run.setup_wait_gate(run))
+            with mock.patch("queue_keeping.queue", return_value=settled_status):
+                self.assertEqual(families.stand(root, {}, entry, api), "landing")
+                self.assertIsNone(single_run.setup_wait_gate(run))
+
+            # 4. summary_fingerprint ignores elapsed-time changes and cmd_wait suppresses elapsed-only chatter.
+            s1 = {"name": "s-setup", "running": True, "elapsed": "10 min",
+                  "cycle": {"cycle": 1, "began": "2026-12-15T00:00:00Z", "state": "running", "toolCalls": 5, "lastOutput": "1 min ago"},
+                  "question": None, "commits": [], "spent": 1.2, "turnCosts": {"turns": 2, "unknownTurns": 0, "usd": 1.2, "sessions": {}},
+                  "jobs": {"pending": 0, "running": 2, "finished": 0}, "messagesSet": 1, "messageSet": None}
+            s2_clock_only = {**s1, "elapsed": "20 min", "cycle": {**s1["cycle"], "lastOutput": "11 min ago"}}
+            s3_progress = {**s2_clock_only, "cycle": {**s2_clock_only["cycle"], "toolCalls": 6}}
+            self.assertEqual(single_run.summary_fingerprint(s1), single_run.summary_fingerprint(s2_clock_only))
+            self.assertNotEqual(single_run.summary_fingerprint(s1), single_run.summary_fingerprint(s3_progress))
+
+            run.update(lastSummary={"time": 0, "fingerprint": single_run.summary_fingerprint(s1)})
+            out_buf = io.StringIO()
+            with mock.patch.object(single_run, "next_thing", return_value={"kind": "summary"}), \
+                    mock.patch.object(single_run, "state", return_value=s2_clock_only), \
+                    mock.patch.object(single_run, "keeps_queue", return_value=False), \
+                    mock.patch("sys.stdout", out_buf):
+                code = single_run.cmd_wait(run, interval=1, timeout=0)
+            self.assertEqual(code, 3)
+            self.assertIn('"kind": "nothing"', out_buf.getvalue())
+
+            out_buf2 = io.StringIO()
+            with mock.patch.object(single_run, "next_thing", return_value={"kind": "summary"}), \
+                    mock.patch.object(single_run, "state", return_value=s3_progress), \
+                    mock.patch.object(single_run, "keeps_queue", return_value=False), \
+                    mock.patch("sys.stdout", out_buf2):
+                code2 = single_run.cmd_wait(run, interval=1, timeout=0)
+            self.assertEqual(code2, 0)
+            self.assertIn("6 tool calls", out_buf2.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

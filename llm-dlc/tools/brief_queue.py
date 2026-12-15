@@ -2397,6 +2397,10 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
         if state == "running":
             return {"underWay": run, "next": f"`single_run.py wait {run}`: nothing to hand over yet"}
         if name == "setup-land" and not entry.get("project"):
+            if pending := single_run.setup_wait_gate(single_run.Run(root, run)):
+                return {"waiting": run, "setupBatch": pending,
+                        "next": f"setup run {run} still waits on {pending['left']} unsettled job(s) in batch {pending['batch']}: "
+                                f"wait for settlement (`single_run.py jobs {run}`) before continuing"}
             if owed := single_run.unfinished_setup(single_run.Run(root, run)):
                 return owed
         if not finished:

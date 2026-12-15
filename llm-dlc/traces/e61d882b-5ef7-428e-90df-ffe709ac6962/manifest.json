@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-15T08:08:44.029Z",
-  "duration_seconds": 2403061,
+  "ended": "2026-12-15T08:26:21.326Z",
+  "duration_seconds": 2404118,
   "stats": {
     "turns": 882,
-    "api_calls": 10376,
-    "tool_calls": 8968,
+    "api_calls": 10384,
+    "tool_calls": 8975,
     "tool_errors": 86,
     "compactions": 38,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 124397,
-      "output_tokens": 7014042,
-      "cache_read_input_tokens": 3300357284,
-      "cache_creation_input_tokens": 19855948
+      "input_tokens": 124415,
+      "output_tokens": 7019834,
+      "cache_read_input_tokens": 3301487465,
+      "cache_creation_input_tokens": 19869112
     }
   },
   "tools": {
-    "Bash": 8122,
+    "Bash": 8129,
     "SendMessage": 290,
     "Edit": 133,
     "Read": 115,
@@ -730,24 +730,24 @@
     {
       "index": 38,
       "started": "2026-12-15T07:41:43.419Z",
-      "ended": "2026-12-15T08:08:44.029Z",
+      "ended": "2026-12-15T08:26:21.326Z",
       "turns": 1,
-      "api_calls": 21,
+      "api_calls": 29,
       "usage": {
-        "input_tokens": 48,
-        "output_tokens": 18991,
-        "cache_read_input_tokens": 2447591,
-        "cache_creation_input_tokens": 111389
+        "input_tokens": 66,
+        "output_tokens": 24783,
+        "cache_read_input_tokens": 3577772,
+        "cache_creation_input_tokens": 124553
       },
-      "peak_context_tokens": 134502
+      "peak_context_tokens": 148460
     }
   ],
   "log": {
-    "sha256": "9061df6a09c1bffe39b468e9e3278340ad4a96f5312f81eaefea5e41a346dfe7",
-    "bytes": 48346585,
-    "lines": 47172,
+    "sha256": "26a7461bab1210e3bb26346f10a06b7c795e12fd15f060936fe110d399b94c06",
+    "bytes": 48389469,
+    "lines": 47205,
     "gzip_bytes": null,
-    "cutId": "02272b238cefa3dcc81729373e6fb8bd02a2a39b0e604afb535cca83afedb4a9",
+    "cutId": "3e2a660ff76d396ad938411c17146fe21a1d22be930bd11ec25259777066f0da",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -43865,6 +43865,14 @@
       "summary": "Calibrate default template resource durations and add stuck-case budget cap (Slice 5.1)",
       "body": "Calibrate template.py default resources.duration estimates to Dec job timings (20m Gradle, 15m Maven, 10m exact-sources) while preserving generous hard timeouts (5400s / 3600s / 1800s) and profile overrides. Document the explicit two-retry stuck-case budget cap in .claude/skills/run-setup/SKILL.md (shared via .agents/skills/run-setup symlink) and llm-dlc/loops/setup-agent-template.md so one failing outlier is withheld with a judgment call instead of stalling a batch. Verified with jobs/test_template.py (29/29), llm-dlc/tools/test_architecture.py (6/6), agent_client.py instructions --client codex (0 problems), and test_costs.py lint.",
       "log_sha256": "9061df6a09c1bffe39b468e9e3278340ad4a96f5312f81eaefea5e41a346dfe7"
+    },
+    {
+      "change_id": "upyvyslwxqyurmmpzyvtvlrwpokzuyyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Polish setup records, lock race recovery, families state, and watcher gating (Slice 5.2)",
+      "body": "Persist tests-*.json decisions/verdict and artifacts-*.json exactSources/bindingControl into readiness offline outputs and read them as a verified fallback in setup.template_decisions when the task job is queued or recorded-elsewhere. Verify input-lock.json cryptographically against SHA-256-matched pins.json/released-*.json and the current batch map when queue_view transiently lags right after setup.py lock (and wrap released-* jobs in settled_job). Clarify setup-agent-template.md that Brief Workflow (pull-requests) briefs have no .routing.json sibling. Compact repetitive per-case JDK/ByteBuddy/runtime/binding/profile boilerplate in setup-record.md into a summary table while keeping full structured details in setup-record.json. Fix families.stand to report jobs/watcher instead of landing while setup-waits has unsettled jobs, gate premature setup continues in single_run.start (--force override) and brief_queue.land_phase on batch settlement, and suppress elapsed-time-only summary chatter in single_run.cmd_wait via summary_fingerprint. Verified with jobs/test_setup.py (42/42), jobs/test_readiness.py (53/53), jobs/test_template.py (29/29), llm-dlc/tools/test_brief_queue.py (62/62), llm-dlc/tools/test_wave_operations.py (68/68), llm-dlc/tools/test_single_run.py + test_queue_keeping.py + test_architecture.py (75/75), and test_costs.py lint.",
+      "log_sha256": "26a7461bab1210e3bb26346f10a06b7c795e12fd15f060936fe110d399b94c06"
     }
   ],
   "logs": {
@@ -54617,6 +54625,15 @@
       "lines": 47172,
       "gzip_bytes": null,
       "cutId": "02272b238cefa3dcc81729373e6fb8bd02a2a39b0e604afb535cca83afedb4a9",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "26a7461bab1210e3bb26346f10a06b7c795e12fd15f060936fe110d399b94c06": {
+      "url": null,
+      "bytes": 48389469,
+      "lines": 47205,
+      "gzip_bytes": null,
+      "cutId": "3e2a660ff76d396ad938411c17146fe21a1d22be930bd11ec25259777066f0da",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

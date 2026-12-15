@@ -533,6 +533,42 @@ def prepare_leg_files(run, new, prompt, given, owes):
     return owed
 
 
+def setup_wait_gate(run: Run) -> dict | None:
+    """When an existing setup run has an active `setup-waits` marker for its current leg with unsettled (non-held)
+    jobs, return that batch summary so premature watcher continues are gated on batch settlement."""
+    data = run.read()
+    if not data or not data.get("session"):
+        return None
+    if not (data.get("setup") or (data.get("queue") or {}).get("phase") == "setup"):
+        return None
+    folder = Path(data.get("folder") or run.root)
+    marker_path = folder / "verification/.state/setup-waits" / f"single-{run.name}.json"
+    if not marker_path.is_file():
+        return None
+    try:
+        marker = json.loads(marker_path.read_bytes())
+    except (OSError, ValueError):
+        return None
+    if not isinstance(marker, dict) or marker.get("leg") != len(data.get("legs") or []):
+        return None
+    status = queue_keeping.queue(run.root)
+    batch = queue_keeping.setup_batch(run, status)
+    if batch and batch.get("left", 0) > 0 and not batch.get("held"):
+        return batch
+    return None
+
+
+def _setup_wait_problem(run: Run, pending: dict) -> Problem:
+    unsettled = [f"{j['job']} ({j['state']})" for j in pending.get("jobs") or []
+                 if j.get("state") not in queue_keeping.job_batch.SETTLED]
+    sample = ", ".join(unsettled[:4]) + (" …" if len(unsettled) > 4 else "")
+    return Problem(
+        f"setup run {run.name} still waits on {pending['left']} unsettled job(s) in batch {pending['batch']}"
+        + (f" ({sample})" if sample else "")
+        + f": wait for settlement (`single_run.py jobs {run.name}`) before continuing, or pass --force to override"
+    )
+
+
 def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int:
     from writer_workspace import configured
     if authority := configured(run.root):
@@ -540,6 +576,8 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
         import writer_runs
         if refusal := run_common.nested_run_refusal(f"single_run.py start {run.name}"):
             raise Problem(refusal)
+        if not getattr(a, "force", False) and (pending := setup_wait_gate(run)):
+            raise _setup_wait_problem(run, pending)
         try:
             cmd = writer_runs.register(authority,sync.services(),run,a,extra=extra)
             if getattr(a,"queue_leg",False):
@@ -565,6 +603,8 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
     if run.running():
         print(f"the run {run.name} is already under way (pid {data['loop']['pid']}): `single_run.py wait {run.name}`")
         return 0
+    if not getattr(a, "force", False) and (pending := setup_wait_gate(run)):
+        raise _setup_wait_problem(run, pending)
     new = not data.get("session")
     prompt, given = start_texts(run, a, data, new)
     workspace = a.workspace or data.get("workspace")
@@ -1337,6 +1377,28 @@ def state(run: Run) -> dict:
             **({"landed": data["landed"]} if data.get("landed") else {})}
 
 
+def summary_fingerprint(s: dict) -> str:
+    """Content digest of the non-clock fields rendered by `summary(s)`, so `wait` suppresses elapsed-time-only
+    monitor chatter when nothing in the run's state has changed."""
+    import hashlib
+    c = s.get("cycle") or {}
+    turns = s.get("turnCosts") or {}
+    payload = {
+        "running": bool(s.get("running")),
+        "needs": s.get("needs"),
+        "preservationReview": s.get("preservationReview"),
+        "question": s.get("question"),
+        "cycle": {"cycle": c.get("cycle"), "state": c.get("state"), "toolCalls": c.get("toolCalls")} if c else None,
+        "commits": list(s.get("commits") or []),
+        "spent": s.get("spent"),
+        "turnCosts": {"turns": turns.get("turns"), "unknownTurns": turns.get("unknownTurns"), "usd": turns.get("usd")} if turns else None,
+        "jobs": s.get("jobs"),
+        "messagesSet": s.get("messagesSet"),
+        "messageSet": s.get("messageSet"),
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def summary(s: dict) -> str:
     now = time.strftime("%H:%M", time.gmtime())
     lines = [f"### {now} UTC · single-agent run {s['name']} · {s['elapsed'] or 'not started'}{'' if s['running'] else ' · not running'}"]
@@ -1462,11 +1524,16 @@ def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
             if thing["kind"] == "results":
                 thing["note"] = RESULTS_NOTE if thing.get("attention") else "say what came back in a line: every job passed"
             if thing["kind"] == "summary":
-                print(summary(state(run)))
-                run.update(lastSummary={"time": run_common.now()})
+                current = state(run)
+                fp = summary_fingerprint(current)
+                prior = (run.read().get("lastSummary") or {}).get("fingerprint")
+                run.update(lastSummary={"time": run_common.now(), "fingerprint": fp})
+                if prior is None or fp != prior:
+                    print(summary(current))
+                    return 0
+            else:
+                print(json.dumps(thing, indent=1))
                 return 0
-            print(json.dumps(thing, indent=1))
-            return 0
         if time.monotonic() >= until:
             print(json.dumps({"kind": "nothing", "note": "nothing yet: wait again"}))
             return 3
@@ -2252,6 +2319,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = named("start", "start the run, or continue one that has stopped")
     s.add_argument("--change-plan", help="application change plan in the run workspace for live and final summaries")
+    s.add_argument("--force", action="store_true", help="continue a setup run even while its submitted batch still has unsettled jobs")
     u = named("setup", "start a brief's setup phase: a setup agent that only prepares what the brief needs, through jobs (/run-setup)")
     u.add_argument("--record", help="the setup's record, in the checkout (default llm-dlc/loops/BRIEF-setup.md)")
     g = named("generate", "start a brief's generation phase: a brief author that writes a brief from pull requests, or a planner from another handoff")
@@ -2394,8 +2462,9 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             if args.change_plan:
                 print(preservation_summary(args.change_plan, details=True))
                 return 0
-            print(summary(state(run)))
-            run.update(lastSummary={"time": run_common.now()})
+            cur = state(run)
+            print(summary(cur))
+            run.update(lastSummary={"time": run_common.now(), "fingerprint": summary_fingerprint(cur)})
             return 0
         if args.command == "interval":
             if not run.read():

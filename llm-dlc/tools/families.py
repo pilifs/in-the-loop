@@ -354,6 +354,37 @@ def keepers(data: dict, api) -> list[tuple[str, str]]:
 
 # -- how an entry stands, and its family
 
+def _setup_batch_stand(root, run_name: str) -> str | None:
+    """When a stopped setup run has an active setup-waits marker for its current leg with unsettled jobs, report
+    `jobs` (or `watcher` if all remaining jobs are held) instead of `landing`."""
+    if not root or not run_name:
+        return None
+    try:
+        from pathlib import Path
+        import queue_keeping
+        import run_record
+
+        root_path = Path(root)
+        run = run_record.Run(root_path, run_name)
+        data = run.read()
+        if not data or not (data.get("setup") or (data.get("queue") or {}).get("phase") == "setup"):
+            return None
+        folder = Path(data.get("folder") or root_path)
+        marker_path = folder / "verification/.state/setup-waits" / f"single-{run_name}.json"
+        if not marker_path.is_file():
+            return None
+        marker = json.loads(marker_path.read_bytes())
+        if not isinstance(marker, dict) or marker.get("leg") != len(data.get("legs") or []):
+            return None
+        status = queue_keeping.queue(root_path)
+        batch = queue_keeping.setup_batch(run, status)
+        if batch and batch.get("left", 0) > 0:
+            return "watcher" if batch.get("held") else "jobs"
+    except (OSError, ValueError, TypeError, ImportError):
+        return None
+    return None
+
+
 def stand(root, data: dict, entry: dict, api) -> str:
     """Where one entry stands, for its family's sake: `running` (a session of it is at work), `landing` (a run of it
     has stopped and its landing or its continuation is due), `startable`, `queue-step` (a step of the queue's own is
@@ -387,6 +418,9 @@ def stand(root, data: dict, entry: dict, api) -> str:
             return attention_actor(att)
         if entry.get("waiting"):
             return "jobs"
+        if due == "setup-land" and run and not entry.get("project"):
+            if wait_stand := _setup_batch_stand(root, run):
+                return wait_stand
         return "landing"
     if due.endswith("-start"):
         if api.generator_wait(root, entry):

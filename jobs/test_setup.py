@@ -1659,6 +1659,113 @@ class ScopedSetupRecord(unittest.TestCase):
         self.assertIn("| Case | Task | Level | Tests | Transplant (landed on parent) | Upstream discrimination |", rendered)
         self.assertIn("| `C01` | `landed-tests` | `tests-run` | 4 | `fails` (1 failing / 4) | yes |", rendered)
 
+    def test_template_decisions_falls_back_to_verified_receipt_and_render_compacts_boilerplate(self):
+        import readiness
+        import template
+        # 1. check_outputs persists decisions from tests-*.json and exactSources from artifacts-*.json into offline outputs.
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "tests-fix.json").write_text(json.dumps({
+                "decisions": {
+                    "buildOn": "jdk-21", "jdks": {"jdk-21": {"version": "21.0.5"}, "jdk-17": {"version": "17.0.10"}},
+                    "profile": [{"id": "skip-x", "applied": True}],
+                    "agentPreload": {"asked": True, "jvms": 2, "agents": [{"jar": "byte-buddy-agent.jar"}]},
+                    "runtime": {"core": {"entries": 12, "siblings": []}},
+                }
+            }))
+            (out / "artifacts-fix.json").write_text(json.dumps({
+                "jars": [], "exactSources": {"evidenceClass": "source-subset", "conditions": ["source-subset build"]},
+            }))
+            op = {"outputs": [{"path": "tests-fix.json"}, {"path": "artifacts-fix.json", "archives": True}]}
+            rows, wrong = readiness.check_outputs(op, out, out)
+            self.assertEqual(wrong, [])
+            by_path = {r["path"]: r for r in rows}
+            self.assertEqual(by_path["tests-fix.json"]["decisions"]["buildOn"], "jdk-21")
+            self.assertEqual(by_path["artifacts-fix.json"]["exactSources"]["evidenceClass"], "source-subset")
+
+        # 2. When consumer task job is queued or recorded-elsewhere (output_of returns None), template_decisions reads receipt.
+        item = {"case": "C09", "task": "landed-tests", "key": "a" * 64,
+                "operation": {"describes": {"template": template.SCRIPT, "profile": {"repository": "spring-projects/spring-framework", "settings": ["skip-x"]}}}}
+        receipt = {"offline": {"outputs": rows}}
+        with unittest.mock.patch.object(setup, "output_of", lambda job, name: (None, None)):
+            decided = setup.template_decisions(item, {"id": "job-elsewhere", "state": "recorded-elsewhere"}, "batches/b", receipt)
+        self.assertFalse(decided["said"]["fromJob"])
+        self.assertTrue(decided["said"]["fromReceipt"])
+        self.assertEqual(decided["said"]["fix"]["jdk"], "21.0.5")
+        self.assertEqual(decided["said"]["fix"]["evidenceClass"], "source-subset")
+        self.assertIn("each side's record says which of its settings applied", "\n".join(decided["may"]))
+
+        # 3. setup.render compacts repetitive JDK/ByteBuddy/runtime/profile boilerplate into one table while keeping unique lines & JSON intact.
+        doc = {
+            "request": "batches/b/request.json",
+            "lock": {"path": "batches/b/input-lock.json", "state": "pinned", "entries": 1},
+            "resolveFrom": [],
+            "asked": [{"case": "C09", "task": "landed-tests", "level": "tests-run"}],
+            "ready": [{
+                "case": "C09", "task": "landed-tests", "level": "tests-run", "receipt": "r/c09.json",
+                "starts": {"fetchRun": 1, "offline": 1}, "testsExecuted": 3, "lock": ["revision:a@1"],
+                "template": decided["said"],
+            }],
+            "withheld": [], "judgments": [],
+            "rely": {
+                "may": ["C09 landed-tests: ready at `tests-run` by receipt `aaaaaaaaaaaa`.", *[f"C09 landed-tests: {m}" for m in decided["may"]]],
+                "mayNot": [f"C09 landed-tests: {m}" for m in decided["mayNot"]],
+            },
+        }
+        rendered = setup.render(doc)
+        self.assertIn("| Case | Task | JDK (fix / parent) | Applied profile settings | Byte Buddy | Runtime closure | Binding (fix / parent) |", rendered)
+        self.assertIn("| `C09` | `landed-tests` | `21.0.5` / `—` | `skip-x` | 2 / 0 JVMs | `core` (12) | — |", rendered)
+        self.assertNotIn("the build was offered each JDK as the release it is", rendered)
+        self.assertNotIn("Byte Buddy's agent (byte-buddy-agent.jar) was loaded at the start", rendered)
+        self.assertIn("C09 landed-tests: ready at `tests-run` by receipt `aaaaaaaaaaaa`.", rendered)
+        self.assertIn("source-subset build", rendered)
+        # Underlying JSON structure retains every verbatim line.
+        self.assertTrue(any("Byte Buddy's agent" in line for line in doc["rely"]["may"]))
+
+    def test_read_lock_recovers_from_stale_queue_view_right_after_lock(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = "verification/setups/b1"
+            req = {
+                "schema": setup.REQUEST, "batch": "b1", "folder": folder,
+                "sources": [{"name": "s", "url": "https://github.com/o/r.git", "mirror": "~/.cache/in-the-loop/git-mirrors/r.git"}],
+                "cases": [{"case": "C1", "source": "s", "revisions": {"fix": "a" * 40, "parent": "b" * 40}, "tasks": []}],
+            }
+            asked = setup.inputs_digest(req)
+            pins = {"schema": setup.PINS, "batch": "b1", "state": "pinned", "inputs": asked, "pinnedAt": "2026-12-15T00:00:00Z",
+                    "keys": None, "entries": [{"id": "source:s", "kind": "git-mirror", "name": "s", "mirror": "m", "how": "held", "url": "https://github.com/o/r.git"}], "problems": []}
+            pins_raw = (json.dumps(pins, indent=1) + "\n").encode()
+            (root / folder).mkdir(parents=True)
+            (root / folder / "pins.json").write_bytes(pins_raw)
+            (root / "verification/batches").mkdir(parents=True)
+            (root / "verification/batches/b1-pin.json").write_text(json.dumps({
+                "schema": setup.batch.MAP_SCHEMA, "batch": "b1-pin", "rows": {"pin": {"current": "job-pin-1", "history": []}},
+            }))
+            lock = {
+                "schema": setup.LOCK, "batch": "b1", "state": "pinned",
+                "request": {"path": f"{folder}/request.json", "inputs": asked},
+                "pinnedAt": pins["pinnedAt"],
+                "from": [{"row": "pin", "job": "job-pin-1", "status": "passed", "sha256": setup.sha256(pins_raw)}],
+                "keys": None, "entries": pins["entries"], "problems": [],
+            }
+            (root / folder / "input-lock.json").write_text(json.dumps(lock, indent=1) + "\n")
+            stale_view = {"jobs": [{"id": "job-pin-1", "state": "queued"}], "runner": {}}
+            with unittest.mock.patch.object(setup, "ROOT", root):
+                got = setup.read_lock(req, f"{folder}/request.json", stale_view)
+                self.assertEqual(got, lock)
+                # Tampering with input-lock.json is still refused even under a stale view.
+                bad_lock = {**lock, "entries": [{"id": "source:s", "kind": "git-mirror", "name": "s", "mirror": "tampered", "how": "held", "url": "https://github.com/o/r.git"}]}
+                (root / folder / "input-lock.json").write_text(json.dumps(bad_lock, indent=1) + "\n")
+                with self.assertRaisesRegex(setup.Problem, "has written no "):
+                    setup.read_lock(req, f"{folder}/request.json", stale_view)
+                # Superseded pin job in batch map is also refused.
+                (root / folder / "input-lock.json").write_text(json.dumps(lock, indent=1) + "\n")
+                (root / "verification/batches/b1-pin.json").write_text(json.dumps({
+                    "schema": setup.batch.MAP_SCHEMA, "batch": "b1-pin", "rows": {"pin": {"current": "job-pin-2", "history": [{"job": "job-pin-1"}]}},
+                }))
+                with self.assertRaisesRegex(setup.Problem, "has written no "):
+                    setup.read_lock(req, f"{folder}/request.json", stale_view)
+
 
 if __name__ == "__main__":
     unittest.main()

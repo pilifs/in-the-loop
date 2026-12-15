@@ -2118,7 +2118,7 @@ def compose_lock(request: dict, request_path: str, view: dict) -> dict:
     for row, job in sorted(rows.items()):
         if not row.startswith("released-"):
             continue
-        raw, status = output_of(job, f"{folder}/{row}.json")
+        raw, status = output_of(settled_job(job, view), f"{folder}/{row}.json")
         said = {"row": row, "job": job["id"], "status": status}
         if raw is not None:
             document = json.loads(raw)
@@ -2168,10 +2168,95 @@ def lock_problems(lock) -> list[str]:
     return found
 
 
+def _locate_pinned_output(job_id: str, path: str, expected_sha: str) -> bytes | None:
+    """Locate output bytes for a pinned job (`pins.json` or `released-*.json`) matching `expected_sha` directly on
+    disk, in staged results, or in git HEAD when `queue_view()` transiently lags right after `setup.py lock`."""
+    candidates: list[Path] = [
+        ROOT / path,
+        ROOT / "verification/.state/results" / job_id / "outputs" / path,
+    ]
+    for folder in result_folders(job_id):
+        candidates.append(ROOT / folder / "outputs" / path)
+    for cand in candidates:
+        if cand.is_file():
+            try:
+                raw = cand.read_bytes()
+            except OSError:
+                continue
+            if sha256(raw) == expected_sha:
+                return raw
+    for ref_path in (path, *(f"{f}/outputs/{path}" for f in result_folders(job_id))):
+        raw = shown("HEAD", ref_path)
+        if raw is not None and sha256(raw) == expected_sha:
+            return raw
+    return None
+
+
+def _verify_lock_against_disk(request: dict, request_path: str, lock: dict) -> bool:
+    """Cryptographically verify an already-composed `input-lock.json` directly against its SHA-256-matched pin and
+    released-input outputs when `queue_view()` transiently reports the pin job as unsettled right after `lock`."""
+    asked = inputs_digest(request)
+    if (lock.get("request") or {}).get("inputs") != asked or lock.get("state") != "pinned":
+        return False
+    pin_map = batch.read_map(ROOT, f"{request['batch']}-pin")
+    if not pin_map or not isinstance(pin_map.get("rows"), dict):
+        return False
+    folder = folder_of(request)
+    sources = lock.get("from") or []
+    if not sources or not any(s.get("row") == "pin" for s in sources):
+        return False
+    rebuilt_entries, rebuilt_problems = [], []
+    seen_rows = set()
+    for src in sources:
+        row, job_id, expected_sha = src.get("row"), src.get("job"), src.get("sha256")
+        if not row or not job_id or not expected_sha:
+            return False
+        current = (pin_map["rows"].get(row) or {}).get("current")
+        if current != job_id:
+            return False
+        seen_rows.add(row)
+        out_path = f"{folder}/pins.json" if row == "pin" else f"{folder}/{row}.json"
+        raw = _locate_pinned_output(job_id, out_path, expected_sha)
+        if raw is None:
+            return False
+        try:
+            doc = json.loads(raw)
+        except ValueError:
+            return False
+        if doc.get("inputs") != asked:
+            return False
+        if row == "pin":
+            if doc.get("state") != "pinned":
+                return False
+            rebuilt_entries = list(doc.get("entries") or []) + rebuilt_entries
+            rebuilt_problems = list(doc.get("problems") or []) + rebuilt_problems
+        elif row.startswith("released-"):
+            rebuilt_entries += list(doc.get("entries") or [])
+            rebuilt_problems += [
+                f"case {row.removeprefix('released-')}: released candidate {c['coordinates']}: {c.get('why')}. Such a release is not used on anyone's "
+                "judgment: take the candidate out of the request, or have the artifact put right, and pin again"
+                for c in doc.get("candidates") or [] if c.get("state") in BLOCKS
+            ]
+    # Ensure no additional released-* row exists in the batch map that was omitted from the lock.
+    expected_rows = {r for r in pin_map["rows"] if r == "pin" or r.startswith("released-")}
+    if seen_rows != expected_rows:
+        return False
+    if rebuilt_entries != lock.get("entries") or rebuilt_problems != (lock.get("problems") or []):
+        return False
+    if request.get("reuseReceipts"):
+        try:
+            if [verified_reuse(request, lock, ref) for ref in request["reuseReceipts"]] != lock.get("reuseReceipts"):
+                return False
+        except Problem:
+            return False
+    return True
+
+
 def read_lock(request: dict, request_path: str, view: dict) -> dict:
     """The input lock as it is on file, when it is the one the jobs' outputs compose now: a lock is written by
     `setup.py lock` and by nothing else, so one that differs (edited, or composed before the request's inputs
-    changed) is refused, with what to do."""
+    changed) is refused, with what to do. When `queue_view()` transiently lags right after `lock`, verify the
+    on-disk lock directly against its SHA-256-matched `pins.json` / `released-*.json` outputs."""
     path = ROOT / folder_of(request) / "input-lock.json"
     try:
         lock = json.loads(path.read_text())
@@ -2180,7 +2265,13 @@ def read_lock(request: dict, request_path: str, view: dict) -> dict:
     wrong = lock_problems(lock)
     if wrong:
         raise Problem(f"the input lock {rel(path)} is not one:\n  " + "\n  ".join(wrong))
-    if lock != compose_lock(request, request_path, view):
+    try:
+        composed = compose_lock(request, request_path, view)
+    except Problem as exc:
+        if "has written no " in str(exc) and _verify_lock_against_disk(request, request_path, lock):
+            return lock
+        raise
+    if lock != composed:
         raise Problem(f"the input lock {rel(path)} is not what the pin job's and the released-input jobs' outputs give now: compose it again "
                       f"(`setup.py lock {request_path}`). It is never edited by hand")
     if lock.get("state") != "pinned":
@@ -2677,17 +2768,34 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
     said, may, may_not = {"profile": (describes.get("profile") or {}).get("settings") or [], "fromJob": False}, [], []
     conditions = []      # what a review that uses this setup must say of it, beside the record: `conditions_of`
 
-    def written(name: str) -> dict | None:
+    def written(name: str) -> tuple[dict | None, bool]:
         raw, _ = output_of(consumer if consumer.get("id") else None, f"{out}/{name}")
-        try:
-            return json.loads(raw) if raw else None
-        except ValueError:
-            return None
+        if raw:
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict):
+                    return parsed, True
+            except ValueError:
+                pass
+        # Fallback to the verified readiness receipt's offline outputs when the task job is still queued or
+        # recorded-elsewhere without local outputs, so per-side decisions are never dropped from setup-record.md.
+        for row in ((receipt or {}).get("offline") or {}).get("outputs") or []:
+            if row.get("path") != name:
+                continue
+            if name.startswith("tests-") and (isinstance(row.get("decisions"), dict) or row.get("verdict")):
+                return row, False
+            if name.startswith("artifacts-") and (isinstance(row.get("exactSources"), dict) or isinstance(row.get("bindingControl"), dict)):
+                return row, False
+        return None, False
+
     for side in ("fix", "parent"):
-        ran = written(f"tests-{side}.json")
+        ran, ran_from_job = written(f"tests-{side}.json")
         decisions = (ran or {}).get("decisions")
         if decisions:
-            said["fromJob"] = True
+            if ran_from_job:
+                said["fromJob"] = True
+            else:
+                said["fromReceipt"] = True
             said[side] = {k: decisions[k] for k in ("parentSide", "agentPreload", "buildOn", "aliases") if decisions.get(k)}
             said[side]["jdk"] = (decisions.get("jdks") or {}).get(decisions.get("buildOn"), {}).get("version")
             # Every JDK the build was offered, by the release the step read from it before it built on any: the
@@ -2750,10 +2858,13 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
                 said[side]["skippedIntegrationTests"] = decisions["skippedIntegrationTests"]
                 may_not.append(f"at the {side}, Surefire-excluded integration test(s) were skipped from unit runs: "
                                + ", ".join(f"{r['class']} ({r['marker']})" for r in decisions["skippedIntegrationTests"]) + ".")
-        built = written(f"artifacts-{side}.json")
+        built, built_from_job = written(f"artifacts-{side}.json")
         exact = (built or {}).get("exactSources")
         if exact:
-            said["fromJob"] = True
+            if built_from_job:
+                said["fromJob"] = True
+            else:
+                said["fromReceipt"] = True
             if exact.get("evidenceClass"):
                 said.setdefault(side, {})["evidenceClass"] = exact["evidenceClass"]
             label = "source-subset" if exact.get("evidenceClass") == "source-subset" else "exact-sources"
@@ -2762,7 +2873,7 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
         # The job built the pin again. Its archives against the ones the resolution's offline run built, which the
         # receipt records at both levels: the same bytes, or the same entries whatever their times and order.
         proved = next((row.get("archives") for row in ((receipt or {}).get("offline") or {}).get("outputs") or [] if row.get("path") == f"artifacts-{side}.json"), None)
-        if built and proved is not None:
+        if built and built_from_job and proved is not None:
             try:
                 # (A long list of entries is named by its digest in the receipt; where the two builds differ, the
                 # entries that do are named from the list in this machine's store, or the reason says it is not here.)
@@ -2782,9 +2893,12 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
             said.setdefault(side, {})["bindingControl"] = {k: control[k] for k in ("archive", "entry", "repacked", "changed", "holds")}
             if not control["holds"]:
                 may_not.append(f"at the {side}, the control of the entry-level comparison did not hold on {control['archive']}: nothing is bound by entries here.")
-    trans = written("tests-transplant.json")
+    trans, trans_from_job = written("tests-transplant.json")
     if isinstance(trans, dict) and trans.get("verdict"):
-        said["fromJob"] = True
+        if trans_from_job:
+            said["fromJob"] = True
+        else:
+            said["fromReceipt"] = True
         verdict = trans["verdict"]
         discriminates = verdict == "fails"
         failing = list(trans.get("failing") or [])
@@ -2812,7 +2926,7 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
     profiled = [name for name in said["profile"] if name != "this-case"]
     if profiled:
         may.append(f"it starts from the build profile of {(describes.get('profile') or {}).get('repository')} ({', '.join(profiled)}); "
-                   + ("each side's record says which of its settings applied to that tree." if said["fromJob"] else "which of its settings apply to a tree is decided by the step."))
+                   + ("each side's record says which of its settings applied to that tree." if (said["fromJob"] or said.get("fromReceipt")) else "which of its settings apply to a tree is decided by the step."))
     if "this-case" in said["profile"]:
         may.append("it is given a setting of its own by the request (`this-case`), beside what the repository's profile holds.")
     return {"said": said, "may": may, "mayNot": may_not, "conditions": conditions}
@@ -3797,7 +3911,70 @@ def render(document: dict) -> str:
     calls = [(f"J{c['n']}. " if c.get("n") else "") + (f"~~withdrawn, replaced by J{c['supersededBy']}~~ " if c.get("supersededBy") else "")
              + f"{(c['case'] + ': ') if c.get('case') else ''}{c['what']} By {c['by']}: {c['why']}" + (f" ({c['note']})" if c.get("note") else "")
              + (f" Replaces J{c['supersedes']}." if c.get("supersedes") else "") for c in document["judgments"]]
-    rely = "**May rely on:**\n\n" + lines(document["rely"]["may"]) + "\n\n**May not rely on:**\n\n" + lines(document["rely"]["mayNot"])
+    rely_may = list(document["rely"]["may"])
+    # Compact repetitive per-case JDK / Byte Buddy / runtime-closure / build-binding / profile boilerplate in
+    # setup-record.md into one concise table when ready rows carry structured template decisions (full structured
+    # details and verbatim `rely.may` lines remain intact in setup-record.json).
+    template_rows = [r for r in document["ready"] if isinstance(r.get("template"), dict) and any(r["template"].get(s) for s in ("fix", "parent"))]
+    compact_table = ""
+    if template_rows:
+        boilerplate_re = re.compile(
+            r"^(?P<prefix>[^:]+): (?:"
+            r"at the (?:fix|parent), the build was offered each JDK as the release it is|"
+            r"at the (?:fix|parent), Byte Buddy's agent \(|"
+            r"at the (?:fix|parent), the runtime closure was kept: |"
+            r"the job's build of the (?:fix|parent) is bound to the build its resolution proved: |"
+            r"it starts from the build profile of )"
+        )
+        covered_prefixes = {f"{r['case']} {r['task']}" for r in template_rows if r.get("case") and r.get("task")}
+        kept_may = []
+        compacted_any = False
+        for line in rely_may:
+            m = boilerplate_re.match(line)
+            if m and m.group("prefix") in covered_prefixes:
+                compacted_any = True
+            else:
+                kept_may.append(line)
+        if compacted_any:
+            rely_may = kept_may
+            summary_rows = []
+            has_runtime = False
+            for r in template_rows:
+                t = r["template"]
+                fix, par = t.get("fix") or {}, t.get("parent") or {}
+                jdk_pair = f"`{fix.get('jdk') or '—'}` / `{par.get('jdk') or '—'}`" if (fix.get("jdk") or par.get("jdk")) else "—"
+                prof_names = sorted({* (fix.get("profile") or []), *(par.get("profile") or [])})
+                prof_col = ", ".join(f"`{p}`" for p in prof_names) if prof_names else "—"
+                bb_fix = (fix.get("agentPreload") or {}).get("jvms")
+                bb_par = (par.get("agentPreload") or {}).get("jvms")
+                bb_col = f"{bb_fix or 0} / {bb_par or 0} JVMs" if (bb_fix or bb_par) else "—"
+                rt_mods = sorted({*(fix.get("runtime") or {}), *(par.get("runtime") or {})})
+                if rt_mods:
+                    has_runtime = True
+                    rt_col = ", ".join(
+                        f"`{m}` ({(fix.get('runtime') or {}).get(m, {}).get('entries', (par.get('runtime') or {}).get(m, {}).get('entries', '?'))})"
+                        for m in rt_mods[:3]
+                    ) + (" …" if len(rt_mods) > 3 else "")
+                else:
+                    rt_col = "—"
+                def _bind_cell(side_d):
+                    b = side_d.get("binding")
+                    if not b:
+                        return "—"
+                    if not b.get("bound"):
+                        return "unbound"
+                    lv = b.get("levels") or {}
+                    return f"{lv.get('archive', 0)}B+{lv.get('entries', 0)}E"
+                bind_col = f"{_bind_cell(fix)} / {_bind_cell(par)}" if (fix.get("binding") or par.get("binding")) else "—"
+                summary_rows.append(f"| `{r['case']}` | `{r['task']}` | {jdk_pair} | {prof_col} | {bb_col} | {rt_col} | {bind_col} |")
+            compact_table = (
+                "\n\n| Case | Task | JDK (fix / parent) | Applied profile settings | Byte Buddy | Runtime closure | Binding (fix / parent) |\n"
+                "|---|---|---|---|---|---|---|\n" + "\n".join(summary_rows)
+                + ("\n\n*Caller class paths for kept runtime closures are generated via `python3 jobs/classpath.py write RECEIPT --module MODULE`; "
+                   "full per-side records are preserved in `setup-record.json`.*"
+                   if has_runtime else "\n\n*Full per-side JDK, preload, profile, and binding records are preserved in `setup-record.json`.*")
+            )
+    rely = "**May rely on:**\n\n" + lines(rely_may) + compact_table + "\n\n**May not rely on:**\n\n" + lines(document["rely"]["mayNot"])
     # What readied a task and is in no build profile: said with the calls, since each is one somebody made for a
     # case and owes the repository's profile.
     owed = [f"{r['case']}: " + ("its own setting" if r["kind"] == "setting" else "its resolution's memory") + f" is in no build profile ({'; '.join(r['lacking'])})"

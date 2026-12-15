@@ -2650,6 +2650,18 @@ def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], li
             rows.append(row)
             continue
         row = {"path": spec["path"], "sha256": digest(path) if path.is_file() else None}
+        if path.is_file() and spec["path"].startswith("tests-") and spec["path"].endswith(".json"):
+            try:
+                test_doc = json.loads(path.read_text())
+                if isinstance(test_doc, dict):
+                    if isinstance(test_doc.get("decisions"), dict):
+                        row["decisions"] = test_doc["decisions"]
+                    if test_doc.get("verdict"):
+                        for k in ("verdict", "tests", "failures", "errors", "skipped", "failing", "buildExit"):
+                            if k in test_doc:
+                                row[k] = test_doc[k]
+            except (OSError, ValueError):
+                pass
         if path.is_file() and archives.is_archive(path):
             row["entries"] = archives.entries(path)      # beside its bytes' digest: what it holds, whatever its entries' times and order
         if path.is_file() and spec.get("archives"):
@@ -2678,6 +2690,10 @@ def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], li
                                         wrong.append(f"{spec['path']}: missing-retained-bytes for {mod} local file {entry.get('file')}")
                 if isinstance(inventory, dict) and isinstance(inventory.get("scopes"), dict):
                     row["scopes"] = inventory["scopes"]
+                if isinstance(inventory, dict) and isinstance(inventory.get("exactSources"), dict):
+                    row["exactSources"] = inventory["exactSources"]
+                if isinstance(inventory, dict) and isinstance(inventory.get("bindingControl"), dict):
+                    row["bindingControl"] = inventory["bindingControl"]
                 # (With each entry's own digest where the inventory lists them: two builds that are not bound are then
                 # told apart by the entries that differ, by name. The first replay of JUnit #5852 could only say that
                 # 223 entries on each side gave two digests.)
