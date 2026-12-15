@@ -35,3 +35,49 @@ Its `lib/src` tree is `6747ff5bfd541ce1abebf9775e43b12f83cf6905` and its target 
 `67e92aae9554bb659fc120be94b3274224b7e567`. Through intake only `lib/tests/costs.json` changed
 under `lib`. Build job `20261215-092500-backlog-23-product-release-8d4f112d` on prepared
 `f4e1a8e005ac8e49a1faf6e03b85444c31caa955` binds the runner executable before measurements.
+
+## Reopening the campaign
+
+Run `python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py` from the repository root with the writer's history available. It opens each indicated collector commit and checks the receipt digest, extracts the recorded outputs into separate scratch and recomputes the ledger grades. It never starts a job. For a pending ID, use `python3 jobs/pipeline.py view ID` first. Each job in the roster names its source commit and immutable specification. The paths under `outputs` are relative to that job's verified export. The job may have been collected on a different head.
+
+The compiler completed in the [first build](../../verification/experiments/proof-backlog-stages-2-3/baseline.manifest.json), but its fingerprint step failed because the isolated home lacked Z3. A [linked job](../../verification/experiments/proof-backlog-stages-2-3/solver.manifest.json) declared the existing Z3 receipt and verified the same executable. The [frozen hashes](../../verification/experiments/proof-backlog-stages-2-3/product.json) bind jvmcontract 0.1.0, native strict checking, the target and project readers and Z3 5.3.3 for the induction contracts. The native SAT backend is CaDiCaL. The initial compiler ran under runner revision `78c09662c45e`. The first measurements used `5ddd1601dd06`, which had setup changes. Job records retain the runner identities separately. No differing checker binary earns credit.
+
+The first isolated build also exposed the need to declare the numbered examples' tool and file reads.
+The [single supplemental request](../../verification/setups/backlog-23-numbered/request.json)
+binds these through readable tasks. The initial pin completed four shallow mirrors, but the input lock
+schema rejected its `unshallowed` label. The replacement added the Spring Core 5.3.6 release commit,
+checked the completed mirrors and produced a [28-entry lock](../../verification/setups/backlog-23-numbered/input-lock.json).
+The recorded pin snapshot and collector digest disambiguate the first pin's output at the same path.
+These are setup attempts. Neither ran a proof or measured a new caller.
+
+## Collected Stage 2 evidence
+
+The [first manifest](../../verification/experiments/proof-backlog-stages-2-3/stage2.manifest.json)
+ran on `81e63b1395d6c1641a6ba41904b640da04853398`. Collector `729dc7779b27`
+holds R01, R02 and G02–G04. Collector `bee5915a17` holds R05. The two independent
+Jackson project reviews staged successfully from `2507c3abad`. They matched all 18 registered
+side-by-history predictions. The strict experiments below stay separate from the finite project grades.
+
+| Card | Last evidence | Current result and boundary |
+| --- | --- | --- |
+| R01 | [Brief 20](../../verification/experiments/jvmcontract-20/tables/jackson-1698.json) stopped at AtomicReferenceArray. | Both pins moved to SoftReference construction in BufferRecyclers.getBufferRecycler at line 82 and Object.hashCode in ConcurrentHashMap.putVal at 1012. Both positive and negative controls were blocked. Retry only after those operations have independent support. The public predicate was false for oak, kao and xyz on the parent, true on the fix. No strict credit. |
+| R02 | [Revision 1](../../verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder-registered/plan-revisions/1.plan.json) had the parent refutation and a JDK range-check refusal on the fix. | **New strict fix proof** at unwind 32 and array 96. Both offsets rejected, with zero size and zero materialized bytes. Positive point proved. The false assertion failed at offset 0 and reproduced on the JVM. Parent JVM returned false at both offsets, with no second parent proof. |
+| R05 | [Prior cover](../../verification/experiments/concurrency-proof-library/utf8-cover.json) had 3,530 of 5,578 selectors. | **New strict full proof** in 34.609 checker seconds at unwind 160 and array 48. The same driver and implementation digests cover 5,578 fresh and 3,530 inherited, union 5,578. This adds 2,048 selectors. The [leaf reader](../../verification/experiments/proof-backlog-stages-2-3/decoder/reopen_eof.py) checks the historical map and binding. A separate JVM control checked all 78 slices, all 2,048 masks, all 5,578 EOF outcomes, 5,448 wrong texts and rejection of a reader returning another character after EOF. These concrete checks add no proof credit. |
+| G02 | [375](../../examples/375-commons-lang-decimal-precision/README.md) had three established predicates and a parent refutation. | All four repeated at 120 seconds, unwind 256 and array 16,384. Selector 0 on the parent returned a Float with raw bits 1036831949 for `0.100000001490116121`. The JVM replay refuted the exact-decimal predicate. Scale 18 and both preservation checks passed on their registered sides. |
+| G03 | [650](../../examples/650-reference-array-atomics/README.md) had a 14-selector proof, a wrong-array witness and a refusal. | All repeated. Selector 4 gave 12 on the mutant against 201. Weak compare-and-set still stops at bytecode 18. Leave that control open until spurious failure is modeled. |
+| G04 | [337](../../examples/337-jdk-range-fill-alias/README.md) had two all-length proofs and an unresolved extra write. | All 10 fill, 12 caller and 14 extra-write solver answers matched. The extra caller read still yielded SAT where the proof required UNSAT. This leaves induction open. The bounded mutation witnesses stand at their own bounds. A stronger justified frame would warrant reconsideration. |
+
+The [remaining jobs](../../verification/experiments/proof-backlog-stages-2-3/mirrors.manifest.json)
+run on prepared `46be4ee88251bed6e0c23ff549f67240e569cf7e`. They use the repository's ordinary
+task route with Git transport directed to the setup mirrors. The decoder control was collected in
+`80633d5141`. The scorecard remains open while the numbered inputs and R03, R04 and G01 settle.
+
+## Frozen pilot
+
+Prepared revision `3527a6733445e4f6c62f1bf5de8f728e0b881b6b` registers all twelve
+[children](../../verification/experiments/proof-backlog-stages-2-3/quantified/).
+There are 25 primary method and deployment combinations per side, including both Guava builds.
+The secondary claims cover the marked window, retained endpoints and duration parsing.
+The four legal Agrona copies are preservation checks. Every original comparison remains in place.
+An ordinary public review covers its point histories. The strict results require the separate
+registered predicates, independent controls and model replay. The pilot has no earned score yet.

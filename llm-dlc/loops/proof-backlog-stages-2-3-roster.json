@@ -600,7 +600,65 @@
           "path": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/handoff.json",
           "sha256": "28a7bedcd729244c2a6ca04f62cf563cb88d137480a70ff6f1835774419b951f"
         }
-      ]
+      ],
+      "projectAssessment": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/assessments/backlog-r01-v1",
+      "publicJob": "20261215-093131-pr-jackson-core-1698-review-616cf059",
+      "registration": {
+        "path": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/plan.json",
+        "sha256": "773557d18e82ce0f6347c57362773b58d627bb67a146a9de6e1553ea11048105"
+      },
+      "method": "Unchanged strict native task with registered bounds.",
+      "priorGate": "verification/experiments/jvmcontract-20/tables/jackson-1698.json",
+      "measurement": {
+        "job": "20261215-093430-backlog-23-stage2-r01-5eb0d8fc",
+        "summary": "verification/experiments/proof-backlog-stages-2-3/runs/R01/summary.json",
+        "sha256": "698fec756d03c4c14e21058ce1b36032ce1c08b0888a4726d70ca499ebb9a027",
+        "firstBlocker": null,
+        "obligations": [
+          {
+            "id": "three-letter-spelling",
+            "side": "parent",
+            "attempted": true,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.lang.ref.SoftReference.<init>(Ljava/lang/Object;)V@jdk-21.0.13 (java.lang.ref.SoftReference.<init>(java.lang.Object) at com.fasterxml.jackson.core.util.BufferRecyclers.getBufferRecycler:82); jdk-primitive-method:java.lang.Object.hashCode()I@jdk-21.0.13 (java.lang.Object.hashCode() at java.util.concurrent.ConcurrentHashMap.putVal:1012). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation",
+            "checkerSeconds": 0.064,
+            "jvm": [
+              false,
+              false,
+              false
+            ],
+            "controls": false,
+            "evidence": {
+              "claim": "c220e5f57ced41864569e42614992d4616ec01249c252dcd125b80d718ef93cc",
+              "positive": "154b9a3c9d68d6486813dce0c21fdf561ead1edcd73baeabf5575eed8387f60e",
+              "negative": "52dfe995ef355010f4f5677c57e6e6d778a91e025f9109278f202cbdccfd4dc4"
+            }
+          },
+          {
+            "id": "three-letter-spelling",
+            "side": "fix",
+            "attempted": true,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.lang.ref.SoftReference.<init>(Ljava/lang/Object;)V@jdk-21.0.13 (java.lang.ref.SoftReference.<init>(java.lang.Object) at com.fasterxml.jackson.core.util.BufferRecyclers.getBufferRecycler:82); jdk-primitive-method:java.lang.Object.hashCode()I@jdk-21.0.13 (java.lang.Object.hashCode() at java.util.concurrent.ConcurrentHashMap.putVal:1012). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation",
+            "checkerSeconds": 0.102,
+            "jvm": [
+              true,
+              true,
+              true
+            ],
+            "controls": false,
+            "evidence": {
+              "claim": "0637c304dbbe12d95fe7a54c3556652343f2728cce53a72f9327ddec4f5ee8cc",
+              "positive": "a8dcb441d95d639261c303c0b94321cbc5e0a17620419119abf575559b7e24a5",
+              "negative": "46de5755fabe7275ea8c6aae5ca7a1b05a5fbafda82a5ed483f8a1b9855d1203"
+            }
+          }
+        ]
+      },
+      "scope": "Three distinct lower-case letters. The original held assessment stays untouched. Both strict sides and their controls stopped before a verdict.",
+      "retry": "An independent transfer covering SoftReference construction and identity hash, then replay the same locked gate and both controls.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
+      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-r01-5eb0d8fc"
     },
     {
       "id": "R02",
@@ -1051,7 +1109,54 @@
           "path": "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder-registered/handoff.json",
           "sha256": "339ba3667f71dd72828ea689cb854c86dd5ed4c1a2254d47f749ba4b9e0ed2cb"
         }
-      ]
+      ],
+      "projectAssessment": "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/backlog-r02-v1",
+      "publicJob": "20261215-093132-pr-jackson-core-1772-review-cb29ff88",
+      "registration": {
+        "path": "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder-registered/plan.json",
+        "sha256": "4660a440622e297e523d7b6e986d22fd6b271476d33ec1ba7a253debab134311"
+      },
+      "method": "Unchanged strict native task with registered bounds.",
+      "priorPlanRevision": 1,
+      "measurement": {
+        "job": "20261215-093430-backlog-23-stage2-r02-d06ceb6c",
+        "summary": "verification/experiments/proof-backlog-stages-2-3/runs/R02/summary.json",
+        "sha256": "e39c81107dcf1ed5905b6b28516a0841d4a7e8e92f68891b5893ae3dd00bded2",
+        "firstBlocker": null,
+        "obligations": [
+          {
+            "id": "negative-length-on-empty",
+            "side": "parent",
+            "attempted": false,
+            "status": "reused refutation",
+            "jvm": [
+              false,
+              false
+            ]
+          },
+          {
+            "id": "negative-length-on-empty",
+            "side": "fix",
+            "attempted": true,
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 0.033,
+            "jvm": [
+              true,
+              true
+            ],
+            "controls": true,
+            "evidence": {
+              "claim": "9772750ac3b77d25e5ba570b7321ca8f4b46318cbf6d50c0d52366ff7dc1329a",
+              "positive": "d9586161ce6b20012dfbd9b1bb919710094d3439dbe48ff871ffbc1ca30c4ecc",
+              "negative": "34aded54bdce4aa011284a488864d173b441c9457484857372b7871275b3adfb"
+            }
+          }
+        ]
+      },
+      "scope": "First write only, offsets 0 and 1. The parent has an earlier JVM-confirmed refutation. The fix is newly established.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
+      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-r02-d06ceb6c"
     },
     {
       "id": "R03",
@@ -1093,7 +1198,9 @@
           "25"
         ],
         "testsBothSides": null,
-        "limit": "The job reopens locks and runs the registered controls. No new setup verdict."
+        "limit": "The job reopens locks and runs the registered controls. No new setup verdict.",
+        "isolatedJob": "20261215-094000-backlog-23-numbered-r03-numbered-inputs-dabbbf78",
+        "isolatedReceipt": "verification/readiness/receipts/1e5a2c1b249105f6f2631edabe6f94ba7682748073d77ab6ef5788d2735aae5a.json"
       },
       "historical": [
         {
@@ -1246,7 +1353,13 @@
           "path": "examples/305-spring-boot-e8de5a6d-outcome-enum-keeps-mvc-outcome-tags/claims/outcome-preservation.json",
           "sha256": "1f5db90c01ae8c674b2257a25caf28067ed2dd99c82707cdcbb7c56484dd315b"
         }
-      ]
+      ],
+      "registration": {
+        "path": "examples/305-spring-boot-e8de5a6d-outcome-enum-keeps-mvc-outcome-tags/target.json",
+        "sha256": "f38180546c2825e2a3fd70fe2d1a453dd1d8f381cc468595002038875df383ea"
+      },
+      "method": "Unchanged strict native task with registered bounds.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     },
     {
       "id": "R04",
@@ -1288,7 +1401,9 @@
           "25"
         ],
         "testsBothSides": null,
-        "limit": "The job reopens locks and runs the registered controls. No new setup verdict."
+        "limit": "The job reopens locks and runs the registered controls. No new setup verdict.",
+        "isolatedJob": "20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d",
+        "isolatedReceipt": "verification/readiness/receipts/1c1a72dd7907f39e3f6e941e489b7c40d02cd94a33f7bacaa1f4021947d8ad68.json"
       },
       "historical": [
         {
@@ -1358,7 +1473,13 @@
           "path": "examples/306-spring-framework-db9a10bf-pattern-match-prefix-startswith/claims/simple-match-preservation.json",
           "sha256": "a1687c4fcd05a1a1a47b8d0ef383c4490e1e247c2d673cca7c12f84ec3d17073"
         }
-      ]
+      ],
+      "registration": {
+        "path": "examples/306-spring-framework-db9a10bf-pattern-match-prefix-startswith/target.json",
+        "sha256": "4c040b837cc2f6943d2256d776f9ae05d56c43819790ad270cee6df634afd17a"
+      },
+      "method": "Unchanged strict native task with registered bounds.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     },
     {
       "id": "R05",
@@ -1454,7 +1575,49 @@
           "path": "examples/341-utf8-chunk-boundaries/claims/units.json",
           "sha256": "46a06368d84ac3f45baff3b7bbc0d2c54f53984567628bb7b87ef5a19c8a16ee"
         }
-      ]
+      ],
+      "registration": {
+        "path": "examples/341-utf8-chunk-boundaries/target.json",
+        "sha256": "5a2bbbd22d05f13052940b974a6159f117a4ebad2648c35e6915feaa3e3dbbe3"
+      },
+      "method": "Unchanged strict native task with registered bounds.",
+      "priorGate": "verification/experiments/concurrency-proof-library/utf8-cover.json",
+      "measurement": {
+        "job": "20261215-093430-backlog-23-stage2-r05-89846966",
+        "summary": "verification/experiments/proof-backlog-stages-2-3/runs/R05/summary.json",
+        "sha256": "2a8880ab1b088180d22dce573795911166e0c6b5101471ef4cd359be3d5d28a0",
+        "firstBlocker": null,
+        "obligations": [
+          {
+            "id": "eof-separate",
+            "attempted": true,
+            "status": "established",
+            "firstBlocker": null,
+            "control": false,
+            "inputsKey": "7dfd3064a8c12b28794d927c353ff010b318ba59c560cdf00bed3af6ef37750b",
+            "receipt": "eof-separate/20261215T095943Z-7186d532/result.json",
+            "sha256": "3da4e2d8d92d42892ea5898fdb01cfc0023ea9f215a6e78709af5716fd757492",
+            "execution": "20261215T095943Z-7186d532",
+            "binding": "ff007369450b3fc3dccee0af838d38d88d1a39a7df6ce48dff28b4d23c4f2134",
+            "checkerSeconds": 34.609,
+            "sides": [
+              "separate"
+            ],
+            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS"
+          }
+        ]
+      },
+      "scope": "Only the separate decoder second EOF. Same original and driver JARs. Do not credit text correctness.",
+      "coverage": {
+        "guard": 5578,
+        "inherited": 3530,
+        "fresh": 5578,
+        "union": 5578,
+        "additional": 2048,
+        "control": "20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7"
+      },
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
+      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-r05-89846966"
     },
     {
       "id": "G01",
@@ -1491,7 +1654,9 @@
           "25"
         ],
         "testsBothSides": null,
-        "limit": "The job reopens locks and runs the registered controls. No new setup verdict."
+        "limit": "The job reopens locks and runs the registered controls. No new setup verdict.",
+        "isolatedJob": "20261215-094000-backlog-23-numbered-g01-numbered-inputs-a7759b6b",
+        "isolatedReceipt": "verification/readiness/receipts/8c0a475677a59ba5980c9fdc42e8b6e9175d42662ef5724383258606e650b3dc.json"
       },
       "historical": [
         {
@@ -1647,7 +1812,13 @@
           "path": "examples/105-commons-numbers-223-pow-of-minus-two-to-the-31/claims/pow-preservation.json",
           "sha256": "ff57cd78c3fe2bc8a4550cda4180783882e085133e3b8c10167fc64844b8dd6c"
         }
-      ]
+      ],
+      "registration": {
+        "path": "examples/105-commons-numbers-223-pow-of-minus-two-to-the-31/target.json",
+        "sha256": "537e7d3940f36917997f689e1ab025552c6b37472aca8f4d681818d70e125def"
+      },
+      "method": "Unchanged strict native task with registered bounds.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     },
     {
       "id": "G02",
@@ -2148,7 +2319,100 @@
           "path": "examples/375-commons-lang-decimal-precision/claims/preserved.json",
           "sha256": "45347f4b74a696ac15b0264c29ea94d5065bf777ffa7994c5c4f680cf92fb66f"
         }
-      ]
+      ],
+      "registration": {
+        "path": "examples/375-commons-lang-decimal-precision/target.json",
+        "sha256": "1c7d45fed0fd5a08fbf32e541e5b9a79a3304fa3f876b32b9dbce41c18c069f1"
+      },
+      "method": "Unchanged strict native task with registered bounds.",
+      "measurement": {
+        "job": "20261215-093430-backlog-23-stage2-g02-123faeb0",
+        "summary": "verification/experiments/proof-backlog-stages-2-3/runs/G02/summary.json",
+        "sha256": "5753a8bfcdf8516157b6210a115a5cd9d29a5c936c3d5b90f482e59bd906530b",
+        "firstBlocker": null,
+        "obligations": [
+          {
+            "id": "precise-parent",
+            "attempted": true,
+            "status": "refuted",
+            "firstBlocker": null,
+            "control": false,
+            "inputsKey": "e855fda9fcc17a830c8deec0e2d960a03ce125118baf9ad324d61edb4944be94",
+            "receipt": "precise-parent/20261215T095123Z-70235234/result.json",
+            "sha256": "f75332dd61793b99bb6a35e4465fe4f2ade3bec08ce31d55af9e5b940ab44170",
+            "execution": "20261215T095123Z-70235234",
+            "binding": "53afae76c5339d8ff75af4c2dd281ce00b5d4e71f84923bf73c17b435a9b3ea9",
+            "checkerSeconds": 0.042,
+            "sides": [
+              "parent"
+            ],
+            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+            "models": [
+              [
+                {
+                  "name": "code",
+                  "type": "int",
+                  "value": 0
+                }
+              ]
+            ]
+          },
+          {
+            "id": "precise-landed",
+            "attempted": true,
+            "status": "established",
+            "firstBlocker": null,
+            "control": false,
+            "inputsKey": "dcf5a58b6175d0961b699bf60c8fee321de0c9d76faa337108ecdd9cec17db26",
+            "receipt": "precise-landed/20261215T095126Z-32060433/result.json",
+            "sha256": "9e7d909b92fa78877e7f297c487f996404d3f3b44d3f8203e0da60ee034627e1",
+            "execution": "20261215T095126Z-32060433",
+            "binding": "c5df37330fb9f3c57ae9471bfd4f447016fc8ce94e634b33da81b39cbb877d8b",
+            "checkerSeconds": 0.082,
+            "sides": [
+              "landed"
+            ],
+            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS"
+          },
+          {
+            "id": "preserved-parent",
+            "attempted": true,
+            "status": "established",
+            "firstBlocker": null,
+            "control": false,
+            "inputsKey": "4ff77e0aecd916d7aac6d6b8a28f60b0830bbb1babb9aa31ccb4660565c93eb2",
+            "receipt": "preserved-parent/20261215T095128Z-8e856bba/result.json",
+            "sha256": "ddb497373047bbeccb3e91b3ae0f44e31778e50e7286a7208e6883ab29ec6e06",
+            "execution": "20261215T095128Z-8e856bba",
+            "binding": "313b45d9db1420508f7a8d98b2e67786dd5d8b9450b99fbc32766ed6699978f2",
+            "checkerSeconds": 0.041,
+            "sides": [
+              "parent"
+            ],
+            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS"
+          },
+          {
+            "id": "preserved-landed",
+            "attempted": true,
+            "status": "established",
+            "firstBlocker": null,
+            "control": false,
+            "inputsKey": "ea31181393453da846102602acf26fdbac4f2721deff1a92b267028ec5d70447",
+            "receipt": "preserved-landed/20261215T095128Z-efab5cbf/result.json",
+            "sha256": "02551252813ec44db1ad2a20f78ea84c5d783655c6bf6efe2244354459ff6aa1",
+            "execution": "20261215T095128Z-efab5cbf",
+            "binding": "c135994eb587b468028bf3a7d03b655d51d1034607137c160218da6e01ae8afa",
+            "checkerSeconds": 0.051,
+            "sides": [
+              "landed"
+            ],
+            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS"
+          }
+        ]
+      },
+      "scope": "Three literal selectors. Exact coefficients at scale 18, Float raw bits, Integer and malformed-input preservation.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
+      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-g02-123faeb0"
     },
     {
       "id": "G03",
@@ -2308,7 +2572,84 @@
           "path": "examples/650-reference-array-atomics/claims/weak.json",
           "sha256": "cbf70bb40e9734e63e4cc42527f2c67babd218b993ed3fb20b0ca48afd68c8cf"
         }
-      ]
+      ],
+      "registration": {
+        "path": "examples/650-reference-array-atomics/target.json",
+        "sha256": "0d8fda3e7fb2f9d396320374933cb81556a35e14885884b6932ad10272358d61"
+      },
+      "method": "Unchanged strict native task with registered bounds.",
+      "measurement": {
+        "job": "20261215-093430-backlog-23-stage2-g03-19e328e5",
+        "summary": "verification/experiments/proof-backlog-stages-2-3/runs/G03/summary.json",
+        "sha256": "be322c93699aa84ac91888310d960aa2c75c7e23fa0f56877f99144f30d2926b",
+        "firstBlocker": null,
+        "obligations": [
+          {
+            "id": "cells",
+            "attempted": true,
+            "status": "established",
+            "firstBlocker": null,
+            "control": false,
+            "inputsKey": "89d3929c4c6fdbaec3f04f7c0112d0abfb48d8679a6910508578a138cc651d83",
+            "receipt": "cells/20261215T095125Z-6b0b53a0/result.json",
+            "sha256": "369debf4f941251a49b3c0fdf4528eb49a8c3ac3ccbb10fdbca31ee3f90b05a2",
+            "execution": "20261215T095125Z-6b0b53a0",
+            "binding": "65c847d0f0226aed3edf934357a5ca4d8413d950f6f95e41f3eef5ed13d860f0",
+            "checkerSeconds": 0.043,
+            "sides": [
+              "original"
+            ],
+            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS"
+          },
+          {
+            "id": "wrong-array",
+            "attempted": true,
+            "status": "refuted",
+            "firstBlocker": null,
+            "control": true,
+            "inputsKey": "dd6b6c74b97f77d4101365df98b37b7cc6ad3b4672400e784fa4521eabda2b7f",
+            "receipt": "wrong-array/20261215T095127Z-7571ed65/result.json",
+            "sha256": "cecf33e0bfe1208adb0a1608cf557beb57cd725e33899212a664bd0488c4ebc4",
+            "execution": "20261215T095127Z-7571ed65",
+            "binding": "b7c6c540b02708d40b9e1c556fe068ed4f9bef8936e39dca3ee7226fb0c0dd91",
+            "checkerSeconds": 0.061,
+            "sides": [
+              "redirected"
+            ],
+            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+            "models": [
+              [
+                {
+                  "name": "code",
+                  "type": "int",
+                  "value": 4
+                }
+              ]
+            ]
+          },
+          {
+            "id": "weak",
+            "attempted": true,
+            "status": "unresolved",
+            "firstBlocker": "outside the fragment: unsupported reference-array VarHandle access weakCompareAndSet([Ljava/lang/Object;ILjava/lang/Void;Larrayops/Cells$Marker;)Z at arrayops/Cells.weakControl bytecode 18",
+            "control": true,
+            "inputsKey": "12dd48b4ed4d383dd0a9d5617cfac7e3405582b8705df11069f527373df9e725",
+            "receipt": "weak/20261215T095130Z-067fa244/result.json",
+            "sha256": "d619e8d66e1d3ef69293dcaec1976ec8ca11cfe5b36c74dddcdc7400783589c6",
+            "execution": "20261215T095130Z-067fa244",
+            "binding": "0e1d08076278c98caad6969cff91beac6fbbc53b9aee98eb1af51dd366d9c7e1",
+            "checkerSeconds": 0.021,
+            "sides": [
+              "original"
+            ],
+            "jdk": "openjdk version \"21.0.13\" 2026-10-20 LTS"
+          }
+        ]
+      },
+      "scope": "All 14 original selectors. Wrong-array control at 4, with the weak operation explicitly outside the fragment.",
+      "retry": "Keep the refusal unless weak-CAS semantics account for spurious failure. Never infer a strong success.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
+      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-g03-19e328e5"
     },
     {
       "id": "G04",
@@ -2644,7 +2985,49 @@
           "path": "examples/337-jdk-range-fill-alias/claims/frame-8.json",
           "sha256": "87bde18ee7529cbee8779bad9665cd1bfd0082936524c61a4e8e1cfd3e8d6079"
         }
-      ]
+      ],
+      "registration": {
+        "path": "examples/337-jdk-range-fill-alias/target.json",
+        "sha256": "77714fe1e60a858b2668bead26d145f9c612017e1a52f30038541bd7c09b05f1"
+      },
+      "method": "Native array obligations with pinned Z3 and formula comparison.",
+      "priorGate": "verification/experiments/jvmcontract-20/z3",
+      "measurement": {
+        "job": "20261215-093430-backlog-23-stage2-g04-f0ba49c8",
+        "summary": "verification/experiments/proof-backlog-stages-2-3/runs/G04/summary.json",
+        "sha256": "b83d4914249981c1ed8dc218f4e7ebef8a583c1fedbd6457a9b09dc0ef045291",
+        "firstBlocker": null,
+        "obligations": [
+          {
+            "id": "fill-any-length",
+            "status": "established",
+            "attempted": true,
+            "control": false,
+            "firstBlocker": null,
+            "certificateSha256": "ce49d79dfbd492a195bbe30e72a25877fdfb2e6997d63f2245c6d03c96824819"
+          },
+          {
+            "id": "caller-any-length",
+            "status": "established",
+            "attempted": true,
+            "control": false,
+            "firstBlocker": null,
+            "certificateSha256": "84c2bc9cfe602bcde8564670bbfc72807ec962c815156665687d9d89cc36eff7"
+          },
+          {
+            "id": "caller-extra-any-length",
+            "status": "unresolved",
+            "attempted": true,
+            "control": true,
+            "firstBlocker": "SAT instead of UNSAT for caller read follows from the proved frame",
+            "certificateSha256": "d99835a0d93b55cf99cadb7030385b1095da11771618649f7b771404ba6f572d"
+          }
+        ]
+      },
+      "scope": "Three separate induction registrations. A failed solver obligation is not a Java refutation.",
+      "retry": "An independently justified stronger frame for the extra write, or a new appropriate statement. Preserve the historical SAT answer.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
+      "inspect": "python3 jobs/pipeline.py view 20261215-093430-backlog-23-stage2-g04-f0ba49c8"
     },
     {
       "id": "S01",
@@ -2944,7 +3327,14 @@
           "path": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/handoff.json",
           "sha256": "42e12533c43c4839811549b8f5084effc09c2511e424553013557fccbb370555"
         }
-      ]
+      ],
+      "projectAssessment": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/assessments/backlog-s01-v1",
+      "registration": {
+        "path": "verification/experiments/proof-backlog-stages-2-3/quantified/S01/registration.json",
+        "sha256": "c36bcd1c9ecec3aa489bba4c8e6fe991272784a14a792dd3a20f94059d7e4131"
+      },
+      "method": "New quantified child. The original histories keep their earlier grades.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     },
     {
       "id": "S02",
@@ -3233,7 +3623,14 @@
           "path": "verification/projects/apache/commons-collections/704/b219ccbe7b95250abd3ba3143edf340b7fad1943-6171ecbb1dc89f3e2d3bae659b6364995fbc6027/handoff.json",
           "sha256": "e9fc29d85dd32601e81e58a01705844a29c2ada28e5ab585bc6657c0e66d1c3d"
         }
-      ]
+      ],
+      "projectAssessment": "verification/projects/apache/commons-collections/704/b219ccbe7b95250abd3ba3143edf340b7fad1943-6171ecbb1dc89f3e2d3bae659b6364995fbc6027/assessments/backlog-s02-v1",
+      "registration": {
+        "path": "verification/experiments/proof-backlog-stages-2-3/quantified/S02/registration.json",
+        "sha256": "7be15910b0e514c990e761b69bd269d798e29a0e2d7a61e0c5f308546662378b"
+      },
+      "method": "New quantified child. The original histories keep their earlier grades.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     },
     {
       "id": "S03",
@@ -3522,7 +3919,14 @@
           "path": "verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/handoff.json",
           "sha256": "65ab8474099481569bcb9c19d54c55401297c3728e647f4fdc5b60042c9ffcb6"
         }
-      ]
+      ],
+      "projectAssessment": "verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/assessments/backlog-s03-v1",
+      "registration": {
+        "path": "verification/experiments/proof-backlog-stages-2-3/quantified/S03/registration.json",
+        "sha256": "87875d7b5c01f92954b2d419e09fd78e63d456d1c7699967bf4ad36d13acce61"
+      },
+      "method": "New quantified child. The original histories keep their earlier grades.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     },
     {
       "id": "S04",
@@ -3551,7 +3955,9 @@
           "sha256": "2383918d345baac9c71fd6e3d94a269d3b51aa01d46c547b029fa5fe668398a4"
         },
         "testsBothSides": null,
-        "limit": "2026-11-26 shell builds verified by digest only. No setup job or offline build receipt."
+        "limit": "2026-11-26 shell builds verified by digest only. No setup job or offline build receipt.",
+        "isolatedJob": "20261215-094000-backlog-23-numbered-s04-numbered-inputs-8facaa81",
+        "isolatedReceipt": "verification/readiness/receipts/2bddf06ef6f454abdb64c225eb72d9aa8558c2d2acd4f89c9eb76d51be2f3a64.json"
       },
       "historical": [
         {
@@ -3870,7 +4276,13 @@
           "path": "examples/541-fastutil-list-copy/observations.json",
           "sha256": "75508d5d9ccccade7f361577b702f221d08ba069ac816570b6b153aaad1cb321"
         }
-      ]
+      ],
+      "registration": {
+        "path": "verification/experiments/proof-backlog-stages-2-3/quantified/S04/registration.json",
+        "sha256": "5feb786264c5497cd40b1a985a8d2677522a9e8288711fcc6a9cf748a532b58b"
+      },
+      "method": "New quantified child. The original histories keep their earlier grades.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     },
     {
       "id": "S05",
@@ -3899,7 +4311,9 @@
           "sha256": "c4f5ec62c327850a06ed49978775a6e998fd5549c36833ee0ce53712405d4693"
         },
         "testsBothSides": null,
-        "limit": "2026-11-26 shell builds verified by digest only. No setup job or offline build receipt."
+        "limit": "2026-11-26 shell builds verified by digest only. No setup job or offline build receipt.",
+        "isolatedJob": "20261215-094000-backlog-23-numbered-s05-numbered-inputs-b60f93e9",
+        "isolatedReceipt": "verification/readiness/receipts/f5f891a69a7ac1451840ea829c7f24f4ccecae9a79c2a446fdcd9b0050d5c0aa.json"
       },
       "historical": [
         {
@@ -4207,7 +4621,13 @@
           "path": "examples/542-guava-minimum-rotation/observations.json",
           "sha256": "1179610c0b698179638a2fc04b6bd7c0297a64c0092a3964a2809411c0c7b365"
         }
-      ]
+      ],
+      "registration": {
+        "path": "verification/experiments/proof-backlog-stages-2-3/quantified/S05/registration.json",
+        "sha256": "8ed1b2bcd483016c512753de879979a6dadb3849305662ebea7dc82e73d8efdd"
+      },
+      "method": "New quantified child. The original histories keep their earlier grades.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     },
     {
       "id": "S06",
@@ -4236,7 +4656,9 @@
           "sha256": "452f50fbe103f07e42a9e90ee40224075fe0b47f5d94984f63a2c605696eccb3"
         },
         "testsBothSides": null,
-        "limit": "2026-11-26 shell builds verified by digest only. No setup job or offline build receipt."
+        "limit": "2026-11-26 shell builds verified by digest only. No setup job or offline build receipt.",
+        "isolatedJob": "20261215-094000-backlog-23-numbered-s06-numbered-inputs-ed0f48b4",
+        "isolatedReceipt": "verification/readiness/receipts/141827f06059125f5e81736e76b0a182f7326a5403fa0f6334d279ab50b93045.json"
       },
       "historical": [
         {
@@ -4631,7 +5053,13 @@
           "path": "examples/551-fastutil-overwrite-cursor/observations.json",
           "sha256": "90ac738454306111dad4f2feab46b6f875cbed06de40883f72d10ecc769dfdb5"
         }
-      ]
+      ],
+      "registration": {
+        "path": "verification/experiments/proof-backlog-stages-2-3/quantified/S06/registration.json",
+        "sha256": "e6ccfe5c8e5532f0643e497d21ec9d91d090c3882032b33bdcc153bac077140a"
+      },
+      "method": "New quantified child. The original histories keep their earlier grades.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     },
     {
       "id": "S07",
@@ -4660,7 +5088,9 @@
           "sha256": "e05a2b330bc5218c494351d13e733e5d797df8e60e9c70b434830a071a3beda2"
         },
         "testsBothSides": null,
-        "limit": "2026-11-26 shell builds verified by digest only. No setup job or offline build receipt."
+        "limit": "2026-11-26 shell builds verified by digest only. No setup job or offline build receipt.",
+        "isolatedJob": "20261215-094000-backlog-23-numbered-s07-numbered-inputs-2dccb751",
+        "isolatedReceipt": "verification/readiness/receipts/354c39cc9dc1938345b30144e0ec1088d5232c7aef783f2a2ba37f5d93ee491e.json"
       },
       "historical": [
         {
@@ -5076,7 +5506,13 @@
           "path": "examples/549-commons-bounded-reader-skip/observations.json",
           "sha256": "808a9342e8d8b677d4d0e495f776282d63203511d14485c5447d73bb071c72b9"
         }
-      ]
+      ],
+      "registration": {
+        "path": "verification/experiments/proof-backlog-stages-2-3/quantified/S07/registration.json",
+        "sha256": "b1c4affa3279f4243ea309a2ec39deb76cab4d4c92fb2ddb6e2bd25708e668ba"
+      },
+      "method": "New quantified child. The original histories keep their earlier grades.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     },
     {
       "id": "S08",
@@ -5376,7 +5812,14 @@
           "path": "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/handoff.json",
           "sha256": "6521c424dfa38435f3de9a0504ce3e4eccb6eec63ef387093e42911521fde9aa"
         }
-      ]
+      ],
+      "projectAssessment": "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1",
+      "registration": {
+        "path": "verification/experiments/proof-backlog-stages-2-3/quantified/S08/registration.json",
+        "sha256": "f729643342afeb8f9e5a0c19a790a27c3c976774d0de918002452a8208385dfe"
+      },
+      "method": "New quantified child. The original histories keep their earlier grades.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     },
     {
       "id": "S09",
@@ -5654,7 +6097,14 @@
           "path": "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/handoff.json",
           "sha256": "8a39d41c83d216ece822563013527efd60fad5ee8a7198050ee6773bc18aa44e"
         }
-      ]
+      ],
+      "projectAssessment": "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1",
+      "registration": {
+        "path": "verification/experiments/proof-backlog-stages-2-3/quantified/S09/registration.json",
+        "sha256": "40c7f5ee8864883590a281c03283ddf44a74c835ada228587761fa3edfe40fce"
+      },
+      "method": "New quantified child. The original histories keep their earlier grades.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     },
     {
       "id": "S10",
@@ -5974,7 +6424,14 @@
           "path": "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/handoff.json",
           "sha256": "79fc09d8f11191c655165ba67f036fe62cf07d85e53ecd885dc3a0b42a794bce"
         }
-      ]
+      ],
+      "projectAssessment": "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1",
+      "registration": {
+        "path": "verification/experiments/proof-backlog-stages-2-3/quantified/S10/registration.json",
+        "sha256": "d9fcaf7b37157553ded6dd8756d7bd751d175ba6d12a6eec2e762217cf6f3dbb"
+      },
+      "method": "New quantified child. The original histories keep their earlier grades.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     },
     {
       "id": "S11",
@@ -6350,7 +6807,14 @@
           "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/handoff.json",
           "sha256": "c29aca037bd3a912251016849329a7c02b5731cb4c48a129a929f404c9d4c28d"
         }
-      ]
+      ],
+      "projectAssessment": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1",
+      "registration": {
+        "path": "verification/experiments/proof-backlog-stages-2-3/quantified/S11/registration.json",
+        "sha256": "0cedc94d3baeeb6d5a1610d2d5a8370799d314e38cf7baafc29371bae22fac3b"
+      },
+      "method": "New quantified child. The original histories keep their earlier grades.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     },
     {
       "id": "S12",
@@ -6590,7 +7054,746 @@
           "path": "verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/handoff.json",
           "sha256": "18f6b89b6465e7d44fc5c96cb03f879c49762c8f24ae55b474f812eca2ef3ab5"
         }
-      ]
+      ],
+      "projectAssessment": "verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/assessments/backlog-s12-v1",
+      "registration": {
+        "path": "verification/experiments/proof-backlog-stages-2-3/quantified/S12/registration.json",
+        "sha256": "ebb5f815e82cd1d869e0c3e5c28923436b701e9437cf2cc8baf7fbeb4ae144a9"
+      },
+      "method": "New quantified child. The original histories keep their earlier grades.",
+      "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py"
     }
-  ]
+  ],
+  "frozen": "3527a6733445e4f6c62f1bf5de8f728e0b881b6b",
+  "supplementalSetup": "verification/setups/backlog-23-numbered/request.json",
+  "jobs": {
+    "20261215-092500-backlog-23-product-release-8d4f112d": {
+      "job": "20261215-092500-backlog-23-product-release-8d4f112d",
+      "canonicalCommit": "0758240e9fb7ce5da0e409185299eed1f8407621",
+      "receiptSha256": "db7edc7f57da996ce99abde4729420ef3537cdd7421c3ba3cd2cc9fc19009129",
+      "path": "verification/results/2026/12/15/20261215-092500-backlog-23-product-release-8d4f112d",
+      "batch": "backlog-23-product",
+      "row": "release",
+      "source": "f4e1a8e005ac8e49a1faf6e03b85444c31caa955",
+      "status": "failed",
+      "specification": "verification/jobs/2026/12/15/20261215-092500-backlog-23-product-release-8d4f112d.json",
+      "limits": {
+        "cpus": 3.0,
+        "memoryLimitBytes": 8053063680,
+        "timeoutSeconds": 720.0
+      },
+      "runner": {
+        "digest": "e9ab8751f065d2e9ae14b2ab71ddb422f205a030bb0484d2b20c770b247d494c",
+        "commit": "78c09662c45e02981a3c5e54c8b711a1e2721fdc",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 293.0,
+      "preparation": 291.8,
+      "steps": {
+        "peakMemoryBytes": 3936256,
+        "wallSeconds": 0.2,
+        "cpuSeconds": 0.0,
+        "memoryOfEstimate": 0.0,
+        "durationOfEstimate": 0.0
+      },
+      "attention": [
+        "step 1 (Fingerprint release toolchain) exited 1, expected 0"
+      ],
+      "start": "2026-12-15T09:29:57+00:00",
+      "end": "2026-12-15T09:34:50+00:00",
+      "firstBlocker": "Missing declared Z3 reader in isolated home after successful compiler step.",
+      "outputs": {}
+    },
+    "20261215-094000-backlog-23-numbered-pin-181cb0e2": {
+      "job": "20261215-094000-backlog-23-numbered-pin-181cb0e2",
+      "canonicalCommit": "5ddd1601dd06b437d4b44860cba6082f28454cdb",
+      "receiptSha256": "50d128fd39397d2038bfe32de8543ed4a104d779a82e27428645e765feb9f607",
+      "path": "verification/results/2026/12/15/20261215-094000-backlog-23-numbered-pin-181cb0e2",
+      "batch": "backlog-23-numbered-pin",
+      "row": "pin",
+      "source": "a046e77dc5c0e3c9ab333d023681938dbf9b63f8",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-094000-backlog-23-numbered-pin-181cb0e2.json",
+      "limits": {
+        "cpus": 1.0,
+        "memoryLimitBytes": 5368709120,
+        "timeoutSeconds": 2700.0
+      },
+      "runner": {
+        "digest": "e9ab8751f065d2e9ae14b2ab71ddb422f205a030bb0484d2b20c770b247d494c",
+        "commit": "0758240e9fb7ce5da0e409185299eed1f8407621",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 77.0,
+      "preparation": 18.0,
+      "steps": {
+        "peakMemoryBytes": 2196045824,
+        "wallSeconds": 59.7,
+        "cpuSeconds": 34.8,
+        "memoryOfEstimate": 1.02,
+        "durationOfEstimate": 0.2
+      },
+      "attention": [
+        "step 1 (pin) was held back 3m03s by its 1-CPU quota in 59.7s: it would run faster with more CPUs (a JVM needs 2)"
+      ],
+      "start": "2026-12-15T09:47:28+00:00",
+      "end": "2026-12-15T09:48:45+00:00",
+      "outputs": {},
+      "firstBlocker": "Pin passed, but lock validation rejected how=unshallowed on four mirrors."
+    },
+    "20261215-094000-backlog-23-numbered-pin-579a04c7": {
+      "job": "20261215-094000-backlog-23-numbered-pin-579a04c7",
+      "canonicalCommit": "bee5915a177c7fa4031ec335a23fdd6da040c6cc",
+      "receiptSha256": "a89503af454e8b5674c33caab19daab7121d3a866c0e79e2d1f4486bc2bdeebd",
+      "path": "verification/results/2026/12/15/20261215-094000-backlog-23-numbered-pin-579a04c7",
+      "batch": "backlog-23-numbered-pin",
+      "row": "pin",
+      "source": "b58c77e343c12a916ad361d636d064b8ddc2e1b0",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-094000-backlog-23-numbered-pin-579a04c7.json",
+      "limits": {
+        "cpus": 1.0,
+        "memoryLimitBytes": 5368709120,
+        "timeoutSeconds": 2700.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "5ddd1601dd06b437d4b44860cba6082f28454cdb",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 36.0,
+      "preparation": 32.0,
+      "steps": {
+        "peakMemoryBytes": 1511387136,
+        "wallSeconds": 3.9,
+        "cpuSeconds": 2.8,
+        "memoryOfEstimate": 0.7,
+        "durationOfEstimate": 0.01
+      },
+      "attention": [
+        "1 output(s) changed in the working copy since the job's commit and were not applied (kept under outputs/): rerun the job on the newer commit"
+      ],
+      "start": "2026-12-15T09:59:09+00:00",
+      "end": "2026-12-15T09:59:45+00:00",
+      "outputs": {},
+      "retryOf": "20261215-094000-backlog-23-numbered-pin-181cb0e2",
+      "delta": "Both Spring Core release commits, completed mirrors. The immutable pin snapshot supplied the lock."
+    },
+    "20261215-094200-backlog-23-solver-release-9ed6960d": {
+      "job": "20261215-094200-backlog-23-solver-release-9ed6960d",
+      "canonicalCommit": "bee5915a177c7fa4031ec335a23fdd6da040c6cc",
+      "receiptSha256": "ef83335deebd292c51a4db3ffc2cd95aba443c6e59e05156d192d23619b789c6",
+      "path": "verification/results/2026/12/15/20261215-094200-backlog-23-solver-release-9ed6960d",
+      "batch": "backlog-23-solver",
+      "row": "release",
+      "source": "81e63b1395d6c1641a6ba41904b640da04853398",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-094200-backlog-23-solver-release-9ed6960d.json",
+      "limits": {
+        "cpus": 3.0,
+        "memoryLimitBytes": 8053063680,
+        "timeoutSeconds": 720.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "5ddd1601dd06b437d4b44860cba6082f28454cdb",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 34.0,
+      "preparation": 32.6,
+      "steps": {
+        "peakMemoryBytes": 23838720,
+        "wallSeconds": 0.4,
+        "cpuSeconds": 0.1,
+        "memoryOfEstimate": 0.0,
+        "durationOfEstimate": 0.0
+      },
+      "attention": [],
+      "start": "2026-12-15T09:59:09+00:00",
+      "end": "2026-12-15T09:59:43+00:00",
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/checked-product.txt": "1400d3c1a50a6f30ec276f4b2b48d7c1ab03e3d07a31f8108ab2e9d1e57b90e8"
+      },
+      "retryOf": "20261215-092500-backlog-23-product-release-8d4f112d",
+      "delta": "Declare the existing offline solver readiness, same executable."
+    },
+    "20261215-093430-backlog-23-stage2-r01-5eb0d8fc": {
+      "job": "20261215-093430-backlog-23-stage2-r01-5eb0d8fc",
+      "canonicalCommit": "729dc7779b27899a5986474da7e1418ac51566d5",
+      "receiptSha256": "d5b282b0784484877823abeecf54b66cc72162d8b6827fc135e3e9adf23a9e1d",
+      "path": "verification/results/2026/12/15/20261215-093430-backlog-23-stage2-r01-5eb0d8fc",
+      "batch": "backlog-23-stage2",
+      "row": "R01",
+      "source": "81e63b1395d6c1641a6ba41904b640da04853398",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-093430-backlog-23-stage2-r01-5eb0d8fc.json",
+      "limits": {
+        "cpus": 2.0,
+        "memoryLimitBytes": 8053063680,
+        "timeoutSeconds": 1560.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "5ddd1601dd06b437d4b44860cba6082f28454cdb",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 62.0,
+      "preparation": 58.0,
+      "steps": {
+        "peakMemoryBytes": 120643584,
+        "wallSeconds": 2.5,
+        "cpuSeconds": 3.2,
+        "memoryOfEstimate": 0.02,
+        "durationOfEstimate": 0.01
+      },
+      "attention": [],
+      "start": "2026-12-15T09:50:27+00:00",
+      "end": "2026-12-15T09:51:29+00:00",
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/runs/R01/summary.json": "698fec756d03c4c14e21058ce1b36032ce1c08b0888a4726d70ca499ebb9a027"
+      },
+      "measurements": [
+        "R01"
+      ]
+    },
+    "20261215-093430-backlog-23-stage2-r02-d06ceb6c": {
+      "job": "20261215-093430-backlog-23-stage2-r02-d06ceb6c",
+      "canonicalCommit": "729dc7779b27899a5986474da7e1418ac51566d5",
+      "receiptSha256": "830dd2885b19c88ac75324055b7bbc69a387d54747e2be1634efe5df86e406bc",
+      "path": "verification/results/2026/12/15/20261215-093430-backlog-23-stage2-r02-d06ceb6c",
+      "batch": "backlog-23-stage2",
+      "row": "R02",
+      "source": "81e63b1395d6c1641a6ba41904b640da04853398",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-093430-backlog-23-stage2-r02-d06ceb6c.json",
+      "limits": {
+        "cpus": 2.0,
+        "memoryLimitBytes": 8053063680,
+        "timeoutSeconds": 1560.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "5ddd1601dd06b437d4b44860cba6082f28454cdb",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 60.0,
+      "preparation": 57.8,
+      "steps": {
+        "peakMemoryBytes": 97091584,
+        "wallSeconds": 1.6,
+        "cpuSeconds": 2.0,
+        "memoryOfEstimate": 0.02,
+        "durationOfEstimate": 0.01
+      },
+      "attention": [],
+      "start": "2026-12-15T09:50:27+00:00",
+      "end": "2026-12-15T09:51:27+00:00",
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/runs/R02/summary.json": "e39c81107dcf1ed5905b6b28516a0841d4a7e8e92f68891b5893ae3dd00bded2"
+      },
+      "measurements": [
+        "R02"
+      ]
+    },
+    "20261215-093430-backlog-23-stage2-r05-89846966": {
+      "job": "20261215-093430-backlog-23-stage2-r05-89846966",
+      "canonicalCommit": "bee5915a177c7fa4031ec335a23fdd6da040c6cc",
+      "receiptSha256": "912c4d2cbefa72ce34160473034a794b2e2367f8bfefce0e3c4c144df20b7e31",
+      "path": "verification/results/2026/12/15/20261215-093430-backlog-23-stage2-r05-89846966",
+      "batch": "backlog-23-stage2",
+      "row": "R05",
+      "source": "81e63b1395d6c1641a6ba41904b640da04853398",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-093430-backlog-23-stage2-r05-89846966.json",
+      "limits": {
+        "cpus": 2.0,
+        "memoryLimitBytes": 8053063680,
+        "timeoutSeconds": 1560.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "5ddd1601dd06b437d4b44860cba6082f28454cdb",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 71.0,
+      "preparation": 33.2,
+      "steps": {
+        "peakMemoryBytes": 659742720,
+        "wallSeconds": 37.0,
+        "cpuSeconds": 38.3,
+        "memoryOfEstimate": 0.12,
+        "durationOfEstimate": 0.12
+      },
+      "attention": [],
+      "start": "2026-12-15T09:59:09+00:00",
+      "end": "2026-12-15T10:00:20+00:00",
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/runs/R05/eof-separate/20261215T095943Z-7186d532/records/execution.json": "b8945f1a49d2fd2b295f96fc7ac436f9eb25cb762f559945d993e985b63e2d0a",
+        "verification/experiments/proof-backlog-stages-2-3/runs/R05/summary.json": "2a8880ab1b088180d22dce573795911166e0c6b5101471ef4cd359be3d5d28a0"
+      },
+      "measurements": [
+        "R05"
+      ]
+    },
+    "20261215-093430-backlog-23-stage2-g02-123faeb0": {
+      "job": "20261215-093430-backlog-23-stage2-g02-123faeb0",
+      "canonicalCommit": "729dc7779b27899a5986474da7e1418ac51566d5",
+      "receiptSha256": "b9796fa991e022f75b0b6868b803a91fcf72cb0f803d2c775bd5649e75abdaa3",
+      "path": "verification/results/2026/12/15/20261215-093430-backlog-23-stage2-g02-123faeb0",
+      "batch": "backlog-23-stage2",
+      "row": "G02",
+      "source": "81e63b1395d6c1641a6ba41904b640da04853398",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-093430-backlog-23-stage2-g02-123faeb0.json",
+      "limits": {
+        "cpus": 2.0,
+        "memoryLimitBytes": 8053063680,
+        "timeoutSeconds": 1560.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "5ddd1601dd06b437d4b44860cba6082f28454cdb",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 63.0,
+      "preparation": 54.9,
+      "steps": {
+        "peakMemoryBytes": 175341568,
+        "wallSeconds": 6.6,
+        "cpuSeconds": 9.6,
+        "memoryOfEstimate": 0.03,
+        "durationOfEstimate": 0.02
+      },
+      "attention": [],
+      "start": "2026-12-15T09:50:27+00:00",
+      "end": "2026-12-15T09:51:30+00:00",
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/runs/G02/precise-landed/20261215T095126Z-32060433/records/execution.json": "be585019111b6d50595d9642276e551f2564958c4e1a34f12ebb4935f8c95bb9",
+        "verification/experiments/proof-backlog-stages-2-3/runs/G02/precise-parent/20261215T095123Z-70235234/records/execution.json": "1f95aa7870f747cc9c03a6dddf20c5af65df31f4f1d6c49f885fdf8ec0a0873e",
+        "verification/experiments/proof-backlog-stages-2-3/runs/G02/preserved-landed/20261215T095128Z-efab5cbf/records/execution.json": "a21778a3b9f81b327f32ab003b4b4eff5943638ab51ada6c0fdadb7240b2a237",
+        "verification/experiments/proof-backlog-stages-2-3/runs/G02/preserved-parent/20261215T095128Z-8e856bba/records/execution.json": "f1adf353cf70ceeccacd71215491af41d4caab946645c4b5c55bbcd404211a89",
+        "verification/experiments/proof-backlog-stages-2-3/runs/G02/summary.json": "5753a8bfcdf8516157b6210a115a5cd9d29a5c936c3d5b90f482e59bd906530b"
+      },
+      "measurements": [
+        "G02"
+      ]
+    },
+    "20261215-093430-backlog-23-stage2-g03-19e328e5": {
+      "job": "20261215-093430-backlog-23-stage2-g03-19e328e5",
+      "canonicalCommit": "729dc7779b27899a5986474da7e1418ac51566d5",
+      "receiptSha256": "3d69e501764de408ff21ef1adfbade3a6d441aa5c47394d7e6f14614204bb7ae",
+      "path": "verification/results/2026/12/15/20261215-093430-backlog-23-stage2-g03-19e328e5",
+      "batch": "backlog-23-stage2",
+      "row": "G03",
+      "source": "81e63b1395d6c1641a6ba41904b640da04853398",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-093430-backlog-23-stage2-g03-19e328e5.json",
+      "limits": {
+        "cpus": 2.0,
+        "memoryLimitBytes": 8053063680,
+        "timeoutSeconds": 1560.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "5ddd1601dd06b437d4b44860cba6082f28454cdb",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 65.0,
+      "preparation": 57.1,
+      "steps": {
+        "peakMemoryBytes": 142966784,
+        "wallSeconds": 6.8,
+        "cpuSeconds": 11.0,
+        "memoryOfEstimate": 0.03,
+        "durationOfEstimate": 0.02
+      },
+      "attention": [],
+      "start": "2026-12-15T09:50:27+00:00",
+      "end": "2026-12-15T09:51:32+00:00",
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/runs/G03/cells/20261215T095125Z-6b0b53a0/records/execution.json": "b783bef89705f3d30b1dcdb6c2bcb97aef832b113a2b98f3cdd871738ee8c0cd",
+        "verification/experiments/proof-backlog-stages-2-3/runs/G03/summary.json": "be322c93699aa84ac91888310d960aa2c75c7e23fa0f56877f99144f30d2926b",
+        "verification/experiments/proof-backlog-stages-2-3/runs/G03/weak/20261215T095130Z-067fa244/records/execution.json": "9dcfdfc4b1d69b05c53b2616e5e98453a3a8be36b88e887ade37967be199579d",
+        "verification/experiments/proof-backlog-stages-2-3/runs/G03/wrong-array/20261215T095127Z-7571ed65/records/execution.json": "430d2e9f6b2b624b5ccb67bc5999d8e0ce1c98fc87ddacd837ef6e56c783a1f5"
+      },
+      "measurements": [
+        "G03"
+      ]
+    },
+    "20261215-093430-backlog-23-stage2-g04-f0ba49c8": {
+      "job": "20261215-093430-backlog-23-stage2-g04-f0ba49c8",
+      "canonicalCommit": "729dc7779b27899a5986474da7e1418ac51566d5",
+      "receiptSha256": "7cc81e5f04aa098fa6d572dbb6b107353b2fca639b5c0b70da92e431ce977fbe",
+      "path": "verification/results/2026/12/15/20261215-093430-backlog-23-stage2-g04-f0ba49c8",
+      "batch": "backlog-23-stage2",
+      "row": "G04",
+      "source": "81e63b1395d6c1641a6ba41904b640da04853398",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-093430-backlog-23-stage2-g04-f0ba49c8.json",
+      "limits": {
+        "cpus": 2.0,
+        "memoryLimitBytes": 8053063680,
+        "timeoutSeconds": 1560.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "5ddd1601dd06b437d4b44860cba6082f28454cdb",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 64.0,
+      "preparation": 56.9,
+      "steps": {
+        "peakMemoryBytes": 177041408,
+        "wallSeconds": 6.5,
+        "cpuSeconds": 9.6,
+        "memoryOfEstimate": 0.03,
+        "durationOfEstimate": 0.02
+      },
+      "attention": [],
+      "start": "2026-12-15T09:50:27+00:00",
+      "end": "2026-12-15T09:51:31+00:00",
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/runs/G04/summary.json": "b83d4914249981c1ed8dc218f4e7ebef8a583c1fedbd6457a9b09dc0ef045291"
+      },
+      "measurements": [
+        "G04"
+      ]
+    },
+    "20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7": {
+      "job": "20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7",
+      "canonicalCommit": "80633d5141b0fe487ceb3e0addf1ae61ceb96884",
+      "receiptSha256": "9de7ce105b6eb831bfdac0ebc9dca60ef2ae93f749382102c11866c1c192235e",
+      "path": "verification/results/2026/12/15/20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7",
+      "batch": "backlog-23-mirrors",
+      "row": "decoder-control",
+      "source": "46be4ee88251bed6e0c23ff549f67240e569cf7e",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7.json",
+      "limits": {
+        "cpus": 1.0,
+        "memoryLimitBytes": 3221225472,
+        "timeoutSeconds": 360.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "bee5915a177c7fa4031ec335a23fdd6da040c6cc",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 21.0,
+      "preparation": 19.3,
+      "steps": {
+        "peakMemoryBytes": 98304000,
+        "wallSeconds": 1.6,
+        "cpuSeconds": 1.4,
+        "memoryOfEstimate": 0.05,
+        "durationOfEstimate": 0.03
+      },
+      "attention": [
+        "step 1 (Original controls and frozen strict tasks) was held back 1.2s by its 1-CPU quota in 1.6s: it would run faster with more CPUs (a JVM needs 2)"
+      ],
+      "start": "2026-12-15T10:10:47+00:00",
+      "end": "2026-12-15T10:11:08+00:00",
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/runs/decoder-control/control.json": "4a0dd203ca26de607183e4139d93d1164d453c8703a0d12e5dad3a36d6bfcbdc"
+      }
+    },
+    "20261215-093131-pr-jackson-core-1698-review-616cf059": {
+      "job": "20261215-093131-pr-jackson-core-1698-review-616cf059",
+      "canonicalCommit": "2507c3abade1b1fa5e6cc3855bdd25aee3e27ac8",
+      "receiptSha256": "2a4b9c7d71e28558835cd47a0c86309071dadbb73cc7efcefd4a10ba48825343",
+      "path": "verification/results/2026/12/15/20261215-093131-pr-jackson-core-1698-review-616cf059",
+      "batch": "pr-jackson-core-1698-76658e57023b-proof",
+      "row": "review",
+      "source": "81e63b1395d6c1641a6ba41904b640da04853398",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-093131-pr-jackson-core-1698-review-616cf059.json",
+      "limits": {
+        "cpus": 3.0,
+        "memoryLimitBytes": 9663676416,
+        "timeoutSeconds": 2400.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "5ddd1601dd06b437d4b44860cba6082f28454cdb",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 117.0,
+      "preparation": 62.0,
+      "steps": {
+        "peakMemoryBytes": 807858176,
+        "wallSeconds": 48.2,
+        "cpuSeconds": 70.1,
+        "memoryOfEstimate": 0.13,
+        "durationOfEstimate": 0.08
+      },
+      "attention": [],
+      "start": "2026-12-15T09:50:27+00:00",
+      "end": "2026-12-15T09:52:24+00:00",
+      "outputs": {
+        "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/assessments/backlog-r01-v1/runs/20261215-093131-pr-jackson-core-1698-review-616cf059/execution.json": "34b605f7c626af9d577c1daa886d50ac733395a7aadc79ddef45de6cb2c98da1",
+        "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/assessments/backlog-r01-v1/runs/20261215-093131-pr-jackson-core-1698-review-616cf059/observations.json": "ef79d6b914ac6834fb6204bcb291ccae187581d92a616f4580b58731956f67a6"
+      }
+    },
+    "20261215-093132-pr-jackson-core-1772-review-cb29ff88": {
+      "job": "20261215-093132-pr-jackson-core-1772-review-cb29ff88",
+      "canonicalCommit": "2507c3abade1b1fa5e6cc3855bdd25aee3e27ac8",
+      "receiptSha256": "5b641a50fae4701285dfa3d6b6fa81719088d7c9470735426b486ee3add50d9a",
+      "path": "verification/results/2026/12/15/20261215-093132-pr-jackson-core-1772-review-cb29ff88",
+      "batch": "pr-jackson-core-1772-665c02eab738-proof",
+      "row": "review",
+      "source": "81e63b1395d6c1641a6ba41904b640da04853398",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-093132-pr-jackson-core-1772-review-cb29ff88.json",
+      "limits": {
+        "cpus": 3.0,
+        "memoryLimitBytes": 9663676416,
+        "timeoutSeconds": 2400.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "5ddd1601dd06b437d4b44860cba6082f28454cdb",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 164.0,
+      "preparation": 65.9,
+      "steps": {
+        "peakMemoryBytes": 819908608,
+        "wallSeconds": 90.5,
+        "cpuSeconds": 72.7,
+        "memoryOfEstimate": 0.13,
+        "durationOfEstimate": 0.15
+      },
+      "attention": [],
+      "start": "2026-12-15T09:50:27+00:00",
+      "end": "2026-12-15T09:53:11+00:00",
+      "outputs": {
+        "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/backlog-r02-v1/runs/20261215-093132-pr-jackson-core-1772-review-cb29ff88/execution.json": "5d4339fa24a2590d2c835772e2b415da16fb4ce6b858e214d4ada0b6a8a23bc2",
+        "verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/backlog-r02-v1/runs/20261215-093132-pr-jackson-core-1772-review-cb29ff88/observations.json": "6a6f00e57f5ff99d3fdf90e3587b2613f83f1f7609e9bed11184ad5f95865b91"
+      }
+    }
+  },
+  "product": {
+    "baseline": "6efd28ed9cf3c2652f00f0de0dd421d4197ba21d",
+    "runnerSource": "f4e1a8e005ac8e49a1faf6e03b85444c31caa955",
+    "build": "20261215-092500-backlog-23-product-release-8d4f112d",
+    "tree": "c547288867c13e395b351e6b2923b36570cfc359",
+    "src": "6747ff5bfd541ce1abebf9775e43b12f83cf6905",
+    "binary": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e",
+    "version": "0.1.0",
+    "engine": "native",
+    "gaps": "strict",
+    "startup": "original JVM initialization with the task-specific historical registrations",
+    "z3": {
+      "path": "~/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3",
+      "sha256": "fcd0ca765d1c0b4eac776f442ec0f10294b9a6416be91fad4e52fa19012c8d01",
+      "version": "5.3.3"
+    },
+    "readers": {
+      "lib/Cargo.toml": "70d585a5b2981ce79f52c66102bf69dc6bbaa7d762a3c6640c6ce84b3fd45171",
+      "lib/Cargo.lock": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038",
+      "lib/python/jvmcontract_io.py": "0e1e1e582875dd5a50ed40159f34c687352c6897d3d0d751a66fc6246ee117c8",
+      "examples/tools/checker_output.py": "9256c20a98624a8e224fc23e20bc05e2b0f447ce4529dbccc5a36d4a3edade57",
+      "llm-dlc/tools/project_qualifiers.py": "cbcf7d38021d1b07dc4af101bccc86ae4bd3420b37111d8b5ae9ac2392d345ab",
+      "llm-dlc/tools/project_caller_qualification.py": "09697cd6ae0938b9ecb3d773a34dc16af815fbd95894c281c2f61a270f13d817",
+      "llm-dlc/tools/project_worker.py": "ae5849d10b432395d61b6adaf830adca369898430bea67259f8600330864adb4",
+      "llm-dlc/tools/project_review.py": "a76115edc8bea70ec3c14ca8142f9ee4e5d0264651b51c2b4aba1c3394318df1",
+      "examples/tools/targets/route.py": "9c2d67ba8fbd81f928a2c1fcc784c288dbce82145f8c30ba710371893c240de6",
+      "examples/tools/targets/runtime.py": "8303ccf903f12ff9b49a685f551c4c7b6f9706b1e7c0a4bd3d9ff15174e3fa2c",
+      "examples/tools/targets/claim_history.py": "fbbd5cc11e5350eef5aee6e409edf3632957e1b1c91d37679776d1d31ebf184e",
+      "examples/tools/targets/workflow.py": "44bf8b5c04981b050dd9444fc8b5045689578a73bb93862fe7fb7345541644ac",
+      "examples/tools/targets/qualification.py": "ca13a190bd32a92112d875db84971c21ee463a1490142c784e0d25250104fa52",
+      "examples/tools/targets/recipes.py": "04d7e4dd95ab649d413d7709218d91c85f1e11c8c739b7fbc5eb2faf55f8e580",
+      "examples/tools/targets/replay_candidate.py": "b901796a40635aa44f48c5812cfed857fe15caf2e74aec5c974e322ec5beb367",
+      "examples/tools/targets/array_induction_native.py": "d39d6a9a368a06375e285224330c19ac2422e557230c9babe99b04587e3fa38e",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806"
+    },
+    "firstCollector": "0758240e9fb7ce5da0e409185299eed1f8407621",
+    "runner": "vm-1",
+    "runnerCode": "78c09662c45e02981a3c5e54c8b711a1e2721fdc",
+    "firstStop": "The build produced the release executable. Fingerprinting lacked Z3 under /run/itl-home. The solver manifest adds the existing offline solver readiness. No checker call occurred."
+  },
+  "outstanding": [
+    {
+      "job": "20261215-094000-backlog-23-numbered-r03-numbered-inputs-dabbbf78",
+      "batch": "backlog-23-numbered",
+      "row": "r03-numbered-inputs"
+    },
+    {
+      "job": "20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d",
+      "batch": "backlog-23-numbered",
+      "row": "r04-numbered-inputs"
+    },
+    {
+      "job": "20261215-094000-backlog-23-numbered-g01-numbered-inputs-a7759b6b",
+      "batch": "backlog-23-numbered",
+      "row": "g01-numbered-inputs"
+    },
+    {
+      "job": "20261215-094000-backlog-23-numbered-s04-numbered-inputs-8facaa81",
+      "batch": "backlog-23-numbered",
+      "row": "s04-numbered-inputs"
+    },
+    {
+      "job": "20261215-094000-backlog-23-numbered-s05-numbered-inputs-b60f93e9",
+      "batch": "backlog-23-numbered",
+      "row": "s05-numbered-inputs"
+    },
+    {
+      "job": "20261215-094000-backlog-23-numbered-s06-numbered-inputs-ed0f48b4",
+      "batch": "backlog-23-numbered",
+      "row": "s06-numbered-inputs"
+    },
+    {
+      "job": "20261215-094000-backlog-23-numbered-s07-numbered-inputs-2dccb751",
+      "batch": "backlog-23-numbered",
+      "row": "s07-numbered-inputs"
+    },
+    {
+      "job": "20261215-100400-backlog-23-mirrors-r03-be5a4cc6",
+      "batch": "backlog-23-mirrors",
+      "row": "R03"
+    },
+    {
+      "job": "20261215-100400-backlog-23-mirrors-r04-53838ff8",
+      "batch": "backlog-23-mirrors",
+      "row": "R04"
+    },
+    {
+      "job": "20261215-100400-backlog-23-mirrors-g01-8e74b915",
+      "batch": "backlog-23-mirrors",
+      "row": "G01"
+    }
+  ],
+  "totals": {
+    "R": {
+      "cases": {
+        "original": 5,
+        "registered": 5,
+        "attempted": 3,
+        "completed": 3,
+        "decided": [
+          "R02",
+          "R05"
+        ]
+      },
+      "claims": {
+        "total": 5,
+        "attempted": 4,
+        "established": 2,
+        "refuted": 0,
+        "reused": 1,
+        "unresolved": 2,
+        "withheld": 0
+      },
+      "controls": {
+        "total": 0,
+        "attempted": 0,
+        "established": 0,
+        "refuted": 0,
+        "reused": 0,
+        "unresolved": 0,
+        "withheld": 0
+      },
+      "primary": {
+        "total": 0,
+        "attempted": 0,
+        "established": 0,
+        "refuted": 0,
+        "reused": 0,
+        "unresolved": 0,
+        "withheld": 0
+      }
+    },
+    "G": {
+      "cases": {
+        "original": 4,
+        "registered": 4,
+        "attempted": 3,
+        "completed": 3,
+        "decided": [
+          "G02",
+          "G03",
+          "G04"
+        ]
+      },
+      "claims": {
+        "total": 7,
+        "attempted": 7,
+        "established": 6,
+        "refuted": 1,
+        "reused": 0,
+        "unresolved": 0,
+        "withheld": 0
+      },
+      "controls": {
+        "total": 3,
+        "attempted": 3,
+        "established": 0,
+        "refuted": 1,
+        "reused": 0,
+        "unresolved": 2,
+        "withheld": 0
+      },
+      "primary": {
+        "total": 0,
+        "attempted": 0,
+        "established": 0,
+        "refuted": 0,
+        "reused": 0,
+        "unresolved": 0,
+        "withheld": 0
+      }
+    },
+    "S": {
+      "cases": {
+        "original": 12,
+        "registered": 12,
+        "attempted": 0,
+        "completed": 0,
+        "parent": [],
+        "fix": [],
+        "either": []
+      },
+      "claims": {
+        "total": 0,
+        "attempted": 0,
+        "established": 0,
+        "refuted": 0,
+        "reused": 0,
+        "unresolved": 0,
+        "withheld": 0
+      },
+      "controls": {
+        "total": 0,
+        "attempted": 0,
+        "established": 0,
+        "refuted": 0,
+        "reused": 0,
+        "unresolved": 0,
+        "withheld": 0
+      },
+      "primary": {
+        "total": 0,
+        "attempted": 0,
+        "established": 0,
+        "refuted": 0,
+        "reused": 0,
+        "unresolved": 0,
+        "withheld": 0
+      }
+    }
+  }
 }

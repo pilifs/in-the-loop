@@ -153,7 +153,8 @@ def measure(spec, options, side, pair, output):
             values = model(row,spec)
             t = time.monotonic()
             actual = {s:witness(pair[s],spec["method"],values) for s in SIDES}
-            r.update(model=values,replayed=actual,replaySeconds=round(time.monotonic()-t,4))
+            history = {s:invoke(pair[s],"HistoryReadback",spec["method"],*values) for s in SIDES}
+            r.update(model=values,replayed=actual,observations=history,replaySeconds=round(time.monotonic()-t,4))
             expect = "false" if spec["post"][side]=="result" else "true"
             if actual[side] != {"return":expect}:
                 return dict(r,firstBlocker="JVM replay differs or throws. Inspect the exact exception and phase.")
@@ -249,7 +250,8 @@ def launch(card, reg, output, log, work):
             run["predicateClasses"]=public_comparison.class_digests(classes)
             supplements = [s for s in study.parent.glob("*.java") if s.name!="Study.java"]
             subprocess.run([*javac,"-cp",str(classes)+os.pathsep+classpath,"-d",replay,caller,
-                            HERE/"quantified/Replay.java",*supplements],check=True,timeout=60)
+                            HERE/"quantified/Replay.java",HERE/"readback/HistoryReadback.java",
+                            HERE/"readback"/card/"Readback.java",*supplements],check=True,timeout=60)
             run["replayClasses"]=public_comparison.class_digests(replay)
             env=pair[side]=dict(home=jdk,java=jdk/"bin/java",cwd=classes.parent,classes=classes,cp=classpath,
                                 launch=os.pathsep.join((str(replay),str(classes),classpath)),flags=flags)
