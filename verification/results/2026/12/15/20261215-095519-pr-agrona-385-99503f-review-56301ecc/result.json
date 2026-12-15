@@ -1,0 +1,474 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-095519-pr-agrona-385-99503f-review-56301ecc",
+  "title": "S11 · Check the extended public caller on both retained JARs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 5.0s, peak 100.6 MiB (estimated 2m00s, 2.0 GiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-095519-pr-agrona-385-99503f-review-56301ecc.json",
+    "sha256": "6327e84862134a817429431309c1f92d7ec5dd43763218f6c4ed7bad5b64f9b7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-095519-pr-agrona-385-99503f-review-56301ecc",
+      "title": "S11 · Check the extended public caller on both retained JARs",
+      "description": "Follow 20261215-095519-pr-agrona-385-99503f-review-dedde2d1 after the stale caller pin blocked all 32 observations. Revision 1 changes only PublicCaller.class to 09ee72427576. Verify the same 16 questions on the same two resolution archives. No checker or changed prediction.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "case": "pr-agrona-385-99503f3704d0",
+      "batch": {
+        "id": "pr-agrona-385-99503f3704d0-proof",
+        "row": "review",
+        "work": "56301ecc6ebc299aae421ccf04beae14ceae07aef876c7218bc65afba02e850d"
+      },
+      "submitted": {
+        "at": "2026-12-15T09:55:19.091938+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "duration": "2m",
+        "timeout": "8m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Read the registered resolution archives",
+          "phase": "other",
+          "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1 8062af00f0ca867f0e371e0cafed7f217befb05781c4fe3fc4984ebac4c7255f 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e f96133f021e9a4140a767c18cb33a680c0cdd38646e67a4427c0a37ab6fb8aa9"
+        }
+      ],
+      "outputs": [
+        "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs"
+      ],
+      "supersedes": "20261215-095519-pr-agrona-385-99503f-review-dedde2d1"
+    }
+  },
+  "sourceCommit": "d8efda6e0de24d4462cb4a03b6667a4502ba3f8b",
+  "runnerRoles": {
+    "source": "d8efda6e0de24d4462cb4a03b6667a4502ba3f8b",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "formatLevel": 9
+      },
+      "inputs": [
+        {
+          "key": "b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-144918-resolve-b8dbe120b22f-open-retained-paire",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "formatLevel": 9
+      }
+    }
+  },
+  "startedAt": "2026-12-15T14:51:22+00:00",
+  "finishedAt": "2026-12-15T14:51:45+00:00",
+  "wallSeconds": 23.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3529082,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+      "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+      "formatLevel": 9
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 480.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 105521152,
+    "wallSeconds": 5.0,
+    "cpuSeconds": 4.9,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Read the registered resolution archives",
+      "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1 8062af00f0ca867f0e371e0cafed7f217befb05781c4fe3fc4984ebac4c7255f 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e f96133f021e9a4140a767c18cb33a680c0cdd38646e67a4427c0a37ab6fb8aa9",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 480.0,
+      "cancelled": false,
+      "wallSeconds": 5.013,
+      "cpuSeconds": 4.885,
+      "cpuThrottledSeconds": 2.204,
+      "peakMemoryBytes": 105521152,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-read-the-registered-resolution.log",
+        "lines": 32,
+        "bytes": 5048,
+        "sha256": "cfb27009dc197b057e7d1303965c84c0b71ade7588684cc3b72cafa851eff1c9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent S11.1-array {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33] -> [31, 32, 33]'}",
+        "pins parent S11.3-array {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]'}",
+        "pins parent S11.1-absolute {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3'}",
+        "pins parent S11.3-absolute {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3'}",
+        "pins parent S11.1-relative {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3'}",
+        "pins parent S11.3-relative {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3'}",
+        "pins parent S11.1-agrona {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src 3:[31, 32, 33] -> 3:[31, 32, 33]'}",
+        "pins parent S11.3-agrona {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]'}",
+        "pins parent S11.2-array {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31] -> [33, 32, 31]'}",
+        "pins parent S11.4-array {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]'}",
+        "pins parent S11.2-absolute {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31]@0/3 -> [33, 32, 31]@0/3'}",
+        "pins parent S11.4-absolute {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3'}",
+        "pins parent S11.2-relative {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31]@1/3 -> [33, 32, 31]@1/3'}",
+        "pins parent S11.4-relative {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3'}",
+        "pins parent S11.2-agrona {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src 3:[33, 32, 31] -> 3:[33, 32, 31]'}",
+        "pins parent S11.4-agrona {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]'}",
+        "pins fix S11.1-array {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]'}",
+        "pins fix S11.3-array {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]'}",
+        "pins fix S11.1-absolute {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3'}",
+        "pins fix S11.3-absolute {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3'}",
+        "pins fix S11.1-relative {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3'}",
+        "pins fix S11.3-relative {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3'}",
+        "pins fix S11.1-agrona {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]'}",
+        "pins fix S11.3-agrona {'return': 'bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]'}",
+        "pins fix S11.2-array {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31] -> [33, 32, 31]'}",
+        "pins fix S11.4-array {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]'}",
+        "pins fix S11.2-absolute {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31]@0/3 -> [33, 32, 31]@0/3'}",
+        "pins fix S11.4-absolute {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3'}",
+        "pins fix S11.2-relative {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31]@1/3 -> [33, 32, 31]@1/3'}",
+        "pins fix S11.4-relative {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3'}",
+        "pins fix S11.2-agrona {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[33, 32, 31] -> 3:[33, 32, 31]'}",
+        "pins fix S11.4-agrona {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs/20261215-095519-pr-agrona-385-99503f-review-56301ecc/execution.json",
+      "change": "added",
+      "bytes": 12446,
+      "sha256": "8b3374b3c4788d988dbe1144712d8a4bf83ff5efacc7244e75b53548a3dc8b5b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs/20261215-095519-pr-agrona-385-99503f-review-56301ecc/fresh-builds.json",
+      "change": "added",
+      "bytes": 1390,
+      "sha256": "b310b9091d6e988f14d779ce4889d1b679d97e9768ca2c89c122ea3382ddf9df",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs/20261215-095519-pr-agrona-385-99503f-review-56301ecc/observations.json",
+      "change": "added",
+      "bytes": 50790,
+      "sha256": "5ee84bd312c50df4e7a16526d8f6167c585508b45ff646011b4dbbb03651eee6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs/20261215-095519-pr-agrona-385-99503f-review-56301ecc/runtime.json",
+      "change": "added",
+      "bytes": 826,
+      "sha256": "0672a35b42d4f801ff37276124cbc3668cdaef986983b79c416f602b57c4c34d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-15T14:52:17+00:00",
+    "applied": [
+      "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs/20261215-095519-pr-agrona-385-99503f-review-56301ecc/execution.json",
+      "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs/20261215-095519-pr-agrona-385-99503f-review-56301ecc/fresh-builds.json",
+      "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs/20261215-095519-pr-agrona-385-99503f-review-56301ecc/observations.json",
+      "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs/20261215-095519-pr-agrona-385-99503f-review-56301ecc/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "42ec81b506a73c9af90242e2bf2d7d2171bb6b42faeee29c6a290b4f85a01639",
+    "disk": {
+      "resultBytes": 110592,
+      "retainedBytes": 3751469056
+    }
+  },
+  "attempt": {
+    "id": "20261215-095519-pr-agrona-385-99503f-review-56301ecc.001.229e82",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-095519-pr-agrona-385-99503f-review-56301ecc/001-229e82",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf",
+      "view": "/srv/in-the-loop/proof-data/work/20261215-095519-pr-agrona-385-99503f-review-56301ecc/20261215-095519-pr-agrona-385-99503f-review-56301ecc.001.229e82/readiness/b8dbe120b22fd422",
+      "env": "RETAINED_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261215-095519-pr-agrona-385-99503f-review-56301ecc/20261215-095519-pr-agrona-385-99503f-review-56301ecc.001.229e82/readiness/b8dbe120b22fd422/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261215-095519-pr-agrona-385-99503f-review-56301ecc/20261215-095519-pr-agrona-385-99503f-review-56301ecc.001.229e82/readiness/b8dbe120b22fd422/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261215-095519-pr-agrona-385-99503f-review-56301ecc/20261215-095519-pr-agrona-385-99503f-review-56301ecc.001.229e82/readiness/b8dbe120b22fd422/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T14:54:18+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts-parent.json",
+          "verified": true,
+          "sha256": "bc79c5879dab4dfc16525658be9afaa8aa08a20486b2b7f9ef3d1ce557137a7a",
+          "files": 1,
+          "bytes": 39901
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts-fix.json",
+          "verified": true,
+          "sha256": "ee379579d885f887aa6860f1c3c03dbd7d8efb39140bf7c163a601abacd4e729",
+          "files": 1,
+          "bytes": 39898
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts/parent/agrona-2.7.0-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "c286064b4d81ee1dd5413ec08fefcf5e7eab727d3d8557f66c4a025ee07122a8",
+          "files": 1,
+          "bytes": 499139
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/fd31e2051785c322-69cf5668/out-1/artifacts/fix/agrona-2.7.0-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "1a698663fcb8c433f192186fbe4f0cea71600349f8cbc77b68ccc0ec33ca1445",
+          "files": 1,
+          "bytes": 499145
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-144918-resolve-b8dbe120b22f-open-retained-paire",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 18.7,
+  "declared": [
+    {
+      "path": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261215-095519-pr-agrona-385-99503f-review-56301ecc.001.229e82"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 17762.9,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 23.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 18.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 5.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 4.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 5.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-15T14:51:20+00:00",
+      "admittedAt": "2026-12-15T14:51:22+00:00",
+      "startedAt": "2026-12-15T14:51:22+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T145145Z-999130fa5c300284",
+      "outputs": "20261215T145146Z-024653091dee1e21",
+      "diff": "20261215T145146Z-044440aa0770f715"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-095519-pr-agrona-385-99503f-review-56301ecc.001.229e82",
+    "generation": "5fd4778b49e94dc844cd198f2121e3f1",
+    "access": "ordinary",
+    "review": {
+      "members": 85,
+      "bytes": 2597599,
+      "allocation": "3626f7cdc3db175e3e7b1c96e89e5d80",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 197377859584,
+    "peakBytes": 3751444480,
+    "endBytes": 3751444480,
+    "retainedBytes": 3751444480,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3751424000,
+        "bytes": 3751424000,
+        "inodes": 139810
+      }
+    }
+  }
+}

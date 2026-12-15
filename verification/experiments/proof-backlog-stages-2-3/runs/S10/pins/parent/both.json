@@ -1,0 +1,401 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Study#both(int,int,int,int,int,int,int,int,int,int)",
+    "domain": "n: int × m: int × budget: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int",
+    "assume": "n >= 0 && n <= 7 && m >= 1 && m <= 2 && budget >= 0 && budget <= 7",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "both(n=5, m=1, budget=4, a=0, b=0, c=0, d=-9217, e=-8193, f=0, g=0)",
+      "outcome": "false",
+      "values": [
+        "5",
+        "1",
+        "4",
+        "0",
+        "0",
+        "0",
+        "-9217",
+        "-8193",
+        "0",
+        "0"
+      ],
+      "found": "both(n=7, m=2, budget=6, a=-100000, b=-75424, c=-74400, d=-75424, e=-74400, f=-78496, g=-78496)",
+      "shrink_runs": 602,
+      "inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 5
+        },
+        {
+          "name": "m",
+          "type": "int",
+          "value": 1
+        },
+        {
+          "name": "budget",
+          "type": "int",
+          "value": 4
+        },
+        {
+          "name": "a",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "b",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "c",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "d",
+          "type": "int",
+          "value": -9217
+        },
+        {
+          "name": "e",
+          "type": "int",
+          "value": -8193
+        },
+        {
+          "name": "f",
+          "type": "int",
+          "value": 0
+        },
+        {
+          "name": "g",
+          "type": "int",
+          "value": 0
+        }
+      ],
+      "found_inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 7
+        },
+        {
+          "name": "m",
+          "type": "int",
+          "value": 2
+        },
+        {
+          "name": "budget",
+          "type": "int",
+          "value": 6
+        },
+        {
+          "name": "a",
+          "type": "int",
+          "value": -100000
+        },
+        {
+          "name": "b",
+          "type": "int",
+          "value": -75424
+        },
+        {
+          "name": "c",
+          "type": "int",
+          "value": -74400
+        },
+        {
+          "name": "d",
+          "type": "int",
+          "value": -75424
+        },
+        {
+          "name": "e",
+          "type": "int",
+          "value": -74400
+        },
+        {
+          "name": "f",
+          "type": "int",
+          "value": -78496
+        },
+        {
+          "name": "g",
+          "type": "int",
+          "value": -78496
+        }
+      ],
+      "call": {
+        "class": "Study",
+        "class_file": "Study.class",
+        "classes": "after",
+        "method": "both",
+        "descriptor": "(IIIIIIIIII)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "n",
+            "type": "int",
+            "value": 5,
+            "from": "n"
+          },
+          {
+            "name": "m",
+            "type": "int",
+            "value": 1,
+            "from": "m"
+          },
+          {
+            "name": "budget",
+            "type": "int",
+            "value": 4,
+            "from": "budget"
+          },
+          {
+            "name": "a",
+            "type": "int",
+            "value": 0,
+            "from": "a"
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "value": 0,
+            "from": "b"
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "value": 0,
+            "from": "c"
+          },
+          {
+            "name": "d",
+            "type": "int",
+            "value": -9217,
+            "from": "d"
+          },
+          {
+            "name": "e",
+            "type": "int",
+            "value": -8193,
+            "from": "e"
+          },
+          {
+            "name": "f",
+            "type": "int",
+            "value": 0,
+            "from": "f"
+          },
+          {
+            "name": "g",
+            "type": "int",
+            "value": 0,
+            "from": "g"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 7.0 s searching inputs in [-100000:100000] as both(n=7, m=2, budget=6, a=-100000, b=-75424, c=-74400, d=-75424, e=-74400, f=-78496, g=-78496), shrunk to the input above in 602 interpreter runs, replayed in the interpreter; domain n: int × m: int × budget: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int",
+    "problem": null,
+    "statement": "/tmp/jvmcontract-property-1013-1797346143848007336-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Study#both(int,int,int,int,int,int,int,int,int,int) violated: `result` where n >= 0 && n <= 7 && m >= 1 && m <= 2 && budget >= 0 && budget <= 7:\n  both(n=5, m=1, budget=4, a=0, b=0, c=0, d=-9217, e=-8193, f=0, g=0)\n    outcome: false",
+        "uri": null,
+        "line": 38
+      }
+    ],
+    "output": "✗ Property of Study#both(int,int,int,int,int,int,int,int,int,int) violated: `result` where n >= 0 && n <= 7 && m >= 1 && m <= 2 && budget >= 0 && budget <= 7:\n  both(n=5, m=1, budget=4, a=0, b=0, c=0, d=-9217, e=-8193, f=0, g=0)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 7.0 s searching inputs in [-100000:100000] as both(n=7, m=2, budget=6, a=-100000, b=-75424, c=-74400, d=-75424, e=-74400, f=-78496, g=-78496), shrunk to the input above in 602 interpreter runs, replayed in the interpreter; domain n: int × m: int × budget: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/jvmcontract-property-1013-1797346143848007336-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 7.011115718,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 96,
+      "stage": "[-100000:100000]",
+      "native": {
+        "paths": 792,
+        "merges": 272,
+        "solver_calls": 9231,
+        "solving_seconds": 6.32992495,
+        "gates_evaluated": 2836800,
+        "evaluating_seconds": 0.074720882,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 47067,
+        "clauses": 164587,
+        "seconds": 6.997107008,
+        "loading_seconds": 0.00198331,
+        "decoding_seconds": 0.000168637,
+        "encoding_seconds": 0.303852872,
+        "witness_seconds": 0.000267354
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 60.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 60.0,
+          "seconds": 6.997,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.002,
+            "lowering": 0.0,
+            "symbolic": 0.361,
+            "encoding": 0.304,
+            "solving": 6.33,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 47067,
+            "clauses": 164587
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 7.063,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 6.997,
+        "replay": 0.036,
+        "jvm": 0.0,
+        "other": 0.03
+      }
+    },
+    "replay": {
+      "by": "interpreter",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "m",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "budget",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "a",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "d",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "e",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "f",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "g",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "n: int × m: int × budget: int × a: int × b: int × c: int × d: int × e: int × f: int × g: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "n >= 0 && n <= 7 && m >= 1 && m <= 2 && budget >= 0 && budget <= 7",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]
