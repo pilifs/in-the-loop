@@ -51,6 +51,18 @@ The latter checked the prefix and applied 41 more starts.
 Both measurements include startup, reading the 248,888-byte history, verification and terminal output, excluding capture and HTML.
 A restart demonstrated continuity and gave no speed advantage here.
 
+## A comparison the next agent can run
+
+At the original thresholds, all 74 recorded actions agree with a variant that waits until context strictly exceeds the threshold.
+[The saved fork at 443,240 tokens](../tools/loop_review/sessions.md#keep-the-comparison-as-a-regression-test) makes that edit visible.
+The real watcher compacts at equality.
+The variant continues the session, changing the first decision and the status of eight later starts.
+The default test checks the real rule and requires that the variant differ on exactly those nine events.
+
+The 1,477-byte browser download matched the case created from Git.
+The portable reader checked all eight downloads with an empty executable search path.
+A restart from event 2099 reproduced the same HTML as a fresh Git import.
+
 ## A changed instruction in a proof run
 
 [Reproduce the comparison](../tools/loop_review/phases.md) for JSON-java #1083.

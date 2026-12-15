@@ -58,11 +58,50 @@ class JournalTree(LocalTree):
 def capture(revision):
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("supply an exact factory commit")
+    return _project(JournalTree(ROOT, revision), revision)
+
+
+def _project(tree, revision, through=None):
     audit = Audit()
-    rows, problems = watcher_history._journal(JournalTree(ROOT, revision), audit)
+    rows, problems = watcher_history._journal(tree, audit)
     if problems:
         raise ValueError("incomplete queue journal or invalid event digest")
     sources = [s for s in audit.inputs.values() if s["format"] in ("frozen-event", "journal-event")]
+    if through is not None:
+        rows, sources = rows[:through], sources[:through]
     starts = [_start(seq, row, source) for seq, (row, source) in enumerate(zip(rows, sources, strict=True), 1)
               if row["action"] == "start"]
     return dict(schema=HISTORY, revision=revision, eventSha256=[s["sha256"] for s in sources], starts=starts)
+
+
+class ExportedJournal:
+    """The job runner exports ordinary files without Git metadata. Read just the historical prefix."""
+    def __init__(self, through):
+        self.through = through
+
+    def list_paths(self, frozen, journal):
+        names = []
+        start = ROOT / frozen
+        count = 0
+        if start.is_file():
+            names.append(frozen)
+            count = sum(bool(line.strip()) for line in self._read(start).splitlines())
+        if count < self.through:
+            paths = sorted(str(p.relative_to(ROOT)) for p in (ROOT / journal).rglob("*.json"))
+            names.extend(paths[:self.through - count])
+        return names
+
+    @staticmethod
+    def _read(path):
+        if path.resolve() != path or not path.is_file():
+            raise ValueError("expected regular journal files in the exported source")
+        return path.read_bytes()
+
+    def read_many(self, paths):
+        return {path: self._read(ROOT / path) for path in paths}
+
+
+def checkout(revision, through):
+    if type(through) is not int or through < 1:
+        raise ValueError("expected a positive journal position")
+    return _project(ExportedJournal(through), revision, through)

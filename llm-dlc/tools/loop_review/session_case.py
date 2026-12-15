@@ -1,0 +1,94 @@
+"""Carry a recorded handover comparison to a checkout of different watcher code."""
+import re
+import sys
+
+from . import bundle, digest, encode, files, session_replay as engine
+
+
+CASE = "factory-session-case/v1"
+
+
+def observations(report):
+    # The input pin already commits to each historical decision. Only the exceptions
+    # need individual expectations. Rebuild preserved and missing decisions on demand.
+    return [dict(sequence=r["sequence"], proposed=r["proposed"], outcome=r["outcome"],
+                 blockedBy=r["blockedBy"], via=r["via"]) for r in report["rows"]
+            if r["outcome"] not in ("unknown", "preserved")]
+
+
+def freeze(report, snapshot):
+    """Keep a short source reference and a behavioral expectation independent of a code hash."""
+    return dict(schema=CASE, revision=report["revision"], through=report["through"],
+                prefixSha256=snapshot["prefixSha256"], policy=report["policy"],
+                code=report["code"], summary=report["summary"], stateSha256=report["stateSha256"],
+                observations=observations(report))
+
+
+def compare(case, history):
+    through = case["through"]
+    if (case["schema"] != CASE or type(through) is not int or not 0 < through <= len(history["eventSha256"])
+            or case["prefixSha256"] != engine.prefix(history, through)):
+        raise ValueError("historical session inputs differ or the journal is too short")
+    engine.validate(history)
+    if (set(case["policy"]) != set(engine.BASE) or set(case["code"]) != {"engine", "rule"}
+            or any(not engine.SHA.fullmatch(sha) for sha in case["code"].values())):
+        raise ValueError("unknown session policy or code version")
+    snapshot = engine.replay(history, case["policy"], through)
+    report = engine.report(history, digest(encode(history)), snapshot)
+    expected = {row["sequence"]: row for row in case["observations"]}
+    differences = []
+    for row in report["rows"]:
+        pos = row["sequence"]
+        h = row["handover"]
+        if pos in expected:
+            old = expected.pop(pos)
+        else:
+            did = h["did"] if h and not row.get("override") else None
+            old = dict(sequence=pos, proposed=did, outcome="preserved" if did else "unknown",
+                       blockedBy=None, via=None)
+        actual = {k: row[k] for k in ("sequence", "proposed", "outcome", "blockedBy", "via")}
+        if encode(old) != encode(actual):
+            differences.append(dict(sequence=pos, run=row["run"], before=old, after=actual, locator=row["locator"]))
+    if expected:
+        raise ValueError("case names starts outside the selected history")
+    checked = freeze(report, snapshot)
+    # The case supplies the original code and revision. Recompute all other
+    # fields, including the complete dependency state and unassessed counts.
+    checked.update(revision=case["revision"], code=case["code"])
+    return dict(schema="factory-session-check/v1", caseSha256=digest(encode(case)), through=through,
+                origin=case["revision"], originalCode=case["code"], testedCode=report["code"],
+                stateSha256=report["stateSha256"], summary=report["summary"], differences=differences,
+                matched=encode(case) == encode(checked) and not differences)
+
+
+def run(args, offline):
+    sys.addaudithook(offline)
+    case = bundle.read(args.case)
+    if args.expect and digest(encode(case)) != args.expect:
+        raise ValueError("regression case differs from the supplied pin")
+    if case["schema"] != CASE or not re.fullmatch("[0-9a-f]{40}", case["revision"]):
+        raise ValueError("unsupported session case")
+    if args.history:
+        history = files.read(args.history)[0]
+    else:
+        from .session_capture import checkout
+        history = checkout(case["revision"], case["through"])
+    result = compare(case, history)
+    if args.json:
+        print(encode(result).decode())
+    else:
+        summary = result["summary"]
+        print(f"Checked {summary['total']} starts through event {result['through']} · "
+              f"{summary['matched']} recorded handovers · {len(result['differences'])} changed decisions")
+        if result["originalCode"] != result["testedCode"]:
+            print("The reader or handover rule changed since the case was recorded.")
+        if result["differences"]:
+            first = result["differences"][0]
+            print(f"First difference at event {first['sequence']} · {first['run']}")
+            for label in ("before", "after"):
+                row = first[label]
+                print(f"  {label} · {row['outcome']} · {row['proposed'] or 'no proposal'}")
+            print("Source", first["locator"])
+        print("State SHA-256", result["stateSha256"])
+        print("Case matched." if result["matched"] else "Case differs. Check the recorded expectations and the new state.")
+    return int(not result["matched"])

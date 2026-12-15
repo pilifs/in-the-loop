@@ -3,18 +3,23 @@ from base64 import b64encode
 from hashlib import sha256
 import json
 
+from . import digest, encode
 from .page import STYLE
 
 
-def render(report, sha, alternatives):
+def render(report, sha, case, alternatives):
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
     style = STYLE + EXTRA
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
-    data = dict(report, reportSha256=sha, alternatives=alternatives)
-    payload = json.dumps(data, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
+    data = dict(report, reportSha256=sha, case=case, alternatives=[dict(v) for v in alternatives])
+    # Keep exact bytes and pins from Python. A browser selects a complete check.
+    for variant in (data, *data["alternatives"]):
+        raw = encode(variant.pop("case"))
+        variant.update(caseText=raw.decode("ascii"), caseSha256=digest(raw))
+    payload = json.dumps(data, sort_keys=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     return f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
@@ -29,7 +34,9 @@ def render(report, sha, alternatives):
   <p id="scope" role="status"></p>
 </section>
 <div id="totals" role="group" aria-label="Filter starts"></div>
-<div class="toolbar"><small id="count" aria-live="polite"></small><button id="first">First change →</button></div>
+<div class="toolbar"><small id="count" aria-live="polite"></small>
+  <div class="actions"><button id="save">Save regression case</button><button id="first">First change →</button></div>
+</div>
 <div class="review">
   <section id="catalog" aria-label="Recorded starts">
     <input type="search" placeholder="Find an event, run or brief" aria-label="Find an event, run or brief"
@@ -41,6 +48,8 @@ def render(report, sha, alternatives):
 <details><summary>Reproduce this comparison offline</summary>
   <p>Each option shows a separate replay of the same history. Run this command beside the reader and history file to check the selected report against its pin.</p>
   <code class="source" id="command" tabindex="0"></code>
+  <p>Save this comparison as a regression case. To check it on another version of the reader, run the following command with the downloaded file.</p>
+  <code class="source" id="caseCommand" tabindex="0"></code>
   <div id="pins"></div>
   <p>The watcher recorded these starts. A matching action establishes a handover choice only.
   No agent ran during replay. These records cannot establish a model response or a successful compaction.</p>
@@ -65,7 +74,8 @@ article .actions {max-height:134px;overflow:auto;margin:6px 0}
 .actions button {font-variant-numeric:tabular-nums}
 article .actions button {background:var(--tint);color:var(--tone);border-color:transparent}
 article .actions button:hover {border-color:currentColor}
-#command {user-select:all;cursor:text}
+#command,#caseCommand {user-select:all;cursor:text}
+.toolbar {flex-wrap:wrap;gap:8px}
 @media(max-width:780px){
   .bar {min-height:46px;font-size:12px}
   #coverage {font-size:13px}
@@ -198,6 +208,17 @@ function choose(variant) {
   const proposal=p.threshold==null ? "" : " --threshold "+p.threshold+" --phase "+p.phase+" --at "+p.at+
     p.allow.map(k=>" --allow "+k).join("");
   el("command").textContent="python3 -I -S reader.pyz sessions starts.loop --through "+base.through+proposal+" --expect "+reportSha256;
+  const filename="handover-"+variant.caseSha256.slice(0,12)+".json";
+  el("caseCommand").textContent="python3 -I -S reader.pyz check-sessions "+filename+
+    " --history starts.loop --expect "+variant.caseSha256;
+  el("save").onclick=()=>{
+    const url=URL.createObjectURL(new Blob([variant.caseText+"\n"],{type:"application/json"}));
+    const a=document.createElement("a");
+    a.href=url;
+    a.download=filename;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
   el("pins").replaceChildren();
   evidence(el("pins"),{"Git commit":base.revision,"History SHA-256":base.historySha256,
     "Engine SHA-256":base.code?.engine,"Handover rule SHA-256":base.code?.rule,

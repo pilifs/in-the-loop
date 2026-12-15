@@ -1,7 +1,7 @@
 """Read-only session review, with an optional pinned or fully rechecked restart."""
 import sys
 
-from . import digest, encode, files, session_replay as engine
+from . import digest, encode, files, session_case, session_replay as engine
 
 
 def describe(report, sha):
@@ -44,7 +44,8 @@ def alternatives(history, sha, report):
         changes = [d for r, d in zip(report["rows"], snapshot["state"]["decisions"], strict=True)
                    if any(r[k] != v for k, v in d.items())]
         variants.append(dict(policy=policy, changes=changes, summary=other["summary"],
-                             stateSha256=other["stateSha256"], reportSha256=digest(encode(other))))
+                             stateSha256=other["stateSha256"], reportSha256=digest(encode(other)),
+                             case=session_case.freeze(other, snapshot)))
     return variants
 
 
@@ -84,9 +85,14 @@ def run(args, offline):
     report_sha = digest(encode(report))
     if args.expect and args.expect != report_sha:
         raise ValueError("session report differs from the supplied pin")
+    if args.save_case or args.html:
+        case = session_case.freeze(report, snapshot)
+    if args.save_case:
+        files.put(args.save_case, encode(case) + b"\n")
+        print("Case SHA-256", digest(encode(case)), file=sys.stderr)
     if args.html:
         from . import session_page
-        page = session_page.render(report, report_sha, alternatives(history, sha, report))
+        page = session_page.render(report, report_sha, case, alternatives(history, sha, report))
         files.put(args.html, page.encode())
     if save:
         print("History SHA-256", files.save(save, history), file=sys.stderr)

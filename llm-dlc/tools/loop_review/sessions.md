@@ -96,3 +96,44 @@ For these rows `blockedBy` traces the original change, `via` the preceding depen
 Other starts are conditional on the recorded launch order and session selection.
 Preservation concerns the handover action alone.
 The comparison cannot establish a compaction’s success, any model answer, or the effects of altered scheduling.
+
+## Keep the comparison as a regression test
+
+Choose **443,240 tokens** in the browser and select **Save regression case**.
+The download matches [the case kept in the repository](examples/review-at-boundary.json).
+At equality, the watcher asks for a compaction.
+A change that requires the count to be strictly higher would agree with all 74 historical decisions at their original settings.
+The saved proposal exposes the difference.
+
+In a checkout or a source export, check the current reader and handover code against that case with one command.
+
+```sh
+python3 -B -S llm-dlc/tools/loop.py check-sessions llm-dlc/tools/loop_review/examples/review-at-boundary.json
+```
+
+To create the same case from a trusted reader, or check against a portable history, use the following commands in the directory with `starts.loop` and `reader.pyz`.
+
+```sh
+python3 -I -S reader.pyz sessions starts.loop --threshold 443240 --allow review --save-case boundary.json
+python3 -I -S reader.pyz check-sessions boundary.json --history starts.loop \
+  --expect b295ca15a4c2c6ed051994871baa752d3f2df765b16d4880962eba2b25503de0
+```
+
+A [case](session_case.py) fixes the journal prefix, proposal and intent, summary, changed and dependent decisions, and the digest of the complete replay state.
+Preserved choices and starts without a comparison follow from the inputs.
+It contains no commands or paths to execute.
+The SHA-256 pin covers canonical JSON without the final newline.
+The original revision and code hashes describe the source of the expectation.
+Supply a trusted case or pin to detect a substituted expectation.
+Anyone with the repository can look up the events.
+
+The checker replays the selected prefix from the beginning, allowing a newer checkout to have more events.
+It refuses missing inputs, changes in that prefix, or a mismatch between the watcher rule and a recorded action.
+It reports the first difference in the proposed decisions and exits nonzero for a case mismatch.
+`--json` includes the differences, coverage and code hashes.
+An edit to code alone need not fail the check.
+A matching case can preserve an unexpected action if the original proposal had one.
+Inspect the original review before adopting it.
+
+The [default regression test](../test_loop_review.py) checks the real case and changes the comparison in memory to demonstrate detection of the boundary error.
+The [isolated job](../../../verification/jobs/2026/12/15/20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3.json) asks for the same check in a clean export with the network disabled.

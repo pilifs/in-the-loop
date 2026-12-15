@@ -5,7 +5,7 @@ import unittest
 from unittest import mock
 
 from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
-from loop_review import session_replay as sessions
+from loop_review import session_capture, session_case, session_replay as sessions
 from test_viewer_snapshot_jobs import fixture
 
 
@@ -29,6 +29,24 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_review_at_443240_tokens(self):
+        case = bundle.read(Path(__file__).parent / "loop_review/examples/review-at-boundary.json")
+        history = session_capture.checkout(case["revision"], case["through"])
+        result = session_case.compare(case, history)
+        self.assertTrue(result["matched"], result)
+        # A strict greater-than cutoff gives the same recorded actions at
+        # 450k. Only the reviewed fork catches the equality change.
+        original = sessions.handover_policy.handover_decision
+
+        def strict(setting, context, threshold, compacted):
+            return original(setting, context, threshold + 1, compacted)
+
+        with mock.patch.object(sessions.handover_policy, "handover_decision", strict):
+            changed = session_case.compare(case, history)
+        self.assertFalse(changed["matched"])
+        self.assertEqual([d["sequence"] for d in changed["differences"]],
+                         [2099, 2119, 2189, 2197, 2238, 2294, 2445, 2491, 2494])
+
     def test_restart_follows_a_changed_session_into_a_different_brief_and_final(self):
         shared, other = "a" * 64, "b" * 64
 

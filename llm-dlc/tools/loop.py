@@ -43,6 +43,11 @@ def parser():
         pack.add_argument("package", type=Path)
         pack.add_argument("--private", type=Path, required=True, help="separate, private file for later openings")
         pack.add_argument("--promotion", help="compare against the local promotion tag at this exact commit")
+    case = commands.add_parser("check-sessions", help="check recorded expectations against this reader", allow_abbrev=False)
+    case.add_argument("case", type=Path, help="reviewed regression case")
+    case.add_argument("--history", type=Path, required=PORTABLE, help="use a portable history instead of the checkout journal")
+    case.add_argument("--expect", metavar="SHA256", help="require this digest of the case")
+    case.add_argument("--json", action="store_true", help="show all differences, code versions and counts")
     sessions = commands.add_parser("sessions", help="replay and fork the watcher's session handovers", allow_abbrev=False)
     sessions.add_argument("history", type=Path, nargs="?" if not PORTABLE else None)
     if not PORTABLE:
@@ -59,6 +64,7 @@ def parser():
     sessions.add_argument("--audit", action="store_true", help="also replay from the beginning and compare")
     sessions.add_argument("--expect", metavar="SHA256", help="require this digest of the complete report")
     sessions.add_argument("--html", type=Path, help="open the branch and alternative thresholds offline")
+    sessions.add_argument("--save-case", type=Path, help="save expectations for check-sessions")
     sessions.add_argument("--json", action="store_true", help="show decisions and their dependencies")
     sessions.add_argument("--check", action="store_true", help="fail on unexpected differences")
     disclose = commands.add_parser("disclose", help="open one numbered job in a separate local file", allow_abbrev=False)
@@ -345,6 +351,9 @@ def main():
         sha = files.save(args.history, history)
         print(f"Captured {len(history['jobs']):,} jobs at {history['revision']} · SHA-256 {sha}")
         return 0
+    if args.command == "check-sessions":
+        from loop_review import session_case
+        return session_case.run(args, offline)
     if args.command == "sessions":
         from loop_review import sessions
         return sessions.run(args, offline)
