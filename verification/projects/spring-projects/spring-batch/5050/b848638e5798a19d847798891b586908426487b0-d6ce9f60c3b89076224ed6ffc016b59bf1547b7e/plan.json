@@ -15,7 +15,7 @@
     "module": "spring-batch-core",
     "provider": "org.springframework.batch.core.job.parameters.JobParameter",
     "setupTask": "landed-tests",
-    "runtimeSha256": "b33d32f7c4de41f99ad9b9a3821f446806c7f130ccfbbe038d213346efc5046c",
+    "runtimeSha256": "6594c952066b8d45ecb35d0d22fe861dae73fbaca40361fcbb377c3315cbaafb",
     "attestFreshBuild": false
   },
   "environments": {
@@ -66,7 +66,17 @@
       "requiresRoles": [
         "compile",
         "observation"
-      ]
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      }
     },
     {
       "id": "J01.2",
@@ -95,7 +105,17 @@
       "requiresRoles": [
         "compile",
         "observation"
-      ]
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      }
     },
     {
       "id": "J01.3",
@@ -124,7 +144,17 @@
       "requiresRoles": [
         "compile",
         "observation"
-      ]
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      }
     },
     {
       "id": "J01.4",
@@ -153,9 +183,22 @@
       "requiresRoles": [
         "compile",
         "observation"
-      ]
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      }
     }
   ],
   "questions": [],
-  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219."
+  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219.",
+  "limitations": [
+    "Four String parameter constructions on the two locked Batch cores. JDK 17 and a reconstruction of Spring Framework 7.0.0-SNAPSHOT at 830f846766e8. Other types, null type and repository persistence remain open."
+  ]
 }

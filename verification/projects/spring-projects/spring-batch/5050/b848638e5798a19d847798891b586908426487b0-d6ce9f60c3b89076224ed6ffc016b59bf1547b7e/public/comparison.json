@@ -26,7 +26,17 @@
       ],
       "history": "Use `(null, \"v\")` for name and value.",
       "prediction": "Record `(null,\"v\",String.class,true)` → `IllegalArgumentException` with `name must not be null`.",
-      "refutation": "A parent rejection or an unnamed record on the merge."
+      "refutation": "A parent rejection or an unnamed record on the merge.",
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      }
     },
     {
       "id": "J01.2",
@@ -47,7 +57,17 @@
       ],
       "history": "Change only `identifying` to `false`.",
       "prediction": "Same unnamed record with flag `false` → the same name error.",
-      "refutation": "Only identifying parameters reject the missing name."
+      "refutation": "Only identifying parameters reject the missing name.",
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      }
     },
     {
       "id": "J01.3",
@@ -68,7 +88,17 @@
       ],
       "history": "Use `(\"p\",\"v\")`.",
       "prediction": "Both return `(\"p\",\"v\",String.class,true)`.",
-      "refutation": "Any exception or altered component."
+      "refutation": "Any exception or altered component.",
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      }
     },
     {
       "id": "J01.4",
@@ -89,7 +119,17 @@
       ],
       "history": "Call the three-argument constructor with `(\"p\",null,String.class)`.",
       "prediction": "Both throw `IllegalArgumentException`. The message changes from `name must not be null` to `value must not be null`.",
-      "refutation": "Either accepts the input or the merge blames the name."
+      "refutation": "Either accepts the input or the merge blames the name.",
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      }
     }
   ]
 }

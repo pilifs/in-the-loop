@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "aabd547b7a6cb09d60e3f92f1f968bc07a640423e592af9dccbf566aeed0faec",
+  "runtimeSha256": "571be0893cf2c38997e88e2769b658e9fecfa21b16a3ec4d0c126ca7dc198c75",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "b4f36b1a7e19001525f4be2017e09d2445f5509fed49b4295e2c73f5802652b9"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "J01.1",
+          "outcome": {
+            "return": "name=<null>, value=v, type=java.lang.String, identifying=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J01.2",
+          "outcome": {
+            "return": "name=<null>, value=v, type=java.lang.String, identifying=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J01.3",
+          "outcome": {
+            "return": "name=p, value=v, type=java.lang.String, identifying=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J01.4",
+          "outcome": {
+            "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J01.1",
+          "outcome": {
+            "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J01.2",
+          "outcome": {
+            "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J01.3",
+          "outcome": {
+            "return": "name=p, value=v, type=java.lang.String, identifying=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J01.4",
+          "outcome": {
+            "return": "java.lang.IllegalArgumentException(value must not be null), cause=null"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
