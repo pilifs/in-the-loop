@@ -12,25 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-15T17:30:29.948Z",
-  "ended": "2026-12-15T17:49:27.685Z",
-  "duration_seconds": 1138,
+  "ended": "2026-12-15T18:28:24.542Z",
+  "duration_seconds": 3475,
   "stats": {
-    "turns": 5,
-    "api_calls": 37,
-    "tool_calls": 39,
-    "tool_errors": 0,
+    "turns": 6,
+    "api_calls": 77,
+    "tool_calls": 79,
+    "tool_errors": 2,
     "compactions": 1,
-    "peak_context_tokens": 121953,
+    "peak_context_tokens": 153473,
     "usage": {
-      "input_tokens": 76,
-      "output_tokens": 19496,
-      "cache_read_input_tokens": 3232170,
-      "cache_creation_input_tokens": 184321
+      "input_tokens": 158,
+      "output_tokens": 41696,
+      "cache_read_input_tokens": 7744126,
+      "cache_creation_input_tokens": 251806
     }
   },
   "tools": {
-    "Bash": 36,
+    "Bash": 75,
     "Read": 2,
+    "Edit": 1,
     "Write": 1
   },
   "files_touched": [
@@ -54,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-15T17:46:28.814Z",
-      "ended": "2026-12-15T17:49:27.685Z",
-      "turns": 4,
-      "api_calls": 10,
+      "ended": "2026-12-15T18:28:24.542Z",
+      "turns": 5,
+      "api_calls": 50,
       "usage": {
-        "input_tokens": 22,
-        "output_tokens": 4837,
-        "cache_read_input_tokens": 630169,
-        "cache_creation_input_tokens": 74178
+        "input_tokens": 104,
+        "output_tokens": 27037,
+        "cache_read_input_tokens": 5142125,
+        "cache_creation_input_tokens": 141663
       },
-      "peak_context_tokens": 85988
+      "peak_context_tokens": 153473
     }
   ],
   "log": {
-    "sha256": "0bb2557422404299c5b2220b1bb1c25a09e2ea2db5a1850fbf2dc993019d8aea",
-    "bytes": 369055,
-    "lines": 206,
+    "sha256": "2f0e2331dc0a23e5379cd3d2d14c8aeb1d883e822621b4ff36599fb070ad0d8b",
+    "bytes": 603433,
+    "lines": 381,
     "gzip_bytes": null,
-    "cutId": "fd788d11fe04bbf0154902345631e5dea0c741fc0ac6d6b2358a15e437a5e347",
+    "cutId": "08252bf456309dfacf11b0384188b35c6c96e408d5354e79d27cff290d88400b",
     "generation": 1,
     "stream": "c415d5a6-2dc0-420a-ac52-9fcd75fdf5e2"
   },
@@ -100,6 +101,14 @@
       "summary": "Input lock and task jobs for boot-u16-u20-logging (verification pending)",
       "body": "The pin job 20261215-173156-boot-u16-u20-logging-pin-d7ffe8a2 passed: setup.py lock wrote the input lock with all ten revisions of U16-U20 held in the local spring-boot mirror (no signature present on any, none failing), JDK 25.0.5 and the Gradle 9.6.1, 9.8.1, 9.9.1 and 9.9.2 distributions by checksum, and no problems. setup.py tasks wrote one readiness operation a case (landed-tests at tests-run, runtime closure of core/spring-boot), submitted as the batch boot-u16-u20-logging: jobs 20261215-173156-boot-u16-u20-logging-u16-landed-tests-7cc76b8e, -u17-landed-tests-91927bb9, -u18-landed-tests-b329b55c, -u19-landed-tests-d7946866 and -u20-landed-tests-c3f26ff5. Each is made ready by a resolution job the watcher admits.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
       "log_sha256": "0bb2557422404299c5b2220b1bb1c25a09e2ea2db5a1850fbf2dc993019d8aea"
+    },
+    {
+      "change_id": "mzmwzlyuxyzxtyxywvzwnmspmolzzktq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Setup record for boot-u16-u20-logging: U17, U19, U20 ready at tests-run; U16, U18 withheld",
+      "body": "The five resolutions came back. U17 (26 tests), U19 (29) and U20 (64) are ready at tests-run, each proved offline on its bundle, with the runtime closure of core/spring-boot kept (33 entries a side) and no unlisted source asked; their task jobs (which add the transplant step) wait in the queue for the early-setup permit. U16 and U18 were withheld at the consumer stage: their landed Log4J2LoggingSystemTests (and two jbossLogging tests of U16's LogbackLoggingSystemTests) use Spring Boot's @ClassPathOverrides, which ModifiedClassPathClassLoader resolves from Maven Central inside the test JVM, past the repository door; with no network every such test fails with UnknownHostException (112 of 112 failures in the resolutions' fetch logs). J3 and J4 record them withheld with no retry, since no template option serves that; J5 records tests-run as enough for the three ready cases and notes the SNAPSHOT drift of U17 and U20. The record was written by setup.py record --into.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "2f0e2331dc0a23e5379cd3d2d14c8aeb1d883e822621b4ff36599fb070ad0d8b"
     }
   ],
   "logs": {
@@ -127,6 +136,15 @@
       "lines": 206,
       "gzip_bytes": null,
       "cutId": "fd788d11fe04bbf0154902345631e5dea0c741fc0ac6d6b2358a15e437a5e347",
+      "stream": "c415d5a6-2dc0-420a-ac52-9fcd75fdf5e2",
+      "generation": 1
+    },
+    "2f0e2331dc0a23e5379cd3d2d14c8aeb1d883e822621b4ff36599fb070ad0d8b": {
+      "url": null,
+      "bytes": 603433,
+      "lines": 381,
+      "gzip_bytes": null,
+      "cutId": "08252bf456309dfacf11b0384188b35c6c96e408d5354e79d27cff290d88400b",
       "stream": "c415d5a6-2dc0-420a-ac52-9fcd75fdf5e2",
       "generation": 1
     }
