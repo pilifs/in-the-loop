@@ -45,7 +45,8 @@ def comparison(root, args, git, cut, report, inventory_id):
         raise ValueError("choose --fixture VIEWER_REPO or --previous SEED_DIR")
     inputs = dict(inventory=inventory_id, origin=origin, aliases=wire.logical_hash(aliases))
     files.stage(root / "compare", inputs,
-                lambda dst: migration.compare(dst, root, git, old, origin, aliases, diff))
+                lambda dst: migration.compare(dst, root, git, old, origin, aliases, diff,
+                                              finding_assessments=args.finding_assessments))
     summary = files.load(root / "compare/comparison.json")
     if diff:
         summary["discrepancy"]["remaining"] = len(diff["remaining"])
@@ -67,9 +68,9 @@ def run(root, args):
                     outstanding=len(cut.get("dependencies", [])), gaps=cut["gaps"], captureId=digest)
 
     def index(tmp):
-        inventory.collect(git, root / "capture").save(tmp, cut)
+        inventory.collect(git, root / "capture", finding_assessments=args.finding_assessments).save(tmp, cut)
 
-    inputs = dict(capture=digest, readers=inventory.readers_digest())
+    inputs = dict(capture=digest, readers=inventory.readers_digest(), findingAssessments=args.finding_assessments)
     if args.command in ("inventory", "build"):
         inventory_id = files.stage(root / "inventory", inputs, index)
     else:
@@ -129,6 +130,8 @@ def main(argv=None):
         p.add_argument("--rev", help="full factory commit SHA, required for initial capture")
         p.add_argument("--epoch", help="fresh 32-hex stream identity, required for initial capture")
         p.add_argument("--schema", choices=[wire.SCHEMA], default=wire.SCHEMA)
+        p.add_argument("--finding-assessments", action="store_true",
+                       help="Include the optional public assessment on compatible viewer seeds")
         p.add_argument("--watcher-root", type=path, help="default integration workspace, omit for offline")
         p.add_argument("--state-root", type=path, help="factory trace state root")
         p.add_argument("--originals-home", type=path, help="factory archive root for withdrawal markers")

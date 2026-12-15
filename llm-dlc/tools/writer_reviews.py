@@ -14,6 +14,7 @@ from commit_writer import LINE, WriterError, key
 import project_pr
 import review_preparation as preparation
 import review_history
+import finding_confirmation
 import change_log
 import writer_effects
 import writer_outputs
@@ -318,15 +319,19 @@ def apply(services, authority, event):
 def accepted(ledger, authority, event, cmd, receipt, manifest):
     if key(manifest) != receipt["evidence"]["preparedManifest"]:
         raise WriterError("the prepared manifest differs from its accepted receipt")
+    advisory = {}
     for name, sha in manifest["files"].items():
         raw = authority.call("cat-file", "blob", f"{receipt['after']}:{manifest['case']}/{name}")
         if hashlib.sha256(raw).hexdigest() != sha:
             raise WriterError("the published generation differs from its frozen manifest")
+        if name == "review.json":
+            advisory = finding_confirmation.handoff(json.loads(raw))
     for path, sha in manifest.get("changes", {}).items():
         raw = change_log.blob(authority.call, receipt["after"], path)
         if raw is None or change_log.digest(raw) != sha:
             raise WriterError("the published change note differs from its frozen manifest")
     fields = {
+        **advisory,
         **({"changes": manifest["changes"]} if "changes" in manifest else {}),
         "revision": receipt["after"],
         "submission": receipt["submission"],

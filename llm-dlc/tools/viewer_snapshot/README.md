@@ -47,8 +47,12 @@ publication decisions and fences again. Never hand off an older verification aft
 
 An incomplete or unanchored seed stays in shadow mode. Read `inventory/inventory.json` for
 `coverage`, `gaps`, `hostGaps` and `details`. A null job status has no collected receipt.
-A failed prerequisite is reported separately. Only a current, registered finding counts as
-confirmed. The usage audit reconciles daily totals with the rollup and gives the difference
+A failed prerequisite is reported separately. The finding audit distinguishes historical
+classifications from confirmed external report groups and counts suppressed rows separately.
+The optional public assessment defaults off. Use [the same mode](../../viewer-export.md#finding-assessments)
+for every stage after capture, including independent migration and verification. Each decision
+uses evidence from the selected tree and the captured public session state.
+The usage audit reconciles daily totals with the rollup and gives the difference
 after rounding estimated model and effort shares. Never use a missing scope to infer deletion.
 
 ## Replay the December 9 discrepancy

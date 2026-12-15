@@ -9,6 +9,11 @@ a landing renders the page again (landing.py), and so does every command here th
 
     python3 llm-dlc/tools/review_candidates.py list [--json] [--open] [--since DATE]
     python3 llm-dlc/tools/review_candidates.py show ID
+    python3 llm-dlc/tools/review_candidates.py worklist [--case FOLDER [--prepare]] [--all] [--json]
+    python3 llm-dlc/tools/review_candidates.py inspect ID | --source FILE --rev SHA --claim CLAIM
+    python3 llm-dlc/tools/review_candidates.py preview FILE [--drafts FILE] [--output DIR] [--prepare FOLDER]
+    python3 llm-dlc/tools/review_candidates.py record REQUEST
+    python3 llm-dlc/tools/review_candidates.py choice ID reported|declined|handled|pending --why TEXT [--issue URL]
     python3 llm-dlc/tools/review_candidates.py classify ID [ID ...] --as KIND --why TEXT [--evidence LINK] [--entry N]
     python3 llm-dlc/tools/review_candidates.py render [--check]
     python3 llm-dlc/tools/review_candidates.py rerender [--write] [--except FILE] [--scratch DIR]
@@ -43,13 +48,14 @@ import sys
 from pathlib import Path
 
 import review_findings
+import finding_confirmation as confirmation
 import queue_state
 from review_findings import BOTH, CHANGED, CONTRADICTED, MERGE_ONLY, ONE_SIDE, QUESTION, REMAINING, SIDES, UNOBSERVED, UNPREDICTED
 
 REPO = Path(__file__).resolve().parents[2]
 PROJECTS = "verification/projects"
 PAGE = "verification/" + review_findings.PAGE
-DECISIONS = "verification/review-candidates.json"
+DECISIONS = confirmation.DECISIONS
 REGISTER_PAGE, REGISTER = "verification/findings.md", "VF-065"
 SCHEMA = "review-candidates/v1"
 CLASSES = {
@@ -70,16 +76,35 @@ SHAPES = {(REMAINING, CHANGED): "registered as a defect; the two revisions diffe
           (QUESTION, QUESTION): "a question the plan put to the maintainers"}
 
 
-class Problem(Exception):
+class Problem(ValueError):
     """Something this tool cannot do, said to whoever asked."""
 
 
-def reviews(root: Path, unread: list | None = None):
+def pair_reviews(root, folder):
+    """Only the visible arms of this exact pair can affect currentness and reuse."""
+    directory = Path(folder)
+    base = directory.parent.parent if directory.parent.name == "assessments" else directory
+    return [p for p in [root / base / "review.json", *sorted((root / base).glob("assessments/*/review.json"))]
+            if p.is_file()]
+
+
+def reviews(root: Path, unread: list | None = None, *, folder=None):
     """Every published review under verification/projects/ that reports on a pair of revisions: (its path in the
     repository, the review, the comparison recorded beside it), oldest submission first. A reported review whose
     revisions are no table is named in UNREAD and left out, and a comparison that is no table counts as none."""
     found = []
-    for path in sorted((root / PROJECTS).glob("**/review.json")):
+    if folder:
+        paths = pair_reviews(root, folder)
+    else:
+        projects_root = root / PROJECTS
+        paths = []
+        if projects_root.is_dir():
+            for dirpath, dirnames, filenames in os.walk(projects_root):
+                dirnames[:] = sorted(d for d in dirnames if d != "runs")
+                if "review.json" in filenames:
+                    paths.append(Path(dirpath) / "review.json")
+            paths.sort()
+    for path in paths:
         if "runs" in path.relative_to(root / PROJECTS).parts:
             continue
         try:
@@ -102,13 +127,13 @@ def reviews(root: Path, unread: list | None = None):
     return [(path, review, pair) for _, path, review, pair in sorted(found, key=lambda row: row[:2])]
 
 
-def candidates(root: Path, since: str | None = None, unread: list | None = None) -> list[dict]:
+def candidates(root: Path, since: str | None = None, unread: list | None = None, *, folder=None) -> list[dict]:
     """Every candidate, once: the findings of every published review, a finding that several reviews of one pair of
     revisions hold taken from the newest. `current` says whether the newest review of that pair still holds it: a
     finding of an earlier assessment that a later one no longer shows is kept, and says so. A record whose shape
     cannot be read as a review gives no candidate and stops nothing: it is named in UNREAD."""
-    rows, newest = {}, {}
-    for path, review, pair in reviews(root, unread):
+    rows, newest, seen_claims = {}, {}, {}
+    for path, review, pair in reviews(root, unread, folder=folder):
         if since and str(pair.get("submittedAt") or "")[:len(since)] < since:
             continue
         try:
@@ -119,16 +144,28 @@ def candidates(root: Path, since: str | None = None, unread: list | None = None)
                 unread.append(f"{path} cannot be read as a review ({type(exc).__name__}: {exc}): its findings are not listed")
             continue
         newest[case] = (path, {f["id"] for f in found})
+        claims = {c["id"]: c for c in review.get("claims", []) if isinstance(c, dict) and isinstance(c.get("id"), str)}
+        for claim_id, claim in claims.items():
+            seen_claims[case, claim_id] = (path, claim)
         for position, finding in enumerate(found):
             earlier = rows.get(finding["id"])
+            trigger = confirmation.polarity(claims.get(finding.get("claim"), {}))
             rows[finding["id"]] = {
+                "polarity": trigger,
+                "triggerReview": path if trigger != "other" else (earlier or {}).get("triggerReview"),
+                "triggerReason": trigger if trigger != "other" else (earlier or {}).get("triggerReason"),
+                "triggered": trigger != "other" or bool(earlier and earlier["triggered"]),
                 **finding, "url": review["url"], "revisions": review["revisions"], "pullRequest": review.get("kind", "landed"),
                 "title": pair.get("title") or review.get("summary"), "review": path, "assessment": review.get("assessment"),
                 "submittedAt": pair.get("submittedAt"), "position": position, "case": case, "reassessment": bool(review.get("reuse")),
                 "earlierReviews": [*(earlier["earlierReviews"] if earlier else []), *([earlier["review"]] if earlier else [])]}
     out = []
     for row in rows.values():
-        last, ids = newest[row.pop("case")]
+        case = row.pop("case")
+        last, ids = newest[case]
+        repeated, claim = seen_claims.get((case, row.get("claim")), (None, None))
+        if repeated and repeated != row["review"]:
+            row["supersededBy"] = {"review": repeated, "claimSha256": confirmation.digest(claim)}
         row["current"] = row["id"] in ids
         if not row["current"]:
             row["newestReview"] = last
@@ -136,10 +173,10 @@ def candidates(root: Path, since: str | None = None, unread: list | None = None)
     return sorted(out, key=lambda r: (str(r["url"]).lower(), r["review"], r["position"]))
 
 
-def decisions(root: Path) -> dict:
+def document(root: Path) -> dict:
     path = root / DECISIONS
     if not path.is_file():
-        return {}
+        return {"schema": SCHEMA, "decisions": {}}
     try:
         data = json.loads(path.read_bytes())
         made = data["decisions"]
@@ -147,7 +184,21 @@ def decisions(root: Path) -> dict:
             raise ValueError("not a record of review candidates")
     except (ValueError, KeyError, TypeError) as exc:
         raise Problem(f"{DECISIONS} cannot be read ({exc}): mend it before anything is classified") from None
-    return made
+    from finding_decisions import verify_history
+    for ident, d in made.items():
+        if isinstance(d, dict) and d.get("assessments"):
+            verify_history(ident, d["assessments"])
+    return data
+
+
+def decisions(root: Path) -> dict:
+    return document(root)["decisions"]
+
+
+def encoded(root, made):
+    doc = document(root)
+    doc["decisions"] = dict(sorted(made.items()))
+    return json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
 
 
 def register_entries(root: Path) -> dict[int, str]:
@@ -176,7 +227,7 @@ def register_entries(root: Path) -> dict[int, str]:
     return entries
 
 
-def joined(root: Path, since: str | None = None) -> dict:
+def joined(root: Path, since: str | None = None, *, folder=None) -> dict:
     """The candidates with what was decided about each: `state` is `registered` (the register holds it), `classified`,
     `to-classify` (nobody has decided, or the observations changed since somebody did) or `not-observed` (a
     registered prediction nothing has observed: nothing to classify yet). Also the decisions no candidate answers
@@ -186,7 +237,8 @@ def joined(root: Path, since: str | None = None) -> dict:
     for number, text in sorted(entries.items()):
         for ident in ID.findall(text):
             cited.setdefault(ident, number)
-    rows = candidates(root, since, problems)
+    rows = candidates(root, since, problems, folder=folder)
+    cache = {}
     for row in rows:
         decision = made.get(row["id"]) if isinstance(made.get(row["id"]), dict) else {}
         entry = decision["register"].get("entry") if isinstance(decision.get("register"), dict) else None
@@ -208,8 +260,10 @@ def joined(root: Path, since: str | None = None) -> dict:
         row["stale"] = stale
         row["state"] = ("registered" if entry is not None else "not-observed" if row["shape"] == UNOBSERVED else
                         "classified" if decision.get("classification") and not stale else "to-classify")
+        confirmation.attach(root, row, cache=cache)
+    confirmation.share_report_links(rows)
     known = {row["id"] for row in rows}
-    orphans = {ident: decision for ident, decision in made.items() if ident not in known} if not since else {}
+    orphans = {ident: decision for ident, decision in made.items() if ident not in known and not ident.startswith("proof-")} if not since and not folder else {}
     return {"candidates": rows, "orphans": orphans, "problems": problems}
 
 
@@ -282,10 +336,11 @@ def _item(row: dict) -> list[str]:
         lines.append("  " + (" ".join(said) or "Neither revision was observed."))
         # A reassessment's page has a table of claims and no section for each to point at.
         links = [f"[Review]({_here(folder + '/review.md')}{'' if row.get('reassessment') else review_findings.anchor(row)})"]
-        receipts = sorted({posixpath.normpath(posixpath.join(folder, r)) for r in (row.get("evidence") or {}).values()})
+        receipts = sorted(set(filter(None, confirmation.resolved_receipts(row).values())))
         links += [f"[Evidence]({_here(r)})" for r in receipts]
     if not row["current"]:
-        links.append(f"not in the [newest review]({_here(posixpath.dirname(row['newestReview']) + '/review.md')}) of this pair of revisions")
+        links.append(("revisited under a later claim" if row.get("supersededBy") else "not revisited") +
+                     f", not in the [newest review]({_here(posixpath.dirname(row['newestReview']) + '/review.md')}) of this pair of revisions")
     lines.append("  " + " · ".join(links))
     decision = row.get("decision") or {}
     if decision.get("classification"):
@@ -299,6 +354,10 @@ def _item(row: dict) -> list[str]:
         lines.append(text)
     if row.get("entry") is not None:
         lines.append(f"  In the register: [{REGISTER}]({_here(REGISTER_PAGE)}), entry {row['entry']}.")
+    if d := row.get("confirmation"):
+        disposition = confirmation.status(d, stale=row["needsReview"])
+        lines.append(f"  **{disposition}** · {d['date']} · {d['summary']} ({d['scope']})"
+                     if d["public"] and not d.get("withdrawn") else "  Decision withheld from display.")
     return lines
 
 
@@ -306,12 +365,14 @@ def render(root: Path, view: dict | None = None) -> str:
     view = view or joined(root)
     rows = view["candidates"]
     n = counts(view)
-    first = called_out(rows)
-    ahead = {row["id"] for row in first}
+    assessed = [r for r in rows if r.get("confirmation")]
+    legacy = [r for r in rows if not r.get("confirmation")]
+    first = called_out(legacy)
+    ahead = {row["id"] for row in first + assessed}
     todo = [r for r in rows if r["state"] == "to-classify" and r["id"] not in ahead]
     done = [r for r in rows if r["state"] == "classified" and r["id"] not in ahead]
-    listed = [r for r in rows if r["state"] == "registered"]
-    unseen = [r for r in rows if r["state"] == "not-observed"]
+    listed = [r for r in legacy if r["state"] == "registered"]
+    unseen = [r for r in legacy if r["state"] == "not-observed"]
     lines = [
         "# Review candidates for the register of upstream defects", "",
         "Generated by `python3 llm-dlc/tools/review_candidates.py render` from every published Proof Workflow review "
@@ -319,9 +380,10 @@ def render(root: Path, view: dict | None = None) -> str:
         "A candidate is something a review found beyond the pull request's own question: a claim the plan registered as "
         "a `Remaining defect`, a claim the fix side did not bear out, or a question for the maintainers. Each is listed "
         "here whether or not anyone has looked at it, with what the original JVM observed on each revision. It is a "
-        "candidate, not a confirmed defect: "
+        "candidate. "
         f"[{REGISTER}]({_here(REGISTER_PAGE)}#vf-065-real-world-bugs-the-runs-found-in-other-projects-to-confirm-and-report) "
-        "is the register of the confirmed ones, which the user files or decides not to. Nothing here goes outside the repository.", "",
+        "preserves the history of the investigation. Registration alone establishes no defect. "
+        "Use `review_candidates.py worklist` for confirmation coverage. The user decides whether to file.", "",
         "To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT "
         "[--evidence LINK] [--entry N]`, where KIND is one of " + ", ".join(f"`{k}` ({v})" for k, v in CLASSES.items())
         + f", and `--entry N` names the entry of {REGISTER} that holds it. An entry of {REGISTER} that cites a candidate's id is "
@@ -329,6 +391,7 @@ def render(root: Path, view: dict | None = None) -> str:
         f"**{n['candidates']} candidates** from {n['reviews']} reviews of {n['pullRequests']} pull requests: "
         f"{len(first)} regression candidate(s) on a merged revision, {len(todo)} more to classify, {len(done)} classified, "
         f"{len(listed)} in the register, {len(unseen)} registered prediction(s) that nothing observed.", ""]
+    lines += [confirmation.coverage_text(rows), ""]
     for problem in view["problems"]:
         lines += [f"**Needs attention:** {problem}.", ""]
 
@@ -345,6 +408,7 @@ def render(root: Path, view: dict | None = None) -> str:
                 lines.extend(_item(row))
             lines.append("")
 
+    section("Assessed candidates", "Each decision names its scope. A review may leave impact open.", assessed)
     section("Regression candidates on a merged revision",
             "The merge changed each of these. One classified a regression is ready to be confirmed and written up for the "
             "register; one nobody has classified may be a regression or the change the pull request intended.", first,
@@ -504,7 +568,7 @@ def classify(root: Path, ids: list[str], kind: str | None, why: str | None, by: 
             record["register"] = {"finding": REGISTER, "entry": entry}
         made[ident] = record
         written.append({"id": ident, **record})
-    write_text(root / DECISIONS, json.dumps({"schema": SCHEMA, "decisions": dict(sorted(made.items()))}, indent=1, ensure_ascii=False) + "\n")
+    write_text(root / DECISIONS, encoded(root, made))
     write_text(root / PAGE, render(root))
     return written
 
@@ -633,6 +697,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", type=Path, help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="command", required=True)
+    import finding_workflow
+    investigative = finding_workflow.commands(sub)
     p = sub.add_parser("list", help="the candidates and their counts")
     p.add_argument("--json", action="store_true")
     p.add_argument("--open", action="store_true", help="only those nobody has classified")
@@ -655,6 +721,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     a = ap.parse_args(argv)
     root = a.root or root
     try:
+        if a.command in investigative:
+            return finding_workflow.run(root, a)
         if a.command == "list":
             view = joined(root, a.since)
             rows = [r for r in view["candidates"] if not a.open or r["state"] == "to-classify"]
@@ -712,7 +780,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                 tally[row["state"]] = tally.get(row["state"], 0) + 1
             print(json.dumps({"written": a.write, "states": tally, "reviews": rows}, indent=1, ensure_ascii=False))
             return 0
-    except Problem as exc:
+    except (Problem, ValueError, TypeError, KeyError, OSError) as exc:
         print(f"review_candidates: {exc}", file=sys.stderr)
         return 1
     return 0
