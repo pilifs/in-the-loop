@@ -4,15 +4,15 @@
   "state": "pinned",
   "request": {
     "path": "verification/setups/spring-05-data/request.json",
-    "inputs": "97327a648e127742c4f27d1ef420856109c90fd5a3a7357d54d49e58ffc7a063"
+    "inputs": "10303e91b808ded4082423799349b93b03624ad16f48039c344bd1ff32beb072"
   },
-  "pinnedAt": "2026-12-15T01:01:32+00:00",
+  "pinnedAt": "2026-12-15T02:05:19+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261215-005647-spring-05-data-pin-pin-18a79c21",
+      "job": "20261215-005647-spring-05-data-pin-pin-c97929c1",
       "status": "passed",
-      "sha256": "9c8468e0beed88c280cda0d7164d7b455c25e757d9f4fb8b2b9ed101a68b20d3"
+      "sha256": "a5125c98cf4e8e96bb499007dcf36fe2336d1ac8827bc1a6ba6c7cf696698a2c"
     }
   ],
   "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
@@ -562,6 +562,22 @@
       }
     },
     {
+      "id": "source:spring-data-build",
+      "kind": "git-mirror",
+      "name": "spring-data-build",
+      "mirror": "~/.local/share/in-the-loop/proof-views/projects/github.com/spring-projects/spring-data-build/mirror.git",
+      "url": "https://github.com/spring-projects/spring-data-build.git",
+      "how": "cloned"
+    },
+    {
+      "id": "source:spring-data-commons",
+      "kind": "git-mirror",
+      "name": "spring-data-commons",
+      "mirror": "~/.local/share/in-the-loop/proof-views/projects/github.com/spring-projects/spring-data-commons/mirror.git",
+      "url": "https://github.com/spring-projects/spring-data-commons.git",
+      "how": "cloned"
+    },
+    {
       "id": "tool:jdk-21.0.13-9-LTS",
       "kind": "jdk",
       "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
@@ -660,6 +676,206 @@
         "the publisher's checksum at https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.8/apache-maven-3.9.8-bin.zip.sha512"
       ],
       "as": "downloads/maven-wrapper-3.9.8-e1d6d07307aa8cec/apache-maven-3.9.8-bin.zip"
+    },
+    {
+      "id": "tool:maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "tree": {
+        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+        "files": 113,
+        "bytes": 11784219
+      }
+    },
+    {
+      "id": "revision:spring-data-build@e357e6ada5b86ccb296bdb3346fe08aacdbbfb98",
+      "kind": "revision",
+      "source": "spring-data-build",
+      "commit": "e357e6ada5b86ccb296bdb3346fe08aacdbbfb98",
+      "cases": [
+        {
+          "case": "D04",
+          "as": "rebuild:spring-data-build"
+        }
+      ],
+      "inMirror": true,
+      "tree": "7cca6904ab6f238f59c36b6e4e2e475b5e197ade",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:rebuild-maven-03d7e36a140982ee"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "E6054036D0C37A4B",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      },
+      "buildTool": "rebuild-maven-03d7e36a140982ee",
+      "chosen": [
+        {
+          "for": "D04",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "main",
+          "branchHead": "eb21e398af43a72ce6e0b54fadb4464fe897101b",
+          "version": "4.0.0-SNAPSHOT",
+          "at": "2025-09-20T17:49:38+00:00",
+          "atCommit": "c0dd082f4e28a2cf13ee656f11036946e9d5c8bc",
+          "commitTime": "2025-09-12T10:47:16+00:00",
+          "walked": 0
+        }
+      ]
+    },
+    {
+      "id": "tool:rebuild-maven-03d7e36a140982ee",
+      "kind": "maven-distribution",
+      "version": "3.9.11",
+      "wrapperOf": {
+        "source": "spring-data-build",
+        "revision": "e357e6ada5b86ccb296bdb3346fe08aacdbbfb98",
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+      "sha512": "03e2d65d4483a3396980629f260e25cac0d8b6f7f2791e4dc20bc83f9514db8d0f05b0479e699a5f34679250c49c8e52e961262ded468a20de0be254d8207076",
+      "pinnedBy": [
+        "the publisher's checksum at https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip.sha512"
+      ],
+      "as": "downloads/apache-maven-3.9.11-bin.zip"
+    },
+    {
+      "id": "revision:spring-data-commons@44f0f3188be21649834ee2a8d362bfbf48c909ba",
+      "kind": "revision",
+      "source": "spring-data-commons",
+      "commit": "44f0f3188be21649834ee2a8d362bfbf48c909ba",
+      "cases": [
+        {
+          "case": "D04",
+          "as": "rebuild:spring-data-commons"
+        }
+      ],
+      "inMirror": true,
+      "tree": "5c60601f40bd43cbe4cc4b7b86686499cb70aad6",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:rebuild-maven-03d7e36a140982ee"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "55BC6374BAA9D973",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      },
+      "buildTool": "rebuild-maven-03d7e36a140982ee",
+      "chosen": [
+        {
+          "for": "D04",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "main",
+          "branchHead": "c9a867ea9a6293ebe93f64cc27a6cb1ba2391dcf",
+          "version": "4.0.0-SNAPSHOT",
+          "at": "2025-09-20T17:49:38+00:00",
+          "atCommit": "c0dd082f4e28a2cf13ee656f11036946e9d5c8bc",
+          "commitTime": "2025-09-19T06:57:31+00:00",
+          "walked": 0
+        }
+      ]
+    },
+    {
+      "id": "revision:spring-data-build@bea433eede5cb4d98cf3677b91ec49260503d25e",
+      "kind": "revision",
+      "source": "spring-data-build",
+      "commit": "bea433eede5cb4d98cf3677b91ec49260503d25e",
+      "cases": [
+        {
+          "case": "D08",
+          "as": "rebuild:spring-data-build"
+        }
+      ],
+      "inMirror": true,
+      "tree": "7828e0c2f769223e511d7d3a0508880f13762c7d",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:rebuild-maven-0daed3be3ebd1c70"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "55BC6374BAA9D973",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      },
+      "buildTool": "rebuild-maven-0daed3be3ebd1c70",
+      "chosen": [
+        {
+          "for": "D08",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "main",
+          "branchHead": "eb21e398af43a72ce6e0b54fadb4464fe897101b",
+          "version": "4.2.0-SNAPSHOT",
+          "at": "2026-08-30T16:14:45+00:00",
+          "atCommit": "cd1bd5246635e01033a37b3bd6d5ffadd25deba9",
+          "commitTime": "2026-08-21T09:01:30+00:00",
+          "walked": 0
+        }
+      ]
+    },
+    {
+      "id": "tool:rebuild-maven-0daed3be3ebd1c70",
+      "kind": "maven-distribution",
+      "version": "3.9.16",
+      "wrapperOf": {
+        "source": "spring-data-build",
+        "revision": "bea433eede5cb4d98cf3677b91ec49260503d25e",
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip",
+      "sha512": "ed41650d42485cfc243fad22158caf9cbb5dc408ce7a09ddb94dd42a019de929ca43065bfa450612cf12bf78b5cafa3884b96c090de326ff590448c933454af3",
+      "pinnedBy": [
+        "the publisher's checksum at https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip.sha512"
+      ],
+      "as": "downloads/apache-maven-3.9.16-bin.zip"
+    },
+    {
+      "id": "revision:spring-data-commons@bd0ccbb5125463b50116f52ffef51b7b3951a5a5",
+      "kind": "revision",
+      "source": "spring-data-commons",
+      "commit": "bd0ccbb5125463b50116f52ffef51b7b3951a5a5",
+      "cases": [
+        {
+          "case": "D08",
+          "as": "rebuild:spring-data-commons"
+        }
+      ],
+      "inMirror": true,
+      "tree": "5bbabb83d1f3431197419b3518ff7701c0ce689f",
+      "mavenWrapper": {
+        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip",
+        "buildPins": false,
+        "pinnedAs": "tool:rebuild-maven-0daed3be3ebd1c70"
+      },
+      "signature": {
+        "state": "not-checked",
+        "kind": "openpgp",
+        "key": "55BC6374BAA9D973",
+        "why": "its key is not among the batch's keys, and no key is looked up outside"
+      },
+      "buildTool": "rebuild-maven-0daed3be3ebd1c70",
+      "chosen": [
+        {
+          "for": "D08",
+          "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+          "branch": "main",
+          "branchHead": "c9a867ea9a6293ebe93f64cc27a6cb1ba2391dcf",
+          "version": "4.2.0-SNAPSHOT",
+          "at": "2026-08-30T16:14:45+00:00",
+          "atCommit": "cd1bd5246635e01033a37b3bd6d5ffadd25deba9",
+          "commitTime": "2026-08-26T07:27:25+00:00",
+          "walked": 0
+        }
+      ]
     }
   ],
   "problems": []

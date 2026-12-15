@@ -1,0 +1,199 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign, as in spring-02 to spring-04: each pin's tree comes from the bare mirror by its commit id, every dependency through the Maven door (this machine's S-batch mirror first, then the allowed Maven Central and repo.spring.io's milestone and snapshot repositories), and the build tool's distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "SPRING05_VIEW"
+  },
+  "door": {
+    "tools": [
+      "maven"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "D04: rebuild its unreleased inputs (spring-data-build, spring-data-commons) from their own repositories",
+  "consumer": "D04",
+  "describes": {
+    "batch": "spring-05-data",
+    "case": "D04",
+    "project": "https://github.com/spring-projects/spring-data-elasticsearch.git",
+    "pullRequest": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3172",
+    "revisions": {
+      "parent": "9aa65560cc9e4c865c6f5ddc4d11170424917a8f",
+      "fix": "c0dd082f4e28a2cf13ee656f11036946e9d5c8bc"
+    },
+    "task": "rebuilt-inputs",
+    "jdk": "jdk-21.0.13-9-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/rebuild.py",
+    "templateSha256": "d0efb768f40c74518976a94c53f860d3ac7f53e254f2197df41a06e7837cbb7a",
+    "recipe": {
+      "schema": "itl-rebuild/v1",
+      "jdk": "jdk-21.0.13-9-LTS",
+      "jdks": [
+        {
+          "id": "jdk-21.0.13-9-LTS",
+          "feature": 21,
+          "version": "21.0.13+9-LTS",
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+        }
+      ],
+      "maven": "~/.sdkman/candidates/maven/3.10.0",
+      "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+      "viewEnv": "SPRING05_VIEW",
+      "inputs": [
+        {
+          "source": "spring-data-build",
+          "mirror": "~/.local/share/in-the-loop/proof-views/projects/github.com/spring-projects/spring-data-build/mirror.git",
+          "version": "4.0.0-SNAPSHOT",
+          "branch": "main",
+          "provides": [
+            "org.springframework.data.build:spring-data-build",
+            "org.springframework.data.build:spring-data-parent"
+          ]
+        },
+        {
+          "source": "spring-data-commons",
+          "mirror": "~/.local/share/in-the-loop/proof-views/projects/github.com/spring-projects/spring-data-commons/mirror.git",
+          "version": "4.0.0-SNAPSHOT",
+          "branch": "main",
+          "provides": [
+            "org.springframework.data:spring-data-commons"
+          ]
+        }
+      ]
+    },
+    "spec": {
+      "path": "verification/setups/spring-05-data/cases/D04.rebuild.json",
+      "sha256": "02fd198b38bda491981e4cac75e79062a4ca4c08fcb65a18d27827ddab1f3535"
+    },
+    "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+    "inputs": [
+      {
+        "source": "spring-data-build",
+        "branch": "main",
+        "version": "4.0.0-SNAPSHOT",
+        "provides": [
+          "org.springframework.data.build:spring-data-build",
+          "org.springframework.data.build:spring-data-parent"
+        ],
+        "why": "Both D04 pins (fix c0dd082f, 2025-09-20) name spring-data-parent and spring-data-commons 4.0.0-SNAPSHOT. The only 4.0.0-SNAPSHOT build still served is the last one (parent 20251114.094243-471, commons 20251114.100653-395), and resolution 18f5cac7bc84 was withheld at the consumer stage (zero-tests): neither side compiles against it (TypeInformation and ReactiveWrappers no longer in org.springframework.data.util; org.jetbrains.annotations absent). The snapshot of the pin's date is served by no repository the request names. Rebuilt first: spring-data-commons takes spring-data-parent at the same version as its parent."
+      },
+      {
+        "source": "spring-data-commons",
+        "branch": "main",
+        "version": "4.0.0-SNAPSHOT",
+        "provides": [
+          "org.springframework.data:spring-data-commons"
+        ],
+        "why": "Both D04 pins (fix c0dd082f, 2025-09-20) name spring-data-parent and spring-data-commons 4.0.0-SNAPSHOT. The only 4.0.0-SNAPSHOT build still served is the last one (parent 20251114.094243-471, commons 20251114.100653-395), and resolution 18f5cac7bc84 was withheld at the consumer stage (zero-tests): neither side compiles against it (TypeInformation and ReactiveWrappers no longer in org.springframework.data.util; org.jetbrains.annotations absent). The snapshot of the pin's date is served by no repository the request names. Rebuilt against the parent rebuilt before it, so both sides of the case compile against Commons as it stood at the fix's date."
+      }
+    ],
+    "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published",
+    "chosen": [
+      {
+        "source": "spring-data-build",
+        "commit": "e357e6ada5b86ccb296bdb3346fe08aacdbbfb98",
+        "branch": "main",
+        "at": "2025-09-20T17:49:38+00:00",
+        "atCommit": "c0dd082f4e28a2cf13ee656f11036946e9d5c8bc",
+        "commitTime": "2025-09-12T10:47:16+00:00",
+        "walked": 0
+      },
+      {
+        "source": "spring-data-commons",
+        "commit": "44f0f3188be21649834ee2a8d362bfbf48c909ba",
+        "branch": "main",
+        "at": "2025-09-20T17:49:38+00:00",
+        "atCommit": "c0dd082f4e28a2cf13ee656f11036946e9d5c8bc",
+        "commitTime": "2025-09-19T06:57:31+00:00",
+        "walked": 0
+      }
+    ],
+    "revisionInputs": [
+      {
+        "repo": "https://github.com/spring-projects/spring-data-build.git",
+        "commit": "e357e6ada5b86ccb296bdb3346fe08aacdbbfb98",
+        "version": "4.0.0-SNAPSHOT",
+        "coordinates": [
+          "org.springframework.data.build:spring-data-build",
+          "org.springframework.data.build:spring-data-parent"
+        ]
+      },
+      {
+        "repo": "https://github.com/spring-projects/spring-data-commons.git",
+        "commit": "44f0f3188be21649834ee2a8d362bfbf48c909ba",
+        "version": "4.0.0-SNAPSHOT",
+        "coordinates": [
+          "org.springframework.data:spring-data-commons"
+        ]
+      }
+    ]
+  },
+  "level": "builds",
+  "reads": [
+    {
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    {
+      "path": "~/.sdkman/candidates/maven/3.10.0",
+      "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f"
+    },
+    "~/.local/share/in-the-loop/proof-views/projects/github.com/spring-projects/spring-data-build/mirror.git",
+    "~/.local/share/in-the-loop/proof-views/projects/github.com/spring-projects/spring-data-commons/mirror.git"
+  ],
+  "pinned": [
+    {
+      "path": "downloads/apache-maven-3.9.11-bin.zip",
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip",
+      "sha512": "03e2d65d4483a3396980629f260e25cac0d8b6f7f2791e4dc20bc83f9514db8d0f05b0479e699a5f34679250c49c8e52e961262ded468a20de0be254d8207076"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/spring-05-data/input-lock.json",
+    "entries": [
+      "revision:spring-data-build@e357e6ada5b86ccb296bdb3346fe08aacdbbfb98",
+      "revision:spring-data-commons@44f0f3188be21649834ee2a8d362bfbf48c909ba",
+      "tool:jdk-21.0.13-9-LTS",
+      "tool:maven-3.10.0",
+      "tool:rebuild-maven-03d7e36a140982ee"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "rebuild",
+        "run": "python3 jobs/rebuild.py verification/setups/spring-05-data/cases/D04.rebuild.json \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 3600
+  },
+  "outputs": [
+    {
+      "path": "rebuilt.json"
+    },
+    {
+      "path": "rebuilt",
+      "tree": true
+    }
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "2G",
+    "duration": "5m"
+  },
+  "storage": {
+    "version": 1,
+    "project": "github.com/spring-projects/spring-data-elasticsearch",
+    "access": "ordinary"
+  }
+}

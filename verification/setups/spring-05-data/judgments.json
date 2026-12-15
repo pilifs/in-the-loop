@@ -38,5 +38,25 @@
     "what": "JDK 21 and each pin's Maven wrapper, as expand read them; no case-level setting",
     "why": "No build profile for spring-data-elasticsearch existed. The POMs inherit spring-data-parent, which is a remote SNAPSHOT, so nothing on this machine shows a toolchain or an Error Prone/NullAway JDK requirement beyond what expand found; the first task round decides whether a pin needs another JDK, as JSpecify mode did for spring-04.",
     "at": "2026-12-15T01:00:17+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/spring-05-data.md (Claude Opus 5.5)",
+    "what": "Rebuild spring-data-build (spring-data-parent) and spring-data-commons 4.0.0-SNAPSHOT from github.com/spring-projects for D04, at the revisions the pin job chooses by the rebuild rule (build e357e6ad, Commons 44f0f318, main, at or before the fix's commit time 2025-09-20), and build both sides against that one rebuilt tree.",
+    "why": "Resolution 18f5cac7bc84 was withheld at the consumer stage (zero-tests): the only 4.0.0-SNAPSHOT builds still served (parent 20251114.094243-471, Commons 20251114.100653-395, two months after the fix) no longer compile either pin (TypeInformation and ReactiveWrappers gone from org.springframework.data.util, org.jetbrains.annotations no longer brought in). The setup prompt and the skill's step 4, under the user's standing decision of 2026-11-26, put a rebuild before any fallback. The brief calls a missing historical snapshot a setup stop for the affected case; the rebuilt inputs are a reconstruction, not the bytes Spring published, and every claim of D04 carries that condition. A domain agent who reads the brief's sentence as excluding reconstructions records D04 as stopped at its first prerequisite instead.",
+    "case": "D04",
+    "at": "2026-12-15T02:06:24+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/spring-05-data.md (Claude Opus 5.5)",
+    "what": "Rebuild spring-data-build (spring-data-parent) and spring-data-commons 4.2.0-SNAPSHOT from github.com/spring-projects for D08, at the revisions the pin job chooses by the rebuild rule (build bea433ee, Commons bd0ccbb5, main, at or before the fix's commit time 2026-08-30), and build both sides against that one rebuilt tree.",
+    "why": "Resolution 09163a30e1f1 was withheld at the consumer stage (zero-tests): both sides compiled against the only 4.2.0-SNAPSHOT builds still served (parent 20261113.094853-71, Commons 20261117.141558-53, ten to eleven weeks after the fix), but that parent manages maven-surefire-plugin 3.6.1, which the pin's own Develocity Maven extension cannot drive (SurefireMojo#generateTestClasspath not found), so no test ran. Turning the project's extension off would edit or override its build; the skill rebuilds the input of the pin's date instead. The same condition as D04's: the inputs are a reconstruction, and the brief's setup-stop sentence is for the domain agent to apply to it.",
+    "case": "D08",
+    "at": "2026-12-15T02:06:24+00:00"
+  },
+  {
+    "by": "the setup agent of llm-dlc/loops/spring-05-data.md (Claude Opus 5.5)",
+    "what": "Accept the eight ready cases (D01, D02, D03, D05, D06, D07, D09, D10) on the last build of their Spring Data parent and Commons snapshot version that repo.spring.io still serves, pinned by its timestamped identity, without a rebuild.",
+    "why": "Each resolved spring-data-parent and spring-data-commons at a timestamped snapshot (3.3.0-20240516 for D01, 3.4.0-20241115 for D02 and D09, 3.5.0-20250515/16 for D03, D05, D06 and D10, 4.1.0-20260609 for D07) and built and ran its tests offline on it; the skill fetches and pins a snapshot its publisher still serves like any file. Those builds are later than each fix (by about one to six months), so they are the final snapshot of the version, not the one current at the pin's date: the brief's 'historical snapshot' is, strictly, gone for these too. I judge that a same-version snapshot on which both sides build and their tests run is not a missing input in the brief's sense; the dependency identities are in each receipt. Claims about the elasticsearch module's own classes may rely on it; a claim whose outcome depends on Commons behaviour that changed between the fix and that snapshot may not, and the domain agent names the snapshot it ran against.",
+    "at": "2026-12-15T02:06:24+00:00"
   }
 ]
