@@ -12,26 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-15T06:51:04.136Z",
-  "ended": "2026-12-15T08:06:02.521Z",
-  "duration_seconds": 4498,
+  "ended": "2026-12-15T08:25:12.225Z",
+  "duration_seconds": 5648,
   "stats": {
-    "turns": 7,
-    "api_calls": 59,
-    "tool_calls": 59,
+    "turns": 10,
+    "api_calls": 70,
+    "tool_calls": 70,
     "tool_errors": 0,
-    "compactions": 1,
+    "compactions": 2,
     "peak_context_tokens": 128700,
     "usage": {
-      "input_tokens": 124,
-      "output_tokens": 24295,
-      "cache_read_input_tokens": 5422319,
-      "cache_creation_input_tokens": 200105
+      "input_tokens": 146,
+      "output_tokens": 28270,
+      "cache_read_input_tokens": 6191509,
+      "cache_creation_input_tokens": 266594
     }
   },
   "tools": {
-    "Bash": 54,
-    "Read": 3,
+    "Bash": 63,
+    "Read": 4,
     "Edit": 1,
+    "TaskStop": 1,
     "Write": 1
   },
   "files_touched": [
@@ -55,24 +56,38 @@
     {
       "index": 1,
       "started": "2026-12-15T07:30:29.005Z",
-      "ended": "2026-12-15T08:06:02.521Z",
+      "ended": "2026-12-15T08:21:51.301Z",
       "turns": 5,
-      "api_calls": 21,
+      "api_calls": 23,
       "usage": {
-        "input_tokens": 46,
-        "output_tokens": 7852,
-        "cache_read_input_tokens": 1655847,
-        "cache_creation_input_tokens": 85298
+        "input_tokens": 50,
+        "output_tokens": 9129,
+        "cache_read_input_tokens": 1851628,
+        "cache_creation_input_tokens": 87284
       },
-      "peak_context_tokens": 97108
+      "peak_context_tokens": 99094
+    },
+    {
+      "index": 2,
+      "started": "2026-12-15T08:22:21.541Z",
+      "ended": "2026-12-15T08:25:12.225Z",
+      "turns": 3,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 18,
+        "output_tokens": 2698,
+        "cache_read_input_tokens": 573409,
+        "cache_creation_input_tokens": 64503
+      },
+      "peak_context_tokens": 78354
     }
   ],
   "log": {
-    "sha256": "75c2ec07021c1afec261e572a034fd8655a8174d1be17c14cbec142ee8c69052",
-    "bytes": 438493,
-    "lines": 279,
+    "sha256": "44a31bb42307fca8ba856d87a7ece76dfd357f2ca5e13652910828c6a8f91f6d",
+    "bytes": 539349,
+    "lines": 356,
     "gzip_bytes": null,
-    "cutId": "51199a68769a631156ca2ec6b2ed2a0e2a9e26e6e5121c746e011671a48cbf01",
+    "cutId": "af310ad26c8dcb14e0e9e8e8a997d25a242c3197b72a6e9b96ee7ac34ff25d56",
     "generation": 1,
     "stream": "385dfefa-bba6-49a9-a683-3624d1d185f6"
   },
@@ -109,6 +124,14 @@
       "summary": "Setup record for boot-u11-u15-messages: all five cases ready at tests-run",
       "body": "The five landed-tests jobs of batch boot-u11-u15-messages passed after the watcher's resolutions: U11 (#51484, receipt de1591454b66, 41 tests), U12 (#52872, 00c368c562c0, 41), U13 (#52829, 7bcac12b5b18, 45), U14 (#52180, 57f13aca999c, 20) and U15 (#52270, b5aeb3f7060c, 83), each run offline at both pins with the runtime closure of the module its public scenario calls. U14's receipt also keeps core/spring-boot's testRuntimeClasspath at both pins, with hibernate-validator 9.0.2.Final from the mirror on this machine. Judgment J5 records that tests-run is enough and that no released-input fallback was needed. jobs/setup.py record wrote the record; nothing is withheld.",
       "log_sha256": "75c2ec07021c1afec261e572a034fd8655a8174d1be17c14cbec142ee8c69052"
+    },
+    {
+      "change_id": "zoulxxmutyzmokrpwszlnppsvpkvovul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refresh the boot-u11-u15-messages setup record after collection",
+      "body": "The task jobs for U11, U13, U14 and U15 are now collected (U12's result was recorded elsewhere). setup.py record was run again and still reports 5 asked, 5 ready at tests-run, 0 withheld, 5 judgments. Only the job states in setup-record.json changed. No stop or handoff file applies: this is a pull-request brief, not a Proof Workflow entry.",
+      "log_sha256": "44a31bb42307fca8ba856d87a7ece76dfd357f2ca5e13652910828c6a8f91f6d"
     }
   ],
   "logs": {
@@ -145,6 +168,15 @@
       "lines": 279,
       "gzip_bytes": null,
       "cutId": "51199a68769a631156ca2ec6b2ed2a0e2a9e26e6e5121c746e011671a48cbf01",
+      "stream": "385dfefa-bba6-49a9-a683-3624d1d185f6",
+      "generation": 1
+    },
+    "44a31bb42307fca8ba856d87a7ece76dfd357f2ca5e13652910828c6a8f91f6d": {
+      "url": null,
+      "bytes": 539349,
+      "lines": 356,
+      "gzip_bytes": null,
+      "cutId": "af310ad26c8dcb14e0e9e8e8a997d25a242c3197b72a6e9b96ee7ac34ff25d56",
       "stream": "385dfefa-bba6-49a9-a683-3624d1d185f6",
       "generation": 1
     }
