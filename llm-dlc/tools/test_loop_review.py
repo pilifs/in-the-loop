@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, recheck, rules
+from loop_review import branch, bundle, capture, digest, edits, encode, engine, files, observation, phases, recheck, rules
 from test_viewer_snapshot_jobs import fixture
 
 
@@ -28,6 +28,20 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_changed_phase_never_inherits_the_finish_or_later_launch(self):
+        request = dict(client="codex", model="gpt-example", effort="high")
+        inputs = [dict(generation=g, stage=s, run=g + s, finish="done", invocation=request,
+                       requested=request, briefSha256="old", contextSha256=g + s)
+                  for g in ("one", "two") for s in phases.STAGES]
+        for effort, brief in ((None, "edited"), ("medium", None)):
+            rows, summary = phases.compare(inputs, "setup", effort, "one", brief)
+            self.assertEqual(summary["counts"], dict(preserved=4, fresh=1, dependent=1))
+            self.assertEqual([r["historicalFinish"] for r in rows], ["done", None, None, "done", "done", "done"])
+            self.assertEqual(rows[2]["blockedBy"], "onesetup")
+            self.assertNotIn("after", rows[2])
+        _, same = phases.compare(inputs, "setup", None, "one", "old")
+        self.assertEqual(same["finishes"], 6)
+
     def test_fresh_branch_keeps_the_command_and_has_no_output_patch(self):
         h = history()
         job, = h["jobs"]

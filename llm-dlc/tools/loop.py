@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Review the factory's time policy on a pinned cohort, without dispatching work."""
+"""Review the factory's time rules and phase decisions without dispatching work."""
 import argparse
 import json
 import re
@@ -20,6 +20,14 @@ def parser():
         capture = commands.add_parser("capture", help="import committed specifications and collector receipts")
         capture.add_argument("history", type=Path)
         capture.add_argument("--rev", help="commit or branch (defaults to the committed workspace parent)")
+        phases = commands.add_parser("phases", help="fork a recorded proof phase at an input change", allow_abbrev=False)
+        phases.add_argument("--rev", required=True, help="exact commit carrying proof phase events")
+        phases.add_argument("--stage", choices=["generate", "setup", "domain"], help="stage for the effort change")
+        phases.add_argument("--effort", help="proposed effort for the selected stage")
+        phases.add_argument("--generation", help="focus on one generation and restrict changes to it")
+        phases.add_argument("--brief", type=Path, help="compare a replacement frozen brief for this generation")
+        phases.add_argument("--expect", metavar="SHA256", help="require this digest of the complete phase report")
+        phases.add_argument("--json", action="store_true", help="show each input and the first unsupported decision")
         branch = commands.add_parser("branch", help="draft, check or return a fresh test at one changed request", allow_abbrev=False)
         branch.add_argument("receipt", type=Path, help="original review to verify against Git")
         branch.add_argument("--job", required=True, help="historical job ID")
@@ -318,6 +326,9 @@ def main():
         sha = files.save(args.history, history)
         print(f"Captured {len(history['jobs']):,} jobs at {history['revision']} · SHA-256 {sha}")
         return 0
+    if args.command == "phases":
+        from loop_review import phases
+        return phases.run(args, offline)
     if args.command == "branch":
         from loop_review import branch
         return branch.run(args)

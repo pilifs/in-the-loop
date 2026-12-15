@@ -2,6 +2,8 @@
 
 [Fork a review with a teammate](sharing.md) to inspect a watcher decision without exposing every job name, return a proposal from the browser and check it against the source tree.
 
+[Change an instruction or model effort](phases.md) to see which recorded phase would need new work and which later decisions depend on it.
+
 The runner starts sampling for a stall after four times a job’s duration estimate, with a five-minute floor.
 What happens if it starts at the estimate instead?
 On [one pinned history](examples/earlier-stall-checks.json), 17 jobs had a step that newly crossed the threshold.

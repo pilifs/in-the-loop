@@ -1,4 +1,4 @@
-# Reviewing the proof factory’s time policy
+# Reviewing changes to the proof factory
 
 **Nine of the twelve passing jobs that newly crossed an earlier stall threshold were resolving dependencies.**
 Preserving the original rule for resolution leaves three historical passes to inspect.
@@ -11,6 +11,34 @@ Working with the factory’s recorded time decisions, a teammate can reproduce t
 A second comparison follows an earlier warning from a brief to a collected job without changing the worker request.
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
+
+## A changed instruction in a proof run
+
+[Reproduce the comparison](../tools/loop_review/phases.md) for JSON-java #1083.
+After generation, the reviewer added one sentence asking setup to identify the deployment exercised by each test.
+Generation stays intact. Setup needs fresh work.
+The old domain launch loses its supporting handoff on that branch.
+The other 175 phase rows remain byte-identical, including those without a recorded invocation.
+Passing the original brief instead reproduced every row of the baseline.
+
+| Input at 73efcaff | Preserved decisions | First changed launches | Dependent launches | Unknown | Historical finishes still linked |
+|---|---:|---:|---:|---:|---:|
+| Recorded inputs | 52 | 0 | 0 | 126 | 50 |
+| One edited brief | 50 | 1 | 1 | 126 | 48 |
+| Medium effort for setup | 19 | 18 | 15 | 126 | 19 |
+| Medium effort for domain | 37 | 15 | 0 | 126 | 37 |
+
+Across 68 generations the reader found 178 phase launches.
+Of the 52 with invocation decisions, 24 needed an earlier version of the plan.
+The Jackson Core #1825 handoff had been replaced.
+The exact earlier bytes at `46c5f4c68ce99cc65ae7ad93b8d60dc949d22f16` recovered three task links.
+All 41 task references across the 15 domain decisions matched collected passing receipts.
+A phase finish records completion at the factory boundary.
+Neither the full model input nor a provider response is available from these receipts.
+
+The edited-brief comparison took a median 633.5 ms including local Git reads, process startup, checks and terminal output.
+Seven fresh `python3 -B -S` processes used warm files on the same host.
+No model or worker ran in these comparisons.
 
 ## One fresh test branch
 
