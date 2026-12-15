@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-15T00:55:36.852Z",
-  "ended": "2026-12-15T02:27:00.814Z",
-  "duration_seconds": 5484,
+  "ended": "2026-12-15T02:29:31.723Z",
+  "duration_seconds": 5635,
   "stats": {
     "turns": 5,
-    "api_calls": 114,
-    "tool_calls": 115,
+    "api_calls": 117,
+    "tool_calls": 118,
     "tool_errors": 0,
     "compactions": 1,
-    "peak_context_tokens": 201275,
+    "peak_context_tokens": 204793,
     "usage": {
-      "input_tokens": 230,
-      "output_tokens": 61242,
-      "cache_read_input_tokens": 14758311,
-      "cache_creation_input_tokens": 328150
+      "input_tokens": 236,
+      "output_tokens": 62414,
+      "cache_read_input_tokens": 15364761,
+      "cache_creation_input_tokens": 331668
     }
   },
   "tools": {
-    "Bash": 110,
+    "Bash": 113,
     "Read": 4,
     "Write": 1
   },
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2026-12-15T01:11:17.672Z",
-      "ended": "2026-12-15T02:27:00.814Z",
+      "ended": "2026-12-15T02:29:31.723Z",
       "turns": 4,
-      "api_calls": 72,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 146,
-        "output_tokens": 37781,
-        "cache_read_input_tokens": 9963209,
-        "cache_creation_input_tokens": 189465
+        "input_tokens": 152,
+        "output_tokens": 38953,
+        "cache_read_input_tokens": 10569659,
+        "cache_creation_input_tokens": 192983
       },
-      "peak_context_tokens": 201275
+      "peak_context_tokens": 204793
     }
   ],
   "log": {
-    "sha256": "9f2f84da7f4c11ce7d66d864a36f7971ab54b00beea412fa0888475ed7f954a4",
-    "bytes": 837133,
-    "lines": 511,
+    "sha256": "47337a083308dabb1314e53ad91b66e285ef680ac8e7be1bf518f87e89260b52",
+    "bytes": 849909,
+    "lines": 522,
     "gzip_bytes": null,
-    "cutId": "97255762473df719b88d84d1f6625873c750f854bdc376aece10ddefb460556c",
+    "cutId": "249ee22f68f3e8fd278f6e1dece8c54cc645b5ae59009035b11ff1bc529997b3",
     "generation": 1,
     "stream": "1b0493dd-6577-4944-b35c-b01a53b54d63"
   },
@@ -148,6 +148,14 @@
       "summary": "Record spring-05-data setup: all twelve tasks ready, D04 and D08 on rebuilt Spring Data inputs",
       "body": "setup.py record now reports 12 tasks asked, 12 ready, 0 withheld, 10 judgment calls. D04 (23 tests) and D08 (264 tests) are ready at tests-run on spring-data-build and spring-data-commons rebuilt at the lock's revisions (a reconstruction, J7/J8); the other eight are ready on the last served build of their snapshot version (J9). J10 keeps the tests named for D01, D05 and D06 at case level. The setup page's What came back section and its Setup record section say so. The task jobs of D04 and D08 (…-d04-landed-tests-b29db469, …-d08-landed-tests-dd240def) were still running on the readiness bundles at this commit.",
       "log_sha256": "9f2f84da7f4c11ce7d66d864a36f7971ab54b00beea412fa0888475ed7f954a4"
+    },
+    {
+      "change_id": "qqwrxrxoqontxomspollysmzqnvrllyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete the spring-05-data setup record with D04's and D08's task jobs",
+      "body": "Jobs 20261215-005647-spring-05-data-d04-landed-tests-b29db469 and -d08-landed-tests-dd240def passed on the rebuilt-input bundles. setup.py record now carries their runtime closures (43 and 45 entries a side), the Byte Buddy agent the template loaded, and each side's build bound to the one its resolution proved. All twelve tasks are ready, nothing is withheld, and the setup is complete.",
+      "log_sha256": "47337a083308dabb1314e53ad91b66e285ef680ac8e7be1bf518f87e89260b52"
     }
   ],
   "logs": {
@@ -229,6 +237,15 @@
       "lines": 511,
       "gzip_bytes": null,
       "cutId": "97255762473df719b88d84d1f6625873c750f854bdc376aece10ddefb460556c",
+      "stream": "1b0493dd-6577-4944-b35c-b01a53b54d63",
+      "generation": 1
+    },
+    "47337a083308dabb1314e53ad91b66e285ef680ac8e7be1bf518f87e89260b52": {
+      "url": null,
+      "bytes": 849909,
+      "lines": 522,
+      "gzip_bytes": null,
+      "cutId": "249ee22f68f3e8fd278f6e1dece8c54cc645b5ae59009035b11ff1bc529997b3",
       "stream": "1b0493dd-6577-4944-b35c-b01a53b54d63",
       "generation": 1
     }
