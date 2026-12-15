@@ -234,7 +234,7 @@
     "bytes": 35487372,
     "lines": 22688,
     "gzip_bytes": null,
-    "cutId": "c5c4b8241e9a7f4bedf015320be32a98a35a91fdf6e810036a63dbba93693737",
+    "cutId": "faf205ac4c36188e51d0e75a42be1267532e934f48c0032a0fff051d145e5c82",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2294,6 +2294,14 @@
       "immutable": false,
       "summary": "Record the filter stop of RxJava #8405's brief generation in transfer-10's round 1",
       "body": "OpenAI's filter stopped pr-rxjava-8405-aaa43262486a-generate (Codex Astra 6.3 ultra, fresh session b2910c01) about two minutes in. The watcher held the entry by policy, without retrying or rerouting it, and the round goes on with Commons Pool #452 and JUnit #6261. VF-061 records the stop, its lead-up and the routing question it leaves for the user.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "24666615d1f7ac8063cb60cbc2215bf5ced3a7a8ce3e47fee72f3add3e91586a"
+    },
+    {
+      "change_id": "mluovlzkloqxwnxqsywwyoptnxmlkwuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family 14-transfer-10-round-3-handoff",
+      "body": "`brief_queue.py families park`: the family 14-transfer-10-round-3-handoff is given no turn until `families unpark` says so. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user asked to stop the entire brief (2026-12-15 ~04:25Z): it was queued with the wrong settings. Its round 1 members' generate runs (Commons Pool #452, JUnit #6261) were interrupted; RxJava #8405 is held by filter-stop policy. Parked, not abandoned, until the user says how to redo it.",
       "log_sha256": "24666615d1f7ac8063cb60cbc2215bf5ced3a7a8ce3e47fee72f3add3e91586a"
     }
   ],

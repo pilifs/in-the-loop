@@ -12,30 +12,30 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-15T04:18:02.572Z",
-  "duration_seconds": 2544636,
+  "ended": "2026-12-15T04:20:17.064Z",
+  "duration_seconds": 2544770,
   "stats": {
     "turns": 4203,
-    "api_calls": 18912,
-    "tool_calls": 16467,
+    "api_calls": 18926,
+    "tool_calls": 16483,
     "tool_errors": 166,
     "compactions": 45,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 46754,
-      "output_tokens": 7778156,
-      "cache_read_input_tokens": 5976785651,
-      "cache_creation_input_tokens": 27680213
+      "input_tokens": 46786,
+      "output_tokens": 7785683,
+      "cache_read_input_tokens": 5980515371,
+      "cache_creation_input_tokens": 27693326
     }
   },
   "tools": {
-    "Bash": 15830,
+    "Bash": 15844,
     "SendMessage": 305,
     "Edit": 99,
-    "ToolSearch": 52,
+    "ToolSearch": 53,
     "Read": 47,
     "Write": 40,
-    "TaskStop": 35,
+    "TaskStop": 36,
     "AskUserQuestion": 30,
     "ListAgents": 10,
     "Skill": 5,
@@ -747,24 +747,24 @@
     {
       "index": 45,
       "started": "2026-12-15T00:53:00.811Z",
-      "ended": "2026-12-15T04:18:02.572Z",
+      "ended": "2026-12-15T04:20:17.064Z",
       "turns": 19,
-      "api_calls": 134,
+      "api_calls": 148,
       "usage": {
-        "input_tokens": 300,
-        "output_tokens": 63361,
-        "cache_read_input_tokens": 25887149,
-        "cache_creation_input_tokens": 242505
+        "input_tokens": 332,
+        "output_tokens": 70888,
+        "cache_read_input_tokens": 29616869,
+        "cache_creation_input_tokens": 255618
       },
-      "peak_context_tokens": 260135
+      "peak_context_tokens": 273248
     }
   ],
   "log": {
-    "sha256": "b6a33b48b7e458de7fb28ca11131a1d1103d37b8be0b13c3d143e2a915861178",
-    "bytes": 71258113,
-    "lines": 93197,
+    "sha256": "1fc5842cb6b85cc44861a566bc010878308dd002aae5dfa057b251b337c9f287",
+    "bytes": 71316140,
+    "lines": 93269,
     "gzip_bytes": null,
-    "cutId": "0e64282b0476bd4034029ac3c15e71fd95595cfd370d30521c5643088b0cc94c",
+    "cutId": "747c32e74e0636dfa314870a4eeecb370e0c82b1e07e12bbdc4fbedfa4d41f2b",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -793,7 +793,7 @@
         "bytes": 11599,
         "lines": 15,
         "gzip_bytes": null,
-        "cutId": "9211572e0c4610e09e6901f6c6ac4ec2983bc2feab4a985008d7a7b1e302cc23",
+        "cutId": "2058ecae7adf42ced2c4a5d654d0f719ac8907e331c11646c0fd732f1f138f08",
         "generation": 1,
         "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f/agent-a5ef3d56a176ba7c9"
       }
@@ -53287,6 +53287,14 @@
       "summary": "Record the filter stop of RxJava #8405's brief generation in transfer-10's round 1",
       "body": "OpenAI's filter stopped pr-rxjava-8405-aaa43262486a-generate (Codex Astra 6.3 ultra, fresh session b2910c01) about two minutes in. The watcher held the entry by policy, without retrying or rerouting it, and the round goes on with Commons Pool #452 and JUnit #6261. VF-061 records the stop, its lead-up and the routing question it leaves for the user.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
       "log_sha256": "b6a33b48b7e458de7fb28ca11131a1d1103d37b8be0b13c3d143e2a915861178"
+    },
+    {
+      "change_id": "mluovlzkloqxwnxqsywwyoptnxmlkwuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family 14-transfer-10-round-3-handoff",
+      "body": "`brief_queue.py families park`: the family 14-transfer-10-round-3-handoff is given no turn until `families unpark` says so. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user asked to stop the entire brief (2026-12-15 ~04:25Z): it was queued with the wrong settings. Its round 1 members' generate runs (Commons Pool #452, JUnit #6261) were interrupted; RxJava #8405 is held by filter-stop policy. Parked, not abandoned, until the user says how to redo it.",
+      "log_sha256": "1fc5842cb6b85cc44861a566bc010878308dd002aae5dfa057b251b337c9f287"
     }
   ],
   "logs": {
@@ -74467,6 +74475,15 @@
       "lines": 93197,
       "gzip_bytes": null,
       "cutId": "0e64282b0476bd4034029ac3c15e71fd95595cfd370d30521c5643088b0cc94c",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "1fc5842cb6b85cc44861a566bc010878308dd002aae5dfa057b251b337c9f287": {
+      "url": null,
+      "bytes": 71316140,
+      "lines": 93269,
+      "gzip_bytes": null,
+      "cutId": "747c32e74e0636dfa314870a4eeecb370e0c82b1e07e12bbdc4fbedfa4d41f2b",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
