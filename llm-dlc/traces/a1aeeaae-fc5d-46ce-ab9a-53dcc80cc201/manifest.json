@@ -12,20 +12,20 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-15T07:38:11.597Z",
-  "ended": "2026-12-15T09:47:31.652Z",
-  "duration_seconds": 7760,
+  "ended": "2026-12-15T09:48:16.161Z",
+  "duration_seconds": 7805,
   "stats": {
     "turns": 13,
-    "api_calls": 250,
+    "api_calls": 251,
     "tool_calls": 255,
     "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 464897,
     "usage": {
-      "input_tokens": 516,
-      "output_tokens": 209510,
-      "cache_read_input_tokens": 65078126,
-      "cache_creation_input_tokens": 663818
+      "input_tokens": 518,
+      "output_tokens": 210100,
+      "cache_read_input_tokens": 65318822,
+      "cache_creation_input_tokens": 665367
     }
   },
   "tools": {
@@ -63,24 +63,24 @@
     {
       "index": 1,
       "started": "2026-12-15T08:48:06.852Z",
-      "ended": "2026-12-15T09:47:31.652Z",
+      "ended": "2026-12-15T09:48:16.161Z",
       "turns": 3,
-      "api_calls": 79,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 164,
-        "output_tokens": 67548,
-        "cache_read_input_tokens": 14764614,
-        "cache_creation_input_tokens": 219433
+        "input_tokens": 166,
+        "output_tokens": 68138,
+        "cache_read_input_tokens": 15005310,
+        "cache_creation_input_tokens": 220982
       },
-      "peak_context_tokens": 240698
+      "peak_context_tokens": 242247
     }
   ],
   "log": {
-    "sha256": "60d1f0c23319cfd5035947ea70e0a790a2b02e8226dd7bb01cb3e3af86551543",
-    "bytes": 1688017,
-    "lines": 1215,
+    "sha256": "7e39c371c34f70b7f9b88f33b13b281c91dad668ddee6fc06c9bb96a6dabd22c",
+    "bytes": 1693097,
+    "lines": 1220,
     "gzip_bytes": null,
-    "cutId": "a703e12f3f54ba0ad39a95696929c2029f6ec20cb358b8217dde00fab9307447",
+    "cutId": "c4866ff473e666b932b8f156ad1e93bfc5053b175c195451d2242c60f5952abe",
     "generation": 1,
     "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201"
   },
@@ -269,6 +269,14 @@
       "summary": "Apply the user's decisions on the setup slices: run excluded tests, record PATH Maven, keep the profile line",
       "body": "The user went through the items the review of main:7's Slices 2.3-5.2 left open and decided each one. This commit carries them out on top of the review fixes.\n\nSurefire <excludes> (Slice 4.3): a landed test class matching the POM's Surefire <excludes> pattern was skipped, and the case dropped to 'builds'. The step names its classes with -Dtest, which overrides <excludes>, so Surefire would have run it. case_task.integration_test_marker no longer reads <excludes>: surefire_excludes became surefire_excluded_groups, and _ant_glob_to_regex went with it. @SpringIntegrationTest, the integration @Tag names and <excludedGroups> still skip, since -Dtest does not override a tag filter. template.landed_classes uses the same marker, so a case's level follows. The plan test is renamed test_integration_markers_and_surefire_excluded_groups_are_filtered_unless_failsafe_or_explicit and now expects the <excludes> matches to run. The template test drops to 'builds' through <excludedGroups> instead.\n\nMaven from PATH (Slice 4.3): kept, as the user chose. When a Gradle case's sourceDependencies are resolved by the mvn found on PATH, the step now prints it, and the exact-sources record carries machineMaven {path, resolved} and a condition saying the setup neither declared nor pinned that Maven. New tool-tier test: AStep.test_from_sources_says_when_its_dependencies_came_through_the_machines_maven.\n\nCI JDK hint (Slice 4.1): kept, as the user chose. template.ci_jdk_hint's description now says what expanded checks before using it: case jdk, buildJdkId, profile jdk, Gradle daemon criteria and a matching jdkRule. It also says that Enforcer bounds still clamp it, that Maven toolchains are not consulted, and that a chosen JDK changes the task's readiness key.\n\nSetup record (Slice 5.2): setup.render no longer folds the 'it starts from the build profile of X (settings)' line into the summary table. The table lists only the settings that applied, so where none did, the record no longer said the case had a profile. The render test asserts the line is kept and fails without the change.\n\nNot changed, also by the user's decision: the per-host CDN limit of 6 and downloads 5 were the user's own decisions and stay, and the readiness absent/ cache stays unpruned.\n\nVerified: test_costs.py run --changed passed 151 of 151 suites, and test_costs.py lint agrees (one renamed and one new row in lib/tests/costs.json).",
       "log_sha256": "60d1f0c23319cfd5035947ea70e0a790a2b02e8226dd7bb01cb3e3af86551543"
+    },
+    {
+      "change_id": "ltmnrtulronswnxupnlvqrnwwpryrxwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "backlog-23-numbered-pin pin · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261215-094000-backlog-23-numbered-pin-181cb0e2: passed: 1 passed step(s) in 59.7s, peak 2.0 GiB (estimated 5m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the proof-backlog-stages-2-3 run, which keeps the queue while the run is under way.",
+      "log_sha256": "7e39c371c34f70b7f9b88f33b13b281c91dad668ddee6fc06c9bb96a6dabd22c"
     }
   ],
   "logs": {
@@ -368,6 +376,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "4d71a210dd0e79468cc579a0fcba184bfb16449c58e8724c888e89c2e9622ff9",
+      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
+      "generation": 1
+    },
+    "7e39c371c34f70b7f9b88f33b13b281c91dad668ddee6fc06c9bb96a6dabd22c": {
+      "url": null,
+      "bytes": 1693097,
+      "lines": 1220,
+      "gzip_bytes": null,
+      "cutId": "c4866ff473e666b932b8f156ad1e93bfc5053b175c195451d2242c60f5952abe",
       "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
       "generation": 1
     }

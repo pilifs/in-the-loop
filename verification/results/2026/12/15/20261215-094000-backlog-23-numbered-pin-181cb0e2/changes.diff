@@ -1,0 +1,944 @@
+--- /dev/null
++++ b/verification/setups/backlog-23-numbered/pins.json
+@@ -0,0 +1,469 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "backlog-23-numbered",
++  "state": "pinned",
++  "pinnedAt": "2026-12-15T09:48:45+00:00",
++  "sourceHistoryVersion": 1,
++  "job": "20261215-094000-backlog-23-numbered-pin-181cb0e2",
++  "inputs": "2655867e1c8208c3c0f0b42fc6e9bb7c525c6afb9a7f5a9837e7e6e3ffd45029",
++  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
++  "entries": [
++    {
++      "id": "source:spring-boot",
++      "kind": "git-mirror",
++      "name": "spring-boot",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
++      "url": "https://github.com/spring-projects/spring-boot.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:spring-boot@9b8decf99c9665f219cdd3a7c3fa9aaa61aec3ca",
++      "kind": "revision",
++      "source": "spring-boot",
++      "commit": "9b8decf99c9665f219cdd3a7c3fa9aaa61aec3ca",
++      "cases": [
++        {
++          "case": "r03",
++          "as": "before"
++        }
++      ],
++      "inMirror": true,
++      "tree": "5d05b76950e7287b72fb10c1a3310cbbc44af33a",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.5.4/apache-maven-3.5.4-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:spring-boot@e8de5a6d95ffb45cd532c2a863e6a726e159b7e3",
++      "kind": "revision",
++      "source": "spring-boot",
++      "commit": "e8de5a6d95ffb45cd532c2a863e6a726e159b7e3",
++      "cases": [
++        {
++          "case": "r03",
++          "as": "after"
++        }
++      ],
++      "inMirror": true,
++      "tree": "9ac37ec89b50cf479bd4ff4b48a4b110b17488ce",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.5.4/apache-maven-3.5.4-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "source:spring-framework",
++      "kind": "git-mirror",
++      "name": "spring-framework",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
++      "url": "https://github.com/spring-projects/spring-framework.git",
++      "how": "unshallowed"
++    },
++    {
++      "id": "revision:spring-framework@27bfcbbc823897169942ddc9a9ff9538486426c5",
++      "kind": "revision",
++      "source": "spring-framework",
++      "commit": "27bfcbbc823897169942ddc9a9ff9538486426c5",
++      "cases": [
++        {
++          "case": "r04",
++          "as": "before"
++        }
++      ],
++      "inMirror": true,
++      "tree": "05a3c1edb4a0d1f06afa0ff0bcf07ffbbb2809c5",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-6.8.3-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:spring-framework@db9a10bf3524923e8cd5be3f2b847002b8289f75",
++      "kind": "revision",
++      "source": "spring-framework",
++      "commit": "db9a10bf3524923e8cd5be3f2b847002b8289f75",
++      "cases": [
++        {
++          "case": "r04",
++          "as": "after"
++        }
++      ],
++      "inMirror": true,
++      "tree": "1eaa74355239d906877e05db56140753e7335b7d",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-6.8.3-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "4AEE18F83AFDEB23",
++        "why": "the signature is this content's and its key has expired: whether it counts is a person's to say"
++      }
++    },
++    {
++      "id": "revision:spring-framework@b1280ffeaaa3d666606fbe92f34219303fa5bbd7",
++      "kind": "revision",
++      "source": "spring-framework",
++      "commit": "b1280ffeaaa3d666606fbe92f34219303fa5bbd7",
++      "cases": [
++        {
++          "case": "r04",
++          "as": "release-after"
++        }
++      ],
++      "inMirror": true,
++      "tree": "5a7e1363be4fe2e766c884f5346d877c75350a9c",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-6.8.3-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "source:commons-numbers",
++      "kind": "git-mirror",
++      "name": "commons-numbers",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
++      "url": "https://github.com/apache/commons-numbers.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:commons-numbers@e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
++      "kind": "revision",
++      "source": "commons-numbers",
++      "commit": "e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
++      "cases": [
++        {
++          "case": "g01",
++          "as": "before"
++        }
++      ],
++      "inMirror": true,
++      "tree": "a2edadad9349e62fc5a2299855f7a5ba40f78ea6",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:commons-numbers@8cfc04e8719d00bde40b3faba19180cc92e20f9e",
++      "kind": "revision",
++      "source": "commons-numbers",
++      "commit": "8cfc04e8719d00bde40b3faba19180cc92e20f9e",
++      "cases": [
++        {
++          "case": "g01",
++          "as": "after"
++        }
++      ],
++      "inMirror": true,
++      "tree": "9bca61dddca5ad76fb6993bafbb4a22318f69745",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "source:fastutil",
++      "kind": "git-mirror",
++      "name": "fastutil",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/fastutil.git",
++      "url": "https://github.com/vigna/fastutil.git",
++      "how": "unshallowed",
++      "unlisted": {
++        "folder": "https://github.com/vigna/",
++        "first": "https://github.com/vigna/fastutil.git"
++      }
++    },
++    {
++      "id": "revision:fastutil@a1840bcc81f0fe2fb495856dded719125d869242",
++      "kind": "revision",
++      "source": "fastutil",
++      "commit": "a1840bcc81f0fe2fb495856dded719125d869242",
++      "cases": [
++        {
++          "case": "s04",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "ed8a1f1c93c61a2fa20e8a8241ee8746231fe67e",
++      "signature": {
++        "state": "verified",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
++        "signer": "GitHub <noreply@github.com>",
++        "by": "gpgv with the batch's keys"
++      }
++    },
++    {
++      "id": "revision:fastutil@faa22ac0b26ec1af680ada5eabf94bdedf9c824f",
++      "kind": "revision",
++      "source": "fastutil",
++      "commit": "faa22ac0b26ec1af680ada5eabf94bdedf9c824f",
++      "cases": [
++        {
++          "case": "s04",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "3e68f8af0beeb1304619039bc2f22f7d60d65efd",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:fastutil@cbf3c2ec706d16c56e6896b13ef0b5361be981c8",
++      "kind": "revision",
++      "source": "fastutil",
++      "commit": "cbf3c2ec706d16c56e6896b13ef0b5361be981c8",
++      "cases": [
++        {
++          "case": "s06",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "489d1f83e19bd0c6f46c9d543a6ad9d210c5788e",
++      "signature": {
++        "state": "verified",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
++        "signer": "GitHub <noreply@github.com>",
++        "by": "gpgv with the batch's keys"
++      }
++    },
++    {
++      "id": "revision:fastutil@a3d44187dca3deb185455274bb877703f2f541fe",
++      "kind": "revision",
++      "source": "fastutil",
++      "commit": "a3d44187dca3deb185455274bb877703f2f541fe",
++      "cases": [
++        {
++          "case": "s06",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "02eff75d6f87e3a805e74aaf4e05da3c2c85be79",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "source:guava",
++      "kind": "git-mirror",
++      "name": "guava",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/guava.git",
++      "url": "https://github.com/google/guava.git",
++      "how": "unshallowed"
++    },
++    {
++      "id": "revision:guava@c0a8a1edc69393e8141424037571d9825f5fc0f4",
++      "kind": "revision",
++      "source": "guava",
++      "commit": "c0a8a1edc69393e8141424037571d9825f5fc0f4",
++      "cases": [
++        {
++          "case": "s05",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "11abf700e9b74fc2b8518bb657f97765f1ac497b",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.12/apache-maven-3.9.12-bin.zip",
++        "buildPins": true,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:guava@efae76a11d06cff9bd2a9d0865e0e4cfe554804d",
++      "kind": "revision",
++      "source": "guava",
++      "commit": "efae76a11d06cff9bd2a9d0865e0e4cfe554804d",
++      "cases": [
++        {
++          "case": "s05",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "a78cf62e072d1061059637fd813e52877c15acc5",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.12/apache-maven-3.9.12-bin.zip",
++        "buildPins": true,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "source:commons-io",
++      "kind": "git-mirror",
++      "name": "commons-io",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
++      "url": "https://github.com/apache/commons-io.git",
++      "how": "unshallowed"
++    },
++    {
++      "id": "revision:commons-io@e806e6b5926993ec6348a78542b1e1377a765e88",
++      "kind": "revision",
++      "source": "commons-io",
++      "commit": "e806e6b5926993ec6348a78542b1e1377a765e88",
++      "cases": [
++        {
++          "case": "s07",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "3f58de04fe7c9d668c2fee17423be8bc6ca6bbec",
++      "signature": {
++        "state": "verified",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
++        "signer": "GitHub <noreply@github.com>",
++        "by": "gpgv with the batch's keys"
++      }
++    },
++    {
++      "id": "revision:commons-io@cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0",
++      "kind": "revision",
++      "source": "commons-io",
++      "commit": "cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0",
++      "cases": [
++        {
++          "case": "s07",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "dd4163f3db54436f24c53412ab559a268ca054c7",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "530AA5F25C25011F",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "tool:jdk-8",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++      "tree": {
++        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
++        "files": 407,
++        "bytes": 205694412
++      },
++      "release": {
++        "JAVA_VERSION": "1.8.0_512",
++        "IMPLEMENTOR": "Eclipse Adoptium"
++      }
++    },
++    {
++      "id": "tool:jdk-11",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
++      "tree": {
++        "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
++        "files": 488,
++        "bytes": 325799546
++      },
++      "release": {
++        "JAVA_VERSION": "11.0.33",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "11.0.33+10"
++      }
++    },
++    {
++      "id": "tool:jdk-17",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++      "tree": {
++        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++        "files": 454,
++        "bytes": 332654293
++      },
++      "release": {
++        "JAVA_VERSION": "17.0.21",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "17.0.21+9"
++      }
++    },
++    {
++      "id": "tool:jdk-21",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    },
++    {
++      "id": "tool:jdk-25",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "tree": {
++        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++        "files": 399,
++        "bytes": 316636509
++      },
++      "release": {
++        "JAVA_VERSION": "25.0.5",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS"
++      }
++    },
++    {
++      "id": "tool:maven",
++      "kind": "tree",
++      "path": "~/.sdkman/candidates/maven/3.10.0",
++      "tree": {
++        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
++        "files": 113,
++        "bytes": 11784219
++      }
++    }
++  ],
++  "problems": [],
++  "unlisted": [
++    {
++      "folder": "https://github.com/vigna/",
++      "first": "https://github.com/vigna/fastutil.git"
++    }
++  ],
++  "warnings": [
++    "fastutil: cloned or fetched from https://github.com/vigna/fastutil.git, outside the sources this machine allows; https://github.com/vigna/ is proposed for the list (`pipeline.py sources`)"
++  ]
++}
+--- /dev/null
++++ b/verification/setups/backlog-23-numbered/pin-snapshots/2655867e1c8208c3c0f0b42fc6e9bb7c525c6afb9a7f5a9837e7e6e3ffd45029/pins-20261215-094000-backlog-23-numbered-pin-181cb0e2.json
+@@ -0,0 +1,469 @@
++{
++  "schema": "itl-input-pins/v1",
++  "batch": "backlog-23-numbered",
++  "state": "pinned",
++  "pinnedAt": "2026-12-15T09:48:45+00:00",
++  "sourceHistoryVersion": 1,
++  "job": "20261215-094000-backlog-23-numbered-pin-181cb0e2",
++  "inputs": "2655867e1c8208c3c0f0b42fc6e9bb7c525c6afb9a7f5a9837e7e6e3ffd45029",
++  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
++  "entries": [
++    {
++      "id": "source:spring-boot",
++      "kind": "git-mirror",
++      "name": "spring-boot",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
++      "url": "https://github.com/spring-projects/spring-boot.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:spring-boot@9b8decf99c9665f219cdd3a7c3fa9aaa61aec3ca",
++      "kind": "revision",
++      "source": "spring-boot",
++      "commit": "9b8decf99c9665f219cdd3a7c3fa9aaa61aec3ca",
++      "cases": [
++        {
++          "case": "r03",
++          "as": "before"
++        }
++      ],
++      "inMirror": true,
++      "tree": "5d05b76950e7287b72fb10c1a3310cbbc44af33a",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.5.4/apache-maven-3.5.4-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:spring-boot@e8de5a6d95ffb45cd532c2a863e6a726e159b7e3",
++      "kind": "revision",
++      "source": "spring-boot",
++      "commit": "e8de5a6d95ffb45cd532c2a863e6a726e159b7e3",
++      "cases": [
++        {
++          "case": "r03",
++          "as": "after"
++        }
++      ],
++      "inMirror": true,
++      "tree": "9ac37ec89b50cf479bd4ff4b48a4b110b17488ce",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.5.4/apache-maven-3.5.4-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "source:spring-framework",
++      "kind": "git-mirror",
++      "name": "spring-framework",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-framework.git",
++      "url": "https://github.com/spring-projects/spring-framework.git",
++      "how": "unshallowed"
++    },
++    {
++      "id": "revision:spring-framework@27bfcbbc823897169942ddc9a9ff9538486426c5",
++      "kind": "revision",
++      "source": "spring-framework",
++      "commit": "27bfcbbc823897169942ddc9a9ff9538486426c5",
++      "cases": [
++        {
++          "case": "r04",
++          "as": "before"
++        }
++      ],
++      "inMirror": true,
++      "tree": "05a3c1edb4a0d1f06afa0ff0bcf07ffbbb2809c5",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-6.8.3-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:spring-framework@db9a10bf3524923e8cd5be3f2b847002b8289f75",
++      "kind": "revision",
++      "source": "spring-framework",
++      "commit": "db9a10bf3524923e8cd5be3f2b847002b8289f75",
++      "cases": [
++        {
++          "case": "r04",
++          "as": "after"
++        }
++      ],
++      "inMirror": true,
++      "tree": "1eaa74355239d906877e05db56140753e7335b7d",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-6.8.3-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "4AEE18F83AFDEB23",
++        "why": "the signature is this content's and its key has expired: whether it counts is a person's to say"
++      }
++    },
++    {
++      "id": "revision:spring-framework@b1280ffeaaa3d666606fbe92f34219303fa5bbd7",
++      "kind": "revision",
++      "source": "spring-framework",
++      "commit": "b1280ffeaaa3d666606fbe92f34219303fa5bbd7",
++      "cases": [
++        {
++          "case": "r04",
++          "as": "release-after"
++        }
++      ],
++      "inMirror": true,
++      "tree": "5a7e1363be4fe2e766c884f5346d877c75350a9c",
++      "wrapper": {
++        "distributionUrl": "https://services.gradle.org/distributions/gradle-6.8.3-bin.zip",
++        "buildPins": false,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "source:commons-numbers",
++      "kind": "git-mirror",
++      "name": "commons-numbers",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
++      "url": "https://github.com/apache/commons-numbers.git",
++      "how": "held"
++    },
++    {
++      "id": "revision:commons-numbers@e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
++      "kind": "revision",
++      "source": "commons-numbers",
++      "commit": "e7c172d2f4c7d171fed9060e77b5f91a20c36c91",
++      "cases": [
++        {
++          "case": "g01",
++          "as": "before"
++        }
++      ],
++      "inMirror": true,
++      "tree": "a2edadad9349e62fc5a2299855f7a5ba40f78ea6",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:commons-numbers@8cfc04e8719d00bde40b3faba19180cc92e20f9e",
++      "kind": "revision",
++      "source": "commons-numbers",
++      "commit": "8cfc04e8719d00bde40b3faba19180cc92e20f9e",
++      "cases": [
++        {
++          "case": "g01",
++          "as": "after"
++        }
++      ],
++      "inMirror": true,
++      "tree": "9bca61dddca5ad76fb6993bafbb4a22318f69745",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "source:fastutil",
++      "kind": "git-mirror",
++      "name": "fastutil",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/fastutil.git",
++      "url": "https://github.com/vigna/fastutil.git",
++      "how": "unshallowed",
++      "unlisted": {
++        "folder": "https://github.com/vigna/",
++        "first": "https://github.com/vigna/fastutil.git"
++      }
++    },
++    {
++      "id": "revision:fastutil@a1840bcc81f0fe2fb495856dded719125d869242",
++      "kind": "revision",
++      "source": "fastutil",
++      "commit": "a1840bcc81f0fe2fb495856dded719125d869242",
++      "cases": [
++        {
++          "case": "s04",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "ed8a1f1c93c61a2fa20e8a8241ee8746231fe67e",
++      "signature": {
++        "state": "verified",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
++        "signer": "GitHub <noreply@github.com>",
++        "by": "gpgv with the batch's keys"
++      }
++    },
++    {
++      "id": "revision:fastutil@faa22ac0b26ec1af680ada5eabf94bdedf9c824f",
++      "kind": "revision",
++      "source": "fastutil",
++      "commit": "faa22ac0b26ec1af680ada5eabf94bdedf9c824f",
++      "cases": [
++        {
++          "case": "s04",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "3e68f8af0beeb1304619039bc2f22f7d60d65efd",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:fastutil@cbf3c2ec706d16c56e6896b13ef0b5361be981c8",
++      "kind": "revision",
++      "source": "fastutil",
++      "commit": "cbf3c2ec706d16c56e6896b13ef0b5361be981c8",
++      "cases": [
++        {
++          "case": "s06",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "489d1f83e19bd0c6f46c9d543a6ad9d210c5788e",
++      "signature": {
++        "state": "verified",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
++        "signer": "GitHub <noreply@github.com>",
++        "by": "gpgv with the batch's keys"
++      }
++    },
++    {
++      "id": "revision:fastutil@a3d44187dca3deb185455274bb877703f2f541fe",
++      "kind": "revision",
++      "source": "fastutil",
++      "commit": "a3d44187dca3deb185455274bb877703f2f541fe",
++      "cases": [
++        {
++          "case": "s06",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "02eff75d6f87e3a805e74aaf4e05da3c2c85be79",
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "source:guava",
++      "kind": "git-mirror",
++      "name": "guava",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/guava.git",
++      "url": "https://github.com/google/guava.git",
++      "how": "unshallowed"
++    },
++    {
++      "id": "revision:guava@c0a8a1edc69393e8141424037571d9825f5fc0f4",
++      "kind": "revision",
++      "source": "guava",
++      "commit": "c0a8a1edc69393e8141424037571d9825f5fc0f4",
++      "cases": [
++        {
++          "case": "s05",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "11abf700e9b74fc2b8518bb657f97765f1ac497b",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.12/apache-maven-3.9.12-bin.zip",
++        "buildPins": true,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "revision:guava@efae76a11d06cff9bd2a9d0865e0e4cfe554804d",
++      "kind": "revision",
++      "source": "guava",
++      "commit": "efae76a11d06cff9bd2a9d0865e0e4cfe554804d",
++      "cases": [
++        {
++          "case": "s05",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "a78cf62e072d1061059637fd813e52877c15acc5",
++      "mavenWrapper": {
++        "distributionUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.12/apache-maven-3.9.12-bin.zip",
++        "buildPins": true,
++        "pinnedAs": null
++      },
++      "signature": {
++        "state": "missing"
++      }
++    },
++    {
++      "id": "source:commons-io",
++      "kind": "git-mirror",
++      "name": "commons-io",
++      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
++      "url": "https://github.com/apache/commons-io.git",
++      "how": "unshallowed"
++    },
++    {
++      "id": "revision:commons-io@e806e6b5926993ec6348a78542b1e1377a765e88",
++      "kind": "revision",
++      "source": "commons-io",
++      "commit": "e806e6b5926993ec6348a78542b1e1377a765e88",
++      "cases": [
++        {
++          "case": "s07",
++          "as": "fix"
++        }
++      ],
++      "inMirror": true,
++      "tree": "3f58de04fe7c9d668c2fee17423be8bc6ca6bbec",
++      "signature": {
++        "state": "verified",
++        "kind": "openpgp",
++        "key": "B5690EEEBB952194",
++        "fingerprint": "968479A1AFF927E37D1A566BB5690EEEBB952194",
++        "signer": "GitHub <noreply@github.com>",
++        "by": "gpgv with the batch's keys"
++      }
++    },
++    {
++      "id": "revision:commons-io@cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0",
++      "kind": "revision",
++      "source": "commons-io",
++      "commit": "cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0",
++      "cases": [
++        {
++          "case": "s07",
++          "as": "parent"
++        }
++      ],
++      "inMirror": true,
++      "tree": "dd4163f3db54436f24c53412ab559a268ca054c7",
++      "signature": {
++        "state": "not-checked",
++        "kind": "openpgp",
++        "key": "530AA5F25C25011F",
++        "why": "its key is not among the batch's keys, and no key is looked up outside"
++      }
++    },
++    {
++      "id": "tool:jdk-8",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/8.0.512.0+9-tem",
++      "tree": {
++        "sha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7",
++        "files": 407,
++        "bytes": 205694412
++      },
++      "release": {
++        "JAVA_VERSION": "1.8.0_512",
++        "IMPLEMENTOR": "Eclipse Adoptium"
++      }
++    },
++    {
++      "id": "tool:jdk-11",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
++      "tree": {
++        "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
++        "files": 488,
++        "bytes": 325799546
++      },
++      "release": {
++        "JAVA_VERSION": "11.0.33",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "11.0.33+10"
++      }
++    },
++    {
++      "id": "tool:jdk-17",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
++      "tree": {
++        "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++        "files": 454,
++        "bytes": 332654293
++      },
++      "release": {
++        "JAVA_VERSION": "17.0.21",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "17.0.21+9"
++      }
++    },
++    {
++      "id": "tool:jdk-21",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "tree": {
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++        "files": 454,
++        "bytes": 361757417
++      },
++      "release": {
++        "JAVA_VERSION": "21.0.13",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS"
++      }
++    },
++    {
++      "id": "tool:jdk-25",
++      "kind": "jdk",
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "tree": {
++        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++        "files": 399,
++        "bytes": 316636509
++      },
++      "release": {
++        "JAVA_VERSION": "25.0.5",
++        "IMPLEMENTOR": "Eclipse Adoptium",
++        "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS"
++      }
++    },
++    {
++      "id": "tool:maven",
++      "kind": "tree",
++      "path": "~/.sdkman/candidates/maven/3.10.0",
++      "tree": {
++        "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
++        "files": 113,
++        "bytes": 11784219
++      }
++    }
++  ],
++  "problems": [],
++  "unlisted": [
++    {
++      "folder": "https://github.com/vigna/",
++      "first": "https://github.com/vigna/fastutil.git"
++    }
++  ],
++  "warnings": [
++    "fastutil: cloned or fetched from https://github.com/vigna/fastutil.git, outside the sources this machine allows; https://github.com/vigna/ is proposed for the list (`pipeline.py sources`)"
++  ]
++}
