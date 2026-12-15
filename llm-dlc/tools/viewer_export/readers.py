@@ -1601,7 +1601,7 @@ def read_queue_bundle(
     }
     limits = q.get("earlySetup") or None
     if limits is None and any(e.get("preparation") or isinstance(e.get("settings"), dict)
-                              and e["settings"].get("earlySetup") == "yes" for e in entries):
+                              and e["settings"].get("earlySetup") == "yes" for e in (*entries, *dead)):
         limits = {}
     if isinstance(limits, dict):
         slots, ahead = limits.get("maxEarlySetups", 1), limits.get("maxPreparedAhead", 2)

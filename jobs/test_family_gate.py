@@ -158,7 +158,7 @@ class AdvanceSetup(unittest.TestCase):
                     mock.patch.object(self.p, "job_moment"), mock.patch("builtins.print"), \
                     mock.patch.object(self.p, "write_json", side_effect=lambda _, doc: writes.append(doc)):
                 self.p.cmd_resolve(SimpleNamespace(keys=[], dry_run=False, json=True))
-            return writes[-1]
+            return [doc for doc in writes if doc.get("workload") == "resolution"][-1]
 
         resolver = resolve([build])
         self.assertEqual(family_gate.owner(resolver), self.owner)
@@ -179,6 +179,45 @@ class AdvanceSetup(unittest.TestCase):
         self.assertEqual(self.p.setup_order(None, queue)[2], set())
         assembly_records.attach(proof, dict(case=CASE, generation="c" * 64, producer="other", family="head"))
         self.assertEqual(order(), ["proof", "resolver", "build"], "different storage access boundary")
+
+    def test_resolve_handles_malformed_early_and_preserves_normal_scope(self):
+        from types import SimpleNamespace
+        op = {"task": {"name": "offline"}}
+        key = self.p.readiness.key(op)
+        bad_early = {"id": "bad", "labels": {"early-setup": ["not-a-hex-gen"]}, "state": "waiting"}
+        plain_normal = {"id": "plain", "labels": {"proof-family": ["head"]}, "needs": [{"readiness": key}], "state": "waiting"}
+        scoped_normal = {"id": "scoped", "labels": {"proof-family": ["head"]}, "needs": [{"readiness": key}], "state": "waiting"}
+        scope = dict(case=CASE, generation="d" * 64, producer="scoped-brief", family="head")
+        assembly_records.attach(scoped_normal, scope)
+        good_early = dict(self.job("early"), needs=[{"readiness": key}], state="waiting")
+
+        def run_resolve(consumers):
+            request = dict(key=key, unanswered=True, state="waiting", resolvers=[],
+                           wantedBy=[c["id"] for c in consumers])
+            view = dict(readiness=[request], jobs=consumers, families=self.gate, snapshot={"queueHeads": []})
+            writes = []
+            with mock.patch.object(self.p, "view_of", return_value=view), \
+                    mock.patch.object(self.p, "load_config", return_value={"runner": {"state_dir": self.root}}), \
+                    mock.patch.object(self.p, "request_operation", return_value=op), \
+                    mock.patch.object(self.p, "sources_not_allowed", return_value=[]), \
+                    mock.patch.object(self.p, "submitted_by", return_value={"at": "2026-12-15T01:00:00Z"}), \
+                    mock.patch.object(self.p, "job_moment"), mock.patch("builtins.print"), \
+                    mock.patch.object(self.p, "write_json", side_effect=lambda _, doc: writes.append(doc)):
+                self.p.cmd_resolve(SimpleNamespace(keys=[], dry_run=False, json=True))
+            return [doc for doc in writes if doc.get("workload") == "resolution"]
+
+        # Malformed early consumer alone is skipped, never downgraded into an untagged job.
+        self.assertEqual(run_resolve([bad_early]), [])
+        # Mixed normal consumers still attach the scoped normal consumer's assembly identity.
+        written = run_resolve([good_early, scoped_normal, plain_normal])
+        self.assertEqual(len(written), 1)
+        self.assertFalse(family_gate.tagged(written[0]))
+        self.assertEqual(assembly_records.identity(written[0]), scope)
+        # Malformed resolution with empty readiness label list does not crash foreground_resolutions.
+        bad_res = dict(self.job("badres"), workload="resolution", environment={"network": "fetch"},
+                       steps=[{"name": "resolve", "run": "python3 jobs/readiness.py resolve x"}],
+                       labels={**self.job("badres")["labels"], "readiness": []})
+        self.assertEqual(self.p.foreground_resolutions(self.gate, [bad_res, plain_normal]), set())
 
     def test_resource_headroom_and_delay_summary_without_a_job_limit(self):
         runner = self.p.Runner.__new__(self.p.Runner)

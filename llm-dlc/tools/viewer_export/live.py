@@ -654,8 +654,11 @@ class LivePublisher:
         for e in entries:
             state = e.get("state")
             entry_name = str(e.get("name") or "")
+            if not entry_name:
+                continue
             prep = e.get("preparation") if isinstance(e.get("preparation"), dict) else {}
-            early = state == "queued" and prep.get("state") == "running"
+            early = ((state == "queued" and prep.get("state") == "running")
+                     or (prep.get("draining") is True and prep.get("state") in ("cancelled", "stale")))
             if early:
                 phase = "setup"
                 run_name = str(prep.get("run") or "")

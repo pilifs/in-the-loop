@@ -31,7 +31,9 @@ def enabled(entry):
 
 def relevant(data):
     return any(enabled(e) or e.get("preparation") for e in store.everywhere(data)
-               if e.get("state") not in ("removed", "done") or e.get("preparation", {}).get("draining"))
+               if (e.get("state") not in ("removed", "done") and not (e.get("deadLetter") or {}).get("archive"))
+               or e.get("preparation", {}).get("draining")
+               or e.get("preparation", {}).get("state") in ("reserved", "running"))
 
 
 def status(entry):
@@ -51,6 +53,9 @@ def summary(data):
     for e in store.everywhere(data):
         p = e.get("preparation") or {}
         if e is current or "setup-start" in e.get("done", ()):
+            continue
+        live = p.get("state") in ("reserved", "running") or p.get("draining")
+        if e.get("deadLetter") and not live:
             continue
         if p.get("state") in BUSY or p.get("draining"):
             active.append(e["name"])
@@ -164,8 +169,15 @@ def inputs(root: Path, data, e):
                                         "cycles", "memory")}
     paths = {str(Path(rel).with_suffix(".routing.json"))}
     paths.update(re.findall(r"jobs/profiles/[\w.-]+/[\w.-]+\.json", text))
-    deps = {r: hashlib.sha256((root / r).read_bytes()).hexdigest() if (root / r).is_file() else None
-            for r in paths if ".." not in Path(r).parts}
+    resolved_root = root.resolve()
+    deps = {}
+    for r in paths:
+        if ".." in Path(r).parts:
+            continue
+        dep = root / r
+        if dep.is_symlink() or not dep.resolve().is_relative_to(resolved_root):
+            raise Problem(f"unsafe setup dependency path {r}")
+        deps[r] = hashlib.sha256(dep.read_bytes()).hexdigest() if dep.is_file() else None
     return store.digest([e["name"], families.key_of(e), rel, text, params, template, assets, deps])
 
 
@@ -246,5 +258,8 @@ def authorized(root, workspace, run, incoming):
     if not owner or not adopted(owner) or barrier(data, owner):
         return False
     p = owner["preparation"]
-    return (enabled(owner) and (p["workspace"], p["run"], p["receipt"]["head"]) == (workspace, run, incoming)
-            and inputs(root, data, owner) == p["input"])
+    try:
+        return (enabled(owner) and (p["workspace"], p["run"], p["receipt"]["head"]) == (workspace, run, incoming)
+                and inputs(root, data, owner) == p["input"])
+    except (OSError, ValueError, Problem):
+        return False

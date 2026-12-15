@@ -191,7 +191,11 @@ class Lifecycle(unittest.TestCase):
             live = pub.build_live_state(as_of=at(5))
             self.assertEqual((live["turn"]["family"], live["queued"]), ("other", 1))
             self.assertEqual([r["phase"] for r in live["running"]], ["setup"])
-            prep["state"] = "ready"
+            prep.update(state="cancelled", draining=True)
+            self.queue.write_text(json.dumps(data))
+            self.assertFalse(pub.reconcile_watcher_legs(now=at(5)))
+            self.assertEqual(len(store.active_legs()), 1)
+            prep.update(state="ready", draining=False)
             self.queue.write_text(json.dumps(data))
             self.assertTrue(pub.reconcile_watcher_legs(now=at(6)))
             self.assertFalse(store.active_legs())

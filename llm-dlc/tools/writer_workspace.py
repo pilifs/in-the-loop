@@ -315,7 +315,7 @@ def check_selection(authority, selected):
         return "integration workspace or writer generation changed"
     if name := selected.get("workspace"):
         folder = jj(root, "workspace", "root", "--name", name)
-        if (name.startswith("proof-line-") or review_owner(root, name) or str(folder) != selected["folder"]
+        if (name.startswith(("proof-line-", "early-setup-")) or review_owner(root, name) or str(folder) != selected["folder"]
                 or run_common.working_parents(Path(folder)) != [selected["incoming"]]):
             return "producer head or ownership changed"
 
@@ -333,7 +333,7 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False):
 
     def resolve():
         if target in workspaces:
-            if not folder or target == "default" or target.startswith("proof-line-") or review_owner(root, target):
+            if not folder or target == "default" or target.startswith(("proof-line-", "early-setup-")) or review_owner(root, target):
                 raise WriterError("this workspace requires its watcher's scoped landing")
             if jj(root, "workspace", "root", "--name", target) != str(folder):
                 raise WriterError("producer workspace changed")

@@ -324,7 +324,8 @@ def locked(root: Path, what: str | None = None):
 
 class Working(queue_state.Working):
     def __init__(self, root: Path):
-        super().__init__(root, lock=queue_lock, reader=read, before_write=revoke_before_save)
+        super().__init__(root, lock=queue_lock, reader=read,
+                         before_write=revoke_before_save, after_write=refresh_gate_after_save)
 
 
 @contextlib.contextmanager
@@ -1569,6 +1570,30 @@ def revoke_before_save(root, before, after):
         write_gate(root, before, allowed=new)
 
 
+def refresh_gate_after_save(root, before, after):
+    if early_setup.relevant(before) or early_setup.relevant(after):
+        write_gate(root, after)
+
+
+def _turn_allowed_permits(on_disk: dict, planned: dict) -> tuple[list[dict], list[dict]]:
+    """Keep concurrent revocations and pauses from disk while allowing a foreground promotion."""
+    disk_early, disk_fg = early_setup.permits(on_disk)
+    promoted = []
+    current = early_setup.head(planned)
+    if current is not None:
+        live = next((e for e in on_disk.get("entries", ()) if e["name"] == current["name"]), None)
+        p = (live or {}).get("preparation") or {}
+        if (live and p.get("state") in early_setup.BUSY and early_setup.enabled(live)
+                and p.get("family") == families.key_of(live)
+                and not on_disk.get("hold") and not live.get("deadLetter")
+                and live.get("state") not in ("done", "removed")
+                and not live.get("intake", {}).get("pending")
+                and p["family"] not in families.parks(on_disk)
+                and not families.excluded(on_disk, p["family"])):
+            promoted.append(early_setup.permit(p))
+    return disk_early, [*disk_fg, *[t for t in promoted if t not in disk_fg]]
+
+
 def write_gate(root: Path, data: dict, *, allowed=None) -> None:
     """Tell the runner the selection: written when it differs from what is on file, so a look that changes nothing
     writes nothing."""
@@ -1606,7 +1631,7 @@ def turn(root: Path, data: dict, report: dict, last: dict | None = None) -> dict
         if early_setup.relevant(data):
             # A concurrent edit can revoke a ticket during an ordinary turn.
             with queue_lock(root, "checking the setup permits for this turn"):
-                write_gate(root, data, allowed=early_setup.permits(read(root)))
+                write_gate(root, data, allowed=_turn_allowed_permits(read(root), data))
         else:
             write_gate(root, data)
     except OSError as exc:
@@ -3003,7 +3028,7 @@ def generated_settings(entry: dict) -> dict:
     """A generated brief's settings: its list's own, but the generation's; and a brief, whatever it looks like (one
     that is only links and headings would otherwise be taken for another list). A planned brief is product work unless
     its handoff's settings say otherwise."""
-    own = {**{k: v for k, v in entry.get("settings", {}).items() if not k.startswith("generate")}, "generate": "none"}
+    own = {**{k: v for k, v in entry.get("settings", {}).items() if not k.startswith("generate") and k != "earlySetup"}, "generate": "none"}
     if planned(entry):
         own.setdefault("kind", "product")
     return own
@@ -4911,7 +4936,13 @@ def cli_status(root: Path, args: argparse.Namespace):
             if r.get("awaitingRound"):
                 whose += f", waits for its round {r['awaitingRound']}"
             armed = " (holdAfter=yes)" if r.get("holdAfter") else ""
+            prep = r.get("preparation")
+            prep_note = (f"; early setup {prep['state']} ({prep['run']}"
+                         + (", draining" if prep.get("draining") else "") + ")"
+                         if isinstance(prep, dict) else
+                         "; early setup opted in" if r.get("earlySetup") == "yes" else "")
             print(f"{i}. {r['name']}{armed} [{r['workflow']}, {r['state']}{whose}] {given}: {runs}; next step {r['nextStep'] or '-'}"
+                  + prep_note
                   + (f"; cost by its own turns: {spent}" if spent else "")
                   + (f"; {r['waitingFor']}" if r.get("waitingFor") else "")
                   + (f"; {r['waitingOnJobs']['why']} since {r['waitingOnJobs']['since']}" if r.get("waitingOnJobs") else "")
@@ -4920,6 +4951,11 @@ def cli_status(root: Path, args: argparse.Namespace):
             for observation in r.get("jobObservations") or []:
                 print(f"    {observation['job']}  {observation['level']}  {observation['reason']} "
                       f"({observation['source']}, last observed {observation['observedAt'] or 'unknown'})")
+        if pq := d.get("preparationQueue"):
+            paused_note = ", PAUSED" if pq.get("paused") else ""
+            print(f"early setup: {len(pq['active'])}/{pq['maxEarlySetups']} active, "
+                  f"{len(pq['ahead'])}/{pq['maxPreparedAhead']} ahead{paused_note}"
+                  + (f" (active: {', '.join(pq['active'])})" if pq.get("active") else ""))
         for flag in d.get("costly") or []:
             print("costly: " + flag["said"])
         if len(d["families"]["families"]) > 1 or d["rounds"]:

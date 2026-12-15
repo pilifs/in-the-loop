@@ -1339,7 +1339,7 @@ def foreground_resolutions(gate, jobs):
                 key = job["labels"]["readiness"][0]
                 access = storage.worker_access(batch.assembly_records.identity(job))
                 candidates.setdefault((key, access), set()).add(job["id"])
-        except (ValueError, KeyError, TypeError, AttributeError):
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError):
             continue  # malformed jobs still undergo ordinary validation
     urgent = set()
     if candidates:
@@ -3604,11 +3604,17 @@ def cmd_resolve(args):
             "steps": [{"name": "resolve", "phase": "resolve",
                        "run": f"python3 jobs/readiness.py resolve {readiness.FOLDER}/{key}.json --receipt {readiness.FOLDER}/receipts/{key}.json"}],
             "outputs": [{"path": f"{readiness.FOLDER}/receipts/{key}.json", "required": False, "consumer": "the record of the resolution"}]})
+        normal_only = marked and not family_gate.tagged(consumers[0])
         for consumer in consumers:
             if marked:
                 original = consumer  # the view carries labels from the consumer's immutable queue file
                 if family_gate.tagged(original):
-                    family_gate.attach(job, family_gate.owner(original))
+                    if normal_only:
+                        continue
+                    permit = family_gate.owner(original)
+                    if not permit:
+                        continue
+                    family_gate.attach(job, permit)
             else:
                 requesting = consumer["id"]
                 request_path = layout.find_job(ROOT, requesting)
@@ -3621,8 +3627,11 @@ def cmd_resolve(args):
                 job["labels"]["proof-operation"] = [key]
                 job["priority"] = 20 if scope["producer"].endswith("-brief") else 10
                 break
-            if marked:
+            if marked and family_gate.tagged(original):
                 break
+        if marked and not normal_only and not family_gate.tagged(job):
+            skipped.append({"key": key, "why": "early setup consumer has invalid identity"})
+            continue
         stamp_format(job)
         wrong = validate(job, "job.schema.json")
         if wrong:
@@ -3851,13 +3860,14 @@ def cmd_run(args):
                 decisions[job_id] = {"state": "deferred", "why": drain_why(drain)}
                 stuck.append(job_id)
                 continue
-            if job_id not in urgent and (parked := family_gate.held(runner.family_gate(), job)):
+            if job_id not in urgent and (parked := family_gate.held(gate, job)):
                 # Its family is parked (the brief queue admits one family at a time): it would start behind the
                 # watcher's back. It holds nobody up; a job that names no family is never asked.
                 if (job_id, parked) not in told:
                     print(f"{job_id}: deferred: {parked}", flush=True)
                     told.add((job_id, parked))
-                decisions[job_id] = {"state": "deferred", "why": parked, "earlyReason": "permit"}
+                decisions[job_id] = {"state": "deferred", "why": parked,
+                                     **({"earlyReason": "permit"} if family_gate.tagged(job) else {})}
                 stuck.append(job_id)
                 continue
             if landed and steady and wants_landed:
@@ -3939,7 +3949,10 @@ def cmd_run(args):
                     # In priority order: a later job does not overtake one that is waiting for room.
                     decisions[job_id] = {"state": "deferred", "why": why, "resourceWait": True}
                     for later, _, _ in ordered_queue[position + 1:]:
-                        decisions.setdefault(later["id"], {"state": "deferred", "why": f"behind {job_id} in the queue's order, which waits for room"})
+                        decisions.setdefault(later["id"], {
+                            "state": "deferred", "why": f"behind {job_id} in the queue's order, which waits for room",
+                            **({"earlyReason": "foreground"} if later["id"] in background else {}),
+                        })
                     break
         runner.say(decisions)
         if queue and not runner.running and not args.watch and len(stuck) == len(queue):

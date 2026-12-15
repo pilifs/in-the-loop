@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-15T00:54:25Z",
-  "duration_seconds": 439036,
+  "ended": "2026-12-15T03:42:12Z",
+  "duration_seconds": 449103,
   "stats": {
-    "turns": 25,
-    "api_calls": 845,
-    "tool_calls": 1574,
-    "tool_errors": 97,
-    "compactions": 6,
+    "turns": 27,
+    "api_calls": 907,
+    "tool_calls": 1728,
+    "tool_errors": 105,
+    "compactions": 7,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 6161009,
-      "output_tokens": 939551,
-      "cache_read_input_tokens": 239704647,
+      "input_tokens": 6725959,
+      "output_tokens": 1023779,
+      "cache_read_input_tokens": 260240490,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 643,
-    "Read": 618,
-    "Edit": 184,
-    "manage_task": 54,
-    "update_steps": 52,
+    "Read": 711,
+    "Bash": 679,
+    "Edit": 204,
+    "update_steps": 56,
+    "manage_task": 55,
     "Write": 9,
     "Agent": 6,
     "schedule": 4,
@@ -41,6 +41,18 @@
     "send_message": 1
   },
   "files_touched": [
+    "jobs/pipeline.py",
+    "jobs/test_family_gate.py",
+    "llm-dlc/tools/brief_queue.py",
+    "llm-dlc/tools/early_dispatch.py",
+    "llm-dlc/tools/early_setup.py",
+    "llm-dlc/tools/queue_state.py",
+    "llm-dlc/tools/test_architecture.py",
+    "llm-dlc/tools/test_brief_lifecycle.py",
+    "llm-dlc/tools/test_early_setup.py",
+    "llm-dlc/tools/viewer_export/live.py",
+    "llm-dlc/tools/viewer_export/readers.py",
+    "llm-dlc/tools/writer_workspace.py",
     "~/.cache/in-the-loop/migrate-cache-bind-mounts.sh",
     "~/.cargo/bin/rustc-cached",
     "~/.cargo/config.toml.pending",
@@ -160,7 +172,10 @@
     "~/code/in-the-loop-product-review-fixer/llm-dlc/tools/session_record.py",
     "~/code/in-the-loop-product-review-fixer/llm-dlc/tools/single_run.py",
     "~/code/in-the-loop-product-review-fixer/llm-dlc/tools/test_review_phase.py",
-    "~/code/in-the-loop-product-review-fixer/llm-dlc/tools/writer_runs.py"
+    "~/code/in-the-loop-product-review-fixer/llm-dlc/tools/writer_runs.py",
+    "~/code/viewer-in-the-loop-early-setup/packages/client/src/screens/portfolio.ts",
+    "~/code/viewer-in-the-loop-early-setup/packages/client/src/screens/preparation.ts",
+    "~/code/viewer-in-the-loop-early-setup/tools/test/brief-lifecycle.test.ts"
   ],
   "context_windows": [
     {
@@ -250,8 +265,8 @@
     {
       "index": 6,
       "started": "2026-12-15T00:23:26Z",
-      "ended": "2026-12-15T00:54:25Z",
-      "turns": 2,
+      "ended": "2026-12-15T02:40:31Z",
+      "turns": 3,
       "api_calls": 68,
       "usage": {
         "input_tokens": 553675,
@@ -260,14 +275,28 @@
         "cache_creation_input_tokens": 0
       },
       "peak_context_tokens": 507849
+    },
+    {
+      "index": 7,
+      "started": "2026-12-15T02:40:32Z",
+      "ended": "2026-12-15T03:42:12Z",
+      "turns": 1,
+      "api_calls": 62,
+      "usage": {
+        "input_tokens": 564950,
+        "output_tokens": 84228,
+        "cache_read_input_tokens": 20535843,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 491294
     }
   ],
   "log": {
-    "sha256": "1b4945316cf63d07fb94b1c3e3b2e94267aa5e35fe667d936fcb789edd22679f",
-    "bytes": 9357328,
-    "lines": 2573,
+    "sha256": "e3692d8a5f593079eadb97db57e1b385b7692c3fe43419ad743c35b836156551",
+    "bytes": 10689662,
+    "lines": 2799,
     "gzip_bytes": null,
-    "cutId": "f7d5d52a7ded9a305c165066c4f44149e64a55b1a4d80d568bd26f4230e94b08",
+    "cutId": "f21d144cfa22684a2548d3036d50557fde660f8c5999522e19c67ee514cc592c",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -296,7 +325,7 @@
         "bytes": 872191,
         "lines": 101,
         "gzip_bytes": null,
-        "cutId": "f1c805fe227f7f19d8386c0760e841f12f691fc283173c43b8bca60d6dc435a7",
+        "cutId": "c4ad81760ee74494b03b16d879147d84e21a3b3de15c440c349abe854e8a088f",
         "generation": 1,
         "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/f05cc590-c8ff-46b0-9146-788a4c76815c"
       }
@@ -325,7 +354,7 @@
         "bytes": 934086,
         "lines": 92,
         "gzip_bytes": null,
-        "cutId": "ae8648956f0af998a44a1b6714fb7a5a01a2ae19cc249ed877b1f42f475a2f33",
+        "cutId": "00d56bb4b2d66c00354059f1cbae5d010313d82a943557c010dd880c96392ac5",
         "generation": 1,
         "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/c130c022-258d-42fb-af03-3ee40eb95c73"
       }
@@ -354,7 +383,7 @@
         "bytes": 1489499,
         "lines": 193,
         "gzip_bytes": null,
-        "cutId": "b001b31356381b3ea252c00b266585558bff85ed441c7445618d82fe068df16f",
+        "cutId": "59187542780754080aa68a687909688e47da14b2ebced19a79966c47f28b6ccf",
         "generation": 1,
         "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/094173f1-5bdc-4765-b9ad-71728ddfe352"
       }
@@ -383,7 +412,7 @@
         "bytes": 1079402,
         "lines": 148,
         "gzip_bytes": null,
-        "cutId": "09696180649c556a1ac56e7d90110d243db295734e5a357afd607947a72c5b7b",
+        "cutId": "584e55467f42d3878f2b9b937f2c04729e09d1b3a00023904d2a0189cc0106af",
         "generation": 1,
         "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/4460074c-6514-4bbe-bfe2-346f8849bfff"
       }
@@ -412,7 +441,7 @@
         "bytes": 843771,
         "lines": 142,
         "gzip_bytes": null,
-        "cutId": "6802645637b97c1fb03aadee5d3665e8c00c9b53e13b05bdcdd60c9fa6046929",
+        "cutId": "7db3c2155814f46e85b43bbd620e532d016a50999c68e6c665efaf997b0bf4ba",
         "generation": 1,
         "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/1422a6ea-cfbd-4cbe-ac68-a9e29c6b6525"
       }
@@ -441,7 +470,7 @@
         "bytes": 1249382,
         "lines": 152,
         "gzip_bytes": null,
-        "cutId": "ce0c10fc8d52b0b53f938f77482dbacf75d99e12ec7c2ec3eadd121acc184d62",
+        "cutId": "72fb0fcd708ef7448c8f1d44d9e094169b29a815ad6418bd18502e950b5ea131",
         "generation": 1,
         "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/efaafa0e-1e14-4996-9184-e5ec4e50b357"
       }
@@ -1407,6 +1436,14 @@
       "summary": "Queue the resolution of 10 readiness request(s) (verification pending)",
       "body": "Jobs: 20261215-010323-resolve-002f936aa5fe-d03-build-the-jars, 20261215-010323-resolve-09163a30e1f1-d08-build-the-jars, 20261215-010323-resolve-18f5cac7bc84-d04-build-the-jars, 20261215-010323-resolve-2129c0796118-d01-build-the-jars, 20261215-010323-resolve-3ec7efccd615-d02-build-the-jars, 20261215-010323-resolve-4bde3ec916a0-d10-build-the-jars, 20261215-010323-resolve-5655c28e9cdd-d09-build-the-jars, 20261215-010323-resolve-b757d6487270-d06-build-the-jars, 20261215-010323-resolve-c256ac187dfe-d07-build-the-jars, 20261215-010323-resolve-e4a9536c96d9-d05-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: 002f936aa5fe for 20261215-005647-spring-05-data-d03-landed-tests-3de3b1e4; 09163a30e1f1 for 20261215-005647-spring-05-data-d08-landed-tests-ce48a2bc; 18f5cac7bc84 for 20261215-005647-spring-05-data-d04-landed-tests-5b1ec5e1; 2129c0796118 for 20261215-005647-spring-05-data-d01-landed-tests-2d4d82b0; 3ec7efccd615 for 20261215-005647-spring-05-data-d02-landed-tests-dfda3534; 4bde3ec916a0 for 20261215-005647-spring-05-data-d10-landed-tests-d85b2896; 5655c28e9cdd for 20261215-005647-spring-05-data-d09-landed-tests-0989117f; b757d6487270 for 20261215-005647-spring-05-data-d06-landed-tests-3f995727; c256ac187dfe for 20261215-005647-spring-05-data-d07-landed-tests-dfd2f54b; e4a9536c96d9 for 20261215-005647-spring-05-data-d05-landed-tests-98b90f53. Admitted by the watcher of the spring-05-data-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "1b4945316cf63d07fb94b1c3e3b2e94267aa5e35fe667d936fcb789edd22679f"
+    },
+    {
+      "change_id": "quysoqlkzuskulxsxouqrrnwrvssrnkw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden early-setup permit handover, recovery, resolution and export",
+      "body": "Fix permit revocation during foreground family turn handover by allowing on-disk enabled preparations to promote across lanes in turn() and refreshing the family gate after Working.save(). Allow next --finished RUN to fall through to setup-land after adoption instead of short-circuiting as alreadyFinished, settle open ledger phases and host budget on preparation --skip, and verify controller ownership and non-dead-letter status on preparation --retry.\n\nExclude quiescent dead-lettered preparations from occupying maxEarlySetups and maxPreparedAhead slots, skip past uncommitted briefs during candidate scans, sanitize generated prep run names, exclude deleted setup-record.json files (--diff-filter=ACMR) and symlinks in _ready_files() and early_setup.inputs(), guard early-setup-* workspaces in writer_workspace.land_candidate() and check_selection(), and strip earlySetup in legacy generated_settings().\n\nIn jobs/pipeline.py, reject malformed early-setup consumers without downgrading them to untagged resolutions, preserve assembly_records scopes across mixed normal consumers, catch empty readiness label lists in foreground_resolutions(), and apply a consistent gate snapshot and earlyReason labels in the runner loop. Keep draining early setups visible in viewer_export/live.py, check dead-letter entries for default queue.earlySetup limits in readers.py, show early-setup status in brief_queue.py list/status, and add llm-dlc/early-setup.md to test_architecture.py PAGES.\n\nVerified 149/149 changed unit test files (2,076 tests executed, 0 failures), 105/105 focused early-setup/gate/lifecycle/intake/architecture tests, 12/12 writer tool-tier tests, test_costs.py lint, retired.py check, and codex/agy instruction parity.",
+      "log_sha256": "e3692d8a5f593079eadb97db57e1b385b7692c3fe43419ad743c35b836156551"
     }
   ],
   "logs": {
@@ -2009,6 +2046,15 @@
       "lines": 587,
       "gzip_bytes": 748631,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd.jsonl.gz"
+    },
+    "e3692d8a5f593079eadb97db57e1b385b7692c3fe43419ad743c35b836156551": {
+      "url": null,
+      "bytes": 10689662,
+      "lines": 2799,
+      "gzip_bytes": null,
+      "cutId": "f21d144cfa22684a2548d3036d50557fde660f8c5999522e19c67ee514cc592c",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
     }
   },
   "redaction_policy": 11,

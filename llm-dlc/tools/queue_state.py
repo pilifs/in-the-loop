@@ -196,8 +196,9 @@ class Working:
     together with what other commands changed meanwhile (queue_merge.merged). `data` is the one dictionary the
     handover's steps change; `save` leaves it holding the queue as saved, others' changes included."""
 
-    def __init__(self, root: Path, *, lock=queue_lock, reader=read, before_write=None):
+    def __init__(self, root: Path, *, lock=queue_lock, reader=read, before_write=None, after_write=None):
         self.before_write = before_write
+        self.after_write = after_write
         self.lock, self.read = lock, reader
         self.root = root
         with self.lock(root, "reading the queue"):
@@ -245,6 +246,8 @@ class Working:
                 if self.before_write:
                     self.before_write(self.root, theirs, merged)
                 write(self.root, merged, before=theirs, events=_PENDING.get() or [])
+                if self.after_write:
+                    self.after_write(self.root, theirs, merged)
             if (events := _PENDING.get()) is not None:
                 events.clear()
         self.base = merged

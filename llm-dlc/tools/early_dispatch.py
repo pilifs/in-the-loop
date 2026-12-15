@@ -1,6 +1,7 @@
 """Advance only the private setup of ordinary briefs, one reservation per watcher look."""
 from __future__ import annotations
 
+import contextlib
 import copy
 import hashlib
 import json
@@ -10,6 +11,7 @@ import uuid
 import batch_queue
 import brief_artifacts
 import brief_records
+import durable_brief
 import early_setup as early
 import families
 import git_objects
@@ -31,14 +33,18 @@ def _ready_files(folder, base, head, budget):
     """Reopen readiness keys in setup records contributed by this private head."""
     if not (folder / ".jj").exists():
         return {}
-    files = git_objects.git(folder, "diff", "--name-only", "--no-renames", "-z", base, head, "--", "verification/setups")
+    files = git_objects.git(folder, "diff", "--diff-filter=ACMR", "--name-only", "--no-renames", "-z", base, head, "--", "verification/setups")
     if files.returncode:
         raise Problem("could not inspect the private setup inputs")
     receipts = {}
+    resolved_folder = folder.resolve()
     for name in files.stdout.decode().split("\0"):
         if not name.endswith("/setup-record.json"):
             continue
-        record = json.loads((folder / name).read_bytes())
+        path = folder / name
+        if path.is_symlink() or not path.resolve().is_relative_to(resolved_folder) or not path.is_file():
+            raise Problem(f"invalid setup record {name}")
+        record = json.loads(path.read_bytes())
         if not isinstance(record, dict) or not isinstance(record.get("ready"), list):
             raise Problem(f"invalid setup record {name}")
         for task in record["ready"]:
@@ -108,7 +114,7 @@ def _unresolved(root, run):
     return False
 
 
-def _observed(api, root, entry, budget, observations=None):
+def _observed(api, root, entry, budget, observations=None, *, data=None):
     p = entry["preparation"]
     run = p["run"]
     state = api.run_state(root, run)
@@ -134,6 +140,11 @@ def _observed(api, root, entry, budget, observations=None):
             or info.get("workspace") != p["workspace"]):
         raise Problem("different setup owner at the reserved run name")
     if state == "running":
+        if p["state"] == "reserved" and data is not None and info.get("session"):
+            s = effective(data, entry)
+            session_record.note(data, info["session"], client=s.get("setupClient", api.single_run.SETUP_CLIENT),
+                                kind=s["kind"], entry=entry["name"], phase="setup", run=run,
+                                at=p["started"], workspace=p["workspace"])
         early.change(entry, "running", jobs=[], attention=None)
         return
     end = api.run_end(root, run)
@@ -168,6 +179,11 @@ def _observed(api, root, entry, budget, observations=None):
         early.change(entry, "stopped", jobs=[], attention=attention, legs=end["legs"])
 
 
+def _run_name(name, generation):
+    stem = re.sub(r"[^a-z0-9-]+", "-", name.lower()).strip("-")[:28].rstrip("-") or "brief"
+    return f"prep-{stem}-{generation[:12]}"
+
+
 def _reserve(api, root, data, e, budget):
     """Reserve the real host and charge the existing model budget before any paid start."""
     settings = effective(data, e)
@@ -180,6 +196,13 @@ def _reserve(api, root, data, e, budget):
     spare = not any(r["stage"] == "domain" for r in live)
     if policy["mode"] != "pipeline" or len(live) >= policy["sessions"] - int(spare):
         return "reserve capacity for the foreground"
+    try:
+        input_digest = early.inputs(root, data, e)
+        revision = api.line(root)
+        if not revision or api.landed_bytes(root, e["copy"], revision) != (root / e["copy"]).read_bytes():
+            return "wait for the committed brief"
+    except (OSError, ValueError, Problem):
+        return "wait for the committed brief"
     ledger = store.assembly_ledger(data)
     proof_line.settle_spend(ledger, budget, policy)
     candidate = {"case": "early/" + e["name"], "stage": "setup", "age": 0, "opens": True, "batch": e["name"]}
@@ -188,18 +211,15 @@ def _reserve(api, root, data, e, budget):
         in_flight=len(proof_line.cases_in_flight(data)) + len(early.summary(data)["ahead"]))
     if not chosen:
         return why
-    revision = api.line(root)
-    if not revision or api.landed_bytes(root, e["copy"], revision) != (root / e["copy"]).read_bytes():
-        return "wait for the committed brief"
     previous = e.get("preparation") or {}
     prior = list(previous.get("prior", []))
     if previous:
         prior.append({k: v for k, v in previous.items() if k != "prior"})
     generation = uuid.uuid4().hex
-    run = "prep-" + e["name"][:28] + "-" + generation[:12]
+    run = _run_name(e["name"], generation)
     p = {"generation": generation, "run": run, "family": families.key_of(e),
          "workspace": early.PREFIX + generation, "state": "reserved", "started": api.now(),
-         "base": revision, "input": early.inputs(root, data, e), "attempt": len(prior)+1,
+         "base": revision, "input": input_digest, "attempt": len(prior)+1,
          "settings": {k: settings[k] for k in ("setup", "setupClient", "setupEffort")}, "prior": prior}
     if api.run_state(root, run) != "none":
         raise Problem("setup run name already in use")
@@ -263,7 +283,7 @@ def _look(api, root, budget, observations=None):
             early.change(e, p["state"], foregroundAt=api.now())
         if p["state"] in early.BUSY or p.get("draining"):
             try:
-                _observed(api, root, e, budget, observations)
+                _observed(api, root, e, budget, observations, data=data)
             except ERRORS as exc:
                 _block(e, exc)
         p = e["preparation"]
@@ -285,6 +305,8 @@ def _look(api, root, budget, observations=None):
         candidate = _entry(proposed, e["name"])
         why = _reserve(api, root, proposed, candidate, budget)
         if why:
+            if why == "wait for the committed brief":
+                continue
             return events, None
         p = candidate["preparation"]
         saved = False
@@ -336,8 +358,9 @@ def _launch(api, root, candidate, budget):
         e = _entry(current, candidate["name"])
         if e and e.get("preparation", {}).get("run") == run and e["preparation"]["state"] == "reserved":
             early.change(e, "running", jobs=[], attention=None)
-            session_record.note(current, out["session"], client=s["setupClient"], kind=s["kind"],
-                                entry=e["name"], phase="setup", run=run, at=p["started"], workspace=p["workspace"])
+            session_record.note(current, out["session"], client=s.get("setupClient", api.single_run.SETUP_CLIENT),
+                                kind=s["kind"], entry=e["name"], phase="setup", run=run,
+                                at=p["started"], workspace=p["workspace"])
     return {"started": run, "name": candidate["name"], "workspace": p["workspace"], "phase": "setup"}
 
 
@@ -374,6 +397,8 @@ def accept(api, root, name):
     if not e:
         return None
     p = e["preparation"]
+    if e.get("runs", {}).get("setup") == name and "setup-land" not in e.get("done", ()):
+        return None
     api.person_or_watcher("accepting early setup")
     if p["state"] in ("ready", "consumed"):
         return {"alreadyFinished": name}
@@ -430,7 +455,8 @@ def take(api, root, data, e):
         return {"waitingFor": p["run"], "next": "queue changed during handoff, run brief_queue.py next again"}
     api.WORK.refresh_entry(e)
     if e.get("durableBrief"):
-        brief_records.record_launch_on_file(root, e, "setup", p["run"], record["queue"], record, at=p["started"])
+        with contextlib.suppress(durable_brief.Problem, OSError):
+            brief_records.record_launch_on_file(root, e, "setup", p["run"], record["queue"], record, at=p["started"])
     return True
 
 
@@ -470,10 +496,19 @@ def configure(api, root, data, args):
                 raise Problem("--skip needs a reason")
             early.invalidate(e, args.reason, cancel=True)
             early.change(e, "cancelled", draining=False, attention=None)
+            if not getattr(args, "preview", False):
+                _close(data, p["run"], proof_line.HostBudget(root))
         else:
+            if e.get("deadLetter"):
+                raise Problem("release the dead-lettered entry before retrying its preparation")
             if p["state"] not in ("blocked", "cancelled", "stale") or not early.enabled(e):
                 raise Problem("retry an enabled, inactive or blocked preparation")
+            owned = False
             if p["state"] == "blocked" and api.run_state(root, p["run"]) == "stopped":
+                info = api.single_run.Run(root, p["run"]).read()
+                owned = ((info.get("queue") or {}).get("earlySetup") == early.permit(p)
+                         and info.get("workspace") == p["workspace"])
+            if owned:
                 phase = (data.get("assemblyLedger") or {}).get("phases", {}).get(p["run"])
                 if phase:
                     phase["open"] = True
@@ -489,10 +524,16 @@ def cli(api, root, args):
     home = api.watcher_root(root)
     if change and not args.preview:
         api.person_or_watcher("changing early setup")
-        if home != root:
+        if home != root.resolve():
             raise Problem("change the preparation policy in the integration checkout")
+        skipped_run = None
         with api.handover_lock(root), api.locked(root) as data:
+            if args.skip and (e := _entry(data, args.skip)):
+                skipped_run = (e.get("preparation") or {}).get("run")
             result = configure(api, root, data, args)
+        if skipped_run:
+            with contextlib.suppress(ERRORS):
+                proof_line.HostBudget(root).release(skipped_run)
         api.commit(root, [api.LOG], "Update the advance setup policy",
                    "Keep the foreground turn and apply the preparation decision at the next watcher poll.")
     else:

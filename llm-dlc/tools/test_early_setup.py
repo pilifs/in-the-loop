@@ -304,3 +304,92 @@ class Advance(unittest.TestCase):
             self.budget.store.receipt = lambda k: {"bundle": {"digest": "replaced"}}
             with self.assertRaisesRegex(q.Problem, "bundle changed"):
                 early_dispatch._ready_files(root, "a", "b", self.budget)
+            link = root / "verification/setups/symlinked/setup-record.json"
+            link.parent.mkdir(parents=True)
+            link.symlink_to(file)
+            bad = argparse.Namespace(returncode=0, stdout=str(link.relative_to(root)).encode() + b"\0")
+            with patch.object(early_dispatch.git_objects, "git", return_value=bad):
+                with self.assertRaisesRegex(q.Problem, "invalid setup record"):
+                    early_dispatch._ready_files(root, "a", "b", self.budget)
+
+    def test_turn_handover_promotes_early_permit_instead_of_dropping_it(self):
+        run = self.prepare()
+        permit = early_setup.permit(self.entry("one")["preparation"])
+        with q.locked(self.root) as data:
+            queue_state.set_preparation_policy(data, {**early_setup.DEFAULTS, "paused": True})
+        self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [])
+        # Simulate the active brief finishing in memory during next_steps before WORK.save().
+        data = q.read(self.root)
+        queue_state.transition(data["entries"][0], "remove", "person", "active finished")
+        q.turn(self.root, data, {})
+        gate = json.loads((self.root / "families.json").read_text())
+        self.assertEqual(gate["active"], "one")
+        self.assertEqual(gate["foreground"], [permit])
+        self.assertEqual(gate["early"], [])
+        # A concurrent hold on disk still blocks foreground promotion.
+        with q.locked(self.root) as disk:
+            queue_state.transition(disk, "hold", "person", "concurrent hold",
+                                   record={"since": q.now(), "by": "watcher", "reason": "hold"})
+        q.turn(self.root, data, {})
+        gate = json.loads((self.root / "families.json").read_text())
+        self.assertEqual(gate["foreground"], [])
+        self.assertEqual(run, permit["run"])
+
+    def test_accept_allows_landing_retry_after_adoption_and_skip_closes_open_phase(self):
+        run = self.prepare()
+        self.done(run)
+        with q.locked(self.root) as data:
+            queue_state.transition(data["entries"][0], "remove", "person", "finished active")
+        # Adopt at setup-start, then simulate setup-land failing once.
+        real = self.controller
+        failed = {"once": False}
+
+        def fail_land(root, action, r, *args):
+            if action == "land" and not failed["once"]:
+                failed["once"] = True
+                raise q.Problem("transient landing error")
+            return real(root, action, r, *args)
+
+        with patch.object(q, "run_tool", fail_land):
+            first = q.cmd_next(self.root, False)
+        self.assertEqual(first.get("failedAt"), "setup-land")
+        self.assertEqual(self.entry("one")["runs"]["setup"], run)
+        # Retrying with `next --finished RUN` must not short-circuit in early_dispatch.accept.
+        self.assertIsNone(early_dispatch.accept(q, self.root, run))
+        q.cmd_next(self.root, run)
+        self.assertEqual(self.entry("one")["preparation"]["state"], "consumed")
+        self.assertEqual(self.actions.count(("land", run)), 1)
+        # Skipping a stopped preparation settles its open ledger phase and releases host budget.
+        self.budget.spent = lambda r: {"turns": 1, "cents": 7}
+        second = self.entry("two")["preparation"]["run"]
+        self.ended(second)
+        self.poll()
+        self.assertEqual(self.entry("two")["preparation"]["state"], "stopped")
+        self.assertTrue(q.read(self.root)["assemblyLedger"]["phases"][second]["open"])
+        self.control("--skip", "two", "--reason", "discard stopped setup")
+        ledger = q.read(self.root)["assemblyLedger"]
+        self.assertFalse(ledger["phases"][second]["open"])
+        self.assertEqual(ledger["charges"][second], 7)
+        self.assertNotIn(second, self.budget.active)
+
+    def test_dead_letter_frees_window_and_uncommitted_brief_does_not_block_later_briefs(self):
+        run = self.prepare()
+        self.done(run)
+        with q.locked(self.root) as data:
+            q.dead_letter.put(self.root, data, data["entries"][1], {"kind": "person", "why": "hold"},
+                              commit="a" * 40, at=q.now())
+        # Quiescent dead-lettered ready preparation must not occupy the ahead window or accept retry.
+        self.assertEqual(early_setup.summary(q.read(self.root))["ahead"], [])
+        with self.assertRaisesRegex(q.Problem, "dead-lettered"):
+            self.control("--retry", "one")
+        # An uncommitted brief at `two` must not stop `three` from preparing.
+        real_landed = q.landed_bytes
+
+        def uncommitted_two(root, path, rev=None):
+            return b"older" if Path(path).name == "two.md" else real_landed(root, path, rev)
+
+        with patch.object(q, "landed_bytes", uncommitted_two):
+            started = self.prepare("three")
+        self.assertRegex(started, run_record.NAME)
+        # Legacy names with underscores or uppercase still produce schema-valid run names.
+        self.assertRegex(early_dispatch._run_name("My_Legacy.Brief--", "c" * 32), run_record.NAME)
