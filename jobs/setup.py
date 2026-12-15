@@ -2761,8 +2761,8 @@ def unprofiled(request: dict, view: dict | None = None, lock: dict | None = None
         except template.Problem:
             profile = {"settings": []}
         lacking = template.holds(profile, options.get("set") or {})
-        for name in ("base","tool","jdk","tests"):
-            if options.get(name) and options[name] != profile.get("defaultTests" if name == "tests" else name):
+        for name in ("base", "tool", "jdk"):
+            if options.get(name) and options[name] != profile.get(name):
                 lacking.append(f"{name}: {options[name]}")
         known = set(profile.get("repositories",[])) | set(request.get("resolveFrom",[]))
         for url in case.get("operation",{}).get("repositories",[]):

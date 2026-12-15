@@ -93,6 +93,12 @@ class OnFile(unittest.TestCase):
         micronaut = template.profile_of("micronaut-projects/micronaut-core")
         self.assertEqual({k: micronaut["resources"][k] for k in ("memory", "memoryLimit")}, {"memory": "12G", "memoryLimit": "16G"})
         self.assertIn("J19", micronaut["resources"]["judgment"])
+        batch = template.profile_of("spring-projects/spring-batch")
+        self.assertEqual([rule["jdk"] for rule in batch["jdkRules"]], [17, 25, 8])
+        es = template.profile_of("spring-projects/spring-data-elasticsearch")
+        self.assertEqual(es["tool"], "maven")
+        self.assertEqual([r["repository"] for r in es["inputRepositories"]],
+                         ["github.com/spring-projects/spring-data-build", "github.com/spring-projects/spring-data-commons"])
         self.assertEqual(micronaut["settings"][0]["set"], {"gradleProject": {"name": "micronaut-{folder}", "plainPrefixes": ["test-", "benchmarks"]}})
         self.assertRegex("ConfigurationMetadataSpec", micronaut["layout"]["names"])
         # What each of the three cases was given by hand is held by its profile now, and a setting none holds is named.
@@ -553,6 +559,9 @@ class ACaseOfTheTemplate(test_setup.Fixture):
             document = setup.record(asked, "verification/setups/made-up/request.json", None, {"jobs": [], "readiness": []}, [])
             self.assertNotIn("unprofiled", document)
             self.assertNotIn("Not yet in a build profile", setup.render(document))
+            # Per-PR test selectors (`tests`) are specific to a landing and are not flagged as missing from the repository profile.
+            with_tests = self.asked(self.maven_fix, self.maven_parent, {"task": "landed-tests", "tests": [".:g.NeighborTest"]})
+            self.assertEqual(setup.unprofiled(with_tests), [])
             # A resolution asked for again with more memory than its task states is flagged the same way.
             job = self.dir / "verification/jobs/resolve-1.json"
             job.parent.mkdir(parents=True)

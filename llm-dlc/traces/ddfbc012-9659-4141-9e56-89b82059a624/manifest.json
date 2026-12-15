@@ -12,35 +12,37 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T06:51:52Z",
-  "duration_seconds": 5540,
+  "ended": "2026-12-15T06:55:02Z",
+  "duration_seconds": 5730,
   "stats": {
     "turns": 5,
-    "api_calls": 170,
-    "tool_calls": 327,
+    "api_calls": 192,
+    "tool_calls": 358,
     "tool_errors": 11,
     "compactions": 1,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 1886124,
-      "output_tokens": 150613,
-      "cache_read_input_tokens": 43840903,
+      "input_tokens": 1962124,
+      "output_tokens": 159953,
+      "cache_read_input_tokens": 53532335,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 146,
-    "Bash": 109,
-    "manage_task": 41,
-    "Edit": 23,
-    "update_steps": 6,
-    "AskUserQuestion": 1,
-    "Write": 1
+    "Read": 159,
+    "Bash": 114,
+    "manage_task": 49,
+    "Edit": 25,
+    "update_steps": 7,
+    "Write": 3,
+    "AskUserQuestion": 1
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "jobs/case_task.py",
     "jobs/pipeline.py",
+    "jobs/profiles/spring-projects/spring-batch.json",
+    "jobs/profiles/spring-projects/spring-data-elasticsearch.json",
     "jobs/readiness.py",
     "jobs/replay_storage.py",
     "jobs/setup.py",
@@ -71,24 +73,24 @@
     {
       "index": 1,
       "started": "2026-12-15T06:03:41Z",
-      "ended": "2026-12-15T06:51:52Z",
+      "ended": "2026-12-15T06:55:02Z",
       "turns": 3,
-      "api_calls": 138,
+      "api_calls": 160,
       "usage": {
-        "input_tokens": 865591,
-        "output_tokens": 81165,
-        "cache_read_input_tokens": 33943916,
+        "input_tokens": 941591,
+        "output_tokens": 90505,
+        "cache_read_input_tokens": 43635348,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 419221
+      "peak_context_tokens": 468523
     }
   ],
   "log": {
-    "sha256": "f38de3ac0cbc33078e1b55902d4a327651f8681800ea2da571d071a3214fdf7a",
-    "bytes": 2568845,
-    "lines": 519,
+    "sha256": "c614e5f04f1b9c07b8ec198d47b184a61336a4c7802e8cca1711d207cf5a0a0e",
+    "bytes": 2713076,
+    "lines": 575,
     "gzip_bytes": null,
-    "cutId": "195a7b2d03bd90bde5c4817ffaab42d6180636ed4eb87891147ea045996d81e9",
+    "cutId": "ddae2e743e4ec5dd5f0b60aaed85d276a35ef04399ef954e1bb757579920dec9",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -229,6 +231,14 @@
       "summary": "Fail fast on broken fetch runs and add per-case repository scoping",
       "body": "Withhold immediately in readiness.resolve when a failing fetch run hits repository-unavailable at the door (preventing 50-round closed-door loops on HTTP 401/503 repositories) or fails with a deterministic build/environment diagnostic and zero dependency misses (skipping a redundant offline round 1). Add template.repositories and template.excludeRepositories in jobs/template.py so individual cases can replace or omit batch/profile repositories idempotently across expansions and rebuilds. Verified: jobs/test_door.py, jobs/test_readiness.py, jobs/test_template.py, jobs/test_setup_hardening.py, llm-dlc/tools/test_architecture.py (120 tests, 0 failures), and test_costs.py lint.",
       "log_sha256": "f38de3ac0cbc33078e1b55902d4a327651f8681800ea2da571d071a3214fdf7a"
+    },
+    {
+      "change_id": "rtqxuqmwulvppuzmyvpxknnqyowzloqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Promote Spring Batch and Spring Data Elasticsearch profiles and stop flagging per-case tests",
+      "body": "Promote validated build profiles from verification/setups/spring-04-batch/profile-proposal.json and spring-05-data/profile-proposal.json into jobs/profiles/spring-projects/spring-batch.json (NullAway/JSpecifyMode/4.x JDK rules, repo.spring.io repositories, spring-framework inputRepository) and jobs/profiles/spring-projects/spring-data-elasticsearch.json (Maven tool, repo.spring.io repositories, spring-data-build and spring-data-commons inputRepositories). Remove per-case tests overrides from setup.unprofiled() so landing-specific neighboring test selectors are not falsely flagged as missing from the repository build profile. Verified: jobs/test_template.py, jobs/test_setup_hardening.py (39 tests, 0 failures), and test_costs.py lint.",
+      "log_sha256": "c614e5f04f1b9c07b8ec198d47b184a61336a4c7802e8cca1711d207cf5a0a0e"
     }
   ],
   "logs": {
@@ -328,6 +338,15 @@
       "lines": 519,
       "gzip_bytes": null,
       "cutId": "195a7b2d03bd90bde5c4817ffaab42d6180636ed4eb87891147ea045996d81e9",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "c614e5f04f1b9c07b8ec198d47b184a61336a4c7802e8cca1711d207cf5a0a0e": {
+      "url": null,
+      "bytes": 2713076,
+      "lines": 575,
+      "gzip_bytes": null,
+      "cutId": "ddae2e743e4ec5dd5f0b60aaed85d276a35ef04399ef954e1bb757579920dec9",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }

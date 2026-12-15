@@ -1,0 +1,28 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "spring-projects/spring-data-elasticsearch",
+  "note": "Promoted from verification/setups/spring-05-data/profile-proposal.json (2026-12-15). Every pin takes spring-data-parent (spring-data-build) and spring-data-commons at a -SNAPSHOT version from repo.spring.io; where the last served snapshot no longer fits a pin, the case rebuilds both from their own repositories (judgments J7 and J8 of spring-05-data: D04 at 4.0.0-SNAPSHOT and D08 at 4.2.0-SNAPSHOT).",
+  "tool": "maven",
+  "repositories": [
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "settings": [],
+  "inputRepositories": [
+    {
+      "repository": "github.com/spring-projects/spring-data-build",
+      "provides": [
+        "org.springframework.data.build:spring-data-build",
+        "org.springframework.data.build:spring-data-parent"
+      ],
+      "evidence": "spring-05-data input lock: rebuild revisions e357e6ad (4.0.0-SNAPSHOT, D04) and bea433ee (4.2.0-SNAPSHOT, D08), judgments J7 and J8; withheld resolutions 18f5cac7bc84 and 09163a30e1f1"
+    },
+    {
+      "repository": "github.com/spring-projects/spring-data-commons",
+      "provides": [
+        "org.springframework.data:spring-data-commons"
+      ],
+      "evidence": "spring-05-data input lock: rebuild revisions 44f0f318 (4.0.0-SNAPSHOT, D04) and bd0ccbb5 (4.2.0-SNAPSHOT, D08), judgments J7 and J8; withheld resolutions 18f5cac7bc84 and 09163a30e1f1"
+    }
+  ]
+}

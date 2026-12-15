@@ -1,0 +1,44 @@
+{
+  "schema": "itl-build-profile/v1",
+  "repository": "spring-projects/spring-batch",
+  "note": "Promoted from verification/setups/spring-04-batch/profile-proposal.json (2026-12-14). Three JDK rules, each seen in a withheld resolution: (0) earliest 6.0 pins declare NullAway 0.12.10 or older and build on JDK 17 (readiness b4d514c2ec19, judgment J18 of spring-04-batch); (1) later 6.0 pins configure NullAway with JSpecifyMode, which requires JDK 22+ so they build on JDK 25 while targeting 17 (judgment J9 of spring-04-batch); (2) 4.x Gradle pins build on JDK 8 (judgment J5 of spring-04-batch), and their closed repo.spring.io/plugins-release plugins use the released-inputs fallback under the user's decision of 2026-11-26. Spring Batch 6.0 pins also resolve milestones/snapshots from repo.spring.io and rebuild spring-framework when a 7.0.0-SNAPSHOT has drifted (J01).",
+  "repositories": [
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "settings": [],
+  "jdkRules": [
+    {
+      "when": {
+        "pomMatches": "<nullaway\\.version>0\\.12\\.(?:[0-9]|10)<"
+      },
+      "jdk": 17
+    },
+    {
+      "when": {
+        "pomMatches": "JSpecifyMode"
+      },
+      "jdk": 25
+    },
+    {
+      "when": {
+        "gradleMatches": "(?m)^version=4\\."
+      },
+      "jdk": 8
+    }
+  ],
+  "inputRepositories": [
+    {
+      "repository": "github.com/spring-projects/spring-framework",
+      "provides": [
+        "org.springframework:spring-core",
+        "org.springframework:spring-beans",
+        "org.springframework:spring-context",
+        "org.springframework:spring-aop",
+        "org.springframework:spring-tx",
+        "org.springframework:spring-jdbc"
+      ],
+      "evidence": "spring-04-batch J01 rebuild of spring-framework 7.0.0-SNAPSHOT after withheld readiness d10248aa143e"
+    }
+  ]
+}

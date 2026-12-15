@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-15T06:23:17.389Z",
-  "duration_seconds": 2552151,
+  "ended": "2026-12-15T06:58:24.279Z",
+  "duration_seconds": 2554258,
   "stats": {
-    "turns": 4224,
-    "api_calls": 19035,
-    "tool_calls": 16586,
+    "turns": 4225,
+    "api_calls": 19044,
+    "tool_calls": 16594,
     "tool_errors": 167,
     "compactions": 45,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 47044,
-      "output_tokens": 7842459,
-      "cache_read_input_tokens": 6016952331,
-      "cache_creation_input_tokens": 27817359
+      "input_tokens": 47064,
+      "output_tokens": 7847501,
+      "cache_read_input_tokens": 6020596414,
+      "cache_creation_input_tokens": 27824337
     }
   },
   "tools": {
-    "Bash": 15942,
+    "Bash": 15950,
     "SendMessage": 305,
     "Edit": 102,
     "ToolSearch": 53,
@@ -747,24 +747,24 @@
     {
       "index": 45,
       "started": "2026-12-15T00:53:00.811Z",
-      "ended": "2026-12-15T06:23:17.389Z",
-      "turns": 40,
-      "api_calls": 257,
+      "ended": "2026-12-15T06:58:24.279Z",
+      "turns": 41,
+      "api_calls": 266,
       "usage": {
-        "input_tokens": 590,
-        "output_tokens": 127664,
-        "cache_read_input_tokens": 66053829,
-        "cache_creation_input_tokens": 379651
+        "input_tokens": 610,
+        "output_tokens": 132706,
+        "cache_read_input_tokens": 69697912,
+        "cache_creation_input_tokens": 386629
       },
-      "peak_context_tokens": 401708
+      "peak_context_tokens": 408784
     }
   ],
   "log": {
-    "sha256": "45f8d32eff151435cb0d0ec161dd0c694cc9ae301ac18430cc70e7856d115088",
-    "bytes": 71847942,
-    "lines": 93852,
+    "sha256": "5f6e41fec992e1d4f015f92e49745ab682698bc9c73073e2b40dc7a13abd5318",
+    "bytes": 71885620,
+    "lines": 93901,
     "gzip_bytes": null,
-    "cutId": "18c1296b16788a6f3d46127508fa44d81f22b4ed482c563481d2431cf2092376",
+    "cutId": "65ffe551ad3a1e49f25a34a8720528b5b17897e8ce1d6e6d08ff74fc8be799ec",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -793,7 +793,7 @@
         "bytes": 11599,
         "lines": 15,
         "gzip_bytes": null,
-        "cutId": "2058ecae7adf42ced2c4a5d654d0f719ac8907e331c11646c0fd732f1f138f08",
+        "cutId": "8aaee62fa330b7798c3be75be65dec3715612c4289ff0587403df2a2a70912e6",
         "generation": 1,
         "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f/agent-a5ef3d56a176ba7c9"
       }
@@ -53575,6 +53575,14 @@
       "summary": "Fail fast on broken fetch runs and add per-case repository scoping",
       "body": "Withhold immediately in readiness.resolve when a failing fetch run hits repository-unavailable at the door (preventing 50-round closed-door loops on HTTP 401/503 repositories) or fails with a deterministic build/environment diagnostic and zero dependency misses (skipping a redundant offline round 1). Add template.repositories and template.excludeRepositories in jobs/template.py so individual cases can replace or omit batch/profile repositories idempotently across expansions and rebuilds. Verified: jobs/test_door.py, jobs/test_readiness.py, jobs/test_template.py, jobs/test_setup_hardening.py, llm-dlc/tools/test_architecture.py (120 tests, 0 failures), and test_costs.py lint.",
       "log_sha256": "45f8d32eff151435cb0d0ec161dd0c694cc9ae301ac18430cc70e7856d115088"
+    },
+    {
+      "change_id": "rtqxuqmwulvppuzmyvpxknnqyowzloqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Promote Spring Batch and Spring Data Elasticsearch profiles and stop flagging per-case tests",
+      "body": "Promote validated build profiles from verification/setups/spring-04-batch/profile-proposal.json and spring-05-data/profile-proposal.json into jobs/profiles/spring-projects/spring-batch.json (NullAway/JSpecifyMode/4.x JDK rules, repo.spring.io repositories, spring-framework inputRepository) and jobs/profiles/spring-projects/spring-data-elasticsearch.json (Maven tool, repo.spring.io repositories, spring-data-build and spring-data-commons inputRepositories). Remove per-case tests overrides from setup.unprofiled() so landing-specific neighboring test selectors are not falsely flagged as missing from the repository build profile. Verified: jobs/test_template.py, jobs/test_setup_hardening.py (39 tests, 0 failures), and test_costs.py lint.",
+      "log_sha256": "5f6e41fec992e1d4f015f92e49745ab682698bc9c73073e2b40dc7a13abd5318"
     }
   ],
   "logs": {
@@ -74917,6 +74925,15 @@
       "lines": 93852,
       "gzip_bytes": null,
       "cutId": "18c1296b16788a6f3d46127508fa44d81f22b4ed482c563481d2431cf2092376",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "5f6e41fec992e1d4f015f92e49745ab682698bc9c73073e2b40dc7a13abd5318": {
+      "url": null,
+      "bytes": 71885620,
+      "lines": 93901,
+      "gzip_bytes": null,
+      "cutId": "65ffe551ad3a1e49f25a34a8720528b5b17897e8ce1d6e6d08ff74fc8be799ec",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
