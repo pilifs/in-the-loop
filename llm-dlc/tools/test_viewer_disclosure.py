@@ -110,6 +110,10 @@ class ProtectedRecords(unittest.TestCase):
                 attempt = ls.commit_live_items(items=[wire.BatchItem(type="live-state", key="live", at=AT, data=bad)],
                                                source_sha=self.pin, source_at=AT)
                 self.ob.materialize_batch(attempt)
+            wrong_ob = Outbox(self.output / "wrong-outbox", self.epoch, repo_root=self.output / "other-repo")
+            wrong_pub = live.LivePublisher(repo_root=self.repo, watcher_root=self.repo, live_store=ls, outbox=wrong_ob)
+            with self.assertRaises(wire.OutboxConflictError):
+                wrong_pub.run_once(now=AT)
             self.assertNotIn(MARKER.encode(), self.inspect())
 
     @cost("tool")
@@ -156,6 +160,11 @@ class ProtectedRecords(unittest.TestCase):
             rows = [json.loads(line) for seg in batch.segments for line in seg.content.splitlines()]
             public = next(r["data"] for r in rows if r["type"] == "change")
             self.assertEqual(public["publication"]["occurredAt"], AT)
+            self.assertLessEqual(
+                wire.parse_iso_datetime(public["publication"]["occurredAt"]),
+                wire.parse_iso_datetime(public["publication"]["publishedAt"]),
+            )
+            self.assertEqual(wire.validator().check_element("change", public, forbid_dev_only=True), [])
             self.assertFalse(public["publication"]["gitAvailable"])
             self.assertIn(MARKER.encode(), self.inspect())
             self.assertNotIn(private.encode(), self.inspect())

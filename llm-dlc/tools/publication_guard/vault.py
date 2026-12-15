@@ -6,10 +6,20 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
+import stat
 import tempfile
 
 from commit_writer import WriterError
 from writer_ledger import encoded
+
+_UNIT = re.compile(r"[0-9a-f]{64}")
+
+
+def _package_path(folder: Path, unit: str) -> Path:
+    if not isinstance(unit, str) or not _UNIT.fullmatch(unit):
+        raise WriterError("invalid sealed unit identity")
+    return Path(folder) / unit
 
 
 def digest(data):
@@ -49,6 +59,7 @@ class Renderer:
     def seal(self, folder: Path, unit: str, outputs: dict[str, bytes]):
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+        target = _package_path(folder, unit)
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         data_key = AESGCM.generate_key(bit_length=256)
         plain = encoded({p: base64.b64encode(b).decode() for p, b in outputs.items()}).encode()
@@ -61,7 +72,7 @@ class Renderer:
             f.flush()
             os.fsync(f.fileno())
             try:
-                os.link(f.name, folder / unit)
+                os.link(f.name, target)
             except FileExistsError:
                 if self.open(folder, unit) != outputs:
                     raise WriterError("sealed bytes disagree with the original package")
@@ -75,9 +86,13 @@ class Renderer:
         from cryptography.exceptions import InvalidTag
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+        target = _package_path(folder, unit)
         aad = ("itl-evidence/1/" + unit).encode()
         try:
-            data = (folder / unit).read_bytes()
+            st = target.lstat()
+            if not stat.S_ISREG(st.st_mode):
+                raise WriterError("missing or damaged sealed evidence")
+            data = target.read_bytes()
             data_key = self._wrap.decrypt(data[:12], data[12:60], aad)
             doc = AESGCM(data_key).decrypt(data[60:72], data[72:], aad + data[:72])
             return {p: base64.b64decode(b, validate=True) for p, b in json.loads(doc).items()}

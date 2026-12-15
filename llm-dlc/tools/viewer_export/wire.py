@@ -645,6 +645,10 @@ class SchemaValidator:
             return [f"unknown element type {row_type!r}"]
         errors: list[str] = []
         self._validate_node(data, schema, row_type, errors, forbid_dev_only=forbid_dev_only)
+        if not errors and row_type in ("case", "change", "issue") and isinstance(data, dict) and "publication" in data:
+            pub = data["publication"]
+            if parse_iso_datetime(pub["occurredAt"]) > parse_iso_datetime(pub["publishedAt"]):
+                errors.append("publication cannot precede the original event")
         return errors
 
     def validate_element(

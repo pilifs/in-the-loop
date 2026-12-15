@@ -40,8 +40,12 @@ def assert_current(repo, view):
 def _publication(data, paths, view):
     selected = [view["paths"][path] for path in paths if path in view["paths"]]
     if selected:
-        latest = max(selected, key=lambda p: p["publishedAt"])
-        data["publication"] = dict(v=1, occurredAt=latest["occurredAt"], publishedAt=latest["publishedAt"],
+        latest = max(selected, key=lambda p: wire.parse_iso_datetime(p["publishedAt"]))
+        occurred = latest["occurredAt"]
+        published = latest["publishedAt"]
+        if wire.parse_iso_datetime(occurred) > wire.parse_iso_datetime(published):
+            published = wire.format_protocol_ts(occurred)
+        data["publication"] = dict(v=1, occurredAt=occurred, publishedAt=published,
                                    gitAvailable=all(p["gitAvailable"] for p in selected))
 
 
@@ -58,7 +62,7 @@ def _decorate(row, view):
         _publication(data, paths, view)
         if not data.get("publication", {}).get("gitAvailable", True):
             data["links"] = dict(review=None, evidence=None)
-            if "assessment" in data:
+            if data.get("assessment"):
                 data["assessment"]["receipts"] = dict(parent=None, fix=None)
     elif kind == "job":
         # Running IDs can refer to an independently protected transcript or case.
@@ -99,7 +103,7 @@ def read(inputs, types, view):
             from sync import log_url
             url = data["publicUrl"]
             digest = url.rsplit("/", 1)[-1].removesuffix(".jsonl.gz")
-            if (not inputs.originals_home or not inputs.state_root or len(digest) != 64
+            if (not inputs.originals_home or not inputs.state_root or not wire._HEX64_RE.fullmatch(digest)
                     or url != log_url(data["id"], digest)):
                 raise wire.ValidationError("unverified public trace destination")
         _decorate(row, view)
@@ -273,13 +277,17 @@ def update(engine, view, dry_run, force, ts, before, after):
         kinds.update(EVIDENCE | {"case", "brief"})
     if previous["commit"] != view["commit"]:
         git = readers.GitPinned(repo, view["commit"])
-        paths = git.diff_paths(previous["commit"])
-        kinds.update(ledger_reader.classify_changed_paths(paths))
-        kinds.add("commit-day")
-        if any(p.startswith("verification/assembly/attempts/") for p in paths):
-            kinds.add("job")
-        if any(p.startswith(("llm-dlc/loops/", "llm-dlc/loop-summaries/")) for p in paths):
-            kinds.update(RUNTIME | {"brief"})
+        try:
+            paths = git.diff_paths(previous["commit"])
+        except wire.ExportError:
+            kinds.update(wire.RECORD_TYPES)
+        else:
+            kinds.update(ledger_reader.classify_changed_paths(paths))
+            kinds.add("commit-day")
+            if any(p.startswith("verification/assembly/attempts/") for p in paths):
+                kinds.add("job")
+            if any(p.startswith(("llm-dlc/loops/", "llm-dlc/loop-summaries/")) for p in paths):
+                kinds.update(RUNTIME | {"brief"})
     if anchor["eventSeq"] != seq:
         # Trace publication can change at a stationary Git pin.
         with current(repo).authority.ledger() as ledger:

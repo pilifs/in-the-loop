@@ -137,6 +137,9 @@ def _advance(guard, ledger, state, before, head):
         raise WriterError("public receipt needs reconciliation against the projected head")
     for info in state["paths"].values():
         info["gitAvailable"] = True
+    for u, item in guard.units(ledger).items():
+        if u in state["selected"] and not item["priorExposure"] and item["kind"] != "trace":
+            guard.store(ledger, {**item, "priorExposure": True})
     state.update(boundary=head, checkpointPaths=state["paths"])
     fresh = state["projected"] == state["generation"]
     guard.changed(ledger, state, "checkpoint")
@@ -148,6 +151,7 @@ def _advance(guard, ledger, state, before, head):
 def trace(services, address, path, folder):
     """Only authorized, content-addressed trace renditions can enter an isolated CDN."""
     import gzip
+    import zlib
     import writer_publication
     from artifacts import write_durably
     from .vault import digest
@@ -163,8 +167,12 @@ def trace(services, address, path, folder):
     view = guard.view()
     with guard.authority.ledger() as ledger:
         state, units = guard.state(ledger), guard.units(ledger)
+    try:
+        uncompressed = gzip.decompress(content)
+    except (OSError, EOFError, zlib.error) as exc:
+        raise WriterError("corrupt or invalid gzip trace rendition") from exc
     if not any(units[u]["kind"] == "trace" and units[u]["outputs"].get(address) == digest(content)
-               for u in state["selected"]) or digest(gzip.decompress(content)) != sha:
+               for u in state["selected"]) or digest(uncompressed) != sha:
         raise WriterError("trace rendition has no exact disclosure clearance")
     remote = "trace/" + key(str(folder.resolve())) + "/" + address
     outputs = {address: content}

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import datetime, timezone
 import time
 
 from commit_writer import LINE, WriterError, key
@@ -26,6 +27,9 @@ def tree(authority, base, edits):
         elif entry is None:
             files.pop(name, None)
         else:
+            prior = files.get(name)
+            if prior and prior.startswith(b"040000 tree "):
+                raise WriterError("public path would overwrite an existing directory")
             files[name] = entry
     for name, changes in children.items():
         prior = files.get(name)
@@ -167,19 +171,32 @@ def project(guard):
     else:
         commit = edit_commit(authority, parent, new_tree)
     timestamp = now()
+    published_dt = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
     paths = {}
     for u in sorted(selected):
         item = units[u]
+        occurred = item["occurredAt"]
+        try:
+            occurred_dt = datetime.fromisoformat(occurred.replace("Z", "+00:00"))
+            if occurred_dt.tzinfo is None:
+                occurred_dt = occurred_dt.replace(tzinfo=timezone.utc)
+        except (TypeError, ValueError):
+            occurred_dt = published_dt
+        path_published = (
+            occurred_dt.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+            if occurred_dt > published_dt
+            else timestamp
+        )
         for path, sha in item["outputs"].items():
             if path not in allowed:
                 continue
             previous = state["paths"].get(path, {})
             entry = allowed[path].decode()
             paths[path] = (previous if previous.get("entry") == entry else
-                           dict(occurredAt=item["occurredAt"], publishedAt=timestamp, sha256=sha,
+                           dict(occurredAt=occurred, publishedAt=path_published, sha256=sha,
                                 entry=entry, gitAvailable=False))
     changed = authority.changes(state["baseline"], line)
-    unassigned = sorted(set(changed) - {p for i in units.values() for p in i["outputs"]})
+    unassigned = sorted(set(changed) - {p for i in units.values() if i["kind"] not in ("trace", "commit") for p in i["outputs"]})
     with guard.fence(), authority.ledger() as ledger:
         latest = guard.state(ledger)
         if latest["generation"] != state["generation"] or latest["commit"] != old or authority.ref(LINE) != line:

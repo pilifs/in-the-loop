@@ -748,7 +748,8 @@ def reviewable(s: Services, redact, rev: str) -> tuple[dict[str, dict], list[str
     holding a kind that is never waived (this machine's own secrets and account identifiers) or that was not read.
     Those are fixed, not accepted."""
     with s.repo.read_only_jj():
-        sha = resolve(s, rev)["commit"]
+        from publication_guard.gates import selected
+        sha = (selected(s, rev) or resolve(s, rev))["commit"]
         if altered := altered_view(s):
             raise ValueError("; ".join(altered))
         develop, main = remote_ref(s, DEVELOP), remote_ref(s, MAIN)

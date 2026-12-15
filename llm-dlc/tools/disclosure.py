@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -38,9 +39,12 @@ def run(root, argv):
             files = guard.inspect(args.unit)
             folder.mkdir(mode=0o700)
             for name, content in files.items():
-                path = folder / name
+                path = (folder / name).resolve()
+                if not path.is_relative_to(folder):
+                    raise ValueError("preview member leaves destination folder")
                 path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-                with path.open("xb") as f:
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(fd, "wb") as f:
                     f.write(content)
         return record
     if not args.reason or args.generation is None:

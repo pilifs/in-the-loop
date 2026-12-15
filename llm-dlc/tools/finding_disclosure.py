@@ -240,12 +240,12 @@ def assess(root, case, manifest, snapshot, answer=None, confirmation=None, *, re
         for claim, identity in required.items():
             control = review_findings.role(claims[claim]) == "control"
             decision = answer["checks"][claim]
-            if claim in completed and decision in (("fixture-checked",) if control else ("clear", "doubt")):
+            if claim in completed and decision in (("fixture-checked", "doubt") if control else ("clear", "doubt")):
                 revision, dependencies = completed[claim]
                 inputs["confirmation/" + claim] = revision
                 inputs.update({"file/" + name: sha for name, sha in dependencies.items() if name not in outputs})
                 checks[identity] = "doubt" if decision == "doubt" else "clear"
-            else:
+            elif checks[owner] != "doubt":
                 result.reason = "Check the fixture first" if control else "Waiting for the current confirmation"
     return result
 
@@ -375,11 +375,12 @@ def deliver(authority, event):
             final = matching[-1]
             request = final["confirmation"]
             extra = finding_decisions.files(request)
+            review_path = str(case / "review.json")
             for record in review_candidates.decisions(root).values():
                 binding = finding_decisions.latest(record).get("binding", {})
-                if binding.get("review") == str(case / "review.json"):
-                    extra.update(binding["files"])
-            writer_outputs.materialize(authority, tip, extra - set(decision.outputs), root)
+                if binding.get("review") == review_path or binding.get("source", {}).get("path") == review_path:
+                    extra.update(binding.get("files", {}))
+            writer_outputs.materialize(authority, tip, extra - {str(p) for p in wanted}, root)
             decision = assess(root, case, manifest, snap, final["answer"], request, repo=authority.root)
             # Inspect all answers even if two were queued before the first delivery.
             for previous in matching[:-1]:

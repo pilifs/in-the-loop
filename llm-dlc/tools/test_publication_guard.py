@@ -71,6 +71,11 @@ class Guarded(Sandbox):
         self.assertEqual(self.a.ref(commit_writer.LINE), private)
         self.assertEqual(self.a.call("show", public + ":doc.md"), b"visible")
         self.assertEqual(self.run_checkpoint("--rev", private)[0], 1)
+        import checkpoint
+        import sync
+        with self.assertRaisesRegex(ValueError, "authorized public"):
+            checkpoint.reviewable(sync.services(), None, private)
+        self.assertEqual(checkpoint.reviewable(sync.services(), None, "public"), ({}, []))
         status, out, err = self.run_checkpoint("--rev", "public")
         self.assertEqual(status, 0, err + out)
         self.assertEqual(self.remote_ref(), public)
@@ -149,6 +154,17 @@ class Guarded(Sandbox):
         sealed.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
         self.assertEqual(set(self.g.project()["paths"]), {"second"})
         self.assertEqual(self.g.view()["commit"], self.g.project()["commit"])
+        # Vault rejects non-hex unit names and symlinks; tree refuses blob-over-directory replacement.
+        from publication_guard import projection
+        with self.assertRaisesRegex(ValueError, "unit identity"):
+            self.g.renderer().open(self.g.packages, "../escape")
+        link = self.g.packages / ("a" * 64)
+        link.symlink_to(sealed)
+        with self.assertRaisesRegex(ValueError, "damaged"):
+            self.g.renderer().open(self.g.packages, "a" * 64)
+        dir_pin = self.admit({"sub/file.txt": "nested"})
+        with self.assertRaisesRegex(ValueError, "directory"):
+            projection.tree(self.a, dir_pin, {"sub": b"100644 blob " + ("0" * 40).encode()})
 
 
     @cost("tool")
@@ -189,6 +205,10 @@ class Guarded(Sandbox):
         path = Path(self.tmp.name) / "object.gz"
         path.write_bytes(data)
         with mock.patch.object(sync, "cdn_folder", return_value=folder):
+            corrupt = Path(self.tmp.name) / "corrupt.gz"
+            corrupt.write_bytes(b"not-a-gzip-stream")
+            with self.assertRaisesRegex(ValueError, "gzip"):
+                trace_uploader.put_log(sync.services(), addr, corrupt, client=None)
             with self.assertRaisesRegex(ValueError, "clearance"):
                 trace_uploader.put_log(sync.services(), addr, path, client=None)
             self.g.register("cut", producer="trace", pin=self.base, inputs={"cut": sha}, outputs={addr: data},
@@ -218,6 +238,8 @@ class Guarded(Sandbox):
         self.decide(uid, "hold")
         acknowledge(self.g, self.base, view["commit"])
         self.assertFalse(self.g.view()["active"])
+        held = next(r for r in self.g.worklist() if r["unit"] == uid)
+        self.assertTrue(held["priorExposure"])
         self.assertEqual(self.g.project()["paths"], {})
 
     @cost("tool")

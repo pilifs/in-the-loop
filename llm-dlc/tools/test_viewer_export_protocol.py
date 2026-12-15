@@ -1110,6 +1110,27 @@ class TestProtocolAndInterop(unittest.TestCase):
                 self.assertEqual(gc_live["expiredUnacked"], [b1.batch_id])
                 self.assertEqual(ls.spool_stats()["droppedBatchesTotal"], 1)
 
+    def test_publication_cannot_precede_occurred_at(self) -> None:
+        v = wire.validator()
+        for row_type, _key, data in synthetic_record_rows():
+            if row_type not in ("case", "change", "issue"):
+                continue
+            good = dict(data, publication={
+                "v": 1,
+                "occurredAt": "2026-12-09T13:27:00Z",
+                "publishedAt": "2026-12-09T13:27:31.237Z",
+                "gitAvailable": False,
+            })
+            self.assertEqual(v.check_element(row_type, good, forbid_dev_only=True), [])
+            bad = dict(data, publication={
+                "v": 1,
+                "occurredAt": "2026-12-10T00:00:00Z",
+                "publishedAt": "2026-12-09T13:27:31.237Z",
+                "gitAvailable": False,
+            })
+            self.assertIn("publication cannot precede the original event",
+                          v.check_element(row_type, bad, forbid_dev_only=True))
+
 
 if __name__ == "__main__":
     unittest.main()

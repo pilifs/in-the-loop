@@ -200,6 +200,11 @@ class Disclosure(unittest.TestCase):
         verified = dict(answer(item), checks={"q3": "fixture-checked"})
         current = disclosure.assess(self.root, case, manifest, snap, verified, request)
         self.assertEqual(set(current.answers.values()), {"clear"})
+        doubtful = dict(answer(item), decision="doubt", reason="Fixture reveals sensitive edge case",
+                        checks={"q3": "doubt"})
+        held = disclosure.assess(self.root, case, manifest, snap, doubtful, request)
+        self.assertEqual(set(held.answers.values()), {"clear", "doubt"})
+        self.assertEqual(held.reason, "Fixture reveals sensitive edge case")
 
     def test_an_unindexed_claim_can_use_the_typed_confirmation_producer(self):
         case, manifest, snap, _ = example(self.root)
@@ -217,10 +222,15 @@ class Disclosure(unittest.TestCase):
         typed.pop("id")
         typed["source"] = {"path": str(case / "review.json"), "revision": claims.FIX, "claim": "q1"}
         with patch.object(finding_decisions, "verified_source", return_value=report.read_bytes()):
-            request, _ = finding_decisions.prepare(self.root, [typed])
+            request, records = finding_decisions.prepare(self.root, [typed])
             actual = disclosure.assess(self.root, case, manifest, snap, answer(item), request)
         self.assertEqual(set(actual.answers.values()), {"clear"})
         self.assertIn("confirmation/q1", actual.inputs)
+        # Reused recorded typed-source confirmation should still match without --confirmation.
+        (self.root / review_candidates.DECISIONS).write_text(review_candidates.encoded(self.root, records))
+        reused = disclosure.assess(self.root, case, manifest, snap, answer(item))
+        self.assertEqual(set(reused.answers.values()), {"clear"})
+        self.assertIn("confirmation/q1", reused.inputs)
 
     @cost("tool")
     def test_private_completion_accepts_an_open_result_then_wakes_on_the_same_turn_answer(self):
