@@ -1681,6 +1681,14 @@
       "log_sha256": "38bd5ab98e7b14f3d44f09aeedd6426301624287ffcd08b2624ca0d4ce22614c"
     },
     {
+      "change_id": "usqolskyxxvqmkvrylqlqxntozlqyrkr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Match early-setup workspace guards only on exact 32-hex generated names",
+      "body": "Tighten early-setup workspace detection from any 'early-setup-' prefix to the exact generated shape '^early-setup-[0-9a-f]{32}$' via early_setup.is_workspace().\n\nPreviously, naming an ad-hoc development workspace with the 'early-setup-' prefix (such as 'early-setup-queue-read-fix') caused sync.py commit to tag the candidate with phase={earlySetup: true} and prevented ordinary landing even after renaming the workspace.\n\nChanges:\n- llm-dlc/tools/early_setup.py: add WORKSPACE regex ('^early-setup-[0-9a-f]{32}$') and is_workspace(), and use it in launch_refusal().\n- llm-dlc/tools/writer_workspace.py, sync_commands/writer.py, writer_runs.py, and single_run.py: replace startswith('early-setup-' / early_setup.PREFIX) checks with early_setup.is_workspace().\n- llm-dlc/tools/test_early_setup.py, test_writer_merges.py, and lib/tests/costs.json: add unit and writer landing regression tests verifying exact 32-hex generated workspaces stay protected while ad-hoc 'early-setup-*' workspaces commit and land cleanly.\n\nVerification:\n- test_early_setup, test_writer_merges, test_writer_runs, test_writer_gates, test_writer_private, test_writer_unblock, test_brief_intake, test_architecture (66/66 passed)\n- test_costs.py lint: clean.",
+      "log_sha256": "b8ab6e7855f71cfd6f053e1fe37a8a7b8132523854a3a5704c73cd7d2946add6"
+    },
+    {
       "change_id": "zrkwqvqrylnmzulrrxszwurunvptoslk",
       "commit_id": null,
       "immutable": false,
@@ -1873,6 +1881,15 @@
       "gzip_bytes": 1465101,
       "url": null
     },
+    "4dceb24cbf799b010163ca4485ea0db5ab5234b88f2a1c42c38746122b8991f1": {
+      "bytes": 13083227,
+      "lines": 3373,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3b526e2919efd67bb0a623c6ae5dc667e5465cb464c832cdf8cd08f650593457",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
     "50392516bf01d83ff3d30750feb0db6437e3ca93b68e2b025b3b238a9a1cd130": {
       "bytes": 9343352,
       "lines": 2567,
@@ -2038,6 +2055,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "7619cfed8ad4018232ffdd94fcdb2b32576183eee2ce8f431ac23bac7d533311",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "7a2499bd2890be275961459a69a029c5141f6a2b6b4e22b374990636a26edb96": {
+      "bytes": 13077575,
+      "lines": 3367,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "61220457892a66bfef998aac4f2ba25086d31299d1175c95c77176ab02f94f41",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     },
@@ -2242,6 +2268,15 @@
       "gzip_bytes": 415830,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/b7b1d95289c1f9d5bdbd75478de482eefe1850539a665421195ea29e070b30e3.jsonl.gz"
     },
+    "b8ab6e7855f71cfd6f053e1fe37a8a7b8132523854a3a5704c73cd7d2946add6": {
+      "bytes": 13081065,
+      "lines": 3369,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "64db0c3dd949707a33ee2b6e45e3cc354cd5b9b05d517871ef376a4b2130e04c",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
     "b9859cd0b17c7d9f86a12177065e6ed6383c01cad48f58c85fb8788bc644cf4d": {
       "bytes": 4951397,
       "lines": 1334,
@@ -2410,6 +2445,15 @@
       "gzip_bytes": 1838934,
       "url": null
     },
+    "f7a8470360794fe371bcbe7b755f7fa55f6999651a35a1234b1a0ad6ee00d3f1": {
+      "bytes": 13073297,
+      "lines": 3364,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1f88f444b4c8978a8eb85aa251a0ffcc5f70bafe8b6f157816848b971671834f",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
     "fa67446a5abc5e4a2d71ea6572ea905f9d5dea8565f7685d48790718f237e392": {
       "bytes": 2707124,
       "lines": 613,
@@ -2439,33 +2483,6 @@
       "lines": 587,
       "gzip_bytes": 748631,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd.jsonl.gz"
-    },
-    "f7a8470360794fe371bcbe7b755f7fa55f6999651a35a1234b1a0ad6ee00d3f1": {
-      "url": null,
-      "bytes": 13073297,
-      "lines": 3364,
-      "gzip_bytes": null,
-      "cutId": "1f88f444b4c8978a8eb85aa251a0ffcc5f70bafe8b6f157816848b971671834f",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-      "generation": 1
-    },
-    "7a2499bd2890be275961459a69a029c5141f6a2b6b4e22b374990636a26edb96": {
-      "url": null,
-      "bytes": 13077575,
-      "lines": 3367,
-      "gzip_bytes": null,
-      "cutId": "61220457892a66bfef998aac4f2ba25086d31299d1175c95c77176ab02f94f41",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-      "generation": 1
-    },
-    "4dceb24cbf799b010163ca4485ea0db5ab5234b88f2a1c42c38746122b8991f1": {
-      "url": null,
-      "bytes": 13083227,
-      "lines": 3373,
-      "gzip_bytes": null,
-      "cutId": "3b526e2919efd67bb0a623c6ae5dc667e5465cb464c832cdf8cd08f650593457",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-      "generation": 1
     }
   },
   "redaction_policy": 11,

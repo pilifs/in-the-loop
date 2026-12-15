@@ -44,13 +44,15 @@ def check_owners(authority, expected, candidate, phase=None):
                      "-T", 'commit.commit_id() ++ "\n"')
         revisions = sorted(set(revisions) | set(history.split()))
         if not phase:
+            import early_setup
             from writer_workspace import review_owner
 
             heads = jj(authority.root, "workspace", "list", "-T",
                        'name ++ " " ++ target.parents().map(|p| p.commit_id()).join(" ") ++ "\n"')
             for row in heads.splitlines():
                 workspace, *parents = row.split()
-                if set(parents).intersection(revisions) and (workspace.startswith(("proof-line-", "early-setup-"))
+                if set(parents).intersection(revisions) and (workspace.startswith("proof-line-")
+                                                            or early_setup.is_workspace(workspace)
                                                             or review_owner(authority.root, workspace)):
                     raise WriterError("producer head is reserved for its watcher's scoped landing")
     oids = []

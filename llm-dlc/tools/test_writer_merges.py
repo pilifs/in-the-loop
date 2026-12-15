@@ -149,6 +149,27 @@ class Merges(unittest.TestCase):
         f.jj("workspace", "add", "--name", "proof-line-x", "-r", f.base, str(f.root.parent / "proof"))
         with self.assertRaisesRegex(commit_writer.WriterError, "scoped landing"):
             writer_workspace.land_candidate(sync.services(), f.authority, "proof-line-x")
+        generated = "early-setup-" + "a" * 32
+        gen_dir = f.root.parent / "early-generated"
+        f.jj("workspace", "add", "--name", generated, "-r", f.base, str(gen_dir))
+        self.assertEqual(writer_workspace.private_phase(gen_dir), {"workspace": generated, "earlySetup": True})
+        (gen_dir / "prep.txt").write_text("private setup\n")
+        writer_workspace.jj(gen_dir, "commit", "-m", "Private setup", snapshot=True)
+        gen_head = run_common.working_parents(gen_dir)[0]
+        with self.assertRaisesRegex(commit_writer.WriterError, "scoped landing"):
+            writer_workspace.land_candidate(sync.services(), f.authority, generated)
+        with self.assertRaisesRegex(commit_writer.WriterError, "scoped landing"):
+            writer_workspace.land_candidate(sync.services(), f.authority, gen_head)
+        adhoc = "early-setup-queue-read-fix"
+        adhoc_dir = f.root.parent / "early-adhoc"
+        f.jj("workspace", "add", "--name", adhoc, "-r", f.base, str(adhoc_dir))
+        self.assertIsNone(writer_workspace.private_phase(adhoc_dir))
+        (adhoc_dir / "adhoc.txt").write_text("ordinary fix\n")
+        writer_workspace.jj(adhoc_dir, "commit", "-m", "Ordinary fix in similarly named workspace", snapshot=True)
+        landed = f.cli("land-candidate", adhoc)
+        self.assertEqual(landed["state"], "accepted")
+        self.assertEqual((f.root / "adhoc.txt").read_text(), "ordinary fix\n")
+        base_after_adhoc = f.authority.ref(commit_writer.LINE)
         original = writer.Evidence.evaluate
 
         def change(check, request, satisfied):
@@ -162,7 +183,7 @@ class Merges(unittest.TestCase):
         resumed = f.cli("resume", blocked["attempt"], status=1)
         self.assertEqual(resumed["state"], "blocked")
         self.assertIn("head", resumed["reason"])
-        self.assertEqual(f.authority.ref(commit_writer.LINE), f.base)
+        self.assertEqual(f.authority.ref(commit_writer.LINE), base_after_adhoc)
 
     @cost("tool")
     def test_writer_regenerates_conflicted_index_and_verifies_cut_only_inventory(self):
