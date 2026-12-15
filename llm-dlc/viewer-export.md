@@ -103,6 +103,22 @@ python3 llm-dlc/tools/viewer_export.py check \
 - The exporter only sends selected queue configuration labels. Prompt overrides, arbitrary settings and
   operator comments stay private. An unreadable queue or one without an explicit inventory leaves the
   last good rows in place. The archive URL requires a verified public representation, including any reseal.
+- The optional `case.lifecycle` v1 projection uses the same `brief_lifecycle.py` reader as local
+  intake detail. Upgrade the viewer's v2 schema bundle before switching the producer. Older
+  cases without lifecycle evidence remain readable. Pending admissions leave the last valid case
+  and brief rows intact. Only accepted documents and legacy public brief paths can supply prose.
+  The reader strips generated attachment sections and durable metadata. Inbox files, attachment
+  contents, private guidance, prompt text and session bindings stay out of this projection.
+- A stage carries its journal or queue source. Each phase attempt retains its run and observed legs.
+  The execution labels distinguish recorded settings from configured fallbacks. A missing leg has
+  no invented start, end or cost. A journal timestamp, where present, marks a queue step. Only
+  attributable `turnUsd` values contribute cost, and only measured `jobWaitSeconds` contribute
+  waiting time. Shared session totals and gaps between legs never contribute. Partial cost,
+  history and unknown values remain explicit. The manual count covers recorded watcher actions.
+- The private cut freezes selected fields from `watch.json` and complete `turns.jsonl` lines for
+  referenced runs, with source watermarks. A running exporter compares file identities and reopens
+  changed evidence only. A fresh process or full audit rebuilds its private index. No commit or
+  dispatch path has to scan watcher evidence.
 - Each worker has a separate thread, connection, lock and retry timer. You can still run either with
   `--lane records` or `--lane live`. A records failure leaves live progress independent.
 - `once --json` reports the records work counts, including session reads, changed fences and full scans.

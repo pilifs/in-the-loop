@@ -1313,6 +1313,14 @@
       "log_sha256": "04905aa91b180661da96188d0217de68e48db1b636340bc385186c7dfe01f61b"
     },
     {
+      "change_id": "moxvmvvpqqtpmxoonkuprzrpvvusooow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden brief intake custody, state guards and viewer resilience",
+      "body": "Review follow-ups on top of brief-intake (pkuvoplz): refuse remove and hold on pending intake entries so valid_queue cannot be permanently bricked or stranded, surface pendingAdmission in queue status, extend the 16 MiB scoped snapshot path to intake updates on existing durable briefs under llm-dlc/loops/, harden front-matter parsing (CRLF --body, trailing whitespace, blank residual blocks, UTF-8 errors, self-commissioning warning recomputation), preserve opposing-family raw_review across updates, legacy imports and generated child handoffs, reject generateKind changes during intake update, handle cross-filesystem artifact installation and post-admission staging cleanup, reuse committed artifacts when re-enabling after inbox removal, close symmetric artifact custody checks across prompt_files, phase_template and _git_files, keep admission pending/duplicate visible inside QUIET_SECONDS, harden parse_brief against prose artifact-marker mentions and dirty_cases against missing store records, enforce queue-store ownership on brief_intake and intake_delivery in test_architecture.py, and document the intake wait event in orchestrate-run/SKILL.md.\n\nVerified with test_brief_artifacts, test_brief_intake, test_brief_lifecycle, test_architecture, test_retired, test_viewer_snapshot (with cache TMPDIR), test_costs.py lint, agent_client instruction parity checks for codex and agy, and test_costs.py run --changed --tier unit (142/143 clean in run plus test_viewer_snapshot 5/5 passing with cache TMPDIR).",
+      "log_sha256": "50392516bf01d83ff3d30750feb0db6437e3ca93b68e2b025b3b238a9a1cd130"
+    },
+    {
       "change_id": "wmuptwvsmmwykmxuzmywuovvsttrvoml",
       "commit_id": null,
       "immutable": false,
@@ -1438,6 +1446,15 @@
       "gzip_bytes": 759987,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/1b3b71b3882f8bf72e112c223c140b2e61a88e4316f0fb58ece70d498209b137.jsonl.gz"
     },
+    "1b4945316cf63d07fb94b1c3e3b2e94267aa5e35fe667d936fcb789edd22679f": {
+      "bytes": 9357328,
+      "lines": 2573,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f7d5d52a7ded9a305c165066c4f44149e64a55b1a4d80d568bd26f4230e94b08",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
     "1c87746488464920dcc344ddf3f108c4300db2605175dd49100a10fd4e3aaf88": {
       "bytes": 6665629,
       "lines": 1827,
@@ -1516,6 +1533,15 @@
       "gzip_bytes": 1465101,
       "url": null
     },
+    "50392516bf01d83ff3d30750feb0db6437e3ca93b68e2b025b3b238a9a1cd130": {
+      "bytes": 9343352,
+      "lines": 2567,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e421771d5220da4878a3b0b28c21c7d07d4229a46f9ad6b3367882e07b475616",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
     "53ec1835ab4d8437b7dacb5e71260aa855a8955c5dc282784a639e7b3c1686a6": {
       "bytes": 4274959,
       "lines": 1143,
@@ -1570,11 +1596,38 @@
       "gzip_bytes": 1869237,
       "url": null
     },
+    "66d3a3ecbf0230114d94575af2f3c02210ec1a027db112b2f5ea1769284f0940": {
+      "bytes": 1079402,
+      "lines": 148,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "09696180649c556a1ac56e7d90110d243db295734e5a357afd607947a72c5b7b",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/4460074c-6514-4bbe-bfe2-346f8849bfff",
+      "generation": 1
+    },
     "66ea7a51c4d66345706c537fc827dc21004c60c13d742bb7d2c9650bc7d18444": {
       "bytes": 5044592,
       "lines": 1340,
       "gzip_bytes": 1393578,
       "url": null
+    },
+    "674940e9ec01d42f36383dc6650da7dfe02154e1bc3d148d65879c5e079453b6": {
+      "bytes": 1249382,
+      "lines": 152,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ce0c10fc8d52b0b53f938f77482dbacf75d99e12ec7c2ec3eadd121acc184d62",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/efaafa0e-1e14-4996-9184-e5ec4e50b357",
+      "generation": 1
+    },
+    "6a39e7fb713d8d2a53d706c1689b887f7c38b451629136065561687e7546dc73": {
+      "bytes": 9344076,
+      "lines": 2568,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e68bfb3798cde96d1416e4b97c7f3f090d89bbd576e3e038db4be72a65ba686e",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
     },
     "6afe2f33ef4396e58cef255be4299b273ea25443b143b15aafc64d78f553c74d": {
       "bytes": 1098530,
@@ -1587,6 +1640,15 @@
       "lines": 170,
       "gzip_bytes": 349620,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/6ee24101a89e72c94fa82ae869798bab59861b027dc16f5aac72b72b5263cfe9.jsonl.gz"
+    },
+    "70cdb98a059355049d7ed33b18292d74bb43c8d447a6b39547f0f49b745a69e9": {
+      "bytes": 1489499,
+      "lines": 193,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b001b31356381b3ea252c00b266585558bff85ed441c7445618d82fe068df16f",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/094173f1-5bdc-4765-b9ad-71728ddfe352",
+      "generation": 1
     },
     "73f3ebe38eeec1d92fddc12cfcd433e26768b876fb51ba2088738730da7a1967": {
       "bytes": 3675480,
@@ -1612,6 +1674,15 @@
       "gzip_bytes": 1478523,
       "url": null
     },
+    "78cf55e06bc1e293d238af4a1ccef41fd63551e328a482f70c8ab4ab232a0cb7": {
+      "bytes": 7994647,
+      "lines": 2348,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7619cfed8ad4018232ffdd94fcdb2b32576183eee2ce8f431ac23bac7d533311",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
     "7f3d11e51800b98a653f05c25ade8cd064e67f952e1babfbcc3aa90939111b88": {
       "bytes": 886536,
       "lines": 142,
@@ -1630,6 +1701,24 @@
       "gzip_bytes": 1807393,
       "url": null
     },
+    "8a45e4cab359afa03cd239557fa3c74ce226506954718c0d03d9cbc69c6aa7f9": {
+      "bytes": 8100735,
+      "lines": 2382,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "27cea2a3bb6330d0486404023ad917296229624e9cf4692bc0dc8f11db5ab534",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "8aa51f34750ac438e52b21b50e19cd82bbf7c5fe59f76f52ff0536c83d2ef807": {
+      "bytes": 8023585,
+      "lines": 2359,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "48474d3e1bedeb0a9e1d358cdb5e856fab8844b5a5105462e5e83d6314285e2e",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
     "8b304e0850c7be4ba497474fe0a8fbf446ba7886c3bbee5938b3eb7fd0308c6d": {
       "bytes": 1365708,
       "lines": 255,
@@ -1647,6 +1736,15 @@
       "lines": 1510,
       "gzip_bytes": 1526701,
       "url": null
+    },
+    "90cfd93e73db6bb032808b7a24713f6d65eeb91369f41a30e8deee62986ffc29": {
+      "bytes": 843771,
+      "lines": 142,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6802645637b97c1fb03aadee5d3665e8c00c9b53e13b05bdcdd60c9fa6046929",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/1422a6ea-cfbd-4cbe-ac68-a9e29c6b6525",
+      "generation": 1
     },
     "9441b4738967344d7230bd47782ad7f9371628b7b211ba2a1aeddd165e8ec88e": {
       "bytes": 2735744,
@@ -1768,11 +1866,29 @@
       "gzip_bytes": 1143333,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/c5811f949ff1a33a5ac4af4deb120c6e5d769a6ae7cf617b2f902f5bd97e1848.jsonl.gz"
     },
+    "c5becb2375d67fde274dd0372d3ca0e81add73aa67f3bc52bff993fc239113b5": {
+      "bytes": 8000217,
+      "lines": 2351,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "240ab1f38212d34a1e58e60a6cac588dc285bd9fcdd6f18ba1e60bc51cd884d2",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
     "c7662c5ad8382e7dbd6376805cc65a98d6a3d15b875ee4bdf9b549489f7f37db": {
       "bytes": 5217840,
       "lines": 1388,
       "gzip_bytes": 1444916,
       "url": null
+    },
+    "cdad5f559d9c87d8fb8a87123b6d8aba2949b19f971c82e8821648b510bdaf2b": {
+      "bytes": 8049294,
+      "lines": 2368,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8da274ae9bfc1be9226659f7fda9facb2b155b81b5bd267fed58bbd09018414d",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
     },
     "d4096074e187d662e1e2718a1d6739f6a0990ec20374de8b280313687864b810": {
       "bytes": 6577315,
@@ -1846,6 +1962,15 @@
       "gzip_bytes": 1727298,
       "url": null
     },
+    "edbc9a8a6e1ebfa2feb2835f215435ecdf0724df1f7eb927a91a0602d2a6d3e6": {
+      "bytes": 872191,
+      "lines": 101,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f1c805fe227f7f19d8386c0760e841f12f691fc283173c43b8bca60d6dc435a7",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/f05cc590-c8ff-46b0-9146-788a4c76815c",
+      "generation": 1
+    },
     "ef134bedb03dd54e4d78168241a445bde84912e9e183f5d943548f4df961b432": {
       "bytes": 1237166,
       "lines": 152,
@@ -1870,128 +1995,20 @@
       "gzip_bytes": 757582,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/fa67446a5abc5e4a2d71ea6572ea905f9d5dea8565f7685d48790718f237e392.jsonl.gz"
     },
+    "fc0a37ff5438e434fcc536b6774eac8135d14760c2b62154d64b64064952307a": {
+      "bytes": 934086,
+      "lines": 92,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ae8648956f0af998a44a1b6714fb7a5a01a2ae19cc249ed877b1f42f475a2f33",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/c130c022-258d-42fb-af03-3ee40eb95c73",
+      "generation": 1
+    },
     "ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd": {
       "bytes": 2669464,
       "lines": 587,
       "gzip_bytes": 748631,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd.jsonl.gz"
-    },
-    "78cf55e06bc1e293d238af4a1ccef41fd63551e328a482f70c8ab4ab232a0cb7": {
-      "url": null,
-      "bytes": 7994647,
-      "lines": 2348,
-      "gzip_bytes": null,
-      "cutId": "7619cfed8ad4018232ffdd94fcdb2b32576183eee2ce8f431ac23bac7d533311",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-      "generation": 1
-    },
-    "edbc9a8a6e1ebfa2feb2835f215435ecdf0724df1f7eb927a91a0602d2a6d3e6": {
-      "url": null,
-      "bytes": 872191,
-      "lines": 101,
-      "gzip_bytes": null,
-      "cutId": "f1c805fe227f7f19d8386c0760e841f12f691fc283173c43b8bca60d6dc435a7",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/f05cc590-c8ff-46b0-9146-788a4c76815c",
-      "generation": 1
-    },
-    "fc0a37ff5438e434fcc536b6774eac8135d14760c2b62154d64b64064952307a": {
-      "url": null,
-      "bytes": 934086,
-      "lines": 92,
-      "gzip_bytes": null,
-      "cutId": "ae8648956f0af998a44a1b6714fb7a5a01a2ae19cc249ed877b1f42f475a2f33",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/c130c022-258d-42fb-af03-3ee40eb95c73",
-      "generation": 1
-    },
-    "70cdb98a059355049d7ed33b18292d74bb43c8d447a6b39547f0f49b745a69e9": {
-      "url": null,
-      "bytes": 1489499,
-      "lines": 193,
-      "gzip_bytes": null,
-      "cutId": "b001b31356381b3ea252c00b266585558bff85ed441c7445618d82fe068df16f",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/094173f1-5bdc-4765-b9ad-71728ddfe352",
-      "generation": 1
-    },
-    "66d3a3ecbf0230114d94575af2f3c02210ec1a027db112b2f5ea1769284f0940": {
-      "url": null,
-      "bytes": 1079402,
-      "lines": 148,
-      "gzip_bytes": null,
-      "cutId": "09696180649c556a1ac56e7d90110d243db295734e5a357afd607947a72c5b7b",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/4460074c-6514-4bbe-bfe2-346f8849bfff",
-      "generation": 1
-    },
-    "90cfd93e73db6bb032808b7a24713f6d65eeb91369f41a30e8deee62986ffc29": {
-      "url": null,
-      "bytes": 843771,
-      "lines": 142,
-      "gzip_bytes": null,
-      "cutId": "6802645637b97c1fb03aadee5d3665e8c00c9b53e13b05bdcdd60c9fa6046929",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/1422a6ea-cfbd-4cbe-ac68-a9e29c6b6525",
-      "generation": 1
-    },
-    "674940e9ec01d42f36383dc6650da7dfe02154e1bc3d148d65879c5e079453b6": {
-      "url": null,
-      "bytes": 1249382,
-      "lines": 152,
-      "gzip_bytes": null,
-      "cutId": "ce0c10fc8d52b0b53f938f77482dbacf75d99e12ec7c2ec3eadd121acc184d62",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176/efaafa0e-1e14-4996-9184-e5ec4e50b357",
-      "generation": 1
-    },
-    "c5becb2375d67fde274dd0372d3ca0e81add73aa67f3bc52bff993fc239113b5": {
-      "url": null,
-      "bytes": 8000217,
-      "lines": 2351,
-      "gzip_bytes": null,
-      "cutId": "240ab1f38212d34a1e58e60a6cac588dc285bd9fcdd6f18ba1e60bc51cd884d2",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-      "generation": 1
-    },
-    "8aa51f34750ac438e52b21b50e19cd82bbf7c5fe59f76f52ff0536c83d2ef807": {
-      "url": null,
-      "bytes": 8023585,
-      "lines": 2359,
-      "gzip_bytes": null,
-      "cutId": "48474d3e1bedeb0a9e1d358cdb5e856fab8844b5a5105462e5e83d6314285e2e",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-      "generation": 1
-    },
-    "cdad5f559d9c87d8fb8a87123b6d8aba2949b19f971c82e8821648b510bdaf2b": {
-      "url": null,
-      "bytes": 8049294,
-      "lines": 2368,
-      "gzip_bytes": null,
-      "cutId": "8da274ae9bfc1be9226659f7fda9facb2b155b81b5bd267fed58bbd09018414d",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-      "generation": 1
-    },
-    "8a45e4cab359afa03cd239557fa3c74ce226506954718c0d03d9cbc69c6aa7f9": {
-      "url": null,
-      "bytes": 8100735,
-      "lines": 2382,
-      "gzip_bytes": null,
-      "cutId": "27cea2a3bb6330d0486404023ad917296229624e9cf4692bc0dc8f11db5ab534",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-      "generation": 1
-    },
-    "6a39e7fb713d8d2a53d706c1689b887f7c38b451629136065561687e7546dc73": {
-      "url": null,
-      "bytes": 9344076,
-      "lines": 2568,
-      "gzip_bytes": null,
-      "cutId": "e68bfb3798cde96d1416e4b97c7f3f090d89bbd576e3e038db4be72a65ba686e",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-      "generation": 1
-    },
-    "1b4945316cf63d07fb94b1c3e3b2e94267aa5e35fe667d936fcb789edd22679f": {
-      "url": null,
-      "bytes": 9357328,
-      "lines": 2573,
-      "gzip_bytes": null,
-      "cutId": "f7d5d52a7ded9a305c165066c4f44149e64a55b1a4d80d568bd26f4230e94b08",
-      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
-      "generation": 1
     }
   },
   "redaction_policy": 11,

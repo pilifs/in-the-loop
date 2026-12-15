@@ -386,7 +386,7 @@ def public_setting(key: str, value: Any) -> bool:
     if len(parts) > 2 or (len(parts) == 2 and parts[0] not in {"generate", "setup", "domain", "review"}):
         return False
     if parts[-1] not in {
-        "client", "model", "effort", "cycles", "proofMode", "kind", "setup", "setupEffort",
+        "client", "model", "effort", "cycles", "proofMode", "kind", "setup", "setupClient", "setupEffort",
         "generate", "generateClient", "generateEffort", "review", "reviewClient", "reviewEffort", "reviewCycles",
     }:
         return False

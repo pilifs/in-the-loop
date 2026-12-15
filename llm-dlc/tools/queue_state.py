@@ -149,7 +149,7 @@ def queue_lock(root: Path, what: str | None = None, wait: float | None = None, *
         raise Problem(f"{busy}. Nothing was changed: run the command again") from None
 
 
-def write(root: Path, data: dict, *, before=None, events=()):
+def write(root: Path, data: dict, *, before=None, events=(), intake=None, records=()):
     """Save a validated state and recover its transition audit across a process cut. Caller holds the queue lock."""
     jobs = str(Path(__file__).resolve().parents[2] / "jobs")
     if jobs not in sys.path:
@@ -162,11 +162,14 @@ def write(root: Path, data: dict, *, before=None, events=()):
     old = json.loads(path.read_bytes()) if path.exists() else {}
     if before is None:
         before = migrate(copy.deepcopy(old)) if old else {"entries": []}
-    rows = run_common.portable_value(audit_rows(before, data, events), root)
+    rows = run_common.portable_value([*audit_rows(before, data, events), *records], root)
     if rows:
         # Each row's file is named now, so that a recovery writes exactly these files, whenever it runs.
         with journal_lock(root):
             files = planned(root, [row_bytes(row) for row in rows])
+        if intake is not None:
+            # Remember exact journal files for a retry, even after other entries advance.
+            intake["journal"] = files
         attempts.write_durably(intent(root), {"before": digest(old), "after": digest(data), "rows": rows, "files": files})
     attempts.write_durably(path, data)
     if rows:
@@ -480,6 +483,7 @@ class QueueRecord(TypedDict, total=False):
 class EntryFields(TypedDict, total=False):
     wholeBrief: dict
     ownedCases: list[str]
+    intake: dict
     approvedBrief: dict
     durableBrief: dict
     jobObservations: list

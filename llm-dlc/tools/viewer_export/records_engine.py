@@ -87,6 +87,7 @@ class RecordsEngine:
         )
         self.allow_dev_only = allow_dev_only
         self.home_dir = home_dir
+        self._case_history = None
 
     def recovery_allowed(self):
         """Check the durable cursor before exposing a retained batch, including on CLI recovery."""
@@ -323,10 +324,11 @@ class RecordsEngine:
                   else prior_fences)
         fence_sessions = self.store.sessions_for_destinations(fences ^ prior_fences)
         prime = self.store.get_meta("usage_index_primed") != "3"
-        journal_changed = auth.journal_oid != self.store.get_meta("queue_journal")
+        journal_changed = self._case_history is None or auth.journal_oid != self.store.get_meta("queue_journal")
+        dirty_cases = self._case_history.changed() if self._case_history else set()
         work = {"sessionRowsRead": 0, "fullSessionScans": 0, "briefScans": 0, "landingFilesRead": 0,
                 "changedFences": len(fences ^ prior_fences)}
-        if (not (prime or journal_changed or force_reconcile or checkpoint_advanced or queue_changed or landing_changed
+        if (not (prime or journal_changed or dirty_cases or force_reconcile or checkpoint_advanced or queue_changed or landing_changed
                  or facts_changed or fences != prior_fences or resolved_dirty_ids)
                 and all(r["kind"] == "landed" for r in dirty_rows)):
             return RecordsCycleResult(status="dry-run" if dry_run else "noop", scanned_events=len(events),
@@ -368,6 +370,7 @@ class RecordsEngine:
         q_bundle = readers.read_queue_bundle(
             git if refresh_queue else None,
             self.watcher_root,
+            history=False,  # use only validated journal events from the replay below
             include_dev_only=self.allow_dev_only,
             home_dir=self.home_dir,
         )
@@ -386,8 +389,6 @@ class RecordsEngine:
             coverage["family"] = "complete"
             complete_types.add("family")
             allow_seed_prune_types.add("family")
-            for ck, cd in q_bundle["cases"]:
-                upserts[("case", ck)] = (cd, ts)
             coverage["case"] = "complete"
             complete_types.add("case")
             allow_seed_prune_types.add("case")
@@ -397,6 +398,10 @@ class RecordsEngine:
             coverage["family"] = "unavailable"
             coverage["case"] = "unavailable"
 
+        history = self._case_history
+        if refresh_queue or dirty_cases:
+            from brief_lifecycle import History
+            history = History(self.watcher_root) if history is None or force_reconcile else history.fork()
         if refresh_queue:
             # Use the same pinned journal, assembly witnesses and round checks as the seed.
             from viewer_snapshot.snapshot_inventory import Audit
@@ -404,7 +409,14 @@ class RecordsEngine:
             inspected.update(queue=None, family=None)
             audit = Audit()
             if q_bundle["available"]:
-                _queue(git, readers.GitPinned(self.repo_root, auth.line_sha), audit, self.watcher_root)
+                cases, _, _ = _queue(git, readers.GitPinned(self.repo_root, auth.line_sha), audit,
+                                     self.watcher_root, history=history)
+                if audit.coverage["case"] == "unavailable":
+                    coverage["case"] = "unavailable"
+                    complete_types.discard("case")
+                    allow_seed_prune_types.discard("case")
+                for ck, cd in cases:
+                    upserts[("case", ck)] = (cd, ts)
                 if queue_stamp != self._stamp(queue_path):
                     raise wire.ExportError("queue moved during replay, retry this cycle")
                 report = audit.details["queue"]
@@ -423,6 +435,21 @@ class RecordsEngine:
             else:
                 gap("queue", "queue", "missing watcher inventory", "queue", "valid snapshot", queue_stamp)
                 coverage["brief"] = "partial" if self.store.list_records("brief") else "unavailable"
+
+        elif dirty_cases and q_bundle["available"]:
+            # A new leg or completed turn can arrive with no change to the
+            # queue, public checkpoint, or landing history.
+            data = q_bundle["raw"]
+            for entry in data["entries"] + data.get("deadLetter", []):
+                name = entry["name"]
+                if name not in dirty_cases:
+                    continue
+                facts, _ = wire.redact_payload(history.case(entry), home=self.home_dir)
+                if old := self.store.get_record("case", name):
+                    # Preserve pinned flags, rounds and labels, unavailable on a Git-free turn.
+                    upserts[("case", name)] = ({**old.data, "lifecycle": facts}, ts)
+            if queue_stamp != self._stamp(queue_path):
+                raise wire.ExportError("queue moved during lifecycle projection, retry this cycle")
 
         # 5b. Briefs (when queue/cases or brief paths changed or force_reconcile).
         if refresh_queue and (q_bundle["available"] or checkpoint_advanced or force_reconcile):
@@ -747,6 +774,7 @@ class RecordsEngine:
                 explicit_deletions=del_list, clear_dirty_ids=sorted(set(resolved_dirty_ids)),
                 update_source_pin=checkpoint_advanced, allow_dev_only=self.allow_dev_only, now=ts,
             )
+        self._case_history = history
         if reanchor:
             recovered = self.outbox.recover_pending(self.store, before_rename_hook=before_rename_hook,
                                                     after_rename_hook=after_rename_hook)

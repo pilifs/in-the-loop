@@ -12,13 +12,10 @@ keeps it in `llm-dlc/loop-summaries/queue.json`, logs every change to the commit
 and does the handover between two briefs. Any session may add, move or remove a brief; a session that takes the
 watcher's place reads `brief_queue.py status` and carries on.
 
-- **Adding.** A brief copied or linked into the user's inbox (`~/code/scripts/analysis/queue/`) is added by the
-  next `inbox` or `next`, in the order the files were put there. A link to the user's original makes that original
-  the brief's source, so its setup notes go there. `brief_queue.py add BRIEF [--first | --after NAME] [KEY=VALUE ...]`
-  adds any other. Each brief's copy goes into `llm-dlc/loops/` unchanged and is committed. What a brief is
-  started with is decided by its kind, so nothing has to be typed with it:
+- **Intake is interactive by default.** Follow [the intake skill](../intake-brief/SKILL.md) and [preferences](../../../briefs/preferences.md). At the start of a watch and after recovery, check `brief_queue.py intake list`. During `brief_queue.py watch` look for `flags.intake`, and during `single_run.py wait` look for `kind=intake`. Surface manual submissions to the user. Never infer approval from a file's contents. Assess only explicit auto drops autonomously. Keep incomplete or ambiguous ones separate for user action. Resume a pending approved transaction with `brief_queue.py intake resume NAME`. Handle other landings first when due. Continue the watch during idle periods if commissioned to watch for new work. A new admission respects the queue hold and existing capacity rules.
+- **Earlier inputs.** Explicit `brief_queue.py inbox` imports the legacy external inbox. Only an explicitly configured `BRIEF_QUEUE_INBOX` enables its import on handover. Use `add` for legacy and portable files outside the new inbox. New reviewed admissions go to `briefs/accepted/` and pin the plan. The following defaults describe legacy entries. Read the current kinds file before recommending overrides.
   - a brief that proves pull requests (`pull-requests`: a list of their links, the brief generated from one, a
-    campaign that names them) has an Opus 5.5 setup phase, then Codex Astra 6.2 at max effort, and the texts of
+    campaign that names them) has an Opus 5.5 setup phase, then Codex Astra 6.3 at max effort, and the texts of
     `llm-dlc/loops/domain-prompt-aspirational.md`;
   - a product brief (`product`: work on this repository's tooling) has no setup phase, Claude Fable 5.2 at high
     effort, the texts of `domain-prompt-aspirational-product.md` (the same without "The last few runs have
@@ -48,7 +45,7 @@ watcher's place reads `brief_queue.py status` and carries on.
     and effort go together and that the template is there, logs the change and commits the file. `KEY=` takes a
     setting off the kind; `--new` defines another kind of brief, which `kind=NAME` then names. It is yours or
     the user's to run: it is refused from inside a run, whose agent says in its report what should change.
-  - A kind's settings are read when a phase starts, so a change reaches every entry of the kind that has not
+  - For legacy entries, a kind's settings are read when a phase starts, so a change reaches every entry of the kind that has not
     started that phase. **An entry queued before the file existed (2026-12-04) has no kind's settings** and
     resolves as it always did, its generated brief included; `previous` for it is the client's last session.
   - A Proof Workflow phase always starts in a session of its own. That is the dispatcher's rule, not a setting,

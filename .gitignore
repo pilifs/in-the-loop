@@ -53,3 +53,11 @@ verification/pipeline.local.toml
 
 # The feature loop's record of each run, for the person who ran it (llm-dlc/README.md#unattended-loops)
 llm-dlc/loop-summaries/
+
+# Only reviewed, durable copies and explicitly selected artifacts enter history.
+/briefs/inbox/**
+!/briefs/inbox/manual/
+!/briefs/inbox/auto/
+!/briefs/inbox/*/.gitkeep
+!/briefs/artifacts/**
+/briefs/artifacts/.pending-*/

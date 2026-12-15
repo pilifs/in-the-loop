@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import agent_client
+import brief_artifacts
 import queue_settings
 import run_common
 import run_record
@@ -198,7 +199,7 @@ ALLOWED_DEFINITION_KEYS = frozenset((
     "withheld",
 ))
 
-ALLOWED_SETTINGS_KEYS = frozenset(("phases", "execution", "origins", "launchArgs", "requestedEnvelope", "defaultsSnapshot"))
+ALLOWED_SETTINGS_KEYS = frozenset(("phases", "execution", "origins", "launchArgs", "requestedEnvelope", "defaultsSnapshot", "artifacts"))
 LAUNCH_ARG_KEYS = frozenset(("fork", "compactAt", "compactFirst", "startRevision", "verdictWait",
                              "verification", "summaryInterval", "changePlan"))
 ALLOWED_EXECUTION_KEYS = frozenset(("kind", "workspace", "memory", "cycles", "holdAfter", "aimsToUnblock", "placement"))
@@ -492,6 +493,11 @@ def validate_definition(definition: dict, *, root: Path | None = None, check_pla
     settings = definition.get("settings")
     if not isinstance(settings, dict):
         raise Problem("settings: must be an object")
+    if "artifacts" in settings:
+        try:
+            brief_artifacts.validate(settings["artifacts"])
+        except queue_settings.Problem as exc:
+            raise Problem(str(exc)) from None
     unknown_settings = sorted(set(settings) - ALLOWED_SETTINGS_KEYS)
     if unknown_settings:
         raise Problem(f"settings: unknown field(s) {', '.join(unknown_settings)}")
@@ -693,6 +699,13 @@ def parse(text: str, *, strict: bool = True, root: Path | None = None, check_pla
     if scalars.get("recordKind") != record_kind:
         raise Problem(f"frontmatter.recordKind ({scalars.get('recordKind')!r}) differs from definition ({record_kind!r})")
 
+    artifacts = definition["settings"].get("artifacts")
+    try:
+        expected_body = brief_artifacts.with_section(body, artifacts)
+    except queue_settings.Problem as exc:
+        raise Problem(str(exc)) from None
+    if normalize_body(expected_body) != normalize_body(body):
+        raise Problem("attached artifact section differs from the admitted settings")
     computed = definition_digest(body, definition)
     claimed = scalars.get("definitionSha256")
     if not claimed or not HEX64.fullmatch(claimed):
@@ -983,6 +996,7 @@ def build(
     at: str | None = None,
     delivery: dict | None = None,
     embed_templates: bool = True,
+    artifacts: dict | None = None,
 ) -> dict:
     """Build a validated `durable-brief/v1` document dict."""
     flat = {**queue_settings.DEFAULTS, **flat_settings}
@@ -1102,8 +1116,10 @@ def build(
         "runtimeRules": build_runtime_rules(flat, members=members),
         "withheld": [],
     }
+    if artifacts is not None:
+        definition["settings"]["artifacts"] = copy.deepcopy(artifacts)
     validate_definition(definition, root=root)
-    norm_body = normalize_body(body)
+    norm_body = normalize_body(brief_artifacts.with_section(body, artifacts))
     def_sha = definition_digest(norm_body, definition)
 
     if delivery is None:
@@ -1566,6 +1582,9 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
             flat["client"],
             flat["model"],
         )
+        for rk, fk in (("client", "reviewClient"), ("model", "review"), ("effort", "reviewEffort")):
+            if rev_raw.get(rk) == run_record.REVIEW_AUTO and not str(origins.get(fk, "")).startswith("opposing family"):
+                origins[fk] = f"opposing family ({origins.get(fk, origin_label)})"
     else:
         rc, rm, reff = flat["reviewClient"], flat["review"], flat["reviewEffort"]
     phases["review"].update({
@@ -1656,6 +1675,7 @@ def amend(
     dependency_updates: dict | None = None,
     lineage_updates: dict | None = None,
     placement_update: dict | None = None,
+    artifacts: dict | None = None,
     origin_label: str = "amended",
     event_ref: str | None = None,
     at: str | None = None,
@@ -1703,6 +1723,8 @@ def amend(
             next_def.setdefault("dependencies", {}).update(copy.deepcopy(dependency_updates))
         if lineage_updates:
             next_def["identity"].setdefault("lineage", {}).update(copy.deepcopy(lineage_updates))
+        if artifacts is not None:
+            next_def["settings"]["artifacts"] = copy.deepcopy(artifacts)
         if placement_update is not None:
             next_def["settings"]["execution"]["placement"] = copy.deepcopy(placement_update)
         return next_body, next_def
@@ -1747,6 +1769,7 @@ def amend(
         merged_def["identity"]["lineage"] = {**merged_def["identity"]["lineage"], "kind": "amendment"}
 
     validate_definition(merged_def, root=root, check_plan=check_plan)
+    merged_body = normalize_body(brief_artifacts.with_section(merged_body, merged_def["settings"].get("artifacts")))
     new_sha = definition_digest(merged_body, merged_def)
     if new_sha == old_sha:
         return copy.deepcopy(current)
@@ -2248,6 +2271,12 @@ def portability_check(doc: dict, root: Path, *, queue_data: dict | None = None) 
                 "rebindHint": "restore the evidence at the recorded result revision",
             })
 
+    try:
+        brief_artifacts.check(root, doc["definition"]["settings"].get("artifacts"))
+    except (OSError, queue_settings.Problem) as exc:
+        missing.append({"kind": "brief-artifacts", "phase": "input", "detail": str(exc),
+                        "rebindHint": "restore the approved brief artifact folder at its accepted revision"})
+
     # Show how this checkout's ambient defaults differ (proving pinned settings were retained!)
     local_diff = []
     if queue_data is not None and doc["header"]["recordKind"] == "runnable":
@@ -2391,6 +2420,24 @@ def to_shareable(
     embargoed = _collect_embargoed_terms(root, brief_id, embargoed_terms)
     withheld: list[dict] = list(out["definition"].get("withheld") or [])
 
+    # Attached guidance and file names are execution inputs. Drop them from
+    # historical diffs as well, including revisions that disabled attachments.
+    attached = out["definition"]["settings"].pop("artifacts", None)
+    if attached and attached["enabled"]:
+        out["body"] = brief_artifacts.strip_section(out["body"])
+        withheld.append({"field": "settings.artifacts", "label": "withheld:executable-only",
+                         "reason": "execution attachments omitted from shareable copy"})
+    history = out["delivery"].get("changelog") or []
+    had_attachments = (attached or {}).get("enabled") or any(
+        str(k).startswith("settings.artifacts") for ch in history for k in ch.get("affected") or [])
+    for ch in history:
+        if any(str(k).startswith("settings.artifacts") for k in ch.get("affected") or []):
+            ch["affected"] = [k for k in ch["affected"] if not str(k).startswith("settings.artifacts")]
+            ch["changes"] = [row for row in ch.get("changes") or []
+                             if not str(row.get("field")).startswith("settings.artifacts")]
+        # A body diff may contain the router or a guidance line as context.
+        if had_attachments:
+            ch.pop("bodyDiff", None)
     out["definition"]["recordKind"] = "shareable-result"
     out["definition"]["identity"]["lineage"] = {
         **(out["definition"]["identity"].get("lineage") or {}),
@@ -2554,6 +2601,8 @@ def queue_metadata(doc: dict, *, copy_path: str | None = None) -> dict:
         "predecessor": ident.get("predecessor"),
         "recordKind": doc["header"]["recordKind"],
         **({"copy": copy_path} if copy_path else {}),
+        **({"artifacts": copy.deepcopy(doc["definition"]["settings"]["artifacts"])}
+           if "artifacts" in doc["definition"]["settings"] else {}),
         "pinnedSettings": flat,
         "pinnedOrigins": dict((doc["definition"].get("settings") or {}).get("origins") or {}),
     }

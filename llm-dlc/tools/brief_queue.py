@@ -12,8 +12,9 @@ between two briefs is one command.
                                       that two sessions' lines never conflict), committed with the queue's own commits;
                                       the lines before 2026-12-07 are in llm-dlc/loops/queue.jsonl, frozen. Read the
                                       whole log with queue_state.journal_rows (`queue_history.py --root .`)
-  ~/code/scripts/analysis/queue/      the inbox (BRIEF_QUEUE_INBOX overrides it): a brief copied or linked here is
-                                      added by the next `inbox` or `next`, in the order the files were put there
+  briefs/inbox/manual/               interactive review with /intake-brief
+  briefs/inbox/auto/                 submissions explicitly delegated to the watcher
+  ~/code/scripts/analysis/queue/     legacy inbox, imported on next only with BRIEF_QUEUE_INBOX set
 
 Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
 
@@ -29,7 +30,11 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         next list starts; generatedBrief=end puts it at the end of the queue instead. With --generate and
         generateKind=product-planning the file is any other handoff (research notes, a product question): a planner
         on the same model writes the brief, in a session of its own kind, and the brief is queued as product work.
-  inbox                         add every brief of the inbox that the queue does not have yet
+  intake list | show NAME       submissions, admitted plans, execution and time evidence
+  intake preview FILE           review before --confirm PREVIEW or explicit auto assessment
+  intake update NAME            review a change to an unstarted brief and optionally confirm
+  intake resume NAME            complete an interrupted publication of an approved plan
+  inbox                         import the explicit legacy inbox
   list | status                 the queue, the run under way, and what `next` would do; `status --json` as data
   move NAME (--first | --after NAME | --before NAME)
                                 move a brief still waiting, or a Proof Workflow entry that has started while none of
@@ -192,6 +197,8 @@ from pathlib import Path
 import conductor
 import brief_batch
 import brief_records
+import brief_inbox
+import brief_intake
 import batch_queue
 import batch_commands
 import batch_rollout
@@ -344,6 +351,17 @@ def log(root: Path, action: str, name: str | None, **fields) -> None:
 
 def changed(root: Path, paths: list[str]) -> list[str]:
     """Which of these files the working copy has changed."""
+    if (paths and any(p.startswith(("briefs/accepted/", "briefs/artifacts/")) for p in paths)
+            and all(p.startswith(("briefs/accepted/", "briefs/artifacts/", LOOPS + "/", queue_state.JOURNAL_DIR + "/"))
+                    and p != queue_state.JOURNAL_DIR for p in paths)):
+        # Intake names files only. A single snapshot includes all reviewed blobs up to the checkpoint limit.
+        from checkpoint import MAX_BLOB
+        query = run_common.jj(root, "--config", f"snapshot.max-new-file-size={MAX_BLOB // (1 << 20)}MiB",
+                              "diff", "-r", "@", "--name-only", "--", *map(Landed.named, paths))
+        if query.returncode:
+            raise Problem(f"could not inspect reviewed inputs: {query.stderr.strip()[-350:]}")
+        changed_paths = set(query.stdout.splitlines())
+        return [p for p in dict.fromkeys(paths) if p in changed_paths]
     found = []
     for path in dict.fromkeys(paths):
         query = run_common.jj(root, "diff", "-r", "@", "--name-only", "--", path)
@@ -488,6 +506,8 @@ def ran_with(entry: dict, s: dict, base: dict, origin: dict, phase: str) -> dict
                   "requestedEnvelope": {"memory": s.get("memory"),
                                         "cycles": s.get("reviewCycles" if phase == "review" else "cycles")},
                   "definitionSha256": durable["definitionSha256"]} if durable else {})}
+    if durable and durable.get("artifacts", {}).get("enabled"):
+        record["artifacts"] = durable["artifacts"]
     texts = [k for k in (("first", "continue") if phase == "domain"
                          else ("setupFirst", "setupContinue") if phase == "setup"
                          else ("reviewFirst", "reviewContinue") if phase == "review"
@@ -826,14 +846,15 @@ def generation_defaults(text: str, over: dict, auto: tuple = ()) -> list[str]:
 
 
 def make_entry(root: Path, data: dict, source: Path, name: str | None = None, where: str | None = None,
-               other: str | None = None, over: dict | None = None, *, recover: bool = False, auto: tuple = ()) -> dict:
+               other: str | None = None, over: dict | None = None, *, recover: bool = False, auto: tuple = (),
+               reviewed_text: str | None = None) -> dict:
     """A brief's entry, or a list of pull requests' entry, put on the queue DATA (read under its lock): the file's
     copy is written into llm-dlc/loops/, and the caller logs the entry and commits the copy. AUTO names the settings
     of OVER that nobody gave (the caller filled them in): the entry's kind may settle them (`resolved`)."""
     source = source.expanduser().resolve()
-    if not source.is_file():
+    if reviewed_text is None and not source.is_file():
         raise Problem(f"no brief at {source}")
-    text = source.read_text()
+    text = source.read_text() if reviewed_text is None else reviewed_text
     durable_doc = None
     if durable_brief.is_durable_text(text):
         durable_doc = durable_brief.parse(text, strict=True, root=root if (root / LOOPS).is_dir() else None)
@@ -929,7 +950,12 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
                               f"Give another --name")
         extra = {"brief": written, "beside": shown(beside), "pullRequests": [] if planning else pull_requests(body_text)}
     target = root / copy
-    if inside is None:
+    if reviewed_text is not None:
+        # A preview runs the same checks in memory. Custody starts only on admission.
+        if inside is None or durable_doc is None:
+            raise Problem("reviewed input must be a durable brief in this checkout")
+        copy = str(inside)
+    elif inside is None:
         raw = source.read_bytes()
         if target.exists():
             if durable_doc is not None and durable_brief.is_durable_text(target.read_text()):
@@ -965,7 +991,7 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
     if family:
         families.assign(entry, family, method="named when it was queued", by=who(), at=now())
     from writer_workspace import configured
-    if authority := configured(root):
+    if reviewed_text is None and (authority := configured(root)):
         import writer_runs
         queue_state.update_entry(entry,approvedBrief=writer_runs.freeze_entry(authority,root,entry,root / copy if durable_doc is not None else source))
     placed(data["entries"], entry, where, other)
@@ -1012,6 +1038,8 @@ def queued(root: Path, entry: dict, where: str | None = None, other: str | None 
 
 def add(root: Path, source: Path, name: str | None = None, where: str | None = None, other: str | None = None,
         over: dict | None = None, auto: tuple = (), *, roster=None) -> dict:
+    if source.expanduser().resolve().is_relative_to(root.resolve() / brief_inbox.INBOX):
+        raise Problem("review submissions with intake preview before admitting them")
     if not source.expanduser().is_file():
         raise Problem(f"no brief at {source}")
     selected = {**front_matter(source.expanduser().read_text()), **(over or {})}
@@ -1314,7 +1342,16 @@ def commit_log(root: Path, report: dict, title: str, body: str) -> None:
             report["logNotCommitted"] = (f"the line has an unresolved conflict in {', '.join(paths[:8])}: the queue's log is "
                                          f"left uncommitted. " + CONFLICT_NEXT.format(command="next"))
             return
-        commit(root, [LOG], title, body)
+        names = {step.split(": ", 1)[0] for step in report.get("steps", []) if isinstance(step, str)}
+        names.update(row.get("brief") for row in (report, *report.get("alsoAtWork", [])) if row.get("started"))
+        copies = []
+        if names:
+            for entry in read(root)["entries"]:
+                if (entry["name"] in names and entry.get("durableBrief")
+                        and not entry.get("intake", {}).get("pending")):
+                    durable_brief.read_admitted(root / entry["copy"], entry["durableBrief"]["definitionSha256"])
+                    copies.append(entry["copy"])
+        commit(root, [LOG, *copies], title, body)
     except Problem as e:
         report["logNotCommitted"] = str(e)
 
@@ -1632,6 +1669,10 @@ def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
     template = root / PROMPT_TEMPLATE.format(s["prompt"])
     if durable := entry.get("durableBrief"):
         admitted = durable_brief.read_admitted(root / entry["copy"], durable["definitionSha256"])
+        attached = admitted["definition"]["settings"].get("artifacts")
+        queued_att = durable.get("artifacts")
+        if ((attached or {}).get("enabled") or (queued_att or {}).get("enabled")) and queued_att != attached:
+            raise Problem("brief artifacts do not match the admitted queue record")
         dom_p = admitted["definition"].get("prompts", {}).get("domain", {})
         if not dom_p.get("first") or not dom_p.get("continue"):
             raise Problem("prompts.domain: the admitted brief is missing its first or continue text")
@@ -2422,6 +2463,8 @@ def reuse_setup(root, data, entry):
 
 def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool) -> dict | None:
     """Do one step. None means it is done; a dict means stop here (a run started, or one is under way or stopped)."""
+    if name in START_STEPS and (entry.get("intake") or {}).get("pending"):
+        return {"waitingFor": "intake", "next": f"brief_queue.py intake resume {entry['name']}"}
     if name == "setup-start" and entry.get("project"):
         directory = root / entry["project"]
         pair = json.loads((directory / "comparison.json").read_bytes())
@@ -2813,9 +2856,14 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
         if pair["setup"]["request"] not in body_for_check:
             raise again(f"the Proof Workflow brief must hand setup its request {pair['setup']['request']}")
     beside = Path(entry["beside"]).expanduser()
+    if entry.get("intake"):
+        text = brief_intake.generated(root, entry, body_for_check)
     if beside.exists() and beside.read_text() != text:
         raise Problem(f"{entry['beside']} exists and differs from the generated brief: move it away, then run `next` again")
-    beside.write_text(text)
+    if entry.get("intake"):
+        durable_brief.write_atomic(beside, text)
+    else:
+        beside.write_text(text)
     # What the brief shows of the four case rules is counted and said, and refuses nothing: a person compares it.
     queue_state.update_entry(entry, caseRules=case_rules(body_for_check))
     # So is what the brief names of the lookup of earlier work its author was told to run (earlier_work.py, VF-097
@@ -2830,7 +2878,7 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
     log(root, "brief", entry["name"], brief=entry["brief"], copy=entry["beside"],
         pullRequests=len(entry.get("pullRequests") or []), caseRules=entry["caseRules"],
         **({"earlierWork": entry["earlierWork"]} if "earlierWork" in entry else {}))
-    own = generated_settings(entry)
+    own = {} if entry.get("intake") else generated_settings(entry)
     where, other = brief_place(effective(data, entry), entry)
     made = make_entry(root, data, beside, f"{entry['name']}-brief", where, other, own)
     queue_state.update_entry(made, generatedBy=entry["name"])
@@ -3474,6 +3522,8 @@ def watch_look(root: Path) -> dict | None:
         flags["jobActions"] = added
     if flags.get("unlanded"):
         flags["unlanded"] = [row for row in unlanded if {k: v for k, v in row.items() if k != "minutes"} in flags["unlanded"]]
+    if intake := brief_inbox.notice(root, data):
+        flags["intake"] = intake
     if not events and not flags:
         return None
     return {"kind": "queue", **events, **({"flags": flags} if flags else {}),
@@ -3508,7 +3558,8 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
     # Nothing is recorded on a line with an unresolved conflict: not the inbox's briefs, not a step, not the log.
     if refusal := conflict_refusal(root, "next"):
         return refusal
-    report = {"inbox": take_inbox(root), "done": [], "steps": []}
+    # The external compatibility inbox is explicit. Ordinary drops require a watcher decision.
+    report = {"inbox": take_inbox(root) if os.environ.get("BRIEF_QUEUE_INBOX") else [], "done": [], "steps": []}
     admitted = None
     pending = None  # the queue's code as a landing of this call left it, to hand over to once the queue is saved
     # Several agents of one kind (lane): `--finished RUN` names the run that has finished when more than one is under
@@ -3934,7 +3985,9 @@ def describe(root: Path) -> dict:
                      **({"costs": costs} if costs else {}),
                      **({"problem": e["problem"]} if e.get("problem") else {}),
                      **({"disposition": e["disposition"]} if e.get("disposition") else {}),
-                     **({"waitingFor": awaited} if (awaited := generator_wait(root, e)) else {}),
+                     **({"waitingFor": awaited} if (awaited := generator_wait(root, e)) else
+                        ({"waitingFor": f"pending intake: brief_queue.py intake resume {e['name']}", "pendingAdmission": True}
+                         if (e.get("intake") or {}).get("pending") else {})),
                      # A phase with no agent at work: it waits on its own jobs, or it stopped in a way that takes judgment.
                      **({"jobCheckpoint": e["jobCheckpoint"]} if e.get("jobCheckpoint") else {}),
                      **({"waitingOnJobs": e["waiting"]} if e.get("waiting") else {}),
@@ -4182,6 +4235,8 @@ def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str,
         if found is None:
             raise Problem(f"no brief {name} on the queue or in its dead-letter list")
         where, e = found
+        if e.get("intake", {}).get("pending"):
+            raise Problem("resume the pending intake before holding this entry")
         # What the stopped session was given, by digest and by what the wording checks name in it (case_material.py):
         # the one thing a later reader may compare between the cases that were stopped and those that were not.
         given = {"given": session_given(root, e)} if policy else {}
@@ -4806,6 +4861,8 @@ def cli_move(root: Path, args: argparse.Namespace):
         raise Problem("say where: --first, --after NAME or --before NAME")
     with locked(root) as data:
         e = movable(root, data, args.name)
+        if e.get("intake", {}).get("pending"):
+            raise Problem("resume the pending intake before moving this entry")
         give_back(root, e)
         was = {"index": data["entries"].index(e), "state": e["state"]}
         queue_state.remove_entry(data, e)
@@ -4826,6 +4883,8 @@ def cli_remove(root: Path, args: argparse.Namespace):
         if found is None:
             raise Problem(f"no brief {args.name} on the queue or in its dead-letter list")
         e = found[1]
+        if e.get("intake", {}).get("pending"):
+            raise Problem("resume the pending intake before removing this entry")
         if any(run_state(root, r) == "running" for r in e.get("runs", {}).values()):
             raise Problem(f"a run of {args.name} is under way: stop it first (`single_run.py stop`)")
         if e.get("project") and data.get("assembly"):
@@ -4869,6 +4928,8 @@ def cli_set(root: Path, args: argparse.Namespace):
         e = next((e for e in dead_letter.everywhere(data) if e["name"] == args.name and e["state"] != "removed"), None)
         if e is None:
             raise Problem(f"no brief {args.name} on the queue or in its dead-letter list")
+        if e.get("intake") and (e["intake"].get("pending") or set(over) - {"run", "generatorRun"}):
+            raise Problem("use intake update and confirm its preview for a reviewed brief")
         if ("proofMode" in over and (over["proofMode"] == brief_batch.MODE) != bool(e.get("wholeBrief"))
                 or e.get("wholeBrief") and "family" in over):
             raise Problem("the whole-brief policy and family are frozen at roster admission")
@@ -5436,6 +5497,7 @@ COMMAND_HANDLERS = {
     "families": cli_families,
     "hold": cli_hold,
     "inbox": cli_inbox,
+    "intake": lambda root, args: brief_intake.cli(sys.modules[__name__], root, args),
     "list": cli_status,
     "move": cli_move,
     "next": cli_next,
@@ -5468,6 +5530,7 @@ def queue_parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="command", required=True)
     batch_commands.parser(sub)
     brief_records.parser(sub)
+    brief_intake.parser(sub)
 
     def where(p):
         g = p.add_mutually_exclusive_group()

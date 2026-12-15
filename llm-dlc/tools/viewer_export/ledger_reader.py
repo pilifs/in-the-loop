@@ -359,7 +359,7 @@ def classify_changed_paths(paths: Sequence[str]) -> set[str]:
             cats.add("trace-archive")
         elif p.startswith("llm-dlc/loops/rounds/") and "/members/" in p and p.endswith(".json"):
             cats.add("family")
-        elif p.startswith("llm-dlc/loops/") and p.endswith(".md"):
+        elif p.startswith(("llm-dlc/loops/", "briefs/accepted/")) and p.endswith(".md"):
             cats.add("brief")
         elif p.startswith("verification/jobs/") or p.startswith("verification/results/"):
             cats.add("job")
