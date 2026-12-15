@@ -1614,6 +1614,51 @@ class ScopedSetupRecord(unittest.TestCase):
             chosen = template.detect(mirror, rev, preferred="maven")
             self.assertEqual((chosen["tool"], chosen["javaBounds"]), ("maven", (17, None)))
 
+    def test_template_decisions_and_render_report_transplant_verdict_and_source_subset(self):
+        import template
+        item = {"case": "C01", "task": "landed-tests", "operation": {"describes": {"template": template.SCRIPT, "profile": {"repository": "spring-projects/spring-batch", "settings": []}}}}
+        out_base = f"batches/b/out/C01/landed-tests"
+        wrote = {
+            f"{out_base}/tests-fix.json": {"decisions": {
+                "buildOn": "jdk-21", "jdks": {"jdk-21": {"version": "21.0.5"}}, "profile": [],
+                "skippedIntegrationTests": [{"module": ".", "class": "g.FooIntegrationTests", "marker": "@SpringIntegrationTest"}],
+                "agentPreload": {"asked": False, "jvms": 0, "agents": []},
+            }},
+            f"{out_base}/artifacts-fix.json": {"exactSources": {"evidenceClass": "source-subset", "conditions": ["this is a source-subset build (1 explicit source file(s), not the full module)"]}},
+            f"{out_base}/tests-transplant.json": {"verdict": "fails", "tests": 4, "failures": 1, "errors": 0, "skipped": 0, "failing": ["g.FooTests#t1"], "buildExit": 1},
+        }
+        with unittest.mock.patch.object(setup, "output_of", lambda job, name: (json.dumps(wrote[name]).encode() if job and name in wrote else None, "passed")):
+            decided = setup.template_decisions(item, {"id": "job-1"}, "batches/b")
+        self.assertTrue(decided["said"]["upstreamTestDiscrimination"])
+        self.assertEqual(decided["said"]["transplant"]["verdict"], "fails")
+        self.assertEqual(decided["said"]["fix"]["evidenceClass"], "source-subset")
+        self.assertIn("upstream test discrimination confirmed", "\n".join(decided["may"]))
+        self.assertIn("source-subset build", "\n".join(decided["mayNot"]))
+        self.assertIn("Surefire-excluded integration test(s)", "\n".join(decided["mayNot"]))
+
+        # Passes verdict sets upstreamTestDiscrimination to False and records mayNot warning.
+        wrote[f"{out_base}/tests-transplant.json"] = {"verdict": "passes", "tests": 2, "failures": 0, "errors": 0, "skipped": 0, "failing": [], "buildExit": 0}
+        with unittest.mock.patch.object(setup, "output_of", lambda job, name: (json.dumps(wrote[name]).encode() if job and name in wrote else None, "passed")):
+            decided_pass = setup.template_decisions(item, {"id": "job-1"}, "batches/b")
+        self.assertFalse(decided_pass["said"]["upstreamTestDiscrimination"])
+        self.assertIn("do not discriminate fix from parent", "\n".join(decided_pass["mayNot"]))
+
+        doc = {
+            "request": "batches/b/setup-request.json",
+            "lock": {"path": "batches/b/input-lock.json", "state": "composed", "entries": 2},
+            "resolveFrom": [],
+            "asked": [{"case": "C01", "task": "landed-tests", "level": "tests-run"}],
+            "ready": [{
+                "case": "C01", "task": "landed-tests", "level": "tests-run", "receipt": "r/c01.json",
+                "starts": {"fetchRun": 1, "offline": 1}, "testsExecuted": 4, "lock": ["revision:a@1"],
+                "transplant": decided["said"]["transplant"], "upstreamTestDiscrimination": True,
+            }],
+            "withheld": [], "judgments": [], "rely": {"may": decided["may"], "mayNot": decided["mayNot"]},
+        }
+        rendered = setup.render(doc)
+        self.assertIn("| Case | Task | Level | Tests | Transplant (landed on parent) | Upstream discrimination |", rendered)
+        self.assertIn("| `C01` | `landed-tests` | `tests-run` | 4 | `fails` (1 failing / 4) | yes |", rendered)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -394,22 +394,128 @@ def is_abstract(text: str, simple: str) -> bool:
     return re.search(r"\babstract\s+(?:static\s+)?class\s+" + re.escape(simple) + r"\b", text) is not None
 
 
-def plan(tree: Path, files: list[str], explicit: list[str] = (), skip: list[str] = ()) -> tuple[list[tuple[str, str]], list[str]]:
+def _strip_java_comments(text: str) -> str:
+    """Remove // and /* ... */ comments so integration-test marker checks ignore commented-out annotations."""
+    return re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S)
+
+
+def _ant_glob_to_regex(pattern: str) -> re.Pattern:
+    """Translate a Maven Surefire Ant-style exclude glob (e.g. `**/*IntegrationTests.java`) to a regex."""
+    pat = pattern.strip().replace("\\", "/")
+    if pat.endswith(".class"):
+        pat = pat[:-len(".class")] + ".java"
+    out = ["^"]
+    i = 0
+    while i < len(pat):
+        if pat[i:i + 3] == "**/":
+            out.append("(?:.*/)?")
+            i += 3
+        elif pat[i:i + 2] == "**":
+            out.append(".*")
+            i += 2
+        elif pat[i] == "*":
+            out.append("[^/]*")
+            i += 1
+        elif pat[i] == "?":
+            out.append("[^/]")
+            i += 1
+        else:
+            out.append(re.escape(pat[i]))
+            i += 1
+    out.append("$")
+    return re.compile("".join(out))
+
+
+def surefire_excludes(pom_text: str) -> tuple[list[str], set[str]]:
+    """Surefire `<excludes>` patterns and `<excludedGroups>` tag names configured in a POM (root or module)."""
+    if not pom_text or "maven-surefire-plugin" not in pom_text:
+        return [], set()
+    patterns: list[str] = []
+    groups: set[str] = set()
+    for block in re.findall(r"<plugin\b[^>]*>.*?</plugin>", pom_text, flags=re.S):
+        if not re.search(r"<artifactId>\s*maven-surefire-plugin\s*</artifactId>", block):
+            continue
+        for ex_block in re.findall(r"<excludes\b[^>]*>(.*?)</excludes>", block, flags=re.S):
+            for pat in re.findall(r"<exclude>\s*([^<\s]+)\s*</exclude>", ex_block):
+                if pat not in patterns:
+                    patterns.append(pat)
+        for grp_block in re.findall(r"<excludedGroups>\s*([^<]+?)\s*</excludedGroups>", block, flags=re.S):
+            for grp in re.split(r"[,|\s]+", grp_block.strip()):
+                if grp:
+                    groups.add(grp.strip().lower())
+    return patterns, groups
+
+
+def integration_test_marker(path: str, text: str, pom_text: str = "") -> str | None:
+    """Return the integration-test marker explaining why a test class is excluded from ordinary unit runs, or None.
+
+    Recognizes `@SpringIntegrationTest`, `@Tag("integration-test")` / `@Tag("integration")`, and Maven Surefire
+    `<excludes>` / `<excludedGroups>` configured in the root or module POM.
+    """
+    code = _strip_java_comments(text or "")
+    if re.search(r"@(?:[\w.]+\.)?SpringIntegrationTest\b", code):
+        return "@SpringIntegrationTest"
+    tags = [m.group(1) for m in re.finditer(r"@(?:[\w.]+\.)?Tag\s*\(\s*\"([^\"]+)\"\s*\)", code)]
+    for tag in tags:
+        if tag.strip().lower() in ("integration", "integration-test", "integration-tests", "integration_test", "integration_tests"):
+            return f'@Tag("{tag}")'
+    patterns, excluded_groups = surefire_excludes(pom_text)
+    for tag in tags:
+        if tag.strip().lower() in excluded_groups:
+            return f'surefire-excluded-group:{tag}'
+    if patterns:
+        m = TEST_FILE.match(path)
+        rel = (m.group(2) + Path(path).suffix) if m else path
+        rel_no_ext = rel[:-len(Path(rel).suffix)] if Path(rel).suffix else rel
+        base = Path(rel).name
+        for pat in patterns:
+            rx = _ant_glob_to_regex(pat)
+            if rx.match(rel) or rx.match(base) or (not Path(pat).suffix and rx.match(rel_no_ext)):
+                return f"surefire-exclude:{pat}"
+    return None
+
+
+def _pom_text_for_module(tree: Path, module: str, cache: dict[str, str]) -> str:
+    if module in cache:
+        return cache[module]
+    parts = []
+    root_pom = tree / "pom.xml"
+    if root_pom.is_file():
+        parts.append(root_pom.read_text(errors="replace"))
+    if module and module != ".":
+        mod_pom = tree / module / "pom.xml"
+        if mod_pom.is_file():
+            parts.append(mod_pom.read_text(errors="replace"))
+    cache[module] = "\n".join(parts)
+    return cache[module]
+
+
+def plan(tree: Path, files: list[str], explicit: list[str] = (), skip: list[str] = (),
+         include_integration: bool = False, skipped_integration: list[dict] | None = None) -> tuple[list[tuple[str, str]], list[str]]:
     """The classes a step runs, as (module folder, class), and the landed files this tree does not hold. `files`:
     the landed test files; one the tree lacks is left out and named. An abstract class is run through its concrete
     subclasses in the same test tree, since it runs nothing by itself. `explicit` (MODULE:CLASS) replaces the landed
-    classes for a case whose landing changed no test."""
+    classes for a case whose landing changed no test. Surefire-excluded integration tests are skipped unless
+    `explicit` or `include_integration` (`failsafe`) is set."""
     if explicit:
         chosen = [tuple(item.split(":", 1)) if ":" in item else (".", item) for item in explicit]
         return [c for c in chosen if c[1] not in skip], []
     chosen, absent, seen = [], [], set()
+    pom_cache: dict[str, str] = {}
     for f in files:
         module, name = test_class(f)
         if not (tree / f).is_file():
             absent.append(name)
             continue
+        text = (tree / f).read_text(errors="replace")
+        pom_text = "" if include_integration else _pom_text_for_module(tree, module, pom_cache)
         simple = name.rsplit(".", 1)[-1]
-        if not is_abstract((tree / f).read_text(errors="replace"), simple):
+        if not is_abstract(text, simple):
+            marker = None if include_integration else integration_test_marker(f, text, pom_text)
+            if marker:
+                if skipped_integration is not None:
+                    skipped_integration.append({"module": module, "class": name, "path": f, "marker": marker})
+                continue
             chosen.append((module, name))
             continue
         suffix = Path(f).suffix                                  # .java, or a profile's layout's (.groovy for a Spock specification)
@@ -418,14 +524,21 @@ def plan(tree: Path, files: list[str], explicit: list[str] = (), skip: list[str]
         frontier, known = [simple], {simple}
         while frontier:
             parent = frontier.pop()
-            for p, text in texts.items():
+            for p, ctext in texts.items():
                 child = p.stem
-                if child in known or not re.search(r"\bextends\s+(?:[\w.]+\.)?" + re.escape(parent) + r"\b", text):
+                if child in known or not re.search(r"\bextends\s+(?:[\w.]+\.)?" + re.escape(parent) + r"\b", ctext):
                     continue
                 known.add(child)
                 frontier.append(child)
-                if not is_abstract(text, child):
-                    chosen.append((module, p.relative_to(root).with_suffix("").as_posix().replace("/", ".")))
+                if not is_abstract(ctext, child):
+                    sub_rel = p.relative_to(tree).as_posix()
+                    sub_name = p.relative_to(root).with_suffix("").as_posix().replace("/", ".")
+                    marker = None if include_integration else integration_test_marker(sub_rel, ctext, pom_text)
+                    if marker:
+                        if skipped_integration is not None:
+                            skipped_integration.append({"module": module, "class": sub_name, "path": sub_rel, "marker": marker})
+                        continue
+                    chosen.append((module, sub_name))
     out = []
     for item in chosen:
         if item not in seen and item[1] not in skip:
@@ -1343,7 +1456,9 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
             else:
                 target.unlink(missing_ok=True)
                 print(f"removed {f} (deleted by the landing)")
-    chosen, absent = plan(root, files, spec.get("tests") or [], spec.get("skipTests") or [])
+    skipped_it: list[dict] = []
+    chosen, absent = plan(root, files, spec.get("tests") or [], spec.get("skipTests") or [],
+                          include_integration=bool(spec.get("failsafe")), skipped_integration=skipped_it)
     main_modules, main_classes = modules_of(changed, resources=True)
     ignored_non_reactor: list[str] = []
     if tool == "maven":
@@ -1363,7 +1478,9 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     java_home = homes[spec["jdk"]]
     print(f"case={case} step={step} revision={revision} tool={tool} door={os.environ.get('ITL_READINESS_DOOR', 'none')} phase={os.environ.get('ITL_READINESS_PHASE', '')}")
     print(f"jdks: {', '.join(f'{i}={r['version']}' for i, r in releases.items())}; the build runs on {spec['jdk']}")
+    skipped_note = ", ".join(f"{r['class']} ({r['marker']})" for r in skipped_it)
     print(f"main modules: {' '.join(main_modules)}; landed test classes at this pin: {' '.join(c for _, c in chosen)}" + (f"; not at this pin: {' '.join(absent)}" if absent else "")
+          + (f"; skipped integration tests: {skipped_note}" if skipped_note else "")
           + (f"; ignored non-reactor Maven modules: {' '.join(ignored_non_reactor)}" if ignored_non_reactor else ""))
     for row in profile:
         print(f"profile setting {row['id']}: " + ("applied" if row["applied"] else f"not applied ({row['why']})"))
@@ -1585,6 +1702,7 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
                             **({"aliases": spec["aliases"]} if spec.get("aliases") else {}),
                             **({"parentSide": parent} if parent else {}),
                             **({"notAtThisPin": absent} if absent else {}),
+                            **({"skippedIntegrationTests": skipped_it} if skipped_it else {}),
                             **({"gradleHome": "the step's own, " + ("kept from run to run" if scratch != work else "removed with the step")} if tool == "gradle" else {}),
                             **({"prepared": laid} if laid else {}),
                             **({"preparation": {**edits, "by": [s["id"] for s in spec.get("settings") or [] if (s.get("set") or {}).get("prepare")
@@ -1706,31 +1824,119 @@ def pom_of(path: Path, root_dir=None, repositories=(), seen=frozenset()) -> dict
             "properties": properties, "dependencies": dependencies, "managed": managed}
 
 
+def gradle_model(root_dir: Path, module: str) -> dict:
+    """Lightweight metadata for a Gradle or POM-less module compiled via `from_sources`."""
+    props: dict[str, str] = {}
+    for candidate in (root_dir / "gradle.properties", root_dir / module / "gradle.properties"):
+        if candidate.is_file():
+            for line in candidate.read_text(errors="replace").splitlines():
+                stripped = line.strip()
+                if not stripped or stripped.startswith(("#", "!")):
+                    continue
+                if "=" in stripped:
+                    k, v = stripped.split("=", 1)
+                    props[k.strip()] = v.strip()
+    build_texts = []
+    for base in (root_dir, root_dir / module):
+        for name in ("build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"):
+            p = base / name
+            if p.is_file():
+                build_texts.append(p.read_text(errors="replace"))
+    joined = "\n".join(build_texts)
+    group = props.get("group", "")
+    if not group:
+        if m := re.search(r"""\bgroup\s*=\s*['"]([^'"]+)['"]""", joined):
+            group = m.group(1).strip()
+    version = props.get("version", "")
+    if not version:
+        if m := re.search(r"""\bversion\s*=\s*['"]([^'"]+)['"]""", joined):
+            version = m.group(1).strip()
+    artifact = Path(module).name if module and module != "." else ""
+    if not artifact:
+        if m := re.search(r"""rootProject\.name\s*=\s*['"]([^'"]+)['"]""", joined):
+            artifact = m.group(1).strip()
+        else:
+            artifact = root_dir.name
+    for rx in (r"JavaLanguageVersion\.of\(\s*(\d+)\s*\)",
+               r"(?:source|target)Compatibility\s*=\s*(?:JavaVersion\.VERSION_(?:1_)?|['\"](?:1\.)?)(\d+)"):
+        if m := re.search(rx, joined):
+            props.setdefault("javac.target.version", m.group(1))
+            break
+    has_gradle = bool(build_texts) or any((root_dir / n).is_file() for n in ("gradle.properties", "gradlew"))
+    return {"groupId": group, "artifactId": artifact, "version": version, "parent": None,
+            "properties": props, "dependencies": [], "managed": {}, "buildSystem": "gradle" if has_gradle else "plain"}
+
+
+def _module_source_roots(module_dir: Path) -> list[Path]:
+    """Return `src/main/java` and any multi-release `src/main/java<N>` directories present under a module."""
+    roots: list[Path] = []
+    main_dir = module_dir / "src/main"
+    if not main_dir.is_dir():
+        return roots
+    for child in sorted(main_dir.iterdir()):
+        if child.is_dir() and (child.name == "java" or re.fullmatch(r"java[1-9][0-9]*", child.name)):
+            roots.append(child)
+    return roots
+
+
 def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, changed, values, profile) -> int:
-    """The changed module compiled from its exact pinned sources with javac alone: every Java file under its source
-    root but `module-info.java`, its resources, a version template filled from the POM's own coordinates where the
-    profile names one, against the dependencies the module's own POM declares with a version it can state itself.
-    For a pin whose build cannot be configured because a parent POM has gone: the project-depth run built the two
-    Jackson Core class paths so by hand (VF-097 item 12). What it is not is recorded with it (`conditions`): the
-    project's build did not run, so no plugin of it did (no shading, no annotation processing, no generated source
-    but the version template), and a dependency whose version only the parent states is not on the class path."""
+    """The changed module (or explicit source subset) compiled from its exact pinned sources with javac alone: every
+    Java file under its source roots (or `sourceFiles`) but `module-info.java`, its resources, a version template filled
+    from the POM's or Gradle metadata's coordinates where the profile names one, against the dependencies the module's
+    own POM declares with a version it can state itself plus any explicit `sourceDependencies` / `sourceJars`.
+    Supports both Maven (POM-based) and Gradle / POM-less repositories as well as explicit `source-subset` compilations.
+    What it is not is recorded with it (`conditions`, `evidenceClass`)."""
     case = spec["case"]
     homes = {j["id"]: jdk_home(j, view, scratch) for j in spec["jdks"]}
     java_home = homes[spec["jdk"]]
+    source_files_spec = values.get("sourceFiles") or []
+    explicit_sources: list[Path] = []
+    if source_files_spec:
+        root_resolved = root.resolve()
+        for entry in source_files_spec:
+            if not isinstance(entry, str) or not entry or entry.startswith("/") or ".." in Path(entry).parts:
+                raise Stop(f"invalid sourceFiles entry: {entry!r}")
+            matches = sorted(root.glob(entry)) if any(ch in entry for ch in "*?[") else [root / entry]
+            for p in matches:
+                resolved = p.resolve()
+                if not resolved.is_relative_to(root_resolved):
+                    raise Stop(f"sourceFiles entry escapes checkout: {entry!r}")
+                if resolved.is_file() and resolved.suffix == ".java" and resolved.name != "module-info.java":
+                    if resolved not in explicit_sources:
+                        explicit_sources.append(resolved)
+        if not explicit_sources:
+            raise Stop(f"sourceFiles matched no .java files: {', '.join(source_files_spec)}")
     main_modules, main_classes = modules_of(changed)
+    if values.get("sourceModules"):
+        main_modules = list(dict.fromkeys(values["sourceModules"]))
+    elif not main_modules and explicit_sources:
+        inferred_mods, inferred_classes = modules_of([p.relative_to(root.resolve()).as_posix() for p in explicit_sources])
+        main_modules = inferred_mods or ["."]
+        if not main_classes:
+            main_classes = inferred_classes
     if not main_modules:
         raise Stop("no changed production module for exact sources")
+    if not main_classes and explicit_sources:
+        _, main_classes = modules_of([p.relative_to(root.resolve()).as_posix() for p in explicit_sources])
     repositories = [Path(p) for p in (os.environ.get("ITL_READINESS_M2"),) if p]
     if view:
         repositories += [view / "m2"]
     module = root / main_modules[0]
-    models = {m:pom_of(root / m / "pom.xml", root, repositories) for m in main_modules}
+    models = {}
+    for m in main_modules:
+        pom_path = root / m / "pom.xml"
+        if pom_path.is_file():
+            models[m] = {**pom_of(pom_path, root, repositories), "buildSystem": "maven"}
+        else:
+            models[m] = gradle_model(root, m)
     pom = models[main_modules[0]]
+    build_systems = {m_data["buildSystem"] for m_data in models.values()}
+    build_system = "maven" if build_systems == {"maven"} else ("gradle" if "gradle" in build_systems else "plain")
     release = values.get("javacRelease") or next((pom["properties"][k] for k in ("maven.compiler.release", "javac.target.version", "maven.compiler.target")
                                                   if re.fullmatch(r"\d+", pom["properties"].get(k, ""))), None)
-    internal = {(p["groupId"],p["artifactId"],p["version"]) for p in models.values()}
+    internal = {(p["groupId"], p["artifactId"], p["version"]) for p in models.values() if p["groupId"] or p["artifactId"]}
     dependencies = [d for model in models.values() for d in model["dependencies"]
-                    if (d["groupId"],d["artifactId"],d["version"]) not in internal]
+                    if (d["groupId"], d["artifactId"], d["version"]) not in internal]
     versions = {}
     for dep in dependencies:
         if dep["version"] and versions.setdefault((dep["groupId"], dep["artifactId"]), dep["version"]) != dep["version"]:
@@ -1740,6 +1946,20 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
     stated += [dict(zip(("groupId", "artifactId", "version"), c.split(":")), scope="compile") for c in values.get("sourceDependencies") or []]
     jars = work / "dependencies"
     jars.mkdir()
+    extra_jar_names: list[str] = []
+    for entry in values.get("sourceJars") or []:
+        if not isinstance(entry, str) or not entry or entry.startswith("/") or ".." in Path(entry).parts:
+            raise Stop(f"invalid sourceJars entry: {entry!r}")
+        found_jar = None
+        for base_dir in ([view] if view else []) + [root]:
+            cand = (base_dir / entry).resolve()
+            if cand.is_relative_to(base_dir.resolve()) and cand.is_file():
+                found_jar = cand
+                break
+        if found_jar is None:
+            raise Stop(f"sourceJars entry not found: {entry}")
+        shutil.copy(found_jar, jars / found_jar.name)
+        extra_jar_names.append(found_jar.name)
     if stated:
         # The declared dependencies alone, through a POM of the step's own that has no parent: Maven resolves them
         # at the door as any build's, and nothing of the project's build is read.
@@ -1749,11 +1969,23 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
             '<?xml version="1.0" encoding="UTF-8"?>\n<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>'
             f"<groupId>itl.exact-sources</groupId><artifactId>resolve</artifactId><version>1</version><packaging>pom</packaging><dependencies>{rows}</dependencies></project>\n")
         env = {**os.environ, "JAVA_HOME": str(java_home), "PATH": f"{java_home}/bin:{os.environ.get('PATH', '')}"}
-        done = run([maven_home(spec, "fix" if step == "source-fix" else "parent", view, scratch, work) / "bin/mvn", "-B", "-e", "--no-transfer-progress", *([] if os.environ.get("ITL_READINESS_DOOR") else ["-o"]),
+        if spec.get("maven") or spec.get("mavenBySide"):
+            mvn_bin = maven_home(spec, "fix" if step == "source-fix" else "parent", view, scratch, work) / "bin/mvn"
+        else:
+            mvn_found = shutil.which("mvn")
+            if not mvn_found:
+                raise Stop("sourceDependencies requires Maven, but no Maven distribution is configured or on PATH")
+            mvn_bin = Path(mvn_found)
+        done = run([mvn_bin, "-B", "-e", "--no-transfer-progress", *([] if os.environ.get("ITL_READINESS_DOOR") else ["-o"]),
                     "org.apache.maven.plugins:maven-dependency-plugin:3.9.0:copy-dependencies", f"-DoutputDirectory={jars}", "-DincludeScope=runtime"], cwd=work / "resolve", env=env)
         if done.returncode:
             return 1
-    sources = [p for m in main_modules for p in sorted((root / m / "src/main/java").rglob("*.java")) if p.name != "module-info.java"]
+    evidence_class = "source-subset" if explicit_sources else "exact-sources"
+    if explicit_sources:
+        sources = explicit_sources
+    else:
+        sources = [p for m in main_modules for src_root in _module_source_roots(root / m)
+                   for p in sorted(src_root.rglob("*.java")) if p.name != "module-info.java"]
     generated = work / "generated"
     template = values.get("sourceTemplate")
     made = []
@@ -1800,13 +2032,24 @@ def from_sources(spec, step, revision, mirror, view, scratch, work, out, root, c
         for dependency in sorted(jars.glob("*.jar")):
             shutil.copy(dependency, keep)
     kept = inventory(case, side, revision, keep, main_classes, f"javac of {release_of(java_home)['version']}" + (f", --release {release}" if release else ""))
+    conditions = []
+    if evidence_class == "source-subset":
+        conditions.append(f"this is a source-subset build ({len(sources)} explicit source file(s), not the full module)")
+    if build_system == "maven":
+        conditions.append("the project's own build did not run: only available parent POMs and BOMs were read, and no project plugin ran (no shading or relocation, no annotation "
+                          "processing, no generated source but the version template)")
+    else:
+        conditions.append(f"the project's {build_system} build did not run: no build plugin or project dependency resolution ran (only explicit sourceDependencies/sourceJars were placed on the class path)")
+    if unstated:
+        conditions.append(f"not on the class path, because the module's own POM states no version for them: {', '.join(unstated)}")
+    conditions.append("the archive is this step's own packing of the compiled classes and the module's resources, not the artifact the project publishes")
     kept["exactSources"] = {
+        "evidenceClass": evidence_class, "buildSystem": build_system,
         "module": main_modules[0], "modules": main_modules, "coordinates": {k: pom[k] for k in ("groupId", "artifactId", "version")}, "sources": len(sources),
+        **({"subsetFiles": [p.relative_to(root.resolve()).as_posix() for p in sources]} if evidence_class == "source-subset" else {}),
         "generated": [p.relative_to(generated).as_posix() for p in made], "dependencies": [f"{d['groupId']}:{d['artifactId']}:{d['version']}" for d in stated],
-        "conditions": ["the project's own build did not run: only available parent POMs and BOMs were read, and no project plugin ran (no shading or relocation, no annotation "
-                       "processing, no generated source but the version template)",
-                       *([f"not on the class path, because the module's own POM states no version for them: {', '.join(unstated)}"] if unstated else []),
-                       "the archive is this step's own packing of the compiled classes and the module's resources, not the artifact the project publishes"]}
+        **({"sourceJars": extra_jar_names} if extra_jar_names else {}),
+        "conditions": conditions}
     kept["profile"] = profile
     (out / f"artifacts-{side}.json").write_text(json.dumps(kept, indent=1, sort_keys=True) + "\n")
     found = sum(len(j["changedClasses"]) for j in kept["jars"])

@@ -942,6 +942,49 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         # Own project versions are never reported as external snapshots.
         self.assertFalse(any(s.get("version") in ("1.0.0-SNAPSHOT", "2.0.0-SNAPSHOT") for s in snaps), snaps)
 
+    @cost("tool")
+    def test_expanded_filters_surefire_excluded_integration_tests_and_keeps_them_with_failsafe(self):
+        work = self.dir / "it-work"
+        subprocess.run(["git", "init", "-q", str(work)], check=True)
+        for k, v in (("user.name", "t"), ("user.email", "t@example.invalid")):
+            subprocess.run(["git", "-C", str(work), "config", k, v], check=True)
+        (work / "pom.xml").write_text(
+            "<project><modelVersion>4.0.0</modelVersion><groupId>g</groupId><artifactId>a</artifactId><version>1</version>"
+            "<build><plugins><plugin><artifactId>maven-surefire-plugin</artifactId>"
+            "<configuration><excludes><exclude>**/*IntegrationTests.java</exclude></excludes></configuration>"
+            "</plugin></plugins></build></project>\n"
+        )
+        (work / "src/main/java/g").mkdir(parents=True)
+        (work / "src/main/java/g/A.java").write_text("package g; class A { int v = 1; }\n")
+        subprocess.run(["git", "-C", str(work), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(work), "commit", "-q", "-m", "parent"], check=True)
+        parent = subprocess.run(["git", "-C", str(work), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+        (work / "src/main/java/g/A.java").write_text("package g; class A { int v = 2; }\n")
+        (work / "src/test/java/g").mkdir(parents=True)
+        (work / "src/test/java/g/AIntegrationTests.java").write_text("package g; class AIntegrationTests { @Test void it() {} }\n")
+        (work / "src/test/java/g/BTests.java").write_text("package g; @SpringIntegrationTest class BTests { @Test void it() {} }\n")
+        subprocess.run(["git", "-C", str(work), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(work), "commit", "-q", "-m", "fix"], check=True)
+        fix = subprocess.run(["git", "-C", str(work), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+        mirror = self.dir / "it-mirror.git"
+        subprocess.run(["git", "clone", "-q", "--mirror", str(work), str(mirror)], check=True)
+
+        req = {
+            "schema": "itl-setup-request/v1", "batch": "it",
+            "sources": [{"name": "it-app", "url": "https://github.com/unprofiled/it-app.git", "mirror": str(mirror)}],
+            "cases": [{"case": "IT1", "source": "it-app", "revisions": {"fix": fix, "parent": parent}, "template": "landed-tests"}],
+        }
+        made = template.expanded(req, req["cases"][0], FOLDER, [], self.profiles)
+        self.assertEqual(made["task"]["level"], "builds")
+        self.assertEqual(len(made["task"]["describes"]["skippedIntegrationTests"]), 2)
+        self.assertIn("only changed integration tests excluded from unit runs", made["task"]["describes"]["tests"])
+
+        # Enabling failsafe keeps the integration tests and sets level to tests-run.
+        req_fs = {**req, "cases": [{**req["cases"][0], "template": {"task": "landed-tests", "failsafe": True}}]}
+        made_fs = template.expanded(req_fs, req_fs["cases"][0], FOLDER, [], self.profiles)
+        self.assertEqual(made_fs["task"]["level"], "tests-run")
+        self.assertNotIn("skippedIntegrationTests", made_fs["task"]["describes"])
+
 
 if __name__ == "__main__":
     unittest.main()

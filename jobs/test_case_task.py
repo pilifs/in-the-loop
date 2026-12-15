@@ -198,6 +198,56 @@ class TheDecisions(unittest.TestCase):
             self.assertEqual((sorted(chosen), absent), ([(".", "g.OneTest"), (".", "g.PlainTest"), (".", "g.TwoTest")], ["g.GoneTest"]))
             self.assertEqual(case_task.plan(tree, files, skip=["g.OneTest"])[0].count((".", "g.OneTest")), 0)
             # A case whose landing changed no test names the classes itself.
+
+    def test_integration_test_markers_and_surefire_excludes_are_filtered_unless_failsafe_or_explicit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp)
+            (tree / "pom.xml").write_text(
+                "<project><build><plugins><plugin>"
+                "<artifactId>maven-surefire-plugin</artifactId>"
+                "<configuration><excludes><exclude>**/*IntegrationTests.java</exclude></excludes>"
+                "<excludedGroups>slow-it</excludedGroups></configuration>"
+                "</plugin></plugins></build></project>\n"
+            )
+            (tree / "src/test/java/g").mkdir(parents=True)
+            (tree / "src/test/java/g/UnitTests.java").write_text("package g; class UnitTests { @Test void ok() {} }\n")
+            (tree / "src/test/java/g/SpringItTests.java").write_text("package g; @SpringIntegrationTest class SpringItTests { @Test void it() {} }\n")
+            (tree / "src/test/java/g/TaggedTests.java").write_text('package g; @Tag("integration-test") class TaggedTests { @Test void it() {} }\n')
+            (tree / "src/test/java/g/SlowTests.java").write_text('package g; @Tag("slow-it") class SlowTests { @Test void it() {} }\n')
+            (tree / "src/test/java/g/FooIntegrationTests.java").write_text("package g; class FooIntegrationTests { @Test void it() {} }\n")
+            (tree / "src/test/java/g/CommentedTests.java").write_text("// @SpringIntegrationTest\npackage g; class CommentedTests { @Test void ok() {} }\n")
+            (tree / "src/test/java/g/BaseTests.java").write_text("package g; abstract class BaseTests {}\n")
+            (tree / "src/test/java/g/SubUnitTests.java").write_text("package g; class SubUnitTests extends BaseTests { @Test void ok() {} }\n")
+            (tree / "src/test/java/g/SubIntegrationTests.java").write_text("package g; class SubIntegrationTests extends BaseTests { @Test void it() {} }\n")
+            files = [
+                "src/test/java/g/UnitTests.java",
+                "src/test/java/g/SpringItTests.java",
+                "src/test/java/g/TaggedTests.java",
+                "src/test/java/g/SlowTests.java",
+                "src/test/java/g/FooIntegrationTests.java",
+                "src/test/java/g/CommentedTests.java",
+                "src/test/java/g/BaseTests.java",
+            ]
+            skipped = []
+            chosen, absent = case_task.plan(tree, files, skipped_integration=skipped)
+            self.assertEqual(absent, [])
+            self.assertEqual(sorted(chosen), [(".", "g.CommentedTests"), (".", "g.SubUnitTests"), (".", "g.UnitTests")])
+            skipped_by_cls = {r["class"]: r["marker"] for r in skipped}
+            self.assertEqual(skipped_by_cls, {
+                "g.SpringItTests": "@SpringIntegrationTest",
+                "g.TaggedTests": '@Tag("integration-test")',
+                "g.SlowTests": "surefire-excluded-group:slow-it",
+                "g.FooIntegrationTests": "surefire-exclude:**/*IntegrationTests.java",
+                "g.SubIntegrationTests": "surefire-exclude:**/*IntegrationTests.java",
+            })
+            # With failsafe / include_integration=True, all integration tests are kept.
+            all_chosen, _ = case_task.plan(tree, files, include_integration=True)
+            self.assertIn((".", "g.SpringItTests"), all_chosen)
+            self.assertIn((".", "g.FooIntegrationTests"), all_chosen)
+            self.assertIn((".", "g.SubIntegrationTests"), all_chosen)
+            # Explicit tests always bypass integration filtering.
+            explicit_chosen, _ = case_task.plan(tree, files, explicit=[".:g.FooIntegrationTests"])
+            self.assertEqual(explicit_chosen, [(".", "g.FooIntegrationTests")])
             self.assertEqual(case_task.plan(tree, [], explicit=["guava-tests:com.x.YTest", "ZTest"]), ([("guava-tests", "com.x.YTest"), (".", "ZTest")], []))
 
     def test_a_profiles_setting_is_applied_where_the_tree_meets_its_condition_and_each_says_what_became_of_it(self):
@@ -823,6 +873,61 @@ class AStep(unittest.TestCase):
             inv["jars"].append({"name": "sibling-1.0.jar"})
             runtime["extra"] = {"own": ["sibling-1.0.jar"], "entries": []}
             self.assertEqual(case_task.audit_runtime_retention(inv, runtime, ["core", "extra"], lambda m: True, ["core", "extra"], keep), [])
+
+    @cost("tool")
+    def test_from_sources_supports_gradle_modules_and_explicit_source_subset_evidence_class(self):
+        work = self.dir / "gradle-subset-work"
+        subprocess.run(["git", "init", "-q", str(work)], check=True)
+        for k, v in (("user.name", "t"), ("user.email", "t@example.invalid")):
+            subprocess.run(["git", "-C", str(work), "config", k, v], check=True)
+        (work / "gradle.properties").write_text("group=org.example.batch\nversion=4.3.9-SNAPSHOT\n")
+        (work / "build.gradle").write_text("sourceCompatibility = JavaVersion.VERSION_17\n")
+        (work / "reader-mod/src/main/java/g").mkdir(parents=True)
+        (work / "reader-mod/src/main/java/g/Reader.java").write_text("package g; public class Reader { public int v() { return 1; } }\n")
+        (work / "reader-mod/src/main/java/g/BrokenOther.java").write_text("package g; public class BrokenOther { MissingExternalType nope; }\n")
+        subprocess.run(["git", "-C", str(work), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(work), "commit", "-q", "-m", "parent"], check=True)
+        parent_rev = subprocess.run(["git", "-C", str(work), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+        (work / "reader-mod/src/main/java/g/Reader.java").write_text("package g; public class Reader { public int v() { return 2; } }\n")
+        subprocess.run(["git", "-C", str(work), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(work), "commit", "-q", "-m", "fix"], check=True)
+        fix_rev = subprocess.run(["git", "-C", str(work), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+        mirror = self.dir / "gradle-subset.git"
+        subprocess.run(["git", "clone", "-q", "--bare", str(work), str(mirror)], check=True)
+
+        view = self.dir / "subset-view"
+        (view / "jars").mkdir(parents=True)
+        helper_jar = view / "jars/helper-1.0.jar"
+        with zipfile.ZipFile(helper_jar, "w") as zf:
+            zf.writestr(zipfile.ZipInfo("h/H.class", (1980, 1, 1, 0, 0, 0)), b"\xca\xfe\xba\xbe")
+
+        spec = {
+            "schema": case_task.SPEC, "case": "J09", "tool": "gradle", "mirror": str(mirror),
+            "revisions": {"fix": fix_rev, "parent": parent_rev},
+            "jdk": "jdk-a", "jdks": [{"id": "jdk-a", "feature": self.jdk["feature"], "path": self.jdk["path"]}],
+            "settings": [{"id": "this-case", "set": {
+                "sourceFiles": ["reader-mod/src/main/java/g/Reader.java"],
+                "sourceJars": ["jars/helper-1.0.jar"],
+            }}],
+        }
+        spec_path = self.dir / "subset-spec.json"
+        spec_path.write_text(json.dumps(spec))
+        out = self.dir / "subset-out"
+        ran = subprocess.run([sys.executable, str(HERE / "case_task.py"), str(spec_path), "source-fix", str(out)],
+                             capture_output=True, text=True,
+                             env={**os.environ, "ITL_READINESS_VIEW": str(view), "ITL_READINESS_SCRATCH": str(self.scratch)})
+        self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+        built = json.loads((out / "artifacts-fix.json").read_text())
+        exact = built["exactSources"]
+        self.assertEqual(exact["evidenceClass"], "source-subset")
+        self.assertEqual(exact["buildSystem"], "gradle")
+        self.assertEqual(exact["subsetFiles"], ["reader-mod/src/main/java/g/Reader.java"])
+        self.assertEqual(exact["sourceJars"], ["helper-1.0.jar"])
+        self.assertEqual(exact["coordinates"], {"groupId": "org.example.batch", "artifactId": "reader-mod", "version": "4.3.9-SNAPSHOT"})
+        self.assertTrue(any("source-subset build" in c for c in exact["conditions"]), exact["conditions"])
+        self.assertTrue(any("Gradle" in c or "gradle" in c for c in exact["conditions"]), exact["conditions"])
+        self.assertEqual([j["name"] for j in built["jars"]], ["J09-exact.jar", "helper-1.0.jar"])
+        self.assertEqual(list(built["jars"][0]["changedClasses"]), ["g/Reader.class"])
 
 
 if __name__ == "__main__":

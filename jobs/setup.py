@@ -2746,10 +2746,19 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
             for alias in decisions.get("aliases") or []:
                 may_not.append(f"at the {side}, the JDK {alias.get('jdk')} was offered to the build as version {alias.get('offeredAs')} (judgment "
                                f"J{alias.get('judgment')}): it was not built on the JDK its toolchain names.")
+            if decisions.get("skippedIntegrationTests"):
+                said[side]["skippedIntegrationTests"] = decisions["skippedIntegrationTests"]
+                may_not.append(f"at the {side}, Surefire-excluded integration test(s) were skipped from unit runs: "
+                               + ", ".join(f"{r['class']} ({r['marker']})" for r in decisions["skippedIntegrationTests"]) + ".")
         built = written(f"artifacts-{side}.json")
-        for condition in ((built or {}).get("exactSources") or {}).get("conditions") or []:
+        exact = (built or {}).get("exactSources")
+        if exact:
             said["fromJob"] = True
-            may_not.append(f"its {side} is an exact-sources build: {condition}.")
+            if exact.get("evidenceClass"):
+                said.setdefault(side, {})["evidenceClass"] = exact["evidenceClass"]
+            label = "source-subset" if exact.get("evidenceClass") == "source-subset" else "exact-sources"
+            for condition in exact.get("conditions") or []:
+                may_not.append(f"its {side} is a {label} build: {condition}." if label == "source-subset" else f"its {side} is an exact-sources build: {condition}.")
         # The job built the pin again. Its archives against the ones the resolution's offline run built, which the
         # receipt records at both levels: the same bytes, or the same entries whatever their times and order.
         proved = next((row.get("archives") for row in ((receipt or {}).get("offline") or {}).get("outputs") or [] if row.get("path") == f"artifacts-{side}.json"), None)
@@ -2773,6 +2782,31 @@ def template_decisions(item: dict, consumer: dict, folder: str, receipt: dict | 
             said.setdefault(side, {})["bindingControl"] = {k: control[k] for k in ("archive", "entry", "repacked", "changed", "holds")}
             if not control["holds"]:
                 may_not.append(f"at the {side}, the control of the entry-level comparison did not hold on {control['archive']}: nothing is bound by entries here.")
+    trans = written("tests-transplant.json")
+    if isinstance(trans, dict) and trans.get("verdict"):
+        said["fromJob"] = True
+        verdict = trans["verdict"]
+        discriminates = verdict == "fails"
+        failing = list(trans.get("failing") or [])
+        said["transplant"] = {
+            "verdict": verdict,
+            "tests": int(trans.get("tests") or 0),
+            "failures": int(trans.get("failures") or 0),
+            "errors": int(trans.get("errors") or 0),
+            "skipped": int(trans.get("skipped") or 0),
+            "failing": failing,
+            "upstreamTestDiscrimination": discriminates,
+        }
+        said["upstreamTestDiscrimination"] = discriminates
+        if verdict == "fails":
+            may.append(f"landed tests transplanted onto the parent code failed ({len(failing)} failing out of {said['transplant']['tests']} test(s)): "
+                       "upstream test discrimination confirmed.")
+        elif verdict == "passes":
+            may_not.append(f"landed tests transplanted onto the parent code passed ({said['transplant']['tests']} test(s), 0 failing): "
+                           "the landed test(s) alone do not discriminate fix from parent.")
+        else:
+            may_not.append(f"landed tests transplanted onto the parent code did not build (buildExit={trans.get('buildExit')}): "
+                           "upstream test discrimination is not established by transplant alone.")
     # (The case's own settings are listed with the profile's under the id `this-case`: they are no profile's, and a
     # record that said "it starts from the build profile of X (this-case)" named a file that did not exist.)
     profiled = [name for name in said["profile"] if name != "this-case"]
@@ -3445,6 +3479,9 @@ def record(request: dict, request_path: str, lock: dict | None, view: dict, judg
                 decided = template_decisions({**item,"case":ref["sourceCase"]} if ref else item, consumer, ref["folder"] if ref else folder, receipt)
                 if decided:
                     ready[-1]["template"] = decided["said"]
+                    if decided["said"].get("transplant"):
+                        ready[-1]["transplant"] = decided["said"]["transplant"]
+                        ready[-1]["upstreamTestDiscrimination"] = decided["said"]["upstreamTestDiscrimination"]
                     may += [f"{item['case']} {item['task']}: {line}" for line in decided["may"]]
                     may_not += [f"{item['case']} {item['task']}: {line}" for line in decided["mayNot"]]
                 # What a review that uses this task must say of the setup, in the review itself: its own verification
@@ -3733,6 +3770,27 @@ def render(document: dict) -> str:
                         (f", {r['testsExecuted']} test(s) executed" if "testsExecuted" in r else "") + ")")
                      + f". Lock entries: {', '.join(f'`{e}`' for e in r['lock'])}."
                      + (f" Job `{r['job']['id']}`: {r['job']['status'] or r['job']['state']}." if r.get("job") else ""))
+    transplant_rows = []
+    for r in document["ready"]:
+        tr = r.get("transplant") or (r.get("template") or {}).get("transplant")
+        if tr:
+            verdict = tr.get("verdict") or "—"
+            if verdict == "fails":
+                detail = f"`fails` ({len(tr.get('failing') or [])} failing / {tr.get('tests', 0)})"
+            elif verdict == "passes":
+                detail = f"`passes` ({tr.get('tests', 0)} passed)"
+            else:
+                detail = f"`{verdict}`"
+            disc = "yes" if tr.get("upstreamTestDiscrimination") else "no"
+        else:
+            detail, disc = "—", "—"
+        tests_col = str(r["testsExecuted"]) if "testsExecuted" in r else "—"
+        transplant_rows.append(f"| `{r['case']}` | `{r.get('task') or r['level']}` | `{r['level']}` | {tests_col} | {detail} | {disc} |")
+    has_transplant = any(r.get("transplant") or (r.get("template") or {}).get("transplant") for r in document["ready"])
+    ready_body = lines(ready)
+    if has_transplant:
+        ready_body += ("\n\n| Case | Task | Level | Tests | Transplant (landed on parent) | Upstream discrimination |\n"
+                       "|---|---|---|---|---|---|\n" + "\n".join(transplant_rows))
     withheld = [(f"{r['case']}: {r['task']}" + (f" at `{r['level']}`" if r.get("level") else "") if r.get("case") else r["what"])
                 + (f": withheld at the {r['stage']} stage ({r['outcome']})" if r.get("stage") else "") + f": {readiness.without_queries(str(r['why']))}"
                 + (f" Asked: `{readiness.shown(r['asked'])}`." if r.get("asked") else "") for r in document["withheld"]]
@@ -3745,7 +3803,7 @@ def render(document: dict) -> str:
     owed = [f"{r['case']}: " + ("its own setting" if r["kind"] == "setting" else "its resolution's memory") + f" is in no build profile ({'; '.join(r['lacking'])})"
             + (f": {r['why']}" if r.get("why") else "") + f". Propose the change to `{r['profile']}` in `profile-proposal.json` with its reason, revisions and judgment." for r in document.get("unprofiled") or []]
     judged = lines(calls) + ("\n\n**Not yet in a build profile:**\n\n" + lines(owed) if owed else "")
-    bodies = {"asked": lines(asked), "ready": lines(ready), "withheld": lines(withheld), "judgments": judged, "rely": rely}
+    bodies = {"asked": lines(asked), "ready": ready_body, "withheld": lines(withheld), "judgments": judged, "rely": rely}
     scoped = f" (scoped to {', '.join(f'`{c}`' for c in document['scopedTo'])})" if document.get("scopedTo") else ""
     return HEADING + "\n\n" + f"Written by `jobs/setup.py record` from `{document['request']}`, its input lock and its receipts{scoped}: write it again rather than edit it.\n\n" + \
         "\n\n".join(f"### {title}\n\n{bodies[name]}" for name, title in SECTIONS) + "\n"

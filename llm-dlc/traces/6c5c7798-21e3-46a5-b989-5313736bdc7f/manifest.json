@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-15T07:53:28.535Z",
-  "duration_seconds": 2557562,
+  "ended": "2026-12-15T08:11:07.335Z",
+  "duration_seconds": 2558621,
   "stats": {
-    "turns": 4228,
-    "api_calls": 19057,
-    "tool_calls": 16605,
+    "turns": 4230,
+    "api_calls": 19070,
+    "tool_calls": 16616,
     "tool_errors": 168,
     "compactions": 45,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 47094,
-      "output_tokens": 7853612,
-      "cache_read_input_tokens": 6025970254,
-      "cache_creation_input_tokens": 27833105
+      "input_tokens": 47126,
+      "output_tokens": 7860536,
+      "cache_read_input_tokens": 6031473645,
+      "cache_creation_input_tokens": 27844623
     }
   },
   "tools": {
-    "Bash": 15961,
+    "Bash": 15972,
     "SendMessage": 305,
     "Edit": 102,
     "ToolSearch": 53,
@@ -747,24 +747,24 @@
     {
       "index": 45,
       "started": "2026-12-15T00:53:00.811Z",
-      "ended": "2026-12-15T07:53:28.535Z",
-      "turns": 44,
-      "api_calls": 279,
+      "ended": "2026-12-15T08:11:07.335Z",
+      "turns": 46,
+      "api_calls": 292,
       "usage": {
-        "input_tokens": 640,
-        "output_tokens": 138817,
-        "cache_read_input_tokens": 75071752,
-        "cache_creation_input_tokens": 395397
+        "input_tokens": 672,
+        "output_tokens": 145741,
+        "cache_read_input_tokens": 80575143,
+        "cache_creation_input_tokens": 406915
       },
-      "peak_context_tokens": 418166
+      "peak_context_tokens": 430447
     }
   ],
   "log": {
-    "sha256": "6c5674ccfb472e4f2d7ac974f2756a25eb57ea8e5b923b6b40208983fd2a6cdf",
-    "bytes": 71936257,
-    "lines": 93964,
+    "sha256": "b3ca4fbfe82bb169898f2cad76cb24212c0f203a66bbc58c3606f7a69903343f",
+    "bytes": 71991634,
+    "lines": 94033,
     "gzip_bytes": null,
-    "cutId": "5285c56e17a83f6a25899d7a379ca9a42535f822da4e76337969d05ed2d6e3a3",
+    "cutId": "a78e727ba21438614fc30f26111deeb6bb0032ec681ea52dff3eecc06d8a62c2",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -793,7 +793,7 @@
         "bytes": 11599,
         "lines": 15,
         "gzip_bytes": null,
-        "cutId": "8aaee62fa330b7798c3be75be65dec3715612c4289ff0587403df2a2a70912e6",
+        "cutId": "98ffaecbf395ee01d4b354ed0d96111bb6f8181f663daa4cc3be358ae64d886f",
         "generation": 1,
         "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f/agent-a5ef3d56a176ba7c9"
       }
@@ -53671,6 +53671,14 @@
       "summary": "Add structured SNAPSHOT drift reporting and on-demand setup.py fallback --rebuild (Slice 4.2)",
       "body": "Detect external -SNAPSHOT parents, properties, and dependencies in template.declared_snapshots() and record them on task.describes.snapshots (excluding the module's own version). Add readiness.snapshot_drift() to extract timestamped Maven snapshot modules and compute driftDays/maxDriftDays against the fix commit timestamp in readiness receipts and setup records (flagging >=7 day drift under mayNot), while also keeping setup.record() from treating retained artifacts trees as rebuilt-inputs. Add on-demand setup.py fallback REQUEST --rebuild CASE [--source/--branch/--version/--tool/--why] reading profile.inputRepositories and declared snapshots to emit validated case.rebuild entries and judgments. Verified with jobs/test_template.py, jobs/test_setup.py, jobs.test_readiness.DownloadPhaseCapacityTest, llm-dlc/tools/test_architecture.py (76 tests), and test_costs.py lint.",
       "log_sha256": "6c5674ccfb472e4f2d7ac974f2756a25eb57ea8e5b923b6b40208983fd2a6cdf"
+    },
+    {
+      "change_id": "yolpsvykvxlkrqyupumnwnsyptmmutlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Filter Surefire integration tests, add transplant table, and support Gradle source-subset builds (Slice 4.3)",
+      "body": "Recognize @SpringIntegrationTest, @Tag(integration-test/integration), and maven-surefire-plugin <excludes>/<excludedGroups> in case_task.integration_test_marker, case_task.plan, and template.landed_classes so PRs touching only integration tests drop to builds instead of failing with zero-tests (unless failsafe or explicit tests are set). Extract tests-transplant.json verdicts into setup.py template_decisions (upstreamTestDiscrimination + Transplant table in setup.render). Extend case_task.from_sources to support Gradle/POM-less modules, explicit sourceFiles/sourceModules/sourceJars, multi-release dirs, and labeled source-subset evidenceClass. Verified with jobs/test_case_task.py (28/28), jobs/test_template.py (28/28), jobs/test_setup.py (40/40), jobs/test_setup_hardening.py + llm-dlc/tools/test_architecture.py (21/21), and test_costs.py lint.",
+      "log_sha256": "b3ca4fbfe82bb169898f2cad76cb24212c0f203a66bbc58c3606f7a69903343f"
     }
   ],
   "logs": {
@@ -75049,6 +75057,15 @@
       "lines": 93964,
       "gzip_bytes": null,
       "cutId": "5285c56e17a83f6a25899d7a379ca9a42535f822da4e76337969d05ed2d6e3a3",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "b3ca4fbfe82bb169898f2cad76cb24212c0f203a66bbc58c3606f7a69903343f": {
+      "url": null,
+      "bytes": 71991634,
+      "lines": 94033,
+      "gzip_bytes": null,
+      "cutId": "a78e727ba21438614fc30f26111deeb6bb0032ec681ea52dff3eecc06d8a62c2",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

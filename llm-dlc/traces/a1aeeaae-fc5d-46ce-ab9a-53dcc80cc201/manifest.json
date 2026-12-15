@@ -1,0 +1,92 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
+  "status": "open",
+  "title": "Main:7 setup commit fixes",
+  "first_prompt": "<command-name>/effort</command-name>\n            <command-message>effort</command-message>\n            <command-args></command-args>",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.347"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-15T07:38:11.597Z",
+  "ended": "2026-12-15T08:06:22.618Z",
+  "duration_seconds": 1691,
+  "stats": {
+    "turns": 5,
+    "api_calls": 125,
+    "tool_calls": 127,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 363727,
+    "usage": {
+      "input_tokens": 252,
+      "output_tokens": 108516,
+      "cache_read_input_tokens": 31880514,
+      "cache_creation_input_tokens": 344682
+    }
+  },
+  "tools": {
+    "Bash": 121,
+    "Edit": 4,
+    "TaskStop": 1,
+    "ToolSearch": 1
+  },
+  "files_touched": [
+    "~/code/in-the-loop-setup-review-fixes/jobs/readiness.py",
+    "~/code/in-the-loop-setup-review-fixes/llm-dlc/operating-notes.md",
+    "~/code/in-the-loop-setup-review-fixes/llm-dlc/tools/prune_workspaces.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-15T07:38:11.597Z",
+      "ended": "2026-12-15T08:06:22.618Z",
+      "turns": 5,
+      "api_calls": 125,
+      "usage": {
+        "input_tokens": 252,
+        "output_tokens": 108516,
+        "cache_read_input_tokens": 31880514,
+        "cache_creation_input_tokens": 344682
+      },
+      "peak_context_tokens": 363727
+    }
+  ],
+  "log": {
+    "sha256": "9cfdf4a791cb5335356711aac29548a90821cc13220cfd5fa03a2f29284c1867",
+    "bytes": 911669,
+    "lines": 602,
+    "gzip_bytes": null,
+    "cutId": "41d0fad3c8b246433969f78afb6f6c50c414776db4baa20ac7d4b8a6636060ee",
+    "generation": 1,
+    "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "yolpsvykvxlkrqyupumnwnsyptmmutlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Filter Surefire integration tests, add transplant table, and support Gradle source-subset builds (Slice 4.3)",
+      "body": "Recognize @SpringIntegrationTest, @Tag(integration-test/integration), and maven-surefire-plugin <excludes>/<excludedGroups> in case_task.integration_test_marker, case_task.plan, and template.landed_classes so PRs touching only integration tests drop to builds instead of failing with zero-tests (unless failsafe or explicit tests are set). Extract tests-transplant.json verdicts into setup.py template_decisions (upstreamTestDiscrimination + Transplant table in setup.render). Extend case_task.from_sources to support Gradle/POM-less modules, explicit sourceFiles/sourceModules/sourceJars, multi-release dirs, and labeled source-subset evidenceClass. Verified with jobs/test_case_task.py (28/28), jobs/test_template.py (28/28), jobs/test_setup.py (40/40), jobs/test_setup_hardening.py + llm-dlc/tools/test_architecture.py (21/21), and test_costs.py lint.",
+      "log_sha256": "9cfdf4a791cb5335356711aac29548a90821cc13220cfd5fa03a2f29284c1867"
+    }
+  ],
+  "logs": {
+    "9cfdf4a791cb5335356711aac29548a90821cc13220cfd5fa03a2f29284c1867": {
+      "url": null,
+      "bytes": 911669,
+      "lines": 602,
+      "gzip_bytes": null,
+      "cutId": "41d0fad3c8b246433969f78afb6f6c50c414776db4baa20ac7d4b8a6636060ee",
+      "stream": "a1aeeaae-fc5d-46ce-ab9a-53dcc80cc201",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

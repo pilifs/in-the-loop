@@ -50,7 +50,8 @@ REBUILD_RULE = ("the last commit of the input's own repository, on the branch na
                 "whose root POM states the version the case asks for")
 # What a profile's setting may set, and what the step does with each (jobs/case_task.py).
 SETS = {"mavenFlags": list, "gradleFlags": list, "alsoModules": list, "prepare": list, "env": dict, "gradleTmp": str, "agentPreload": str,
-        "sourceTemplate": dict, "sourceDependencies": list, "javacRelease": (str, int), "gradleProject": (str, dict)}
+        "sourceTemplate": dict, "sourceDependencies": list, "sourceFiles": list, "sourceModules": list, "sourceJars": list,
+        "javacRelease": (str, int), "gradleProject": (str, dict)}
 # Who said a thing in a profile and where it was seen: what every decision of a profile carries beside what it sets.
 SAID = ("reason", "seenAt", "judgment")
 CENTRAL = "https://repo.maven.apache.org/maven2/"
@@ -680,8 +681,10 @@ def changed_paths(mirror: Path, revisions: dict, base: str) -> list[str]:
     return [f[len(prefix):] for f in done.stdout.splitlines() if f.startswith(prefix)]
 
 
-def landed_classes(mirror: Path, revisions: dict, base: str, layout: dict | None, changed=None) -> list[str]:
-    """The landed test classes of a case, as the step will find them."""
+def landed_classes(mirror: Path, revisions: dict, base: str, layout: dict | None, changed=None,
+                   *, include_integration: bool = False, skipped_integration: list[dict] | None = None) -> list[str]:
+    """The landed test classes of a case, as the step will find them (excluding Surefire-excluded integration tests
+    unless `include_integration` is set)."""
     import case_task
     if changed is None:
         changed = changed_paths(mirror, revisions, base)
@@ -689,7 +692,29 @@ def landed_classes(mirror: Path, revisions: dict, base: str, layout: dict | None
     present = {f[len(prefix):] for f in files_at(mirror, revisions["fix"]) if f.startswith(prefix)}
     case_task.use_layout(layout)
     try:
-        return [case_task.test_class(f)[1] for f in case_task.landed(changed, present)]
+        pom_cache: dict[str, str] = {}
+        root_pom: str | None = None
+        classes: list[str] = []
+        for f in case_task.landed(changed, present):
+            module, name = case_task.test_class(f)
+            if not include_integration:
+                if root_pom is None:
+                    root_pom = show(mirror, revisions["fix"], prefix + "pom.xml") or ""
+                if module not in pom_cache:
+                    parts = [root_pom] if root_pom else []
+                    if module and module != ".":
+                        mod_pom = show(mirror, revisions["fix"], f"{prefix}{module}/pom.xml")
+                        if mod_pom:
+                            parts.append(mod_pom)
+                    pom_cache[module] = "\n".join(parts)
+                text = show(mirror, revisions["fix"], prefix + f) or ""
+                marker = case_task.integration_test_marker(f, text, pom_cache[module])
+                if marker:
+                    if skipped_integration is not None:
+                        skipped_integration.append({"module": module, "class": name, "path": f, "marker": marker})
+                    continue
+            classes.append(name)
+        return classes
     finally:
         case_task.use_layout(None)
 
@@ -1005,7 +1030,12 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
         # Keep the existing build task and its cache key for all unaffected cases.
         if modules := extra_jar_modules(changed, spec.get("runtime", False)):
             spec["jarModules"] = modules
-    runs_tests = bool(options.get("tests") or landed_classes(mirror, revisions, base, profile.get("layout"), changed))
+    skipped_it: list[dict] = []
+    found_landed = [] if options.get("tests") else landed_classes(
+        mirror, revisions, base, profile.get("layout"), changed,
+        include_integration=bool(options.get("failsafe")), skipped_integration=skipped_it,
+    )
+    runs_tests = bool(options.get("tests") or found_landed)
     if not runs_tests and options.get("defaultTests"):
         spec["tests"] = options["defaultTests"]
         runs_tests = True
@@ -1047,7 +1077,14 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
                           "spec": {"path": spec_path, "sha256": digest}, "build": f"{tool} on JDK {run_on}",
                           **({"jdkFrom": f"{ci_used['source']} (JDK {ci_used['feature']})"} if ci_used else {}),
                           **({"snapshots": snaps} if snaps else {}),
-                          **({} if runs_tests else {"tests": "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds"}),
+                          **({"skippedIntegrationTests": skipped_it} if skipped_it else {}),
+                          **({} if runs_tests else {"tests": (
+                              "none: the landing only changed integration tests excluded from unit runs ("
+                              + ", ".join(f"{r['class']} ({r['marker']})" for r in skipped_it)
+                              + "), so the task builds and is ready at the level builds"
+                              if skipped_it else
+                              "none: the landing changed no test class and the case names none, so the task builds and is ready at the level builds"
+                          )}),
                           "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
                           "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
                           "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
