@@ -2,6 +2,13 @@
 
 [Commission](../../briefs/accepted/proof-backlog-stages-2-3.md) · [Roster](proof-backlog-stages-2-3-roster.json) · [Setup handoff](proof-backlog-stages-2-3-setup.md) · [Campaign files](../../verification/experiments/proof-backlog-stages-2-3/)
 
+**Stage 2 established six previously open priority claims. Stage 3 proved seven
+of twelve landed primary properties, six with meaningful symbolic coverage.** The
+endpoint check found a JVM-confirmed violation on the fix. G01 lost its earlier
+equivalence verdict. All jobs have receipts. Eight private review stages remain pending.
+
+[Stage 2](#stage-2-checkpoint) · [Wave A](#wave-a-checkpoint) · [Wave B](#wave-b-checkpoint) · [Final scorecard](#final-scorecard) · [Retry criteria](#reopen-and-retry-criteria) · [Sources](#evidence-reused)
+
 ## Intake
 
 The [selection](../../verification/experiments/proof-backlog-stages-2-3/intake.py) found all 21 positions and 97 earlier questions or task bindings. A position can depend on several questions. The eight bounded tasks on 337 supply the historical bindings for the three induction contracts. R05 selects just the separate decoder's EOF task. Historical records and independent controls keep their own grades.
@@ -67,8 +74,8 @@ side-by-history predictions. The strict experiments below stay separate from the
 | G03 | [650](../../examples/650-reference-array-atomics/README.md) had a 14-selector proof, a wrong-array witness and a refusal. | All repeated. Selector 4 gave 12 on the mutant against 201. Weak compare-and-set still stops at bytecode 18. Leave that control open until spurious failure is modeled. |
 | G04 | [337](../../examples/337-jdk-range-fill-alias/README.md) had two all-length proofs and an unresolved extra write. | All 10 fill, 12 caller and 14 extra-write solver answers matched. The extra caller read still yielded SAT where the proof required UNSAT. This leaves induction open. The bounded mutation witnesses stand at their own bounds. A stronger justified frame would warrant reconsideration. |
 
-The [remaining jobs](../../verification/experiments/proof-backlog-stages-2-3/mirrors.manifest.json)
-run on prepared `46be4ee88251bed6e0c23ff549f67240e569cf7e`. They use the repository's ordinary
+The [numbered jobs](../../verification/experiments/proof-backlog-stages-2-3/mirrors.manifest.json)
+ran on prepared `46be4ee88251bed6e0c23ff549f67240e569cf7e`. They use the repository's ordinary
 task route with Git transport directed to the setup mirrors. The decoder control was collected in
 `80633d5141`. The seven input checks passed at the readable level. The Spring results below are from collector
 `efd72be46f`. The [supplement](../../verification/experiments/proof-backlog-stages-2-3/supplement.manifest.json)
@@ -288,3 +295,186 @@ seconds and 809.9 step CPU seconds. Largest step memory was 1,454,206,976 bytes.
 checker calls used 238.874 s, of which 232.108 s were for Guava. The proof workers' JVM
 points took 7.386 s and their model replays 3.383 s. No repeat jobs. Public comparison
 and formal proof grades remain separate. The project review receipts still await staging.
+
+## Wave B checkpoint
+
+Wave A was sealed at `24169bca0cd88311f4fa6f41d7c27ca4ecb16b4d` before the measurements
+at `d36cf16be374f5de81337b27ba3deacb65f8a45b`. The initial jobs were collected in
+`0fc5f08b1f`, `e5e6d1c3d8`, `c139eeef10`, `9c9d4c6cc8` and `416e46909a`.
+All six cases were eligible, registered, attempted and completed. **Three landed cases
+were proved.** The strict jobs used the same executable, options and guard checks as wave A.
+
+| Case and predicates | Parent | Fix | Primary seconds, parent / fix | Decisive observation or first blocker |
+| --- | --- | --- | ---: | --- |
+| [S07](../../verification/experiments/proof-backlog-stages-2-3/quantified/S07/registration.json) full, capped | Both open | Both open | 0.043 / 0.052 | `FilterReader(Reader)` in ProxyReader at 45 or the capped delegate at 9. The marked variant also stopped there. |
+| [S08](../../verification/experiments/proof-backlog-stages-2-3/quantified/S08/registration.json) double and float, max and min | Four refuted | Four established | 0.216 / 0.265 | Selector 13 gives [−0,+0] for both maxima and 10 gives [+0,−0] for both minima. Parents retain the first zero. The fixes return +0 for max and −0 for min. |
+| [S09](../../verification/experiments/proof-backlog-stages-2-3/quantified/S09/registration.json) exact double, float, zero tolerance | First two refuted, tolerance open | Three established | 0.246 / 19.664 | Five zeroes followed by an all-ones quiet NaN, start 5. Both parent exact searches give −1 instead of 5. The parent tolerance route stops at double subtraction with unspecified NaN result encoding. |
+| [S10](../../verification/experiments/proof-backlog-stages-2-3/quantified/S10/registration.json) cuts | Refuted | Established | 7.597 / 7.746 | Five NULs then DBFF DFFF, marker dot, budget 3. Parent keeps an isolated DFFF after the dot. The fix returns NUL and dot. |
+| [S11](../../verification/experiments/proof-backlog-stages-2-3/quantified/S11/registration.json) four rejected heap copies | Four open | Four open | 0.106 / 0.104 | `System.getProperty` at SystemUtil initialization line 67 blocks every overload and all four legal overlays. The wrong prediction separately stops at BufferUtil initialization in ExpandableArrayBuffer at 62. |
+| [S12](../../verification/experiments/proof-backlog-stages-2-3/quantified/S12/registration.json) print | Open | Open | 0.074 / 0.041 | The static field `ChronoUnit.MICROS` blocks print and parse. The floor-rounding control hits `Pattern.compile` in DurationStyle at 78. |
+
+**Marked window.** On both pins the JVM still gives `0/1/-1;4/4` for mark(2) with global
+limit 5. The fix prediction `0/1/-1;2/2` in [#860.3](../../examples/549-commons-bounded-reader-skip/comparison.json)
+remains contradicted. The global control with limit 3 and request 5 changed from `5/-1/5`
+to `3/-1/3`. With a capped delegate, request 3 still advances just one character but the
+fix leaves 1 and 2 readable. These are original JVM observations.
+
+**Endpoint loss.** The separate S10 endpoint requirement was formally **refuted on both
+pins**. On the fix, five NULs followed by the final pair DBFF DFFF, marker two dots and
+budget 5 give two NULs and two dots. One NUL, two dots and the complete pair fit. On the
+parent, three NULs then that pair, one dot and budget 4 give two NULs, dot and an isolated
+DFFF. Both models were replayed on both revisions, preserving code units and code-point
+readback. The [existing candidate RC-2d1cca9756](../../verification/review-candidates.md#rc-2d1cca9756)
+retains the simpler `abc😀` observation. The fix gives `ab.` although `a.😀` fits. This
+refutes a specific stronger requirement and leaves maintainer intent open.
+
+**Raw bits and signed limits.** The S08 JVM grid independently compared 84 sequences
+per method and side. Each parent method missed 7 and each fix missed 0. S09's free
+inputs are length 0–6, every signed int start and six independent raw words at each
+precision. The encoding quiets signaling NaNs before the call and is the identity on
+all allowed words. The snapshots preserved both payloads at MAX_INT. S10 maps isolated
+surrogates out of the input, leaves every legal string unchanged and checks every ordered
+split including an empty retained side. Length and budget range from 0 to 7 with either
+marker. The broader project questions stay open outside these exact predicates.
+
+The S12 JVM table tested 49 pairs per side. The independent integer oracle took the
+quotient toward zero before checking the signed range. Parent printing overflowed 28
+times, including 26 times when a representable string was required. All 21 successful
+prints parsed correctly. The fix matched all 49 expectations. Its 47 successful prints
+parsed to the truncated duration and the two overflows were at the endpoints plus
+1,000 ns outward. At −999 ns outward the minimum printed `-9223372036854775808us`
+and parsed back. At −1,000 ns the exception was during printing and its cause was null.
+No arithmetic-only or finite table result closes either quantified property.
+
+**Agrona caller correction.** The [first comparison](../../verification/experiments/proof-backlog-stages-2-3/quantified/S11/points-at-registration.json)
+inherited the old caller's compiled digest `b8d928c65290`. Its 32 observations were
+unassessed. [Revision 1](../../verification/experiments/proof-backlog-stages-2-3/retained-public-v2.manifest.json)
+at `d8efda6e0de24d4462cb4a03b6667a4502ba3f8b` binds the extended caller `09ee72427576`
+after seeing those results. It changes no prediction, provider pin, guard, or study code.
+The linked finite job matched all 32 observations, each with four class bindings. Both
+runs used the same original resolution archives. With bounds checks enabled and growth
+required, each overload rejected the bad slice. The parent capacity grew from 4 to 6
+and appended two zeros. The fix preserved all four bytes and capacity. Relative NIO
+position remained 1 with limit 3 on rejection and advanced to 3 on the legal copy.
+No formal check was repeated.
+
+Wave B completed 15 primary checks per side. Seven parent counterexamples reproduced
+and eight parent claims remained open. Eight fix proofs qualified and seven fix claims
+remained open. Both sides passed three of six positive controls and refuted three of
+six false controls. The rest were blocked. All 80 registered public histories, 24
+control points and 106 additional calls from these strict workers matched. The five
+project comparisons independently matched 70 side histories on their current attempts.
+
+The 12 jobs include one corrected comparison. They used 1,601 summed elapsed seconds,
+532.7 preparation seconds, 1,034.5 step seconds and 1,885.7 step CPU seconds. Peak step
+memory was 6,087,868,416 bytes. The 68 checker calls used 50.669 s, concrete point
+checks 13.647 s and model replays 3.470 s. The Spring public review reported CPU
+throttling under its three-CPU quota. Its comparisons still completed.
+
+## Final scorecard
+
+| Pilot gate | Result |
+| --- | --- |
+| Eligible, registered, attempted, completed | 12 of 12 at each step. All 50 primary side and deployment obligations reached terminal outcomes. |
+| Qualified landed primary decisions | **7 of 12**, above the goal of 6. S03, S04, S05, S06, S08, S09 and S10. All seven establish every required variant. |
+| Meaningful symbolic coverage | **6 of those 7**, above the goal of 3. S08 indexes a small finite table and earns no depth credit. |
+| Decisions on either side | The same seven cases. Parent failures, mutants and secondary violations add no cases. |
+| Integrity | Zero accepted JVM contradictions. All 32 pilot counterexamples replayed on both original deployments, including 16 false controls. Ten other false controls were blocked before a decision. |
+| Delivery | All 55 job receipts checked. The two Jackson project reviews were staged. The eight pilot project reviews still need private staging. |
+
+| Pilot obligation class | Registered and completed | Established | Independently refuted | Open |
+| --- | ---: | ---: | ---: | ---: |
+| Parent primary | 25 | 0 | 14 | 11 |
+| Fix primary | 25 | 15 | 0 | 10 |
+| Marked window, endpoints and parsing, both sides | 6 | 0 | 2 | 4 |
+| Legal Agrona preservation, both sides | 8 | 0 | 0 | 8 |
+| Positive controls | 26 | 16 | 0 | 10 |
+| False controls | 26 | 0 | 16 | 10 |
+
+The parent of S09 has two independently refuted variants, sufficient to refute the
+whole conjunction. Its tolerance variant remains open. Each job checked its registered deployment and method on the frozen verifier. The pilot reused
+the twelve sets of point histories, all four numbered fixtures, the signed-zero and
+NaN bit representations and the twin-cursor pattern across the IO cases. The guards
+use bounded lengths and arbitrary primitive slots, preserving the requested value
+ranges. No result demonstrates transfer to a new project.
+
+Across the campaign, 54 jobs passed and the original fingerprint attempt failed.
+All are accounted for, including four linked corrections. The 55 starts used 5,997
+summed elapsed seconds, including 3,467 s of preparation. Recorded steps used
+2,433.5 s wall and 3,392.6 CPU seconds. The two pilot waves together used 289.543 s
+of checker calls, 21.033 s on points and 6.853 s on model readbacks. Runner revisions
+are kept per receipt. The A and B runner commits were `70d6e48af863` and `f3bf34bcb732`.
+Both workers verified the original binary and reader digests. No version drift was pooled.
+Queue times in the receipts include intervals before submission for prewritten manifests.
+Agent spend and total simultaneous memory are unknown.
+
+## Reopen and retry criteria
+
+The roster's `unresolved` array gives the exact task, side, deployment, receipt job,
+execution when available and first stop. Run the [audit](../../verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py)
+with the command above, then use the position's `inspect` command for the existing job.
+The `jobs` entry provides the immutable collector revision, specification, receipt digest,
+runner, resources and paths. `priorMeasurements` retains the pre-build G01 attempt and
+`priorPublicJobs` retains the unassessed S11 attempt. Reopen these before considering
+another job. The same source, guard and bound without a new fact would repeat the stop.
+
+| First stop and smallest control | Affected pilot primary obligations, counted by side and deployment | Distinct projects | What would justify another attempt |
+| --- | ---: | ---: | --- |
+| Trailing-zero count at BitField construction, high-byte point 127 | 4, S01 | 1 | Support the long operation over its full width. |
+| TreeMap initialization, present key with value and fallback 127 | 2, S02 | 1 | Construct the empty map under real class initialization. |
+| FilterReader construction, limit 3 with request 1 | 4, S07 | 1 | Support the delegate constructor on both readers, then revisit the marked twin separately. |
+| Double subtraction with NaN, zero tolerance | 1, S09 parent | 1 | Establish a justified NaN result rule for the tolerance path without assuming a payload. |
+| System property lookup at bounds initialization, heap capacity 4 | 8, S11 | 1 | Qualify actual property values and BufferUtil startup on the exact checked JDK. Keep bounds checks enabled. |
+| ChronoUnit.MICROS read, −1,999 ns | 2, S12 | 1 | Support the constant and Pattern compilation on the full print and parse paths. |
+
+Each exact unsupported operation above recurs within one project. Initialization or
+construction prevents progress across Commons Lang, Commons Collections, Commons IO
+and Agrona. The stage 2 stops and their witnesses are documented in the individual R
+and G rows. The next decisions concern reference and constructor semantics, strict
+replay of structured values, the numbered archive launch and the induction frame.
+Those belong to the corresponding verifier, replay, numbered-target and induction
+owners. No shared fixes, assumption removal, or Stage 4 experiments were undertaken.
+
+The campaign grades come from the independent collector audit. The eight project
+assessments still await private review staging. Use the URL, fix revision and assessment
+key in each project row when staging is authorized. Preserve the original observation
+labels and candidate. Admission and landing remain with the watcher.
+
+## Evidence reused
+
+All historical paths below are relative to intake `96e43184109553ea094091d70faa9b8376dfa4d1`.
+The roster retains full pins, setup job IDs, input and receipt digests, classpaths and the
+parent questions. The comparison is between landed pins unless a release or an in-repository
+fixture is named. Test counts come from the original setup for both sides together. A dash
+means no count is claimed here. The original projects retain their build and signature limits.
+
+| Card | History | Pins or fixture | Deployment and evidence | Prior tests |
+| --- | --- | --- | --- | ---: |
+| R01 | [Jackson #1698](../../verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/review.md) | `e7acd64cc99b` → `211cf2c5d91a` | [JDK 21, spelling gate, reconstructed BOM 2.18](../../verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/original-deployment.json) | 36 |
+| R02 | [Jackson #1772, empty builder](../../verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder-registered/review.md) | `8059e7453b3b` → `7dafcba852a8` | [JDK 21, plan revision 1, reconstructed BOM 3.3](../../verification/projects/fasterxml/jackson-core/1772/8059e7453b3bb578ac48d3ea7e20d786fce2294e-7dafcba852a8d331cb9dc51dd644a05189fb06da/assessments/empty-builder-registered/original-deployment.json) | 13 |
+| R03 | [305, Spring Boot MVC](../../examples/305-spring-boot-e8de5a6d-outcome-enum-keeps-mvc-outcome-tags/README.md) | `9b8decf99c96` → `e8de5a6d95ff` | [JDK 8 source slices and original probes](../../examples/305-spring-boot-e8de5a6d-outcome-enum-keeps-mvc-outcome-tags/target.json) | — |
+| R04 | [306, Spring Core glob](../../examples/306-spring-framework-db9a10bf-pattern-match-prefix-startswith/README.md) | `83c6d1009502` → `b1280ffeaaa3` | [5.3.6 and 5.3.7 release closures](../../examples/306-spring-framework-db9a10bf-pattern-match-prefix-startswith/target.json) | — |
+| R05 | [341, separate decoder](../../examples/341-utf8-chunk-boundaries/README.md) | separate | [separate EOF task and historical partitions](../../examples/341-utf8-chunk-boundaries/target.json) | — |
+| G01 | [105, Commons Numbers](../../examples/105-commons-numbers-223-pow-of-minus-two-to-the-31/README.md) | `e7c172d2f4c7` → `8cfc04e8719d` | [Maven pair rebuilt with JDK 11](../../examples/105-commons-numbers-223-pow-of-minus-two-to-the-31/target.json) | — |
+| G02 | [375, Commons Lang decimal](../../examples/375-commons-lang-decimal-precision/README.md) | `1dd7cb14c233` → `5904c573ffac` | [captured Maven builds and original tests](../../examples/375-commons-lang-decimal-precision/target.json) | — |
+| G03 | [650, atomics](../../examples/650-reference-array-atomics/README.md) | original / redirected | [original and wrong-array mutation](../../examples/650-reference-array-atomics/target.json) | — |
+| G04 | [337, range fill](../../examples/337-jdk-range-fill-alias/README.md) | original / extra | [induction contracts and bounded controls](../../examples/337-jdk-range-fill-alias/target.json) | — |
+| S01 | [Commons Lang #1749](../../verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/review.md) | `1a7ffb62400e` → `98dc24990bf9` | [JDK 21, original JAR pair](../../verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/original-deployment.json) | 35 |
+| S02 | [Commons Collections #704](../../verification/projects/apache/commons-collections/704/b219ccbe7b95250abd3ba3143edf340b7fad1943-6171ecbb1dc89f3e2d3bae659b6364995fbc6027/review.md) | `b219ccbe7b95` → `6171ecbb1dc8` | [JDK 21, original JAR pair](../../verification/projects/apache/commons-collections/704/b219ccbe7b95250abd3ba3143edf340b7fad1943-6171ecbb1dc89f3e2d3bae659b6364995fbc6027/original-deployment.json) | 132 |
+| S03 | [Commons IO #932](../../verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/review.md) | `841736875c17` → `8b35938f9809` | [JDK 21, original JAR pair](../../verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/original-deployment.json) | 34 |
+| S04 | [541, fastutil #325](../../examples/541-fastutil-list-copy/observations.json) | `faa22ac0b26e` → `a1840bcc81f0` | [JDK 17, archive digests](../../examples/541-fastutil-list-copy/runtime.json) | — |
+| S05 | [542, Guava #8811](../../examples/542-guava-minimum-rotation/observations.json) | `efae76a11d06` → `c0a8a1edc693` | [JDK 17, JRE and Android archive digests](../../examples/542-guava-minimum-rotation/runtime.json) | — |
+| S06 | [551, fastutil #384](../../examples/551-fastutil-overwrite-cursor/observations.json) | `a3d44187dca3` → `cbf3c2ec706d` | [JDK 17, archive digests](../../examples/551-fastutil-overwrite-cursor/runtime.json) | — |
+| S07 | [549, Commons IO #860](../../examples/549-commons-bounded-reader-skip/observations.json) | `cfe19ad9dcc9` → `e806e6b59269` | [JDK 17, archive digests](../../examples/549-commons-bounded-reader-skip/runtime.json) | — |
+| S08 | [Commons Lang #1733](../../verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/review.md) | `c3e09d34864d` → `aafee70bfdfc` | [JDK 21, original JAR pair](../../verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/original-deployment.json) | 539 |
+| S09 | [Commons Lang #1718](../../verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/review.md) | `034fea0a8d8b` → `3e50a7f9cf10` | [JDK 21, original JAR pair](../../verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/original-deployment.json) | 716 |
+| S10 | [Commons Lang #1758](../../verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/review.md) | `e0394dccff43` → `4c83821cf01b` | [JDK 21, original JAR pair](../../verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/original-deployment.json) | 17 |
+| S11 | [Agrona #385, backlog-13-v1](../../verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/review.md) | `d001aad20e49` → `35faefdf1305` | [JDK 25, resolution JARs only](../../verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/original-deployment.json) | 14 |
+| S12 | [Spring Boot #52557](../../verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/review.md) | `7c1bef5e4d7d` → `9ef5b48b9a07` | [JDK 25, module with 33 dependencies per side](../../verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/original-deployment.json) | 79 |
+
+The three Commons Lang comparisons in wave B use six distinct JAR digests despite their
+common snapshot name. The four numbered pilot comparisons reuse 15 checked archives.
+Their JDK and artifact checks cannot recover build provenance. The three archive-bound
+project controls in A and the five in B use the historical routing and roles. S11's
+[retained selection](../../verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/retained.json)
+binds the two resolution outputs. Both later builds changed UnsafeApi.

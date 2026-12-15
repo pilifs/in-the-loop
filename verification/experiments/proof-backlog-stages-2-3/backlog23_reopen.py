@@ -424,6 +424,9 @@ def counts(positions, group):
         for side in SIDES:
             cases[side] = [c for c in inventory if decided(c,side)]
         cases["either"] = sorted(set(cases["parent"] + cases["fix"]))
+        # S08 quantifies a table selector. Its formal decisions count only toward breadth.
+        cases["symbolicFix"] = [c for c in cases["fix"] if c != "S08" and
+                                all(x["status"]=="established" for x in claims(c) if x["side"]=="fix")]
     else:
         cases["decided"] = [c for c in inventory if claims(c) and all(
             x["status"] in (*DECIDED,"reused refutation") for x in claims(c))]
@@ -534,6 +537,17 @@ def public_controls(index, work):
             measurement = p["measurement"]
             receipt = index["jobs"][measurement["job"]]
             summary = read(work/receipt["path"]/"outputs"/measurement["summary"])
+            runtime = read(path.with_name("runtime.json"))
+            check(observed["inputs"]["caller/PublicCaller.java"] == digest(comparison.parent/"caller/PublicCaller.java"),path)
+            for side in SIDES:
+                sequence = runtime["deployments"]["pins"]["classpath"][side]
+                check([runtime["sha256"][entry] for entry in sequence] ==
+                      [entry["sha256"] for entry in summary["deployments"]["pins"][side]["classpath"]],path)
+            prepared = {q["id"]:q["preparedClasses"] for q in questions if q.get("preparedClasses")}
+            for row in observations:
+                if row["id"] in prepared and not row.get("bindingBlocker"):
+                    check({k:v["sha256"] for k,v in row["classBindings"].items()} ==
+                          prepared[row["id"]][row["side"]], path)
             for (k,s),v in actual.items():
                 points = summary["deployments"]["pins"][s]["points"]
                 point, = [q for q in points if q["id"]==k]
@@ -651,6 +665,12 @@ def verify(index, work):
     check(totals==index["totals"], "scorecard mismatch")
     check(costs(index["jobs"]) == index["costs"], "resource totals mismatch")
     check(blockers(index["positions"]) == index["unresolved"], "blocker list mismatch")
+    if "waveB" in index.get("checkpoints",{}):
+        check(not index["outstanding"] and all(p.get("measurement") for p in by_card.values()), "unfinished campaign")
+        for p in by_card.values():
+            if p.get("publicJob"):
+                result = index["jobs"][p["publicJob"]]
+                check(result.get("histories") and not result.get("unassessed") and not result["mismatches"],p["id"])
     return totals
 
 

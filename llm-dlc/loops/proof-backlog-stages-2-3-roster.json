@@ -7658,7 +7658,212 @@
       },
       "method": "New quantified child. The original histories keep their earlier grades.",
       "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
-      "manifest": "verification/experiments/proof-backlog-stages-2-3/wave-b.manifest.json"
+      "manifest": "verification/experiments/proof-backlog-stages-2-3/wave-b.manifest.json",
+      "measurement": {
+        "job": "20261215-100843-backlog-23-wave-b-s07-8465b0ff",
+        "summary": "verification/experiments/proof-backlog-stages-2-3/runs/S07/summary.json",
+        "sha256": "25192241ab58d6a4512c60b26cd362bf383e458e10ec37fa67537d4a900d7de7",
+        "firstBlocker": null,
+        "obligations": [
+          {
+            "id": "full",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+            "checkerSeconds": 0.022,
+            "evidence": "246308e118435a442237bf7943f0b6b1636877594dd296d7cc2edc61075a10fa",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "capped",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+            "checkerSeconds": 0.021,
+            "evidence": "09590192c248fd1d1c4e5987f1abf4f0aacda553ac142f668639c39ed84e6248",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "marked",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "secondary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+            "checkerSeconds": 0.021,
+            "evidence": "115d100d946e188c39c6c0f92579593309af2b6f61557a902dcf623eb9374948",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "control",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "positive",
+            "control": true,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+            "checkerSeconds": 0.021,
+            "evidence": "9373b8c3eee935fc8c680061e74859c0ff7c05c23ff836d0dcfcfe722d95ade6",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "wrong",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "negative",
+            "control": true,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+            "checkerSeconds": 0.031,
+            "evidence": "34f08fb9bfb509a66fc3b5c306115b3b787653a8528f506273f6eae29dc35135",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "full",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+            "checkerSeconds": 0.031,
+            "evidence": "b6eb61bae3bd0232e068b3967326e3dc8adeadcefa2522d85e7b2da5cacd4a27",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "capped",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+            "checkerSeconds": 0.021,
+            "evidence": "dc1c803366ba99ee3729d7c266b4b96dabf2c54cdd6e9c86cc177136069c5b81",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "marked",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "secondary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+            "checkerSeconds": 0.031,
+            "evidence": "c4d5c634ada2603e128b5ab0a1a5a9f112a7f047297953bb8d27c745edc7b28e",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "control",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "positive",
+            "control": true,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+            "checkerSeconds": 0.021,
+            "evidence": "95d3455c9be103b2b6a1222ab4ec44ddbf7ca4f5652e9a185c3152f8eff118da",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "wrong",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "negative",
+            "control": true,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+            "checkerSeconds": 0.031,
+            "evidence": "6ff243f07d0ede542596227a25752d1554ddd1c3c22cdd54f257181d5171386a",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          }
+        ],
+        "points": {
+          "pins/parent": {
+            "seconds": 0.6508,
+            "total": 7,
+            "missed": [],
+            "boundaries": 6,
+            "exceptions": []
+          },
+          "pins/fix": {
+            "seconds": 0.5979,
+            "total": 7,
+            "missed": [],
+            "boundaries": 6,
+            "exceptions": []
+          }
+        }
+      },
+      "inspect": "python3 jobs/pipeline.py view 20261215-100843-backlog-23-wave-b-s07-8465b0ff"
     },
     {
       "id": "S08",
@@ -7966,7 +8171,321 @@
       },
       "method": "New quantified child. The original histories keep their earlier grades.",
       "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
-      "manifest": "verification/experiments/proof-backlog-stages-2-3/wave-b.manifest.json"
+      "manifest": "verification/experiments/proof-backlog-stages-2-3/wave-b.manifest.json",
+      "publicJob": "20261215-095517-pr-commons-lang-1733-review-4e7be5d7",
+      "measurement": {
+        "job": "20261215-100843-backlog-23-wave-b-s08-5ac8633e",
+        "summary": "verification/experiments/proof-backlog-stages-2-3/runs/S08/summary.json",
+        "sha256": "511e3cabceb95f11064f01c97b06a054ec2e72882a2d77637a73d891ca575879",
+        "firstBlocker": null,
+        "obligations": [
+          {
+            "id": "maxD",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 0.053,
+            "evidence": "aa49e1b36fe5032f01aef71a864faba97a4d8b11a7dd65b05ef8f9978923edc2",
+            "model": [
+              13
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "true"
+              }
+            },
+            "replaySeconds": 0.2267,
+            "observations": {
+              "parent": "selector=13 double=8000000000000000/8000000000000000 float=80000000/80000000",
+              "fix": "selector=13 double=0000000000000000/8000000000000000 float=00000000/80000000"
+            }
+          },
+          {
+            "id": "minD",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 0.061,
+            "evidence": "e2f98b41b6f616d49519e1aec5c5b5378acc805330576646537d18f810413378",
+            "model": [
+              10
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "true"
+              }
+            },
+            "replaySeconds": 0.2166,
+            "observations": {
+              "parent": "selector=10 double=0000000000000000/0000000000000000 float=00000000/00000000",
+              "fix": "selector=10 double=0000000000000000/8000000000000000 float=00000000/80000000"
+            }
+          },
+          {
+            "id": "maxF",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 0.051,
+            "evidence": "e1b6107b72864ffac5ae71eed963b0b75d18419b17d8f36c13c03342a4b0b360",
+            "model": [
+              13
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "true"
+              }
+            },
+            "replaySeconds": 0.2122,
+            "observations": {
+              "parent": "selector=13 double=8000000000000000/8000000000000000 float=80000000/80000000",
+              "fix": "selector=13 double=0000000000000000/8000000000000000 float=00000000/80000000"
+            }
+          },
+          {
+            "id": "minF",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 0.051,
+            "evidence": "9bbf80e2d26a4e96ee5842e642e1dc9bce919f5e872ee4fffa4942d396160dab",
+            "model": [
+              10
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "true"
+              }
+            },
+            "replaySeconds": 0.238,
+            "observations": {
+              "parent": "selector=10 double=0000000000000000/0000000000000000 float=00000000/00000000",
+              "fix": "selector=10 double=0000000000000000/8000000000000000 float=00000000/80000000"
+            }
+          },
+          {
+            "id": "control",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "positive",
+            "control": true,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "established",
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 0.031,
+            "evidence": "d65cae8c9436bcffceee98bdddc0d634cdf7a6f92836be4826f648be910f6afc",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "wrong",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "negative",
+            "control": true,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 0.031,
+            "evidence": "62aadb3d4081f2b0dcbc839a840bb7c77cbf3d83c00ef9f577e974a5b7d46eaf",
+            "model": [
+              13
+            ],
+            "replayed": {
+              "parent": {
+                "return": "true"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "replaySeconds": 0.2364,
+            "observations": {
+              "parent": "selector=13 double=8000000000000000/8000000000000000 float=80000000/80000000",
+              "fix": "selector=13 double=0000000000000000/8000000000000000 float=00000000/80000000"
+            }
+          },
+          {
+            "id": "maxD",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "established",
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 0.051,
+            "evidence": "d9d68842d2368e53bd26f55f11eeb815f74b3e9531395c1dd788b32911fc0a3c",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "minD",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "established",
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 0.061,
+            "evidence": "2950429c410dc1f836f8cf543de18f1cb441d49bf269645c1b5e0f644a3d0cad",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "maxF",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "established",
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 0.071,
+            "evidence": "9c580da1d7b4855fe17c0256d92e38e3fce7eec302a8f64ded3583377568183b",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "minF",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "established",
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 0.082,
+            "evidence": "aad12811b491019af06a178ae62c54386f1120d3a4bcc83bb58df6296458e1fc",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "control",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "positive",
+            "control": true,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "established",
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 0.031,
+            "evidence": "f9d8f7fb302259bec88e07a04851f77b9914592c707d4e51a941f2c70414bf80",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "wrong",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "negative",
+            "control": true,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 0.031,
+            "evidence": "98a1068b96e0aa72fc036727b47649ce9a862ebab3b49123385002d4e1f8026e",
+            "model": [
+              13
+            ],
+            "replayed": {
+              "parent": {
+                "return": "true"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "replaySeconds": 0.2253,
+            "observations": {
+              "parent": "selector=13 double=8000000000000000/8000000000000000 float=80000000/80000000",
+              "fix": "selector=13 double=0000000000000000/8000000000000000 float=00000000/80000000"
+            }
+          }
+        ],
+        "points": {
+          "pins/parent": {
+            "seconds": 1.0869,
+            "total": 6,
+            "missed": [],
+            "boundaries": 12,
+            "exceptions": []
+          },
+          "pins/fix": {
+            "seconds": 1.0585,
+            "total": 6,
+            "missed": [],
+            "boundaries": 12,
+            "exceptions": []
+          }
+        }
+      },
+      "inspect": "python3 jobs/pipeline.py view 20261215-100843-backlog-23-wave-b-s08-5ac8633e"
     },
     {
       "id": "S09",
@@ -8252,7 +8771,275 @@
       },
       "method": "New quantified child. The original histories keep their earlier grades.",
       "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
-      "manifest": "verification/experiments/proof-backlog-stages-2-3/wave-b.manifest.json"
+      "manifest": "verification/experiments/proof-backlog-stages-2-3/wave-b.manifest.json",
+      "publicJob": "20261215-095517-pr-commons-lang-1718-review-e01095bd",
+      "measurement": {
+        "job": "20261215-100843-backlog-23-wave-b-s09-36e2212a",
+        "summary": "verification/experiments/proof-backlog-stages-2-3/runs/S09/summary.json",
+        "sha256": "1ba2aba6f9ede9638258d220c5fa2903959e2be5bad4e01f879d7853eb1f201d",
+        "firstBlocker": null,
+        "obligations": [
+          {
+            "id": "exact",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 0.103,
+            "evidence": "d266b8049dca446c4dbfa02c0761df07cba01360a23c139dae608b2bb796a947",
+            "model": [
+              6,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -1
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "true"
+              }
+            },
+            "replaySeconds": 0.236,
+            "observations": {
+              "parent": "-1 bitsAfter= 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 ffffffffffffffff",
+              "fix": "5 bitsAfter= 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 ffffffffffffffff"
+            }
+          },
+          {
+            "id": "floats",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 0.122,
+            "evidence": "12c714af4b2dcbb4d55a78c08943d8acac0b3dbfdccfd0ea9f406c34f2531d80",
+            "model": [
+              6,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -1
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "true"
+              }
+            },
+            "replaySeconds": 0.2136,
+            "observations": {
+              "parent": "-1 bitsAfter= 00000000 00000000 00000000 00000000 00000000 ffffffff",
+              "fix": "5 bitsAfter= 00000000 00000000 00000000 00000000 00000000 ffffffff"
+            }
+          },
+          {
+            "id": "tolerance",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "outside the fragment: Double Sub with an unspecified NaN result encoding",
+            "checkerSeconds": 0.021,
+            "evidence": "44b19cb39c7b8a902c0a1dc0d0aace3acbca62186b092c1f44cbcbfe4497f86e",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "control",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "positive",
+            "control": true,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "established",
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 0.021,
+            "evidence": "be0ac7d5d77def1202f1fc7974fa0b2b2e151293553f6404fd5b22cae9b5d1a8",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "wrong",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "negative",
+            "control": true,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 0.021,
+            "evidence": "16a32512682c1e6245a77ab51afb3c00cbff6165c0cfd2a1cb29d1e663a6ed10",
+            "model": [
+              2147483647
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "replaySeconds": 0.2005,
+            "observations": {
+              "parent": "-1 bitsAfter= 7ff8000000000001 fff8000000000002",
+              "fix": "1 bitsAfter= 7ff8000000000001 fff8000000000002"
+            }
+          },
+          {
+            "id": "exact",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "established",
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 7.504,
+            "evidence": "538b795eb0be2303feee41613439488cc29b90f8f91d6440947d7df74c7d4601",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "floats",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "established",
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 4.766,
+            "evidence": "bdd76b6880d696da15c324955fe642bac2eeeceea271210365cc33c2b6f753d7",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "tolerance",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "established",
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 7.394,
+            "evidence": "b49460e45bd6a2b6daaea3a90170b99365c814650f64380369932be5e9164583",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "control",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "positive",
+            "control": true,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "established",
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 0.021,
+            "evidence": "fb7bb3e5abe588571402ec05dca38d9fb3f09517d189d4d4c3a03761652518b5",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "wrong",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "negative",
+            "control": true,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 0.021,
+            "evidence": "c64ce0d341a4df36c2481f42ebfc1513e8e3c9d723c4bc939de2db9b3dd8eafd",
+            "model": [
+              2147483647
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "replaySeconds": 0.2155,
+            "observations": {
+              "parent": "-1 bitsAfter= 7ff8000000000001 fff8000000000002",
+              "fix": "1 bitsAfter= 7ff8000000000001 fff8000000000002"
+            }
+          }
+        ],
+        "points": {
+          "pins/parent": {
+            "seconds": 0.9958,
+            "total": 7,
+            "missed": [],
+            "boundaries": 9,
+            "exceptions": []
+          },
+          "pins/fix": {
+            "seconds": 0.8814,
+            "total": 7,
+            "missed": [],
+            "boundaries": 9,
+            "exceptions": []
+          }
+        }
+      },
+      "inspect": "python3 jobs/pipeline.py view 20261215-100843-backlog-23-wave-b-s09-36e2212a"
     },
     {
       "id": "S10",
@@ -8580,7 +9367,264 @@
       },
       "method": "New quantified child. The original histories keep their earlier grades.",
       "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
-      "manifest": "verification/experiments/proof-backlog-stages-2-3/wave-b.manifest.json"
+      "manifest": "verification/experiments/proof-backlog-stages-2-3/wave-b.manifest.json",
+      "publicJob": "20261215-095518-pr-commons-lang-1758-review-c1e6faf2",
+      "measurement": {
+        "job": "20261215-100843-backlog-23-wave-b-s10-bb3face1",
+        "summary": "verification/experiments/proof-backlog-stages-2-3/runs/S10/summary.json",
+        "sha256": "e55560e8cc6f047078aead53fe8cd25c7e065a8e9aa30ed0c059f83db6b0e479",
+        "firstBlocker": null,
+        "obligations": [
+          {
+            "id": "cuts",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 7.597,
+            "evidence": "e316d9aaa37ab7b552bc51e307e8f1168fd129d7c91d2be307f7e7b1f29dad4b",
+            "model": [
+              7,
+              1,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -9217,
+              -8193
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "true"
+              }
+            },
+            "replaySeconds": 0.2485,
+            "observations": {
+              "parent": "[0, 0, 0, 0, 0, 56319, 57343] -> [0, 46, 57343] codePoints=[0, 46, 57343]",
+              "fix": "[0, 0, 0, 0, 0, 56319, 57343] -> [0, 46] codePoints=[0, 46]"
+            }
+          },
+          {
+            "id": "both",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "secondary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 7.076,
+            "evidence": "528ea40b6535a104e3078d7b5f653867f2dd4972e26ef9e2d650739b70605fd1",
+            "model": [
+              5,
+              1,
+              4,
+              0,
+              0,
+              0,
+              -9217,
+              -8193,
+              0,
+              0
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "replaySeconds": 0.254,
+            "observations": {
+              "parent": "[0, 0, 0, 56319, 57343] -> [0, 0, 46, 57343] codePoints=[0, 0, 46, 57343]",
+              "fix": "[0, 0, 0, 56319, 57343] -> [0, 0, 46] codePoints=[0, 0, 46]"
+            }
+          },
+          {
+            "id": "control",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "positive",
+            "control": true,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "established",
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 0.031,
+            "evidence": "3b6cbaf01834b7ec69672630101e4f430f77cfa8e174990d62af9444fc8eaad4",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "wrong",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "negative",
+            "control": true,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 0.041,
+            "evidence": "8a8bb8ea6607520e8a8b09a22c5f3284d04e753bb67427e42d2b45faca1bfe08",
+            "model": [
+              4
+            ],
+            "replayed": {
+              "parent": {
+                "return": "true"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "replaySeconds": 0.2526,
+            "observations": {
+              "parent": "[97, 55357, 56832, 98, 99] -> [97, 55357, 46, 99] codePoints=[97, 55357, 46, 99]",
+              "fix": "[97, 55357, 56832, 98, 99] -> [97, 46, 99] codePoints=[97, 46, 99]"
+            }
+          },
+          {
+            "id": "cuts",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "established",
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 7.746,
+            "evidence": "a47896aeba8ca261ef8b9cd57ba75f7db6ee88d5371b7f9e3f7dea59f0c39a13",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "both",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "secondary",
+            "control": false,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 6.393,
+            "evidence": "7573464dafe709461101d69c8d44dc58b640dadd0370f4367da71441a5b364d8",
+            "model": [
+              7,
+              2,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              -9217,
+              -8193
+            ],
+            "replayed": {
+              "parent": {
+                "return": "false"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "replaySeconds": 0.2558,
+            "observations": {
+              "parent": "[0, 0, 0, 0, 0, 56319, 57343] -> [0, 0, 46, 46, 57343] codePoints=[0, 0, 46, 46, 57343]",
+              "fix": "[0, 0, 0, 0, 0, 56319, 57343] -> [0, 0, 46, 46] codePoints=[0, 0, 46, 46]"
+            }
+          },
+          {
+            "id": "control",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "positive",
+            "control": true,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "established",
+            "status": "established",
+            "firstBlocker": null,
+            "checkerSeconds": 0.021,
+            "evidence": "a3c6b39de8f357619a31e7a943b6584a3aea59211ab188eb4e4c7eb280b6751d",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "wrong",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "negative",
+            "control": true,
+            "controlsPassed": true,
+            "attempted": true,
+            "candidate": "refuted",
+            "status": "refuted",
+            "firstBlocker": null,
+            "checkerSeconds": 0.031,
+            "evidence": "e475969d48d901cb1c56ae7a2a98c8c0e2c19ec94a6a79f79ef1a2afd8c01c9f",
+            "model": [
+              4
+            ],
+            "replayed": {
+              "parent": {
+                "return": "true"
+              },
+              "fix": {
+                "return": "false"
+              }
+            },
+            "replaySeconds": 0.2386,
+            "observations": {
+              "parent": "[97, 55357, 56832, 98, 99] -> [97, 55357, 46, 99] codePoints=[97, 55357, 46, 99]",
+              "fix": "[97, 55357, 56832, 98, 99] -> [97, 46, 99] codePoints=[97, 46, 99]"
+            }
+          }
+        ],
+        "points": {
+          "pins/parent": {
+            "seconds": 0.7579,
+            "total": 7,
+            "missed": [],
+            "boundaries": 4,
+            "exceptions": []
+          },
+          "pins/fix": {
+            "seconds": 0.7928,
+            "total": 7,
+            "missed": [],
+            "boundaries": 4,
+            "exceptions": []
+          }
+        }
+      },
+      "inspect": "python3 jobs/pipeline.py view 20261215-100843-backlog-23-wave-b-s10-bb3face1"
     },
     {
       "id": "S11",
@@ -8964,7 +10008,396 @@
       },
       "method": "New quantified child. The original histories keep their earlier grades.",
       "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
-      "manifest": "verification/experiments/proof-backlog-stages-2-3/wave-b.manifest.json"
+      "manifest": "verification/experiments/proof-backlog-stages-2-3/wave-b.manifest.json",
+      "publicJob": "20261215-095519-pr-agrona-385-99503f-review-56301ecc",
+      "priorPublicJobs": [
+        "20261215-095519-pr-agrona-385-99503f-review-dedde2d1"
+      ],
+      "measurement": {
+        "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+        "summary": "verification/experiments/proof-backlog-stages-2-3/runs/S11/summary.json",
+        "sha256": "4aef36384625c444f4030c28914c428ee4861f60a6497a9622c3d894054da9c3",
+        "firstBlocker": null,
+        "obligations": [
+          {
+            "id": "array-reject",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.033,
+            "evidence": "a42e2ac94226a330309a45d3dc53c443486f63f843cb2adcfcf2cebd882218a0",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "relative-reject",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.021,
+            "evidence": "3b6915aa6292211d516f8fef8fc535dc12aed320e15e530024edac74be461ae4",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "absolute-reject",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.021,
+            "evidence": "397f3117578c8e2eb951b79b24a4ef84f61fc679f93ba484d5ce1a976717dea6",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "agrona-reject",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.031,
+            "evidence": "d56e8158bd565dc487d3fb5f38ad6295b6f297c6b9bb5ef045346765cb56b574",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "array-valid",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "preservation",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.031,
+            "evidence": "68a459f3ed9c8c38f50dd03d572736c41e4a058e9369dca458a1a804f52c2e60",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "relative-valid",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "preservation",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.031,
+            "evidence": "93acb30597ba1ecb0d2fe5c85171f5a98edd9a7300378ada879b22ee9447c207",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "absolute-valid",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "preservation",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.031,
+            "evidence": "3d362b076d14b30645a67b5adf1bb66a539033b96820577a6411d3ee943aaad6",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "agrona-valid",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "preservation",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.021,
+            "evidence": "5379425108b0fdc2fa6507fe9b6b5038d7abe917059349e9195dfbba7d89eb3d",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "control",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "positive",
+            "control": true,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.031,
+            "evidence": "545895a4e5d4798f66fe7154694fae1aec5a5a0cf8ec52ec82b59c1f4c280f52",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "wrong",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "negative",
+            "control": true,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.agrona.BufferUtil.<clinit>()V (org.agrona.BufferUtil.<clinit>() at org.agrona.ExpandableArrayBuffer.<init>:62). With --gaps assume it assumes instead that org.agrona.BufferUtil.<clinit>() has run already, and threw nothing, and the verdict names the assumption",
+            "checkerSeconds": 0.021,
+            "evidence": "fbbb0cc8f23eacfe38cc78e10774d157c896a2c4bfdb6d78a66e15a10e48bdd1",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "array-reject",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.031,
+            "evidence": "87970b2adf906ef14dad252723ffc553d22d7d2c44e52e3cfa7fd0df572b781d",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "relative-reject",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.021,
+            "evidence": "c8b782399abc53879bb801565777c4263d2ddc1af0af3dc30ef6456fbe8fb765",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "absolute-reject",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.031,
+            "evidence": "391d97a8a7b1a67c0fdbf9fe52724a6015d20832b87364e1ecd3ad368f7e6cde",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "agrona-reject",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.021,
+            "evidence": "e23d4c8f091638b0bc6476d2b6de092ebb0427b16f99792cea7e0e694e2d08a5",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "array-valid",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "preservation",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.021,
+            "evidence": "15501f1db8ac51917817082db50cf7bb3b44bfefc7b04fdaf782eca073e29f48",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "relative-valid",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "preservation",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.031,
+            "evidence": "18a5d44e968795456d2abc19e1d41b0da44f99c671297a27edf3273f7c728f27",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "absolute-valid",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "preservation",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.021,
+            "evidence": "29067a55192022ad488356c06926b645ca39ef020f74143113474e22fefbdcbd",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "agrona-valid",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "preservation",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.021,
+            "evidence": "16b1933073a3e435642d90613a9691f4852197cbff5134b7fa826f1cf3b14b5b",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "control",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "positive",
+            "control": true,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.021,
+            "evidence": "c0916ef95b4de3c457e715b81a3ea6b99d45bb01079be8d8c1ea89bd94021c1c",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "wrong",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "negative",
+            "control": true,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.agrona.BufferUtil.<clinit>()V (org.agrona.BufferUtil.<clinit>() at org.agrona.ExpandableArrayBuffer.<init>:62). With --gaps assume it assumes instead that org.agrona.BufferUtil.<clinit>() has run already, and threw nothing, and the verdict names the assumption",
+            "checkerSeconds": 0.031,
+            "evidence": "42a574328bb86393414876b736ff25f9e3d2f0104879bd7662642431575a5dc0",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          }
+        ],
+        "points": {
+          "pins/parent": {
+            "seconds": 2.5373,
+            "total": 18,
+            "missed": [],
+            "boundaries": 12,
+            "exceptions": []
+          },
+          "pins/fix": {
+            "seconds": 2.088,
+            "total": 18,
+            "missed": [],
+            "boundaries": 12,
+            "exceptions": []
+          }
+        }
+      },
+      "inspect": "python3 jobs/pipeline.py view 20261215-100843-backlog-23-wave-b-s11-7d770423"
     },
     {
       "id": "S12",
@@ -9212,7 +10645,177 @@
       },
       "method": "New quantified child. The original histories keep their earlier grades.",
       "reopen": "python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
-      "manifest": "verification/experiments/proof-backlog-stages-2-3/wave-b.manifest.json"
+      "manifest": "verification/experiments/proof-backlog-stages-2-3/wave-b.manifest.json",
+      "publicJob": "20261215-095519-pr-spring-boot-52557-review-406da010",
+      "measurement": {
+        "job": "20261215-100843-backlog-23-wave-b-s12-d05616de",
+        "summary": "verification/experiments/proof-backlog-stages-2-3/runs/S12/summary.json",
+        "sha256": "453ba7dae55460bd1dcfd49105fdaddc01523de853462c63418f3cb669081385",
+        "firstBlocker": null,
+        "obligations": [
+          {
+            "id": "print",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
+            "checkerSeconds": 0.074,
+            "evidence": "3c57f3161b80d7bb04ebf842d4c689bfb7dc8dc9977b027ccd6876ee8ea2f5da",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "parse",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "secondary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
+            "checkerSeconds": 0.041,
+            "evidence": "4ddce03026076845f2b6af6bc13b0bd5ebb401137aa31b270eeeb676230e7649",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "control",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "positive",
+            "control": true,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
+            "checkerSeconds": 0.041,
+            "evidence": "1f54433e0d5facd11ad869e0b5c7e33534cb794fa7198c91ba317c3595319be1",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "wrong",
+            "side": "parent",
+            "deployment": "pins",
+            "role": "negative",
+            "control": true,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.springframework.boot.convert.DurationStyle.<init>:78). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.041,
+            "evidence": "e778f14009b42c54bec7a81f1920e96858257ea22136b924d6b560449e9c4fde",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "print",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "primary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
+            "checkerSeconds": 0.041,
+            "evidence": "3d2b0c8c4ff426acef8916ad40943bac044c0fae713133f98a7c44115e52e69d",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "parse",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "secondary",
+            "control": false,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
+            "checkerSeconds": 0.041,
+            "evidence": "ed1e80b03bbdfd52cb15b99e5f1ce6b2aa119fae35c937434ce49cab53972d80",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "control",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "positive",
+            "control": true,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
+            "checkerSeconds": 0.041,
+            "evidence": "8beb0399ba8b5bde69337d51145dbc62c742d1d3692f52967d4f3366020c01d1",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          },
+          {
+            "id": "wrong",
+            "side": "fix",
+            "deployment": "pins",
+            "role": "negative",
+            "control": true,
+            "controlsPassed": false,
+            "attempted": true,
+            "candidate": null,
+            "status": "unresolved",
+            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.springframework.boot.convert.DurationStyle.<init>:78). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+            "checkerSeconds": 0.041,
+            "evidence": "571e3dbca2bde60c763f5da462802f98dd6903f7bad7f1f9da7fd9ed481ff618",
+            "model": null,
+            "replayed": null,
+            "replaySeconds": null,
+            "observations": null
+          }
+        ],
+        "points": {
+          "pins/parent": {
+            "seconds": 0.9937,
+            "total": 7,
+            "missed": [],
+            "boundaries": 10,
+            "exceptions": []
+          },
+          "pins/fix": {
+            "seconds": 1.2061,
+            "total": 7,
+            "missed": [],
+            "boundaries": 10,
+            "exceptions": []
+          }
+        }
+      },
+      "inspect": "python3 jobs/pipeline.py view 20261215-100843-backlog-23-wave-b-s12-d05616de"
     }
   ],
   "frozen": "3527a6733445e4f6c62f1bf5de8f728e0b881b6b",
@@ -10529,6 +12132,321 @@
       "mismatches": [],
       "wave": "A"
     },
+    "20261215-095517-pr-commons-lang-1733-review-4e7be5d7": {
+      "job": "20261215-095517-pr-commons-lang-1733-review-4e7be5d7",
+      "canonicalCommit": "e5e6d1c3d8fbc6cf745a28733fa9ade7cfdf52a1",
+      "receiptSha256": "02c5c4334d314758c712e42442db94bfbdbba55708ea04a74b37e4603ae957e3",
+      "path": "verification/results/2026/12/15/20261215-095517-pr-commons-lang-1733-review-4e7be5d7",
+      "batch": "pr-commons-lang-1733-618d42f0eb38-proof",
+      "row": "review",
+      "source": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-095517-pr-commons-lang-1733-review-4e7be5d7.json",
+      "limits": {
+        "cpus": 3.0,
+        "memoryLimitBytes": 9663676416,
+        "timeoutSeconds": 2400.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 124.0,
+      "preparation": 47.1,
+      "steps": {
+        "peakMemoryBytes": 1407451136,
+        "wallSeconds": 69.4,
+        "cpuSeconds": 103.2,
+        "memoryOfEstimate": 0.22,
+        "durationOfEstimate": 0.12
+      },
+      "attention": [],
+      "start": "2026-12-15T14:38:11+00:00",
+      "end": "2026-12-15T14:40:15+00:00",
+      "specSha256": "650578b479064ab60edc32cde81450b80d8a8d5d14a746e87d14297f62678dcd",
+      "queueSeconds": 16973.5,
+      "readiness": [
+        "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874"
+      ],
+      "outputs": {
+        "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1/runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/execution.json": "9d537faa787e2262d98d199111daf4409426503382bb6b534d5c013ed914ea1d",
+        "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1/runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json": "47d19dac98caed10f69932a0915ef2d6ca905dc0b13fa88634730eb29e4f3a0a"
+      },
+      "histories": 8,
+      "mismatches": [],
+      "wave": "B"
+    },
+    "20261215-095517-pr-commons-lang-1718-review-e01095bd": {
+      "job": "20261215-095517-pr-commons-lang-1718-review-e01095bd",
+      "canonicalCommit": "e5e6d1c3d8fbc6cf745a28733fa9ade7cfdf52a1",
+      "receiptSha256": "c04b3d987e979734344ce92d3a011b4ec5fa225a563dadb2e71cee94b3c5d1b7",
+      "path": "verification/results/2026/12/15/20261215-095517-pr-commons-lang-1718-review-e01095bd",
+      "batch": "pr-commons-lang-1718-3c0a77227fda-proof",
+      "row": "review",
+      "source": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-095517-pr-commons-lang-1718-review-e01095bd.json",
+      "limits": {
+        "cpus": 3.0,
+        "memoryLimitBytes": 9663676416,
+        "timeoutSeconds": 2400.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 128.0,
+      "preparation": 49.2,
+      "steps": {
+        "peakMemoryBytes": 1248100352,
+        "wallSeconds": 71.1,
+        "cpuSeconds": 107.7,
+        "memoryOfEstimate": 0.19,
+        "durationOfEstimate": 0.12
+      },
+      "attention": [],
+      "start": "2026-12-15T14:38:11+00:00",
+      "end": "2026-12-15T14:40:19+00:00",
+      "specSha256": "fdbed075bd25fe0f4371dc7a4189b8020f0abb269845d2ec99a04e14cfa775bf",
+      "queueSeconds": 16973.1,
+      "readiness": [
+        "d620cb9ff0bae704df84c1e90d03be7fa557317031f9365ef0e0d0d845015b96"
+      ],
+      "outputs": {
+        "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1/runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/execution.json": "eefaed5dd8139dafb20ee872fe563514eafaf055873fafa11de6602701c7e914",
+        "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1/runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json": "cd99393bfa93941b5adab1cdf0fbb3658affd70c322195fd8ceeeadafa59e7e4"
+      },
+      "histories": 10,
+      "mismatches": [],
+      "wave": "B"
+    },
+    "20261215-095518-pr-commons-lang-1758-review-c1e6faf2": {
+      "job": "20261215-095518-pr-commons-lang-1758-review-c1e6faf2",
+      "canonicalCommit": "e5e6d1c3d8fbc6cf745a28733fa9ade7cfdf52a1",
+      "receiptSha256": "1b2e40f53b579aaaacd45555db4e72c88f179c539a198c70fe5b29d242d69f76",
+      "path": "verification/results/2026/12/15/20261215-095518-pr-commons-lang-1758-review-c1e6faf2",
+      "batch": "pr-commons-lang-1758-a48a3f347b96-proof",
+      "row": "review",
+      "source": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-095518-pr-commons-lang-1758-review-c1e6faf2.json",
+      "limits": {
+        "cpus": 3.0,
+        "memoryLimitBytes": 9663676416,
+        "timeoutSeconds": 2400.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 131.0,
+      "preparation": 53.9,
+      "steps": {
+        "peakMemoryBytes": 1207824384,
+        "wallSeconds": 69.1,
+        "cpuSeconds": 104.0,
+        "memoryOfEstimate": 0.19,
+        "durationOfEstimate": 0.12
+      },
+      "attention": [],
+      "start": "2026-12-15T14:38:11+00:00",
+      "end": "2026-12-15T14:40:22+00:00",
+      "specSha256": "0403bc9dfe755621fa1eaa28067bee96b41147db2de5b775caaea618d5a02b22",
+      "queueSeconds": 16972.5,
+      "readiness": [
+        "528322a734553683b4dff9df49b88f7215a84befa9892fe4d3c55e1d74908fdd"
+      ],
+      "outputs": {
+        "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/runs/20261215-095518-pr-commons-lang-1758-review-c1e6faf2/execution.json": "6dc205d0bf972df0201014d73c28d7fa17eda98084d16f291631b4ae6ea8b5bd",
+        "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/runs/20261215-095518-pr-commons-lang-1758-review-c1e6faf2/observations.json": "e08b969b20faabb9a0b37614628186daec3352d1ea65d5ae5b83cd0d1a1c8f42"
+      },
+      "histories": 10,
+      "mismatches": [],
+      "wave": "B"
+    },
+    "20261215-095519-pr-agrona-385-99503f-review-dedde2d1": {
+      "job": "20261215-095519-pr-agrona-385-99503f-review-dedde2d1",
+      "canonicalCommit": "0fc5f08b1f0df81b740e10a7aafa5e8db285c7e6",
+      "receiptSha256": "bb9b0cdaee9ac27fba6616c93e8dbf94d10032839baea26dacf4997b2703ae42",
+      "path": "verification/results/2026/12/15/20261215-095519-pr-agrona-385-99503f-review-dedde2d1",
+      "batch": "pr-agrona-385-99503f3704d0-proof",
+      "row": "review",
+      "source": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-095519-pr-agrona-385-99503f-review-dedde2d1.json",
+      "limits": {
+        "cpus": 1.0,
+        "memoryLimitBytes": 3221225472,
+        "timeoutSeconds": 480.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 54.0,
+      "preparation": 47.6,
+      "steps": {
+        "peakMemoryBytes": 107155456,
+        "wallSeconds": 5.6,
+        "cpuSeconds": 5.4,
+        "memoryOfEstimate": 0.05,
+        "durationOfEstimate": 0.05
+      },
+      "attention": [],
+      "start": "2026-12-15T14:38:11+00:00",
+      "end": "2026-12-15T14:39:05+00:00",
+      "specSha256": "4d214525b8677948faf35c5027887819ce4a7420e096cb2fb9d3ff24f83de7af",
+      "queueSeconds": 16971.9,
+      "readiness": [
+        "b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf"
+      ],
+      "firstBlocker": "PublicCaller: the checker would inspect /tmp/public-comparison-sdxcgqly/pins/fix!PublicCaller.class (sha256 09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7, selected by original JVM class load), and the preparation bound /tmp/public-comparison-sdxcgqly/pins/fix (sha256 b8d928c6529005b8ee6cfcf6d06cd6f16e03b154ca32044cdc95bf211339e305)",
+      "outputs": {
+        "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs/20261215-095519-pr-agrona-385-99503f-review-dedde2d1/execution.json": "2f6d879258bbb5dc1612feff5d8c8b0f301a7972f1b59629c2f603da3f2e0825",
+        "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs/20261215-095519-pr-agrona-385-99503f-review-dedde2d1/observations.json": "ef270b09137aa2e0663f5accf54ce2ac69793631ba5f41769642664202fbd168"
+      },
+      "histories": 32,
+      "mismatches": [],
+      "unassessed": [
+        "S11.1-array-parent",
+        "S11.3-array-parent",
+        "S11.1-absolute-parent",
+        "S11.3-absolute-parent",
+        "S11.1-relative-parent",
+        "S11.3-relative-parent",
+        "S11.1-agrona-parent",
+        "S11.3-agrona-parent",
+        "S11.2-array-parent",
+        "S11.4-array-parent",
+        "S11.2-absolute-parent",
+        "S11.4-absolute-parent",
+        "S11.2-relative-parent",
+        "S11.4-relative-parent",
+        "S11.2-agrona-parent",
+        "S11.4-agrona-parent",
+        "S11.1-array-fix",
+        "S11.3-array-fix",
+        "S11.1-absolute-fix",
+        "S11.3-absolute-fix",
+        "S11.1-relative-fix",
+        "S11.3-relative-fix",
+        "S11.1-agrona-fix",
+        "S11.3-agrona-fix",
+        "S11.2-array-fix",
+        "S11.4-array-fix",
+        "S11.2-absolute-fix",
+        "S11.4-absolute-fix",
+        "S11.2-relative-fix",
+        "S11.4-relative-fix",
+        "S11.2-agrona-fix",
+        "S11.4-agrona-fix"
+      ],
+      "wave": "B"
+    },
+    "20261215-095519-pr-agrona-385-99503f-review-56301ecc": {
+      "job": "20261215-095519-pr-agrona-385-99503f-review-56301ecc",
+      "canonicalCommit": "9c9d4c6cc82d80ac3eab9d7b4c0d57ec4cd26eab",
+      "receiptSha256": "6d4994e7a457ff3e4d53edc128e3cd53530b182080434e65f97cff9e020aa3c0",
+      "path": "verification/results/2026/12/15/20261215-095519-pr-agrona-385-99503f-review-56301ecc",
+      "batch": "pr-agrona-385-99503f3704d0-proof",
+      "row": "review",
+      "source": "d8efda6e0de24d4462cb4a03b6667a4502ba3f8b",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-095519-pr-agrona-385-99503f-review-56301ecc.json",
+      "limits": {
+        "cpus": 1.0,
+        "memoryLimitBytes": 3221225472,
+        "timeoutSeconds": 480.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 23.0,
+      "preparation": 18.7,
+      "steps": {
+        "peakMemoryBytes": 105521152,
+        "wallSeconds": 5.0,
+        "cpuSeconds": 4.9,
+        "memoryOfEstimate": 0.05,
+        "durationOfEstimate": 0.04
+      },
+      "attention": [],
+      "start": "2026-12-15T14:51:22+00:00",
+      "end": "2026-12-15T14:51:45+00:00",
+      "specSha256": "6327e84862134a817429431309c1f92d7ec5dd43763218f6c4ed7bad5b64f9b7",
+      "queueSeconds": 17762.9,
+      "readiness": [
+        "b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf"
+      ],
+      "retryOf": "20261215-095519-pr-agrona-385-99503f-review-dedde2d1",
+      "delta": "Bind the extended caller class only. Same 32 predictions, retained provider bytes and JDK.",
+      "outputs": {
+        "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs/20261215-095519-pr-agrona-385-99503f-review-56301ecc/execution.json": "8b3374b3c4788d988dbe1144712d8a4bf83ff5efacc7244e75b53548a3dc8b5b",
+        "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs/20261215-095519-pr-agrona-385-99503f-review-56301ecc/observations.json": "5ee84bd312c50df4e7a16526d8f6167c585508b45ff646011b4dbbb03651eee6"
+      },
+      "histories": 32,
+      "mismatches": [],
+      "wave": "B"
+    },
+    "20261215-095519-pr-spring-boot-52557-review-406da010": {
+      "job": "20261215-095519-pr-spring-boot-52557-review-406da010",
+      "canonicalCommit": "c139eeef10f598f3e4ba4a7e375c22ea9a268f68",
+      "receiptSha256": "4c8528c21a85122fd39803bce5196a16985a5edcce9718ae5f42e754700dbf76",
+      "path": "verification/results/2026/12/15/20261215-095519-pr-spring-boot-52557-review-406da010",
+      "batch": "pr-spring-boot-52557-91bb4b834c0f-proof",
+      "row": "review",
+      "source": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-095519-pr-spring-boot-52557-review-406da010.json",
+      "limits": {
+        "cpus": 3.0,
+        "memoryLimitBytes": 9663676416,
+        "timeoutSeconds": 2400.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 327.0,
+      "preparation": 58.4,
+      "steps": {
+        "peakMemoryBytes": 6024130560,
+        "wallSeconds": 268.3,
+        "cpuSeconds": 611.3,
+        "memoryOfEstimate": 0.94,
+        "durationOfEstimate": 0.45
+      },
+      "attention": [
+        "step 1 (Check registered project claims) was held back 2m21s by its 3-CPU quota in 4m28s: it would run faster with more CPUs (a JVM needs 2)"
+      ],
+      "start": "2026-12-15T14:38:12+00:00",
+      "end": "2026-12-15T14:43:39+00:00",
+      "specSha256": "802f5de53f3a5ac09e93465048aa9419589bff16e51fd695ea983c3d6c6717cd",
+      "queueSeconds": 16972.3,
+      "readiness": [
+        "c13361ade4c079c3515623536771b4d6812cd9b3515a6476883536df972ab494"
+      ],
+      "outputs": {
+        "verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/assessments/backlog-s12-v1/runs/20261215-095519-pr-spring-boot-52557-review-406da010/execution.json": "8a4d2579e89d21dd76c6df1451a13c0da29889a10e9cda9b5ceb880a54948099",
+        "verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/assessments/backlog-s12-v1/runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json": "0355c60a5e15674ac5a90a855ecf4e22bee6aebd19a95abfc9e25b3a106291b3"
+      },
+      "histories": 10,
+      "mismatches": [],
+      "wave": "B"
+    },
     "20261215-100843-backlog-23-wave-a-s01-a39af819": {
       "job": "20261215-100843-backlog-23-wave-a-s01-a39af819",
       "canonicalCommit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
@@ -10818,6 +12736,324 @@
         "S06"
       ],
       "wave": "A"
+    },
+    "20261215-100843-backlog-23-wave-b-s07-8465b0ff": {
+      "job": "20261215-100843-backlog-23-wave-b-s07-8465b0ff",
+      "canonicalCommit": "0fc5f08b1f0df81b740e10a7aafa5e8db285c7e6",
+      "receiptSha256": "bb37b71431019d639b5d39b3ab8f98a0ab1d74ee39cb8524292b9a6b0272b02e",
+      "path": "verification/results/2026/12/15/20261215-100843-backlog-23-wave-b-s07-8465b0ff",
+      "batch": "backlog-23-wave-b",
+      "row": "S07",
+      "source": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-100843-backlog-23-wave-b-s07-8465b0ff.json",
+      "limits": {
+        "cpus": 2.0,
+        "memoryLimitBytes": 8053063680,
+        "timeoutSeconds": 1560.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 52.0,
+      "preparation": 47.7,
+      "steps": {
+        "peakMemoryBytes": 129372160,
+        "wallSeconds": 4.6,
+        "cpuSeconds": 6.5,
+        "memoryOfEstimate": 0.02,
+        "durationOfEstimate": 0.01
+      },
+      "attention": [],
+      "start": "2026-12-15T14:38:12+00:00",
+      "end": "2026-12-15T14:39:04+00:00",
+      "specSha256": "dca1ca6acfd198d3349e1569543e2d99bb81e876012a0ac4dd602650b82069b3",
+      "queueSeconds": 16169.0,
+      "readiness": [
+        "354c39cc9dc1938345b30144e0ec1088d5232c7aef783f2a2ba37f5d93ee491e"
+      ],
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/runs/S07/pins/fix/control.json": "95d3455c9be103b2b6a1222ab4ec44ddbf7ca4f5652e9a185c3152f8eff118da",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S07/pins/parent/control.json": "9373b8c3eee935fc8c680061e74859c0ff7c05c23ff836d0dcfcfe722d95ade6",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S07/summary.json": "25192241ab58d6a4512c60b26cd362bf383e458e10ec37fa67537d4a900d7de7"
+      },
+      "measurements": [
+        "S07"
+      ],
+      "wave": "B"
+    },
+    "20261215-100843-backlog-23-wave-b-s08-5ac8633e": {
+      "job": "20261215-100843-backlog-23-wave-b-s08-5ac8633e",
+      "canonicalCommit": "e5e6d1c3d8fbc6cf745a28733fa9ade7cfdf52a1",
+      "receiptSha256": "aae35438623d5cb0635307ed28562ef9c7be9bba4322abcdadfd15197f9f8ef3",
+      "path": "verification/results/2026/12/15/20261215-100843-backlog-23-wave-b-s08-5ac8633e",
+      "batch": "backlog-23-wave-b",
+      "row": "S08",
+      "source": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-100843-backlog-23-wave-b-s08-5ac8633e.json",
+      "limits": {
+        "cpus": 2.0,
+        "memoryLimitBytes": 8053063680,
+        "timeoutSeconds": 1560.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 146.0,
+      "preparation": 58.4,
+      "steps": {
+        "peakMemoryBytes": 1384525824,
+        "wallSeconds": 80.8,
+        "cpuSeconds": 112.7,
+        "memoryOfEstimate": 0.26,
+        "durationOfEstimate": 0.22
+      },
+      "attention": [],
+      "start": "2026-12-15T14:38:13+00:00",
+      "end": "2026-12-15T14:40:39+00:00",
+      "specSha256": "dde65232139e126c2c4f9b041752d43b1393c0aced948da18ff16e3c702ee204",
+      "queueSeconds": 16170.0,
+      "readiness": [
+        "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874"
+      ],
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/control.json": "f9d8f7fb302259bec88e07a04851f77b9914592c707d4e51a941f2c70414bf80",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/fix/grid.json": "e80e4424b9e02955f6a2a0843baec9af58d730bc754daed7e20b69fda6833dd9",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/control.json": "d65cae8c9436bcffceee98bdddc0d634cdf7a6f92836be4826f648be910f6afc",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S08/pins/parent/grid.json": "072105dd2eb2748ad31714ab89d13ba17f6f23160ce656d45f811913f5960e62",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S08/summary.json": "511e3cabceb95f11064f01c97b06a054ec2e72882a2d77637a73d891ca575879"
+      },
+      "measurements": [
+        "S08"
+      ],
+      "gridErrors": {
+        "fix": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "parent": [
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      "wave": "B"
+    },
+    "20261215-100843-backlog-23-wave-b-s09-36e2212a": {
+      "job": "20261215-100843-backlog-23-wave-b-s09-36e2212a",
+      "canonicalCommit": "9c9d4c6cc82d80ac3eab9d7b4c0d57ec4cd26eab",
+      "receiptSha256": "83226d5ecfd3e9cd1353d9938a980948d554579c5d4646b85cde41b93db50525",
+      "path": "verification/results/2026/12/15/20261215-100843-backlog-23-wave-b-s09-36e2212a",
+      "batch": "backlog-23-wave-b",
+      "row": "S09",
+      "source": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-100843-backlog-23-wave-b-s09-36e2212a.json",
+      "limits": {
+        "cpus": 2.0,
+        "memoryLimitBytes": 8053063680,
+        "timeoutSeconds": 1560.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 145.0,
+      "preparation": 46.1,
+      "steps": {
+        "peakMemoryBytes": 1442992128,
+        "wallSeconds": 96.0,
+        "cpuSeconds": 121.5,
+        "memoryOfEstimate": 0.27,
+        "durationOfEstimate": 0.27
+      },
+      "attention": [],
+      "start": "2026-12-15T14:46:02+00:00",
+      "end": "2026-12-15T14:48:27+00:00",
+      "specSha256": "14b21d0061dddff839cf82f8a98430fb46494021a00a32b752849a29860aef97",
+      "queueSeconds": 16639.0,
+      "readiness": [
+        "d620cb9ff0bae704df84c1e90d03be7fa557317031f9365ef0e0d0d845015b96"
+      ],
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/runs/S09/pins/fix/control.json": "fb7bb3e5abe588571402ec05dca38d9fb3f09517d189d4d4c3a03761652518b5",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S09/pins/parent/control.json": "be0ac7d5d77def1202f1fc7974fa0b2b2e151293553f6404fd5b22cae9b5d1a8",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S09/summary.json": "1ba2aba6f9ede9638258d220c5fa2903959e2be5bad4e01f879d7853eb1f201d"
+      },
+      "measurements": [
+        "S09"
+      ],
+      "wave": "B"
+    },
+    "20261215-100843-backlog-23-wave-b-s10-bb3face1": {
+      "job": "20261215-100843-backlog-23-wave-b-s10-bb3face1",
+      "canonicalCommit": "9c9d4c6cc82d80ac3eab9d7b4c0d57ec4cd26eab",
+      "receiptSha256": "700bbd21f3847ebbdfc3ee359888d5acedac673e830769ef2eaec5ad3911b6db",
+      "path": "verification/results/2026/12/15/20261215-100843-backlog-23-wave-b-s10-bb3face1",
+      "batch": "backlog-23-wave-b",
+      "row": "S10",
+      "source": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-100843-backlog-23-wave-b-s10-bb3face1.json",
+      "limits": {
+        "cpus": 2.0,
+        "memoryLimitBytes": 8053063680,
+        "timeoutSeconds": 1560.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 143.0,
+      "preparation": 39.8,
+      "steps": {
+        "peakMemoryBytes": 1331478528,
+        "wallSeconds": 103.1,
+        "cpuSeconds": 127.4,
+        "memoryOfEstimate": 0.25,
+        "durationOfEstimate": 0.29
+      },
+      "attention": [],
+      "start": "2026-12-15T14:47:03+00:00",
+      "end": "2026-12-15T14:49:26+00:00",
+      "specSha256": "fa86c938c481cab4555643b51f00f471a0d6aa3e527c676531ed8c8e6ef68cac",
+      "queueSeconds": 16700.0,
+      "readiness": [
+        "528322a734553683b4dff9df49b88f7215a84befa9892fe4d3c55e1d74908fdd"
+      ],
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/runs/S10/pins/fix/control.json": "a3c6b39de8f357619a31e7a943b6584a3aea59211ab188eb4e4c7eb280b6751d",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S10/pins/parent/control.json": "3b6cbaf01834b7ec69672630101e4f430f77cfa8e174990d62af9444fc8eaad4",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S10/summary.json": "e55560e8cc6f047078aead53fe8cd25c7e065a8e9aa30ed0c059f83db6b0e479"
+      },
+      "measurements": [
+        "S10"
+      ],
+      "wave": "B"
+    },
+    "20261215-100843-backlog-23-wave-b-s11-7d770423": {
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "canonicalCommit": "9c9d4c6cc82d80ac3eab9d7b4c0d57ec4cd26eab",
+      "receiptSha256": "fd26bf83b310b21c019db5fcea9fe51a5ba79420ba2c38ae146ba275e6af31dc",
+      "path": "verification/results/2026/12/15/20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "batch": "backlog-23-wave-b",
+      "row": "S11",
+      "source": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-100843-backlog-23-wave-b-s11-7d770423.json",
+      "limits": {
+        "cpus": 2.0,
+        "memoryLimitBytes": 8053063680,
+        "timeoutSeconds": 2700.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 43.0,
+      "preparation": 35.1,
+      "steps": {
+        "peakMemoryBytes": 127737856,
+        "wallSeconds": 8.3,
+        "cpuSeconds": 12.2,
+        "memoryOfEstimate": 0.02,
+        "durationOfEstimate": 0.02
+      },
+      "attention": [],
+      "start": "2026-12-15T14:47:03+00:00",
+      "end": "2026-12-15T14:47:46+00:00",
+      "specSha256": "74b9a797f3374a198d6b12c88e4eb2f24420f4db63bd9f250f9b0fae17f61625",
+      "queueSeconds": 16700.0,
+      "readiness": [
+        "b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf"
+      ],
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/runs/S11/pins/fix/control.json": "c0916ef95b4de3c457e715b81a3ea6b99d45bb01079be8d8c1ea89bd94021c1c",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S11/pins/parent/control.json": "545895a4e5d4798f66fe7154694fae1aec5a5a0cf8ec52ec82b59c1f4c280f52",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S11/summary.json": "4aef36384625c444f4030c28914c428ee4861f60a6497a9622c3d894054da9c3"
+      },
+      "measurements": [
+        "S11"
+      ],
+      "wave": "B"
+    },
+    "20261215-100843-backlog-23-wave-b-s12-d05616de": {
+      "job": "20261215-100843-backlog-23-wave-b-s12-d05616de",
+      "canonicalCommit": "416e46909a29d78afb89e7d2188373ce11b3bc45",
+      "receiptSha256": "745c0442f0670e1c59950d3c2c3ddaa1302221923b6da19b2711c0543a163959",
+      "path": "verification/results/2026/12/15/20261215-100843-backlog-23-wave-b-s12-d05616de",
+      "batch": "backlog-23-wave-b",
+      "row": "S12",
+      "source": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+      "status": "passed",
+      "specification": "verification/jobs/2026/12/15/20261215-100843-backlog-23-wave-b-s12-d05616de.json",
+      "limits": {
+        "cpus": 3.0,
+        "memoryLimitBytes": 14495514624,
+        "timeoutSeconds": 2700.0
+      },
+      "runner": {
+        "digest": "3be5822b84a5830477c60cf414b4f45c419eb1943325de5d9fb117690ea69a24",
+        "commit": "f3bf34bcb732b335a1a7b9430aaf1d24acebbde1",
+        "formatLevel": 9
+      },
+      "host": "vm-1",
+      "wallSeconds": 285.0,
+      "preparation": 30.7,
+      "steps": {
+        "peakMemoryBytes": 6087868416,
+        "wallSeconds": 253.2,
+        "cpuSeconds": 568.9,
+        "memoryOfEstimate": 0.63,
+        "durationOfEstimate": 0.35
+      },
+      "attention": [],
+      "start": "2026-12-15T14:47:19+00:00",
+      "end": "2026-12-15T14:52:04+00:00",
+      "specSha256": "ce8f46593955bad76739e40b223f738fad3cfb4063fb9adfdc97e6dc5d267684",
+      "queueSeconds": 16716.0,
+      "readiness": [
+        "c13361ade4c079c3515623536771b4d6812cd9b3515a6476883536df972ab494"
+      ],
+      "outputs": {
+        "verification/experiments/proof-backlog-stages-2-3/runs/S12/pins/fix/control.json": "8beb0399ba8b5bde69337d51145dbc62c742d1d3692f52967d4f3366020c01d1",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S12/pins/fix/edges.json": "deee91dffa9d397f68a9959fdc6b4962ed8f2d3ec4cae3b513bc19138eb8a5ea",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S12/pins/parent/control.json": "1f54433e0d5facd11ad869e0b5c7e33534cb794fa7198c91ba317c3595319be1",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S12/pins/parent/edges.json": "a180e198d6345eec2c2f7218859983ef981bd325e33b91cdb6f7873cb1791042",
+        "verification/experiments/proof-backlog-stages-2-3/runs/S12/summary.json": "453ba7dae55460bd1dcfd49105fdaddc01523de853462c63418f3cb669081385"
+      },
+      "measurements": [
+        "S12"
+      ],
+      "edges": {
+        "fix": {
+          "total": 49,
+          "printMismatches": 0,
+          "parsed": 47
+        },
+        "parent": {
+          "total": 49,
+          "printMismatches": 26,
+          "parsed": 21
+        }
+      },
+      "wave": "B"
     },
     "20261215-101108-resolve-1e5a2c1b2491-r03-numbered-inputs": {
       "job": "20261215-101108-resolve-1e5a2c1b2491-r03-numbered-inputs",
@@ -11278,80 +13514,97 @@
         "original": 12,
         "eligible": 12,
         "registered": 12,
-        "attempted": 6,
-        "completed": 6,
-        "collected": 6,
+        "attempted": 12,
+        "completed": 12,
+        "collected": 12,
         "parent": [
           "S03",
           "S04",
           "S05",
-          "S06"
+          "S06",
+          "S08",
+          "S09",
+          "S10"
         ],
         "fix": [
           "S03",
           "S04",
           "S05",
-          "S06"
+          "S06",
+          "S08",
+          "S09",
+          "S10"
         ],
         "either": [
           "S03",
           "S04",
           "S05",
-          "S06"
+          "S06",
+          "S08",
+          "S09",
+          "S10"
+        ],
+        "symbolicFix": [
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S09",
+          "S10"
         ]
       },
       "claims": {
         "total": 64,
         "registered": 64,
         "eligible": 64,
-        "attempted": 20,
-        "completed": 20,
-        "established": 7,
-        "refuted": 7,
+        "attempted": 64,
+        "completed": 64,
+        "established": 15,
+        "refuted": 16,
         "reused": 0,
-        "unresolved": 6,
+        "unresolved": 33,
         "withheld": 0,
-        "pending": 44
+        "pending": 0
       },
       "controls": {
         "total": 52,
         "registered": 52,
         "eligible": 52,
-        "attempted": 28,
-        "completed": 28,
-        "established": 10,
-        "refuted": 10,
+        "attempted": 52,
+        "completed": 52,
+        "established": 16,
+        "refuted": 16,
         "reused": 0,
-        "unresolved": 8,
+        "unresolved": 20,
         "withheld": 0,
-        "pending": 24
+        "pending": 0
       },
       "primary": {
         "parent": {
           "total": 25,
           "registered": 25,
           "eligible": 25,
-          "attempted": 10,
-          "completed": 10,
+          "attempted": 25,
+          "completed": 25,
           "established": 0,
-          "refuted": 7,
+          "refuted": 14,
           "reused": 0,
-          "unresolved": 3,
+          "unresolved": 11,
           "withheld": 0,
-          "pending": 15
+          "pending": 0
         },
         "fix": {
           "total": 25,
           "registered": 25,
           "eligible": 25,
-          "attempted": 10,
-          "completed": 10,
-          "established": 7,
+          "attempted": 25,
+          "completed": 25,
+          "established": 15,
           "refuted": 0,
           "reused": 0,
-          "unresolved": 3,
+          "unresolved": 10,
           "withheld": 0,
-          "pending": 15
+          "pending": 0
         }
       },
       "secondary": {
@@ -11359,27 +13612,27 @@
           "total": 3,
           "registered": 3,
           "eligible": 3,
-          "attempted": 0,
-          "completed": 0,
+          "attempted": 3,
+          "completed": 3,
           "established": 0,
-          "refuted": 0,
+          "refuted": 1,
           "reused": 0,
-          "unresolved": 0,
+          "unresolved": 2,
           "withheld": 0,
-          "pending": 3
+          "pending": 0
         },
         "fix": {
           "total": 3,
           "registered": 3,
           "eligible": 3,
-          "attempted": 0,
-          "completed": 0,
+          "attempted": 3,
+          "completed": 3,
           "established": 0,
-          "refuted": 0,
+          "refuted": 1,
           "reused": 0,
-          "unresolved": 0,
+          "unresolved": 2,
           "withheld": 0,
-          "pending": 3
+          "pending": 0
         }
       },
       "preservation": {
@@ -11387,27 +13640,27 @@
           "total": 4,
           "registered": 4,
           "eligible": 4,
-          "attempted": 0,
-          "completed": 0,
+          "attempted": 4,
+          "completed": 4,
           "established": 0,
           "refuted": 0,
           "reused": 0,
-          "unresolved": 0,
+          "unresolved": 4,
           "withheld": 0,
-          "pending": 4
+          "pending": 0
         },
         "fix": {
           "total": 4,
           "registered": 4,
           "eligible": 4,
-          "attempted": 0,
-          "completed": 0,
+          "attempted": 4,
+          "completed": 4,
           "established": 0,
           "refuted": 0,
           "reused": 0,
-          "unresolved": 0,
+          "unresolved": 4,
           "withheld": 0,
-          "pending": 4
+          "pending": 0
         }
       },
       "positive": {
@@ -11415,27 +13668,27 @@
           "total": 13,
           "registered": 13,
           "eligible": 13,
-          "attempted": 7,
-          "completed": 7,
-          "established": 5,
+          "attempted": 13,
+          "completed": 13,
+          "established": 8,
           "refuted": 0,
           "reused": 0,
-          "unresolved": 2,
+          "unresolved": 5,
           "withheld": 0,
-          "pending": 6
+          "pending": 0
         },
         "fix": {
           "total": 13,
           "registered": 13,
           "eligible": 13,
-          "attempted": 7,
-          "completed": 7,
-          "established": 5,
+          "attempted": 13,
+          "completed": 13,
+          "established": 8,
           "refuted": 0,
           "reused": 0,
-          "unresolved": 2,
+          "unresolved": 5,
           "withheld": 0,
-          "pending": 6
+          "pending": 0
         }
       },
       "negative": {
@@ -11443,27 +13696,27 @@
           "total": 13,
           "registered": 13,
           "eligible": 13,
-          "attempted": 7,
-          "completed": 7,
+          "attempted": 13,
+          "completed": 13,
           "established": 0,
-          "refuted": 5,
+          "refuted": 8,
           "reused": 0,
-          "unresolved": 2,
+          "unresolved": 5,
           "withheld": 0,
-          "pending": 6
+          "pending": 0
         },
         "fix": {
           "total": 13,
           "registered": 13,
           "eligible": 13,
-          "attempted": 7,
-          "completed": 7,
+          "attempted": 13,
+          "completed": 13,
           "established": 0,
-          "refuted": 5,
+          "refuted": 8,
           "reused": 0,
-          "unresolved": 2,
+          "unresolved": 5,
           "withheld": 0,
-          "pending": 6
+          "pending": 0
         }
       }
     }
@@ -11508,6 +13761,16 @@
       "cpu": 809.9,
       "peakBytes": 1454206976,
       "queue": 136354.5
+    },
+    "wave B": {
+      "jobs": 12,
+      "failed": 0,
+      "elapsed": 1601.0,
+      "preparation": 532.7,
+      "steps": 1034.5,
+      "cpu": 1885.7,
+      "peakBytes": 6087868416,
+      "queue": 201720.2
     }
   },
   "unresolved": [
@@ -11766,6 +14029,435 @@
       "status": "unresolved",
       "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.TreeMap.<init>()V@jdk-21.0.13 (java.util.TreeMap.<init>() at org.apache.commons.collections4.MapUtils.<clinit>:87). With --gaps assume it assumes instead that java.util.TreeMap.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
       "start": true
+    },
+    {
+      "card": "S07",
+      "key": "full",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s07-8465b0ff",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+      "start": true
+    },
+    {
+      "card": "S07",
+      "key": "capped",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s07-8465b0ff",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+      "start": true
+    },
+    {
+      "card": "S07",
+      "key": "marked",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s07-8465b0ff",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+      "start": true
+    },
+    {
+      "card": "S07",
+      "key": "control",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s07-8465b0ff",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+      "start": true
+    },
+    {
+      "card": "S07",
+      "key": "wrong",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s07-8465b0ff",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+      "start": true
+    },
+    {
+      "card": "S07",
+      "key": "full",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s07-8465b0ff",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+      "start": true
+    },
+    {
+      "card": "S07",
+      "key": "capped",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s07-8465b0ff",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+      "start": true
+    },
+    {
+      "card": "S07",
+      "key": "marked",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s07-8465b0ff",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at org.apache.commons.io.input.ProxyReader.<init>:45). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+      "start": true
+    },
+    {
+      "card": "S07",
+      "key": "control",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s07-8465b0ff",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+      "start": true
+    },
+    {
+      "card": "S07",
+      "key": "wrong",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s07-8465b0ff",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.io.FilterReader.<init>(Ljava/io/Reader;)V@jdk-17.0.21 (java.io.FilterReader.<init>(java.io.Reader) at Study$Capped.<init>:9). With --gaps assume it assumes instead that java.io.FilterReader.<init>(java.io.Reader) constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+      "start": true
+    },
+    {
+      "card": "S09",
+      "key": "tolerance",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s09-36e2212a",
+      "execution": null,
+      "status": "unresolved",
+      "first": "outside the fragment: Double Sub with an unspecified NaN result encoding",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "array-reject",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "relative-reject",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "absolute-reject",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "agrona-reject",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "array-valid",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "relative-valid",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "absolute-valid",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "agrona-valid",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "control",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "wrong",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.agrona.BufferUtil.<clinit>()V (org.agrona.BufferUtil.<clinit>() at org.agrona.ExpandableArrayBuffer.<init>:62). With --gaps assume it assumes instead that org.agrona.BufferUtil.<clinit>() has run already, and threw nothing, and the verdict names the assumption",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "array-reject",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "relative-reject",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "absolute-reject",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "agrona-reject",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "array-valid",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "relative-valid",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "absolute-valid",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "agrona-valid",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "control",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.System.getProperty(Ljava/lang/String;)Ljava/lang/String;@jdk-25.0.5 (java.lang.System.getProperty(java.lang.String) at org.agrona.SystemUtil.<clinit>:67). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S11",
+      "key": "wrong",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s11-7d770423",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): class-initializer:org.agrona.BufferUtil.<clinit>()V (org.agrona.BufferUtil.<clinit>() at org.agrona.ExpandableArrayBuffer.<init>:62). With --gaps assume it assumes instead that org.agrona.BufferUtil.<clinit>() has run already, and threw nothing, and the verdict names the assumption",
+      "start": true
+    },
+    {
+      "card": "S12",
+      "key": "print",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s12-d05616de",
+      "execution": null,
+      "status": "unresolved",
+      "first": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
+      "start": true
+    },
+    {
+      "card": "S12",
+      "key": "parse",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s12-d05616de",
+      "execution": null,
+      "status": "unresolved",
+      "first": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
+      "start": true
+    },
+    {
+      "card": "S12",
+      "key": "control",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s12-d05616de",
+      "execution": null,
+      "status": "unresolved",
+      "first": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
+      "start": true
+    },
+    {
+      "card": "S12",
+      "key": "wrong",
+      "side": "parent",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s12-d05616de",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.springframework.boot.convert.DurationStyle.<init>:78). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
+    },
+    {
+      "card": "S12",
+      "key": "print",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s12-d05616de",
+      "execution": null,
+      "status": "unresolved",
+      "first": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
+      "start": true
+    },
+    {
+      "card": "S12",
+      "key": "parse",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s12-d05616de",
+      "execution": null,
+      "status": "unresolved",
+      "first": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
+      "start": true
+    },
+    {
+      "card": "S12",
+      "key": "control",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s12-d05616de",
+      "execution": null,
+      "status": "unresolved",
+      "first": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
+      "start": true
+    },
+    {
+      "card": "S12",
+      "key": "wrong",
+      "side": "fix",
+      "deployment": "pins",
+      "job": "20261215-100843-backlog-23-wave-b-s12-d05616de",
+      "execution": null,
+      "status": "unresolved",
+      "first": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.springframework.boot.convert.DurationStyle.<init>:78). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+      "start": true
     }
   ],
   "numberedRecord": {
@@ -11790,7 +14482,76 @@
       ],
       "positions": 6,
       "completed": 6,
-      "staging": "Separate project review staging pending. All three paired JVM outputs rechecked directly against collected receipts."
+      "staging": "Separate project review staging pending. All three paired JVM outputs rechecked directly against collected receipts.",
+      "revision": "24169bca0cd88311f4fa6f41d7c27ca4ecb16b4d"
+    },
+    "waveB": {
+      "jobs": 12,
+      "sources": [
+        "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+        "d8efda6e0de24d4462cb4a03b6667a4502ba3f8b"
+      ],
+      "positions": 6,
+      "completed": 6,
+      "staging": "Five project review stages pending. Finite observations checked against the original plan and paired proof workers."
     }
-  }
+  },
+  "reviewStagingPending": [
+    {
+      "card": "S01",
+      "url": "https://github.com/apache/commons-lang/pull/1749",
+      "revision": "98dc24990bf93234cf63ed5c5dd43a4f07847baa",
+      "assessment": "backlog-s01-v1",
+      "job": "20261215-095515-pr-commons-lang-1749-review-137e5677"
+    },
+    {
+      "card": "S02",
+      "url": "https://github.com/apache/commons-collections/pull/704",
+      "revision": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027",
+      "assessment": "backlog-s02-v1",
+      "job": "20261215-095516-pr-commons-collect-7-review-93880be3"
+    },
+    {
+      "card": "S03",
+      "url": "https://github.com/apache/commons-io/pull/932",
+      "revision": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9",
+      "assessment": "backlog-s03-v1",
+      "job": "20261215-095516-pr-commons-io-932-22-review-7137aeef"
+    },
+    {
+      "card": "S08",
+      "url": "https://github.com/apache/commons-lang/pull/1733",
+      "revision": "aafee70bfdfc7617ed509b54e3971441a3a5f57d",
+      "assessment": "backlog-s08-v1",
+      "job": "20261215-095517-pr-commons-lang-1733-review-4e7be5d7"
+    },
+    {
+      "card": "S09",
+      "url": "https://github.com/apache/commons-lang/pull/1718",
+      "revision": "3e50a7f9cf103357d781483d41ec9c9386e69e9d",
+      "assessment": "backlog-s09-v1",
+      "job": "20261215-095517-pr-commons-lang-1718-review-e01095bd"
+    },
+    {
+      "card": "S10",
+      "url": "https://github.com/apache/commons-lang/pull/1758",
+      "revision": "4c83821cf01bfd13314ffb6a026b9c2e96fd2b63",
+      "assessment": "backlog-s10-v1",
+      "job": "20261215-095518-pr-commons-lang-1758-review-c1e6faf2"
+    },
+    {
+      "card": "S11",
+      "url": "https://github.com/aeron-io/agrona/pull/385",
+      "revision": "35faefdf13054e7bf284d6f9982bde51d040c682",
+      "assessment": "backlog-s11-v1",
+      "job": "20261215-095519-pr-agrona-385-99503f-review-56301ecc"
+    },
+    {
+      "card": "S12",
+      "url": "https://github.com/spring-projects/spring-boot/pull/52557",
+      "revision": "9ef5b48b9a077778763fc95224136c3aec843144",
+      "assessment": "backlog-s12-v1",
+      "job": "20261215-095519-pr-spring-boot-52557-review-406da010"
+    }
+  ]
 }
