@@ -1,0 +1,84 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "4ba33d95b55bdc139fe8c6706829e78c6c0fabad8eb58aac751524ab9c887d30",
+  "runtimeSha256": "93ed55e50f2e78f110c1b00c2ea1674ab9e4d04b12d6d96c93ee1ce808617ef4",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "28090f5b9b5b60da4b1a61952409627f49a3dfeb917c306f15591c81cbf00ddb"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$User.class": "2556c399f76f8c082a715c582a6c881b4b20039d1cb8f2985f9d556d6a9f22d0",
+        "PublicCaller.class": "324171196914c742c29ae4b24d79d66fdef7c15f1dce2a915ea1dd85d4e65972",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "J03.1",
+          "outcome": {
+            "return": "java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J03.2",
+          "outcome": {
+            "return": "java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J03.3",
+          "outcome": {
+            "return": "User(0,foo)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J03.4",
+          "outcome": {
+            "return": "first=User(7,foo) / second=java.lang.IllegalArgumentException(Cannot convert field 'id' to required type 'java.lang.Integer'), cause=null / retained=User(7,foo)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J03.1",
+          "outcome": {
+            "return": "User(null,foo)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J03.2",
+          "outcome": {
+            "return": "User(null,foo)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J03.3",
+          "outcome": {
+            "return": "User(0,foo)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J03.4",
+          "outcome": {
+            "return": "first=User(7,foo) / second=User(null,foo), distinct=true / retained=User(7,foo)"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
