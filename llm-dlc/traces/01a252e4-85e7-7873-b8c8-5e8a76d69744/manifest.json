@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-15T17:25:31.263Z",
-  "duration_seconds": 668433,
+  "ended": "2026-12-15T17:25:56.755Z",
+  "duration_seconds": 668458,
   "stats": {
     "turns": 74,
-    "api_calls": 3523,
-    "tool_calls": 6981,
+    "api_calls": 3527,
+    "tool_calls": 6987,
     "tool_errors": 121,
     "compactions": 11,
     "peak_context_tokens": 550152,
     "usage": {
-      "input_tokens": 7380430,
-      "output_tokens": 1253746,
-      "cache_read_input_tokens": 1009786537,
+      "input_tokens": 7383082,
+      "output_tokens": 1254529,
+      "cache_read_input_tokens": 1010853909,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3556,
-    "exec": 3226,
+    "Bash": 3559,
+    "exec": 3229,
     "apply_patch": 69,
     "send_message": 63,
     "followup_task": 26,
@@ -271,24 +271,24 @@
     {
       "index": 11,
       "started": "2026-12-15T08:46:13.343Z",
-      "ended": "2026-12-15T17:25:31.263Z",
+      "ended": "2026-12-15T17:25:56.755Z",
       "turns": 3,
-      "api_calls": 151,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 257594,
-        "output_tokens": 60128,
-        "cache_read_input_tokens": 25887113,
+        "input_tokens": 260246,
+        "output_tokens": 60911,
+        "cache_read_input_tokens": 26954485,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 265789
+      "peak_context_tokens": 268345
     }
   ],
   "log": {
-    "sha256": "1010922c99a073d4859d38caff52ec99b28660636c87dc810df90c222376a801",
-    "bytes": 44729361,
-    "lines": 27943,
+    "sha256": "8a351e62d2011d4583903fa13702018643113c841d17260df62510142e7c5ad7",
+    "bytes": 44751015,
+    "lines": 27977,
     "gzip_bytes": null,
-    "cutId": "5ce1790e1197f312d325ca0aa3e5d9841d6bbf1db7bf1b11668801ebc51ffdb4",
+    "cutId": "a383b3ca3e2f3da9975c0cde0edeb8738bbdb8bbf12abce5852a7a613868ad94",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2653,6 +2653,14 @@
       "summary": "Merge independent brief deliveries at the reviewed head",
       "body": "A watcher recording a launch and a reviewer adding notes can both change one durable brief. Join the applied events, annotations and changelog by event ID, retaining causal order and the one-sided launch records. Require a matching canonical definition and refuse incompatible edits. The queue still admits only the exact reviewed head.\n\nRehearsed the writer merge of 3669cfe8 into 83cec098. The resulting proof-backlog brief matches 76e5505d byte for byte, with 11 events, 3 runs and 2 annotations. Scoped ownership and integrity passed across 22 commits and 21 bindings. Five focused tests and the test inventory lint passed.",
       "log_sha256": "1010922c99a073d4859d38caff52ec99b28660636c87dc810df90c222376a801"
+    },
+    {
+      "change_id": "qllponqlnzurkksqwmypxrwywoyuxvzs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for prep-boot-u06-u10-js...",
+      "body": "Record the watcher’s progress on the single-agent run prep-boot-u06-u10-json-conversion-9a885ba00aa1 before landing its work.",
+      "log_sha256": "8a351e62d2011d4583903fa13702018643113c841d17260df62510142e7c5ad7"
     }
   ],
   "logs": {
@@ -3798,6 +3806,15 @@
       "lines": 1978,
       "gzip_bytes": 695911,
       "url": "https://terminalvalue.net/raw-traces/01a252e4-85e7-7873-b8c8-5e8a76d69744/fc522e7e9ff5a6591a744339247a7acd0fa5b3255219d9db45149eb1cb6826d2.jsonl.gz"
+    },
+    "8a351e62d2011d4583903fa13702018643113c841d17260df62510142e7c5ad7": {
+      "url": null,
+      "bytes": 44751015,
+      "lines": 27977,
+      "gzip_bytes": null,
+      "cutId": "a383b3ca3e2f3da9975c0cde0edeb8738bbdb8bbf12abce5852a7a613868ad94",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
     }
   },
   "redaction_policy": 11,
