@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-093430-backlog-23-stage2-g02-123faeb0",
+  "title": "G02 · backlog-g02-v1 on the unchanged registration",
+  "description": "Commissioned regression Record original controls, receipts and the first blocker for each unchanged task. precise-parent, precise-landed, preserved-parent, preserved-landed",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-stage2",
+    "row": "G02",
+    "work": "123faeb0bc20995cde6f2872b13f5f71942fd5ed54d31523e1cc1996ab4507b5"
+  },
+  "submitted": {
+    "at": "2026-12-15T09:34:30Z"
+  },
+  "needs": [
+    {
+      "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract",
+    "git",
+    "maven"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "26m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Original controls and frozen strict tasks",
+      "phase": "proof",
+      "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/stage2.py G02"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/runs/G02"
+  ]
+}

@@ -1,0 +1,835 @@
+{
+  "card": "S11",
+  "key": "backlog-s11-v1",
+  "prior": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1",
+  "pins": {
+    "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+    "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
+  },
+  "sourceCard": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "wave": "B",
+  "questions": [
+    "project:verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/review.json#array-reject",
+    "project:verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/review.json#array-copy",
+    "project:verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/review.json#absolute-reject",
+    "project:verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/review.json#absolute-copy",
+    "project:verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/review.json#relative-reject",
+    "project:verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/review.json#relative-copy",
+    "project:verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/review.json#agrona-reject",
+    "project:verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-13-v1/review.json#agrona-copy"
+  ],
+  "deployment": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/public/runtime.json",
+  "runtimeSha256": "68bddcac284fc95c33d8788ce14c08df904c6137db4f7f0a24015cb3a7d9e351",
+  "points": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/public/comparison.json",
+  "pointsSha256": "efa7cc4c78b95b6329f25ab5ad1fe5573a5792b8b3061ff250fbbde37d1b7487",
+  "callerSha256": "1117239ad481b3180f3a82a8863ddb085582bf00d2ea4864341b5219649138f7",
+  "study": "verification/experiments/proof-backlog-stages-2-3/quantified/S11/Study.java",
+  "studySha256": "f57aafb9922062dfc5b79e58e6b56acaf6c62861ba3994a920ec14e095a47d1a",
+  "domain": "Follow assessment `backlog-13-v1`. Bind `ExpandableArrayBuffer.putBytes` separately for byte-array slices, relative and absolute heap ByteBuffer, and a heap-backed Agrona DirectBuffer. Require `SHOULD_BOUNDS_CHECK` true. Recheck loaded bytes because both rebuilds drifted in `UnsafeApi.class`. Exclude native, JNI, off-heap and overlapping storage.\n\nUse independent arbitrary byte contents, source and destination capacities 1\u20136, source offset or relative position 0 through source capacity, destination index 0 through destination capacity, copy length 1\u20136. Set the NIO limit equal to capacity. For each request crossing the source end, require IndexOutOfBoundsException and unchanged receiver capacity, all bytes, source contents, position and limit as applicable. Save state immediately after rejection, before any further write. Include paths that would require growth and those that would fit. Check matching valid copies against an independent ordered byte overlay.",
+  "encoding": "Four disjoint overload guards, each with separate crossing and legal copy checks. Independent heap arrays, byte truncation, no native or overlapping storage. Bounds checks required.",
+  "independentControl": "S11.3-array",
+  "alternative": "Grow before checking the invalid slice.",
+  "startup": "Fresh default JVM per public replay with only the registered module openings. Native default initialization, no added premises or substitutions.",
+  "checks": [
+    {
+      "id": "array-reject",
+      "method": "check",
+      "role": "primary",
+      "guard": "kind == 0 && n >= 1 && n <= 6 && m >= 1 && m <= 6 && off >= 0 && off <= m && pos >= 0 && pos <= n && k >= 1 && k <= 6 && off + k > m",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#check(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+      "descriptor": "(IIIIIIIIIIIIIIIIII)Z",
+      "slots": [
+        {
+          "name": "kind",
+          "type": "int"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        },
+        {
+          "name": "off",
+          "type": "int"
+        },
+        {
+          "name": "pos",
+          "type": "int"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "d",
+          "type": "int"
+        },
+        {
+          "name": "e",
+          "type": "int"
+        },
+        {
+          "name": "f",
+          "type": "int"
+        },
+        {
+          "name": "g",
+          "type": "int"
+        },
+        {
+          "name": "h",
+          "type": "int"
+        },
+        {
+          "name": "i",
+          "type": "int"
+        },
+        {
+          "name": "j",
+          "type": "int"
+        },
+        {
+          "name": "l",
+          "type": "int"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "relative-reject",
+      "method": "check",
+      "role": "primary",
+      "guard": "kind == 1 && n >= 1 && n <= 6 && m >= 1 && m <= 6 && off >= 0 && off <= m && pos >= 0 && pos <= n && k >= 1 && k <= 6 && off + k > m",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#check(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+      "descriptor": "(IIIIIIIIIIIIIIIIII)Z",
+      "slots": [
+        {
+          "name": "kind",
+          "type": "int"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        },
+        {
+          "name": "off",
+          "type": "int"
+        },
+        {
+          "name": "pos",
+          "type": "int"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "d",
+          "type": "int"
+        },
+        {
+          "name": "e",
+          "type": "int"
+        },
+        {
+          "name": "f",
+          "type": "int"
+        },
+        {
+          "name": "g",
+          "type": "int"
+        },
+        {
+          "name": "h",
+          "type": "int"
+        },
+        {
+          "name": "i",
+          "type": "int"
+        },
+        {
+          "name": "j",
+          "type": "int"
+        },
+        {
+          "name": "l",
+          "type": "int"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "absolute-reject",
+      "method": "check",
+      "role": "primary",
+      "guard": "kind == 2 && n >= 1 && n <= 6 && m >= 1 && m <= 6 && off >= 0 && off <= m && pos >= 0 && pos <= n && k >= 1 && k <= 6 && off + k > m",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#check(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+      "descriptor": "(IIIIIIIIIIIIIIIIII)Z",
+      "slots": [
+        {
+          "name": "kind",
+          "type": "int"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        },
+        {
+          "name": "off",
+          "type": "int"
+        },
+        {
+          "name": "pos",
+          "type": "int"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "d",
+          "type": "int"
+        },
+        {
+          "name": "e",
+          "type": "int"
+        },
+        {
+          "name": "f",
+          "type": "int"
+        },
+        {
+          "name": "g",
+          "type": "int"
+        },
+        {
+          "name": "h",
+          "type": "int"
+        },
+        {
+          "name": "i",
+          "type": "int"
+        },
+        {
+          "name": "j",
+          "type": "int"
+        },
+        {
+          "name": "l",
+          "type": "int"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "agrona-reject",
+      "method": "check",
+      "role": "primary",
+      "guard": "kind == 3 && n >= 1 && n <= 6 && m >= 1 && m <= 6 && off >= 0 && off <= m && pos >= 0 && pos <= n && k >= 1 && k <= 6 && off + k > m",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#check(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+      "descriptor": "(IIIIIIIIIIIIIIIIII)Z",
+      "slots": [
+        {
+          "name": "kind",
+          "type": "int"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        },
+        {
+          "name": "off",
+          "type": "int"
+        },
+        {
+          "name": "pos",
+          "type": "int"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "d",
+          "type": "int"
+        },
+        {
+          "name": "e",
+          "type": "int"
+        },
+        {
+          "name": "f",
+          "type": "int"
+        },
+        {
+          "name": "g",
+          "type": "int"
+        },
+        {
+          "name": "h",
+          "type": "int"
+        },
+        {
+          "name": "i",
+          "type": "int"
+        },
+        {
+          "name": "j",
+          "type": "int"
+        },
+        {
+          "name": "l",
+          "type": "int"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "array-valid",
+      "method": "check",
+      "role": "preservation",
+      "guard": "kind == 0 && n >= 1 && n <= 6 && m >= 1 && m <= 6 && off >= 0 && off <= m && pos >= 0 && pos <= n && k >= 1 && k <= 6 && off + k <= m",
+      "prediction": {
+        "parent": "establish",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#check(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+      "descriptor": "(IIIIIIIIIIIIIIIIII)Z",
+      "slots": [
+        {
+          "name": "kind",
+          "type": "int"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        },
+        {
+          "name": "off",
+          "type": "int"
+        },
+        {
+          "name": "pos",
+          "type": "int"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "d",
+          "type": "int"
+        },
+        {
+          "name": "e",
+          "type": "int"
+        },
+        {
+          "name": "f",
+          "type": "int"
+        },
+        {
+          "name": "g",
+          "type": "int"
+        },
+        {
+          "name": "h",
+          "type": "int"
+        },
+        {
+          "name": "i",
+          "type": "int"
+        },
+        {
+          "name": "j",
+          "type": "int"
+        },
+        {
+          "name": "l",
+          "type": "int"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "relative-valid",
+      "method": "check",
+      "role": "preservation",
+      "guard": "kind == 1 && n >= 1 && n <= 6 && m >= 1 && m <= 6 && off >= 0 && off <= m && pos >= 0 && pos <= n && k >= 1 && k <= 6 && off + k <= m",
+      "prediction": {
+        "parent": "establish",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#check(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+      "descriptor": "(IIIIIIIIIIIIIIIIII)Z",
+      "slots": [
+        {
+          "name": "kind",
+          "type": "int"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        },
+        {
+          "name": "off",
+          "type": "int"
+        },
+        {
+          "name": "pos",
+          "type": "int"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "d",
+          "type": "int"
+        },
+        {
+          "name": "e",
+          "type": "int"
+        },
+        {
+          "name": "f",
+          "type": "int"
+        },
+        {
+          "name": "g",
+          "type": "int"
+        },
+        {
+          "name": "h",
+          "type": "int"
+        },
+        {
+          "name": "i",
+          "type": "int"
+        },
+        {
+          "name": "j",
+          "type": "int"
+        },
+        {
+          "name": "l",
+          "type": "int"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "absolute-valid",
+      "method": "check",
+      "role": "preservation",
+      "guard": "kind == 2 && n >= 1 && n <= 6 && m >= 1 && m <= 6 && off >= 0 && off <= m && pos >= 0 && pos <= n && k >= 1 && k <= 6 && off + k <= m",
+      "prediction": {
+        "parent": "establish",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#check(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+      "descriptor": "(IIIIIIIIIIIIIIIIII)Z",
+      "slots": [
+        {
+          "name": "kind",
+          "type": "int"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        },
+        {
+          "name": "off",
+          "type": "int"
+        },
+        {
+          "name": "pos",
+          "type": "int"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "d",
+          "type": "int"
+        },
+        {
+          "name": "e",
+          "type": "int"
+        },
+        {
+          "name": "f",
+          "type": "int"
+        },
+        {
+          "name": "g",
+          "type": "int"
+        },
+        {
+          "name": "h",
+          "type": "int"
+        },
+        {
+          "name": "i",
+          "type": "int"
+        },
+        {
+          "name": "j",
+          "type": "int"
+        },
+        {
+          "name": "l",
+          "type": "int"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "agrona-valid",
+      "method": "check",
+      "role": "preservation",
+      "guard": "kind == 3 && n >= 1 && n <= 6 && m >= 1 && m <= 6 && off >= 0 && off <= m && pos >= 0 && pos <= n && k >= 1 && k <= 6 && off + k <= m",
+      "prediction": {
+        "parent": "establish",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#check(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+      "descriptor": "(IIIIIIIIIIIIIIIIII)Z",
+      "slots": [
+        {
+          "name": "kind",
+          "type": "int"
+        },
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        },
+        {
+          "name": "off",
+          "type": "int"
+        },
+        {
+          "name": "pos",
+          "type": "int"
+        },
+        {
+          "name": "k",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "d",
+          "type": "int"
+        },
+        {
+          "name": "e",
+          "type": "int"
+        },
+        {
+          "name": "f",
+          "type": "int"
+        },
+        {
+          "name": "g",
+          "type": "int"
+        },
+        {
+          "name": "h",
+          "type": "int"
+        },
+        {
+          "name": "i",
+          "type": "int"
+        },
+        {
+          "name": "j",
+          "type": "int"
+        },
+        {
+          "name": "l",
+          "type": "int"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "method": "control",
+      "role": "positive",
+      "guard": "off == 0",
+      "point": [
+        0
+      ],
+      "expected": {
+        "parent": true,
+        "fix": true
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#control(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "off",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "method": "wrong",
+      "role": "negative",
+      "guard": "off == 1",
+      "point": [
+        1
+      ],
+      "expected": {
+        "parent": true,
+        "fix": false
+      },
+      "post": {
+        "parent": "!result",
+        "fix": "result"
+      },
+      "entry": "Study#wrong(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "off",
+          "type": "int"
+        }
+      ]
+    }
+  ],
+  "options": {
+    "engine": "native",
+    "gaps": "strict",
+    "unwind": 32,
+    "array": 96,
+    "seconds": 60
+  },
+  "product": "67dc6527157245a14a41cd4c30fe36ca45af3f581fe22d6415bcfdbf651eca47",
+  "roles": [
+    "observation",
+    "checker"
+  ],
+  "deploymentNames": [
+    "pins"
+  ],
+  "decision": "A strict complete non-vacuous proof or a model reproduced independently on both pins. Require agreement with the point histories and both checker controls per deployment. Leave the remainder of general open.",
+  "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S11",
+  "project": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1",
+  "subjectId": "subject-af0190bfc1b8",
+  "routingSha256": "d0d12257c7950f876ef5a9ca3f1d2bd045f09eb494ed7de12394f1c858c38fb3",
+  "witnessReader": "ea72337b7131879331f6c349134fb1ef983f1e3c3a5bc570c21a8b10e76dcc83",
+  "companions": {},
+  "limits": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "45m",
+    "disk": "3G"
+  },
+  "replay": "Replay METHOD ARG... on each original classpath in a fresh JVM, decimal signed slots in declaration order. The unmodified observation and independent predicate include the registered history and post-state. Check both sides in summary.json."
+}

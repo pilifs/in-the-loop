@@ -12,52 +12,89 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-14T17:31:37.257Z",
-  "ended": "2026-12-14T18:30:30.501Z",
-  "duration_seconds": 3533,
+  "ended": "2026-12-15T14:58:10.638Z",
+  "duration_seconds": 77193,
   "stats": {
-    "turns": 1,
-    "api_calls": 343,
-    "tool_calls": 606,
-    "tool_errors": 6,
-    "compactions": 0,
-    "peak_context_tokens": 411276,
+    "turns": 5,
+    "api_calls": 1002,
+    "tool_calls": 1882,
+    "tool_errors": 32,
+    "compactions": 2,
+    "peak_context_tokens": 458311,
     "usage": {
-      "input_tokens": 413968,
-      "output_tokens": 82049,
-      "cache_read_input_tokens": 95375918,
+      "input_tokens": 1278047,
+      "output_tokens": 288609,
+      "cache_read_input_tokens": 281398402,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 317,
-    "Bash": 280,
+    "exec": 965,
+    "Bash": 887,
+    "apply_patch": 16,
     "send_message": 5,
+    "wait": 4,
     "spawn_agent": 3,
-    "followup_task": 1
+    "followup_task": 1,
+    "request_user_input_async": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py",
+    "verification/experiments/proof-backlog-stages-2-3/collate_backlog23.py",
+    "verification/experiments/proof-backlog-stages-2-3/numbered.py",
+    "verification/experiments/proof-backlog-stages-2-3/pilot.py",
+    "verification/experiments/proof-backlog-stages-2-3/wildcard_readback.py"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-14T17:31:37.257Z",
-      "ended": "2026-12-14T18:30:30.501Z",
+      "ended": "2026-12-14T18:31:40.953Z",
       "turns": 1,
-      "api_calls": 343,
+      "api_calls": 347,
       "usage": {
-        "input_tokens": 413968,
-        "output_tokens": 82049,
-        "cache_read_input_tokens": 95375918,
+        "input_tokens": 415068,
+        "output_tokens": 83667,
+        "cache_read_input_tokens": 97022181,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 411276
+      "peak_context_tokens": 412322
+    },
+    {
+      "index": 1,
+      "started": "2026-12-14T18:31:40.961Z",
+      "ended": "2026-12-15T10:21:55.568Z",
+      "turns": 2,
+      "api_calls": 309,
+      "usage": {
+        "input_tokens": 473134,
+        "output_tokens": 114893,
+        "cache_read_input_tokens": 93436269,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 458311
+    },
+    {
+      "index": 2,
+      "started": "2026-12-15T10:21:55.573Z",
+      "ended": "2026-12-15T14:58:10.638Z",
+      "turns": 2,
+      "api_calls": 346,
+      "usage": {
+        "input_tokens": 389845,
+        "output_tokens": 90049,
+        "cache_read_input_tokens": 90939952,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 397828
     }
   ],
   "log": {
-    "sha256": "bc26f34fe3daf0699f5947542c21295c92473e3b8eaca75cc0ea1c3d76d4828b",
-    "bytes": 3743717,
-    "lines": 2653,
+    "sha256": "9d8d6d99eb21d16f08f36bbd2b45c36b5049ef8db5c0c0bb60c1bcc90bed6cf3",
+    "bytes": 10786870,
+    "lines": 7867,
     "gzip_bytes": null,
-    "cutId": "dbc7c38ca0d5af63cde720a0383c5daa85e0224bba757eee92319a3c69af6b24",
+    "cutId": "706869dc8098f57abc570ac093d326a6f773b54c12054a936f4eaf6738663501",
     "generation": 1,
     "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3"
   },
@@ -102,6 +139,166 @@
       "summary": "Record Brief 21 private verification and watcher handoff",
       "body": "Link the four prepared changes and clean test records to the merge, delivery, review, result export, recovery and capture controls. Document the 19 ignored Rust tests and limits of synthetic measurement. The results page passed link validation and cost lint. Its documentation-only change selected no further tests. Live admission and finding closure remain with the watcher.",
       "log_sha256": "bc26f34fe3daf0699f5947542c21295c92473e3b8eaca75cc0ea1c3d76d4828b"
+    },
+    {
+      "change_id": "oqpsvnlryuvylysuxzlnontuvyzsxwzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Freeze the backlog verifier build (verification pending)",
+      "body": "Job 20261215-092500-backlog-23-product-release-8d4f112d fingerprints the runner release executable, Z3 and evidence readers before the campaign. Compared lib with the first post-inventory revision 6efd28ed9cf3. Only test cost metadata differs. The pipeline accepted the manifest and the affected-test run selected no tests.",
+      "log_sha256": "76518ff661f846991e902d6bcce7c3d7863e78f17b7b989bd2b4edf200d35ad2"
+    },
+    {
+      "change_id": "uvoqoywvslrurkomqknkzvoxstuytkqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Map all 21 backlog positions to their original evidence",
+      "body": "Selected 97 historical questions and task bindings from the Stage 1 export. Reopened ten project handoffs, checked prior review and setup receipts, verified 15 fixture archives, matched numbered plan keys and checked live hold scope. The roster regenerated successfully with 21 distinct positions. No affected test suites were selected.",
+      "log_sha256": "e54a1c3cbfdc803eaf76bd20659901393ea8a4015597be5702f71761ad665dcf"
+    },
+    {
+      "change_id": "tqzzzotmumuruylsyktwkmpnkrkykxpz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin missing numbered runner inputs (verification pending)",
+      "body": "The routed worker starts with an empty home. Job 20261215-094000-backlog-23-numbered-pin-181cb0e2 supplies the source and tool identities for seven numbered cases in one supplemental request. No caller is measured by this pin. Setup check and all 48 affected suites passed.",
+      "log_sha256": "6c5afbb44316ecc1b48b50bb9d9b725f88c1811be25a6ca4e671d89d120d296a"
+    },
+    {
+      "change_id": "omplppyuynzqsyqzzkslqwnlxxtmysow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Freeze Stage 2 replays and the two Jackson control plans",
+      "body": "Bind the release digest from the initial compiler job and require the existing offline Z3 readiness for a complete fingerprint. Reuse the separate spelling gate and run the empty-builder predicate on the fix only. Keep original task plans, JVM controls, solver obligations and open evidence in separate records. Both reassessments passed project plan checks, setup and manifest generation. All 250 tests in the ten affected suites passed.",
+      "log_sha256": "3be7f8f2b3decb0fc7f1e999c19255cd05d8baf848d699438e00d359f1237f97"
+    },
+    {
+      "change_id": "otsnstkoopqurnwnwktwlqtlmtwoqyvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the first six Stage 2 cards (verification pending)",
+      "body": "Use the frozen product and JVM readbacks for R01, R02, R05 and G02 to G04. Also check the full fingerprint with the declared solver and publish the two independent JVM histories via their project plans. All four manifests expanded successfully. No tests selected for generated jobs. Jobs 20261215-093131-pr-jackson-core-1698-review-616cf059, 20261215-093132-pr-jackson-core-1772-review-cb29ff88, 20261215-093430-backlog-23-stage2-g02-123faeb0, 20261215-093430-backlog-23-stage2-g03-19e328e5, 20261215-093430-backlog-23-stage2-g04-f0ba49c8, 20261215-093430-backlog-23-stage2-r01-5eb0d8fc, 20261215-093430-backlog-23-stage2-r02-d06ceb6c, 20261215-093430-backlog-23-stage2-r05-89846966, 20261215-094200-backlog-23-solver-release-9ed6960d.",
+      "log_sha256": "ffd8a80fb522eacdf6a00f0a5d9ef5240b3b35c48bdf60e8f91c6510ac982d62"
+    },
+    {
+      "change_id": "zxqrqvtvlkosqklutwovkplqwonywxpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind both Spring release commits (verification pending)",
+      "body": "The first pin completed the four shallow mirrors but its how field could not enter the input lock. Keep that receipt and pin again on the completed mirrors with the missing 5.3.6 tag commit. The supplemental request passed 897 tests in 44 affected suites. Jobs 20261215-094000-backlog-23-numbered-pin-579a04c7.",
+      "log_sha256": "e9f561a8a1fa0c5e771119ef74cc81638bd6721b78a51ea27188cf4242e60d53"
+    },
+    {
+      "change_id": "zuvoxrwkwuvsrstllynmnzwztnwtwvxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run the remaining numbered controls (verification pending)",
+      "body": "Reopen the 28-entry input lock through seven explicit readiness views and use its source mirrors for the two Spring pairs and Commons Numbers. Verify the decoder controls separately from its complete EOF proof. Earlier leaves reopen to exactly 3530 selectors. The frozen selection passed 2059 tests in 116 suites, with two skips. Jobs 20261215-094000-backlog-23-numbered-g01-numbered-inputs-a7759b6b, 20261215-094000-backlog-23-numbered-r03-numbered-inputs-dabbbf78, 20261215-094000-backlog-23-numbered-r04-numbered-inputs-f538354d, 20261215-094000-backlog-23-numbered-s04-numbered-inputs-8facaa81, 20261215-094000-backlog-23-numbered-s05-numbered-inputs-b60f93e9, 20261215-094000-backlog-23-numbered-s06-numbered-inputs-ed0f48b4, 20261215-094000-backlog-23-numbered-s07-numbered-inputs-2dccb751, 20261215-100400-backlog-23-mirrors-decoder-control-8d1954a7, 20261215-100400-backlog-23-mirrors-g01-8e74b915, 20261215-100400-backlog-23-mirrors-r03-be5a4cc6, 20261215-100400-backlog-23-mirrors-r04-53838ff8.",
+      "log_sha256": "b59136304559710cd34a8fdc0b73d93698a10bb2071190c513536c34ffea8539"
+    },
+    {
+      "change_id": "qrqutqnuolwryxmppsxwmspklmywkzyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register all twelve quantified successors before measurement",
+      "body": "Keep the two waves on one frozen checker. Register exact guards, public histories, side predictions, independent models, challenge points and witness readers. All eight project plans, role gates and handoffs passed. The four numbered comparisons validated their runtime order. The frozen test selection passed 2059 tests in 116 suites with two skips. No Stage 3 measurement is submitted here.",
+      "log_sha256": "88fc2179c42ebe5aa74ad14d71289b6d261b92d672b1c9131548a3fc4f164f20"
+    },
+    {
+      "change_id": "kmqwqowmrtromwppoknlwtmrmlzkpntx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reopen collected proofs and record the first two decisions",
+      "body": "Recheck the first thirteen collector receipts, including the range check, full EOF proof, retained controls and both staged JVM reviews. Document the prior decoder binding and 2048 additional selectors. Add separate public readbacks for lossless witness histories on both deployments, outside the checker classpath. All eight project role checks, twelve registration checks and result links passed. No affected test suites selected. Ten numbered jobs remain open.",
+      "log_sha256": "9bff58b0b0cd86aef87b9be7ad0be722cfbc09b9ea0a31f1ef3a3b4e80cd71e0"
+    },
+    {
+      "change_id": "ntpklowxsmunsvqqxnxltwqzzrptkqxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind wave manifests and reopen the partial job ledger",
+      "body": "The original comparison workers own the public histories. Keep the separate proof batches unsubmitted until their checkpoints, and bind the Agrona adapter to its two exact resolution archives. The dry runs validated both six-job proof manifests and the retained comparison. Reopened thirteen collector receipts, matching six and twelve Jackson predictions. The affected test selector found no further suites.",
+      "log_sha256": "6970593f2523f09bf92a384a178f9e81656e296069d4e2e1bcd35cbf98bc1c07"
+    },
+    {
+      "change_id": "kpqvrkxsvxmyztrnvymlxypttsourptr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restore Commons Numbers inputs and replay the wildcard models (verification pending)",
+      "body": "The first G01 preparation stopped at the commons-parent 105 POM before any checker launch. Bind the two original Maven builds to the setup mirror. For R04 the numbered reader rejected a typed string as an alias. Read both original and minimized UTF-16 inputs against the identical release and mutant providers on JDK 21 and 25 without repeating a proof. All 897 tests in 44 affected suites passed. Jobs 20261215-094000-backlog-23-numbered-g01-core-build-1839d37e, 20261215-134900-backlog-23-supplemen-g01-03115cd2, 20261215-134900-backlog-23-supplemen-wildcard-readback-784a84f7.",
+      "log_sha256": "e4c0cb12224613f773cc1ef06208c5ba3a47da5647984f86c4c8fe97cba559af"
+    },
+    {
+      "change_id": "zvpqmlvrtlqzztolqooolpptqxtxzrzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reopen the Spring proofs and both JVM mutation controls",
+      "body": "Three MVC obligations and nullable wildcard preservation moved from refusal to complete strict proofs. Rechecked the 27 MVC and 40 wildcard probes on JDK 21 and 25. The MVC replay discarded the tag fields and the wildcard reader stopped at a typed string. Both mutations were caught by Java, including all eight independent model readbacks. Leave the formal mutant receipts open. The ledger reopens 31 collector receipts, checks the stage-specific scopes and costs, and regenerates byte for byte. No affected suites were selected. The Commons Numbers preparation remains outstanding.",
+      "log_sha256": "b90aedc412841f6d2bf6eef513acc06cf4f0836cd8d5be25cfe0a1562101757b"
+    },
+    {
+      "change_id": "knzqzsmqquoortykttkunwvqlkvyqlux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check pilot guard membership and reachable JVM boundaries",
+      "body": "Freeze 158 concrete boundary calls before either wave and recheck every primitive witness against the original guards. Quarantine positive verdicts contradicted by an in-domain JVM call and distinguish an oversized list-copy exception by its exact phase. Cross-checked 54 guard definitions on 7665 input variations with all 84 legal Guava ranges. The collector audit passed. No suites selected by the changed-file check.",
+      "log_sha256": "b53bb593c685c848c8872b4c981bc8c27d152a14b3d965ddf48c515d87e1a410"
+    },
+    {
+      "change_id": "wmukwqtyoxyqzsmlpkqqnmmqwnmpyrys",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record eight verified numbered setup tasks",
+      "body": "The 28-entry lock supplied seven readable views and the original Commons Numbers Maven builds. The repository door resolved the missing parent and plugin closure, then both JDK 11 steps ran offline. All eight task jobs passed, zero withheld. Legacy fixture provenance stays limited to digest comparisons. The generated setup record and judgment passed 1181 tests in 61 affected suites.",
+      "log_sha256": "d5d2985b3f6315f1cbb7e8750e8eb145dd34990ba02bb861d944b94ac4138c40"
+    },
+    {
+      "change_id": "nvunwolooyqxkyoqmkovywypxwwxzyop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal the Stage 2 scorecard before measuring the pilot",
+      "body": "All 34 collector receipts reopen. Six priority claims newly proved, one prior refutation reused, two spelling claims still open. The G01 parent model reproduced the overflow on the JVM and the fix proved all 32 powers. Both direct-JAR equivalence launches exited 2 with no checker outcome, losing the earlier regression verdict. The original and linked attempts remain addressable. The roster regenerated byte for byte and the audit rejected altered costs, evidence, registrations, decisions and case count. No affected suites were selected. No pilot job has started.",
+      "log_sha256": "232e41e305f8d2e0cd5456ac79cd628c4c300766fede8fae12788c68f2364303"
+    },
+    {
+      "change_id": "kyrtulqrnvznmwrkukqvmwrqolyvzlvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure the first six quantified successors (verification pending)",
+      "body": "Begin wave A after the Stage 2 checkpoint 69c32d7b3937. S01 through S06 have separate original JVM histories and strict checks, including both Guava deployments. All four manifests validated against the registered pairs, no previous submissions were present, and the affected test selection found no suites. Jobs 20261215-095515-pr-commons-lang-1749-review-137e5677, 20261215-095516-pr-commons-collect-7-review-93880be3, 20261215-095516-pr-commons-io-932-22-review-7137aeef, 20261215-100843-backlog-23-wave-a-s01-a39af819, 20261215-100843-backlog-23-wave-a-s02-5a71a10e, 20261215-100843-backlog-23-wave-a-s03-ab739820, 20261215-100843-backlog-23-wave-a-s04-626a5115, 20261215-100843-backlog-23-wave-a-s05-8972980e, 20261215-100843-backlog-23-wave-a-s06-372546ca.",
+      "log_sha256": "f7e95ab7ee9fe8581945e932c2589bdb91e45ef1ddb6da5c489ec1b0db88f440"
+    },
+    {
+      "change_id": "morvmowxvonktsxpsoqvklkrnmuvtotn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal wave A with four symbolic decisions",
+      "body": "All nine jobs on f3555b3d28cf passed. Seven strict fix proofs and seven independently reproduced parent failures cover S03–S06 including both Guava builds. Long.numberOfTrailingZeros and TreeMap construction block S01 and S02. Verified every registered comparison, all 52 extra boundaries, the independent public histories and the receipt chain. The roster regenerates byte for byte. No affected suites selected. Private project review staging remains pending after the approval review refused it. The evidence and costs are in the campaign report.",
+      "log_sha256": "289b7e23ff0bc4873515292a9efb2aa664685d2b77827226f445943b0b2e68bc"
+    },
+    {
+      "change_id": "ulkyslpmwlppxvzrytlktskvonmykuzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure the second six frozen successors (verification pending)",
+      "body": "Wave A is sealed in 24169bca0cd8. Bind the original S07 to S12 registrations and public comparison jobs on the same product. Keep the two Agrona resolution archives separate from the later rebuilds. All six manifests passed dry runs and the selected historical paths were unchanged. The test selector found no affected suites. Jobs 20261215-095517-pr-commons-lang-1718-review-e01095bd, 20261215-095517-pr-commons-lang-1733-review-4e7be5d7, 20261215-095518-pr-commons-lang-1758-review-c1e6faf2, 20261215-095519-pr-agrona-385-99503f-review-dedde2d1, 20261215-095519-pr-spring-boot-52557-review-406da010, 20261215-100843-backlog-23-wave-b-s07-8465b0ff, 20261215-100843-backlog-23-wave-b-s08-5ac8633e, 20261215-100843-backlog-23-wave-b-s09-36e2212a, 20261215-100843-backlog-23-wave-b-s10-bb3face1, 20261215-100843-backlog-23-wave-b-s11-7d770423, 20261215-100843-backlog-23-wave-b-s12-d05616de.",
+      "log_sha256": "b0a356998b5708089ea58573f75082678eee82d7617d2b6ca0969c7ee8885140"
+    },
+    {
+      "change_id": "zltxssmkqqlzwqqxykmplvzmrvoskzrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind the extended Agrona caller in the finite review (verification pending)",
+      "body": "The original comparison inherited the old compiled caller fingerprint and withheld 32 observations. Keep the first receipt and the immutable proof registration. Revision 1 changes only the public caller class fingerprint to the value loaded on both original JVMs. All six provider bindings and all 32 predictions agree with the earlier plan. Validated the revised plan, updated handoff and generated work key. The new manifest supersedes only the finite job. Reopened earlier receipts and checked the signed-zero grid. The changed-test selector found no applicable suites. Jobs 20261215-095519-pr-agrona-385-99503f-review-56301ecc.",
+      "log_sha256": "4683dd908f2c20996ecb935428b5f03c85a1f54ac7b0d239d38f961ab6895a44"
+    },
+    {
+      "change_id": "xozsvpurkkppnlpxkpnyzyolmsmwnmpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal wave B and the final proof backlog scorecard",
+      "body": "All 21 positions and 55 job receipts reopen. Seven of twelve landed primary properties proved, six with meaningful symbolic coverage. Wave B added signed-zero extrema, quiet NaN searches and intact UTF-16 cuts. The stronger endpoint claim has counterexamples on both sides. The revised Agrona comparison matched 32 histories. Rechecked 116 pilot outcomes, 350 JVM points, 96 independent project histories, 32 paired models and both checkpoint boundaries. The roster regenerated byte for byte, all report links resolve and the changed-test selection found no suites. The report records blockers and costs. Eight private project review stages await authorization.",
+      "log_sha256": "9d8d6d99eb21d16f08f36bbd2b45c36b5049ef8db5c0c0bb60c1bcc90bed6cf3"
     }
   ],
   "logs": {
@@ -147,6 +344,186 @@
       "lines": 2653,
       "gzip_bytes": null,
       "cutId": "dbc7c38ca0d5af63cde720a0383c5daa85e0224bba757eee92319a3c69af6b24",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "76518ff661f846991e902d6bcce7c3d7863e78f17b7b989bd2b4edf200d35ad2": {
+      "url": null,
+      "bytes": 4751535,
+      "lines": 2920,
+      "gzip_bytes": null,
+      "cutId": "4e1a3612d22a8c0731ad79d5dccebad47460aae9a7f2c45284cd7fee615e88ff",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "e54a1c3cbfdc803eaf76bd20659901393ea8a4015597be5702f71761ad665dcf": {
+      "url": null,
+      "bytes": 5285102,
+      "lines": 3133,
+      "gzip_bytes": null,
+      "cutId": "52acd873462fef14392976ba443dc110e765f0969971cff57be5da7196009c7e",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "6c5afbb44316ecc1b48b50bb9d9b725f88c1811be25a6ca4e671d89d120d296a": {
+      "url": null,
+      "bytes": 6324329,
+      "lines": 3832,
+      "gzip_bytes": null,
+      "cutId": "eab568ccf3ff7dcaed193ac3b13ca310034718c064c38908ec9f1e20f4ca6b33",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "3be7f8f2b3decb0fc7f1e999c19255cd05d8baf848d699438e00d359f1237f97": {
+      "url": null,
+      "bytes": 6405949,
+      "lines": 3937,
+      "gzip_bytes": null,
+      "cutId": "220c99a331f38daeea969a14849a2f5237a1ec9a7b5fbd6e19cc2cd72827bd20",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "ffd8a80fb522eacdf6a00f0a5d9ef5240b3b35c48bdf60e8f91c6510ac982d62": {
+      "url": null,
+      "bytes": 6430266,
+      "lines": 3979,
+      "gzip_bytes": null,
+      "cutId": "4d9a5402be5aa17649a693338deb58a27baf197c310082613bf40c4ab4b90b45",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "e9f561a8a1fa0c5e771119ef74cc81638bd6721b78a51ea27188cf4242e60d53": {
+      "url": null,
+      "bytes": 6623681,
+      "lines": 4177,
+      "gzip_bytes": null,
+      "cutId": "a6e61ccf1c91dbdbfb83f7c4eb632729840d864e5ae9eada3c4bc59dcc14b856",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "b59136304559710cd34a8fdc0b73d93698a10bb2071190c513536c34ffea8539": {
+      "url": null,
+      "bytes": 7265619,
+      "lines": 4841,
+      "gzip_bytes": null,
+      "cutId": "350fb1f615031f3f13419662a934f9ab202144c81d35e4eeaf0a33913a620713",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "88fc2179c42ebe5aa74ad14d71289b6d261b92d672b1c9131548a3fc4f164f20": {
+      "url": null,
+      "bytes": 7276060,
+      "lines": 4854,
+      "gzip_bytes": null,
+      "cutId": "7cee7831c2e9240367683c78b94eec915a8b41d046dfc5c5f717ccf708489cff",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "9bff58b0b0cd86aef87b9be7ad0be722cfbc09b9ea0a31f1ef3a3b4e80cd71e0": {
+      "url": null,
+      "bytes": 7421414,
+      "lines": 5036,
+      "gzip_bytes": null,
+      "cutId": "aa33be8541c2cc379b52738365624a97608d8ca98aba59df9c527bfdf473dff8",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "6970593f2523f09bf92a384a178f9e81656e296069d4e2e1bcd35cbf98bc1c07": {
+      "url": null,
+      "bytes": 7486436,
+      "lines": 5114,
+      "gzip_bytes": null,
+      "cutId": "a20339a725fac55e5c54da381e8430545df8fa147c65a7a5d349160be53183ef",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "e4c0cb12224613f773cc1ef06208c5ba3a47da5647984f86c4c8fe97cba559af": {
+      "url": null,
+      "bytes": 9004971,
+      "lines": 5735,
+      "gzip_bytes": null,
+      "cutId": "a178eedceb248f8617e9a4b7752381be7d1b20739385c1cd6ee661f2d9674268",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "b90aedc412841f6d2bf6eef513acc06cf4f0836cd8d5be25cfe0a1562101757b": {
+      "url": null,
+      "bytes": 9466945,
+      "lines": 6204,
+      "gzip_bytes": null,
+      "cutId": "4922d1ea26e481c9886edac07476d2b724129059d507c75165fa63b66b5797a0",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "b53bb593c685c848c8872b4c981bc8c27d152a14b3d965ddf48c515d87e1a410": {
+      "url": null,
+      "bytes": 9570037,
+      "lines": 6342,
+      "gzip_bytes": null,
+      "cutId": "80307825f7302ec1bf658071641b5593231c24e57073b2f20904f3fa4bad6f84",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "d5d2985b3f6315f1cbb7e8750e8eb145dd34990ba02bb861d944b94ac4138c40": {
+      "url": null,
+      "bytes": 9837802,
+      "lines": 6648,
+      "gzip_bytes": null,
+      "cutId": "5599a68aa78c11696757b8694c738c3b1923ec1b895d21b2a1c8b15658e0a8e1",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "232e41e305f8d2e0cd5456ac79cd628c4c300766fede8fae12788c68f2364303": {
+      "url": null,
+      "bytes": 9861514,
+      "lines": 6696,
+      "gzip_bytes": null,
+      "cutId": "b2c9e9da85c79784e0f252e8116893b8b2ba67fd9dac3ccc02d739b6b9b6f696",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "f7e95ab7ee9fe8581945e932c2589bdb91e45ef1ddb6da5c489ec1b0db88f440": {
+      "url": null,
+      "bytes": 9889150,
+      "lines": 6733,
+      "gzip_bytes": null,
+      "cutId": "3bb010ebc500b8b4f1ebf544c62f7118615654ddd8e4cfc5f6052a01f10483fb",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "289b7e23ff0bc4873515292a9efb2aa664685d2b77827226f445943b0b2e68bc": {
+      "url": null,
+      "bytes": 10243687,
+      "lines": 7260,
+      "gzip_bytes": null,
+      "cutId": "1ef2733862bc73e82131c50b9a27283c283e04072eca1e9c485f89d5c08cb934",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "b0a356998b5708089ea58573f75082678eee82d7617d2b6ca0969c7ee8885140": {
+      "url": null,
+      "bytes": 10270534,
+      "lines": 7292,
+      "gzip_bytes": null,
+      "cutId": "2864b68fb7a8f36b379766df72e0f47970d8413dbd17edc2d5acab89844ab425",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "4683dd908f2c20996ecb935428b5f03c85a1f54ac7b0d239d38f961ab6895a44": {
+      "url": null,
+      "bytes": 10588308,
+      "lines": 7642,
+      "gzip_bytes": null,
+      "cutId": "08d98048243a3395faacc1074a81a5bd2b718bff5dcf18f56a79d33b747c68b7",
+      "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
+      "generation": 1
+    },
+    "9d8d6d99eb21d16f08f36bbd2b45c36b5049ef8db5c0c0bb60c1bcc90bed6cf3": {
+      "url": null,
+      "bytes": 10786870,
+      "lines": 7867,
+      "gzip_bytes": null,
+      "cutId": "706869dc8098f57abc570ac093d326a6f773b54c12054a936f4eaf6738663501",
       "stream": "01a2759c-22eb-7a80-8083-c8ea647f06e3",
       "generation": 1
     }

@@ -1,0 +1,74 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1698",
+  "revisions": {
+    "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+    "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+  },
+  "entry": "JsonFactory.createParser, JsonFactory.createNonBlockingByteArrayParser and JsonParser.nextToken",
+  "questions": [
+    {
+      "id": "q1",
+      "role": "Intent",
+      "args": [
+        "q1"
+      ],
+      "deployment": "pins",
+      "history": "Read [oak] via DataInput as above.",
+      "prediction": "Both return START_ARRAY, then throw JsonParseException. The quoted token changes from ooak to oak.",
+      "basis": "The input spells three distinct letters in that order. The landed short-token regression asks for the original spelling.",
+      "refutation": "Either pin returns a value, throws at another call, or quotes a different token.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(ooak)"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(oak)"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "role": "Variation",
+      "args": [
+        "q2"
+      ],
+      "deployment": "pins",
+      "history": "Reverse only the token spelling to [kao]. Keep its length, brackets, limit, overload and calls fixed.",
+      "prediction": "Same token and exception in order. Quoted text changes from kkao to kao.",
+      "basis": "Reversing the same three source letters changes which one comes first.",
+      "refutation": "Either result still refers to oak, loses a letter, or differs from the specified trace.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(kkao)"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(kao)"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "role": "Control",
+      "args": [
+        "q3"
+      ],
+      "deployment": "pins",
+      "history": "Read [true] through DataInput, then read it afresh using the two feeds in EW-1 below.",
+      "prediction": "Both pins, DataInput: START_ARRAY, VALUE_TRUE, END_ARRAY, null. Async: START_ARRAY, NOT_AVAILABLE, VALUE_TRUE, END_ARRAY, null.",
+      "basis": "The array contains one JSON literal. The first async feed ends partway through that literal.",
+      "refutation": "Wrong token order, a premature value or EOF, or an extra event.",
+      "control": "q3",
+      "expected": {
+        "parent": {
+          "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+        },
+        "fix": {
+          "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "card": "S01",
+  "key": "backlog-s01-v1",
+  "prior": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa",
+  "pins": {
+    "parent": "1a7ffb62400e6d7a666943de7f0c81d218ea7d0c",
+    "fix": "98dc24990bf93234cf63ed5c5dd43a4f07847baa"
+  },
+  "sourceCard": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "wave": "A",
+  "questions": [
+    "project:verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/review.json#q1",
+    "project:verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/review.json#q2",
+    "project:verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/review.json#q3",
+    "project:verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/review.json#q4",
+    "project:verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/review.json#general"
+  ],
+  "deployment": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/assessments/backlog-s01-v1/public/runtime.json",
+  "runtimeSha256": "1d20670809c4da08d1173648179ae87989db4d0fff491aec37db8f9ddf7b4f96",
+  "points": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/assessments/backlog-s01-v1/public/comparison.json",
+  "pointsSha256": "d402116c8637959b79333cb51f32e200fd3c77a7a2eff2ac4bb05390cbf9f920",
+  "callerSha256": "cd7781c6d65d8251ce60f2a364239a20b1b9704e7a3809f61f8440a2081a0b1b",
+  "study": "verification/experiments/proof-backlog-stages-2-3/quantified/S01/Study.java",
+  "studySha256": "fbaf05195cf31e17e04cedefa667397d4e034d5003dbce7b3ab4e13e6ad72041",
+  "domain": "For every 32-bit holder `x`, require `new BitField(0xFF000000).getValue(x)` to equal the unsigned magnitude of the high byte. Compute it independently as `floor(unsigned32(x) / 2^24)`. Require a second, separately graded proof over every 64-bit holder with mask `0xF000000000000000L`, dividing the unsigned value by 2\u2076\u2070. Predict a parent violation and a fix proof for each width.",
+  "encoding": "Two independent signed widths. The negative long case adds eight to the nonnegative low-63-bit quotient.",
+  "independentControl": "S01.3",
+  "alternative": "Always return 255 even after clearing the top bit.",
+  "startup": "Fresh default JVM per public replay with only the registered module openings. Native default initialization, no added premises or substitutions.",
+  "checks": [
+    {
+      "id": "highByte",
+      "method": "highByte",
+      "role": "primary",
+      "guard": "true",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#highByte(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "x",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "highNibble",
+      "method": "highNibble",
+      "role": "primary",
+      "guard": "true",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#highNibble(long)",
+      "descriptor": "(J)Z",
+      "slots": [
+        {
+          "name": "x",
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "method": "control",
+      "role": "positive",
+      "guard": "x == 2131899478",
+      "point": [
+        2131899478
+      ],
+      "expected": {
+        "parent": true,
+        "fix": true
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#control(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "x",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "method": "wrong",
+      "role": "negative",
+      "guard": "x == 2131899478",
+      "point": [
+        2131899478
+      ],
+      "expected": {
+        "parent": false,
+        "fix": false
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#wrong(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "x",
+          "type": "int"
+        }
+      ]
+    }
+  ],
+  "options": {
+    "engine": "native",
+    "gaps": "strict",
+    "unwind": 32,
+    "array": 96,
+    "seconds": 60
+  },
+  "product": "67dc6527157245a14a41cd4c30fe36ca45af3f581fe22d6415bcfdbf651eca47",
+  "roles": [
+    "observation",
+    "checker"
+  ],
+  "deploymentNames": [
+    "pins"
+  ],
+  "decision": "A strict complete non-vacuous proof or a model reproduced independently on both pins. Require agreement with the point histories and both checker controls per deployment. Leave the remainder of general open.",
+  "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S01",
+  "project": "verification/projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/assessments/backlog-s01-v1",
+  "subjectId": "subject-8adc474d8f76",
+  "routingSha256": "21ff4eaf26ac2f3f4a550e159631afc24ec762c1e8b3a18c912d9c51fb186613",
+  "witnessReader": "ea72337b7131879331f6c349134fb1ef983f1e3c3a5bc570c21a8b10e76dcc83",
+  "companions": {},
+  "limits": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "26m",
+    "disk": "3G"
+  },
+  "replay": "Replay METHOD ARG... on each original classpath in a fresh JVM, decimal signed slots in declaration order. The unmodified observation and independent predicate include the registered history and post-state. Check both sides in summary.json."
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-100843-backlog-23-wave-a-s03-ab739820",
+  "title": "S03 · Check immutable cursor movement, suffix and reset",
+  "description": "Bind both pinned deployments. Reproduce the registered public histories, independent positive and false controls, and check the full strict native predicates. Retain raw outputs and every integer counterexample for exact cross-replay. Truncate arbitrary int slots to char. The first n slots form the immutable input. The mutable discriminator remains separate.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-wave-a",
+    "row": "S03",
+    "work": "ab7398206a46e7ad9a4f054717d5194cc63e9d5c24b7bdc141cf0daf0b4391d0"
+  },
+  "submitted": {
+    "at": "2026-12-15T10:08:43+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "26m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Public controls then strict claims and model replay",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S03"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/runs/S03"
+  ]
+}

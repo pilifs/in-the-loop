@@ -1,0 +1,105 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1733",
+  "revisions": {
+    "parent": "c3e09d34864d434ad671944d693d67ee07206cfc",
+    "fix": "aafee70bfdfc7617ed509b54e3971441a3a5f57d"
+  },
+  "trees": {
+    "parent": "a2e2775742c2dd9e6d43f94869ec8f2439a68dbc",
+    "fix": "c40dbdf2583f6c8094606071d65f18cb34610e76"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-8adc474d8f76",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/apache/commons/lang3/math/NumberUtils.java",
+          "blob": "0637a5ac2cd8041a2f8a2c411a8420af65c81106",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-lang3",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "2df427c737f3d3975ab24038d14f3858e27d91aa"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/apache/commons/lang3/math/NumberUtils.java",
+          "blob": "84b954bfd169d0ecb216ae9979c6d09389671b51",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-lang3",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "2df427c737f3d3975ab24038d14f3858e27d91aa"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-5a78ae0d60eb",
+      "subject": "published-test-tooling",
+      "consumer": "downstream consumers of the attached test JAR",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "the commons-lang3:tests test JAR, its member inventory and a consumer",
+      "rationale": [
+        "The declaring POM binds the test-jar goal to package test classes and resources."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/apache/commons/lang3/math/NumberUtilsTest.java",
+          "blob": "dc0ac6450cd7ed83ac397c1ed68e9eb419fdb32e",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-lang3",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "2df427c737f3d3975ab24038d14f3858e27d91aa",
+            "testArchive": "tests"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/apache/commons/lang3/math/NumberUtilsTest.java",
+          "blob": "ae8a45c7a82ddb099ad8fbbb2cbf6a18632df244",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-lang3",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "2df427c737f3d3975ab24038d14f3858e27d91aa",
+            "testArchive": "tests"
+          }
+        }
+      ],
+      "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

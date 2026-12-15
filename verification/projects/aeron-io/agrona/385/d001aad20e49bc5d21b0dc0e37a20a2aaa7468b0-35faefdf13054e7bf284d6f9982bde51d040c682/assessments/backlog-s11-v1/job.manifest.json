@@ -1,0 +1,73 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-agrona-385-99503f3704d0-proof",
+  "created": "2026-12-15T09:55:19.091938+00:00",
+  "title": "Review https://github.com/aeron-io/agrona/pull/385 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/aeron-io/agrona/pull/385 on the pinned landed change",
+        "description": "S11 · Check rejected Java copies before any further receiver operation",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-agrona-385-99503f3704d0",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1",
+          "key": "8062af00f0ca867f0e371e0cafed7f217befb05781c4fe3fc4984ebac4c7255f",
+          "inputs": {
+            "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/comparison.json": "2959d9c0fcaccc08a18e6f3582c9a2fe915cb363c53019db605f8898bd5b50bb",
+            "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/plan.json": "16693178541d049a33a28096a7e030f136fe2c5837bcabc95dbce0e3a9f6172b",
+            "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/handoff.json": "c29aca037bd3a912251016849329a7c02b5731cb4c48a129a929f404c9d4c28d",
+            "llm-dlc/tools/project_worker.py": "ae5849d10b432395d61b6adaf830adca369898430bea67259f8600330864adb4",
+            "llm-dlc/tools/project_evidence.py": "2550d339e2d303bf0fe770a4b62f48906800622489686cbe36452dbd2aa7b1a3",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/public/comparison.json": "5c95f2d66a961ff9531447a5cabbb614fe58e5190343cec7514bc188311aaaef",
+            "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/public/runtime.json": "68bddcac284fc95c33d8788ce14c08df904c6137db4f7f0a24015cb3a7d9e351",
+            "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/public/caller/PublicCaller.java": "1117239ad481b3180f3a82a8863ddb085582bf00d2ea4864341b5219649138f7"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1 8062af00f0ca867f0e371e0cafed7f217befb05781c4fe3fc4984ebac4c7255f",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

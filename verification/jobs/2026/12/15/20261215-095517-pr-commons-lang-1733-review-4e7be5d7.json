@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-095517-pr-commons-lang-1733-review-4e7be5d7",
+  "title": "Review https://github.com/apache/commons-lang/pull/1733 on the pinned landed change",
+  "description": "S08 · The floating-point varargs extrema should select the same signed zero as the JDK extrema in either argument order.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-commons-lang-1733-618d42f0eb38",
+  "batch": {
+    "id": "pr-commons-lang-1733-618d42f0eb38-proof",
+    "row": "review",
+    "work": "4e7be5d72037a0bcc34220d7811c84e126572ae7241922c45f0340c21787ef8a"
+  },
+  "submitted": {
+    "at": "2026-12-15T09:55:17.452069+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1 f459c3f49f6ea8ef5465b55c890934b3d82f729401f38b37b4d664bca4a4be4f",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1",
+    "key": "f459c3f49f6ea8ef5465b55c890934b3d82f729401f38b37b4d664bca4a4be4f",
+    "inputs": {
+      "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1/comparison.json": "aae962d22374f1559802ad3be71877ee6f1fa79dc2f7d18e1ef729d227c97f74",
+      "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1/plan.json": "fdea9dfd41ad8f48704b30b8a22571ae7b22139b358aa45231b1a6e12ee19466",
+      "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1/handoff.json": "6521c424dfa38435f3de9a0504ce3e4eccb6eec63ef387093e42911521fde9aa",
+      "llm-dlc/tools/project_worker.py": "ae5849d10b432395d61b6adaf830adca369898430bea67259f8600330864adb4",
+      "llm-dlc/tools/project_evidence.py": "2550d339e2d303bf0fe770a4b62f48906800622489686cbe36452dbd2aa7b1a3",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1/public/comparison.json": "c930216b894204c84a21a1653b19667f1b090366caae88135a7e48ef92bcc727",
+      "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1/public/runtime.json": "0acb371171f7fbe4f91685695d71c949e32a27d69bd9994a37e9fca218daefac",
+      "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1/public/caller/PublicCaller.java": "0976ddb4801672a7c898e06bbe25e1529b380de363f81de592e431dc8fe81c65"
+    }
+  },
+  "format": 6
+}

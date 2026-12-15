@@ -1,0 +1,73 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-lang-1718-3c0a77227fda-proof",
+  "created": "2026-12-15T09:55:17.939046+00:00",
+  "title": "Review https://github.com/apache/commons-lang/pull/1718 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-lang/pull/1718 on the pinned landed change",
+        "description": "S09 · A reverse search in a floating-point array should locate the last eligible NaN within the requested start bound.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-commons-lang-1718-3c0a77227fda",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "d620cb9ff0bae704df84c1e90d03be7fa557317031f9365ef0e0d0d845015b96"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1",
+          "key": "aafad174c2d90cc2ad71f6ed1b2a333d5c701a8da1e46b4ca58bd4f95be77e7d",
+          "inputs": {
+            "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1/comparison.json": "304dce4dd099706f4de7e5cbae791fa407dfd03f7b20b33ed9f76d1a4ecdf755",
+            "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1/plan.json": "f494822a525e444099c1d0ceb17383c274db0e231b8fb1217a2e875b8096806b",
+            "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1/handoff.json": "8a39d41c83d216ece822563013527efd60fad5ee8a7198050ee6773bc18aa44e",
+            "llm-dlc/tools/project_worker.py": "ae5849d10b432395d61b6adaf830adca369898430bea67259f8600330864adb4",
+            "llm-dlc/tools/project_evidence.py": "2550d339e2d303bf0fe770a4b62f48906800622489686cbe36452dbd2aa7b1a3",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1/public/comparison.json": "2f515ac2c6db500aae330850912fb81dc8abcdbee73428bd32ba6bd5d30b78d7",
+            "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1/public/runtime.json": "1608ac786cbb1079ed770d03b787bbf295a6f10795dffeede3555f7850743a2b",
+            "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1/public/caller/PublicCaller.java": "f59fe90e87c3e62f6b38534f068805bb4d14a3a09e5e798dca9faf212b62e10c"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1 aafad174c2d90cc2ad71f6ed1b2a333d5c701a8da1e46b4ca58bd4f95be77e7d",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

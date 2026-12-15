@@ -1,0 +1,73 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "pr-commons-lang-1758-a48a3f347b96-proof",
+  "created": "2026-12-15T09:55:18.490793+00:00",
+  "title": "Review https://github.com/apache/commons-lang/pull/1758 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "review",
+      "override": {
+        "title": "Review https://github.com/apache/commons-lang/pull/1758 on the pinned landed change",
+        "description": "S10 · Middle abbreviation should avoid splitting UTF-16 surrogate pairs at either retained boundary.",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-commons-lang-1758-a48a3f347b96",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "528322a734553683b4dff9df49b88f7215a84befa9892fe4d3c55e1d74908fdd"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1",
+          "key": "618a34b5b72f8f31d36ac376d431a6a057245fdfdee208e255d2b8d390408ff9",
+          "inputs": {
+            "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/comparison.json": "f91961ec97df9684f27ad4411398d5b02771b51221dc1368215c1d120f28a5d8",
+            "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/plan.json": "398e6d75ecd58eae80c536505b3ad21ee9c236ae28f5e49aac97f3b5bf4d88de",
+            "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/handoff.json": "79fc09d8f11191c655165ba67f036fe62cf07d85e53ecd885dc3a0b42a794bce",
+            "llm-dlc/tools/project_worker.py": "ae5849d10b432395d61b6adaf830adca369898430bea67259f8600330864adb4",
+            "llm-dlc/tools/project_evidence.py": "2550d339e2d303bf0fe770a4b62f48906800622489686cbe36452dbd2aa7b1a3",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/public/comparison.json": "c1e5ced36b8a0f324433a508590f9da66fe67bde4497cf856713c746cd7b1c57",
+            "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/public/runtime.json": "1817d4c3eae94d2e4b6f4ab65fd1b66494439746a6da05b2ce26636fd750ce9b",
+            "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/public/caller/PublicCaller.java": "0345e9707b6850fa44189111538664ec5d4a807f64a5119b7a755f2d83a7b835"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1 618a34b5b72f8f31d36ac376d431a6a057245fdfdee208e255d2b8d390408ff9",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      }
+    }
+  ]
+}

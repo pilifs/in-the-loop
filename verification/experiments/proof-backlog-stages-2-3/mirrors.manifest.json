@@ -1,0 +1,197 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "backlog-23-mirrors",
+  "created": "2026-12-15T10:04:00Z",
+  "title": "Stage 2 original routes and independent EOF controls",
+  "template": {},
+  "rows": [
+    {
+      "row": "R03",
+      "override": {
+        "title": "R03 \u00b7 Check outcome preservation, both finite label properties and the 200 mutation with real class initialization.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "description": "Check outcome preservation, both finite label properties and the 200 mutation with real class initialization. Preserve original controls and record first blockers by task.",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract",
+          "git"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "5m",
+          "timeout": "55m",
+          "disk": "3G"
+        },
+        "steps": [
+          {
+            "name": "Original controls and frozen strict tasks",
+            "phase": "proof",
+            "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/numbered.py R03"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/R03"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "1e5a2c1b249105f6f2631edabe6f94ba7682748073d77ab6ef5788d2735aae5a"
+          }
+        ]
+      }
+    },
+    {
+      "row": "R04",
+      "override": {
+        "title": "R04 \u00b7 Check the two released wildcard implementations and the prefix mutation against the UTF-16 oracle.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "description": "Check the two released wildcard implementations and the prefix mutation against the UTF-16 oracle. Preserve original controls and record first blockers by task.",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract",
+          "git"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "5m",
+          "timeout": "27m",
+          "disk": "3G"
+        },
+        "steps": [
+          {
+            "name": "Original controls and frozen strict tasks",
+            "phase": "proof",
+            "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/numbered.py R04"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/R04"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "1c1a72dd7907f39e3f6e941e489b7c40d02cd94a33f7bacaa1f4021947d8ad68"
+          }
+        ]
+      }
+    },
+    {
+      "row": "G01",
+      "override": {
+        "title": "G01 \u00b7 Reopen the pinned Maven pair and check the confined change with the regression and both fix properties.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "description": "Reopen the pinned Maven pair and check the confined change with the regression and both fix properties. Preserve original controls and record first blockers by task.",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract",
+          "git",
+          "maven"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "5m",
+          "timeout": "55m",
+          "disk": "3G"
+        },
+        "steps": [
+          {
+            "name": "Original controls and frozen strict tasks",
+            "phase": "proof",
+            "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/numbered.py G01"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/G01"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "8c0a475677a59ba5980c9fdc42e8b6e9175d42662ef5724383258606e650b3dc"
+          }
+        ]
+      }
+    },
+    {
+      "row": "decoder-control",
+      "override": {
+        "title": "decoder-control \u00b7 Verify the text and EOF distinction and the deliberately faulty reader on JDK 21. No new proof.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "description": "Verify the text and EOF distinction and the deliberately faulty reader on JDK 21. No new proof. Preserve original controls and record first blockers by task.",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "resources": {
+          "cpus": 1,
+          "memory": "2G",
+          "duration": "1m",
+          "timeout": "6m",
+          "disk": "3G"
+        },
+        "steps": [
+          {
+            "name": "Original controls and frozen strict tasks",
+            "phase": "proof",
+            "run": "python3 verification/experiments/proof-backlog-stages-2-3/decoder/readback.py"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/decoder-control"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-100400-backlog-23-mirrors-r04-53838ff8",
+  "title": "R04 · Check the two released wildcard implementations and the prefix mutation against the UTF-16 oracle.",
+  "description": "Check the two released wildcard implementations and the prefix mutation against the UTF-16 oracle. Preserve original controls and record first blockers by task.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-mirrors",
+    "row": "R04",
+    "work": "53838ff83bacfe9b475eeaf442562b993b047a01d86181508efa7a188f307107"
+  },
+  "submitted": {
+    "at": "2026-12-15T10:04:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "1c1a72dd7907f39e3f6e941e489b7c40d02cd94a33f7bacaa1f4021947d8ad68"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract",
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "27m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Original controls and frozen strict tasks",
+      "phase": "proof",
+      "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/numbered.py R04"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/runs/R04"
+  ]
+}

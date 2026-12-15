@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-094000-backlog-23-numbered-s04-numbered-inputs-8facaa81",
+  "title": "s04: numbered-inputs on the prepared inputs",
+  "description": "A task of the setup backlog-23-numbered (request verification/setups/backlog-23-numbered/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/2bddf06ef6f454abdb64c225eb72d9aa8558c2d2acd4f89c9eb76d51be2f3a64.json at the level readable, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "backlog-23-numbered"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level readable",
+  "case": "s04",
+  "batch": {
+    "id": "backlog-23-numbered",
+    "row": "s04-numbered-inputs",
+    "work": "8facaa810846d820e1723e5b372a7398d9dcde16f6de1fdfad77bc96708f4716"
+  },
+  "submitted": {
+    "by": "proof-backlog-stages-2-3 domain",
+    "at": "2026-12-15T09:40:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "2bddf06ef6f454abdb64c225eb72d9aa8558c2d2acd4f89c9eb76d51be2f3a64"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Open exact pins and declared inputs",
+      "run": "mkdir -p verification/setups/backlog-23-numbered/out/s04/numbered-inputs && export ITL_READINESS_OUT=\"$PWD/verification/setups/backlog-23-numbered/out/s04/numbered-inputs\" && set -e\ntest -d \"$HOME/.sdkman/candidates/java/17.0.21.0+9-tem\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R04-parent/fastutil-8.5.14.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R04-fix/fastutil-8.5.14.jar\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/fastutil.git\" cat-file -e a1840bcc81f0fe2fb495856dded719125d869242^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/fastutil.git\" cat-file -e faa22ac0b26ec1af680ada5eabf94bdedf9c824f^{commit}",
+      "phase": "build"
+    }
+  ],
+  "outputs": []
+}

@@ -1,0 +1,134 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-collections/pull/704",
+  "revisions": {
+    "parent": "b219ccbe7b95250abd3ba3143edf340b7fad1943",
+    "fix": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027"
+  },
+  "trees": {
+    "parent": "1b66f9533758dde16a78e473590c63f7d2b99f62",
+    "fix": "97b5454ab37c8de3be07804fa9844c8a320c3a62"
+  },
+  "changedFiles": 3,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-4ad396ecf24c",
+      "subject": "documentation",
+      "consumer": "API readers",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "changed source blobs",
+      "rationale": [
+        "The changed release note or changelog is read as project documentation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/changes/changes.xml",
+          "blob": "53f8208dbeb19c251c4d778b0f3d94d5f736ba2b",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "src/changes/changes.xml",
+          "blob": "9570715ceb2017319a83c4d0956c460a349485df",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    },
+    {
+      "id": "subject-723e8c871630",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/apache/commons/collections4/MapUtils.java",
+          "blob": "3d8d7e186174a2a272f73aaaba403cdc123054e1",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-collections4",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "69dbf6b44f155e9dfac63f39a4fdea24e7e2b8f7"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/apache/commons/collections4/MapUtils.java",
+          "blob": "6dc8c74e71bb602ff440827dafe42ca63103145b",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-collections4",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "69dbf6b44f155e9dfac63f39a4fdea24e7e2b8f7"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-76beb519ebb5",
+      "subject": "published-test-tooling",
+      "consumer": "downstream consumers of the attached test JAR",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "the commons-collections4:tests test JAR, its member inventory and a consumer",
+      "rationale": [
+        "The declaring POM binds the test-jar goal to package test classes and resources."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/apache/commons/collections4/MapUtilsTest.java",
+          "blob": "c047d497d095026f9ed03cfe0299af06bc607ae2",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-collections4",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "69dbf6b44f155e9dfac63f39a4fdea24e7e2b8f7",
+            "testArchive": "tests"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/apache/commons/collections4/MapUtilsTest.java",
+          "blob": "2c3e96e6386f55bf6967dcc681c77a94c4c664d1",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-collections4",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "69dbf6b44f155e9dfac63f39a4fdea24e7e2b8f7",
+            "testArchive": "tests"
+          }
+        }
+      ],
+      "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

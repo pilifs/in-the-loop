@@ -1,0 +1,84 @@
+{
+  "schema": "project-setup-handoff/v1",
+  "url": "https://github.com/apache/commons-collections/pull/704",
+  "revisions": {
+    "parent": "b219ccbe7b95250abd3ba3143edf340b7fad1943",
+    "fix": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027"
+  },
+  "setup": {
+    "request": "verification/setups/java-pr-fast-follow/request.json",
+    "case": "commons-collections-704",
+    "record": "verification/setups/java-pr-fast-follow/setup-record.json",
+    "created": false
+  },
+  "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+  "lockSha256": "59fe643619c5a1da0f085f55db40942d07dd9322bcfa1fdcd7ab370275514b2f",
+  "jdk": {
+    "id": "tool:jdk-21",
+    "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+    "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+  },
+  "tasks": [
+    {
+      "task": "landed-tests",
+      "level": "tests-run",
+      "operation": "verification/readiness/ef024dcb9c62827ebcee3ecbc34d175d530e3b788428bfd055f6de8d870f4b88.json",
+      "receipt": "verification/readiness/receipts/ef024dcb9c62827ebcee3ecbc34d175d530e3b788428bfd055f6de8d870f4b88.json",
+      "receiptKey": "ef024dcb9c62827ebcee3ecbc34d175d530e3b788428bfd055f6de8d870f4b88",
+      "job": "20261201-043000-java-pr-fast-follow-commons-collections-9e5ddeae",
+      "jobStatus": "passed",
+      "jobReceiptSha256": "5a245721e573dc0cee93f5504d543f1118aebe9253dfe0a025afc01bf2075d99",
+      "testsExecuted": 132,
+      "outputs": [
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/artifacts-fix.json",
+          "sha256": "0dad838717c72b36bd6af545424e55b5762e2c5c8217817509e8a5657f86f7ed",
+          "contents": {
+            "case": "commons-collections-704",
+            "changedSources": [
+              "org/apache/commons/collections4/MapUtils"
+            ],
+            "jars": [
+              {
+                "bytes": 915509,
+                "changedClasses": {
+                  "org/apache/commons/collections4/MapUtils$1.class": "2921d7a1967635446a848947090926a5a18b71a008801e18b9ee17fa473f1cee",
+                  "org/apache/commons/collections4/MapUtils$2.class": "cde1f5c40688376936ed0ab469a4b81d7e0f4532b574b2c11da01506df4f5777",
+                  "org/apache/commons/collections4/MapUtils.class": "e8e6b9299bf1b607231473af89d629a1d98e46e8b352333e252ee44717b72cef"
+                },
+                "name": "commons-collections4-4.6.0-SNAPSHOT.jar",
+                "sha256": "018df158cd9b2672ace577ffcb94e2db654e0bdf5509bb7be065e07f668ebaeb"
+              }
+            ],
+            "revision": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027",
+            "step": "fix"
+          }
+        },
+        {
+          "path": "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/artifacts-parent.json",
+          "sha256": "3b7547057180c2f266413da1b6087de5cf43b68b04f0294c64c54b88fb7a4a40",
+          "contents": {
+            "case": "commons-collections-704",
+            "changedSources": [
+              "org/apache/commons/collections4/MapUtils"
+            ],
+            "jars": [
+              {
+                "bytes": 915516,
+                "changedClasses": {
+                  "org/apache/commons/collections4/MapUtils$1.class": "2921d7a1967635446a848947090926a5a18b71a008801e18b9ee17fa473f1cee",
+                  "org/apache/commons/collections4/MapUtils$2.class": "cde1f5c40688376936ed0ab469a4b81d7e0f4532b574b2c11da01506df4f5777",
+                  "org/apache/commons/collections4/MapUtils.class": "ef6e4d657f4839fb829dc3c7889788b689c50ac131b39a0055a3c5fee4007a7c"
+                },
+                "name": "commons-collections4-4.6.0-SNAPSHOT.jar",
+                "sha256": "fd760ec3ee2000011ca6b47f33d68dec664ea70c7d1a90c2558d844c473d19d3"
+              }
+            ],
+            "revision": "b219ccbe7b95250abd3ba3143edf340b7fad1943",
+            "step": "parent"
+          }
+        }
+      ]
+    }
+  ]
+}

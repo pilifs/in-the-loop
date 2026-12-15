@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-094000-backlog-23-numbered-s05-numbered-inputs-b60f93e9",
+  "title": "s05: numbered-inputs on the prepared inputs",
+  "description": "A task of the setup backlog-23-numbered (request verification/setups/backlog-23-numbered/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/f5f891a69a7ac1451840ea829c7f24f4ccecae9a79c2a446fdcd9b0050d5c0aa.json at the level readable, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "backlog-23-numbered"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level readable",
+  "case": "s05",
+  "batch": {
+    "id": "backlog-23-numbered",
+    "row": "s05-numbered-inputs",
+    "work": "b60f93e93e796c1ec31de08b031c6ea61b6f7113269dc402f3fcb8b69927326a"
+  },
+  "submitted": {
+    "by": "proof-backlog-stages-2-3 domain",
+    "at": "2026-12-15T09:40:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "f5f891a69a7ac1451840ea829c7f24f4ccecae9a79c2a446fdcd9b0050d5c0aa"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "1m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Open exact pins and declared inputs",
+      "run": "mkdir -p verification/setups/backlog-23-numbered/out/s05/numbered-inputs && export ITL_READINESS_OUT=\"$PWD/verification/setups/backlog-23-numbered/out/s05/numbered-inputs\" && set -e\ntest -d \"$HOME/.sdkman/candidates/java/17.0.21.0+9-tem\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/errorprone/error_prone_annotations/2.51.0/error_prone_annotations-2.51.0.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/m2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-parent-android/guava-999.0.0-HEAD-android-SNAPSHOT.jar\"\ntest -r \"$HOME/.cache/in-the-loop/merged-pr-links-r01-r50/artifacts/R05-fix-android/guava-999.0.0-HEAD-android-SNAPSHOT.jar\"\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" cat-file -e c0a8a1edc69393e8141424037571d9825f5fc0f4^{commit}\ngit -C \"$HOME/.cache/in-the-loop/git-mirrors/guava.git\" cat-file -e efae76a11d06cff9bd2a9d0865e0e4cfe554804d^{commit}",
+      "phase": "build"
+    }
+  ],
+  "outputs": []
+}

@@ -1,0 +1,288 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "backlog-23-stage2",
+  "created": "2026-12-15T09:34:30Z",
+  "title": "Replay the frozen original priorities and regression controls",
+  "template": {},
+  "rows": [
+    {
+      "row": "R01",
+      "override": {
+        "title": "R01 \u00b7 backlog-r01-v1 on the unchanged registration",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "description": "Test reference-array support at BufferRecycler on the separate commissioned gate. Leave the held batch and original review untouched. Record original controls, receipts and the first blocker for each unchanged task. ",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "5m",
+          "timeout": "26m",
+          "disk": "3G"
+        },
+        "steps": [
+          {
+            "name": "Original controls and frozen strict tasks",
+            "phase": "proof",
+            "run": "python3 verification/experiments/proof-backlog-stages-2-3/stage2.py R01"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/R01"
+        ],
+        "needs": [
+          {
+            "readiness": "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        }
+      }
+    },
+    {
+      "row": "R02",
+      "override": {
+        "title": "R02 \u00b7 backlog-r02-v1 on the unchanged registration",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "description": "Revisit JDK range checking on the empty receiver. The parent only needs JVM replay. Record original controls, receipts and the first blocker for each unchanged task. ",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "5m",
+          "timeout": "26m",
+          "disk": "3G"
+        },
+        "steps": [
+          {
+            "name": "Original controls and frozen strict tasks",
+            "phase": "proof",
+            "run": "python3 verification/experiments/proof-backlog-stages-2-3/stage2.py R02"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/R02"
+        ],
+        "needs": [
+          {
+            "readiness": "947b8166d20837c0694832b6ab34c91e6370fcd5f0c84643040d7ada9f6d1d90"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        }
+      }
+    },
+    {
+      "row": "R05",
+      "override": {
+        "title": "R05 \u00b7 backlog-r05-v1 on the unchanged registration",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "description": "Check the original second EOF predicate before considering the separate-decoder residual. Record original controls, receipts and the first blocker for each unchanged task. eof-separate",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "5m",
+          "timeout": "26m",
+          "disk": "3G"
+        },
+        "steps": [
+          {
+            "name": "Original controls and frozen strict tasks",
+            "phase": "proof",
+            "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/stage2.py R05"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/R05"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+          }
+        ]
+      }
+    },
+    {
+      "row": "G02",
+      "override": {
+        "title": "G02 \u00b7 backlog-g02-v1 on the unchanged registration",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "description": "Commissioned regression Record original controls, receipts and the first blocker for each unchanged task. precise-parent, precise-landed, preserved-parent, preserved-landed",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract",
+          "git",
+          "maven"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "5m",
+          "timeout": "26m",
+          "disk": "3G"
+        },
+        "steps": [
+          {
+            "name": "Original controls and frozen strict tasks",
+            "phase": "proof",
+            "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/stage2.py G02"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/G02"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+          }
+        ]
+      }
+    },
+    {
+      "row": "G03",
+      "override": {
+        "title": "G03 \u00b7 backlog-g03-v1 on the unchanged registration",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "description": "Commissioned regression Record original controls, receipts and the first blocker for each unchanged task. cells, wrong-array, weak",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract",
+          "git"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "5m",
+          "timeout": "26m",
+          "disk": "3G"
+        },
+        "steps": [
+          {
+            "name": "Original controls and frozen strict tasks",
+            "phase": "proof",
+            "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/stage2.py G03"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/G03"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+          }
+        ]
+      }
+    },
+    {
+      "row": "G04",
+      "override": {
+        "title": "G04 \u00b7 backlog-g04-v1 on the unchanged registration",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "description": "Commissioned regression Record original controls, receipts and the first blocker for each unchanged task. fill-any-length, caller-any-length, caller-extra-any-length",
+        "labels": {
+          "capability": [
+            "jvmcontract:induce",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "5m",
+          "timeout": "26m",
+          "disk": "3G"
+        },
+        "steps": [
+          {
+            "name": "Original controls and frozen strict tasks",
+            "phase": "proof",
+            "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/stage2.py G04"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/G04"
+        ],
+        "needs": [
+          {
+            "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-134900-backlog-23-supplemen-g01-03115cd2",
+  "title": "G01 · Reopen the pinned Maven pair and check the confined change with the regression and both fix properties.",
+  "description": "No checker ran in 20261215-100400-backlog-23-mirrors-g01-8e74b915. Supply the missing Maven Central artifacts through the closed setup door for both pinned builds. Keep the same strict target registrations, JDKs and controls.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-supplement",
+    "row": "G01",
+    "work": "03115cd266b9f6f54de2f7b8d142f903d6337a8ae9f066714de8f75ec2f779fd"
+  },
+  "submitted": {
+    "at": "2026-12-15T13:49:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "42ac06bf21b4da268f4c910e26d27b2edd48437af451c57c890c6f28eb0a0b2e"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract",
+    "git",
+    "maven"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "6G",
+    "duration": "8m",
+    "timeout": "55m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Original controls and frozen strict tasks",
+      "phase": "proof",
+      "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/numbered.py G01 --prepared-central"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/runs/G01"
+  ]
+}

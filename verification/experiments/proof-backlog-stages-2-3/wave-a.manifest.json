@@ -1,0 +1,285 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "backlog-23-wave-a",
+  "title": "Backlog pilot \u00b7 Wave A",
+  "created": "2026-12-15T10:08:43+00:00",
+  "template": {},
+  "rows": [
+    {
+      "row": "S01",
+      "override": {
+        "title": "S01 \u00b7 Extract unsigned high fields at both widths",
+        "description": "Bind both pinned deployments. Reproduce the registered public histories, independent positive and false controls, and check the full strict native predicates. Retain raw outputs and every integer counterexample for exact cross-replay. Two independent signed widths. The negative long case adds eight to the nonnegative low-63-bit quotient.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "6m",
+          "timeout": "26m",
+          "disk": "3G"
+        },
+        "needs": [
+          {
+            "readiness": "299cf11ec0c3f675fe4519aff391b6862be1a73bb4d9cae12dc171e9142a69f4"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "Public controls then strict claims and model replay",
+            "phase": "proof",
+            "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S01"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/S01"
+        ]
+      }
+    },
+    {
+      "row": "S02",
+      "override": {
+        "title": "S02 \u00b7 Check value, callback history and map state",
+        "description": "Bind both pinned deployments. Reproduce the registered public histories, independent positive and false controls, and check the full strict native predicates. Retain raw outputs and every integer counterexample for exact cross-replay. Zero means absent. Nonzero means singleton. Keys and types fixed, no null or coercion. A recording Function has no other effects.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "6m",
+          "timeout": "26m",
+          "disk": "3G"
+        },
+        "needs": [
+          {
+            "readiness": "ef024dcb9c62827ebcee3ecbc34d175d530e3b788428bfd055f6de8d870f4b88"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "Public controls then strict claims and model replay",
+            "phase": "proof",
+            "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S02"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/S02"
+        ]
+      }
+    },
+    {
+      "row": "S03",
+      "override": {
+        "title": "S03 \u00b7 Check immutable cursor movement, suffix and reset",
+        "description": "Bind both pinned deployments. Reproduce the registered public histories, independent positive and false controls, and check the full strict native predicates. Retain raw outputs and every integer counterexample for exact cross-replay. Truncate arbitrary int slots to char. The first n slots form the immutable input. The mutable discriminator remains separate.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "6m",
+          "timeout": "26m",
+          "disk": "3G"
+        },
+        "needs": [
+          {
+            "readiness": "93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "Public controls then strict claims and model replay",
+            "phase": "proof",
+            "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S03"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/S03"
+        ]
+      }
+    },
+    {
+      "row": "S04",
+      "override": {
+        "title": "S04 \u00b7 Check destination aliasing and list isolation",
+        "description": "Bind both pinned deployments. Reproduce the registered public histories, independent positive and false controls, and check the full strict native predicates. Retain raw outputs and every integer counterexample for exact cross-replay. Use the first n and m independent slots. If replacement is identical, complement it. This maps onto every different value. The only empty result has both lengths zero.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "6m",
+          "timeout": "26m",
+          "disk": "3G"
+        },
+        "needs": [
+          {
+            "readiness": "2bddf06ef6f454abdb64c225eb72d9aa8558c2d2acd4f89c9eb76d51be2f3a64"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "Public controls then strict claims and model replay",
+            "phase": "proof",
+            "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S04"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/S04"
+        ]
+      }
+    },
+    {
+      "row": "S05",
+      "override": {
+        "title": "S05 \u00b7 Check whole and range rotation on JRE and Android",
+        "description": "Bind both pinned deployments. Reproduce the registered public histories, independent positive and false controls, and check the full strict native predicates. Retain raw outputs and every integer counterexample for exact cross-replay. Whole and nonempty subranges on both builds. Independent signed elements and full signed distance. Reduce modulo the small width as long before indexing.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "6m",
+          "timeout": "45m",
+          "disk": "3G"
+        },
+        "needs": [
+          {
+            "readiness": "f5f891a69a7ac1451840ea829c7f24f4ccecae9a79c2a446fdcd9b0050d5c0aa"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "Public controls then strict claims and model replay",
+            "phase": "proof",
+            "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S05"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/S05"
+        ]
+      }
+    },
+    {
+      "row": "S06",
+      "override": {
+        "title": "S06 \u00b7 Compare bulk and single overwrites through the next write",
+        "description": "Bind both pinned deployments. Reproduce the registered public histories, independent positive and false controls, and check the full strict native predicates. Retain raw outputs and every integer counterexample for exact cross-replay. Take the low eight bits of each independent slot. Both streams start at p. Overlay count may be zero. Inspect again after extra.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "6m",
+          "timeout": "26m",
+          "disk": "3G"
+        },
+        "needs": [
+          {
+            "readiness": "141827f06059125f5e81736e76b0a182f7326a5403fa0f6334d279ab50b93045"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "Public controls then strict claims and model replay",
+            "phase": "proof",
+            "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S06"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/S06"
+        ]
+      }
+    }
+  ]
+}

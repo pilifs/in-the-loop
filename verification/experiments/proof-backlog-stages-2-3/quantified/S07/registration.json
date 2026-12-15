@@ -1,0 +1,201 @@
+{
+  "card": "S07",
+  "key": "backlog-s07-v1",
+  "prior": "examples/549-commons-bounded-reader-skip",
+  "pins": {
+    "fix": "e806e6b5926993ec6348a78542b1e1377a765e88",
+    "parent": "cfe19ad9dcc9d0c7308e2dc187b2f8b57de21af0"
+  },
+  "sourceCard": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "wave": "B",
+  "questions": [
+    "observation:549:apache/commons-io#860.1",
+    "observation:549:apache/commons-io#860.2",
+    "observation:549:apache/commons-io#860.3"
+  ],
+  "deployment": "verification/experiments/proof-backlog-stages-2-3/quantified/S07/public/runtime.json",
+  "runtimeSha256": "e05a2b330bc5218c494351d13e733e5d797df8e60e9c70b434830a071a3beda2",
+  "points": "verification/experiments/proof-backlog-stages-2-3/quantified/S07/public/comparison.json",
+  "pointsSha256": "13072201b8820de6021afa4aafc5c9c114dd43040d77cedc4a0a6d02ffde3b4f",
+  "callerSha256": "d0debc54e5f6f53732b90ea4ce14592252bac9ec0ce920358d7dda7003e4484c",
+  "study": "verification/experiments/proof-backlog-stages-2-3/quantified/S07/Study.java",
+  "studySha256": "ecec11b40cb39392745be784144f344522ce804802f72071f012d38d2139a73a",
+  "domain": "Wrap `StringReader(\"012345\")` with `BoundedReader`. Use global limits `g=0..6`, every prefix `p=0..g` reached by single reads and all nonnegative long requests `r`. On a full delegate require `k=min(r,g\u2212p)`. On the registered one-character-capped delegate require `k=min(r,g\u2212p,1)`. The reported count, actual advancement and remaining readable window must agree. Check delegate position on a separate fresh history so the readback cannot alter the wrapper test.\n\n**Separate mark property.** On fresh matched full delegates at each prefix use `mark(a)`, `a=0..6`. Ask whether skip respects the same window as repeated reads, up to the request, first EOF or global cap. Compare consumed count and the delegate\u2019s next character. Preserve the known contradiction even if the global proof succeeds.",
+  "encoding": "Separate full and capped delegates. Mark is a separate question on full twins. No request narrowing.",
+  "independentControl": "S07.3",
+  "alternative": "Charge the full request even for one byte of progress.",
+  "startup": "Fresh default JVM per public replay with only the registered module openings. Native default initialization, no added premises or substitutions.",
+  "checks": [
+    {
+      "id": "full",
+      "method": "full",
+      "role": "primary",
+      "guard": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#full(int,int,long)",
+      "descriptor": "(IIJ)Z",
+      "slots": [
+        {
+          "name": "g",
+          "type": "int"
+        },
+        {
+          "name": "p",
+          "type": "int"
+        },
+        {
+          "name": "r",
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "id": "capped",
+      "method": "capped",
+      "role": "primary",
+      "guard": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#capped(int,int,long)",
+      "descriptor": "(IIJ)Z",
+      "slots": [
+        {
+          "name": "g",
+          "type": "int"
+        },
+        {
+          "name": "p",
+          "type": "int"
+        },
+        {
+          "name": "r",
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "id": "marked",
+      "method": "marked",
+      "role": "secondary",
+      "guard": "g >= 0 && g <= 6 && p >= 0 && p <= g && r >= 0 && a >= 0 && a <= 6",
+      "prediction": {
+        "parent": "refute",
+        "fix": "refute"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#marked(int,int,int,long)",
+      "descriptor": "(IIIJ)Z",
+      "slots": [
+        {
+          "name": "g",
+          "type": "int"
+        },
+        {
+          "name": "p",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "r",
+          "type": "long"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "method": "control",
+      "role": "positive",
+      "guard": "r == 1",
+      "point": [
+        1
+      ],
+      "expected": {
+        "parent": true,
+        "fix": true
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#control(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "r",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "method": "wrong",
+      "role": "negative",
+      "guard": "r == 3",
+      "point": [
+        3
+      ],
+      "expected": {
+        "parent": true,
+        "fix": false
+      },
+      "post": {
+        "parent": "!result",
+        "fix": "result"
+      },
+      "entry": "Study#wrong(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "r",
+          "type": "int"
+        }
+      ]
+    }
+  ],
+  "options": {
+    "engine": "native",
+    "gaps": "strict",
+    "unwind": 32,
+    "array": 96,
+    "seconds": 60
+  },
+  "product": "67dc6527157245a14a41cd4c30fe36ca45af3f581fe22d6415bcfdbf651eca47",
+  "roles": [
+    "observation",
+    "checker"
+  ],
+  "deploymentNames": [
+    "pins"
+  ],
+  "decision": "A strict complete non-vacuous proof or a model reproduced independently on both pins. Require agreement with the point histories and both checker controls per deployment. Leave the remainder of general open.",
+  "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S07",
+  "witnessReader": "ea72337b7131879331f6c349134fb1ef983f1e3c3a5bc570c21a8b10e76dcc83",
+  "companions": {},
+  "limits": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "26m",
+    "disk": "3G"
+  },
+  "replay": "Replay METHOD ARG... on each original classpath in a fresh JVM, decimal signed slots in declaration order. The unmodified observation and independent predicate include the registered history and post-state. Check both sides in summary.json."
+}

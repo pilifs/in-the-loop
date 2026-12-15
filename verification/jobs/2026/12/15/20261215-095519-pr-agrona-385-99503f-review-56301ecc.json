@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-095519-pr-agrona-385-99503f-review-56301ecc",
+  "title": "S11 · Check the extended public caller on both retained JARs",
+  "description": "Follow 20261215-095519-pr-agrona-385-99503f-review-dedde2d1 after the stale caller pin blocked all 32 observations. Revision 1 changes only PublicCaller.class to 09ee72427576. Verify the same 16 questions on the same two resolution archives. No checker or changed prediction.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "case": "pr-agrona-385-99503f3704d0",
+  "batch": {
+    "id": "pr-agrona-385-99503f3704d0-proof",
+    "row": "review",
+    "work": "56301ecc6ebc299aae421ccf04beae14ceae07aef876c7218bc65afba02e850d"
+  },
+  "submitted": {
+    "at": "2026-12-15T09:55:19.091938+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "b8dbe120b22fd42246c16a8c6029bd8b9bd9ee16fe906c3f9f78c6f690de5edf"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "2m",
+    "timeout": "8m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Read the registered resolution archives",
+      "phase": "other",
+      "run": "python3 verification/experiments/proof-backlog-sweep/replay.py verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1 8062af00f0ca867f0e371e0cafed7f217befb05781c4fe3fc4984ebac4c7255f 9ec519b4be57094bf1eaa76e03e558b9f91dfbbfd37c7cc7a8674dab26d4344e f96133f021e9a4140a767c18cb33a680c0cdd38646e67a4427c0a37ab6fb8aa9"
+    }
+  ],
+  "outputs": [
+    "verification/projects/aeron-io/agrona/385/d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0-35faefdf13054e7bf284d6f9982bde51d040c682/assessments/backlog-s11-v1/runs"
+  ],
+  "supersedes": "20261215-095519-pr-agrona-385-99503f-review-dedde2d1"
+}

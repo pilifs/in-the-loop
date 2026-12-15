@@ -1,0 +1,165 @@
+{
+  "card": "S12",
+  "key": "backlog-s12-v1",
+  "prior": "verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144",
+  "pins": {
+    "parent": "7c1bef5e4d7d74642eca5defe24beec37f57810f",
+    "fix": "9ef5b48b9a077778763fc95224136c3aec843144"
+  },
+  "sourceCard": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "wave": "B",
+  "questions": [
+    "project:verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/review.json#B05.1",
+    "project:verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/review.json#B05.2",
+    "project:verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/review.json#B05.3",
+    "project:verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/review.json#B05.4"
+  ],
+  "deployment": "verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/assessments/backlog-s12-v1/public/runtime.json",
+  "runtimeSha256": "e87db430870b15bff164fbed83ad5d39cff9d730b123ca4184abc1b3ea38ae4a",
+  "points": "verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/assessments/backlog-s12-v1/public/comparison.json",
+  "pointsSha256": "8c8b854cfa403effd7bf2e85bf67a4081ce1f4973c5e102ddcb38baf0bd7758c",
+  "callerSha256": "2f833c127b86b4a294314b397b1996c15e6ae31d1ee50ece28ad7680e608d5c4",
+  "study": "verification/experiments/proof-backlog-stages-2-3/quantified/S12/Study.java",
+  "studySha256": "4314ec67ffa92a43d1e98a160f4dab79c2ecd4951b433732d0871d9722262002",
+  "domain": "For every Java long `m` and integer `r=\u22121000..1000`, build a fresh `Duration.of(m,MICROS).plusNanos(r)`. Call `DurationStyle.SIMPLE.print(duration,ChronoUnit.MICROS)`. Independently compute `q = truncTowardZero((1000\u00b7m+r)/1000)` in mathematical integers. Verify exact base-ten text with the `us` suffix when q fits in a signed long, otherwise ArithmeticException during printing. Check both signs around zero. Use a wide external oracle for witnesses and prove any bounded arithmetic encoding agrees with it. Never overflow an intermediate long in the oracle.\n\nGrade parsing separately. For each successful print, `SIMPLE.parse(text)` should give the truncated duration `Duration.of(q,MICROS)`. Distinguish construction, conversion, formatting and parse failures. A helper-only arithmetic result cannot settle printing.",
+  "encoding": "Independent BigInteger multiplication, addition and truncating division. Construction precedes the try block. Parse applies only after successful print.",
+  "independentControl": "S12.3",
+  "alternative": "Round negative microseconds down.",
+  "startup": "Fresh default JVM per public replay with only the registered module openings. Native default initialization, no added premises or substitutions.",
+  "checks": [
+    {
+      "id": "print",
+      "method": "print",
+      "role": "primary",
+      "guard": "r >= -1000 && r <= 1000",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#print(long,int)",
+      "descriptor": "(JI)Z",
+      "slots": [
+        {
+          "name": "m",
+          "type": "long"
+        },
+        {
+          "name": "r",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "parse",
+      "method": "parse",
+      "role": "secondary",
+      "guard": "r >= -1000 && r <= 1000",
+      "prediction": {
+        "parent": "establish",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#parse(long,int)",
+      "descriptor": "(JI)Z",
+      "slots": [
+        {
+          "name": "m",
+          "type": "long"
+        },
+        {
+          "name": "r",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "method": "control",
+      "role": "positive",
+      "guard": "r == -999",
+      "point": [
+        -999
+      ],
+      "expected": {
+        "parent": true,
+        "fix": true
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#control(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "r",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "method": "wrong",
+      "role": "negative",
+      "guard": "r == -999",
+      "point": [
+        -999
+      ],
+      "expected": {
+        "parent": false,
+        "fix": false
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#wrong(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "r",
+          "type": "int"
+        }
+      ]
+    }
+  ],
+  "options": {
+    "engine": "native",
+    "gaps": "strict",
+    "unwind": 32,
+    "array": 96,
+    "seconds": 60
+  },
+  "product": "67dc6527157245a14a41cd4c30fe36ca45af3f581fe22d6415bcfdbf651eca47",
+  "roles": [
+    "observation",
+    "checker"
+  ],
+  "deploymentNames": [
+    "pins"
+  ],
+  "decision": "A strict complete non-vacuous proof or a model reproduced independently on both pins. Require agreement with the point histories and both checker controls per deployment. Leave the remainder of general open.",
+  "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S12",
+  "project": "verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/assessments/backlog-s12-v1",
+  "subjectId": "subject-af0190bfc1b8",
+  "routingSha256": "ea39c2d0dce13faa3cd5d7ae780624ba2738085fe4795100509687fde5df8fa5",
+  "witnessReader": "ea72337b7131879331f6c349134fb1ef983f1e3c3a5bc570c21a8b10e76dcc83",
+  "companions": {
+    "Edges.java": "f9d1383a63837660ce4e9215efd0f562acfa850e4a472a0e3a3c9a4e7b2d5714"
+  },
+  "limits": {
+    "cpus": 3,
+    "memory": "9G",
+    "duration": "12m",
+    "timeout": "45m",
+    "disk": "7G"
+  },
+  "replay": "Replay METHOD ARG... on each original classpath in a fresh JVM, decimal signed slots in declaration order. The unmodified observation and independent predicate include the registered history and post-state. Check both sides in summary.json."
+}

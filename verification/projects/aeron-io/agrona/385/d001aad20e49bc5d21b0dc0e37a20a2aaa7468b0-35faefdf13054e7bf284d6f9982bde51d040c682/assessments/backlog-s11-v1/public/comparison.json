@@ -1,0 +1,923 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/aeron-io/agrona/pull/385",
+  "revisions": {
+    "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+    "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
+  },
+  "entry": "ExpandableArrayBuffer.putBytes on a heap receiver",
+  "questions": [
+    {
+      "id": "S11.1-array",
+      "role": "Intent",
+      "basis": "A failed source-range check must precede receiver growth to leave capacity unchanged. Compare all bytes, source state and cursor when applicable.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33] -> [31, 32, 33]"
+        },
+        "fix": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "array",
+        "reject"
+      ],
+      "history": "Copy length 3 from index 1 of 3 into index 3 of capacity 4 with bounds checks enabled.",
+      "prediction": "putBytes(int, byte[], offset, length) rejects the invalid source. The parent expands, while the fix preserves the complete receiver.",
+      "refutation": "The call succeeds, mutates the source, or either receiver has different capacity or bytes than predicted.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "array-reject"
+      ],
+      "control": "S11.3-array",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Copy length 3 from index 1 of 3 into index 3 of capacity 4 with bounds checks enabled.",
+      "statement": "putBytes(int, byte[], offset, length) rejects the invalid source. The parent expands, while the fix preserves the complete receiver.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Copy length 3 from index 1 of 3 into index 3 of capacity 4 with bounds checks enabled. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-array"
+      }
+    },
+    {
+      "id": "S11.3-array",
+      "role": "Control",
+      "basis": "Three prefix bytes survive, then 31, 32, 33. Only the relative NIO cursor advances.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]"
+        },
+        "fix": {
+          "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33] -> [31, 32, 33]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "array",
+        "copy"
+      ],
+      "history": "Same receiver and length, valid source index 0.",
+      "prediction": "putBytes(int, byte[], offset, length) expands and writes three bytes in order on both revisions.",
+      "refutation": "Missing expansion, wrong bytes or unintended cursor movement.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "array-copy"
+      ],
+      "control": "S11.3-array",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Same receiver and length, valid source index 0.",
+      "statement": "putBytes(int, byte[], offset, length) expands and writes three bytes in order on both revisions.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Same receiver and length, valid source index 0. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-array"
+      }
+    },
+    {
+      "id": "S11.1-absolute",
+      "role": "Intent",
+      "basis": "A failed source-range check must precede receiver growth to leave capacity unchanged. Compare all bytes, source state and cursor when applicable.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+        },
+        "fix": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "absolute",
+        "reject"
+      ],
+      "history": "Copy length 3 from index 1 of 3 into index 3 of capacity 4 with bounds checks enabled.",
+      "prediction": "putBytes(int, ByteBuffer, offset, length) rejects the invalid source. The parent expands, while the fix preserves the complete receiver.",
+      "refutation": "The call succeeds, mutates the source, or either receiver has different capacity or bytes than predicted.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "absolute-reject"
+      ],
+      "control": "S11.3-absolute",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Copy length 3 from index 1 of 3 into index 3 of capacity 4 with bounds checks enabled.",
+      "statement": "putBytes(int, ByteBuffer, offset, length) rejects the invalid source. The parent expands, while the fix preserves the complete receiver.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Copy length 3 from index 1 of 3 into index 3 of capacity 4 with bounds checks enabled. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-absolute"
+      }
+    },
+    {
+      "id": "S11.3-absolute",
+      "role": "Control",
+      "basis": "Three prefix bytes survive, then 31, 32, 33. Only the relative NIO cursor advances.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+        },
+        "fix": {
+          "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "absolute",
+        "copy"
+      ],
+      "history": "Same receiver and length, valid source index 0.",
+      "prediction": "putBytes(int, ByteBuffer, offset, length) expands and writes three bytes in order on both revisions.",
+      "refutation": "Missing expansion, wrong bytes or unintended cursor movement.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "absolute-copy"
+      ],
+      "control": "S11.3-absolute",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Same receiver and length, valid source index 0.",
+      "statement": "putBytes(int, ByteBuffer, offset, length) expands and writes three bytes in order on both revisions.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Same receiver and length, valid source index 0. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-absolute"
+      }
+    },
+    {
+      "id": "S11.1-relative",
+      "role": "Intent",
+      "basis": "A failed source-range check must precede receiver growth to leave capacity unchanged. Compare all bytes, source state and cursor when applicable.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
+        },
+        "fix": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "relative",
+        "reject"
+      ],
+      "history": "Copy length 3 from index 1 of 3 into index 3 of capacity 4 with bounds checks enabled.",
+      "prediction": "putBytes(int, ByteBuffer, length) rejects the invalid source. The parent expands, while the fix preserves the complete receiver.",
+      "refutation": "The call succeeds, mutates the source, or either receiver has different capacity or bytes than predicted.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "relative-reject"
+      ],
+      "control": "S11.3-relative",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Copy length 3 from index 1 of 3 into index 3 of capacity 4 with bounds checks enabled.",
+      "statement": "putBytes(int, ByteBuffer, length) rejects the invalid source. The parent expands, while the fix preserves the complete receiver.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Copy length 3 from index 1 of 3 into index 3 of capacity 4 with bounds checks enabled. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-relative"
+      }
+    },
+    {
+      "id": "S11.3-relative",
+      "role": "Control",
+      "basis": "Three prefix bytes survive, then 31, 32, 33. Only the relative NIO cursor advances.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3"
+        },
+        "fix": {
+          "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src [31, 32, 33]@0/3 -> [31, 32, 33]@3/3"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "relative",
+        "copy"
+      ],
+      "history": "Same receiver and length, valid source index 0.",
+      "prediction": "putBytes(int, ByteBuffer, length) expands and writes three bytes in order on both revisions.",
+      "refutation": "Missing expansion, wrong bytes or unintended cursor movement.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "relative-copy"
+      ],
+      "control": "S11.3-relative",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Same receiver and length, valid source index 0.",
+      "statement": "putBytes(int, ByteBuffer, length) expands and writes three bytes in order on both revisions.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Same receiver and length, valid source index 0. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-relative"
+      }
+    },
+    {
+      "id": "S11.1-agrona",
+      "role": "Intent",
+      "basis": "A failed source-range check must precede receiver growth to leave capacity unchanged. Compare all bytes, source state and cursor when applicable.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+        },
+        "fix": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "agrona",
+        "reject"
+      ],
+      "history": "Copy length 3 from index 1 of 3 into index 3 of capacity 4 with bounds checks enabled.",
+      "prediction": "putBytes(int, DirectBuffer, offset, length) rejects the invalid source. The parent expands, while the fix preserves the complete receiver.",
+      "refutation": "The call succeeds, mutates the source, or either receiver has different capacity or bytes than predicted.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "agrona-reject"
+      ],
+      "control": "S11.3-agrona",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Copy length 3 from index 1 of 3 into index 3 of capacity 4 with bounds checks enabled.",
+      "statement": "putBytes(int, DirectBuffer, offset, length) rejects the invalid source. The parent expands, while the fix preserves the complete receiver.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Copy length 3 from index 1 of 3 into index 3 of capacity 4 with bounds checks enabled. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-agrona"
+      }
+    },
+    {
+      "id": "S11.3-agrona",
+      "role": "Control",
+      "basis": "Three prefix bytes survive, then 31, 32, 33. Only the relative NIO cursor advances.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+        },
+        "fix": {
+          "return": "bounds=true copied dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 31, 32, 33] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "agrona",
+        "copy"
+      ],
+      "history": "Same receiver and length, valid source index 0.",
+      "prediction": "putBytes(int, DirectBuffer, offset, length) expands and writes three bytes in order on both revisions.",
+      "refutation": "Missing expansion, wrong bytes or unintended cursor movement.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "agrona-copy"
+      ],
+      "control": "S11.3-agrona",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Same receiver and length, valid source index 0.",
+      "statement": "putBytes(int, DirectBuffer, offset, length) expands and writes three bytes in order on both revisions.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Same receiver and length, valid source index 0. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-agrona"
+      }
+    },
+    {
+      "id": "S11.2-array",
+      "role": "Variation",
+      "basis": "A failed source-range check must precede receiver growth to leave capacity unchanged. Compare all bytes, source state and cursor when applicable.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31] -> [33, 32, 31]"
+        },
+        "fix": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31] -> [33, 32, 31]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "array",
+        "reject",
+        "reverse"
+      ],
+      "history": "Reverse only source order.",
+      "prediction": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31] -> [33, 32, 31]'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31] -> [33, 32, 31]'}}",
+      "refutation": "The call succeeds, mutates the source, or either receiver has different capacity or bytes than predicted.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "array-reject",
+        "array-copy",
+        "absolute-reject",
+        "absolute-copy",
+        "relative-reject",
+        "relative-copy",
+        "agrona-reject",
+        "agrona-copy"
+      ],
+      "control": "S11.3-array",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Reverse only source order.",
+      "statement": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31] -> [33, 32, 31]'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31] -> [33, 32, 31]'}}",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Reverse only source order. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-array"
+      }
+    },
+    {
+      "id": "S11.4-array",
+      "role": "Challenge",
+      "basis": "A failed source-range check must precede receiver growth to leave capacity unchanged. Compare all bytes, source state and cursor when applicable.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]"
+        },
+        "fix": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "array",
+        "reject",
+        "fit"
+      ],
+      "history": "Move only the destination index to zero.",
+      "prediction": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]'}}",
+      "refutation": "The call succeeds, mutates the source, or either receiver has different capacity or bytes than predicted.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "array-reject",
+        "array-copy",
+        "absolute-reject",
+        "absolute-copy",
+        "relative-reject",
+        "relative-copy",
+        "agrona-reject",
+        "agrona-copy"
+      ],
+      "control": "S11.3-array",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Move only the destination index to zero.",
+      "statement": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33] -> [31, 32, 33]'}}",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Move only the destination index to zero. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-array"
+      }
+    },
+    {
+      "id": "S11.2-absolute",
+      "role": "Variation",
+      "basis": "A failed source-range check must precede receiver growth to leave capacity unchanged. Compare all bytes, source state and cursor when applicable.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31]@0/3 -> [33, 32, 31]@0/3"
+        },
+        "fix": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31]@0/3 -> [33, 32, 31]@0/3"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "absolute",
+        "reject",
+        "reverse"
+      ],
+      "history": "Reverse only source order.",
+      "prediction": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31]@0/3 -> [33, 32, 31]@0/3'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31]@0/3 -> [33, 32, 31]@0/3'}}",
+      "refutation": "The call succeeds, mutates the source, or either receiver has different capacity or bytes than predicted.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "array-reject",
+        "array-copy",
+        "absolute-reject",
+        "absolute-copy",
+        "relative-reject",
+        "relative-copy",
+        "agrona-reject",
+        "agrona-copy"
+      ],
+      "control": "S11.3-absolute",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Reverse only source order.",
+      "statement": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31]@0/3 -> [33, 32, 31]@0/3'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31]@0/3 -> [33, 32, 31]@0/3'}}",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Reverse only source order. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-absolute"
+      }
+    },
+    {
+      "id": "S11.4-absolute",
+      "role": "Challenge",
+      "basis": "A failed source-range check must precede receiver growth to leave capacity unchanged. Compare all bytes, source state and cursor when applicable.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+        },
+        "fix": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "absolute",
+        "reject",
+        "fit"
+      ],
+      "history": "Move only the destination index to zero.",
+      "prediction": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3'}}",
+      "refutation": "The call succeeds, mutates the source, or either receiver has different capacity or bytes than predicted.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "array-reject",
+        "array-copy",
+        "absolute-reject",
+        "absolute-copy",
+        "relative-reject",
+        "relative-copy",
+        "agrona-reject",
+        "agrona-copy"
+      ],
+      "control": "S11.3-absolute",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Move only the destination index to zero.",
+      "statement": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@0/3 -> [31, 32, 33]@0/3'}}",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Move only the destination index to zero. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-absolute"
+      }
+    },
+    {
+      "id": "S11.2-relative",
+      "role": "Variation",
+      "basis": "A failed source-range check must precede receiver growth to leave capacity unchanged. Compare all bytes, source state and cursor when applicable.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31]@1/3 -> [33, 32, 31]@1/3"
+        },
+        "fix": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31]@1/3 -> [33, 32, 31]@1/3"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "relative",
+        "reject",
+        "reverse"
+      ],
+      "history": "Reverse only source order.",
+      "prediction": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31]@1/3 -> [33, 32, 31]@1/3'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31]@1/3 -> [33, 32, 31]@1/3'}}",
+      "refutation": "The call succeeds, mutates the source, or either receiver has different capacity or bytes than predicted.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "array-reject",
+        "array-copy",
+        "absolute-reject",
+        "absolute-copy",
+        "relative-reject",
+        "relative-copy",
+        "agrona-reject",
+        "agrona-copy"
+      ],
+      "control": "S11.3-relative",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Reverse only source order.",
+      "statement": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src [33, 32, 31]@1/3 -> [33, 32, 31]@1/3'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [33, 32, 31]@1/3 -> [33, 32, 31]@1/3'}}",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Reverse only source order. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-relative"
+      }
+    },
+    {
+      "id": "S11.4-relative",
+      "role": "Challenge",
+      "basis": "A failed source-range check must precede receiver growth to leave capacity unchanged. Compare all bytes, source state and cursor when applicable.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
+        },
+        "fix": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "relative",
+        "reject",
+        "fit"
+      ],
+      "history": "Move only the destination index to zero.",
+      "prediction": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3'}}",
+      "refutation": "The call succeeds, mutates the source, or either receiver has different capacity or bytes than predicted.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "array-reject",
+        "array-copy",
+        "absolute-reject",
+        "absolute-copy",
+        "relative-reject",
+        "relative-copy",
+        "agrona-reject",
+        "agrona-copy"
+      ],
+      "control": "S11.3-relative",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Move only the destination index to zero.",
+      "statement": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src [31, 32, 33]@1/3 -> [31, 32, 33]@1/3'}}",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Move only the destination index to zero. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-relative"
+      }
+    },
+    {
+      "id": "S11.2-agrona",
+      "role": "Variation",
+      "basis": "A failed source-range check must precede receiver growth to leave capacity unchanged. Compare all bytes, source state and cursor when applicable.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src 3:[33, 32, 31] -> 3:[33, 32, 31]"
+        },
+        "fix": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[33, 32, 31] -> 3:[33, 32, 31]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "agrona",
+        "reject",
+        "reverse"
+      ],
+      "history": "Reverse only source order.",
+      "prediction": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src 3:[33, 32, 31] -> 3:[33, 32, 31]'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[33, 32, 31] -> 3:[33, 32, 31]'}}",
+      "refutation": "The call succeeds, mutates the source, or either receiver has different capacity or bytes than predicted.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "array-reject",
+        "array-copy",
+        "absolute-reject",
+        "absolute-copy",
+        "relative-reject",
+        "relative-copy",
+        "agrona-reject",
+        "agrona-copy"
+      ],
+      "control": "S11.3-agrona",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Reverse only source order.",
+      "statement": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 6:[1, 2, 3, 4, 0, 0] src 3:[33, 32, 31] -> 3:[33, 32, 31]'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[33, 32, 31] -> 3:[33, 32, 31]'}}",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Reverse only source order. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-agrona"
+      }
+    },
+    {
+      "id": "S11.4-agrona",
+      "role": "Challenge",
+      "basis": "A failed source-range check must precede receiver growth to leave capacity unchanged. Compare all bytes, source state and cursor when applicable.",
+      "expected": {
+        "parent": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+        },
+        "fix": {
+          "return": "bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]"
+        }
+      },
+      "deployment": "pins",
+      "args": [
+        "agrona",
+        "reject",
+        "fit"
+      ],
+      "history": "Move only the destination index to zero.",
+      "prediction": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]'}}",
+      "refutation": "The call succeeds, mutates the source, or either receiver has different capacity or bytes than predicted.",
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "64019b1b3f1bb366ded21827bb5f709a40192649838e0e6e156e4c2ac1b8b0b5",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "216281655538c516ae07ab24c19f5aa29c0649c7fa68429b1f3f739cde1f32a5"
+        },
+        "parent": {
+          "PublicCaller": "09ee724275767f07e3228df152ed3d0bf245c62e33881e674a2049d5888b55d7",
+          "org.agrona.AbstractMutableDirectBuffer": "d82abf61cc9a42da645dc98c8bae7f8d59420142e9bde73e9a9d604e0e2f643d",
+          "org.agrona.ExpandableArrayBuffer": "3459a784656606b5f3dc5131ba397b30515e66633ddbc38a7b83ebef527e9467",
+          "org.agrona.UnsafeApi": "66e795308774a8ef46349110863d933a53ba9cf14b4a2fc6f23d81e907e0f5bb"
+        }
+      },
+      "parentQuestions": [
+        "array-reject",
+        "array-copy",
+        "absolute-reject",
+        "absolute-copy",
+        "relative-reject",
+        "relative-copy",
+        "agrona-reject",
+        "agrona-copy"
+      ],
+      "control": "S11.3-agrona",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Move only the destination index to zero.",
+      "statement": "{'parent': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]'}, 'fix': {'return': 'bounds=true java.lang.IndexOutOfBoundsException dst 4:[1, 2, 3, 4] -> 4:[1, 2, 3, 4] src 3:[31, 32, 33] -> 3:[31, 32, 33]'}}",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Grow before checking the invalid slice.",
+        "observation": "Move only the destination index to zero. Compare the complete registered return or exception.",
+        "independentControl": "S11.3-agrona"
+      }
+    }
+  ]
+}
