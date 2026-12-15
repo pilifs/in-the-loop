@@ -1,0 +1,229 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1698",
+  "revisions": {
+    "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+    "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+  },
+  "job": "20261215-093131-pr-jackson-core-1698-review-616cf059",
+  "planSha256": "ea7d32dea90029f84714433dc8eb5e28e919c9d1524d750828fe256db9f95b4e",
+  "handoffSha256": "01945a1e741de570338f1bb8cd28736092862f99e815fc96fd9780f581c6e018",
+  "rows": [
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "START_ARRAY,JsonParseException(ooak)"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "START_ARRAY,JsonParseException(kkao)"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+      }
+    },
+    {
+      "claim": "q1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "START_ARRAY,JsonParseException(oak)"
+      }
+    },
+    {
+      "claim": "q2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "START_ARRAY,JsonParseException(kao)"
+      }
+    },
+    {
+      "claim": "q3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "q1",
+      "q2",
+      "q3"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+            },
+            "fix": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582",
+        "jobReceiptSha256": "f711627d9efda586b1dd4cf0b9a5c340d4a83daf2d43f134bc213ae3a635ef99",
+        "revisions": {
+          "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+          "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+            },
+            "fix": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582",
+        "jobReceiptSha256": "f711627d9efda586b1dd4cf0b9a5c340d4a83daf2d43f134bc213ae3a635ef99",
+        "revisions": {
+          "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+          "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+        }
+      },
+      "upstream-test": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+            },
+            "fix": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "dfb77acf7b3f5e153039eee99d5e4171e2b9e294e6a14c9a6e94a1c3ba2cd328",
+        "jobReceiptSha256": "c2c6b7879108f8819ab85e923bd9aab8f3d265322fcd69983c23a3778dceec85",
+        "revisions": {
+          "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+          "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "caller-runtime",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "artifacts": {
+            "parent": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+            },
+            "fix": {
+              "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+            }
+          }
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "1945dec9ba36e91de8ce65d966c67ffdc2a17cbda0d777a6372b9e0d7d384582",
+        "jobReceiptSha256": "f711627d9efda586b1dd4cf0b9a5c340d4a83daf2d43f134bc213ae3a635ef99",
+        "revisions": {
+          "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+          "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "8d516f14a7a57cd4c8a9439ddb4aa6dc6daf860d0b88e4e19f158adc77afe95f",
+    "fields": {
+      "plan": "501cea22281c45fc21554c58428cff05be6e1c1961a297b103eabdf208c330cd",
+      "handoff": "b01956080b5c72113956dc9f5c6343f0b128521a6dc3e6556d8f7f3be0e9a698",
+      "jdk": "f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee",
+      "orderedClasspaths": "3646c3ea33f0d8dbf8d6f5872e1a98f6fac0d0090d6d14155e3bfc60eb1d0993",
+      "caller": "ea2c39989344224a1f71f58eca26e2170111e0dfb218fe04ab9ccea30167e817",
+      "inputs": "4f7d3964c2c58cec8f75679ba024d2b48ecf33da6f962a34bbd260f806c02d48",
+      "runtime": "f8bdff27d7b7f034bd16623f4251dcf2279b0a2c575060124c5dc1d7052bbd96",
+      "classOrigins": "bb1b8ad38beb8456d4ee7066ce57bd9b2f8bad211a051ae879e19dbfd87566c8",
+      "measurement": "2742f55bac9ddd3dea0849e0662cad9001333079294b9a3b8689d6c5f637890d"
+    },
+    "records": {
+      "observations.json": "ef79d6b914ac6834fb6204bcb291ccae187581d92a616f4580b58731956f67a6",
+      "runtime.json": "91fec01fbe7c6464c34e432dbc03a82132b0a10cd5684abca52b9f1b4197700f"
+    }
+  },
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/jackson-core-2.18.11-SNAPSHOT.jar",
+          "sha256": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+        },
+        {
+          "file": "dependencies/fastdoubleparser-1.0.90.jar",
+          "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/jackson-core-2.18.11-SNAPSHOT.jar",
+          "sha256": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+        },
+        {
+          "file": "dependencies/fastdoubleparser-1.0.90.jar",
+          "sha256": "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "21.0.13"
+}
