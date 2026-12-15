@@ -53607,6 +53607,14 @@
       "summary": "Add prefix, age, disk-size, JSON audit, and queue-owner guards to prune_workspaces.py",
       "body": "Extend llm-dlc/tools/prune_workspaces.py (dry-run by default, person-only --delete) with --prefix (e.g. proof-line-), --older-than DAYS, per-workspace and total reclaimable disk-size accounting, --json audit output, and active_queue_owners protection reading llm-dlc/loop-summaries/queue.json so live proof-line-*, early-setup-*, and proving workspaces are never flagged as safe to delete. Verified: llm-dlc/tools/test_prune_workspaces.py (16 tests, 0 failures), and test_costs.py lint.",
       "log_sha256": "5f6e41fec992e1d4f015f92e49745ab682698bc9c73073e2b40dc7a13abd5318"
+    },
+    {
+      "change_id": "xkrmtpxvmwymsoxsxvkvosvpttuyvvvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s); 1 with outputs not applied because they changed since the job's commit. 20261215-060922-boot-u01-u05-archive-u02-landed-tests-c06574e6: passed: 3 passed step(s) in 5m27s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-070000-boot-u11-u15-message-pin-00e69ff9: passed: 1 passed step(s) in 3.0s, peak 113.3 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261215-070000-boot-u11-u15-message-pin-2cbcfcaa: passed: 1 passed step(s) in 1.2s, peak 59.8 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the boot-u01-u05-archives-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "5f6e41fec992e1d4f015f92e49745ab682698bc9c73073e2b40dc7a13abd5318"
     }
   ],
   "logs": {

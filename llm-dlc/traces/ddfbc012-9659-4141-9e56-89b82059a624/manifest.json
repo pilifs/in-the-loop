@@ -12,34 +12,35 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T07:19:57Z",
-  "duration_seconds": 7225,
+  "ended": "2026-12-15T07:27:53Z",
+  "duration_seconds": 7701,
   "stats": {
     "turns": 5,
-    "api_calls": 258,
-    "tool_calls": 462,
-    "tool_errors": 13,
+    "api_calls": 284,
+    "tool_calls": 501,
+    "tool_errors": 15,
     "compactions": 2,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 2562399,
-      "output_tokens": 232174,
-      "cache_read_input_tokens": 68386215,
+      "input_tokens": 2643742,
+      "output_tokens": 261499,
+      "cache_read_input_tokens": 73785649,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 195,
-    "Bash": 153,
+    "Read": 207,
+    "Bash": 165,
+    "Edit": 58,
     "manage_task": 55,
-    "Edit": 44,
-    "update_steps": 11,
+    "update_steps": 12,
     "Write": 3,
     "AskUserQuestion": 1
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "jobs/README.md",
+    "jobs/assembly_capacity.py",
     "jobs/case_task.py",
     "jobs/door.py",
     "jobs/pipeline.py",
@@ -52,6 +53,7 @@
     "jobs/template.py",
     "jobs/test_case_task.py",
     "jobs/test_door.py",
+    "jobs/test_family_gate.py",
     "jobs/test_readiness.py",
     "jobs/test_setup.py",
     "jobs/test_template.py",
@@ -59,6 +61,7 @@
     "llm-dlc/operating-notes.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/project_review.py",
+    "llm-dlc/tools/proof_line.py",
     "llm-dlc/tools/prune_workspaces.py",
     "llm-dlc/tools/test_project_classpath.py",
     "llm-dlc/tools/test_prune_workspaces.py",
@@ -96,24 +99,24 @@
     {
       "index": 2,
       "started": "2026-12-15T07:08:17Z",
-      "ended": "2026-12-15T07:19:57Z",
+      "ended": "2026-12-15T07:27:53Z",
       "turns": 0,
-      "api_calls": 46,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 380846,
-        "output_tokens": 53618,
-        "cache_read_input_tokens": 5235060,
+        "input_tokens": 462189,
+        "output_tokens": 82943,
+        "cache_read_input_tokens": 10634494,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 185232
+      "peak_context_tokens": 238216
     }
   ],
   "log": {
-    "sha256": "965056e17102aaa7088ed3b0f7b0aada28ac255b2c7cb9b254c5d3e651201726",
-    "bytes": 3312666,
-    "lines": 758,
+    "sha256": "fdd1615efa7d54d82df63852ab681e4a8ba57e2fc39f0fb57f2c683a920aff7d",
+    "bytes": 3463286,
+    "lines": 828,
     "gzip_bytes": null,
-    "cutId": "6c322fcc85d465a0968b4baa7a530302081009b0482ab3abddaefbe9977bdbf5",
+    "cutId": "0a0cd67e9b3367a19d5829242c2e4936921ca292619b93e34cffbd7d3d815681",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -302,6 +305,14 @@
       "summary": "Add dynamic per-host fetch concurrency (up to 6 for CDNs) and per-host gaps",
       "body": "Replace readiness.turn()'s single exclusive per-host lock and fixed 0.2s gap with a cross-process bounded per-host semaphore and per-host configurable gaps across all jobs on the machine. Default known CDNs (Maven Central, Gradle Plugin Portal, repo.spring.io, Google Maven, Gradle distributions, GitHub, etc.) to cdnPerHost=6 with cdnGap=0.0s while keeping non-CDN hosts conservative at perHost=1 with gap=0.2s, with hostLimits/hostGaps overrides wired from runner settings (fetch_per_host, fetch_cdn_per_host, fetch_cdn_gap, fetch_cdn_hosts, fetch_host_limits, fetch_host_gaps, fetch_absent_ttl) through ITL_FETCH_RULE. Record HTTP 429/503 responses in shared queue state (fetch-queue.lock.hosts) to immediately throttle that host across all processes (dropping to 1 on 429 or halving on 503 with >=0.5s gap during cooldown) and smoothly ramp back up via note_host_ok once cooldown passes. Update ARCHITECTURE.md, jobs/README.md, jobs/door.py, and llm-dlc/operating-notes.md. Verified with jobs/test_readiness.py, jobs/test_door.py (82 tests), jobs/test_workloads.py, llm-dlc/tools/test_architecture.py, and test_costs.py lint.",
       "log_sha256": "965056e17102aaa7088ed3b0f7b0aada28ac255b2c7cb9b254c5d3e651201726"
+    },
+    {
+      "change_id": "xkrmtpxvmwymsoxsxvkvosvpttuyvvvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s); 1 with outputs not applied because they changed since the job's commit. 20261215-060922-boot-u01-u05-archive-u02-landed-tests-c06574e6: passed: 3 passed step(s) in 5m27s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-070000-boot-u11-u15-message-pin-00e69ff9: passed: 1 passed step(s) in 3.0s, peak 113.3 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261215-070000-boot-u11-u15-message-pin-2cbcfcaa: passed: 1 passed step(s) in 1.2s, peak 59.8 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the boot-u01-u05-archives-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "fdd1615efa7d54d82df63852ab681e4a8ba57e2fc39f0fb57f2c683a920aff7d"
     }
   ],
   "logs": {
@@ -455,6 +466,15 @@
       "lines": 758,
       "gzip_bytes": null,
       "cutId": "6c322fcc85d465a0968b4baa7a530302081009b0482ab3abddaefbe9977bdbf5",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "fdd1615efa7d54d82df63852ab681e4a8ba57e2fc39f0fb57f2c683a920aff7d": {
+      "url": null,
+      "bytes": 3463286,
+      "lines": 828,
+      "gzip_bytes": null,
+      "cutId": "0a0cd67e9b3367a19d5829242c2e4936921ca292619b93e34cffbd7d3d815681",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }

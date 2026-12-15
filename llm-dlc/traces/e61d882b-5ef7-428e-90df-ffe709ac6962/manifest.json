@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-15T07:18:28.861Z",
-  "duration_seconds": 2400046,
+  "ended": "2026-12-15T07:27:37.052Z",
+  "duration_seconds": 2400594,
   "stats": {
     "turns": 880,
-    "api_calls": 10345,
-    "tool_calls": 8941,
+    "api_calls": 10348,
+    "tool_calls": 8944,
     "tool_errors": 85,
     "compactions": 37,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 124325,
-      "output_tokens": 6983372,
-      "cache_read_input_tokens": 3293347362,
-      "cache_creation_input_tokens": 19729889
+      "input_tokens": 124333,
+      "output_tokens": 6985616,
+      "cache_read_input_tokens": 3294701957,
+      "cache_creation_input_tokens": 19734404
     }
   },
   "tools": {
-    "Bash": 8095,
+    "Bash": 8098,
     "SendMessage": 290,
     "Edit": 133,
     "Read": 115,
@@ -716,24 +716,24 @@
     {
       "index": 37,
       "started": "2026-12-14T23:11:32.084Z",
-      "ended": "2026-12-15T07:18:28.861Z",
+      "ended": "2026-12-15T07:27:37.052Z",
       "turns": 21,
-      "api_calls": 206,
+      "api_calls": 209,
       "usage": {
-        "input_tokens": 472,
-        "output_tokens": 181313,
-        "cache_read_input_tokens": 54829358,
-        "cache_creation_input_tokens": 410506
+        "input_tokens": 480,
+        "output_tokens": 183557,
+        "cache_read_input_tokens": 56183953,
+        "cache_creation_input_tokens": 415021
       },
-      "peak_context_tokens": 449798
+      "peak_context_tokens": 454698
     }
   ],
   "log": {
-    "sha256": "984d441f8154431d5fc3870ea7aa86a04bce3ccdcf834637a0d7dcf1c0fde2e0",
-    "bytes": 48207013,
-    "lines": 47009,
+    "sha256": "4c254aa58ae7f73f1e88c793c5680896f7e69abc1d701ccb7a42fd7ee6bf1287",
+    "bytes": 48220732,
+    "lines": 47022,
     "gzip_bytes": null,
-    "cutId": "caf271a5430199d2139a3b49281b36f58be62420a9deb3504ae3d5f857f1883b",
+    "cutId": "394feb7b019e0df243ca7bba7ae8d5c8944570ae13c334985c1569eaa3bd7de0",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -43771,6 +43771,14 @@
       "summary": "Add dynamic per-host fetch concurrency (up to 6 for CDNs) and per-host gaps",
       "body": "Replace readiness.turn()'s single exclusive per-host lock and fixed 0.2s gap with a cross-process bounded per-host semaphore and per-host configurable gaps across all jobs on the machine. Default known CDNs (Maven Central, Gradle Plugin Portal, repo.spring.io, Google Maven, Gradle distributions, GitHub, etc.) to cdnPerHost=6 with cdnGap=0.0s while keeping non-CDN hosts conservative at perHost=1 with gap=0.2s, with hostLimits/hostGaps overrides wired from runner settings (fetch_per_host, fetch_cdn_per_host, fetch_cdn_gap, fetch_cdn_hosts, fetch_host_limits, fetch_host_gaps, fetch_absent_ttl) through ITL_FETCH_RULE. Record HTTP 429/503 responses in shared queue state (fetch-queue.lock.hosts) to immediately throttle that host across all processes (dropping to 1 on 429 or halving on 503 with >=0.5s gap during cooldown) and smoothly ramp back up via note_host_ok once cooldown passes. Update ARCHITECTURE.md, jobs/README.md, jobs/door.py, and llm-dlc/operating-notes.md. Verified with jobs/test_readiness.py, jobs/test_door.py (82 tests), jobs/test_workloads.py, llm-dlc/tools/test_architecture.py, and test_costs.py lint.",
       "log_sha256": "984d441f8154431d5fc3870ea7aa86a04bce3ccdcf834637a0d7dcf1c0fde2e0"
+    },
+    {
+      "change_id": "xkrmtpxvmwymsoxsxvkvosvpttuyvvvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s); 1 with outputs not applied because they changed since the job's commit. 20261215-060922-boot-u01-u05-archive-u02-landed-tests-c06574e6: passed: 3 passed step(s) in 5m27s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-070000-boot-u11-u15-message-pin-00e69ff9: passed: 1 passed step(s) in 3.0s, peak 113.3 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261215-070000-boot-u11-u15-message-pin-2cbcfcaa: passed: 1 passed step(s) in 1.2s, peak 59.8 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the boot-u01-u05-archives-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "4c254aa58ae7f73f1e88c793c5680896f7e69abc1d701ccb7a42fd7ee6bf1287"
     }
   ],
   "logs": {
@@ -54496,6 +54504,15 @@
       "lines": 47009,
       "gzip_bytes": null,
       "cutId": "caf271a5430199d2139a3b49281b36f58be62420a9deb3504ae3d5f857f1883b",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "4c254aa58ae7f73f1e88c793c5680896f7e69abc1d701ccb7a42fd7ee6bf1287": {
+      "url": null,
+      "bytes": 48220732,
+      "lines": 47022,
+      "gzip_bytes": null,
+      "cutId": "394feb7b019e0df243ca7bba7ae8d5c8944570ae13c334985c1569eaa3bd7de0",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-15T07:14:59Z",
-  "duration_seconds": 461870,
+  "ended": "2026-12-15T07:27:35Z",
+  "duration_seconds": 462626,
   "stats": {
     "turns": 30,
-    "api_calls": 993,
-    "tool_calls": 1968,
-    "tool_errors": 116,
+    "api_calls": 1028,
+    "tool_calls": 2041,
+    "tool_errors": 120,
     "compactions": 9,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 8435165,
-      "output_tokens": 1119166,
-      "cache_read_input_tokens": 286302126,
+      "input_tokens": 8691060,
+      "output_tokens": 1181288,
+      "cache_read_input_tokens": 295147219,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 849,
-    "Bash": 740,
-    "Edit": 234,
-    "update_steps": 63,
+    "Read": 883,
+    "Bash": 759,
+    "Edit": 249,
+    "update_steps": 68,
     "manage_task": 59,
     "Write": 9,
     "Agent": 6,
@@ -61,6 +61,17 @@
     "~/code/in-the-loop-brief-intake/llm-dlc/tools/viewer_export/readers.py",
     "~/code/in-the-loop-brief-intake/llm-dlc/tools/viewer_export/records_engine.py",
     "~/code/in-the-loop-brief-intake/llm-dlc/tools/writer_runs.py",
+    "~/code/in-the-loop-early-setup-queue-read-fix/jobs/pipeline.py",
+    "~/code/in-the-loop-early-setup-queue-read-fix/jobs/test_view.py",
+    "~/code/in-the-loop-early-setup-queue-read-fix/llm-dlc/early-setup.md",
+    "~/code/in-the-loop-early-setup-queue-read-fix/llm-dlc/tools/early_dispatch.py",
+    "~/code/in-the-loop-early-setup-queue-read-fix/llm-dlc/tools/early_setup.py",
+    "~/code/in-the-loop-early-setup-queue-read-fix/llm-dlc/tools/proof_line.py",
+    "~/code/in-the-loop-early-setup-queue-read-fix/llm-dlc/tools/run_common.py",
+    "~/code/in-the-loop-early-setup-queue-read-fix/llm-dlc/tools/single_run.py",
+    "~/code/in-the-loop-early-setup-queue-read-fix/llm-dlc/tools/test_early_setup.py",
+    "~/code/in-the-loop-early-setup-queue-read-fix/llm-dlc/tools/test_run_common.py",
+    "~/code/in-the-loop-early-setup-queue-read-fix/llm-dlc/tools/test_single_run.py",
     "~/code/in-the-loop-early-setup/jobs/pipeline.py",
     "~/code/in-the-loop-early-setup/jobs/test_family_gate.py",
     "~/code/in-the-loop-early-setup/llm-dlc/tools/brief_queue.py",
@@ -331,24 +342,24 @@
     {
       "index": 9,
       "started": "2026-12-15T07:09:19Z",
-      "ended": "2026-12-15T07:14:59Z",
+      "ended": "2026-12-15T07:27:35Z",
       "turns": 1,
-      "api_calls": 15,
+      "api_calls": 50,
       "usage": {
-        "input_tokens": 300808,
-        "output_tokens": 12394,
-        "cache_read_input_tokens": 1200972,
+        "input_tokens": 556703,
+        "output_tokens": 74516,
+        "cache_read_input_tokens": 10046065,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 152347
+      "peak_context_tokens": 306559
     }
   ],
   "log": {
-    "sha256": "a1a1799d8eecda91d20a6d44620486dedbe71734f899d7a0ecb81767f64ad129",
-    "bytes": 12442393,
-    "lines": 3141,
+    "sha256": "e81fd7556d7c64ac0fc86033ad64f5d837dbcd0249e7533da8a20e983beec714",
+    "bytes": 12794510,
+    "lines": 3252,
     "gzip_bytes": null,
-    "cutId": "55c43bd2b038a3b3cf6ad9e4332d95281600924b3a9ab3a1dc43450eb187862a",
+    "cutId": "084dcb3c381ec1e5fb14bdf64d2e29b6b15b66773ac6bbd435b2d298f8141fae",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -1568,6 +1579,14 @@
       "summary": "Cache confirmed 404 misses and route snapshot/release repository queries",
       "body": "Add a TTL-bounded negative-miss cache (Store.absent/note_absent/clear_absent under store/absent/, default absentTtl=86400s) for confirmed HTTP 404/410 responses on immutable outside URLs and their sidecar checksums, never caching mutable paths, local mirrors, pinned files, or transient 401/403/429/5xx errors, and clearing entries if a URL is later pooled. Report cached misses via upstream.cachedAbsent and fetch.doorAsked.cachedAbsent without counting them as outside requests. Extend repositories_for_path (and fallback _from_first) to skip known release-only repositories for -SNAPSHOT paths and known snapshot-only repositories for immutable release artifacts while preserving module-level maven-metadata.xml routing. Verified with jobs/test_readiness.py, jobs/test_door.py (79 tests), llm-dlc/tools/test_architecture.py, and test_costs.py lint.",
       "log_sha256": "a1a1799d8eecda91d20a6d44620486dedbe71734f899d7a0ecb81767f64ad129"
+    },
+    {
+      "change_id": "xkrmtpxvmwymsoxsxvkvosvpttuyvvvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s); 1 with outputs not applied because they changed since the job's commit. 20261215-060922-boot-u01-u05-archive-u02-landed-tests-c06574e6: passed: 3 passed step(s) in 5m27s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-070000-boot-u11-u15-message-pin-00e69ff9: passed: 1 passed step(s) in 3.0s, peak 113.3 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261215-070000-boot-u11-u15-message-pin-2cbcfcaa: passed: 1 passed step(s) in 1.2s, peak 59.8 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the boot-u01-u05-archives-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "e81fd7556d7c64ac0fc86033ad64f5d837dbcd0249e7533da8a20e983beec714"
     }
   ],
   "logs": {
@@ -2222,6 +2241,15 @@
       "lines": 3141,
       "gzip_bytes": null,
       "cutId": "55c43bd2b038a3b3cf6ad9e4332d95281600924b3a9ab3a1dc43450eb187862a",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "e81fd7556d7c64ac0fc86033ad64f5d837dbcd0249e7533da8a20e983beec714": {
+      "url": null,
+      "bytes": 12794510,
+      "lines": 3252,
+      "gzip_bytes": null,
+      "cutId": "084dcb3c381ec1e5fb14bdf64d2e29b6b15b66773ac6bbd435b2d298f8141fae",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }
