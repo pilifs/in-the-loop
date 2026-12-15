@@ -45,3 +45,17 @@ python3 llm-dlc/tools/change_log.py review "$CASE/review.json"
 ```
 
 With a partial commit, prepare the companion using `--write` and name it together with the review in `--only`. A partial selection never takes an unselected note from the checkout. Without a partial selection the writer can build the companion directly from the frozen review. It prints the added path. Review evidence, decisions, permissions and release checks remain authoritative.
+
+## A technical log without routine metrics
+
+Run from the root of a Git clone. The optional range defaults to `origin/develop`.
+
+```sh
+python3 llm-dlc/tools/projection_history.py
+python3 llm-dlc/tools/projection_history.py origin/main..origin/develop
+```
+
+The reader follows all parents. It omits only a metrics commit with both expected trailers,
+the matching sole parent and a verified generated delta. Older unlabelled renders, mixed edits,
+finding numbers and evidence remain visible. The labels make no claim about trust or release status.
+GitHub's branch log and the ordinary Git log still contain every render.

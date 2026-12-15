@@ -392,7 +392,7 @@ def render(services, authority, event):
             [name, original, before, {p: hashlib.sha256(v).hexdigest() for p, v in files.items()}]
         )
         result = writer_outputs.publish(
-            authority, services, submission, before, files, "Render " + name.replace("-", " ")
+            authority, services, submission, before, files, "Render " + name.replace("-", " "), projection=name
         )
         payload = {
             "revision": result["after"],

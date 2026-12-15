@@ -402,6 +402,10 @@ a full parse. Timing separates reading, source hashing, prefix verification, nor
 redaction. Each new descriptor points at its observation chain. Readers reconstruct and verify the original v1 identity
 and can still read loose segments. [Capture index](llm-dlc/tools/capture_index.py)
 
+[Projection history](llm-dlc/tools/projection_history.py) checks the single parent, exact changed files
+and generated table boundaries before the writer labels a metrics commit. Its optional local filter
+checks the Git bytes again. These labels have no role in admission, evidence or promotion.
+
 The metrics worker compares the last published input with the current admitted tree. It renders changed
 sessions together after private-transfer seals their cuts, rebuilds the aggregate pages and acknowledges
 covered deliveries. Shared renderer inputs require a complete render. Finding numbering, script inventory
