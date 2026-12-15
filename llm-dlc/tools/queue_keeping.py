@@ -566,13 +566,29 @@ def _owner_allowed(root, plan, run, service, rows):
             if (record.get("verification") != "on" or record.get("landed") or record.get("stopAsked")
                     or record.get("abandoned") or record.get("name", name) != name):
                 return False
-            if entry_name := (record.get("queue") or {}).get("entry"):
+            owner = record.get("queue") or {}
+            if entry_name := owner.get("entry"):
                 entries = queue_state.read(root)["entries"]
                 entry = next((e for e in entries if e["name"] == entry_name), None)
                 if (not entry or (entry.get("generation") or 0) != record.get("memberGeneration")
                         or (name not in (entry.get("runs") or {}).values()
                             and (entry.get("preparation") or {}).get("run") != name)):
                     return False
+                if ticket := owner.get("earlySetup"):
+                    import early_setup
+                    import families
+
+                    # Invalidation preserves the old run name for draining.
+                    # Only a matching preparation can still own delegated work.
+                    prep = entry.get("preparation") or {}
+                    adopted = prep.get("state") == "consumed" and (entry.get("runs") or {}).get("setup") == name
+                    if (not job_batch.family_gate.valid(ticket) or ticket["run"] != name
+                            or ticket["family"] != families.key_of(entry)
+                            or any(prep.get(k) != v for k, v in ticket.items())
+                            or (prep.get("state") not in early_setup.OPEN and not adopted)):
+                        return False
+            elif owner.get("earlySetup"):
+                return False
             records[name] = record
         for job in plan["jobs"]:
             row = rows.get(job)
@@ -584,7 +600,8 @@ def _owner_allowed(root, plan, run, service, rows):
                 generation = (record.get("scope") or {}).get("generation", record.get("memberGeneration"))
                 if generation is None or [str(generation)] != labels["proof-generation"]:
                     return False
-            if labels.get("early-setup") and (record.get("queue") or {}).get("earlySetup", {}).get("generation") not in labels["early-setup"]:
+            ticket = (record.get("queue") or {}).get("earlySetup")
+            if (ticket or job_batch.family_gate.tagged(row)) and (not ticket or job_batch.family_gate.owner(row) != ticket):
                 return False
     return True
 
@@ -725,12 +742,12 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
                 report["queueError"] = "Verification queue unavailable. Inspect jobs/pipeline.py status."
             return report
         keeper_receipts.observe(root, state, "view", [], audience=False)
-        if not service and state.get("notices"):
-            notices = state.pop("notices")
+        notices = state.get("notices") if not service and (not run or "collect" in actions) else None
+        if notices:
+            # Suppress a duplicate alert during this pass. Keep the original
+            # notice durable until the watcher can receive the whole report.
             for token in notices.keys() & state["issues"].keys():
                 state["issues"][token]["reported"] = True
-            report["keeperIssues"] = list(notices.values())
-            keeper_receipts.save(root, state)
         rows = {row["id"]: row for row in status["jobs"]}
         plans = {p["action"]: p for p in proposals(root, status, automatic=automatic)}
         refresh = False
@@ -793,9 +810,16 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
             keeper_receipts.save(root, state)
             report["outcomes"].extend(outcomes)
             report.update(done)
-        if (run and "collect" in actions and not report.get("collectionError") and not report.get("queueError")
-                and (mail := state["mail"].pop(run.name, {}))):
-            report["collected"] = sorted(set(report.get("collected", [])) | set(mail))
+        # collect(run) raises on these errors, whereas queue watch returns its
+        # report including any notices. Acknowledge only what will be returned.
+        if run and (report.get("collectionError") or report.get("queueError")):
+            return report
+        mail = state["mail"].pop(run.name, {}) if run and "collect" in actions else {}
+        if notices or mail:
+            if notices:
+                report["keeperIssues"] = list(state.pop("notices").values())
+            if mail:
+                report["collected"] = sorted(set(report.get("collected", [])) | set(mail))
             keeper_receipts.save(root, state)
     return report
 

@@ -623,6 +623,22 @@ class KeeperDecisions(unittest.TestCase):
         self.assertFalse(queue_keeping.proposals(self.root, self.status))
         self.spawn.assert_not_called()
 
+    def test_delegated_collection_rechecks_the_current_preparation_permit(self):
+        permit = {"run": "boot", "generation": "a" * 32, "family": "sample"}
+        self.run.update(queue={"entry": "sample", "phase": "setup", "earlySetup": permit})
+        self.row.update(state="finished", purpose="resolve")
+        queue_keeping.job_batch.family_gate.attach(self.row, permit)
+        entry = {**queue_state.new_entry("sample"), "generation": 2}
+        with (mock.patch.object(queue_state, "read", return_value={"entries": [entry]}),
+              mock.patch.object(queue_keeping, "commit_collection", return_value=({}, ["one"], None)) as take):
+            for change in ({"state": "cancelled"}, {"state": "stale"}, {"generation": "b" * 32},
+                           {"family": "different"}):
+                entry["preparation"] = {**permit, "state": "waiting", **change}
+                self.assertEqual(self.serve()["outcomes"][0]["state"], "deferred")
+            entry["preparation"] = {**permit, "state": "waiting"}
+            self.assertEqual(self.serve()["collected"], ["one"])
+            take.assert_called_once()
+
     def test_batch_identity_requires_current_generation_leg_and_collector(self):
         marker = self.root / "verification/.state/setup-waits/single-boot.json"
         marker.parent.mkdir(parents=True)
@@ -710,6 +726,12 @@ class KeeperDecisions(unittest.TestCase):
         state = keeper_receipts.read(self.root)
         state["mail"]["boot"] = {"earlier": "batch"}
         keeper_receipts.save(self.root, state)
+        # The single-run watcher raises on a failed collection. Its caller
+        # never sees any other notices in that report.
+        keeper_receipts.observe(self.root, state, "runner", [{
+            "action": "runner", "jobs": ["earlier"], "reason": "runner-failed",
+            "state": "failed", "key": "prior",
+        }], audience=False)
         self.status["jobs"] = [self.row]
         with (mock.patch.object(queue_keeping, "commit_collection", side_effect=queue_keeping.Problem("dirty index")),
               self.assertRaisesRegex(queue_keeping.Problem, "dirty index")):
@@ -718,6 +740,9 @@ class KeeperDecisions(unittest.TestCase):
         self.status["jobs"] = []
         delivered = queue_keeping.collect(self.run)
         self.assertEqual([r["id"] for r in delivered["collected"]], ["earlier"])
+        self.assertEqual([r.get("reason") for r in delivered["attention"] if r.get("source") == "keeper"],
+                         ["runner-failed"])
+        self.assertIsNone(queue_keeping.collect(self.run))
         self.assertNotIn("boot", keeper_receipts.read(self.root)["mail"])
 
 
