@@ -7643,6 +7643,14 @@
       "log_sha256": "5d6e95f7b1bb64c45f7de7cf881bed4c94889a77f7015ccbee4f63225fd04d5e"
     },
     {
+      "change_id": "osuokqpzxsyryormmsmvzvmxptwskovv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count finished jobs once and reconcile the new download default",
+      "body": "A result can become visible to wait before the runner clears its claim. Exclude finished IDs from the running count in both output formats. Reproduce the overlap with another claim that should still count. Record the move from two to five download slots in the three affected v1 workflow expectations, retaining the pinned original baseline.\n\nBoth reported job failures passed on the current integration base with this fix, including the negative-cache retry repaired in cd5c88a4. Of 154 changed suites, 153 passed before updating the replay. Verified that the only three differences were download counts, checked the corpus sources and passed the replay suite with all 25 cases.",
+      "log_sha256": "989251209a5d2a80deaf75fb699b0def4bf4641fb96b16326487dd0c40ef8f68"
+    },
+    {
       "change_id": "tkttvkyykymlzyuzwluwwzxwsqtwuklr",
       "commit_id": null,
       "immutable": false,
@@ -8441,6 +8449,15 @@
       "gzip_bytes": 5534961,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/5d3bc85d5a91a7a87a51f615beb2f119c84121db117aea95a4916d8cd2b094ff.jsonl.gz"
     },
+    "5d6e95f7b1bb64c45f7de7cf881bed4c94889a77f7015ccbee4f63225fd04d5e": {
+      "bytes": 58780976,
+      "lines": 41297,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1a074d7b28965429d93f2768cc8416e589b7b407bb5c9fcb4a579b1bbcfa6aee",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
     "5dcffa215aace2e392a3fa37df6117f15d6e07a834eb5520f9a4f2dbc9a63b24": {
       "bytes": 36218343,
       "lines": 16414,
@@ -9014,6 +9031,15 @@
       "gzip_bytes": 8023224,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/925ce3f8cc4f05ca965dbd0b6cb2bef44568ddd98c710de4a05fd515ec7cccdd.jsonl.gz"
     },
+    "944c690ba6dd669caabf39f0da0fc1b6f109ded81b0431fa7510d69cf1ab7f1f": {
+      "bytes": 60398558,
+      "lines": 42856,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3fa8aaf67b44fb11b18e248db0dfe0866d54ceb8d896a8d580ed54b223d22a74",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
     "94ec53b9b0f39c4ba723c74981fcd4762f4e5c2a0f0540345595ce19437f7661": {
       "bytes": 53899716,
       "lines": 25886,
@@ -9052,6 +9078,15 @@
       "lines": 11782,
       "gzip_bytes": 5623380,
       "url": "https://terminalvalue.net/raw-traces/01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec/98383efa6412181d6ca8fdcfe62f93c6602609ab0e757d6c768235df70dfe36f.jsonl.gz"
+    },
+    "989251209a5d2a80deaf75fb699b0def4bf4641fb96b16326487dd0c40ef8f68": {
+      "bytes": 60146576,
+      "lines": 42486,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "82c45bfcc098d1931fe913083532db2bbc3b9de0648a51b414508e5cc67f76d4",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
     },
     "99660ec96d4ad50a7594cb96c44ca6be08d67b4c6d469a8804e3ada759967da9": {
       "bytes": 25663082,
@@ -10103,24 +10138,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "b71b9f297235b1e689046bbb584f315a4b1f1172d9a4a9fb85f218df88ce01b7",
-      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-      "generation": 1
-    },
-    "5d6e95f7b1bb64c45f7de7cf881bed4c94889a77f7015ccbee4f63225fd04d5e": {
-      "url": null,
-      "bytes": 58780976,
-      "lines": 41297,
-      "gzip_bytes": null,
-      "cutId": "1a074d7b28965429d93f2768cc8416e589b7b407bb5c9fcb4a579b1bbcfa6aee",
-      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
-      "generation": 1
-    },
-    "944c690ba6dd669caabf39f0da0fc1b6f109ded81b0431fa7510d69cf1ab7f1f": {
-      "url": null,
-      "bytes": 60398558,
-      "lines": 42856,
-      "gzip_bytes": null,
-      "cutId": "3fa8aaf67b44fb11b18e248db0dfe0866d54ceb8d896a8d580ed54b223d22a74",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }

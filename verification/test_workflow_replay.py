@@ -1,4 +1,4 @@
-"""Exercise the pinned queue and sync command corpus in its disposable namespace (workflow-corpus.json and workflow-baseline.json)."""
+"""Exercise the pinned queue and sync command corpus in its disposable namespace (workflow-corpus.json, workflow-baseline.json and workflow-v1.json)."""
 from pathlib import Path
 import subprocess
 import sys
