@@ -1,0 +1,271 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/fasterxml/jackson-core/pull/1772",
+  "revisions": {
+    "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+    "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Call write(src, 0, -1).",
+      "statement": "ok/0/ → bounds/0/",
+      "basis": "Negative length is invalid. The parent loop exits before copying. The landed range check precedes the loop.",
+      "falsifier": "Any parent tuple other than ok/0/ or landed tuple other than bounds/0/, including an unexpected exception.",
+      "expected": {
+        "parent": {
+          "return": "ok/0/"
+        },
+        "fix": {
+          "return": "bounds/0/"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "A negative length succeeds as an empty write.",
+        "observation": "Read designated outcome, size and complete ordered bytes: ok/0/ on parent, bounds/0/ on landing.",
+        "independentControl": "Q3 on a fresh builder. Call write(src, 1, 1)."
+      },
+      "args": [
+        "negative-length"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d"
+        },
+        "parent": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c"
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Reverse only the source byte order to cb and repeat Q1.",
+      "statement": "ok/0/ → bounds/0/",
+      "basis": "Changing byte order leaves the invalid length and the empty destination fixed.",
+      "falsifier": "Any parent tuple other than ok/0/ or landed tuple other than bounds/0/, including an unexpected exception.",
+      "expected": {
+        "parent": {
+          "return": "ok/0/"
+        },
+        "fix": {
+          "return": "bounds/0/"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "The first source byte determines whether an invalid write is rejected.",
+        "observation": "Read designated outcome, size and complete ordered bytes: ok/0/ on parent, bounds/0/ on landing.",
+        "independentControl": "Q3 on a fresh builder. Call write(src, 1, 1)."
+      },
+      "args": [
+        "reversed-negative-length"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d"
+        },
+        "parent": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c"
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "Call write(src, 1, 1).",
+      "statement": "ok/1/c → ok/1/c",
+      "basis": "The half-open slice [1,2) selects the second byte.",
+      "falsifier": "Any parent tuple other than ok/1/c or landed tuple other than ok/1/c, including an unexpected exception.",
+      "expected": {
+        "parent": {
+          "return": "ok/1/c"
+        },
+        "fix": {
+          "return": "ok/1/c"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "The write ignores the offset and copies b.",
+        "observation": "Read designated outcome, size and complete ordered bytes: ok/1/c on parent, ok/1/c on landing.",
+        "independentControl": "Q4 on a fresh builder. Call write(src).",
+        "remainingQuestion": "Does the first negative-length write reject the slice and leave an empty builder usable?"
+      },
+      "args": [
+        "second-byte"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d"
+        },
+        "parent": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "briefId": "Q4",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Call write(src).",
+      "statement": "ok/2/bc → ok/2/bc",
+      "basis": "A whole-array write selects both bytes in source order.",
+      "falsifier": "Any parent tuple other than ok/2/bc or landed tuple other than ok/2/bc, including an unexpected exception.",
+      "expected": {
+        "parent": {
+          "return": "ok/2/bc"
+        },
+        "fix": {
+          "return": "ok/2/bc"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "The builder reverses the two bytes or drops one.",
+        "observation": "Read designated outcome, size and complete ordered bytes: ok/2/bc on parent, ok/2/bc on landing.",
+        "independentControl": "Q3 on a fresh builder. Call write(src, 1, 1).",
+        "remainingQuestion": "Does the first negative-length write reject the slice and leave an empty builder usable?"
+      },
+      "args": [
+        "whole-array"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d"
+        },
+        "parent": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c"
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "briefId": "Q5",
+      "role": "Challenge",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Repeat Q1, then call write(src, 1, 1) on the same receiver after either exit.",
+      "statement": "ok/1/c → bounds/1/c",
+      "basis": "A rejected first write leaves position zero available to the next valid slice.",
+      "falsifier": "Any parent tuple other than ok/1/c or landed tuple other than bounds/1/c, including an unexpected exception.",
+      "expected": {
+        "parent": {
+          "return": "ok/1/c"
+        },
+        "fix": {
+          "return": "bounds/1/c"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Rejection leaves the cursor advanced or makes the next write fail.",
+        "observation": "Read designated outcome, size and complete ordered bytes: ok/1/c on parent, bounds/1/c on landing.",
+        "independentControl": "Q3 on a fresh builder. Call write(src, 1, 1)."
+      },
+      "args": [
+        "append-after-negative-length"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d"
+        },
+        "parent": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c"
+        }
+      }
+    },
+    {
+      "id": "q6",
+      "briefId": "Q6",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q4",
+      "domain": "Fresh ByteArrayBuilder(2), src contains decimal 17 then 34. Call write(src, 1, 1). Read size then the whole array in hex.",
+      "statement": "ok/1/22 on each revision.",
+      "basis": "Index 1 selects decimal 34, hex 22.",
+      "falsifier": "Any exit other than normal, size other than one, or hex other than 22.",
+      "expected": {
+        "parent": {
+          "return": "ok/1/22"
+        },
+        "fix": {
+          "return": "ok/1/22"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "The slice ignores offset and copies decimal 17.",
+        "observation": "Read ok/1/22 on both. Copying the first marker yields ok/1/11.",
+        "independentControl": "Q4 on a fresh builder. Call write(src).",
+        "remainingQuestion": "Does the first negative-length write reject the slice and leave an empty builder usable?"
+      },
+      "args": [
+        "second-marker"
+      ],
+      "preparedClasses": {
+        "fix": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "e0ffee55fd0ae659202e45c575cb534687599b89903e7895d2d7fcba19e7782d"
+        },
+        "parent": {
+          "PublicCaller": "db543e54c998d5305291208a6a63b14dcd52639ed2ad06f65e35e0ab19147304",
+          "tools.jackson.core.util.ByteArrayBuilder": "29bc9fe49f3cc65253f62dbde87f26b4986eb098f10739b08ed4f7e9ac40de6c"
+        }
+      }
+    }
+  ]
+}
