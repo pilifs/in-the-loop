@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-070000-boot-u11-u15-message-u13-landed-tests-23e852f4",
+  "title": "U13: landed-tests on the prepared inputs",
+  "description": "A task of the setup boot-u11-u15-messages (request verification/setups/boot-u11-u15-messages/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7bcac12b5b18ab12d9b01bf92f2fe1e9a98e12db78382c895fa0d1d044553ed0.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "boot-u11-u15-messages"
+    ],
+    "proof-producer": [
+      "prep-boot-u11-u15-messages-dc5f614eb111"
+    ],
+    "proof-family": [
+      "boot-u11-u15-messages"
+    ],
+    "early-setup": [
+      "dc5f614eb1114ddbb1984bd05ce432cd"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "U13",
+  "batch": {
+    "id": "boot-u11-u15-messages",
+    "row": "U13-landed-tests",
+    "work": "23e852f4b5c78c107466fb4eea2fa000db053e7ff7018e9ad8ab00d23c366272"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u11-u15-messages.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "run": "prep-boot-u11-u15-messages-dc5f614eb111",
+    "phase": "setup",
+    "at": "2026-12-15T07:00:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "7bcac12b5b18ab12d9b01bf92f2fe1e9a98e12db78382c895fa0d1d044553ed0"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "60m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u11-u15-messages/cases/U13.json fix verification/setups/boot-u11-u15-messages/out/U13/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/boot-u11-u15-messages/out/U13/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u11-u15-messages/cases/U13.json parent verification/setups/boot-u11-u15-messages/out/U13/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u11-u15-messages/cases/U13.json transplant verification/setups/boot-u11-u15-messages/out/U13/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/boot-u11-u15-messages/out/U13/landed-tests/tests-fix.json",
+    "verification/setups/boot-u11-u15-messages/out/U13/landed-tests/artifacts-fix.json",
+    "verification/setups/boot-u11-u15-messages/out/U13/landed-tests/tests-parent.json",
+    "verification/setups/boot-u11-u15-messages/out/U13/landed-tests/artifacts-parent.json",
+    "verification/setups/boot-u11-u15-messages/out/U13/landed-tests/tests-transplant.json"
+  ],
+  "format": 9
+}
