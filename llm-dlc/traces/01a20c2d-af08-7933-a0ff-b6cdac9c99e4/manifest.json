@@ -13,25 +13,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-24T06:10:50.814Z",
-  "ended": "2026-12-15T02:59:28.311Z",
-  "duration_seconds": 1802917,
+  "ended": "2026-12-15T03:05:23.030Z",
+  "duration_seconds": 1803272,
   "stats": {
     "turns": 106,
-    "api_calls": 15695,
-    "tool_calls": 37729,
-    "tool_errors": 792,
+    "api_calls": 15723,
+    "tool_calls": 37775,
+    "tool_errors": 793,
     "compactions": 67,
     "peak_context_tokens": 551391,
     "usage": {
-      "input_tokens": 23304532,
-      "output_tokens": 8805736,
-      "cache_read_input_tokens": 4377881887,
+      "input_tokens": 23332495,
+      "output_tokens": 8814857,
+      "cache_read_input_tokens": 4387230731,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 20387,
-    "exec": 14909,
+    "Bash": 20405,
+    "exec": 14937,
     "apply_patch": 1882,
     "wait": 360,
     "sleep": 127,
@@ -2017,24 +2017,24 @@
     {
       "index": 67,
       "started": "2026-12-15T00:51:09.655Z",
-      "ended": "2026-12-15T02:59:28.311Z",
+      "ended": "2026-12-15T03:05:23.030Z",
       "turns": 2,
-      "api_calls": 115,
+      "api_calls": 143,
       "usage": {
-        "input_tokens": 379174,
-        "output_tokens": 47944,
-        "cache_read_input_tokens": 24371375,
+        "input_tokens": 407137,
+        "output_tokens": 57065,
+        "cache_read_input_tokens": 33720219,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 320193
+      "peak_context_tokens": 347876
     }
   ],
   "log": {
-    "sha256": "4c99e49a6b68b16006058f7a47b08e43d64f6bb3d3f08e472b2058e25d4e9702",
-    "bytes": 191683852,
-    "lines": 124749,
+    "sha256": "45d8d8b321d1aa51fe8e6fef43d49dc4f614e510c854b13bb1b25b2519a81a54",
+    "bytes": 191920240,
+    "lines": 124963,
     "gzip_bytes": null,
-    "cutId": "cea753f974ee7484aa0487061f02d62d2d359a4cc8551f86cef6992f27aac801",
+    "cutId": "db321573a9ca68ade99db3994905a82b1f9543279dd60d0277082f11105bfeea",
     "generation": 1,
     "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4"
   },
@@ -9242,6 +9242,14 @@
       "summary": "Isolate the intake test queue from the enclosing feature loop",
       "body": "All twelve intake tests failed from a live loop because the simulated watcher inherited the real process scope. Use the same in-process fixture as the queue tests. Check the loop refusal before testing watcher admission, with no change to production controls.\n\nAll twelve tests in test_brief_intake.py passed in the temporary queue. The Python test inventory lint passed.",
       "log_sha256": "4c99e49a6b68b16006058f7a47b08e43d64f6bb3d3f08e472b2058e25d4e9702"
+    },
+    {
+      "change_id": "kmoqloopvxswumtnrqkzzxvzyysqllvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover routed readiness evidence for isolated project callers",
+      "body": "The compact D01 receipt hid the passing offline round and both runtime inventories from admission and classpath selection. Open the verified metadata in the assigned storage view. Pin just the role and launch facts in the project handoff for isolated workers, then check them against the original again at admission and publication. Keep full receipts and proof logs private.\n\nAll 2,535 affected tests passed across 145 suites after isolating an intake fixture. Python cost lint passed. Recovered all ten Spring Data comparisons in staging. The worker and host agreed on 786 launch positions. Every altered receipt order, digest or stale projection tested was refused.",
+      "log_sha256": "45d8d8b321d1aa51fe8e6fef43d49dc4f614e510c854b13bb1b25b2519a81a54"
     }
   ],
   "logs": {
@@ -12537,6 +12545,15 @@
       "lines": 124749,
       "gzip_bytes": null,
       "cutId": "cea753f974ee7484aa0487061f02d62d2d359a4cc8551f86cef6992f27aac801",
+      "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
+      "generation": 1
+    },
+    "45d8d8b321d1aa51fe8e6fef43d49dc4f614e510c854b13bb1b25b2519a81a54": {
+      "url": null,
+      "bytes": 191920240,
+      "lines": 124963,
+      "gzip_bytes": null,
+      "cutId": "db321573a9ca68ade99db3994905a82b1f9543279dd60d0277082f11105bfeea",
       "stream": "01a20c2d-af08-7933-a0ff-b6cdac9c99e4",
       "generation": 1
     }

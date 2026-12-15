@@ -278,19 +278,71 @@ def pinned_runtime(root, plan):
     return runtime
 
 
-def task_receipt(root, task):
+def worker_receipt(summary, full, *, extra=()):
+    """Keep only the role checks and runtime inventory needed inside an isolated project job.
+
+    The worker has the prepared files, but no access to the private readiness store. Its job
+    key covers these facts in handoff.json. On the host we reproduce them from the original
+    receipt and use the complete inventory for qualification, including provider checks.
+    """
+    outputs = []
+    hashes = set()
+    for item in full["offline"].get("outputs", []):
+        if not item["path"].endswith(("artifacts-parent.json", "artifacts-fix.json", "deployment.json")):
+            continue
+        row = {k: item[k] for k in ("path", "runtime") if k in item}
+        row["archives"] = [{k: a[k] for k in ("name", "sha256", "entries") if k in a}
+                           for a in item.get("archives", [])]
+        outputs.append(row)
+        hashes.update(r.get("sha256") for scope in row.get("runtime", {}).values() for r in scope.get("entries", []))
+    files = [{"path": r["path"], "sha256": r["sha256"]} for r in full["bundle"]["files"]
+             if r["sha256"] in hashes or r["path"] in extra]
+    return {"receiptDigest": summary["metadata"]["receiptDigest"], "key": full["key"],
+            "state": full["state"], "level": full["level"], "rounds": [{"result": full["rounds"][-1]["result"]}],
+            "offline": {"outputs": outputs, "evidence": {"executed": full["offline"].get("evidence", {}).get("executed", 0)}},
+            "bundle": {"digest": full["bundle"]["digest"], "files": files},
+            "lock": {"entries": full.get("lock", {}).get("entries", [])},
+            "reads": [{k: r[k] for k in ("path", "sha256", "verified")} for r in full.get("reads", [])
+                      if r.get("verified") and r.get("sha256") and r.get("path")]}
+
+
+def checked_receipt(summary, task, *, worker=False):
+    """A worker consumes the pinned subset. Host admission and publication verify it independently."""
+    import classpath as scopes
+    if not summary.get("metadata"):
+        if "workerReceipt" in task:
+            raise project_pr.Problem("the projected readiness receipt lost its metadata reference")
+        return summary
+    facts = task.get("workerReceipt") or {}
+    if (facts.get("receiptDigest") != summary["metadata"]["receiptDigest"]
+            or any(facts.get(k) != summary.get(k) for k in ("key", "state", "level"))
+            or facts.get("bundle", {}).get("digest") != summary.get("bundle", {}).get("digest")):
+        raise project_pr.Problem("refresh the project handoff for this readiness metadata")
+    if worker:
+        return facts
+    try:
+        full = scopes.expanded(summary)
+    except scopes.Problem as exc:
+        raise project_pr.Problem(str(exc)) from None
+    paths = {f["path"] for f in facts["bundle"]["files"]}
+    if worker_receipt(summary, full, extra=paths) != facts:
+        raise project_pr.Problem("the worker inventory differs from the verified readiness receipt")
+    return full
+
+
+def task_receipt(root, task, *, worker=False):
     import classpath as scopes
     path = root / str(task.get("receipt"))
     try:
-        receipt = scopes.receipt_at(str(path) if path.is_file() else task["receiptKey"])
+        receipt = scopes.receipt_at(str(path) if path.is_file() else task["receiptKey"], expand=False)
     except scopes.Problem as exc:
         raise project_pr.Problem(str(exc)) from None
     if receipt["key"] != task["receiptKey"]:
         raise project_pr.Problem("the runtime scope belongs to another readiness receipt")
-    return receipt
+    return checked_receipt(receipt, task, worker=worker)
 
 
-def scoped_runtime(root, runtime, task, jars, result=None, *, dependencies=None):
+def scoped_runtime(root, runtime, task, jars, result=None, *, dependencies=None, worker=False):
     """A caller's runtime whose deployments take their class path from the task's readiness receipt, written out.
 
     A deployment of `runtime.json` may say `"classpath": {"receipt": {"module": MODULE}}` (or `"modules": [...]`, each
@@ -311,7 +363,7 @@ def scoped_runtime(root, runtime, task, jars, result=None, *, dependencies=None)
     import classpath as scopes
     runtime = json.loads(json.dumps(runtime))
     try:
-        receipt = task_receipt(root, task)
+        receipt = task_receipt(root, task, worker=worker)
         for name, spec in asked.items():
             document = scopes.written(receipt, spec.get("modules") or spec["module"], without=[tuple(x) for x in spec.get("without") or []],
                                       replace=[tuple(x) for x in spec.get("replace") or []], extra=[tuple(x) for x in spec.get("extra") or []])
@@ -562,6 +614,7 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
     operations = {r["task"]: r for r in job_setup.planned(request, lock) if r["case"] == case["case"]}
     copies = job_setup.copies_of(case)
     ready = []
+    receipts = {}
     for row in record["ready"]:
         if row["case"] != case["case"] or row.get("level") == "released-input":
             continue
@@ -571,6 +624,7 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
         why = job_setup.shows_ready(receipt or {}, row["key"], row["level"])
         if why:
             raise project_pr.Problem(f"{row['task']}: {why}")
+        receipts[row["key"]] = receipt
         job = row["job"]["id"]
         result = JobOutput(root, job, jobs.get(job, {}).get("result"))
         inputs = []
@@ -590,6 +644,16 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
                       # `expand`'s copy of the template's step under a name the plan looks it up by: the gate holds
                       # it to the plan's role as it holds a mapped task (project_environment.served).
                       **({"fromPlan": True} if row["task"] in copies else {})})
+        reference = within(root, row["receipt"])
+        summary = load(reference) if reference.is_file() else {}
+        if summary.get("metadata"):
+            extra = set()
+            runtime = pinned_runtime(root, declaration) or {}
+            for deployment in runtime.get("deployments", {}).values():
+                selection = deployment.get("classpath", {}).get("receipt", {})
+                extra.update(path for path, reason in selection.get("extra", []))
+                extra.update(path for what, path, reason in selection.get("replace", []))
+            ready[-1]["workerReceipt"] = worker_receipt(summary, receipt, extra=extra)
     if not ready:
         raise project_pr.Problem(f"prepare the original build for {case['case']} with jobs/setup.py add")
     serves = [{k: m[k] for k in ("planTask", "task", "by", "why", "at", "event") if k in m} for m in case.get("serves") or []]
@@ -631,7 +695,7 @@ def handoff(root, pair, view, *, role_source=None, jdk_id=None):
         # here, where the setup lands, and not first by the proof stage's gate.
         left = job_setup.incomplete(job_setup.plan_coverage(
             declaration, {t["task"]: {"key": t["receiptKey"], "level": t["level"]} for t in ready}, [t["name"] for t in case.get("tasks") or []], serves,
-            lambda key: next((load(within(root, t["receipt"])) for t in ready if t["receiptKey"] == key and (root / t["receipt"]).is_file()), None),
+            receipts.get,
             job_setup.revision_named(directory),
             # Why a task that was asked for is not ready, as the setup record says it.
             {w["task"]: (f"withheld at the {w['stage']} stage, {w.get('outcome')}: " if w.get("stage") else "") + str(w.get("why") or "no readiness yet")

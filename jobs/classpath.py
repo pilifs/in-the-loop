@@ -62,7 +62,26 @@ class Problem(Exception):
     pass
 
 
-def receipt_at(named: str) -> dict:
+def expanded(receipt: dict) -> dict:
+    """Resolve the checkout's compact reference in the caller's assigned storage view."""
+    if not receipt.get("metadata"):
+        return receipt
+    import assembly_records
+    import replay_storage
+    import storage
+    try:
+        access = storage.worker_access(assembly_records.worker(ROOT))
+        full = replay_storage.full_readiness(receipt, storage.configured(), access)
+    except (OSError, ValueError, KeyError, replay_storage.artifacts.ManifestError,
+            replay_storage.artifacts.Unavailable, replay_storage.artifacts.StoreError) as exc:
+        raise Problem(f"cannot verify readiness metadata for {receipt.get('key', '')[:12]}: {exc}") from None
+    if (any(full.get(k) != receipt.get(k) for k in ("key", "state", "level"))
+            or full.get("bundle", {}).get("digest") != receipt.get("bundle", {}).get("digest")):
+        raise Problem("the readiness summary differs from its verified metadata")
+    return full
+
+
+def receipt_at(named: str, *, expand=True) -> dict:
     """A receipt by its file, or by its key (or the start of it) among the receipts this checkout holds and then the
     machine's store."""
     path = Path(named)
@@ -80,7 +99,7 @@ def receipt_at(named: str) -> dict:
         raise Problem(f"{path} is not a receipt: {e}") from None
     if receipt.get("state") != "ready":
         raise Problem(f"the receipt {str(receipt.get('key'))[:12]} is not ready ({receipt.get('state')}, {receipt.get('outcome')}): a withheld task resolved no scope to take a class path from")
-    return receipt
+    return expanded(receipt) if expand else receipt
 
 
 def scope_of(receipt: dict, side: str, module: str, scope_name="runtime") -> tuple[dict, dict]:
