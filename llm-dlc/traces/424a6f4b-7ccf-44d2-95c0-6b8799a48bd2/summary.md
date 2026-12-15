@@ -18,6 +18,14 @@
 
 The commits this session made, oldest first, with the message the agent wrote for each.
 
+### Harden readable-history validation, simulation and Git queries
+
+change `knqssolwyqxm` · [log `8919b73dbd58`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/8919b73dbd5853a1a6488aabbfe0a8a0bdbcbfd272c995fc1736a08e9aedbddd.jsonl.gz)
+
+Review follow-ups on readable-history (8f55959e): require merge commits introducing new change notes to differ from all parents and refuse automatic assessment notes on merges; read Git blobs by exact ls-tree OID and use O(1) single-path lookups in change_log.origins instead of scanning all of itl/changes; support non-colocated workspaces and GIT_NO_LAZY_FETCH in change_log CLI; wrap change_log validation errors in WriterError and compare against folder.resolve() in writer_commit.companions; harden direct assembly_records._assessment_note validation (path, symlink, filename digest, schema types, evidence SHA-256) and convert phase_checks ValueError to WriterError in writer_workspace.land; harden review_history, jobs/pipeline collect helpers, writer_reviews previous-blob reads and projection_history BrokenPipeError handling; skip already-covered delayed requests inside open batches and unexpired tails in writer_metrics_report.opportunities; and batch git show --numstat in writer_metrics_report.git_measures instead of spawning two Git processes per metrics render.
+
+Verified in readable-history with test_costs.py run --changed --no-retry (144/145 passed on first run, 2,591 tests, 0 skips; after fixing folder.resolve() on --only in writer_commit.companions, reran test_change_log 6/6, all test_writer_*.py 64/64, test_commit_writer 5/5, test_architecture 6/6, test_costs.py lint, retired.py check, change_log.py origin on all three notes, and read-only writer_metrics_report.py --repo over 525 landings / 178 metrics commits).
+
 ### Record verification results for 1 job(s)
 
 change `qmkyqwtzprzo` · [log `9318ca7f0c9e`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/9318ca7f0c9e21ad9bc37fc4f218665ec3bbf5beed1e5ec558b9d3dd568c5b55.jsonl.gz)
