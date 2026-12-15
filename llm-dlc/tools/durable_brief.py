@@ -1945,6 +1945,46 @@ def _causal_key(item: dict) -> tuple:
     return (str(item.get("at") or ""), str(item.get("eventId") or ""))
 
 
+def merge_deliveries(base: str, left: str, right: str) -> str:
+    """Join independent deliveries to one admitted definition. Never guess a run or result."""
+    docs = [parse(text) for text in (base, left, right)]
+    if (any(doc["kind"] != "durable" or render(doc) != doc["raw"] for doc in docs)
+            or len({render_definition_only(doc) for doc in docs}) != 1):
+        raise ConflictError("expected the same canonical brief definition on all three revisions")
+    original, ours, theirs = (doc["delivery"] for doc in docs)
+    merged = docs[0]["delivery"].copy()
+    if original.keys() != ours.keys() or original.keys() != theirs.keys():
+        raise ConflictError("delivery fields changed")
+
+    def keyed(field, delivery):
+        if field == "appliedEvents":
+            return delivery[field]
+        rows = {}
+        for row in delivery[field]:
+            key = row["eventId"]
+            if not key or key in rows:
+                raise ConflictError(f"missing or duplicate {field} event identity")
+            rows[key] = row
+        return rows
+
+    for field in original:
+        if field in ("appliedEvents", "annotations", "changelog"):
+            before, a, b = (keyed(field, d) for d in (original, ours, theirs))
+            if (not before.keys() <= a.keys() & b.keys()
+                    or any(a[k] != before[k] for k in before)
+                    or any(a[k] != b[k] for k in a.keys() & b.keys())):
+                raise ConflictError(f"removed or contradictory {field} event")
+            union = a | b
+            merged[field] = union if field == "appliedEvents" else sorted(union.values(), key=_causal_key)
+        else:
+            # Launch replaces a deferred binding. Preserve the changed side intact,
+            # including its run attempts and any result correction metadata.
+            if ours[field] != original[field] and theirs[field] not in (original[field], ours[field]):
+                raise ConflictError(f"competing edits to delivery.{field}")
+            merged[field] = theirs[field] if ours[field] == original[field] else ours[field]
+    return render({**docs[0], "delivery": merged})
+
+
 def add_review_notes(doc: dict, review_run: str, notes: str, stamp: str) -> tuple[dict, bool]:
     """Create the exact review annotation, including its changelog and idempotence record."""
     digest = sha256_bytes(notes.encode("utf-8"))
