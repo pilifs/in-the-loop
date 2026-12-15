@@ -225,6 +225,14 @@
       "summary": "Expand the boot-u01-u05-archives cases and pin their tools (verification pending)",
       "body": "The first pin job passed and brought the eight distinct Spring Boot commits into the bare mirror. expand then wrote each case's landed-tests task at tests-run from the build profile and the pins' wrappers: Temurin 25.0.5+8 and Gradle 9.8.1 at every pin, with the profile's skip-buildsrc-tests setting, keeping the runtime closure of loader/spring-boot-loader. Because expand added tools, the pin job runs again. The setup page's free-form part is started.\n\nPin job: 20261215-060922-boot-u01-u05-archive-pin-fbe6d627 (supersedes c9f3e62b).",
       "log_sha256": "ac00c5629c8edf648605d687a5b2729be8aeadc25cf804ac9036af3f8a1ffea7"
+    },
+    {
+      "change_id": "usqyqqyltqpwtrxylqwlkzptnuzlqupr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Readiness operations and task jobs for boot-u01-u05-archives (verification pending)",
+      "body": "The second pin job passed and the input lock is pinned: eight Spring Boot commits (all unsigned, so pinned by commit id alone), Temurin 25.0.5+8 by its tree and Gradle 9.8.1 by the publisher's checksum. setup.py tasks wrote one readiness operation for each case's landed-tests task at tests-run. A resolution job runs each task behind a Gradle door, then proves it offline, and each task's job then runs on the prepared inputs.\n\nTask jobs (batch boot-u01-u05-archives): U01 0319a2a5, U02 c06574e6, U03 a1c828ed, U04 1a87c7b6, U05 77718002.",
+      "log_sha256": "ac00c5629c8edf648605d687a5b2729be8aeadc25cf804ac9036af3f8a1ffea7"
     }
   ],
   "logs": {

@@ -4,15 +4,15 @@
   "state": "pinned",
   "request": {
     "path": "verification/setups/boot-u01-u05-archives/request.json",
-    "inputs": "b04a19973076219fea4e155dc5a49dc0a6ff9e1f042b219f5141868f1cb6deb5"
+    "inputs": "a604f942fdd0d1822e925866f5311b11311e6714d7e5e9de06f56f86c742e1d2"
   },
-  "pinnedAt": "2026-12-15T06:10:43+00:00",
+  "pinnedAt": "2026-12-15T06:12:56+00:00",
   "from": [
     {
       "row": "pin",
-      "job": "20261215-060922-boot-u01-u05-archive-pin-c9f3e62b",
+      "job": "20261215-060922-boot-u01-u05-archive-pin-fbe6d627",
       "status": "passed",
-      "sha256": "c4811bc261685a274aa4dd6895a592fbd29ba4163002bc53b2d5205ac74403a8"
+      "sha256": "4fbfbed08c0152acf236cc9498fdcc3ebc8a7ced5e3fbd547c50456f04d7044f"
     }
   ],
   "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
@@ -23,7 +23,7 @@
       "name": "spring-boot",
       "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
       "url": "https://github.com/spring-projects/spring-boot.git",
-      "how": "fetched"
+      "how": "held"
     },
     {
       "id": "revision:spring-boot@f1bbcc46885e5355368e45b8786538004328d666",
@@ -41,7 +41,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.1"
       },
       "signature": {
         "state": "missing"
@@ -63,7 +63,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.1"
       },
       "signature": {
         "state": "missing"
@@ -89,7 +89,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.1"
       },
       "signature": {
         "state": "missing"
@@ -111,7 +111,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.1"
       },
       "signature": {
         "state": "missing"
@@ -133,7 +133,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.1"
       },
       "signature": {
         "state": "missing"
@@ -159,7 +159,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.1"
       },
       "signature": {
         "state": "missing"
@@ -181,7 +181,7 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.1"
       },
       "signature": {
         "state": "missing"
@@ -203,11 +203,43 @@
       "wrapper": {
         "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
         "buildPins": false,
-        "pinnedAs": null
+        "pinnedAs": "tool:gradle-9.8.1"
       },
       "signature": {
         "state": "missing"
       }
+    },
+    {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "tree": {
+        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+        "files": 399,
+        "bytes": 316636509
+      },
+      "release": {
+        "JAVA_VERSION": "25.0.5",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "JAVA_RUNTIME_VERSION": "25.0.5+8-LTS"
+      }
+    },
+    {
+      "id": "tool:gradle-9.8.1",
+      "kind": "gradle-distribution",
+      "version": "9.8.1",
+      "wrapperOf": {
+        "source": "spring-boot",
+        "revision": "f1bbcc46885e5355368e45b8786538004328d666",
+        "distributionUrl": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+        "buildPins": false
+      },
+      "url": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+      "sha256": "dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f",
+      "pinnedBy": [
+        "the publisher's checksum, kept at ~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.8.1-bin.zip.sha256"
+      ],
+      "as": "downloads/gradle-9.8.1-bin.zip"
     }
   ],
   "problems": []
