@@ -3,7 +3,7 @@
 them loses nothing. It only reports, and prints the command that deletes the safe ones, for a
 person to run.
 
-Usage: python3 llm-dlc/tools/prune_workspaces.py [--into REV] [NAME|PATH ...]
+Usage: python3 llm-dlc/tools/prune_workspaces.py [--into REV] [--prefix PREFIX ...] [--older-than DAYS] [--json] [NAME|PATH ...]
        python3 llm-dlc/tools/prune_workspaces.py --delete [--into REV] [--archive DIR] NAME ...
 
 Run from the default workspace. Without names it considers every workspace but the
@@ -56,6 +56,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import re
 import shlex
@@ -63,6 +64,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -108,6 +110,8 @@ class Workspace:
     files: int = 0
     archived: int = 0  # files whose only other copy is the private archive's, verified in the store
     regenerated: int = 0  # bytes in build outputs, not checked file by file
+    total_bytes: int = 0  # total apparent bytes under the workspace directory (including metadata and build outputs)
+    age_days: float = 0.0
     sessions: Path | None = None
 
 
@@ -294,20 +298,92 @@ def unfinished_loop(root: Path, name: str) -> str | None:
     return None
 
 
+def active_queue_owners(root: Path) -> dict[str, str]:
+    """Workspaces currently owned by a live brief-queue entry (proof-line-*, early-setup-*, or active proving session)."""
+    owners: dict[str, str] = {}
+    queue_file = root / "llm-dlc/loop-summaries/queue.json"
+    try:
+        data = json.loads(queue_file.read_text())
+    except (OSError, ValueError):
+        return owners
+    if not isinstance(data, dict):
+        return owners
+    for entry in data.get("entries") or []:
+        if not isinstance(entry, dict) or entry.get("state") in ("done", "removed"):
+            continue
+        label = f"active queue entry {entry.get('name') or '?'} ({entry.get('state') or 'unknown'})"
+        if project := entry.get("project"):
+            owners.setdefault("proof-line-" + hashlib.sha256(str(project).encode()).hexdigest()[:18], label)
+        if ws_name := (entry.get("settings") or {}).get("workspace"):
+            owners.setdefault(str(ws_name), label)
+        if isinstance(entry.get("preparation"), dict) and entry["preparation"].get("workspace"):
+            owners.setdefault(str(entry["preparation"]["workspace"]), f"active early setup {entry.get('name') or '?'}")
+        for run_name in (entry.get("runs") or {}).values():
+            if not isinstance(run_name, str):
+                continue
+            watch = root / "llm-dlc/loop-summaries" / f"single-{run_name}" / "watch.json"
+            try:
+                ws_name = json.loads(watch.read_text()).get("workspace")
+            except (OSError, ValueError, AttributeError):
+                ws_name = None
+            if ws_name:
+                owners.setdefault(str(ws_name), label)
+    for key, info in (data.get("proving") or {}).items():
+        if not isinstance(info, dict) or info.get("closed"):
+            continue
+        gen = int(info.get("generation") or 0)
+        base = "proof-line-proving-" + hashlib.sha256(str(key).encode()).hexdigest()[:12]
+        owners.setdefault(base if not gen else f"{base}-g{gen}", f"active proving session {key}")
+    return owners
+
+
+def workspace_age_days(path: Path, now: float | None = None) -> float:
+    """Age in days since the newest mtime of the workspace root, its jj working-copy state, or its top-level entries."""
+    now = time.time() if now is None else now
+    newest = 0.0
+    probes = [path, path / ".jj", path / ".jj/working_copy"]
+    try:
+        probes.extend(path.iterdir())
+    except OSError:
+        pass
+    for probe in probes:
+        try:
+            newest = max(newest, probe.lstat().st_mtime)
+        except OSError:
+            pass
+    return max(0.0, (now - newest) / 86400.0) if newest else 0.0
+
+
+def workspace_total_bytes(path: Path) -> int:
+    total = 0
+    for dirpath, _, filenames in os.walk(path):
+        for name in filenames:
+            try:
+                total += os.lstat(os.path.join(dirpath, name)).st_size
+            except OSError:
+                pass
+    return total
+
+
 def sessions_dir(path: Path) -> Path | None:
     d = Path.home() / ".claude" / "projects" / str(path).replace("/", "-").replace(".", "-")
     return d if d.is_dir() else None
 
 
-def check(repo: Repo, ws: Workspace, archive: Path | None) -> None:
+def check(repo: Repo, ws: Workspace, archive: Path | None, queue_owners: dict[str, str] | None = None) -> None:
     ws.sessions = sessions_dir(ws.path)
     if not ws.path.is_dir():
         ws.problems.append(f"{ws.path} is not a directory")
         return
+    ws.total_bytes = workspace_total_bytes(ws.path)
+    ws.age_days = workspace_age_days(ws.path)
     if (ws.path / ".git").is_dir():
         ws.problems.append("it holds a .git directory, a git repository of its own: look at it by hand")
     if loop := unfinished_loop(repo.root, ws.name):
         ws.problems.append(f"its loop is unfinished: {loop}")
+    owners = active_queue_owners(repo.root) if queue_owners is None else queue_owners
+    if owner := owners.get(ws.name):
+        ws.problems.append(f"owned by {owner}")
     if here := users(ws.path):
         ws.problems.append("in use by " + "; ".join(here))
     if ws.listed:
@@ -397,7 +473,8 @@ def person_at_terminal() -> bool:
 
 def report(ws: Workspace) -> None:
     kind = "listed" if ws.listed else "forgotten"
-    print(f"\n{ws.name} ({kind}, {ws.path}): {'BLOCKED' if ws.problems else 'safe to delete'}")
+    size_age = f", {human(ws.total_bytes)}, {ws.age_days:.1f}d old" if ws.total_bytes or ws.age_days else ""
+    print(f"\n{ws.name} ({kind}, {ws.path}{size_age}): {'BLOCKED' if ws.problems else 'safe to delete'}")
     print(f"  {ws.files} file(s) checked, each in history or the default workspace" if not ws.lost and not ws.archived
           else f"  {ws.files} file(s) checked")
     if ws.archived:
@@ -414,6 +491,13 @@ def report(ws: Workspace) -> None:
         print(f"  its Claude Code sessions stay in {ws.sessions}")
 
 
+def as_json(ws: Workspace) -> dict:
+    return {"name": ws.name, "path": str(ws.path), "listed": ws.listed, "safe": not ws.problems,
+            "bytes": ws.total_bytes, "regeneratedBytes": ws.regenerated, "ageDays": round(ws.age_days, 2),
+            "files": ws.files, "archived": ws.archived, "problems": list(ws.problems),
+            "lostCount": len(ws.lost), "lost": [{"path": r, "bytes": s, "gitignored": ign} for r, s, ign in ws.lost[:50]]}
+
+
 def command(names: list[str], into: str, archive: bool = False) -> str:
     parts = ["python3", "llm-dlc/tools/prune_workspaces.py", "--delete"]
     if into != "@-":
@@ -427,9 +511,18 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("workspaces", nargs="*", help="names or directories; default: every workspace but the default")
     ap.add_argument("--into", default="@-", help="the revision a workspace's work must be merged into (default: the default workspace's @-)")
+    ap.add_argument("--prefix", action="append", default=[], help="only consider workspaces whose name starts with PREFIX (repeatable, e.g. proof-line-)")
+    ap.add_argument("--older-than", type=float, default=None, metavar="DAYS", help="only consider workspaces at least DAYS old")
+    ap.add_argument("--json", action="store_true", help="emit a dry-run JSON audit report (cannot be combined with --delete)")
     ap.add_argument("--delete", action="store_true", help="forget and delete the named workspaces that are safe: a person only, from their own terminal")
     ap.add_argument("--archive", type=Path, help="with --delete: copy files that would be lost to ARCHIVE/NAME/PATH first, then count them as kept")
     args = ap.parse_args(argv)
+    if args.older_than is not None and args.older_than < 0:
+        print("--older-than must be non-negative", file=sys.stderr)
+        return 2
+    if args.json and args.delete:
+        print("--json is for dry-run reporting only and cannot be combined with --delete", file=sys.stderr)
+        return 2
     if args.archive is not None and not args.delete:
         print("--archive writes files, so it goes with --delete only; without it the script only reports", file=sys.stderr)
         return 2
@@ -451,6 +544,8 @@ def main(argv: list[str]) -> int:
         return 2
     repo = Repo(root, args.into)
     spaces = discover(repo)
+    if args.prefix:
+        spaces = [s for s in spaces if any(s.name.startswith(p) for p in args.prefix)]
     if args.workspaces:
         wanted = []
         for w in args.workspaces:
@@ -460,19 +555,34 @@ def main(argv: list[str]) -> int:
                 return 2
             wanted += match
         spaces = wanted
+    if args.older_than is not None:
+        now = time.time()
+        spaces = [s for s in spaces if workspace_age_days(s.path, now) >= args.older_than]
     if args.archive is not None:
         args.archive = args.archive.resolve()
         if any(args.archive == s.path or s.path in args.archive.parents for s in spaces):
             print("--archive must be outside the workspaces it may delete", file=sys.stderr)
             return 2
 
-    print(f"merged means reachable from {args.into} ({', '.join(c[:12] for c in repo.intos)})")
+    owners = active_queue_owners(root)
+    if not args.json:
+        print(f"merged means reachable from {args.into} ({', '.join(c[:12] for c in repo.intos)})")
     for ws in spaces:
-        check(repo, ws, args.archive)
-        report(ws)
+        check(repo, ws, args.archive, queue_owners=owners)
+        if not args.json:
+            report(ws)
     safe = [ws for ws in spaces if not ws.problems]
     blocked = [ws for ws in spaces if ws.problems]
-    print(f"\n{len(spaces)} workspace(s): {len(safe)} safe to delete, {len(blocked)} blocked")
+    total_bytes = sum(ws.total_bytes for ws in spaces)
+    reclaimable = sum(ws.total_bytes for ws in safe)
+    if args.json:
+        print(json.dumps({"into": args.into, "commits": repo.intos, "prefixes": args.prefix,
+                          "olderThanDays": args.older_than, "totalBytes": total_bytes, "reclaimableBytes": reclaimable,
+                          "safeCount": len(safe), "blockedCount": len(blocked),
+                          "deleteCommand": command([ws.name for ws in safe], args.into) if safe else None,
+                          "workspaces": [as_json(ws) for ws in spaces]}, indent=2))
+        return 1 if blocked else 0
+    print(f"\n{len(spaces)} workspace(s): {len(safe)} safe to delete ({human(reclaimable)} reclaimable of {human(total_bytes)}), {len(blocked)} blocked")
 
     if not args.delete:
         if safe:

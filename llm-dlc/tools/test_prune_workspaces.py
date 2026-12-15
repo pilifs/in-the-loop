@@ -245,6 +245,49 @@ class PruneTest(unittest.TestCase):
         r = subprocess.run([sys.executable, str(SCRIPT)], cwd=self.ws, env=ENV, capture_output=True, text=True)
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
 
+    @cost("tool")
+    def test_prefix_age_json_audit_and_active_proof_line_queue_ownership(self):
+        import hashlib
+        import json
+        project = "github.com/spring-projects/spring-batch#4768"
+        active_name = "proof-line-" + hashlib.sha256(project.encode()).hexdigest()[:18]
+        stale_name = "proof-line-deadbeef0011223344"
+        active_ws = self.root.parent / f"repo-{active_name}"
+        stale_ws = self.root.parent / f"repo-{stale_name}"
+        sh(self.root, "jj", "workspace", "add", "--name", active_name, "-r", "@-", str(active_ws))
+        sh(self.root, "jj", "workspace", "add", "--name", stale_name, "-r", "@-", str(stale_ws))
+        # Backdate stale_ws so --older-than can distinguish it.
+        old = 1_700_000_000
+        for p in [stale_ws, stale_ws / ".jj", stale_ws / ".jj/working_copy", *stale_ws.iterdir()]:
+            if p.exists():
+                os.utime(p, (old, old))
+        queue = self.root / "llm-dlc/loop-summaries/queue.json"
+        queue.parent.mkdir(parents=True, exist_ok=True)
+        queue.write_text(json.dumps({"entries": [{"name": "batch-j01", "state": "running", "project": project}]}))
+        code, out = self.prune("--prefix", "proof-line-", "--json")
+        self.assertEqual(code, 1, out)
+        report = json.loads(out)
+        by_name = {w["name"]: w for w in report["workspaces"]}
+        self.assertEqual(set(by_name), {active_name, stale_name})
+        self.assertFalse(by_name[active_name]["safe"])
+        self.assertTrue(any("active queue entry batch-j01" in p for p in by_name[active_name]["problems"]))
+        self.assertTrue(by_name[stale_name]["safe"])
+        self.assertGreater(report["reclaimableBytes"], 0)
+        self.assertIn(stale_name, report["deleteCommand"])
+        self.assertNotIn(active_name, report["deleteCommand"])
+        # --older-than selects only the aged stale workspace and exits 0.
+        code, out = self.prune("--prefix", "proof-line-", "--older-than", "1", "--json")
+        self.assertEqual(code, 0, out)
+        aged = json.loads(out)
+        self.assertEqual([w["name"] for w in aged["workspaces"]], [stale_name])
+        # Once the queue entry is done, the previously active proof-line workspace becomes safe.
+        queue.write_text(json.dumps({"entries": [{"name": "batch-j01", "state": "done", "project": project}]}))
+        code, out = self.prune("--prefix", "proof-line-", "--json")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(out)["safeCount"], 2)
+        # --json cannot be combined with --delete.
+        self.assertEqual(self.prune("--json", "--delete", stale_name)[0], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
