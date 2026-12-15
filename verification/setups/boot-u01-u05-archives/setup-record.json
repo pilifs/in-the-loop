@@ -1,0 +1,195 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "boot-u01-u05-archives",
+  "request": "verification/setups/boot-u01-u05-archives/request.json",
+  "folder": "verification/setups/boot-u01-u05-archives",
+  "askedBy": "the setup agent of llm-dlc/loops/boot-u01-u05-archives.md (Claude Opus 5.5), following the /run-setup skill's steps",
+  "lock": {
+    "path": "verification/setups/boot-u01-u05-archives/input-lock.json",
+    "state": "pinned",
+    "entries": 11
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "asked": [
+    {
+      "case": "U01",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52253",
+      "revisions": {
+        "parent": "f1bbcc46885e5355368e45b8786538004328d666",
+        "fix": "686fa06c0e1d285a87dc13c8669f04b1fb7716f3"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U02",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52299",
+      "revisions": {
+        "parent": "1ddecc2ae6b619886f44021a713df4e568d61dfe",
+        "fix": "b6f10bcb78056d3e7e821acdc5eff9ed8a9ce09c"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U03",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52298",
+      "revisions": {
+        "parent": "e0b90288665c06d4bead5624c61a32c2fa495895",
+        "fix": "0ca82d92a8be36c463f562d0739e5fa8952cf7bc"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U04",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52254",
+      "revisions": {
+        "parent": "0ca82d92a8be36c463f562d0739e5fa8952cf7bc",
+        "fix": "1ddecc2ae6b619886f44021a713df4e568d61dfe"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U05",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52255",
+      "revisions": {
+        "parent": "5b1c53df9816de2afbab721bcdbb6f7f092d5c0b",
+        "fix": "7814f5327a8ee30be2012969b579c64eb18d6355"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [],
+  "withheld": [
+    {
+      "case": "U01",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "c6ce7d34aa23ea1a51ddafd53607eb00603c8977b6ef8dcbab74eebd07c74981",
+      "operation": "verification/readiness/c6ce7d34aa23ea1a51ddafd53607eb00603c8977b6ef8dcbab74eebd07c74981.json",
+      "job": {
+        "id": "20261215-060922-boot-u01-u05-archive-u01-landed-tests-0319a2a5",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: readiness c6ce7d34aa23 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
+    },
+    {
+      "case": "U02",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "cfb2bd879573a1ce98138b8b20711d74f552e0d3420c1b5314be058c5f0cdffc",
+      "operation": "verification/readiness/cfb2bd879573a1ce98138b8b20711d74f552e0d3420c1b5314be058c5f0cdffc.json",
+      "job": {
+        "id": "20261215-060922-boot-u01-u05-archive-u02-landed-tests-c06574e6",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: readiness cfb2bd879573 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
+    },
+    {
+      "case": "U03",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "680e9ab354f5e67660de0f9b887fd1a662f8c22a990a76a05cc8aeee5b21f187",
+      "operation": "verification/readiness/680e9ab354f5e67660de0f9b887fd1a662f8c22a990a76a05cc8aeee5b21f187.json",
+      "job": {
+        "id": "20261215-060922-boot-u01-u05-archive-u03-landed-tests-a1c828ed",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: readiness 680e9ab354f5 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
+    },
+    {
+      "case": "U04",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "6b745a1c8477217cbe8bf5d23f0ff13491a6dc2fb954f4739cec7cee260d7ef7",
+      "operation": "verification/readiness/6b745a1c8477217cbe8bf5d23f0ff13491a6dc2fb954f4739cec7cee260d7ef7.json",
+      "job": {
+        "id": "20261215-060922-boot-u01-u05-archive-u04-landed-tests-1a87c7b6",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: readiness 6b745a1c8477 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
+    },
+    {
+      "case": "U05",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "29f25ece46967535926f14f0fdcb18237097b8a7d85b2822626e40f21c2fbb54",
+      "operation": "verification/readiness/29f25ece46967535926f14f0fdcb18237097b8a7d85b2822626e40f21c2fbb54.json",
+      "job": {
+        "id": "20261215-060922-boot-u01-u05-archive-u05-landed-tests-77718002",
+        "state": "waiting",
+        "status": null
+      },
+      "stage": null,
+      "outcome": null,
+      "why": "waiting: readiness 29f25ece4696 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)"
+    }
+  ],
+  "judgments": [
+    {
+      "by": "setup agent of boot-u01-u05-archives (Claude Opus 5.5)",
+      "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels U01-U05",
+      "why": "The brief is a Brief Workflow entry of kind pull-requests (queue journal 2026-12-14T13:15:08Z, added with generate=none), identical to the run input ac477575, not a Proof Workflow brief or an imported whole brief: it has no .routing.json sibling in the repository, and the pack's optional whole-brief import (boot-u01-u05-archives.import.json) was not used. Its line about registering missing comparisons applies to an imported whole brief. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares the pins and tasks by case label, as spring-03-boot did.",
+      "at": "2026-12-15T06:09:38+00:00",
+      "n": 1
+    },
+    {
+      "by": "setup agent of boot-u01-u05-archives (Claude Opus 5.5)",
+      "what": "Every case uses the task template at tests-run with the runtime closure of loader/spring-boot-loader",
+      "why": "All five landings change org.springframework.boot.loader.zip (ZipContent, and for U05 ZipEndOfCentralDirectoryRecord) in loader/spring-boot-loader, and each changes ZipContentTests, so the template runs a landed regression class at the fix and, where the parent holds it, at the parent. The brief asks for the original module on each side with an independently compiled caller, the ordered classpath and artifact digests; the closure keeps the module jar and its resolved runtime scope by digest. Read a caller's class path with python3 jobs/classpath.py write RECEIPT --module loader/spring-boot-loader, never by hand. U03's fix and U04's parent are the same commit (0ca82d92), as are U04's fix and U02's parent (1ddecc2a); each case is still built in its own task, as the brief asks reuse only where pins and inputs match.",
+      "at": "2026-12-15T06:09:38+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent of boot-u01-u05-archives (Claude Opus 5.5)",
+      "what": "Signatures are checked against the keys the S01-S50 Spring Boot setup retained; no key was looked up",
+      "why": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys is the folder a Spring Boot batch's setup retained, as spring-03-boot used. The pin job found all eight distinct revisions unsigned (signature state missing), so each is pinned by its commit id alone; none failed to verify.",
+      "at": "2026-12-15T06:13:58+00:00",
+      "n": 3
+    }
+  ],
+  "rely": {
+    "may": [],
+    "mayNot": [
+      "U01 landed-tests: no readiness yet (waiting).",
+      "U02 landed-tests: no readiness yet (waiting).",
+      "U03 landed-tests: no readiness yet (waiting).",
+      "U04 landed-tests: no readiness yet (waiting).",
+      "U05 landed-tests: no readiness yet (waiting).",
+      "revision `f1bbcc46885e5355368e45b8786538004328d666` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `686fa06c0e1d285a87dc13c8669f04b1fb7716f3` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `1ddecc2ae6b619886f44021a713df4e568d61dfe` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `b6f10bcb78056d3e7e821acdc5eff9ed8a9ce09c` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `e0b90288665c06d4bead5624c61a32c2fa495895` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `0ca82d92a8be36c463f562d0739e5fa8952cf7bc` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `5b1c53df9816de2afbab721bcdbb6f7f092d5c0b` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `7814f5327a8ee30be2012969b579c64eb18d6355` of spring-boot is pinned by its id alone: unsigned (no signature)."
+    ]
+  }
+}
