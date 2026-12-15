@@ -1,0 +1,462 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/2975",
+  "revisions": {
+    "parent": "81eb1679815648a5f69016c4c831bb090b976bfb",
+    "fix": "555b5702467a904ecd40bac486d3ba4bdb71a744"
+  },
+  "job": "20261215-023957-spring-05-data-obser-d09-bdcc2554",
+  "planSha256": "f80373705ed37303e6dc16bc83ffaec4bd11e57a721090e5b9b8dde7ee8d6e8c",
+  "handoffSha256": "07e0532cb3d6e02ccea0688d69ee47b346929781cc78a0b3bfcf532afb445216",
+  "rows": [
+    {
+      "claim": "D09.1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "excludes=absent"
+      }
+    },
+    {
+      "claim": "D09.2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "excludes=absent"
+      }
+    },
+    {
+      "claim": "D09.3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "excludes=[\"display\"]"
+      }
+    },
+    {
+      "claim": "D09.4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "excludes=absent, type=\"text\", child=\"keyword\""
+      }
+    },
+    {
+      "claim": "D09.1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "excludes=[\"display\"]"
+      }
+    },
+    {
+      "claim": "D09.2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "excludes=absent"
+      }
+    },
+    {
+      "claim": "D09.3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "excludes=[\"display\"]"
+      }
+    },
+    {
+      "claim": "D09.4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "excludes=[\"display\"], type=\"text\", child=\"keyword\""
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "D09.1",
+      "D09.2",
+      "D09.3",
+      "D09.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "5655c28e9cddb6cc2c3f2610fa7f288cc4da66d855ddd9274b80dada64e98443",
+        "jobReceiptSha256": "09599adaa8b9f85c7ca7d53947d3a9eb81576af7fa74949395f0ca128032bd60",
+        "revisions": {
+          "parent": "81eb1679815648a5f69016c4c831bb090b976bfb",
+          "fix": "555b5702467a904ecd40bac486d3ba4bdb71a744"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "5655c28e9cddb6cc2c3f2610fa7f288cc4da66d855ddd9274b80dada64e98443",
+        "jobReceiptSha256": "09599adaa8b9f85c7ca7d53947d3a9eb81576af7fa74949395f0ca128032bd60",
+        "revisions": {
+          "parent": "81eb1679815648a5f69016c4c831bb090b976bfb",
+          "fix": "555b5702467a904ecd40bac486d3ba4bdb71a744"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "classpathFrom": {
+    "pins": {
+      "receipt": "5655c28e9cddb6cc2c3f2610fa7f288cc4da66d855ddd9274b80dada64e98443",
+      "module": ".",
+      "exceptions": []
+    }
+  },
+  "freshBuilds": "fresh-builds.json",
+  "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "a71e2da0b3a71c3e5a4ca6aa2370b5a67965d8de3cc0766f77b44a741c8ee956",
+    "fields": {
+      "plan": "bee90becf4a590348b6cc2cc2af7a185eaf6b3586d9df0144360ce3c882b846e",
+      "handoff": "e963a523ca0f507c9c5042b0d1cc2eb86e8a5e8418591f6cae06f3ec6e4ef328",
+      "jdk": "f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee",
+      "orderedClasspaths": "fc1fc1e7f196ae176e34138bb827ba160b463508526fac6fce00736c670458ed",
+      "caller": "b5ff84943b9751d1e2a39b5b55350c10313f0e1b801f6d239dd247209c6dff2a",
+      "inputs": "6547dde32ff632d3dd7fd29a48270cf5ff14fbe53e582c201b887ee09b9733f7",
+      "runtime": "f88b704b502658aac483c119ac7ed51d30f3a695620c3ec5511c075cf4193275",
+      "classOrigins": "1432618d3e102e136fe54f21c1e95ac17d2286502e22833e6e2a25a9bf4e60a9",
+      "measurement": "9b5ce2d0089884d182d0131def209a50828e0bd1bb5381535c3f6f593c46cd44"
+    },
+    "records": {
+      "observations.json": "bb73cecfdbba4f045a2feea8bcb04d098634e365c9ce5fe4c5feeb9b68c4ee78",
+      "runtime.json": "97c3524ea1222d6a170e3ada6b194035c4c11e9c75b32018a2bdb2b8a3946b20"
+    }
+  },
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/spring-data-elasticsearch-5.4.0-SNAPSHOT.jar",
+          "sha256": "4ce4d43b89754be147dc2a613bafe74155371214234862d5e5e21f2257cbb240"
+        },
+        {
+          "file": "dependencies/spring-context-6.2.0.jar",
+          "sha256": "a0d2de9df7902edc5f6ae55e2936327bdeac177dbc5392906b8d36f3691fe121"
+        },
+        {
+          "file": "dependencies/spring-aop-6.2.0.jar",
+          "sha256": "fe84f18bdefb3ad4f993357d31e61613bb55f348d7ea69ec1ca968b3240b3b08"
+        },
+        {
+          "file": "dependencies/spring-beans-6.2.0.jar",
+          "sha256": "33adf77b49236f2966c9cec7eb5a1aea8ade81d7ada80c36d91bbf89d3298e15"
+        },
+        {
+          "file": "dependencies/spring-core-6.2.0.jar",
+          "sha256": "3b82629da38717dd616a70ec1055f9a8e208d58132071a6314a32159f8bce162"
+        },
+        {
+          "file": "dependencies/spring-jcl-6.2.0.jar",
+          "sha256": "2b59288f030ce77a89ec88aa426f32eb9a309056f3646dd5157f9f31f0204fd7"
+        },
+        {
+          "file": "dependencies/spring-expression-6.2.0.jar",
+          "sha256": "37cfc1fe8ca22bb789c20aac6b90e09f2b0ea73085f3271ae61cf12cdb7e8876"
+        },
+        {
+          "file": "dependencies/micrometer-observation-1.14.0.jar",
+          "sha256": "5b22b3e5526eda7d17f8dfd2513f57e4358860494fb36e50ea8fd56b31f76a1f"
+        },
+        {
+          "file": "dependencies/micrometer-commons-1.14.0.jar",
+          "sha256": "bb34d2d94e6daea5e992886c209d6ef6aab788c41f43e099f3e2750be5d783b3"
+        },
+        {
+          "file": "dependencies/spring-tx-6.2.0.jar",
+          "sha256": "c1a49cec2467bcfd2be3eb5892e9a84e09c63870149479ef1b9f59f01bcae0e3"
+        },
+        {
+          "file": "dependencies/spring-data-commons-3.4.0-SNAPSHOT.jar",
+          "sha256": "158ae338506ce1f135a86ba8b01f6ac1f7156dbdfb89ee35077e5cfd5b1d36db"
+        },
+        {
+          "file": "dependencies/spring-webflux-6.2.0.jar",
+          "sha256": "4160f0b9774da6bd362d4d589953ec946c615000cf4edb5602ba4d6f36e5cef3"
+        },
+        {
+          "file": "dependencies/spring-web-6.2.0.jar",
+          "sha256": "24bd75b1049104699e4f57f3a70fc2ba41943d667d5d1a3b24ed1b70c3582020"
+        },
+        {
+          "file": "dependencies/reactor-core-3.7.0.jar",
+          "sha256": "14aebad4882def1f88389656cf9b46177f6b090bb00a0707025d76aeacaaead2"
+        },
+        {
+          "file": "dependencies/reactive-streams-1.0.4.jar",
+          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
+        },
+        {
+          "file": "dependencies/elasticsearch-java-8.15.0.jar",
+          "sha256": "54229744f87e3070bd5c1217e2783a29d765b58244f9aaa29f2710f53317b8aa"
+        },
+        {
+          "file": "dependencies/elasticsearch-rest-client-8.15.0.jar",
+          "sha256": "c3f778fd3e097d95f48992933ca640bbe4ffadeb0410a298f7419fe1fbd3621d"
+        },
+        {
+          "file": "dependencies/httpclient-4.5.14.jar",
+          "sha256": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6"
+        },
+        {
+          "file": "dependencies/httpcore-4.4.13.jar",
+          "sha256": "e06e89d40943245fcfa39ec537cdbfce3762aecde8f9c597780d2b00c2b43424"
+        },
+        {
+          "file": "dependencies/httpasyncclient-4.1.5.jar",
+          "sha256": "0c1877489a9d1ba4fa50f6cfcab11d1123618858cb31d56afaab5afdd5064d99"
+        },
+        {
+          "file": "dependencies/httpcore-nio-4.4.13.jar",
+          "sha256": "71fcfbe869002c48563cc5979fc734571c8d0d167ccce42970c932f337981f19"
+        },
+        {
+          "file": "dependencies/jsr305-3.0.2.jar",
+          "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+        },
+        {
+          "file": "dependencies/jakarta.json-api-2.0.1.jar",
+          "sha256": "6152cdc29c3e99ad4bfb367d43464c9fe97ac800ddc1952b2452c5e0c21f89fd"
+        },
+        {
+          "file": "dependencies/parsson-1.0.5.jar",
+          "sha256": "c01a91785e9ca71ed921174b614968c703133f6d9acc5e74eace1083d8824c1c"
+        },
+        {
+          "file": "dependencies/opentelemetry-api-1.29.0.jar",
+          "sha256": "58616acc0a8d98f8ac85b667d5935fd4ce51d973df05fe98abfcb27171e89b65"
+        },
+        {
+          "file": "dependencies/opentelemetry-context-1.29.0.jar",
+          "sha256": "29c0a28fc8f8a026dde8c4ffac5ad55f1b7409a75e8aa82e200c5b860443f8f2"
+        },
+        {
+          "file": "dependencies/jackson-core-2.18.1.jar",
+          "sha256": "ebe19596ad19f7a0514c8bb8f7b0acf85239a4eff5ae03229e9760d268d29c22"
+        },
+        {
+          "file": "dependencies/jackson-databind-2.18.1.jar",
+          "sha256": "711bc3bf86d31d02968b9279efb07a6ad60adfc0baa0e9fe66d71a0ac2556234"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.18.1.jar",
+          "sha256": "b7f9df5dac9a85f47fdb2769455ee8ba9cf2fe9b7c4cf636e0aec83479d7882f"
+        },
+        {
+          "file": "dependencies/kotlin-stdlib-1.9.25.jar",
+          "sha256": "f9cdcdbff1f5de85380ae526977e683726c2aa42db1ed6e6e50ae89e496e95fd"
+        },
+        {
+          "file": "dependencies/annotations-13.0.jar",
+          "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+        },
+        {
+          "file": "dependencies/kotlin-reflect-1.9.25.jar",
+          "sha256": "0f8386ddfd69e7f454a1e6b90b271dccd901d96a257fdf633ecf052fb8951d9f"
+        },
+        {
+          "file": "dependencies/kotlinx-coroutines-core-1.9.0.jar",
+          "sha256": "7089c33c145865020760d3dbca5e4634133cc3dd7feb926e830f6de6ede28ac6"
+        },
+        {
+          "file": "dependencies/kotlinx-coroutines-core-jvm-1.9.0.jar",
+          "sha256": "ad89c2892235e670f222d819cb3d81188143cb19a05b59df9889ae4269f5c70a"
+        },
+        {
+          "file": "dependencies/kotlinx-coroutines-reactor-1.9.0.jar",
+          "sha256": "37d6a8d2ed4a867c9636802818ba95b86e0fe3f3cad8a210a02ce4e67918e99d"
+        },
+        {
+          "file": "dependencies/kotlinx-coroutines-reactive-1.9.0.jar",
+          "sha256": "4e889ac740e0ba9e6d3a429afc1a908c5a172649d0733cc56bdb6cafc59384d4"
+        },
+        {
+          "file": "dependencies/slf4j-api-2.0.2.jar",
+          "sha256": "f920e120b32ffddb2fdf5af96eed3cd5320199693f47a36b0c2afde3913d7071"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/spring-data-elasticsearch-5.4.0-SNAPSHOT.jar",
+          "sha256": "f492a1a0b3f2cda5449768a3bc52c581ba81687aeb1746406cf202a3160df7e4"
+        },
+        {
+          "file": "dependencies/spring-context-6.2.0.jar",
+          "sha256": "a0d2de9df7902edc5f6ae55e2936327bdeac177dbc5392906b8d36f3691fe121"
+        },
+        {
+          "file": "dependencies/spring-aop-6.2.0.jar",
+          "sha256": "fe84f18bdefb3ad4f993357d31e61613bb55f348d7ea69ec1ca968b3240b3b08"
+        },
+        {
+          "file": "dependencies/spring-beans-6.2.0.jar",
+          "sha256": "33adf77b49236f2966c9cec7eb5a1aea8ade81d7ada80c36d91bbf89d3298e15"
+        },
+        {
+          "file": "dependencies/spring-core-6.2.0.jar",
+          "sha256": "3b82629da38717dd616a70ec1055f9a8e208d58132071a6314a32159f8bce162"
+        },
+        {
+          "file": "dependencies/spring-jcl-6.2.0.jar",
+          "sha256": "2b59288f030ce77a89ec88aa426f32eb9a309056f3646dd5157f9f31f0204fd7"
+        },
+        {
+          "file": "dependencies/spring-expression-6.2.0.jar",
+          "sha256": "37cfc1fe8ca22bb789c20aac6b90e09f2b0ea73085f3271ae61cf12cdb7e8876"
+        },
+        {
+          "file": "dependencies/micrometer-observation-1.14.0.jar",
+          "sha256": "5b22b3e5526eda7d17f8dfd2513f57e4358860494fb36e50ea8fd56b31f76a1f"
+        },
+        {
+          "file": "dependencies/micrometer-commons-1.14.0.jar",
+          "sha256": "bb34d2d94e6daea5e992886c209d6ef6aab788c41f43e099f3e2750be5d783b3"
+        },
+        {
+          "file": "dependencies/spring-tx-6.2.0.jar",
+          "sha256": "c1a49cec2467bcfd2be3eb5892e9a84e09c63870149479ef1b9f59f01bcae0e3"
+        },
+        {
+          "file": "dependencies/spring-data-commons-3.4.0-SNAPSHOT.jar",
+          "sha256": "158ae338506ce1f135a86ba8b01f6ac1f7156dbdfb89ee35077e5cfd5b1d36db"
+        },
+        {
+          "file": "dependencies/spring-webflux-6.2.0.jar",
+          "sha256": "4160f0b9774da6bd362d4d589953ec946c615000cf4edb5602ba4d6f36e5cef3"
+        },
+        {
+          "file": "dependencies/spring-web-6.2.0.jar",
+          "sha256": "24bd75b1049104699e4f57f3a70fc2ba41943d667d5d1a3b24ed1b70c3582020"
+        },
+        {
+          "file": "dependencies/reactor-core-3.7.0.jar",
+          "sha256": "14aebad4882def1f88389656cf9b46177f6b090bb00a0707025d76aeacaaead2"
+        },
+        {
+          "file": "dependencies/reactive-streams-1.0.4.jar",
+          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
+        },
+        {
+          "file": "dependencies/elasticsearch-java-8.15.0.jar",
+          "sha256": "54229744f87e3070bd5c1217e2783a29d765b58244f9aaa29f2710f53317b8aa"
+        },
+        {
+          "file": "dependencies/elasticsearch-rest-client-8.15.0.jar",
+          "sha256": "c3f778fd3e097d95f48992933ca640bbe4ffadeb0410a298f7419fe1fbd3621d"
+        },
+        {
+          "file": "dependencies/httpclient-4.5.14.jar",
+          "sha256": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6"
+        },
+        {
+          "file": "dependencies/httpcore-4.4.13.jar",
+          "sha256": "e06e89d40943245fcfa39ec537cdbfce3762aecde8f9c597780d2b00c2b43424"
+        },
+        {
+          "file": "dependencies/httpasyncclient-4.1.5.jar",
+          "sha256": "0c1877489a9d1ba4fa50f6cfcab11d1123618858cb31d56afaab5afdd5064d99"
+        },
+        {
+          "file": "dependencies/httpcore-nio-4.4.13.jar",
+          "sha256": "71fcfbe869002c48563cc5979fc734571c8d0d167ccce42970c932f337981f19"
+        },
+        {
+          "file": "dependencies/jsr305-3.0.2.jar",
+          "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+        },
+        {
+          "file": "dependencies/jakarta.json-api-2.0.1.jar",
+          "sha256": "6152cdc29c3e99ad4bfb367d43464c9fe97ac800ddc1952b2452c5e0c21f89fd"
+        },
+        {
+          "file": "dependencies/parsson-1.0.5.jar",
+          "sha256": "c01a91785e9ca71ed921174b614968c703133f6d9acc5e74eace1083d8824c1c"
+        },
+        {
+          "file": "dependencies/opentelemetry-api-1.29.0.jar",
+          "sha256": "58616acc0a8d98f8ac85b667d5935fd4ce51d973df05fe98abfcb27171e89b65"
+        },
+        {
+          "file": "dependencies/opentelemetry-context-1.29.0.jar",
+          "sha256": "29c0a28fc8f8a026dde8c4ffac5ad55f1b7409a75e8aa82e200c5b860443f8f2"
+        },
+        {
+          "file": "dependencies/jackson-core-2.18.1.jar",
+          "sha256": "ebe19596ad19f7a0514c8bb8f7b0acf85239a4eff5ae03229e9760d268d29c22"
+        },
+        {
+          "file": "dependencies/jackson-databind-2.18.1.jar",
+          "sha256": "711bc3bf86d31d02968b9279efb07a6ad60adfc0baa0e9fe66d71a0ac2556234"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.18.1.jar",
+          "sha256": "b7f9df5dac9a85f47fdb2769455ee8ba9cf2fe9b7c4cf636e0aec83479d7882f"
+        },
+        {
+          "file": "dependencies/kotlin-stdlib-1.9.25.jar",
+          "sha256": "f9cdcdbff1f5de85380ae526977e683726c2aa42db1ed6e6e50ae89e496e95fd"
+        },
+        {
+          "file": "dependencies/annotations-13.0.jar",
+          "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+        },
+        {
+          "file": "dependencies/kotlin-reflect-1.9.25.jar",
+          "sha256": "0f8386ddfd69e7f454a1e6b90b271dccd901d96a257fdf633ecf052fb8951d9f"
+        },
+        {
+          "file": "dependencies/kotlinx-coroutines-core-1.9.0.jar",
+          "sha256": "7089c33c145865020760d3dbca5e4634133cc3dd7feb926e830f6de6ede28ac6"
+        },
+        {
+          "file": "dependencies/kotlinx-coroutines-core-jvm-1.9.0.jar",
+          "sha256": "ad89c2892235e670f222d819cb3d81188143cb19a05b59df9889ae4269f5c70a"
+        },
+        {
+          "file": "dependencies/kotlinx-coroutines-reactor-1.9.0.jar",
+          "sha256": "37d6a8d2ed4a867c9636802818ba95b86e0fe3f3cad8a210a02ce4e67918e99d"
+        },
+        {
+          "file": "dependencies/kotlinx-coroutines-reactive-1.9.0.jar",
+          "sha256": "4e889ac740e0ba9e6d3a429afc1a908c5a172649d0733cc56bdb6cafc59384d4"
+        },
+        {
+          "file": "dependencies/slf4j-api-2.0.2.jar",
+          "sha256": "f920e120b32ffddb2fdf5af96eed3cd5320199693f47a36b0c2afde3913d7071"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "21.0.13"
+}

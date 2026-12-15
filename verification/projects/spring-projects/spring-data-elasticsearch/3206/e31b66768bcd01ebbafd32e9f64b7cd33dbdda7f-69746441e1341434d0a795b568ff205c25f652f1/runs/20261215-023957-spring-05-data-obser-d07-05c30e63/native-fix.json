@@ -1,0 +1,404 @@
+{
+  "argv": [
+    "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/23bc8d75c3372e51e71cf3ff766b2e39eefe935d/jvmcontract",
+    "prove",
+    "StoredAction#named(int)",
+    "--classes",
+    "/tmp/project-proof-7d6mezs7/checker-caller",
+    "--classpath",
+    "/tmp/project-proof-7d6mezs7/classpath/fix/spring-data-elasticsearch-6.1.0-SNAPSHOT.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/spring-context-7.0.8.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/spring-aop-7.0.8.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/spring-beans-7.0.8.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/spring-core-7.0.8.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/commons-logging-1.3.5.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/spring-expression-7.0.8.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/micrometer-observation-1.17.0.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/micrometer-commons-1.17.0.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/spring-tx-7.0.8.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/spring-data-commons-4.1.0-SNAPSHOT.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/spring-webflux-7.0.8.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/spring-web-7.0.8.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/reactor-core-3.8.6.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/reactive-streams-1.0.4.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/jspecify-1.0.0.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/elasticsearch-java-9.2.1.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/elasticsearch-rest5-client-9.2.1.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/httpclient5-5.4.4.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/httpcore5-5.3.4.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/httpcore5-h2-5.3.4.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/jsr305-3.0.2.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/jakarta.json-api-2.1.3.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/parsson-1.1.7.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/opentelemetry-api-1.32.0.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/opentelemetry-context-1.32.0.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/opentelemetry-semconv-1.32.0.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/elasticsearch-rest-client-9.2.1.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/httpclient-4.5.14.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/httpcore-4.4.16.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/httpasyncclient-4.1.5.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/httpcore-nio-4.4.16.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/querydsl-core-5.1.0.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/mysema-commons-lang-0.2.4.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/jackson-core-3.0.2.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/jackson-databind-3.0.2.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/jackson-annotations-2.21.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/kotlin-stdlib-2.3.21.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/kotlin-reflect-2.3.21.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/kotlinx-coroutines-core-1.10.2.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/kotlinx-coroutines-core-jvm-1.10.2.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/kotlinx-coroutines-reactor-1.10.2.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/kotlinx-coroutines-reactive-1.10.2.jar:/tmp/project-proof-7d6mezs7/classpath/dependencies/slf4j-api-2.0.18.jar",
+    "--engine",
+    "native",
+    "--gaps",
+    "strict",
+    "--assume",
+    "choice >= 0 && choice <= 2",
+    "--assert",
+    "result",
+    "--timeout",
+    "60",
+    "--unwind",
+    "32",
+    "--max-array-length",
+    "96",
+    "--json"
+  ],
+  "exitCode": 0,
+  "verdicts": [
+    {
+      "wire_version": 1,
+      "verdict": "verified",
+      "target": "StoredAction#named(int)",
+      "domain": "choice: int",
+      "assume": "choice >= 0 && choice <= 2",
+      "assert": "result",
+      "throws": [],
+      "throws_checked": [],
+      "counterexample": null,
+      "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over choice: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+      "problem": null,
+      "statement": "/tmp/jvmcontract-property-878-1797304806909496239-0/harness/PropertyHarness.java",
+      "findings": [],
+      "output": "✓ StoredAction#named(int) satisfies `result` on every input where choice >= 0 && choice <= 2 (jvmcontract's own checker (CaDiCaL): 1 properties proved over choice: int in 0.0 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: named(choice=0) reaches the calls\n",
+      "work": "/tmp/jvmcontract-property-878-1797304806909496239-0",
+      "search": {
+        "engine": "native",
+        "checker": "jvmcontract's own checker (CaDiCaL)",
+        "seconds": 0.006718969,
+        "properties": 1,
+        "unwind": 32,
+        "max_array_length": 96,
+        "stage": null,
+        "native": {
+          "paths": 5,
+          "merges": 0,
+          "solver_calls": 4,
+          "solving_seconds": 2.9756e-05,
+          "gates_evaluated": 127,
+          "evaluating_seconds": 4.938e-06,
+          "divisions": 0,
+          "divisions_built": 0,
+          "multiplications": 0,
+          "multiplications_built": 0,
+          "variables": 128,
+          "clauses": 286,
+          "seconds": 0.005316524,
+          "loading_seconds": 0.000746878,
+          "decoding_seconds": 0.000121857,
+          "encoding_seconds": 8.1223e-05,
+          "witness_seconds": 0.0
+        },
+        "gap_mode": "strict",
+        "deadline_seconds": 60.0,
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.005,
+            "ended": "verified",
+            "ending": "verified",
+            "phases": {
+              "loading": 0.001,
+              "lowering": 0.0,
+              "symbolic": 0.004,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 128,
+              "clauses": 286
+            }
+          },
+          {
+            "checker": "native",
+            "purpose": "probe",
+            "stage": null,
+            "budget_seconds": 59.993,
+            "seconds": 0.003,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.003,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 101,
+              "clauses": 205
+            }
+          }
+        ],
+        "phases": {
+          "seconds": 0.035,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.008,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.027
+        }
+      },
+      "stated": {
+        "kind": "property",
+        "domain": {
+          "parameters": [
+            {
+              "name": "choice",
+              "type": "int",
+              "kind": "primitive",
+              "null": false
+            }
+          ],
+          "shared_arrays": false,
+          "text": "choice: int"
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "choice >= 0 && choice <= 2",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "observations": {
+          "result": "the result and the parameters, against result",
+          "exceptions": "none may be thrown"
+        },
+        "bounds": {
+          "unwind": 32,
+          "max_array_length": null,
+          "complete": true
+        },
+        "models": {
+          "used": true,
+          "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+          "classes": 40,
+          "jdk": "21.0.13"
+        },
+        "checker": {
+          "engine": "native",
+          "name": "jvmcontract's own checker (CaDiCaL)",
+          "solver": "CaDiCaL 1.9.5 (bundled)",
+          "fallback": null,
+          "sat": {
+            "solver": "CaDiCaL",
+            "version": "1.9.5",
+            "source": "bundled by the Rust crate cadical 0.1.16",
+            "configuration": [
+              "CaDiCaL's default options",
+              "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+              "the run's deadline through CaDiCaL's terminate callback",
+              "native per-call conflict limits, with deterministic termination polls for scheduling"
+            ]
+          }
+        },
+        "gap_mode": "strict",
+        "confirmation": null,
+        "vacuity": {
+          "status": "non-vacuous",
+          "basis": "probe",
+          "text": "Some input in the domain reaches the calls: the tool's own checker found named(choice=0).",
+          "witness": "named(choice=0)"
+        }
+      }
+    }
+  ],
+  "jvmReadbacks": [
+    {
+      "args": [
+        "0"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "1"
+      ],
+      "value": true
+    },
+    {
+      "args": [
+        "2"
+      ],
+      "value": true
+    }
+  ],
+  "callerClassSha256": {
+    "PublicCaller.class": "6f8d2756d9ddebe0fdde7b6a7ca780d3555e9a2a35f0120ac0c7cec09a08d64e",
+    "StoredAction.class": "15d96dbaf9e2535929700560b4e53a7bfc3fd90b4786f8e69b40b02c5dad0ee2"
+  },
+  "classpath": [
+    {
+      "file": "fix/spring-data-elasticsearch-6.1.0-SNAPSHOT.jar",
+      "sha256": "64583ceb86aee9ec22bde1cab7c23d1b3df390a32756581ee288597d6e582c9d"
+    },
+    {
+      "file": "dependencies/spring-context-7.0.8.jar",
+      "sha256": "1eb7d552414ebac00e30ab3e809138d810785f6d2c4271db77cdf0181f308f19"
+    },
+    {
+      "file": "dependencies/spring-aop-7.0.8.jar",
+      "sha256": "1178f039e087884174e2affc46e484f4a8bd7f2a4e011d33dd9137709f740f80"
+    },
+    {
+      "file": "dependencies/spring-beans-7.0.8.jar",
+      "sha256": "6ec2e361a8872a71d8b1ff66f1bcb8cfa29fcc437931998919da7cecfb59b45b"
+    },
+    {
+      "file": "dependencies/spring-core-7.0.8.jar",
+      "sha256": "726ba2a5130833644bdf267a55ff26e1f52e8dcc9aa1ffa06904ca9c14619f25"
+    },
+    {
+      "file": "dependencies/commons-logging-1.3.5.jar",
+      "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4"
+    },
+    {
+      "file": "dependencies/spring-expression-7.0.8.jar",
+      "sha256": "3c97c38ab59c77ee886e08ccf8096f6bb58a1245f68dfed7a40e93f41c435f9a"
+    },
+    {
+      "file": "dependencies/micrometer-observation-1.17.0.jar",
+      "sha256": "2fc95a327578d3b2a81c3ff40e646a4a21e46b0153ccbbf91690142bf80d9661"
+    },
+    {
+      "file": "dependencies/micrometer-commons-1.17.0.jar",
+      "sha256": "03919dc71e2417ec4b5c254c4ba924963c972e124190f73cdcb68ed51c6eede6"
+    },
+    {
+      "file": "dependencies/spring-tx-7.0.8.jar",
+      "sha256": "57e8fdb6de949e7ec2617683fec03af0253bdbdf4bf3d2651a926a94413df283"
+    },
+    {
+      "file": "dependencies/spring-data-commons-4.1.0-SNAPSHOT.jar",
+      "sha256": "32c027b69f0ec7f64b2fe54b871053bbf3810d6e7c17d147185f1cfabb820803"
+    },
+    {
+      "file": "dependencies/spring-webflux-7.0.8.jar",
+      "sha256": "3e48db9c30d3768ac14898cfad4bad21f4cfc6a8979a12071b75e725143e5eb9"
+    },
+    {
+      "file": "dependencies/spring-web-7.0.8.jar",
+      "sha256": "4d4ed7ecb0453d25d735ea27d025ea36b003c3d29cb7d006bedd6d5188a2f5c0"
+    },
+    {
+      "file": "dependencies/reactor-core-3.8.6.jar",
+      "sha256": "ffc646b225465efce55d3ea350f1bcd1d27d4a56e912323e316dd8e6d04bff11"
+    },
+    {
+      "file": "dependencies/reactive-streams-1.0.4.jar",
+      "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
+    },
+    {
+      "file": "dependencies/jspecify-1.0.0.jar",
+      "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+    },
+    {
+      "file": "dependencies/elasticsearch-java-9.2.1.jar",
+      "sha256": "c9fdfd5c677f9db56bf543943eef598731ddc6992d1cd0e56102e288fb946099"
+    },
+    {
+      "file": "dependencies/elasticsearch-rest5-client-9.2.1.jar",
+      "sha256": "1c086e6699e8182083fdbd0d985f41bf871170b6240d18c4339ea6eaac0fa628"
+    },
+    {
+      "file": "dependencies/httpclient5-5.4.4.jar",
+      "sha256": "3f8657eab91b7533e5cf232d4e268253c4ff9f99f1e4bcd67841618bed67f2de"
+    },
+    {
+      "file": "dependencies/httpcore5-5.3.4.jar",
+      "sha256": "f2b2fd7a0164e8c3120cd8437bc9fea439239e165c17262b3e907daa7e979f80"
+    },
+    {
+      "file": "dependencies/httpcore5-h2-5.3.4.jar",
+      "sha256": "1fb4f34e4b612e7c127ad693335583587850b17ce9b1c366f9de1ca49fe2c781"
+    },
+    {
+      "file": "dependencies/jsr305-3.0.2.jar",
+      "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+    },
+    {
+      "file": "dependencies/jakarta.json-api-2.1.3.jar",
+      "sha256": "bc934142805ea1d794f1440563965a3861a2a9fb7414ecd3fe44f26500734414"
+    },
+    {
+      "file": "dependencies/parsson-1.1.7.jar",
+      "sha256": "c21db018f8ac6cf79893f1af77f1cd337937bd12ae6fa3d4b10f5a00819ee56c"
+    },
+    {
+      "file": "dependencies/opentelemetry-api-1.32.0.jar",
+      "sha256": "87ea1366230cf58cc22238f7c90a5e84d3dc4413305968f07e06c540e8fdea6a"
+    },
+    {
+      "file": "dependencies/opentelemetry-context-1.32.0.jar",
+      "sha256": "c03d4904780033d4f525e901e18d0b9e40e7a0b8828b05e580e2adafe1455142"
+    },
+    {
+      "file": "dependencies/opentelemetry-semconv-1.32.0.jar",
+      "sha256": "d55c19372d3af757136de763514c0a1a0d80cea0eb185afc4751081a28c42ba0"
+    },
+    {
+      "file": "dependencies/elasticsearch-rest-client-9.2.1.jar",
+      "sha256": "ddc7955efc41f50da374f2d260035b86d5351c09e264ea50c1f8f9841195579e"
+    },
+    {
+      "file": "dependencies/httpclient-4.5.14.jar",
+      "sha256": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6"
+    },
+    {
+      "file": "dependencies/httpcore-4.4.16.jar",
+      "sha256": "6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f"
+    },
+    {
+      "file": "dependencies/httpasyncclient-4.1.5.jar",
+      "sha256": "0c1877489a9d1ba4fa50f6cfcab11d1123618858cb31d56afaab5afdd5064d99"
+    },
+    {
+      "file": "dependencies/httpcore-nio-4.4.16.jar",
+      "sha256": "4018736ede2d321034e8517ea90baefb31831a8608afccc446d8a699fb1d00d4"
+    },
+    {
+      "file": "dependencies/querydsl-core-5.1.0.jar",
+      "sha256": "57a3033ddbb4d928552b33443be7195bc3caba6fa85cd9a492bc874a5ef98c8e"
+    },
+    {
+      "file": "dependencies/mysema-commons-lang-0.2.4.jar",
+      "sha256": "dbbdd6816b33d3bead50f4d217825fcf568d50a43af881df5cdd01468c2b6efe"
+    },
+    {
+      "file": "dependencies/jackson-core-3.0.2.jar",
+      "sha256": "fa74515ba5fc01282cecab7e5970fa12a0f4ff23bd6c2061e9c7783338d0b436"
+    },
+    {
+      "file": "dependencies/jackson-databind-3.0.2.jar",
+      "sha256": "f54f69bfc780380a3f4de42fb2c3e82b22c8ef4d84ba918cff81d22c6aa1069f"
+    },
+    {
+      "file": "dependencies/jackson-annotations-2.21.jar",
+      "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+    },
+    {
+      "file": "dependencies/kotlin-stdlib-2.3.21.jar",
+      "sha256": "6f64eac736db9434dd6925b4a518b9d1d17177652320c37916cf9ba3ce7d7d7a"
+    },
+    {
+      "file": "dependencies/kotlin-reflect-2.3.21.jar",
+      "sha256": "33e37d9dfa86c7a29ab34e975b5f4a1287b458878611051f3485652220c1a2cb"
+    },
+    {
+      "file": "dependencies/kotlinx-coroutines-core-1.10.2.jar",
+      "sha256": "319b653009d49c70982f98df29cc84fc7025b092cb0571c8e7532e3ad4366dae"
+    },
+    {
+      "file": "dependencies/kotlinx-coroutines-core-jvm-1.10.2.jar",
+      "sha256": "5ca175b38df331fd64155b35cd8cae1251fa9ee369709b36d42e0a288ccce3fd"
+    },
+    {
+      "file": "dependencies/kotlinx-coroutines-reactor-1.10.2.jar",
+      "sha256": "3a873628e7744f3fb8a3145bb086530e43d1a35c568265d12650c7219b80a0da"
+    },
+    {
+      "file": "dependencies/kotlinx-coroutines-reactive-1.10.2.jar",
+      "sha256": "12a7bd4fb4e6a1a5a55f9a32ce4beffda543036cf14fd10a077285381a9dfafe"
+    },
+    {
+      "file": "dependencies/slf4j-api-2.0.18.jar",
+      "sha256": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55"
+    }
+  ],
+  "stdout": "[\n  {\n    \"wire_version\": 1,\n    \"verdict\": \"verified\",\n    \"target\": \"StoredAction#named(int)\",\n    \"domain\": \"choice: int\",\n    \"assume\": \"choice >= 0 && choice <= 2\",\n    \"assert\": \"result\",\n    \"throws\": [],\n    \"throws_checked\": [],\n    \"counterexample\": null,\n    \"proof\": \"jvmcontract's own checker (CaDiCaL): 1 properties proved over choice: int in 0.0 s; loops unwound 32 times with unwinding assertions\",\n    \"problem\": null,\n    \"statement\": \"/tmp/jvmcontract-property-878-1797304806909496239-0/harness/PropertyHarness.java\",\n    \"findings\": [],\n    \"output\": \"✓ StoredAction#named(int) satisfies `result` on every input where choice >= 0 && choice <= 2 (jvmcontract's own checker (CaDiCaL): 1 properties proved over choice: int in 0.0 s; loops unwound 32 times with unwinding assertions)\\n  not vacuous: named(choice=0) reaches the calls\\n\",\n    \"work\": \"/tmp/jvmcontract-property-878-1797304806909496239-0\",\n    \"search\": {\n      \"engine\": \"native\",\n      \"checker\": \"jvmcontract's own checker (CaDiCaL)\",\n      \"seconds\": 0.006718969,\n      \"properties\": 1,\n      \"unwind\": 32,\n      \"max_array_length\": 96,\n      \"stage\": null,\n      \"native\": {\n        \"paths\": 5,\n        \"merges\": 0,\n        \"solver_calls\": 4,\n        \"solving_seconds\": 0.000029756,\n        \"gates_evaluated\": 127,\n        \"evaluating_seconds\": 4.938e-6,\n        \"divisions\": 0,\n        \"divisions_built\": 0,\n        \"multiplications\": 0,\n        \"multiplications_built\": 0,\n        \"variables\": 128,\n        \"clauses\": 286,\n        \"seconds\": 0.005316524,\n        \"loading_seconds\": 0.000746878,\n        \"decoding_seconds\": 0.000121857,\n        \"encoding_seconds\": 0.000081223,\n        \"witness_seconds\": 0.0\n      },\n      \"gap_mode\": \"strict\",\n      \"deadline_seconds\": 60.0,\n      \"runs\": [\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"proof\",\n          \"stage\": null,\n          \"budget_seconds\": 60.0,\n          \"seconds\": 0.005,\n          \"ended\": \"verified\",\n          \"ending\": \"verified\",\n          \"phases\": {\n            \"loading\": 0.001,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.004,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 128,\n            \"clauses\": 286\n          }\n        },\n        {\n          \"checker\": \"native\",\n          \"purpose\": \"probe\",\n          \"stage\": null,\n          \"budget_seconds\": 59.993,\n          \"seconds\": 0.003,\n          \"ended\": \"violation\",\n          \"ending\": \"counterexample\",\n          \"phases\": {\n            \"loading\": 0.0,\n            \"lowering\": 0.0,\n            \"symbolic\": 0.003,\n            \"encoding\": 0.0,\n            \"solving\": 0.0,\n            \"trace\": 0.0,\n            \"other\": 0.0\n          },\n          \"formula\": {\n            \"variables\": 101,\n            \"clauses\": 205\n          }\n        }\n      ],\n      \"phases\": {\n        \"seconds\": 0.035,\n        \"setup\": 0.0,\n        \"harness\": 0.0,\n        \"gaps\": 0.0,\n        \"contracts\": 0.0,\n        \"runs\": 0.008,\n        \"replay\": 0.0,\n        \"jvm\": 0.0,\n        \"other\": 0.027\n      }\n    },\n    \"stated\": {\n      \"kind\": \"property\",\n      \"domain\": {\n        \"parameters\": [\n          {\n            \"name\": \"choice\",\n            \"type\": \"int\",\n            \"kind\": \"primitive\",\n            \"null\": false\n          }\n        ],\n        \"shared_arrays\": false,\n        \"text\": \"choice: int\"\n      },\n      \"assumptions\": [\n        {\n          \"kind\": \"precondition\",\n          \"text\": \"choice >= 0 && choice <= 2\",\n          \"basis\": \"stated\"\n        },\n        {\n          \"kind\": \"initialization\",\n          \"text\": \"every JDK class is initialized already, its static initializer having run and thrown nothing\",\n          \"basis\": \"engine\"\n        }\n      ],\n      \"observations\": {\n        \"result\": \"the result and the parameters, against result\",\n        \"exceptions\": \"none may be thrown\"\n      },\n      \"bounds\": {\n        \"unwind\": 32,\n        \"max_array_length\": null,\n        \"complete\": true\n      },\n      \"models\": {\n        \"used\": true,\n        \"digest\": \"sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac\",\n        \"classes\": 40,\n        \"jdk\": \"21.0.13\"\n      },\n      \"checker\": {\n        \"engine\": \"native\",\n        \"name\": \"jvmcontract's own checker (CaDiCaL)\",\n        \"solver\": \"CaDiCaL 1.9.5 (bundled)\",\n        \"fallback\": null,\n        \"sat\": {\n          \"solver\": \"CaDiCaL\",\n          \"version\": \"1.9.5\",\n          \"source\": \"bundled by the Rust crate cadical 0.1.16\",\n          \"configuration\": [\n            \"CaDiCaL's default options\",\n            \"incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions\",\n            \"the run's deadline through CaDiCaL's terminate callback\",\n            \"native per-call conflict limits, with deterministic termination polls for scheduling\"\n          ]\n        }\n      },\n      \"gap_mode\": \"strict\",\n      \"confirmation\": null,\n      \"vacuity\": {\n        \"status\": \"non-vacuous\",\n        \"basis\": \"probe\",\n        \"text\": \"Some input in the domain reaches the calls: the tool's own checker found named(choice=0).\",\n        \"witness\": \"named(choice=0)\"\n      }\n    }\n  }\n]\n",
+  "stderr": ""
+}

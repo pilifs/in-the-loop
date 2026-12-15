@@ -1,0 +1,466 @@
+case=D09 step=fix revision=555b5702467a904ecd40bac486d3ba4bdb71a744 tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.springframework.data.elasticsearch.core.index.MappingBuilderUnitTests
+build: /tmp/project-proof-dftxykka/build/.build-D09-fix-i16x__90/maven-wrapper-3.9.8-e1d6d07307aa8cec/apache-maven-3.9.8/bin/mvn -B -e --no-transfer-progress --global-toolchains /tmp/project-proof-dftxykka/build/.build-D09-fix-i16x__90/toolchains.xml --toolchains /tmp/project-proof-dftxykka/build/.build-D09-fix-i16x__90/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.springframework.data.elasticsearch.core.index.MappingBuilderUnitTests,org.springframework.data.elasticsearch.core.index.MappingBuilderUnitTests$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-dftxykka/build/.build-D09-fix-i16x__90/itl-preload/itl-preload.jar=/tmp/project-proof-dftxykka/build/.build-D09-fix-i16x__90/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[WARNING] This build will only read from the build cache, since the clean lifecycle is not part of the build invocation.
+[WARNING] Unexpected error while contacting Develocity server at https://ge.spring.io/
+java.net.UnknownHostException: ge.spring.io: Temporary failure in name resolution
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Native Method)
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Inet6AddressImpl.java:52)
+    at java.net.InetAddress$PlatformResolver.lookupByName (InetAddress.java:1211)
+    at java.net.InetAddress.getAddressesFromNameService (InetAddress.java:1828)
+    at java.net.InetAddress$NameServiceAddresses.get (InetAddress.java:1139)
+    at java.net.InetAddress.getAllByName0 (InetAddress.java:1818)
+    at java.net.InetAddress.getAllByName (InetAddress.java:1688)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.SystemDefaultDnsResolver.resolve (SourceFile:45)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.DefaultHttpClientConnectionOperator.connect (SourceFile:112)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.PoolingHttpClientConnectionManager.connect (SourceFile:376)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.establishRoute (SourceFile:393)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.execute (SourceFile:236)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.ProtocolExec.execute (SourceFile:186)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RetryExec.execute (SourceFile:89)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RedirectExec.execute (SourceFile:110)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.InternalHttpClient.doExecute (SourceFile:185)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:72)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:221)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)
+    at com.gradle.maven.common.b.k.a (SourceFile:63)
+    at com.gradle.maven.common.b.c.b (SourceFile:69)
+    at com.gradle.maven.common.b.c.a (SourceFile:39)
+    at com.gradle.maven.cache.extension.config.b.a (SourceFile:35)
+    at com.gradle.maven.cache.extension.config.c.a (SourceFile:64)
+    at com.gradle.maven.cache.extension.b.d$1.a (SourceFile:117)
+    at com.gradle.maven.cache.extension.b.d$1.call (SourceFile:114)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute (SourceFile:200)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute (SourceFile:195)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute (SourceFile:66)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute (SourceFile:59)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.execute (SourceFile:157)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.execute (SourceFile:59)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.call (SourceFile:53)
+    at com.gradle.maven.cache.extension.b.d.d (SourceFile:114)
+    at com.gradle.maven.cache.extension.b.d.a (SourceFile:95)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:421)
+    at java.lang.Iterable.forEach (Iterable.java:75)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:419)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:370)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)
+    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)
+    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)
+    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)
+    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)
+    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)
+    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)
+    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)
+    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)
+    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:370)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:305)
+    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)
+    at org.apache.maven.eventspy.internal.EventSpyExecutionListener.sessionStarted (EventSpyExecutionListener.java:48)
+    at org.apache.maven.lifecycle.internal.DefaultExecutionEventCatapult.fire (DefaultExecutionEventCatapult.java:54)
+    at org.apache.maven.lifecycle.internal.DefaultExecutionEventCatapult.fire (DefaultExecutionEventCatapult.java:38)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:71)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:261)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:173)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:101)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:903)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:280)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:203)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[INFO] 
+[INFO] ---------< org.springframework.data:spring-data-elasticsearch >---------
+[INFO] Building Spring Data Elasticsearch 5.4.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.4.1:enforce (enforce-maven-version) @ spring-data-elasticsearch ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ spring-data-elasticsearch ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 13 resources from src/main/resources to target/classes
+[INFO] The encoding used to copy filtered properties files have not been set. This means that the same encoding will be used to copy filtered properties files as when copying other filtered resources. This might not be what you want! Run your build with --debug to see which files might be affected. Read more at https://maven.apache.org/plugins/maven-resources-plugin/examples/filtering-properties-files.html
+[INFO] 
+[INFO] --- kotlin:1.9.25:compile (compile) @ spring-data-elasticsearch ---
+[WARNING] /tmp/project-proof-dftxykka/build/.build-D09-fix-i16x__90/tree/src/main/kotlin/org/springframework/data/elasticsearch/core/SearchOperationsExtensions.kt: (36, 73) Projection is redundant: the corresponding type parameter of List has the same variance
+[WARNING] /tmp/project-proof-dftxykka/build/.build-D09-fix-i16x__90/tree/src/main/kotlin/org/springframework/data/elasticsearch/core/SearchOperationsExtensions.kt: (40, 19) Projection is redundant: the corresponding type parameter of List has the same variance
+[INFO] 
+[INFO] --- compiler:3.12.1:compile (java-compile) @ spring-data-elasticsearch ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 394 source files with javac [debug parameters target 17] to target/classes
+[WARNING] [options] system modules path not set in conjunction with -source 17
+[INFO] 
+[INFO] --- build-helper:3.5.0:add-test-source (add-jmh-source) @ spring-data-elasticsearch ---
+[INFO] Test Source directory: /tmp/project-proof-dftxykka/build/.build-D09-fix-i16x__90/tree/src/jmh/java added.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ spring-data-elasticsearch ---
+[INFO] Copying 47 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- kotlin:1.9.25:test-compile (test-compile) @ spring-data-elasticsearch ---
+[INFO] 
+[INFO] --- kotlin:1.9.25:test-compile (jmh-compile) @ spring-data-elasticsearch ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- compiler:3.12.1:testCompile (java-test-compile) @ spring-data-elasticsearch ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 250 source files with javac [debug parameters target 17] to target/test-classes
+[WARNING] [options] system modules path not set in conjunction with -source 17
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ spring-data-elasticsearch ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] Surefire report directory: /tmp/project-proof-dftxykka/build/.build-D09-fix-i16x__90/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-dftxykka/build/.build-D09-fix-i16x__90/itl-preload/itl-preload.jar=/tmp/project-proof-dftxykka/build/.build-D09-fix-i16x__90/preload.log
+OpenJDK 64-Bit Server VM warning: Option AllowRedefinitionToAddDeleteMethods was deprecated in version 13.0 and will likely be removed in a future release.
+WARNING: A Java agent has been loaded dynamically (/tmp/byteBuddyAgent13796658527250047224.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Running org.springframework.data.elasticsearch.core.index.MappingBuilderUnitTests
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.004 s -- in org.springframework.data.elasticsearch.core.index.MappingBuilderUnitTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- build-helper:3.5.0:add-source (add-kotlin-source) @ spring-data-elasticsearch ---
+[INFO] Source directory: /tmp/project-proof-dftxykka/build/.build-D09-fix-i16x__90/tree/src/main/kotlin added.
+[INFO] 
+[INFO] --- jar:3.3.0:jar (default-jar) @ spring-data-elasticsearch ---
+[INFO] Building jar: /tmp/project-proof-dftxykka/build/.build-D09-fix-i16x__90/tree/target/spring-data-elasticsearch-5.4.0-SNAPSHOT.jar
+[INFO] 
+[INFO] >>> source:3.3.0:jar (attach-sources) > generate-sources @ spring-data-elasticsearch >>>
+[INFO] 
+[INFO] --- enforcer:3.4.1:enforce (enforce-maven-version) @ spring-data-elasticsearch ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] <<< source:3.3.0:jar (attach-sources) < generate-sources @ spring-data-elasticsearch <<<
+[INFO] 
+[INFO] 
+[INFO] --- source:3.3.0:jar (attach-sources) @ spring-data-elasticsearch ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- dependency:3.6.1:build-classpath (default-cli) @ spring-data-elasticsearch ---
+[INFO] Wrote classpath file '/tmp/project-proof-dftxykka/build/.build-D09-fix-i16x__90/tree/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:22 min
+[INFO] Finished at: 2026-12-15T03:19:53Z
+[INFO] ------------------------------------------------------------------------
+[INFO] 15 goals, 15 executed
+[WARNING] Unexpected error while contacting Develocity server at https://ge.spring.io/
+java.net.UnknownHostException: ge.spring.io: Temporary failure in name resolution
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Native Method)
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Inet6AddressImpl.java:52)
+    at java.net.InetAddress$PlatformResolver.lookupByName (InetAddress.java:1211)
+    at java.net.InetAddress.getAddressesFromNameService (InetAddress.java:1828)
+    at java.net.InetAddress$NameServiceAddresses.get (InetAddress.java:1139)
+    at java.net.InetAddress.getAllByName0 (InetAddress.java:1818)
+    at java.net.InetAddress.getAllByName (InetAddress.java:1688)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.SystemDefaultDnsResolver.resolve (SourceFile:45)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.DefaultHttpClientConnectionOperator.connect (SourceFile:112)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.PoolingHttpClientConnectionManager.connect (SourceFile:376)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.establishRoute (SourceFile:393)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.execute (SourceFile:236)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.ProtocolExec.execute (SourceFile:186)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RetryExec.execute (SourceFile:89)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RedirectExec.execute (SourceFile:110)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.InternalHttpClient.doExecute (SourceFile:185)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:72)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:221)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)
+    at com.gradle.maven.common.b.k.a (SourceFile:63)
+    at com.gradle.maven.common.b.c.b (SourceFile:69)
+    at com.gradle.maven.common.b.c.a (SourceFile:39)
+    at com.gradle.maven.scan.extension.internal.c.a.a (SourceFile:32)
+    at com.gradle.maven.scan.extension.internal.c.b (SourceFile:331)
+    at com.gradle.maven.scan.extension.MvnBuildScanExtension.f (SourceFile:65)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.lambda$transitionTo$12 (SourceFile:441)
+    at java.lang.Iterable.forEach (Iterable.java:75)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:439)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:370)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)
+    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)
+    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)
+    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)
+    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)
+    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)
+    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)
+    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)
+    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)
+    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:370)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:313)
+    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:905)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:280)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:203)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.
+build-exit=0
+{"buildExit": 0, "case": "D09", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.15.4.jar", "sha256": "1d76defd159a564b9cb7a968d0dea27367b8b70ebde75a968e7ef1921bc75ee4"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [], "runtime": {".": {"entries": 36, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.data.elasticsearch.core.index.MappingBuilderUnitTests"], "reports": 1, "revision": "555b5702467a904ecd40bac486d3ba4bdb71a744", "skipped": 0, "step": "fix", "tests": 45}
+binding control on spring-data-elasticsearch-5.4.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/data/elasticsearch/core/index/MappingBuilder$InternalBuilder.class changed it is not bound
+1 jar(s) kept; changed classes found: 2
+case=D09 step=parent revision=81eb1679815648a5f69016c4c831bb090b976bfb tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.springframework.data.elasticsearch.core.index.MappingBuilderUnitTests
+build: /tmp/project-proof-dftxykka/build/.build-D09-parent-qyojgl0a/maven-wrapper-3.9.8-e1d6d07307aa8cec/apache-maven-3.9.8/bin/mvn -B -e --no-transfer-progress --global-toolchains /tmp/project-proof-dftxykka/build/.build-D09-parent-qyojgl0a/toolchains.xml --toolchains /tmp/project-proof-dftxykka/build/.build-D09-parent-qyojgl0a/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.springframework.data.elasticsearch.core.index.MappingBuilderUnitTests,org.springframework.data.elasticsearch.core.index.MappingBuilderUnitTests$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-dftxykka/build/.build-D09-parent-qyojgl0a/itl-preload/itl-preload.jar=/tmp/project-proof-dftxykka/build/.build-D09-parent-qyojgl0a/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[WARNING] This build will only read from the build cache, since the clean lifecycle is not part of the build invocation.
+[WARNING] Unexpected error while contacting Develocity server at https://ge.spring.io/
+java.net.UnknownHostException: ge.spring.io: Temporary failure in name resolution
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Native Method)
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Inet6AddressImpl.java:52)
+    at java.net.InetAddress$PlatformResolver.lookupByName (InetAddress.java:1211)
+    at java.net.InetAddress.getAddressesFromNameService (InetAddress.java:1828)
+    at java.net.InetAddress$NameServiceAddresses.get (InetAddress.java:1139)
+    at java.net.InetAddress.getAllByName0 (InetAddress.java:1818)
+    at java.net.InetAddress.getAllByName (InetAddress.java:1688)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.SystemDefaultDnsResolver.resolve (SourceFile:45)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.DefaultHttpClientConnectionOperator.connect (SourceFile:112)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.PoolingHttpClientConnectionManager.connect (SourceFile:376)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.establishRoute (SourceFile:393)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.execute (SourceFile:236)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.ProtocolExec.execute (SourceFile:186)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RetryExec.execute (SourceFile:89)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RedirectExec.execute (SourceFile:110)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.InternalHttpClient.doExecute (SourceFile:185)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:72)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:221)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)
+    at com.gradle.maven.common.b.k.a (SourceFile:63)
+    at com.gradle.maven.common.b.c.b (SourceFile:69)
+    at com.gradle.maven.common.b.c.a (SourceFile:39)
+    at com.gradle.maven.cache.extension.config.b.a (SourceFile:35)
+    at com.gradle.maven.cache.extension.config.c.a (SourceFile:64)
+    at com.gradle.maven.cache.extension.b.d$1.a (SourceFile:117)
+    at com.gradle.maven.cache.extension.b.d$1.call (SourceFile:114)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute (SourceFile:200)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute (SourceFile:195)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute (SourceFile:66)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute (SourceFile:59)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.execute (SourceFile:157)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.execute (SourceFile:59)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.call (SourceFile:53)
+    at com.gradle.maven.cache.extension.b.d.d (SourceFile:114)
+    at com.gradle.maven.cache.extension.b.d.a (SourceFile:95)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:421)
+    at java.lang.Iterable.forEach (Iterable.java:75)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:419)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:370)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)
+    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)
+    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)
+    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)
+    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)
+    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)
+    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)
+    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)
+    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)
+    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:370)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:305)
+    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)
+    at org.apache.maven.eventspy.internal.EventSpyExecutionListener.sessionStarted (EventSpyExecutionListener.java:48)
+    at org.apache.maven.lifecycle.internal.DefaultExecutionEventCatapult.fire (DefaultExecutionEventCatapult.java:54)
+    at org.apache.maven.lifecycle.internal.DefaultExecutionEventCatapult.fire (DefaultExecutionEventCatapult.java:38)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:71)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:261)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:173)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:101)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:903)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:280)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:203)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[INFO] 
+[INFO] ---------< org.springframework.data:spring-data-elasticsearch >---------
+[INFO] Building Spring Data Elasticsearch 5.4.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.4.1:enforce (enforce-maven-version) @ spring-data-elasticsearch ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ spring-data-elasticsearch ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 13 resources from src/main/resources to target/classes
+[INFO] The encoding used to copy filtered properties files have not been set. This means that the same encoding will be used to copy filtered properties files as when copying other filtered resources. This might not be what you want! Run your build with --debug to see which files might be affected. Read more at https://maven.apache.org/plugins/maven-resources-plugin/examples/filtering-properties-files.html
+[INFO] 
+[INFO] --- kotlin:1.9.25:compile (compile) @ spring-data-elasticsearch ---
+[WARNING] /tmp/project-proof-dftxykka/build/.build-D09-parent-qyojgl0a/tree/src/main/kotlin/org/springframework/data/elasticsearch/core/SearchOperationsExtensions.kt: (36, 73) Projection is redundant: the corresponding type parameter of List has the same variance
+[WARNING] /tmp/project-proof-dftxykka/build/.build-D09-parent-qyojgl0a/tree/src/main/kotlin/org/springframework/data/elasticsearch/core/SearchOperationsExtensions.kt: (40, 19) Projection is redundant: the corresponding type parameter of List has the same variance
+[INFO] 
+[INFO] --- compiler:3.12.1:compile (java-compile) @ spring-data-elasticsearch ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 394 source files with javac [debug parameters target 17] to target/classes
+[WARNING] [options] system modules path not set in conjunction with -source 17
+[INFO] 
+[INFO] --- build-helper:3.5.0:add-test-source (add-jmh-source) @ spring-data-elasticsearch ---
+[INFO] Test Source directory: /tmp/project-proof-dftxykka/build/.build-D09-parent-qyojgl0a/tree/src/jmh/java added.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ spring-data-elasticsearch ---
+[INFO] Copying 47 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- kotlin:1.9.25:test-compile (test-compile) @ spring-data-elasticsearch ---
+[INFO] 
+[INFO] --- kotlin:1.9.25:test-compile (jmh-compile) @ spring-data-elasticsearch ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- compiler:3.12.1:testCompile (java-test-compile) @ spring-data-elasticsearch ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 250 source files with javac [debug parameters target 17] to target/test-classes
+[WARNING] [options] system modules path not set in conjunction with -source 17
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ spring-data-elasticsearch ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] Surefire report directory: /tmp/project-proof-dftxykka/build/.build-D09-parent-qyojgl0a/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-dftxykka/build/.build-D09-parent-qyojgl0a/itl-preload/itl-preload.jar=/tmp/project-proof-dftxykka/build/.build-D09-parent-qyojgl0a/preload.log
+OpenJDK 64-Bit Server VM warning: Option AllowRedefinitionToAddDeleteMethods was deprecated in version 13.0 and will likely be removed in a future release.
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/tmp/byteBuddyAgent13143025343790445192.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Running org.springframework.data.elasticsearch.core.index.MappingBuilderUnitTests
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.155 s -- in org.springframework.data.elasticsearch.core.index.MappingBuilderUnitTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- build-helper:3.5.0:add-source (add-kotlin-source) @ spring-data-elasticsearch ---
+[INFO] Source directory: /tmp/project-proof-dftxykka/build/.build-D09-parent-qyojgl0a/tree/src/main/kotlin added.
+[INFO] 
+[INFO] --- jar:3.3.0:jar (default-jar) @ spring-data-elasticsearch ---
+[INFO] Building jar: /tmp/project-proof-dftxykka/build/.build-D09-parent-qyojgl0a/tree/target/spring-data-elasticsearch-5.4.0-SNAPSHOT.jar
+[INFO] 
+[INFO] >>> source:3.3.0:jar (attach-sources) > generate-sources @ spring-data-elasticsearch >>>
+[INFO] 
+[INFO] --- enforcer:3.4.1:enforce (enforce-maven-version) @ spring-data-elasticsearch ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] <<< source:3.3.0:jar (attach-sources) < generate-sources @ spring-data-elasticsearch <<<
+[INFO] 
+[INFO] 
+[INFO] --- source:3.3.0:jar (attach-sources) @ spring-data-elasticsearch ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- dependency:3.6.1:build-classpath (default-cli) @ spring-data-elasticsearch ---
+[INFO] Wrote classpath file '/tmp/project-proof-dftxykka/build/.build-D09-parent-qyojgl0a/tree/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  17.488 s
+[INFO] Finished at: 2026-12-15T03:20:15Z
+[INFO] ------------------------------------------------------------------------
+[INFO] 15 goals, 15 executed
+[WARNING] Unexpected error while contacting Develocity server at https://ge.spring.io/
+java.net.UnknownHostException: ge.spring.io: Temporary failure in name resolution
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Native Method)
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Inet6AddressImpl.java:52)
+    at java.net.InetAddress$PlatformResolver.lookupByName (InetAddress.java:1211)
+    at java.net.InetAddress.getAddressesFromNameService (InetAddress.java:1828)
+    at java.net.InetAddress$NameServiceAddresses.get (InetAddress.java:1139)
+    at java.net.InetAddress.getAllByName0 (InetAddress.java:1818)
+    at java.net.InetAddress.getAllByName (InetAddress.java:1688)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.SystemDefaultDnsResolver.resolve (SourceFile:45)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.DefaultHttpClientConnectionOperator.connect (SourceFile:112)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.PoolingHttpClientConnectionManager.connect (SourceFile:376)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.establishRoute (SourceFile:393)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.execute (SourceFile:236)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.ProtocolExec.execute (SourceFile:186)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RetryExec.execute (SourceFile:89)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RedirectExec.execute (SourceFile:110)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.InternalHttpClient.doExecute (SourceFile:185)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:72)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:221)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)
+    at com.gradle.maven.common.b.k.a (SourceFile:63)
+    at com.gradle.maven.common.b.c.b (SourceFile:69)
+    at com.gradle.maven.common.b.c.a (SourceFile:39)
+    at com.gradle.maven.scan.extension.internal.c.a.a (SourceFile:32)
+    at com.gradle.maven.scan.extension.internal.c.b (SourceFile:331)
+    at com.gradle.maven.scan.extension.MvnBuildScanExtension.f (SourceFile:65)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.lambda$transitionTo$12 (SourceFile:441)
+    at java.lang.Iterable.forEach (Iterable.java:75)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:439)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:370)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)
+    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)
+    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)
+    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)
+    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)
+    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)
+    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)
+    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)
+    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)
+    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:370)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:313)
+    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:905)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:280)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:203)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.
+build-exit=0
+{"buildExit": 0, "case": "D09", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.15.4.jar", "sha256": "1d76defd159a564b9cb7a968d0dea27367b8b70ebde75a968e7ef1921bc75ee4"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "parentSide": {"mode": "tests", "ran": 45}, "profile": [], "runtime": {".": {"entries": 36, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.data.elasticsearch.core.index.MappingBuilderUnitTests"], "reports": 1, "revision": "81eb1679815648a5f69016c4c831bb090b976bfb", "skipped": 0, "step": "parent", "tests": 45}
+binding control on spring-data-elasticsearch-5.4.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/data/elasticsearch/core/index/MappingBuilder$InternalBuilder.class changed it is not bound
+1 jar(s) kept; changed classes found: 2
+pins parent D09.1 {'return': 'excludes=absent'}
+pins parent D09.2 {'return': 'excludes=absent'}
+pins parent D09.3 {'return': 'excludes=["display"]'}
+pins parent D09.4 {'return': 'excludes=absent, type="text", child="keyword"'}
+pins fix D09.1 {'return': 'excludes=["display"]'}
+pins fix D09.2 {'return': 'excludes=absent'}
+pins fix D09.3 {'return': 'excludes=["display"]'}
+pins fix D09.4 {'return': 'excludes=["display"], type="text", child="keyword"'}

@@ -1,0 +1,88 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "293d525dfa8c021e62c319e2038956c095df2df4101095ba74850944498775a9",
+  "runtimeSha256": "97c3524ea1222d6a170e3ada6b194035c4c11e9c75b32018a2bdb2b8a3946b20",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/MappingFixture.java": "b10638bcc8b42329423173dfa08aceb0ce6e2b3628ff4d3e4b6c059bcabb1382",
+    "caller/PublicCaller.java": "2671c83b8841b361c10b4e2ccd341292d6710b3e89c3bee1226479d509a29bd5"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "MappingFixture.class": "46a95ec125967fe37c767912b89c72d173944f161e04df2e4c9c2a157bc6d47a",
+        "PublicCaller$Excluded.class": "4aa5c9a41fca0c0428e0ddc50a89285e7156460213631e1d4d9954a16cba8e22",
+        "PublicCaller$Included.class": "4c76cba1a4abdd89206cfa11b95e80c612446389c5d30bb1eb6b35405fdd914d",
+        "PublicCaller$Plain.class": "78202cd1ce8d2d4c8a3b5f2167b557cfb146fc0b31659d1700d4383f8f05be3d",
+        "PublicCaller.class": "8a1ede16879ba0ed99e35a4ec23a7bb492e70e00dfc58c683af77540ca44fa2e",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "D09.1",
+          "outcome": {
+            "return": "excludes=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D09.2",
+          "outcome": {
+            "return": "excludes=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D09.3",
+          "outcome": {
+            "return": "excludes=[\"display\"]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D09.4",
+          "outcome": {
+            "return": "excludes=absent, type=\"text\", child=\"keyword\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D09.1",
+          "outcome": {
+            "return": "excludes=[\"display\"]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D09.2",
+          "outcome": {
+            "return": "excludes=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D09.3",
+          "outcome": {
+            "return": "excludes=[\"display\"]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D09.4",
+          "outcome": {
+            "return": "excludes=[\"display\"], type=\"text\", child=\"keyword\""
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
