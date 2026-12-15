@@ -18,6 +18,20 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-pilot-review-staging: seven of proof-backlog-stages-2-3's eight pilot project reviews fail staging and land unstaged
+
+- **Status**: open. For a follow-up brief: find the mismatch, then publish the seven reviews or run their public jobs again.
+- **Raised**: 2026-12-15 by the watcher, at the end of proof-backlog-stages-2-3's domain phase (Codex gpt-6.3-astra at max, product session `dace6fcc`), prepared tip `b1667b57ad1a` ("Seal wave B and the final proof backlog scorecard").
+- **Found**:
+  - **Why the watcher staged them.** The run's client (Codex's automatic approval review) refused `brief_queue.py project-publish --stage`, reading staging as the watcher's. The writer accepts staging only from the producer's private workspace (`writer_staging.current` refuses the watcher checkout). So, with the user's authorization and after the run had ended, the watcher ran `project-publish URL --revision FIX --assessment KEY --stage` from the run's workspace, `foundation-domain-streams`.
+  - **One staged.** S11, Agrona #385 (`backlog-s11-v1`), staged (state `reported`). So did the two Jackson Core reviews (R01, R02), during the run.
+  - **Seven refused.** S01 Commons Lang #1749, S02 Commons Collections #704, S03 Commons IO #932, S08 Commons Lang #1733, S09 Commons Lang #1718, S10 Commons Lang #1758 and S12 Spring Boot #52557 each failed with "finite JVM evidence does not match the caller in its job source". The check is `project_review.current_public_caller`: each digest an attempt's `observations.json` records for its inputs (and its `comparison.json`) must match the file in the assessment's public asset, or that file at the job receipt's `sourceCommit`. For each of the seven, at least one matches neither.
+  - **What sets them apart.** The seven used each project's own generated public job (the results page, *Frozen pilot*). S11 used its predecessor's resolution adapter and retained inventory. Two explanations, not told apart: a caller or comparison changed after its job ran, so the evidence does not bind the current caller; or the check cannot read the generated job's source commit.
+  - **The user's decision (2026-12-15).** Land without them and take this up in a follow-up brief, as before. The grades, the results page, the roster and S11's review land. The seven stay unstaged, and staging cannot run once the prepared commit is on the line.
+- **Needs**: a follow-up brief. Compare S01's recorded input digests with its public asset and with the job's source commit to find the file that differs. Then fix the check or the evidence: publish the seven reviews on the line, or run their public jobs again on the current callers.
+- **Tracked in**: [`llm-dlc/loops/proof-backlog-stages-2-3-results.md`](../llm-dlc/loops/proof-backlog-stages-2-3-results.md) (*Final scorecard*, its Delivery row) and the roster's `backlog-s01` to `backlog-s12` rows.
+- **Closes when**: the seven reviews are published with matching receipts, or recorded as superseded by later jobs.
+
 ### VF-133: `setup.py released` looks for the git mirror under the job's empty home, so a released-inputs fallback cannot run
 
 - **Status**: open. For main:2 or main:4: a fix in `jobs/` (the job sandbox or `setup.py released`), then rerun spring-04-batch's J09 and J10 pins unchanged.
