@@ -1439,6 +1439,32 @@ class DownloadPhaseCapacityTest(unittest.TestCase):
             self.assertEqual((kept / "fix/app.jar").read_bytes(), b"jar-bytes")
             self.assertEqual(readiness.read_digest(kept)[0], tree["sha256"])
 
+    def test_check_outputs_and_consumer_failure_audit_runtime_retention(self):
+        stopped = {"name": "fix", "exitCode": 1}
+        self.assertEqual(readiness.consumer_failure(stopped, "case_task: missing-runtime-module fix produced 0 JARs").outcome, "missing-runtime-module")
+        self.assertEqual(readiness.consumer_failure(stopped, "case_task: missing-retained-bytes fix missing runtime/abc").outcome, "missing-retained-bytes")
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            out = root / "out"
+            (out / "artifacts/fix").mkdir(parents=True)
+            sha = "a" * 64
+            (out / "artifacts-fix.json").write_text(json.dumps({
+                "step": "fix",
+                "jars": [{"name": "app.jar", "sha256": sha, "members": {"g/A.class": sha}}],
+                "runtime": {
+                    "empty-mod": {"own": [], "entries": []},
+                    "app": {"own": ["app.jar"], "entries": [
+                        {"kind": "project", "jar": "missing-sib.jar", "sha256": sha},
+                        {"kind": "file", "file": "local.jar", "sha256": sha},
+                    ]},
+                },
+            }))
+            _, wrong = readiness.check_outputs({"outputs": [{"path": "artifacts-fix.json", "archives": True}]}, out, root)
+            joined = "\n".join(wrong)
+            self.assertIn("missing-runtime-module", joined)
+            self.assertIn("missing-sib.jar", joined)
+            self.assertIn("local.jar", joined)
+
 
 if __name__ == "__main__":
     unittest.main()

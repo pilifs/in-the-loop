@@ -849,6 +849,26 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         with self.assertRaisesRegex(template.Problem, "non-empty list of repository URLs"):
             template.expanded(invalid, invalid["cases"][0], FOLDER, [], self.profiles)
 
+    @cost("tool")
+    def test_extra_jar_modules_supports_maven_unchanged_runtime_modules_and_multi_release_paths(self):
+        # Maven and Gradle both include unchanged requested runtime modules and multi-release source modules.
+        self.assertEqual(
+            template.extra_jar_modules(["core/src/main/java/g/A.java"], ["starter"]),
+            ["starter", "core"],
+        )
+        self.assertEqual(
+            template.extra_jar_modules(["core/src/main/java21/g/Virtual.java"], False),
+            ["core"],
+        )
+        self.assertEqual(
+            template.extra_jar_modules(["core/src/main/java/g/A.java"], False),
+            [],
+        )
+        # Expanding a Maven case with an explicit unchanged runtime module populates spec["jarModules"].
+        asked = self.asked(self.maven_fix, self.maven_parent, said={"task": "landed-tests", "runtime": ["other-mod"]})
+        made = template.expanded(asked, asked["cases"][0], FOLDER, [], self.profiles)
+        self.assertEqual(made["spec"]["jarModules"], ["other-mod", "."])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -579,11 +579,11 @@ def landed_classes(mirror: Path, revisions: dict, base: str, layout: dict | None
         case_task.use_layout(None)
 
 
-def gradle_jar_modules(changed: list[str], runtime: bool | list[str]) -> list[str]:
-    """Override the worker's ordinary changed modules only when another JAR is needed.
+def extra_jar_modules(changed: list[str], runtime: bool | list[str]) -> list[str]:
+    """Override the worker's ordinary changed modules when another JAR is needed (Maven or Gradle).
 
-    A caller can request an unchanged module's scope. Versioned source sets
-    also contribute to their owning JAR, even without a root class match.
+    A caller can request an unchanged module's runtime scope. Versioned multi-release source sets
+    (`src/main/java17/...`, `src/main/java21/...`) also contribute to their owning JAR.
     """
     import case_task
     versioned = {m[1] or "." for path in changed
@@ -596,6 +596,9 @@ def gradle_jar_modules(changed: list[str], runtime: bool | list[str]) -> list[st
     if not modules.issuperset(requested):
         return list(dict.fromkeys([*requested, *sorted(modules)]))
     return sorted(modules) if versioned else []
+
+
+gradle_jar_modules = extra_jar_modules
 
 
 def options_of(case: dict) -> dict | None:
@@ -873,10 +876,10 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     # is ready at the level `builds`, with the jars of both pins. (A task promised tests it could not have: Guava
     # #8921 changed two production files alone, and its setup named the class to run by hand, as a case still may.)
     changed = None
-    if tool == "gradle" and not spec.get("jarModules") and not profile.get("layout"):
+    if not spec.get("jarModules") and not profile.get("layout"):
         changed = changed_paths(mirror, revisions, base)
         # Keep the existing build task and its cache key for all unaffected cases.
-        if modules := gradle_jar_modules(changed, spec.get("runtime", False)):
+        if modules := extra_jar_modules(changed, spec.get("runtime", False)):
             spec["jarModules"] = modules
     runs_tests = bool(options.get("tests") or landed_classes(mirror, revisions, base, profile.get("layout"), changed))
     if not runs_tests and options.get("defaultTests"):
@@ -1054,7 +1057,7 @@ def release_candidates(mirror: Path, revision: str, changed: list[str], reposito
     """The releases that may hold a SNAPSHOT pin's changed files: the release of its own version and the ones beside
     it, by the coordinates the pin's own POM states, at the first repository of the request that is not a mirror on
     this machine (Maven Central where it names none)."""
-    modules = sorted({re.sub(r"/?src/main/java/.*", "", f) for f in changed if "src/main/java/" in f})
+    modules = sorted({re.sub(r"/?src/main/java(?:[1-9][0-9]*)?/.*", "", f) for f in changed if re.search(r"src/main/java(?:[1-9][0-9]*)?/", f)})
     module = modules[0] if len(modules) == 1 else ""
     text = show(mirror, revision, f"{module}/pom.xml" if module else "pom.xml")
     if text is None:

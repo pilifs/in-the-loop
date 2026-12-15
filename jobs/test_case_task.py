@@ -780,6 +780,50 @@ class AStep(unittest.TestCase):
         self.assertEqual((ran.returncode, record["buildExit"], record["tests"]), (1, 0, 0))
         self.assertIn("case_task: zero-tests", ran.stdout)
 
+    @cost("tool")
+    def test_multi_release_sources_and_runtime_retention_audit(self):
+        # Multi-release source directories (src/main/java17, src/main/java21) map to their module & class prefix.
+        modules, classes = case_task.modules_of([
+            "core/src/main/java21/org/example/VirtualHelper.java",
+            "src/main/java17/org/example/RootHelper.java",
+            "core/src/test/java/org/example/VirtualHelperTest.java",
+        ])
+        self.assertEqual(modules, [".", "core"])
+        self.assertEqual(classes, ["org/example/VirtualHelper", "org/example/RootHelper"])
+
+        # inventory() matches META-INF/versions/<N>/... classes inside multi-release JARs.
+        with tempfile.TemporaryDirectory() as d:
+            keep = Path(d)
+            jar = keep / "core-1.0.jar"
+            with zipfile.ZipFile(jar, "w") as zf:
+                zf.writestr("META-INF/versions/21/org/example/VirtualHelper.class", b"\xca\xfe\xba\xbe")
+                zf.writestr("META-INF/versions/21/org/example/VirtualHelper$Inner.class", b"\xca\xfe\xba\xbe")
+                zf.writestr("org/example/Other.class", b"\xca\xfe\xba\xbe")
+            inv = case_task.inventory("C01", "fix", "a" * 40, keep, ["org/example/VirtualHelper"], "maven")
+            self.assertEqual(
+                sorted(inv["jars"][0]["changedClasses"]),
+                ["META-INF/versions/21/org/example/VirtualHelper$Inner.class",
+                 "META-INF/versions/21/org/example/VirtualHelper.class"],
+            )
+
+            # audit_runtime_retention catches missing runtime module, empty own JAR, missing sibling JAR, and missing local file bytes.
+            sha = "1" * 64
+            runtime = {"core": {"own": ["core-1.0.jar"], "entries": [
+                {"kind": "project", "jar": "sibling-1.0.jar", "sha256": "2" * 64},
+                {"kind": "file", "file": "local.jar", "sha256": sha},
+            ]}}
+            issues = case_task.audit_runtime_retention(inv, runtime, ["core", "extra"], lambda m: True, ["core", "extra"], keep)
+            outcomes = {o for o, _ in issues}
+            self.assertEqual(outcomes, {"missing-runtime-module", "missing-retained-bytes"})
+
+            # Supplying sibling JAR, retained local bytes, and the second module's runtime closure passes cleanly.
+            (keep / "sibling-1.0.jar").write_bytes(b"sib")
+            (keep / "runtime").mkdir()
+            (keep / "runtime" / sha).write_bytes(b"local")
+            inv["jars"].append({"name": "sibling-1.0.jar"})
+            runtime["extra"] = {"own": ["sibling-1.0.jar"], "entries": []}
+            self.assertEqual(case_task.audit_runtime_retention(inv, runtime, ["core", "extra"], lambda m: True, ["core", "extra"], keep), [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T00:54:34Z",
-  "ended": "2026-12-15T07:16:05Z",
-  "duration_seconds": 22891,
+  "ended": "2026-12-15T07:46:33Z",
+  "duration_seconds": 24719,
   "stats": {
-    "turns": 7,
-    "api_calls": 361,
-    "tool_calls": 684,
-    "tool_errors": 80,
-    "compactions": 4,
+    "turns": 9,
+    "api_calls": 406,
+    "tool_calls": 771,
+    "tool_errors": 90,
+    "compactions": 5,
     "peak_context_tokens": 509446,
     "usage": {
-      "input_tokens": 3491817,
-      "output_tokens": 435268,
-      "cache_read_input_tokens": 102627611,
+      "input_tokens": 4091135,
+      "output_tokens": 486718,
+      "cache_read_input_tokens": 111705111,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 334,
-    "Bash": 222,
-    "Edit": 74,
-    "update_steps": 25,
-    "manage_task": 21,
+    "Read": 377,
+    "Bash": 251,
+    "Edit": 82,
+    "update_steps": 30,
+    "manage_task": 23,
     "Write": 8
   },
   "files_touched": [
@@ -98,6 +98,13 @@
     "~/code/in-the-loop-readable-history/llm-dlc/tools/writer_metrics_report.py",
     "~/code/in-the-loop-readable-history/llm-dlc/tools/writer_reviews.py",
     "~/code/in-the-loop-readable-history/llm-dlc/tools/writer_workspace.py",
+    "~/code/in-the-loop-writer-batching/jobs/pipeline.py",
+    "~/code/in-the-loop-writer-batching/llm-dlc/tools/commit_writer.py",
+    "~/code/in-the-loop-writer-batching/llm-dlc/tools/queue_keeping.py",
+    "~/code/in-the-loop-writer-batching/llm-dlc/tools/test_writer_private.py",
+    "~/code/in-the-loop-writer-batching/llm-dlc/tools/test_writer_review.py",
+    "~/code/in-the-loop-writer-batching/llm-dlc/tools/writer_effects.py",
+    "~/code/in-the-loop-writer-batching/llm-dlc/tools/writer_reviews.py",
     "~/code/viewer-in-the-loop-finding-confirmation/apps/site/src/pages/issues/[id].astro",
     "~/code/viewer-in-the-loop-finding-confirmation/apps/site/src/pages/viewer/v1/[hash].json.ts",
     "~/code/viewer-in-the-loop-finding-confirmation/apps/site/test/finding-refresh.test.ts",
@@ -169,8 +176,8 @@
     {
       "index": 4,
       "started": "2026-12-15T06:44:21Z",
-      "ended": "2026-12-15T07:16:05Z",
-      "turns": 0,
+      "ended": "2026-12-15T07:32:44Z",
+      "turns": 1,
       "api_calls": 92,
       "usage": {
         "input_tokens": 658140,
@@ -179,14 +186,28 @@
         "cache_creation_input_tokens": 0
       },
       "peak_context_tokens": 294813
+    },
+    {
+      "index": 5,
+      "started": "2026-12-15T07:32:44Z",
+      "ended": "2026-12-15T07:46:33Z",
+      "turns": 1,
+      "api_calls": 45,
+      "usage": {
+        "input_tokens": 599318,
+        "output_tokens": 51450,
+        "cache_read_input_tokens": 9077500,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 280517
     }
   ],
   "log": {
-    "sha256": "14d98c8017be100e73e7f91a06ee2e3c317b80d31e40610d23b71dbf8a6025b2",
-    "bytes": 6134514,
-    "lines": 1095,
+    "sha256": "202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d",
+    "bytes": 6935983,
+    "lines": 1233,
     "gzip_bytes": null,
-    "cutId": "c10f72ee93c520e30dd69736787775c64d5927caf886a85ab5b653c5def565f5",
+    "cutId": "fc4095851ac73d28ca108449dda6ff41f3aaa273cbb2193761465a26db63a1c4",
     "generation": 1,
     "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2"
   },
@@ -439,6 +460,14 @@
       "summary": "Add dynamic per-host fetch concurrency (up to 6 for CDNs) and per-host gaps",
       "body": "Replace readiness.turn()'s single exclusive per-host lock and fixed 0.2s gap with a cross-process bounded per-host semaphore and per-host configurable gaps across all jobs on the machine. Default known CDNs (Maven Central, Gradle Plugin Portal, repo.spring.io, Google Maven, Gradle distributions, GitHub, etc.) to cdnPerHost=6 with cdnGap=0.0s while keeping non-CDN hosts conservative at perHost=1 with gap=0.2s, with hostLimits/hostGaps overrides wired from runner settings (fetch_per_host, fetch_cdn_per_host, fetch_cdn_gap, fetch_cdn_hosts, fetch_host_limits, fetch_host_gaps, fetch_absent_ttl) through ITL_FETCH_RULE. Record HTTP 429/503 responses in shared queue state (fetch-queue.lock.hosts) to immediately throttle that host across all processes (dropping to 1 on 429 or halving on 503 with >=0.5s gap during cooldown) and smoothly ramp back up via note_host_ok once cooldown passes. Update ARCHITECTURE.md, jobs/README.md, jobs/door.py, and llm-dlc/operating-notes.md. Verified with jobs/test_readiness.py, jobs/test_door.py (82 tests), jobs/test_workloads.py, llm-dlc/tools/test_architecture.py, and test_costs.py lint.",
       "log_sha256": "14d98c8017be100e73e7f91a06ee2e3c317b80d31e40610d23b71dbf8a6025b2"
+    },
+    {
+      "change_id": "vvsnxqvuwwxtylwsozlpmywvspzkmqtn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add multi-release Java detection, Maven runtime module parity, and runtime retention audit (Slice 3.1)",
+      "body": "Extend MAIN_FILE in case_task.py and release_candidates in template.py to recognize multi-release source trees (src/main/java[1-9][0-9]*/) and strip META-INF/versions/<N>/ prefixes in case_task.inventory() so multi-release changed classes match. Generalize gradle_jar_modules to extra_jar_modules across both Maven and Gradle so unchanged modules explicitly named in template.runtime are always built and retained. Add strict post-build runtime retention auditing in case_task.audit_runtime_retention() and readiness.check_outputs() (emitting missing-runtime-module / missing-retained-bytes and recognizing them in consumer_failure) so cases requesting runtime closures cannot pass readiness with 0 JARs, missing own/sibling JARs, or missing retained runtime/<sha256> bytes. Verified with jobs/test_case_task.py, jobs/test_template.py, jobs/test_classpath.py, jobs.test_readiness.DownloadPhaseCapacityTest (63 tests), and test_costs.py lint.",
+      "log_sha256": "202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d"
     }
   ],
   "logs": {
@@ -538,6 +567,15 @@
       "lines": 1095,
       "gzip_bytes": null,
       "cutId": "c10f72ee93c520e30dd69736787775c64d5927caf886a85ab5b653c5def565f5",
+      "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
+      "generation": 1
+    },
+    "202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d": {
+      "url": null,
+      "bytes": 6935983,
+      "lines": 1233,
+      "gzip_bytes": null,
+      "cutId": "fc4095851ac73d28ca108449dda6ff41f3aaa273cbb2193761465a26db63a1c4",
       "stream": "424a6f4b-7ccf-44d2-95c0-6b8799a48bd2",
       "generation": 1
     }

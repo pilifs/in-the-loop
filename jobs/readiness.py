@@ -2542,7 +2542,7 @@ def consumer_failure(step: dict, text: str, *, phase: str = "offline") -> Withhe
                 detail.append(line)
             if detail:
                 return reason("gradle-build", " ".join(detail))
-    for outcome in ("zero-tests", "zero-changed-classes", "missing-jar", "missing-classpath"):
+    for outcome in ("zero-tests", "zero-changed-classes", "missing-jar", "missing-classpath", "missing-runtime-module", "missing-retained-bytes"):
         if line := next((line for line in lines if line.startswith(f"case_task: {outcome} ")), None):
             return reason(outcome, line)
     tail = " ".join(" ".join(lines).split()[-40:])[-400:]
@@ -2617,6 +2617,20 @@ def check_outputs(operation: dict, out: Path, cwd: Path) -> tuple[list[dict], li
                 # caller's class path is made from (jobs/classpath.py), so that nobody lists its jars by hand.
                 if isinstance(inventory, dict) and isinstance(inventory.get("runtime"), dict):
                     row["runtime"] = inventory["runtime"]
+                    side_dir = out / "artifacts" / str(inventory.get("step") or "") if inventory.get("step") else None
+                    for mod, scope in inventory["runtime"].items():
+                        if not isinstance(scope, dict):
+                            continue
+                        own = scope.get("own") or []
+                        if not own or any(name not in listed for name in own):
+                            wrong.append(f"{spec['path']}: missing-runtime-module for {mod} (own={own})")
+                        if side_dir is not None and side_dir.is_dir():
+                            for entry in scope.get("entries") or []:
+                                if entry.get("kind") == "project" and entry.get("jar") and entry["jar"] not in listed:
+                                    wrong.append(f"{spec['path']}: missing-retained-bytes for {mod} sibling {entry['jar']}")
+                                elif entry.get("kind") == "file" and entry.get("sha256"):
+                                    if not (side_dir / "runtime" / entry["sha256"]).is_file():
+                                        wrong.append(f"{spec['path']}: missing-retained-bytes for {mod} local file {entry.get('file')}")
                 if isinstance(inventory, dict) and isinstance(inventory.get("scopes"), dict):
                     row["scopes"] = inventory["scopes"]
                 # (With each entry's own digest where the inventory lists them: two builds that are not bound are then

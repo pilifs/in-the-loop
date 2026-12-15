@@ -88,7 +88,7 @@ SPEC = "itl-case-task/v1"
 STEPS = ("fix", "parent", "transplant", "source-fix", "source-parent")
 TEST_FILE = re.compile(r"^(?:(.*)/)?src/test/(?:java/)?(.+)\.java$")
 TEST_NAME = re.compile(r"^(Test\w*|\w*Tests?|\w*TestCase)$")           # what Surefire's default includes take
-MAIN_FILE = re.compile(r"^(?:(.*)/)?src/(?:main/)?java/(.+)\.java$")
+MAIN_FILE = re.compile(r"^(?:(.*)/)?src/(?:main/)?java(?:[1-9][0-9]*)?/(.+)\.java$")
 MAIN_RESOURCE = re.compile(r"^(?:(.*)/)?src/main/resources/.+$")        # a file a module's jar packs: the jar changed with it
 DEFAULT_LAYOUT = (MAIN_FILE, TEST_FILE)
 DEFAULT_NAME = TEST_NAME
@@ -1037,10 +1037,49 @@ def inventory(case: str, step: str, revision: str, keep: Path, prefixes: list[st
     for jar in sorted(keep.glob("*.jar")):
         read = archives.identity(jar, with_members=True)
         listed = read.get("members") or {}
-        changed = {name: digest for name, digest in sorted(listed.items())
-                   if name.endswith(".class") and any(name[:-6] == p or name[:-6].startswith(p + "$") for p in prefixes)}
+        changed = {}
+        for name, digest in sorted(listed.items()):
+            if not name.endswith(".class"):
+                continue
+            stem = re.sub(r"^META-INF/versions/[1-9][0-9]*/", "", name[:-6])
+            if any(stem == p or stem.startswith(p + "$") for p in prefixes):
+                changed[name] = digest
         rows.append({"name": jar.name, "bytes": read["bytes"], "sha256": read["sha256"], "entries": read["entries"], "members": listed, "changedClasses": changed})
     return {"case": case, "step": step, "revision": revision, "how": how, "jars": rows, "changedSources": prefixes}
+
+
+def audit_runtime_retention(kept: dict | None, runtime: dict, jar_modules: list[str], runtime_of, wants_runtime, keep: Path) -> list[tuple[str, str]]:
+    """Audit that every requested runtime module has a kept main JAR, a runtime scope, and retained bytes on disk for
+    sibling project JARs and local file dependencies."""
+    if not wants_runtime:
+        return []
+    problems = []
+    kept_names = {j["name"] for j in (kept or {}).get("jars") or []}
+    expected = [m for m in jar_modules if runtime_of(m)]
+    if isinstance(wants_runtime, list):
+        for m in wants_runtime:
+            if m not in expected:
+                expected.append(m)
+    missing_modules = [m for m in expected if m not in runtime or not (runtime[m].get("own") or [])]
+    if missing_modules:
+        problems.append(("missing-runtime-module", f"did not retain a runtime closure and main JAR for {missing_modules}"))
+    missing_own = [f"{m}:{name}" for m in expected if m in runtime for name in runtime[m].get("own") or [] if name not in kept_names]
+    if missing_own:
+        problems.append(("missing-runtime-module", f"runtime own JAR(s) missing from kept inventory: {missing_own}"))
+    if not kept_names:
+        problems.append(("missing-runtime-module", f"produced 0 JARs for requested runtime modules {expected or jar_modules}"))
+    missing_bytes = []
+    for m, scope in runtime.items():
+        for row in scope.get("entries") or []:
+            if row.get("kind") == "project" and row.get("jar"):
+                if not (keep / row["jar"]).is_file() or row["jar"] not in kept_names:
+                    missing_bytes.append(f"{m}:{row['jar']}")
+            elif row.get("kind") == "file" and row.get("sha256"):
+                if not (keep / "runtime" / row["sha256"]).is_file():
+                    missing_bytes.append(f"{m}:runtime/{row['sha256'][:12]} ({row.get('file')})")
+    if missing_bytes:
+        problems.append(("missing-retained-bytes", f"retained runtime bytes missing on disk for {missing_bytes[:5]}"))
+    return problems
 
 
 def binding_control(kept: dict, keep: Path, work: Path) -> dict | None:
@@ -1590,15 +1629,15 @@ def built(spec, step, side, revision, mirror, view, scratch, work, out) -> int:
     # A kept jar must hold the classes compiled from the changed production files; a landing that changed none
     # (a test alone) must leave the jars it was asked to keep, if any.
     has_jars = any(j["changedClasses"] for j in kept["jars"]) if main_classes else (bool(kept["jars"]) or not jar_modules)
-    # A case that asked for its runtime closure has one for every module it keeps jars of.
-    closed = not wants_runtime or all(m in runtime for m in jar_modules if runtime_of(m))
+    # A case that asked for its runtime closure must retain each requested module's main JAR, runtime scope, and bytes.
+    runtime_issues = audit_runtime_retention(kept, runtime, jar_modules, runtime_of, wants_runtime, keep)
     if not kept["jars"] and (main_classes or jar_modules):
         print(f"case_task: missing-jar {step} produced no JAR for {jar_modules}")
     elif not has_jars:
         print(f"case_task: zero-changed-classes {step} matched no classes for {main_classes[:5]}")
-    if not closed:
-        print(f"case_task: missing-classpath {step} did not resolve a requested runtime classpath")
-    return 0 if (not failing or allow_failures) and has_jars and closed else 1
+    for outcome, detail in runtime_issues:
+        print(f"case_task: {outcome} {step} {detail}")
+    return 0 if (not failing or allow_failures) and has_jars and not runtime_issues else 1
 
 
 # ------------------------------------------------------------------------------------------------- exact sources
