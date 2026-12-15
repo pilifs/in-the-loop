@@ -1,0 +1,645 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2",
+  "title": "Assessor-v3 schedule-cover-2 of JUnit #6261: thirteen store histories, creator self-request cover, and bounded second-requester exploration",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 17m56s, peak 6.1 GiB (estimated 35m00s, 8.0 GiB); 22 output file(s) changed",
+  "attention": [
+    "step 1 (Observe thirteen store histories on both pins and explore creator self-request and second-requester schedules under assessor version 3) was held back 9m14s by its 4-CPU quota in 17m56s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2.json",
+    "sha256": "aa2c42040b37bc214f54b48bf3297ee291349b364170bed80ba865e3545faa88",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2",
+      "title": "Assessor-v3 schedule-cover-2 of JUnit #6261: thirteen store histories, creator self-request cover, and bounded second-requester exploration",
+      "description": "Brief 14b (14b-transfer-10-round-3-single-parent) runs the assisted reassessment `schedule-cover-2` of JUnit #6261 (12f007f53186..2805ce8946de) on assessor version 3 of the shared JVM schedule explorer (frozen at daca331e46). JUnit requested two of assessor version 3's changes (proposals 6145e5bbbf53 registered native effect behind MethodHandle.linkTo* and 7b004a76a29d priorWork record rendering), so its outcome is reported apart as repair-driven rather than unchanged transfer. Rebuilding both pins from setup receipt 1a72b5b98efb on Temurin 25.0.5+8-LTS, the step runs Round 1/2's thirteen store caller histories unchanged on both pins (26 observations) and then explores Round 2's byte-identical scenarios OwnValueRequestRejectedBeforeWaiting (T6.8, 1 actor, limit 20,000 runs per side) and SecondRequesterReceivesTheCreatedValue (T6.15, 2 actors, preregistered bound 300 runs per side) using the landed controller alone, recording independent schedule_cover.py checks, guard/self-wait transition readbacks, and any remaining unsupported instruction or run-limit stop.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "schedule-coverage:schedule-explorer"
+        ]
+      },
+      "expected": "Twenty-six original-JVM observations (thirteen histories on each pin); four assessor-v3 schedule explorations (T6.8 and T6.15 on fix and parent) with receipts, compressed run records, independent schedule_cover.py checks, transition readbacks, and any first remaining unsupported instruction or run-limit stop.",
+      "case": "pr-junit-framework-6261-07dd92915d79",
+      "batch": {
+        "id": "14b-transfer-10-schedule-cover-2",
+        "row": "t6-junit",
+        "work": "5a4234f26a3e86976e83048a6934185a39cc9f73b7cbc3d68345aa6b2230492c"
+      },
+      "submitted": {
+        "at": "2026-12-15T04:56:12+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "35m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Observe thirteen store histories on both pins and explore creator self-request and second-requester schedules under assessor version 3",
+          "run": "python3 verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/public/adapter/review_own_value_request_schedules.py c0ecd1e89fec6853cfb39e4d44929e6ab4035a9ace055268b36bce0945ec4ed1",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs"
+      ]
+    }
+  },
+  "sourceCommit": "0bac0e9187a5de5003493bbe7078a40785bf9e79",
+  "runnerRoles": {
+    "source": "0bac0e9187a5de5003493bbe7078a40785bf9e79",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "484124752ada45602ba8a471ed200d4cd36f23e8",
+        "digest": "8a06ea8542a444926df9f2b8180004b7ccef3cb894fcd7d9a545bc41c1c521bd",
+        "formatLevel": 9
+      },
+      "inputs": [
+        {
+          "key": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a",
+          "bundleDigest": "bc8f4d3f841d25acdf9cdbea6704d48aaf65f6ee07de848332fe1081fbf4f9d4",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-1a72b5b98efb-t6-junit-6261-build",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "484124752ada45602ba8a471ed200d4cd36f23e8",
+        "digest": "8a06ea8542a444926df9f2b8180004b7ccef3cb894fcd7d9a545bc41c1c521bd",
+        "formatLevel": 9
+      }
+    }
+  },
+  "startedAt": "2026-12-15T05:05:33+00:00",
+  "finishedAt": "2026-12-15T05:23:53+00:00",
+  "wallSeconds": 1100.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3990146,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8a06ea8542a444926df9f2b8180004b7ccef3cb894fcd7d9a545bc41c1c521bd",
+      "commit": "484124752ada45602ba8a471ed200d4cd36f23e8",
+      "formatLevel": 9
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 8400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 2100.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6516142080,
+    "wallSeconds": 1076.3,
+    "cpuSeconds": 3818.6,
+    "memoryOfEstimate": 0.76,
+    "durationOfEstimate": 0.51
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Observe thirteen store histories on both pins and explore creator self-request and second-requester schedules under assessor version 3",
+      "run": "python3 verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/public/adapter/review_own_value_request_schedules.py c0ecd1e89fec6853cfb39e4d44929e6ab4035a9ace055268b36bce0945ec4ed1",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 8400.0,
+      "cancelled": false,
+      "wallSeconds": 1076.293,
+      "cpuSeconds": 3818.581,
+      "cpuThrottledSeconds": 554.81,
+      "peakMemoryBytes": 6516142080,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-observe-thirteen-store-histori.log",
+        "lines": 674,
+        "bytes": 52657,
+        "sha256": "ea89b3199f0856886938ea757fdb3cb375cd81dc0d3576389a00bfd8bd68c4ea",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "  T6.8 parent: {\"verdict\": \"refuted\", \"complete\": true, \"runs\": 1, \"transitions\": 862, \"outside\": [\"inner=incomplete outer=incomplete fallback=0 | unfinished\"], \"firstStop\": null, \"stopped\": null, \"harnessFailure\": null}",
+        "exploring T6.15 (SecondRequesterReceivesTheCreatedValue) on the parent archives, at most 300 runs",
+        "exploring T6.15 (SecondRequesterReceivesTheCreatedValue) on the fix archives, at most 300 runs",
+        "  T6.15 parent: 50 runs, 53383 transitions, 115 s",
+        "  T6.15 fix: 50 runs, 56067 transitions, 118 s",
+        "  T6.15 parent: 100 runs, 106672 transitions, 220 s",
+        "  T6.15 fix: 100 runs, 112404 transitions, 227 s",
+        "  T6.15 parent: 150 runs, 159856 transitions, 324 s",
+        "  T6.15 fix: 150 runs, 168272 transitions, 334 s",
+        "  T6.15 parent: 200 runs, 213019 transitions, 428 s",
+        "  T6.15 fix: 200 runs, 224006 transitions, 442 s",
+        "  T6.15 parent: 250 runs, 266161 transitions, 534 s",
+        "  T6.15 fix: 250 runs, 279807 transitions, 552 s",
+        "  T6.15 parent: 300 runs, 319303 transitions, 641 s",
+        "  T6.15 parent: {\"verdict\": \"open\", \"complete\": false, \"runs\": 300, \"transitions\": 319303, \"outside\": [], \"firstStop\": \"300 runs made and a further order still asked for\", \"stopped\": \"300 runs made and a further order still asked for\", \"harnessFailure\": null}",
+        "  T6.15 fix: 300 runs, 335541 transitions, 660 s",
+        "  T6.15 fix: {\"verdict\": \"open\", \"complete\": false, \"runs\": 300, \"transitions\": 335541, \"outside\": [], \"firstStop\": \"300 runs made and a further order still asked for\", \"stopped\": \"300 runs made and a further order still asked for\", \"harnessFailure\": null}",
+        "{",
+        " \"job\": \"20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2\",",
+        " \"rows\": 30,",
+        " \"measurement\": {",
+        "  \"schema\": \"project-measurement/v1\",",
+        "  \"key\": \"0d7cb8a68de578832d4634b318aa87a3f506b866aa141836287e24a7d79cf2a4\",",
+        "  \"fields\": {",
+        "   \"plan\": \"a10ef423e00406a9a3475ec2253f5846b1fa70997a18563a0f7a8694d52292cf\",",
+        "   \"handoff\": \"5b12be98b7a10a9494b9a2f4fb0039d6cbd51021f3abdf2dc156e864ad4d51e5\",",
+        "   \"jdk\": \"01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1\",",
+        "   \"orderedClasspaths\": \"da0997609368a7c0ec705cdba1cb7a804e00c7d6f4eabf55f23fcc820859c8cb\",",
+        "   \"caller\": \"7722db68ad93aa8adb648a1166ded6b3bb5512037aec80df2745367993f401fd\",",
+        "   \"inputs\": \"90c567373cde0a1dd5b09731a22791a76f686601ee3476caa5f96dfa06e612a1\",",
+        "   \"runtime\": \"63f591a5d90e19a20d0aba0e185d0eb58996b8c8b7bcaa693e55d3296e831618\",",
+        "   \"classOrigins\": \"e9e67bea58b1b3c0acc5bee42487a803986faa0749f17c90d9ca57bdea1d7afc\",",
+        "   \"measurement\": \"9b5ce2d0089884d182d0131def209a50828e0bd1bb5381535c3f6f593c46cd44\"",
+        "  },",
+        "  \"records\": {",
+        "   \"observations.json\": \"dc9195e391e2cbc8bfe82149b089bc9446c2d0c7a04574e671161854ebf98e01\",",
+        "   \"runtime.json\": \"f291a06868090fe5cece9801dd05e22134b450d3a9580ee93963ceab530c7968\"",
+        "  }",
+        " }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/execution.json",
+      "change": "added",
+      "bytes": 21855,
+      "sha256": "1bdf110471b3ffd64c073a12414f15ace0a8fe56c0f549d1196e6038600d9991",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/fresh-builds.json",
+      "change": "added",
+      "bytes": 5331,
+      "sha256": "0169b01c18618d1a9fc92945cd4ac9619054563cc955f11ccd0c43cee8c7cbfa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/observations.json",
+      "change": "added",
+      "bytes": 16991,
+      "sha256": "dc9195e391e2cbc8bfe82149b089bc9446c2d0c7a04574e671161854ebf98e01",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/runtime.json",
+      "change": "added",
+      "bytes": 1491,
+      "sha256": "f291a06868090fe5cece9801dd05e22134b450d3a9580ee93963ceab530c7968",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/fix/check.json",
+      "change": "added",
+      "bytes": 1962,
+      "sha256": "831dba1ef9992e5cd7f8d629ca1e3fc7900aab586c91deff69870ffbe9cdf16e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/fix/classpath.json",
+      "change": "added",
+      "bytes": 1097,
+      "sha256": "a723f01d436022c4cace3b13984ad5a1ec95f2426429711e919c8467b1c9219f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/fix/receipt.json",
+      "change": "added",
+      "bytes": 25886,
+      "sha256": "cdf44e9e6a53cd79dcccca5d551916bc32dded2c920c3f7ae8c1e3aa720204b3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 3045410,
+      "sha256": "a6f7f41a3c4cc39ea3c949925e4878bfc7a5066b0ada93a315d4679c2f74b1f6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/parent/check.json",
+      "change": "added",
+      "bytes": 1963,
+      "sha256": "aeec87a47995e1f3901f7ec05eebe493152520773488cf6c9baa496c193bc2e3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/parent/classpath.json",
+      "change": "added",
+      "bytes": 1103,
+      "sha256": "376320632d105cc9cee8c7b4e3dce0e74953b7335bb6e0633cc3a5c9ec42f0f7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/parent/receipt.json",
+      "change": "added",
+      "bytes": 24786,
+      "sha256": "79033ff10b7e8a42281edc285d16c811fcd216fdc7377d4c6ee1e963e09b2ca9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 2949917,
+      "sha256": "9eb86853563efc031a5d6c40310a1d30d63f47a36e9efd8ba2b0431450297412",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/fix/check.json",
+      "change": "added",
+      "bytes": 2040,
+      "sha256": "22435359a5218ce4a4499a6ff1ef3f8039b60978a1925c5be8d4f37691862350",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/fix/classpath.json",
+      "change": "added",
+      "bytes": 1093,
+      "sha256": "7bb5ce03e2d2da9020fc3b09527dc65d580602ce4426201139cb39cc75311334",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/fix/receipt.json",
+      "change": "added",
+      "bytes": 57637,
+      "sha256": "6dd3ce3332906b4d81b5ef6a920ab2da85dacdd81a42e4596bd3cb1c03d8099f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 44675,
+      "sha256": "e964056f40fc829a07494bae54c026d1e9884f771c3fc40d19b7037e83a80c8d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/parent/check.json",
+      "change": "added",
+      "bytes": 4082,
+      "sha256": "d3056920fee9c3821d16b7562f782468635caa8d2d066df9914e50e46013e507",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/parent/classpath.json",
+      "change": "added",
+      "bytes": 1099,
+      "sha256": "bd5abef82da758ae97c460508777f01f0f328d6b432fe77469f522e0a126c144",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/parent/receipt.json",
+      "change": "added",
+      "bytes": 24203,
+      "sha256": "9ff5a1206cd7df2bf630857ddfcd3e48c02281eeaa4c8cb5726d4e29146fc989",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 18041,
+      "sha256": "082a5dbd559c8564ab5839e86646218f8690b96875925ce2442662f64995a9dd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/parent/witness.txt",
+      "change": "added",
+      "bytes": 35456,
+      "sha256": "3f74f805f4651193ff35e0ec83d643fc21ce2a384db6d8a24e3253c2ce758823",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover-summary.json",
+      "change": "added",
+      "bytes": 10833,
+      "sha256": "31bce821aa457ebd2f7673608d6206f0d4b2f483dbf9a490fc8c155804c29b38",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-15T05:24:54+00:00",
+    "applied": [
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/execution.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/fresh-builds.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/observations.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/runtime.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/fix/check.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/fix/classpath.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/fix/receipt.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/fix/runs.jsonl.gz",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/parent/check.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/parent/classpath.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/parent/receipt.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.15/parent/runs.jsonl.gz",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/fix/check.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/fix/classpath.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/fix/receipt.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/fix/runs.jsonl.gz",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/parent/check.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/parent/classpath.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/parent/receipt.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/parent/runs.jsonl.gz",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover/T6.8/parent/witness.txt",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/schedule-cover-summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "fd3893f4ef1ae0e91ef60c36a4f3cb6033f045aa8206bc8e96b02017fdcba5f5",
+    "disk": {
+      "resultBytes": 360448,
+      "retainedBytes": 3739664384
+    }
+  },
+  "attempt": {
+    "id": "20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2.001.42d1f3",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/001-42d1f3",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a",
+      "view": "/srv/in-the-loop/proof-data/work/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2.001.42d1f3/readiness/1a72b5b98efb6ae9",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2.001.42d1f3/readiness/1a72b5b98efb6ae9/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2.001.42d1f3/readiness/1a72b5b98efb6ae9/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2/20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2.001.42d1f3/readiness/1a72b5b98efb6ae9/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "bc8f4d3f841d25acdf9cdbea6704d48aaf65f6ee07de848332fe1081fbf4f9d4",
+      "receiptAt": "2026-12-07T17:53:25+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12",
+          "verified": true,
+          "sha256": "edba122561645bff05eb9cc52e6627d45ee7676500a9f9b651a455fb7e50dfe6",
+          "files": 369,
+          "bytes": 310934554
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-1a72b5b98efb-t6-junit-6261-build",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 22.8,
+  "declared": [
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 22
+      },
+      "producer": "20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2.001.42d1f3"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 561.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 1100.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 22.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1076.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3818.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 1076.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-15T05:02:38+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-15T05:05:31+00:00",
+      "admittedAt": "2026-12-15T05:05:33+00:00",
+      "startedAt": "2026-12-15T05:05:33+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 175.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T052353Z-279202c5cf1f8c24",
+      "outputs": "20261215T052353Z-359628db2505e0e3",
+      "diff": "20261215T052353Z-413548502b3c7094"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-045612-14b-transfer-10-sche-t6-junit-5a4234f2.001.42d1f3",
+    "generation": "a488769eecb1bcb8634d8eddfbdc8f54",
+    "access": "ordinary",
+    "review": {
+      "members": 107,
+      "bytes": 8837047,
+      "allocation": "85e60008b212e688edab3756388b8e8d",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 231747956736,
+    "peakBytes": 5219823616,
+    "endBytes": 3739635712,
+    "retainedBytes": 3739635712,
+    "samples": 63,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 5219803136,
+        "bytes": 3739615232,
+        "inodes": 142997
+      }
+    }
+  }
+}

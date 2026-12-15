@@ -1,0 +1,694 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f",
+  "title": "Assessor-v3 schedule-cover-2 of Commons Pool #452: sixteen caller histories and two-preload schedules at three idle limits",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 18m12s, peak 885.1 MiB (estimated 35m00s, 4.0 GiB); 30 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f.json",
+    "sha256": "c392efb1f65486575dde675d61a58581a3f22daf446bd58096590980556154b3",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f",
+      "title": "Assessor-v3 schedule-cover-2 of Commons Pool #452: sixteen caller histories and two-preload schedules at three idle limits",
+      "description": "Brief 14b (14b-transfer-10-round-3-single-parent) runs the assisted reassessment `schedule-cover-2` of Apache Commons Pool #452 (baa9891e9d05..e2c3d1f7eefb) on assessor version 3 of the shared JVM schedule explorer (frozen at daca331e46). Commons Pool requested two of assessor version 3's changes (proposals 0c8b7c12d102 shallowest-first request arrival and 60d0625fd3b1 second-run replay after a run-limit stop), so its outcome is reported apart as repair-driven rather than unchanged transfer. Rebuilding both pins from setup receipt 26fb5522f53f on Temurin 21.0.13+9-LTS, the step runs Round 2's sixteen caller histories unchanged on both pins (32 observations) and then explores Round 2's byte-identical scenarios OnePlaceAdds (T1.12, maxIdle=1, parent limit 450, fix limit 20,000), ZeroPlaceAdds (T1.16, maxIdle=0, parent limit 150, fix limit 20,000) and UnlimitedAdds (T1.17, maxIdle=-1, parent limit 300, fix limit 20,000, with the registered second check against created=0 idle=0 fifo=[]). No step-driven diagnostic or manual replays are run; lib/python/schedule_cover.py independently checks every receipt and run record set.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "schedule-coverage:schedule-explorer"
+        ]
+      },
+      "expected": "Thirty-two original-JVM observations (sixteen histories on each pin); six assessor-v3 schedule explorations (T1.16, T1.17, T1.12 on fix and parent) with receipts, compressed run records, independent schedule_cover.py checks, and witness traces for outside terminals.",
+      "case": "pr-commons-pool-452-63115d433f4c",
+      "batch": {
+        "id": "14b-transfer-10-schedule-cover-2",
+        "row": "t1-commons-pool",
+        "work": "1d4dd80fd527b2f42c6d9160648ecdb54f5ad317289ed4253ac25ab181ebd37d"
+      },
+      "submitted": {
+        "at": "2026-12-15T04:56:12+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 6,
+        "memory": "4G",
+        "duration": "35m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Observe sixteen pool histories on both pins and explore two preloads at three idle limits under assessor version 3",
+          "run": "python3 verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/public/adapter/review_idle_place_schedules.py c12bdd763f51aea2a5b45974d3b1818f91c1a74506a7e552cfc5639edf9eefae",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs"
+      ]
+    }
+  },
+  "sourceCommit": "0bac0e9187a5de5003493bbe7078a40785bf9e79",
+  "runnerRoles": {
+    "source": "0bac0e9187a5de5003493bbe7078a40785bf9e79",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "484124752ada45602ba8a471ed200d4cd36f23e8",
+        "digest": "8a06ea8542a444926df9f2b8180004b7ccef3cb894fcd7d9a545bc41c1c521bd",
+        "formatLevel": 9
+      },
+      "inputs": [
+        {
+          "key": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+          "bundleDigest": "2f7138a3efb98317dfe7f67d9a5a485d05334c435777e608ec65089c60c7de63",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "484124752ada45602ba8a471ed200d4cd36f23e8",
+        "digest": "8a06ea8542a444926df9f2b8180004b7ccef3cb894fcd7d9a545bc41c1c521bd",
+        "formatLevel": 9
+      }
+    }
+  },
+  "startedAt": "2026-12-15T05:05:33+00:00",
+  "finishedAt": "2026-12-15T05:24:09+00:00",
+  "wallSeconds": 1116.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3990146,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "8a06ea8542a444926df9f2b8180004b7ccef3cb894fcd7d9a545bc41c1c521bd",
+      "commit": "484124752ada45602ba8a471ed200d4cd36f23e8",
+      "formatLevel": 9
+    }
+  },
+  "limits": {
+    "cpus": 6.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 8400.0
+  },
+  "estimate": {
+    "cpus": 6.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 2100.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 928071680,
+    "wallSeconds": 1092.6,
+    "cpuSeconds": 2903.2,
+    "memoryOfEstimate": 0.22,
+    "durationOfEstimate": 0.52
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Observe sixteen pool histories on both pins and explore two preloads at three idle limits under assessor version 3",
+      "run": "python3 verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/public/adapter/review_idle_place_schedules.py c12bdd763f51aea2a5b45974d3b1818f91c1a74506a7e552cfc5639edf9eefae",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 8400.0,
+      "cancelled": false,
+      "wallSeconds": 1092.623,
+      "cpuSeconds": 2903.233,
+      "cpuThrottledSeconds": 75.065,
+      "peakMemoryBytes": 928071680,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-observe-sixteen-pool-histories.log",
+        "lines": 341,
+        "bytes": 29446,
+        "sha256": "35814c7f8fbdb45843549cdc0479ac6a78c068b7a4e8609615a4e6790f0a446b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "  T1.12 parent: 50 runs, 38181 transitions, 101 s",
+        "  T1.17 parent: 150 runs, 34426 transitions, 128 s",
+        "  T1.16 parent: 150 runs, 34426 transitions, 128 s",
+        "  T1.16 parent: {\"verdict\": \"open\", \"complete\": false, \"runs\": 150, \"transitions\": 34426, \"outside\": [], \"firstStop\": \"150 runs made and a further order still asked for\", \"stopped\": \"150 runs made and a further order still asked for\", \"harnessFailure\": null}",
+        "  T1.17 parent: 200 runs, 46096 transitions, 167 s",
+        "  T1.12 parent: 100 runs, 75781 transitions, 194 s",
+        "  T1.17 parent: 250 runs, 57796 transitions, 206 s",
+        "  T1.17 parent: 300 runs, 69480 transitions, 245 s",
+        "  T1.17 parent: {\"verdict\": \"refuted\", \"complete\": false, \"runs\": 300, \"transitions\": 69480, \"outside\": [\"created=0 idle=0 fifo=[] | returned,returned\"], \"firstStop\": \"300 runs made and a further order still asked for\", \"stopped\": \"300 runs made and a further order still asked for\", \"harnessFailure\"",
+        "  T1.12 parent: 150 runs, 113373 transitions, 282 s",
+        "  T1.12 parent: 200 runs, 150941 transitions, 365 s",
+        "  T1.12 parent: 250 runs, 188539 transitions, 448 s",
+        "  T1.12 parent: 300 runs, 226121 transitions, 533 s",
+        "  T1.12 parent: 350 runs, 263713 transitions, 619 s",
+        "  T1.12 parent: 400 runs, 300097 transitions, 702 s",
+        "  T1.12 parent: 450 runs, 337204 transitions, 784 s",
+        "  T1.12 parent: {\"verdict\": \"refuted\", \"complete\": false, \"runs\": 450, \"transitions\": 337204, \"outside\": [\"created=2 idle=2 fifo=[B,A] | returned,returned\"], \"firstStop\": \"450 runs made and a further order still asked for\", \"stopped\": \"450 runs made and a further order still asked for\", \"harnessFail",
+        "{",
+        " \"job\": \"20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f\",",
+        " \"rows\": 38,",
+        " \"measurement\": {",
+        "  \"schema\": \"project-measurement/v1\",",
+        "  \"key\": \"0c7b1aa7e26747db2975638ddb539c0388d0f3ba3dbbade0cd2eb4b38b979741\",",
+        "  \"fields\": {",
+        "   \"plan\": \"89d8c416f3f9a4e38c1fc5a51b9bf108e598bfb6440c204a30a38ebf53dd4f87\",",
+        "   \"handoff\": \"47ccb257475e7d697c5bb461e72d024e3457587f89f17ab1c7d5658c6dc1a034\",",
+        "   \"jdk\": \"f642a1d96f0205454e4a3b7e54d29c411cafba122776421056f082b22b9e27ee\",",
+        "   \"orderedClasspaths\": \"f8ce867189c116a3bbb71a54726606d8a7e54844bc35895ec398c74d6d9d77c1\",",
+        "   \"caller\": \"f1a4a7ae0c05f4ab55f192251e7482fd2bf7bdf1a2211f1d54dd3ecd087e87d0\",",
+        "   \"inputs\": \"c78abbd4f0a3a465f57c9249367c09e49a9861275b12e2757869322fd573534c\",",
+        "   \"runtime\": \"314d3c6fdc325392f3f992f532d803ad316706a42625d69e0920865c0ce8a8e1\",",
+        "   \"classOrigins\": \"6c9da10ae9aa9ffddf6e36923dbe68eb56b106a57f881e9eeb51e513a0370f99\",",
+        "   \"measurement\": \"9b5ce2d0089884d182d0131def209a50828e0bd1bb5381535c3f6f593c46cd44\"",
+        "  },",
+        "  \"records\": {",
+        "   \"observations.json\": \"75450eada52b4d1dc39d651f8a8169c6b02b0ae3d42d6f69d6ff55f722a12a5e\",",
+        "   \"runtime.json\": \"f3eaa1c9046445c0e7fec81fcd8df268983f67e109e5c90d514f1a949c841f67\"",
+        "  }",
+        " }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/execution.json",
+      "change": "added",
+      "bytes": 15475,
+      "sha256": "58becf1c8d4930257de8df14489dbf49875d68b5fa277afd3c91d779f8bed286",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/observations.json",
+      "change": "added",
+      "bytes": 8728,
+      "sha256": "75450eada52b4d1dc39d651f8a8169c6b02b0ae3d42d6f69d6ff55f722a12a5e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/runtime.json",
+      "change": "added",
+      "bytes": 1665,
+      "sha256": "f3eaa1c9046445c0e7fec81fcd8df268983f67e109e5c90d514f1a949c841f67",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/fix/check.json",
+      "change": "added",
+      "bytes": 1525,
+      "sha256": "91b39662dca3259668889d92f297e1b35e0c2d3cf9abb04418508c8f524d06c8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/fix/classpath.json",
+      "change": "added",
+      "bytes": 1594,
+      "sha256": "70c7114750b1157c8d1df8b68cd65d6ac81d696316900fd8e95fe45d2f677831",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/fix/receipt.json",
+      "change": "added",
+      "bytes": 31530,
+      "sha256": "11e85008fedc6177202d89c1701f65c913986bde5e3c7c3feea8773b560fc299",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 64452,
+      "sha256": "a2c40d1b22195a0deff778be64d04f9a3d37bce4f934c0315b483bacf91e72b6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/parent/check.json",
+      "change": "added",
+      "bytes": 5821,
+      "sha256": "aa5215e966b5c4fdf0cc2c64d6cb9d143eb2c32b6d37ea55a3ee2c623d332937",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/parent/classpath.json",
+      "change": "added",
+      "bytes": 1597,
+      "sha256": "a26c6586d5b81b3b3cb75045d63a70cc4cb22b45b35a766df530593699b1be5c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/parent/receipt.json",
+      "change": "added",
+      "bytes": 58233,
+      "sha256": "881e536a3a3ccf5922bf824c6c8b438dc3eda97104962d49ffd765ce0a3e73ea",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 3622362,
+      "sha256": "7c61f2abd68304def8ad5db402020e5ee56d465a89d24a909dc7f9a1c2dc36ed",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/parent/witness.txt",
+      "change": "added",
+      "bytes": 50546,
+      "sha256": "84b3647c6e4fe2994520396f1bd66c604a1e913b32b9ee85e32ac3e7454cbcc0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/fix/check.json",
+      "change": "added",
+      "bytes": 1225,
+      "sha256": "e6bedb166f9bfbf73a45d5d0e6b9f3604331e176d7c3944682acf430e8e12b10",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/fix/classpath.json",
+      "change": "added",
+      "bytes": 1596,
+      "sha256": "f0628c8a3cf07211c7b8ab993bd58c4254be0510fcad4726b905bc223026f160",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/fix/receipt.json",
+      "change": "added",
+      "bytes": 4268,
+      "sha256": "15ffea68aae1f0a966ec798a765c638df8c69b4e917f50201e176afe24d9ce97",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 4361,
+      "sha256": "e78a365867e1ec80eec15fe700d40026a23bc155e0cfb05f14c570f37576cd3a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/parent/check.json",
+      "change": "added",
+      "bytes": 2991,
+      "sha256": "51a1fa226a5fbaad8310220134b7bbc90c5c7f4913f1048a9d7cf15f1f891367",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/parent/classpath.json",
+      "change": "added",
+      "bytes": 1599,
+      "sha256": "5415e29e154ef53d33f44ef3cd1c73763569c68b4d442fdf14e20747661141fc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/parent/receipt.json",
+      "change": "added",
+      "bytes": 4192,
+      "sha256": "da0c7a5595dc96280769396ca37a1bd9d9f6a09604d1192c65751062e6633f21",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 281762,
+      "sha256": "0865968e452ed285b2fd5e38a1f0c857417930011cb828fc09522b6dd7b210bc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/fix/check.json",
+      "change": "added",
+      "bytes": 1268,
+      "sha256": "ab90714da39b4d6a2c34d0e131ee3ca26c8d125db9e8703a8e56d8b71c0bf14d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/fix/classpath.json",
+      "change": "added",
+      "bytes": 1596,
+      "sha256": "5c65a7dd2c6bf2300ad20d46aec7d7eeeeb91ebda84121029455d1790a0c5558",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/fix/receipt.json",
+      "change": "added",
+      "bytes": 23567,
+      "sha256": "a4c07e6460693d49e0b8c090b125ba2e076959ac4c54168e04c12e06f29f2525",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 97146,
+      "sha256": "a836e8afe85a6c4647cb5f03ee283a130597595fb5c37ebcb360df4f18d4d6c4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/parent/check.json",
+      "change": "added",
+      "bytes": 3662,
+      "sha256": "c004423d98f06b2f9557d8c0eb86aad44866d3c64eafa78a2faa1dc1fce4397b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/parent/classpath.json",
+      "change": "added",
+      "bytes": 1599,
+      "sha256": "ba0eb4ee867af2a86a02089e0bd3f68670ee6eff9a5ebdbf46a09b89b7065ebb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/parent/receipt.json",
+      "change": "added",
+      "bytes": 4192,
+      "sha256": "ec7d0b77b4c6372875407caea1f85d45174cc93dd368c4e07bd4131108487584",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 572563,
+      "sha256": "91aa68dda920cf779df10a701c18b86985895a7422e38115256a2da9e16f469a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/parent/witness.txt",
+      "change": "added",
+      "bytes": 5601,
+      "sha256": "fa2845dfc3e6b2f48bd647518c07e5cb3b8b72a4d83e76924933b6555e6c6671",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover-summary.json",
+      "change": "added",
+      "bytes": 18534,
+      "sha256": "660e2dfb12900a3300041bc50d73fbe3fe07fb9635405b76b405f550d172f7a4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-15T05:24:53+00:00",
+    "applied": [
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/execution.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/observations.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/runtime.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/fix/check.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/fix/classpath.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/fix/receipt.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/fix/runs.jsonl.gz",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/parent/check.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/parent/classpath.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/parent/receipt.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/parent/runs.jsonl.gz",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.12/parent/witness.txt",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/fix/check.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/fix/classpath.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/fix/receipt.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/fix/runs.jsonl.gz",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/parent/check.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/parent/classpath.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/parent/receipt.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.16/parent/runs.jsonl.gz",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/fix/check.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/fix/classpath.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/fix/receipt.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/fix/runs.jsonl.gz",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/parent/check.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/parent/classpath.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/parent/receipt.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/parent/runs.jsonl.gz",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover/T1.17/parent/witness.txt",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/schedule-cover-summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "a776db282b196280f936a9aa0a488cfece09a139c6612c9299eead28461095e9",
+    "disk": {
+      "resultBytes": 360448,
+      "retainedBytes": 3752169472
+    }
+  },
+  "attempt": {
+    "id": "20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f.001.defc8f",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/001-defc8f",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+      "view": "/srv/in-the-loop/proof-data/work/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f.001.defc8f/readiness/26fb5522f53f51b6",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f.001.defc8f/readiness/26fb5522f53f51b6/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f.001.defc8f/readiness/26fb5522f53f51b6/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f/20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f.001.defc8f/readiness/26fb5522f53f51b6/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "2f7138a3efb98317dfe7f67d9a5a485d05334c435777e608ec65089c60c7de63",
+      "receiptAt": "2026-12-07T17:56:28+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-pool.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 21.7,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 30
+      },
+      "producer": "20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f.001.defc8f"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 561.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 1116.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 21.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1092.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2903.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 1092.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-15T05:02:38+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-15T05:05:31+00:00",
+      "admittedAt": "2026-12-15T05:05:33+00:00",
+      "startedAt": "2026-12-15T05:05:33+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 175.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T052409Z-3968226178cb0820",
+      "outputs": "20261215T052409Z-50490523bbc645f0",
+      "diff": "20261215T052409Z-547160ecbd298778"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-045612-14b-transfer-10-sche-t1-commons-pool-1d4dd80f.001.defc8f",
+    "generation": "de298e82271e6f6c5b7b77fcc7a63f01",
+    "access": "ordinary",
+    "review": {
+      "members": 115,
+      "bytes": 7436074,
+      "allocation": "b5eae675bf8020d8468eaa49641c8982",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 231747997696,
+    "peakBytes": 3919515648,
+    "endBytes": 3752132608,
+    "retainedBytes": 3752136704,
+    "samples": 64,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3919495168,
+        "bytes": 3752112128,
+        "inodes": 146743
+      }
+    }
+  }
+}

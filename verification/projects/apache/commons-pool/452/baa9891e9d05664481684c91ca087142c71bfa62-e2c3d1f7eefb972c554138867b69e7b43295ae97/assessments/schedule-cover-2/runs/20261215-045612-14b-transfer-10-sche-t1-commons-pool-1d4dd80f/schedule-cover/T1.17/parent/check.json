@@ -1,0 +1,154 @@
+{
+  "schema": "pool-452-schedule-check/v2",
+  "assessorVersion": 3,
+  "claim": "T1.17",
+  "side": "parent",
+  "allowed": [
+    "created=2 idle=2 fifo=[first,second]"
+  ],
+  "verdict": "refuted",
+  "predicted": "refuted",
+  "complete": false,
+  "runs": 300,
+  "transitions": 69480,
+  "instructions": 200525,
+  "longestRun": 278,
+  "terminals": [
+    {
+      "terminal": "created=0 idle=0 fifo=[] | returned,returned",
+      "kind": "complete",
+      "runs": 300,
+      "first": 0
+    }
+  ],
+  "outside": [
+    "created=0 idle=0 fifo=[] | returned,returned"
+  ],
+  "firstStop": "300 runs made and a further order still asked for",
+  "stopped": "300 runs made and a further order still asked for",
+  "refusal": null,
+  "runLimit": 300,
+  "raceObligations": null,
+  "ranWhole": {},
+  "clockReads": 0,
+  "replaysInReceipt": [
+    {
+      "terminal": "created=0 idle=0 fifo=[] | returned,returned",
+      "of": 0,
+      "repeated": true
+    }
+  ],
+  "recordsBytes": 572563,
+  "controllerSha256": "72db6d3f9b140e8228859ccb94dbb820e5187e6f6195d5ed20e35425b0b01206",
+  "mainSha256": "85b5c2c17f29b21a27dbc02e8b8371b974b102a5ad3ea2186f67900b2dfe63ff",
+  "explorerSha256": "29f26979fa8d9783ba527f52d642c9b45e40ccec8121728dfc5f8ac8415fc2ec",
+  "scenarioSha256": "c1784fa5f749ab758a5e8c442a696ada408db935b92e67bf6e5f230404f681a1",
+  "scenarioLines": 127,
+  "explorerSeconds": 244.7,
+  "additionalCheck": {
+    "allowed": [
+      "created=0 idle=0 fifo=[]"
+    ],
+    "expected": "established",
+    "verdict": "open",
+    "complete": false,
+    "outside": [],
+    "raceObligations": null
+  },
+  "outsideWitnesses": [
+    {
+      "terminal": "created=0 idle=0 fifo=[] | returned,returned",
+      "firstRun": 0,
+      "runsReachingIt": 300,
+      "transitions": 128,
+      "poolTransitionsInWitness": 46,
+      "scheduleSha256": "a298737bcbb86e5e8be62d459c779e1c67932cddc60ddc595b26f1284dc1ffa8",
+      "replayedByTheExplorationItself": true,
+      "replaySameInstructions": true
+    }
+  ],
+  "searchProgress": {
+    "firstLevelRequestsOfRun0": [
+      {
+        "position": 26,
+        "actor": 1
+      },
+      {
+        "position": 29,
+        "actor": 1
+      },
+      {
+        "position": 41,
+        "actor": 1
+      },
+      {
+        "position": 44,
+        "actor": 1
+      },
+      {
+        "position": 48,
+        "actor": 1
+      },
+      {
+        "position": 51,
+        "actor": 1
+      },
+      {
+        "position": 54,
+        "actor": 1
+      }
+    ],
+    "runsByFirstDivergenceFromRun0": {
+      "26": {
+        "runs": 1,
+        "firstRun": 1,
+        "observations": {
+          "created=0 idle=0 fifo=[] | returned,returned": 1
+        }
+      },
+      "29": {
+        "runs": 1,
+        "firstRun": 2,
+        "observations": {
+          "created=0 idle=0 fifo=[] | returned,returned": 1
+        }
+      },
+      "41": {
+        "runs": 1,
+        "firstRun": 3,
+        "observations": {
+          "created=0 idle=0 fifo=[] | returned,returned": 1
+        }
+      },
+      "44": {
+        "runs": 1,
+        "firstRun": 4,
+        "observations": {
+          "created=0 idle=0 fifo=[] | returned,returned": 1
+        }
+      },
+      "48": {
+        "runs": 1,
+        "firstRun": 5,
+        "observations": {
+          "created=0 idle=0 fifo=[] | returned,returned": 1
+        }
+      },
+      "51": {
+        "runs": 292,
+        "firstRun": 6,
+        "observations": {
+          "created=0 idle=0 fifo=[] | returned,returned": 292
+        }
+      },
+      "54": {
+        "runs": 2,
+        "firstRun": 7,
+        "observations": {
+          "created=0 idle=0 fifo=[] | returned,returned": 2
+        }
+      }
+    }
+  },
+  "wallSeconds": 246.2
+}
