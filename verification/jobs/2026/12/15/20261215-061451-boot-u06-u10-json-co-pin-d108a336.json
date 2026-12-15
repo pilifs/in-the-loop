@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-061451-boot-u06-u10-json-co-pin-d108a336",
+  "title": "Pin the inputs of the setup boot-u06-u10-json-conversion",
+  "description": "The pin job of the setup request verification/setups/boot-u06-u10-json-conversion/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "boot-u06-u10-json-conversion"
+    ],
+    "proof-producer": [
+      "prep-boot-u06-u10-json-conversion-9a885ba00aa1"
+    ],
+    "proof-family": [
+      "boot-u06-u10-json-conversion"
+    ],
+    "early-setup": [
+      "9a885ba00aa14af796d29a9aedd22b50"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "boot-u06-u10-json-conversion-pin",
+    "row": "pin",
+    "work": "d108a336d13ced28d55773ab0425474df86db5588de4c5a5e792c10c2f44062c"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u06-u10-json-conversion.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "run": "prep-boot-u06-u10-json-conversion-9a885ba00aa1",
+    "phase": "setup",
+    "at": "2026-12-15T06:14:51+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/boot-u06-u10-json-conversion/request.json --run --out verification/setups/boot-u06-u10-json-conversion/pins.json --inputs b07a7c334185945787f44b645a750200d8b77a4efc77efbaf40f356f7da1c1a0"
+    }
+  ],
+  "outputs": [
+    "verification/setups/boot-u06-u10-json-conversion/pins.json",
+    "verification/setups/boot-u06-u10-json-conversion/pin-snapshots/b07a7c334185945787f44b645a750200d8b77a4efc77efbaf40f356f7da1c1a0"
+  ],
+  "format": 9
+}
