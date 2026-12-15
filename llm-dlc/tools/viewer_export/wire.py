@@ -691,9 +691,16 @@ class SchemaValidator:
             errors.append(str(exc))
             return errors
         if not is_deleted:
-            errors.extend(
-                self.check_element(row_type, envelope["data"], forbid_dev_only=forbid_dev_only)
-            )
+            data = envelope["data"]
+            errors.extend(self.check_element(row_type, data, forbid_dev_only=forbid_dev_only))
+            if not errors and row_type == "live-state" and "activity" in data:
+                from . import activity
+                neutral = activity.state(envelope["at"], [])
+                if (envelope["source"]["sha"] is not None
+                        or format_protocol_ts(neutral["asOf"]) != envelope["at"]
+                        or data["activity"]["asOf"] != neutral["asOf"]
+                        or data != {**neutral, "activity": data["activity"]}):
+                    errors.append("activity requires a pooled roster and minute with no source identity")
         return errors
 
     def strip_dev_only(self, row_type: str, data: Any) -> Any:
