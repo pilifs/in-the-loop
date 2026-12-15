@@ -7617,6 +7617,14 @@
       "summary": "Run setup.py released as a storage producer service (VF-133)",
       "body": "Recognize generated setup.py released steps in pipeline.storage_service_step so routed runners invoke the runner-installed producer with validated arguments and host mirror access instead of failing in an empty HOME sandbox (VF-133). Remove the duplicate post-step producer setup block in run_steps, enforce storage.Router.declared_read on mirrors, keys, local release archives and their .sha1/.asc sidecars in setup.released, and document released-input steps alongside pin and resolution in ARCHITECTURE.md and jobs/storage.md. Verified: jobs/test_setup.py, jobs/test_storage.py, jobs/test_formats.py, jobs/test_view.py, verification/test_pipeline.py, llm-dlc/tools/test_architecture.py (all passing), and test_costs.py lint.",
       "log_sha256": "5d6e95f7b1bb64c45f7de7cf881bed4c94889a77f7015ccbee4f63225fd04d5e"
+    },
+    {
+      "change_id": "ktyuszwosvstkvtklropstwuwyozotoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "5d6e95f7b1bb64c45f7de7cf881bed4c94889a77f7015ccbee4f63225fd04d5e"
     }
   ],
   "logs": {

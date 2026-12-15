@@ -12,34 +12,37 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T06:41:30Z",
-  "duration_seconds": 4918,
+  "ended": "2026-12-15T06:44:25Z",
+  "duration_seconds": 5093,
   "stats": {
     "turns": 4,
-    "api_calls": 129,
-    "tool_calls": 264,
+    "api_calls": 134,
+    "tool_calls": 276,
     "tool_errors": 9,
     "compactions": 1,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 1760540,
-      "output_tokens": 121618,
-      "cache_read_input_tokens": 28318519,
+      "input_tokens": 1777825,
+      "output_tokens": 129877,
+      "cache_read_input_tokens": 30018667,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 132,
-    "Bash": 87,
+    "Read": 136,
+    "Bash": 88,
     "manage_task": 31,
-    "Edit": 9,
-    "update_steps": 3,
+    "Edit": 15,
+    "update_steps": 4,
     "AskUserQuestion": 1,
     "Write": 1
   },
   "files_touched": [
     "ARCHITECTURE.md",
+    "jobs/case_task.py",
     "jobs/pipeline.py",
+    "jobs/readiness.py",
+    "jobs/replay_storage.py",
     "jobs/setup.py",
     "jobs/storage.md",
     "jobs/test_setup.py",
@@ -63,24 +66,24 @@
     {
       "index": 1,
       "started": "2026-12-15T06:03:41Z",
-      "ended": "2026-12-15T06:41:30Z",
+      "ended": "2026-12-15T06:44:25Z",
       "turns": 2,
-      "api_calls": 97,
+      "api_calls": 102,
       "usage": {
-        "input_tokens": 740007,
-        "output_tokens": 52170,
-        "cache_read_input_tokens": 18421532,
+        "input_tokens": 757292,
+        "output_tokens": 60429,
+        "cache_read_input_tokens": 20121680,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 335806
+      "peak_context_tokens": 351037
     }
   ],
   "log": {
-    "sha256": "b53228e0b4e04e48b1873b60244d709e3f49d03bf759dbf12168caabca50f8cf",
-    "bytes": 2332238,
-    "lines": 407,
+    "sha256": "df90556419a7b07bf9c0f92d5747e2f1896f40c7d98d93ad55153f5381354882",
+    "bytes": 2371919,
+    "lines": 426,
     "gzip_bytes": null,
-    "cutId": "ef8e41cfb7d4c7cd7be8ee61c433423d162fe36492b3a5bf652bee43a51008eb",
+    "cutId": "1117ca82c15ad1d087fd8f1d5fb2bbfb4dc991111be8b0d580fc196e2901fa27",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -173,6 +176,14 @@
       "summary": "Run setup.py released as a storage producer service (VF-133)",
       "body": "Recognize generated setup.py released steps in pipeline.storage_service_step so routed runners invoke the runner-installed producer with validated arguments and host mirror access instead of failing in an empty HOME sandbox (VF-133). Remove the duplicate post-step producer setup block in run_steps, enforce storage.Router.declared_read on mirrors, keys, local release archives and their .sha1/.asc sidecars in setup.released, and document released-input steps alongside pin and resolution in ARCHITECTURE.md and jobs/storage.md. Verified: jobs/test_setup.py, jobs/test_storage.py, jobs/test_formats.py, jobs/test_view.py, verification/test_pipeline.py, llm-dlc/tools/test_architecture.py (all passing), and test_costs.py lint.",
       "log_sha256": "b53228e0b4e04e48b1873b60244d709e3f49d03bf759dbf12168caabca50f8cf"
+    },
+    {
+      "change_id": "ktyuszwosvstkvtklropstwuwyozotoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "df90556419a7b07bf9c0f92d5747e2f1896f40c7d98d93ad55153f5381354882"
     }
   ],
   "logs": {
@@ -218,6 +229,15 @@
       "lines": 407,
       "gzip_bytes": null,
       "cutId": "ef8e41cfb7d4c7cd7be8ee61c433423d162fe36492b3a5bf652bee43a51008eb",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "df90556419a7b07bf9c0f92d5747e2f1896f40c7d98d93ad55153f5381354882": {
+      "url": null,
+      "bytes": 2371919,
+      "lines": 426,
+      "gzip_bytes": null,
+      "cutId": "1117ca82c15ad1d087fd8f1d5fb2bbfb4dc991111be8b0d580fc196e2901fa27",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }
