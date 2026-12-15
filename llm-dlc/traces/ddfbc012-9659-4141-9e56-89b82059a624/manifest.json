@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T07:51:10Z",
-  "duration_seconds": 9098,
+  "ended": "2026-12-15T07:52:13Z",
+  "duration_seconds": 9161,
   "stats": {
     "turns": 6,
-    "api_calls": 347,
-    "tool_calls": 600,
+    "api_calls": 349,
+    "tool_calls": 605,
     "tool_errors": 15,
     "compactions": 2,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 2992523,
-      "output_tokens": 307825,
-      "cache_read_input_tokens": 95029563,
+      "input_tokens": 2999685,
+      "output_tokens": 312112,
+      "cache_read_input_tokens": 95875645,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 250,
-    "Bash": 197,
-    "Edit": 77,
+    "Bash": 199,
+    "Edit": 79,
     "manage_task": 55,
-    "update_steps": 16,
+    "update_steps": 17,
     "Write": 3,
     "AskUserQuestion": 2
   },
@@ -101,24 +101,24 @@
     {
       "index": 2,
       "started": "2026-12-15T07:08:17Z",
-      "ended": "2026-12-15T07:51:10Z",
+      "ended": "2026-12-15T07:52:13Z",
       "turns": 1,
-      "api_calls": 135,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 810970,
-        "output_tokens": 129269,
-        "cache_read_input_tokens": 31878408,
+        "input_tokens": 818132,
+        "output_tokens": 133556,
+        "cache_read_input_tokens": 32724490,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 421555
+      "peak_context_tokens": 428716
     }
   ],
   "log": {
-    "sha256": "e97b6102ee3d55b21f514cabd9b77a96bf680fa4ca1c96504b8747f18ff3ec56",
-    "bytes": 4007854,
-    "lines": 1005,
+    "sha256": "f13cb948eaff7c8f9167f1b4881e2590e8e3ef20e9876c526f1277a3d7160296",
+    "bytes": 4021921,
+    "lines": 1011,
     "gzip_bytes": null,
-    "cutId": "c69ac02c324c13b423686184f2f779b8a5579e9c098fbc3269c2ce05cbe228c3",
+    "cutId": "6729aa9545ef66d292c13f591b53e21384155243845a20da32cb19ecc3e89993",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -363,6 +363,14 @@
       "summary": "Add maven-distribution .sha1/Apache Archive .sha512 pinning and explicit tool checksumUrl (Slice 3.2)",
       "body": "Support an optional explicit checksumUrl field on setup tools (validated in setup.problems and fetched inside pin_tool under the machine's source rules, accepting sha512, sha256, or sha1 verified against the distribution bytes). Extend maven-distribution pinning to try the official Apache Archive .sha512 when archive.apache.org is listed in fetch_allow and fall back to Maven Central's .sha1 verification (pinning the resulting sha256) so Maven wrappers never require out-of-pipeline fetches. Verified with jobs/test_setup.py (37 tests) and test_costs.py lint.",
       "log_sha256": "e97b6102ee3d55b21f514cabd9b77a96bf680fa4ca1c96504b8747f18ff3ec56"
+    },
+    {
+      "change_id": "skkprqlqlkysozoutpvwnutozytnrrkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261215-072902-resolve-57f13aca999c-u14-build-the-jars: passed: 1 passed step(s) in 16m45s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.",
+      "log_sha256": "f13cb948eaff7c8f9167f1b4881e2590e8e3ef20e9876c526f1277a3d7160296"
     }
   ],
   "logs": {
@@ -570,6 +578,15 @@
       "lines": 1005,
       "gzip_bytes": null,
       "cutId": "c69ac02c324c13b423686184f2f779b8a5579e9c098fbc3269c2ce05cbe228c3",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "f13cb948eaff7c8f9167f1b4881e2590e8e3ef20e9876c526f1277a3d7160296": {
+      "url": null,
+      "bytes": 4021921,
+      "lines": 1011,
+      "gzip_bytes": null,
+      "cutId": "6729aa9545ef66d292c13f591b53e21384155243845a20da32cb19ecc3e89993",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }
