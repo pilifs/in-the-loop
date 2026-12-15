@@ -12,19 +12,19 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-15T07:46:46Z",
-  "duration_seconds": 463777,
+  "ended": "2026-12-15T07:53:33Z",
+  "duration_seconds": 464184,
   "stats": {
-    "turns": 30,
-    "api_calls": 1041,
+    "turns": 31,
+    "api_calls": 1042,
     "tool_calls": 2047,
     "tool_errors": 120,
     "compactions": 9,
     "peak_context_tokens": 511158,
     "usage": {
-      "input_tokens": 8832173,
-      "output_tokens": 1186266,
-      "cache_read_input_tokens": 299185650,
+      "input_tokens": 8836099,
+      "output_tokens": 1186526,
+      "cache_read_input_tokens": 299514231,
       "cache_creation_input_tokens": 0
     }
   },
@@ -342,24 +342,24 @@
     {
       "index": 9,
       "started": "2026-12-15T07:09:19Z",
-      "ended": "2026-12-15T07:46:46Z",
-      "turns": 1,
-      "api_calls": 63,
+      "ended": "2026-12-15T07:53:33Z",
+      "turns": 2,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 697816,
-        "output_tokens": 79494,
-        "cache_read_input_tokens": 14084496,
+        "input_tokens": 701742,
+        "output_tokens": 79754,
+        "cache_read_input_tokens": 14413077,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 330630
+      "peak_context_tokens": 332507
     }
   ],
   "log": {
-    "sha256": "7b23378ae1440247a0d225e03e40fc1a3caa682d1e0d0be8e413cbbaadd11169",
-    "bytes": 12834801,
-    "lines": 3278,
+    "sha256": "16a2b1412db26a9f3913cc62f051eb061795ac7e5f39fd195e871fcdcdcff9ec",
+    "bytes": 12836000,
+    "lines": 3280,
     "gzip_bytes": null,
-    "cutId": "989d25323661517c54da451fea95b63a46a14b70099003e92cedf0ae75b05ea9",
+    "cutId": "dd4c419cc3f63dd868d686ef1413f0b95e3b08e35da0ae3d6d227566ce6800e1",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -1643,6 +1643,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261215-072902-resolve-57f13aca999c-u14-build-the-jars: passed: 1 passed step(s) in 16m45s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.",
       "log_sha256": "7b23378ae1440247a0d225e03e40fc1a3caa682d1e0d0be8e413cbbaadd11169"
+    },
+    {
+      "change_id": "ouzystkppmxvuszmvwuplmrotrkzsyxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Detect and unshallow shallow mirrors in setup.py and fix Gradle rebuild error text (Slice 3.3)",
+      "body": "Add setup.is_shallow() using git rev-parse --is-shallow-repository during obtain, track, and pin: automatically unshallow shallow mirrors within allowed sources when source.url is present (recording how='unshallowed'), or emit a dedicated shallow-clone blocker when history past the shallow boundary is missing. Fix pin's rebuild diagnostic to name gradle.properties for Gradle rebuilds instead of 'its root POM'. Verified with jobs/test_setup.py (38 tests) and test_costs.py lint.",
+      "log_sha256": "16a2b1412db26a9f3913cc62f051eb061795ac7e5f39fd195e871fcdcdcff9ec"
     }
   ],
   "logs": {
@@ -2333,6 +2341,15 @@
       "lines": 3278,
       "gzip_bytes": null,
       "cutId": "989d25323661517c54da451fea95b63a46a14b70099003e92cedf0ae75b05ea9",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "16a2b1412db26a9f3913cc62f051eb061795ac7e5f39fd195e871fcdcdcff9ec": {
+      "url": null,
+      "bytes": 12836000,
+      "lines": 3280,
+      "gzip_bytes": null,
+      "cutId": "dd4c419cc3f63dd868d686ef1413f0b95e3b08e35da0ae3d6d227566ce6800e1",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

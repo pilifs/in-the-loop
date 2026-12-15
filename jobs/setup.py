@@ -650,6 +650,14 @@ def in_a_job(what: str) -> None:
                       "(`setup.py pin REQUEST`) and submit it")
 
 
+def is_shallow(mirror: Path) -> bool:
+    """Whether `mirror` is a shallow Git repository missing history beyond its shallow boundary."""
+    if not (mirror / "HEAD").is_file():
+        return False
+    asked = git(mirror, "rev-parse", "--is-shallow-repository", check=False)
+    return asked.returncode == 0 and asked.stdout.decode(errors="replace").strip() == "true"
+
+
 def obtain(source: dict, commits: list[str], problems_: list[str], allow, local) -> dict:
     """Serialize initialization/fetch of one mutable mirror. A complete mirror can be read without a write."""
     if source["mirror"].startswith(storage.VIRTUAL):
@@ -659,7 +667,7 @@ def obtain(source: dict, commits: list[str], problems_: list[str], allow, local)
         with router.project_writer(storage.project_id(source["url"]), "pin"):
             return _obtain(source, commits, problems_, allow, local)
     mirror = storage.host_path(source["mirror"])
-    if (mirror / "HEAD").is_file() and all(git(mirror, "cat-file", "-e", f"{c}^{{tree}}", check=False).returncode == 0 for c in commits):
+    if (mirror / "HEAD").is_file() and not is_shallow(mirror) and all(git(mirror, "cat-file", "-e", f"{c}^{{tree}}", check=False).returncode == 0 for c in commits):
         return _obtain(source, commits, problems_, allow, local)
     import fcntl
     mirror.parent.mkdir(parents=True, exist_ok=True)
@@ -712,9 +720,21 @@ def _obtain(source: dict, commits: list[str], problems_: list[str], allow, local
             return entry
         entry["how"] = "cloned"
     lacking = [c for c in commits if git(mirror, "cat-file", "-e", f"{c}^{{commit}}", check=False).returncode != 0]
+    shallow = is_shallow(mirror)
+    if shallow and source.get("url") and allowed():
+        ran = subprocess.run(["git", *alone, "-C", str(mirror), "fetch", "--quiet", "--unshallow", source["url"]], capture_output=True, env=quiet)
+        if ran.returncode == 0 and not is_shallow(mirror):
+            shallow = False
+            entry["how"] = "unshallowed" if entry["how"] == "held" else entry["how"]
+            lacking = [c for c in commits if git(mirror, "cat-file", "-e", f"{c}^{{commit}}", check=False).returncode != 0]
     if lacking and allowed():
         ran = subprocess.run(["git", *alone, "-C", str(mirror), "fetch", "--quiet", source["url"], *lacking], capture_output=True, env=quiet)
         entry["how"] = "fetched" if ran.returncode == 0 and entry["how"] == "held" else entry["how"]
+        lacking = [c for c in commits if git(mirror, "cat-file", "-e", f"{c}^{{commit}}", check=False).returncode != 0]
+    if shallow:
+        entry["shallow"] = True
+        if lacking:
+            problems_.append(f"source {source['name']}: the mirror {source['mirror']} is a shallow clone and lacks {len(lacking)} requested commit(s) past its shallow boundary")
     return entry
 
 
@@ -1103,8 +1123,12 @@ def track(source: dict, branch: str, problems_: list[str], allow, local) -> str 
         try:
             readiness.authorise(address, allow, local=local)
             with mirror_update(source, mirror):
-                subprocess.run(["git", "-c", "http.followRedirects=false", "-C", str(mirror), "fetch", "--quiet", url, f"+{ref}:{ref}"],
-                               capture_output=True, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+                extra = ["--unshallow"] if is_shallow(mirror) else []
+                ran = subprocess.run(["git", "-c", "http.followRedirects=false", "-C", str(mirror), "fetch", "--quiet", *extra, url, f"+{ref}:{ref}"],
+                                     capture_output=True, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+                if extra and ran.returncode != 0:
+                    subprocess.run(["git", "-c", "http.followRedirects=false", "-C", str(mirror), "fetch", "--quiet", url, f"+{ref}:{ref}"],
+                                   capture_output=True, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
         except readiness.Withheld:
             pass        # read as it is: whether the rule finds a commit there is said by the rule
     at = git(mirror, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", check=False)
@@ -1261,7 +1285,8 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
                     fetched = git(mirror, "rev-list", "--first-parent", "-1", "--before="+spec["at"], head, check=False)
                 commit = fetched.stdout.decode().strip()
                 if fetched.returncode or not SHA.fullmatch(commit):
-                    found.append(f"no commit matches {spec} for {case['case']} {side}")
+                    shallow_note = f" (the mirror {source['mirror']} is a shallow clone)" if is_shallow(mirror) else ""
+                    found.append(f"no commit matches {spec} for {case['case']} {side}{shallow_note}")
                     continue
                 commits.setdefault(commit, []).append({"case":case["case"],"as":side,"from":tag or head, "selector":spec})
         # A case that gives a pull request and no revisions: the mirror's own refs of it, where it has them.
@@ -1309,8 +1334,10 @@ def pin(request: dict, scratch: Path, allow=None, local=None) -> dict:
             build = row.get("tool","maven")
             choice = chosen_revision(mirror, row["branch"], when, row["version"], tool=build, base=row.get("base",""))
             if choice is None:
+                where = "gradle.properties" if build == "gradle" else "its root POM"
+                shallow_note = f" (the mirror {source['mirror']} is a shallow clone and lacks older history)" if is_shallow(mirror) else ""
                 found.append(f"case {case['case']}: no commit of {row['source']} on {row['branch']} at or before {iso_of(when)} (the commit time of the "
-                             f"case's fix) states the version {row['version']} in its root POM"
+                             f"case's fix) states the version {row['version']} in {where}{shallow_note}"
                              + (f"; the branch is at {head[:12]} in the mirror" if head else f"; the mirror has no branch {row['branch']}"))
                 continue
             names_it = {"case": case["case"], "as": f"rebuild:{row['source']}"}

@@ -710,6 +710,34 @@ class WhatThePinJobFinds(Fixture):
         self.assertTrue(any("`checksumUrl`" in p for p in setup.problems(bad)))
 
     @cost("tool")
+    def test_shallow_mirror_is_unshallowed_or_flagged_and_gradle_rebuild_names_gradle_properties(self):
+        # Create a shallow bare mirror with depth=1 (lacking self.parent, which is before self.fix).
+        shallow = self.dir / "shallow.git"
+        self.git("clone", "--quiet", "--bare", "--depth=1", self.upstream.as_uri(), str(shallow))
+        self.assertTrue(setup.is_shallow(shallow))
+        # Without a url, pin flags the shallow mirror blocker explicitly.
+        no_url = self.request()
+        no_url["sources"][0] = {"name": "made-up", "mirror": str(shallow)}
+        blocked = self.pin(no_url)
+        self.assertEqual(blocked["state"], "blocked")
+        self.assertTrue(self.entry(blocked, "source:made-up").get("shallow"))
+        self.assertTrue(any("shallow clone" in p for p in blocked["problems"]), blocked["problems"])
+        # With an allowed url, obtain() automatically unshallows the mirror so self.parent is pinned cleanly.
+        with_url = self.request()
+        with_url["sources"][0] = {"name": "made-up", "mirror": str(shallow), "url": self.upstream.as_uri()}
+        pinned = self.pin(with_url)
+        self.assertEqual(pinned["state"], "pinned", pinned["problems"])
+        self.assertFalse(setup.is_shallow(shallow))
+        self.assertEqual(self.entry(pinned, "source:made-up")["how"], "unshallowed")
+        # A Gradle rebuild whose version is absent reports `gradle.properties`, not `its root POM`.
+        gradle_req = self.request()
+        gradle_req["sources"].append({"name": "dep", "mirror": str(self.mirror)})
+        gradle_req["cases"][0]["rebuild"] = [{"source": "dep", "branch": "main", "version": "9.9.9-SNAPSHOT", "tool": "gradle", "provides": ["org.x"]}]
+        gradle_blocked = self.pin(gradle_req)
+        self.assertEqual(gradle_blocked["state"], "blocked")
+        self.assertTrue(any("gradle.properties" in p and "root POM" not in p for p in gradle_blocked["problems"]), gradle_blocked["problems"])
+
+    @cost("tool")
     def test_a_mirror_is_cloned_from_a_repository_on_loopback_under_the_fetchers_rule_and_refused_from_a_source_not_allowed(self):
         """The online path of a pin: `git clone --mirror`, once, from a source the machine allows. The repository
         on loopback stands for a git host, and counts as outside here, as in the fetcher's own tests."""
