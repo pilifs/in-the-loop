@@ -12,49 +12,52 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-15T04:50:39.577Z",
-  "ended": "2026-12-15T04:57:54.842Z",
-  "duration_seconds": 435,
+  "ended": "2026-12-15T05:02:35.210Z",
+  "duration_seconds": 716,
   "stats": {
     "turns": 1,
-    "api_calls": 78,
-    "tool_calls": 78,
+    "api_calls": 97,
+    "tool_calls": 98,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 235838,
+    "peak_context_tokens": 270360,
     "usage": {
-      "input_tokens": 156,
-      "output_tokens": 36180,
-      "cache_read_input_tokens": 12658204,
-      "cache_creation_input_tokens": 224028
+      "input_tokens": 194,
+      "output_tokens": 53037,
+      "cache_read_input_tokens": 17480816,
+      "cache_creation_input_tokens": 258550
     }
   },
   "tools": {
-    "Bash": 75,
-    "Read": 3
+    "Bash": 94,
+    "Read": 3,
+    "Write": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "llm-dlc/loops/proof-backlog-stages-2-3-setup.md"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-15T04:50:39.577Z",
-      "ended": "2026-12-15T04:57:54.842Z",
+      "ended": "2026-12-15T05:02:35.210Z",
       "turns": 1,
-      "api_calls": 78,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 156,
-        "output_tokens": 36180,
-        "cache_read_input_tokens": 12658204,
-        "cache_creation_input_tokens": 224028
+        "input_tokens": 194,
+        "output_tokens": 53037,
+        "cache_read_input_tokens": 17480816,
+        "cache_creation_input_tokens": 258550
       },
-      "peak_context_tokens": 235838
+      "peak_context_tokens": 270360
     }
   ],
   "log": {
-    "sha256": "6f52d0c6b298c1559d5308d19e48da6c83252ae23554b8f509974ebda2f14141",
-    "bytes": 610187,
-    "lines": 291,
+    "sha256": "9b3e1d631f0a47048bc2cb946259f4cd535a6b2843ab0bda83d2f88be0e6ee97",
+    "bytes": 730116,
+    "lines": 363,
     "gzip_bytes": null,
-    "cutId": "88e83612edc5a1acd05918b32b021c654108ec25eaebee3150a70ecae05460b6",
+    "cutId": "2416620af5b2023a8c56e87a36fd245714f71adeacb6a3e23aa4b590334c6e00",
     "generation": 1,
     "stream": "ab8f60ab-1f88-41b9-86b0-9e5bc360bc96"
   },
@@ -67,6 +70,14 @@
       "summary": "Ask the setup of proof-backlog-stages-2-3 to re-verify the ten project positions' original receipts (verification pending)",
       "body": "One setup request for briefs/accepted/proof-backlog-stages-2-3.md at verification/setups/proof-backlog-stages-2-3/request.json. It prepares nothing new: it carries the ten project positions (R01 jackson-core #1698, R02 jackson-core #1772, S01-S03 and S08-S10 from java-pr-fast-follow, S11 Agrona #385, S12 Spring Boot #52557) with their original sources, tools, tasks and per-case resolution order copied verbatim from the five original requests, and binds each of their 14 readiness receipts through reuseReceipts, so the input lock and setup record re-check them by pin, tool identity, operation and original job. A local simulation against the original locks verified all 14 rows before submission; each original operation also recomputes to its receipt key from its own request and lock.\n\nPin job 20261215-053000-proof-backlog-stages-pin-4baad879 (batch proof-backlog-stages-2-3-pin) re-pins the revisions, the rebuilt jackson-bom choices and the tool trees.",
       "log_sha256": "6f52d0c6b298c1559d5308d19e48da6c83252ae23554b8f509974ebda2f14141"
+    },
+    {
+      "change_id": "ulpvsuvwlwvkpkvonznknxwlvvokwyrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the setup of proof-backlog-stages-2-3: ten project receipts re-verified, no preparation",
+      "body": "Setup of briefs/accepted/proof-backlog-stages-2-3.md is complete with one pin job (20261215-053000-proof-backlog-stages-pin-4baad879, passed), no preparation jobs and no proof starts. The input lock (38 entries, pinned) re-verifies ten original readiness receipts through reuseReceipts: rebuilt-inputs 6092cf345d1c and dab9ccad2008 for jackson-core #1698 and #1772, and landed-tests at tests-run for commons-lang #1749, #1733, #1718 and #1758, commons-collections #704, commons-io #932, Agrona #385 and Spring Boot #52557. The setup record lists the original job, bundle and test count for each.\n\nFive judgment calls are recorded (J1-J5). The jackson cases' landed-tests and caller-runtime receipts stay with their original handoffs, because setup.py lock verifies the reuse rows in one comprehension and a reused rebuilt-inputs is not yet bound when its dependent rows are checked. That limitation is recorded for later planning; a local simulation that bound the rows in sequence accepted all four. The S04-S07 fixtures from merged-pr-links-r01-r50 match their runtime.json digests and carry a provenance limit: they were built inline on 2026-11-26 and have no receipt. The seven numbered examples keep the target route's own in-job preparation, and the cache and mirror state is recorded. The page llm-dlc/loops/proof-backlog-stages-2-3-setup.md maps all 21 positions to a setup decision and next action, and its Setup record section was written by setup.py record and read back by single_run's notes reader.",
+      "log_sha256": "9b3e1d631f0a47048bc2cb946259f4cd535a6b2843ab0bda83d2f88be0e6ee97"
     }
   ],
   "logs": {
@@ -76,6 +87,15 @@
       "lines": 291,
       "gzip_bytes": null,
       "cutId": "88e83612edc5a1acd05918b32b021c654108ec25eaebee3150a70ecae05460b6",
+      "stream": "ab8f60ab-1f88-41b9-86b0-9e5bc360bc96",
+      "generation": 1
+    },
+    "9b3e1d631f0a47048bc2cb946259f4cd535a6b2843ab0bda83d2f88be0e6ee97": {
+      "url": null,
+      "bytes": 730116,
+      "lines": 363,
+      "gzip_bytes": null,
+      "cutId": "2416620af5b2023a8c56e87a36fd245714f71adeacb6a3e23aa4b590334c6e00",
       "stream": "ab8f60ab-1f88-41b9-86b0-9e5bc360bc96",
       "generation": 1
     }
