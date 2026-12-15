@@ -43828,6 +43828,18 @@ change `xuvnvxzuvzyx` · [log `5f6e41fec992`](https://terminalvalue.net/raw-trac
 
 Extend llm-dlc/tools/prune_workspaces.py (dry-run by default, person-only --delete) with --prefix (e.g. proof-line-), --older-than DAYS, per-workspace and total reclaimable disk-size accounting, --json audit output, and active_queue_owners protection reading llm-dlc/loop-summaries/queue.json so live proof-line-*, early-setup-*, and proving workspaces are never flagged as safe to delete. Verified: llm-dlc/tools/test_prune_workspaces.py (16 tests, 0 failures), and test_costs.py lint.
 
+### Job results · 3 passed
+
+change `xkrmtpxvmwym` · [log `5f6e41fec992`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5f6e41fec992e1d4f015f92e49745ab682698bc9c73073e2b40dc7a13abd5318.jsonl.gz)
+
+Outputs applied for 3 of the 3 job(s); 1 with outputs not applied because they changed since the job's commit. 20261215-060922-boot-u01-u05-archive-u02-landed-tests-c06574e6: passed: 3 passed step(s) in 5m27s, peak 9.0 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-070000-boot-u11-u15-message-pin-00e69ff9: passed: 1 passed step(s) in 3.0s, peak 113.3 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261215-070000-boot-u11-u15-message-pin-2cbcfcaa: passed: 1 passed step(s) in 1.2s, peak 59.8 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 1 output(s). 1 output(s) not applied: changed since the job's commit. Collected by the watcher of the boot-u01-u05-archives-setup run, which keeps the queue while the run is under way.
+
+### Queue the resolution of 5 readiness request(s) (verification pending)
+
+change `tzolzsxzynyn` · [log `5f6e41fec992`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5f6e41fec992e1d4f015f92e49745ab682698bc9c73073e2b40dc7a13abd5318.jsonl.gz)
+
+Jobs: 20261215-072902-resolve-00c368c562c0-u12-build-the-jars, 20261215-072902-resolve-57f13aca999c-u14-build-the-jars, 20261215-072902-resolve-7bcac12b5b18-u13-build-the-jars, 20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars, 20261215-072902-resolve-de1591454b66-u11-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: 00c368c562c0 for 20261215-070000-boot-u11-u15-message-u12-landed-tests-afc90f19; 57f13aca999c for 20261215-070000-boot-u11-u15-message-u14-landed-tests-364bbf28; 7bcac12b5b18 for 20261215-070000-boot-u11-u15-message-u13-landed-tests-23e852f4; b5aeb3f7060c for 20261215-070000-boot-u11-u15-message-u15-landed-tests-676ea49c; de1591454b66 for 20261215-070000-boot-u11-u15-message-u11-landed-tests-488e5866. Admitted by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/5f6e41fec992e1d4f015f92e49745ab682698bc9c73073e2b40dc7a13abd5318.jsonl.gz) has every step in between: reasoning, tool calls and their results.
