@@ -1,0 +1,266 @@
+{
+  "card": "R02",
+  "job": "20261215-093430-backlog-23-stage2-r02-d06ceb6c",
+  "source": "81e63b1395d6c1641a6ba41904b640da04853398",
+  "product": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e",
+  "deploymentSha256": "67816ce5152ffe18963031a2ec9c6f2f7dfad80db5707dbe282f03c9974fb0dc",
+  "sides": {
+    "parent": {
+      "jvm": [
+        false,
+        false
+      ]
+    },
+    "fix": {
+      "jvm": [
+        true,
+        true
+      ],
+      "claim": {
+        "assume": "offset >= 0 && offset <= 1",
+        "assertion": "result",
+        "wall": 0.033,
+        "exit": 0,
+        "status": "exited",
+        "outputSha256": "9772750ac3b77d25e5ba570b7321ca8f4b46318cbf6d50c0d52366ff7dc1329a",
+        "cpuSeconds": 0.0241,
+        "peakRssBytes": 41222144,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "verified",
+        "complete": true,
+        "vacuity": "non-vacuous",
+        "phases": {
+          "seconds": 0.02,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.008,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.012
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "offset >= 0 && offset <= 1",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over offset: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.005,
+            "ended": "verified",
+            "ending": "verified",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.005,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 63,
+              "clauses": 94
+            }
+          },
+          {
+            "checker": "native",
+            "purpose": "probe",
+            "stage": null,
+            "budget_seconds": 59.994,
+            "seconds": 0.003,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.003,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 99,
+              "clauses": 199
+            }
+          }
+        ]
+      },
+      "positive": {
+        "assume": "offset == 0",
+        "assertion": "result",
+        "wall": 0.031,
+        "exit": 0,
+        "status": "exited",
+        "outputSha256": "d9586161ce6b20012dfbd9b1bb919710094d3439dbe48ff871ffbc1ca30c4ecc",
+        "cpuSeconds": 0.0257,
+        "peakRssBytes": 41222144,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "verified",
+        "complete": true,
+        "vacuity": "non-vacuous",
+        "phases": {
+          "seconds": 0.022,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.009,
+          "replay": 0.0,
+          "jvm": 0.0,
+          "other": 0.013
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "offset == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over offset: int in 0.0 s; loops unwound 32 times with unwinding assertions",
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.005,
+            "ended": "verified",
+            "ending": "verified",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.005,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 64,
+              "clauses": 94
+            }
+          },
+          {
+            "checker": "native",
+            "purpose": "probe",
+            "stage": null,
+            "budget_seconds": 59.995,
+            "seconds": 0.004,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.004,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 98,
+              "clauses": 196
+            }
+          }
+        ]
+      },
+      "negative": {
+        "assume": "offset == 0",
+        "assertion": "!result",
+        "wall": 0.102,
+        "exit": 1,
+        "status": "exited",
+        "outputSha256": "34aded54bdce4aa011284a488864d173b441c9457484857372b7871275b3adfb",
+        "cpuSeconds": 0.1048,
+        "peakRssBytes": 41222144,
+        "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+        "verdict": "violation",
+        "complete": false,
+        "vacuity": null,
+        "phases": {
+          "seconds": 0.094,
+          "setup": 0.0,
+          "harness": 0.0,
+          "gaps": 0.0,
+          "contracts": 0.0,
+          "runs": 0.006,
+          "replay": 0.004,
+          "jvm": 0.073,
+          "other": 0.011
+        },
+        "assumptions": [
+          {
+            "kind": "precondition",
+            "text": "offset == 0",
+            "basis": "stated"
+          },
+          {
+            "kind": "initialization",
+            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+            "basis": "engine"
+          }
+        ],
+        "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain offset: int",
+        "runs": [
+          {
+            "checker": "native",
+            "purpose": "proof",
+            "stage": null,
+            "budget_seconds": 60.0,
+            "seconds": 0.006,
+            "ended": "violation",
+            "ending": "counterexample",
+            "phases": {
+              "loading": 0.0,
+              "lowering": 0.0,
+              "symbolic": 0.005,
+              "encoding": 0.0,
+              "solving": 0.0,
+              "trace": 0.0,
+              "other": 0.0
+            },
+            "formula": {
+              "variables": 98,
+              "clauses": 196
+            }
+          }
+        ],
+        "jvmReplay": {
+          "args": [
+            "0"
+          ],
+          "result": true,
+          "reproduced": true
+        }
+      },
+      "controlsPassed": true,
+      "qualified": true
+    }
+  },
+  "entry": "EmptyBuilderRejectsNegativeLength#rejects(I)Z",
+  "caller": {
+    "PublicCaller.class": "494291a6d713369ce04fa91d14683f3b0e41ce262c776eb117bc298f8ab66a92",
+    "EmptyBuilderRejectsNegativeLength.class": "3d667e0474e5c55462c85cb637692f94be6408f6b5c4142a573cc5f61c28682c"
+  },
+  "registration": "4660a440622e297e523d7b6e986d22fd6b271476d33ec1ba7a253debab134311"
+}

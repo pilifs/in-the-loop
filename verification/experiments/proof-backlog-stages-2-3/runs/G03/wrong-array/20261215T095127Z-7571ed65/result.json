@@ -1,0 +1,547 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "1c588e975312de0b",
+    "format": 1,
+    "example": "650",
+    "statement": {
+      "approach": "target",
+      "task": "wrong-array",
+      "kind": "prove",
+      "relation": "calibration",
+      "target": "arrayops.Cells#observe(I)I",
+      "revisions": [
+        "redirected"
+      ],
+      "expected": "refuted",
+      "gaps": "strict",
+      "claim": {
+        "task": "wrong-array",
+        "kind": "prove",
+        "relation": "calibration",
+        "target": "arrayops.Cells#observe(I)I",
+        "file": "claims/cells.json",
+        "sha256": "c6518ef177ca4400ad62bfd6fbb753f0c4f20abc75a328bfe2b4a5b6ed15975e",
+        "property": "reference-array-cells",
+        "claimKind": "property",
+        "statement": "Each of fourteen registered selectors returns the observed reference identities, cell values and exception class in the independent JVM table.",
+        "assume": "code >= 0 && code < 14",
+        "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
+        "throws": [],
+        "nullable": [],
+        "mayAlias": [],
+        "observations": [
+          "result",
+          "exception"
+        ],
+        "assumptions": [],
+        "allowedChange": null,
+        "bounds": {
+          "unwind": 12,
+          "maxArrayLength": 4
+        },
+        "explicitBounds": {
+          "unwind": 12,
+          "maxArrayLength": 4
+        },
+        "defaultBounds": [],
+        "models": [],
+        "plan": null,
+        "contracts": null,
+        "gaps": "strict",
+        "parent": null,
+        "controls": [
+          {
+            "id": "driver",
+            "kind": "driver",
+            "path": "driver/arrayops/ReadCells.java",
+            "sha256": "0ff79b6ed401989e5256339c2326e481527b7b8aeca09a1d71e4e67659960a28"
+          },
+          {
+            "id": "jvm-oracle",
+            "kind": "oracle",
+            "path": "controls/oracle.py",
+            "sha256": "da4136b47488824e60c8158f420630f7ab0a24d8304e5f13cb038fbe9c44751c"
+          },
+          {
+            "id": "wrong-array",
+            "kind": "mutation",
+            "path": "controls/wrong-array.patch",
+            "sha256": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989"
+          }
+        ],
+        "key": "fa78923cc0c3cd6a"
+      }
+    },
+    "scope": {
+      "maxArrayLength": 4
+    },
+    "inputs": {
+      "patch": null,
+      "before": null,
+      "after": null,
+      "dependencies": "pinned in target.dependencies"
+    },
+    "target": {
+      "task": "wrong-array",
+      "sidecar": "0d8fda3e7fb2f9d396320374933cb81556a35e14885884b6932ad10272358d61",
+      "revisions": {
+        "redirected": "d6e67966f443132cf1c178ccf6df123a064476b5"
+      },
+      "dependencies": [
+        {
+          "revision": "redirected",
+          "position": 0,
+          "role": "driver",
+          "sha256": "1076c5acfaa9c5bb58b43c5b53f1cfe20a24508816f71406d31586032722fe87"
+        },
+        {
+          "revision": "redirected",
+          "position": 1,
+          "role": "original",
+          "sha256": "dde1237680117c36bf889167e8f36252b506a573202651ac970b6befff1964a2"
+        }
+      ],
+      "jdks": [
+        "openjdk version \"21.0.13\" 2026-10-20 LTS"
+      ],
+      "files": {
+        "claims/cells.json": "c6518ef177ca4400ad62bfd6fbb753f0c4f20abc75a328bfe2b4a5b6ed15975e",
+        "controls/oracle.py": "da4136b47488824e60c8158f420630f7ab0a24d8304e5f13cb038fbe9c44751c",
+        "controls/wrong-array.patch": "c36ec845893a467d1183e31c612becde97c901d6cdac87815bc33a0fba141989",
+        "driver/arrayops/ReadCells.java": "0ff79b6ed401989e5256339c2326e481527b7b8aeca09a1d71e4e67659960a28"
+      },
+      "claimKey": "fa78923cc0c3cd6a"
+    }
+  },
+  "attempt": {
+    "id": "20261215T095127Z-7571ed65",
+    "claim": "1c588e975312de0b",
+    "startedAt": "2026-12-15T09:51:27+00:00",
+    "seconds": 0.1,
+    "engine": "native",
+    "options": [
+      "prove",
+      "arrayops.Cells#observe(int)",
+      "--classes",
+      "prepare/redirected/redirected.jar",
+      "--assume",
+      "code >= 0 && code < 14",
+      "--assert",
+      "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
+      "--engine",
+      "native",
+      "--gaps",
+      "strict",
+      "--unwind",
+      "12",
+      "--max-array-length",
+      "4",
+      "--timeout",
+      "600",
+      "--work",
+      "verifier/work",
+      "--report",
+      "verifier/report",
+      "--json"
+    ],
+    "tools": {
+      "java": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+      "jvmcontract": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e"
+    },
+    "bytecode": {
+      "before": null,
+      "after": {
+        "sha256": "46480dec5818e02b1d8b86fce7720701e612e5899a13a77f0e405eb3fb7edc3f",
+        "files": 1
+      }
+    },
+    "pipeline": {
+      "jobId": "20261215-093430-backlog-23-stage2-g03-19e328e5",
+      "sourceCommit": "81e63b1395d6c1641a6ba41904b640da04853398",
+      "workdir": "/srv/in-the-loop/proof-data/work/20261215-093430-backlog-23-stage2-g03-19e328e5/20261215-093430-backlog-23-stage2-g03-19e328e5.001.318416/work"
+    },
+    "execution": {
+      "status": "completed",
+      "exitCode": 1,
+      "reason": null
+    },
+    "stages": [
+      {
+        "name": "jvm-control redirected on JDK 21",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.064,
+        "stdout": "records/control-redirected-jdk21.stdout",
+        "stderr": "records/control-redirected-jdk21.stderr"
+      },
+      {
+        "name": "verifier redirected on JDK 21",
+        "status": "exited",
+        "exitCode": 1,
+        "seconds": 0.061,
+        "stdout": "records/verifier.stdout",
+        "stderr": "records/verifier.stderr"
+      }
+    ],
+    "workspace": null,
+    "exploration": {
+      "unwind": 12,
+      "maxArrayLength": 4,
+      "complete": false
+    }
+  },
+  "conclusion": {
+    "claim": "1c588e975312de0b",
+    "attempt": "20261215T095127Z-7571ed65",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+      {
+        "kind": "property",
+        "name": "property-1",
+        "statement": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
+        "status": "refuted",
+        "evidence": {
+          "harness": null,
+          "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
+          "assume": "code >= 0 && code < 14",
+          "verdict": "violation",
+          "domain": "code: int",
+          "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int",
+          "problem": null,
+          "vacuous": null,
+          "counterexample": {
+            "input": "observe(code=4)",
+            "contract": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
+            "actual": "12",
+            "shrinkRuns": 0,
+            "witness": {
+              "inputs": [
+                {
+                  "name": "code",
+                  "type": "int",
+                  "value": 4
+                }
+              ],
+              "call": {
+                "class": "arrayops.Cells",
+                "classFile": "arrayops/Cells.class",
+                "classFileSha256": null,
+                "classes": "after",
+                "method": "observe",
+                "descriptor": "(I)I",
+                "static": true,
+                "arguments": [
+                  {
+                    "name": "code",
+                    "type": "int",
+                    "value": 4,
+                    "from": "code"
+                  }
+                ],
+                "revision": "redirected"
+              }
+            }
+          },
+          "statement": null,
+          "search": {
+            "engine": "native",
+            "checker": "jvmcontract's own checker (CaDiCaL)",
+            "seconds": 0.009,
+            "properties": 1,
+            "unwind": 12,
+            "maxArrayLength": 4,
+            "stage": "[0:20]",
+            "deadlineSeconds": 600.0,
+            "runs": [
+              {
+                "checker": "native",
+                "purpose": "proof",
+                "stage": null,
+                "budgetSeconds": 600.0,
+                "seconds": 0.008,
+                "ended": "violation",
+                "ending": "counterexample",
+                "phases": {
+                  "loading": 0.002,
+                  "lowering": 0.0,
+                  "symbolic": 0.006,
+                  "encoding": 0.001,
+                  "solving": 0.0,
+                  "trace": 0.0,
+                  "other": 0.0
+                },
+                "formula": {
+                  "variables": 750,
+                  "clauses": 2183
+                }
+              }
+            ],
+            "native": {
+              "paths": 9,
+              "merges": 0,
+              "solverCalls": 62,
+              "solvingSeconds": 0.000487318,
+              "gatesEvaluated": 2040,
+              "evaluatingSeconds": 4.6267e-05,
+              "divisions": 0,
+              "divisionsBuilt": 0,
+              "multiplications": 0,
+              "multiplicationsBuilt": 0,
+              "variables": 750,
+              "clauses": 2183,
+              "seconds": 0.008472028,
+              "loadingSeconds": 0.001725831,
+              "decodingSeconds": 0.000212599,
+              "encodingSeconds": 0.000518743,
+              "witnessSeconds": 7.535e-06
+            },
+            "gapMode": "strict"
+          },
+          "replay": {
+            "by": "jvm",
+            "reproduced": true
+          },
+          "stated": {
+            "kind": "property",
+            "domain": {
+              "parameters": [
+                {
+                  "name": "code",
+                  "type": "int",
+                  "kind": "primitive",
+                  "null": false
+                }
+              ],
+              "sharedArrays": false,
+              "text": "code: int"
+            },
+            "assumptions": [
+              {
+                "kind": "precondition",
+                "text": "code >= 0 && code < 14",
+                "basis": "stated"
+              },
+              {
+                "kind": "initialization",
+                "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+                "basis": "engine"
+              }
+            ],
+            "observations": {
+              "result": "the result and the parameters, against (code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
+              "exceptions": "none may be thrown"
+            },
+            "bounds": {
+              "unwind": 12,
+              "maxArrayLength": null,
+              "complete": false
+            },
+            "models": {
+              "used": true,
+              "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+              "classes": 40,
+              "jdk": "21.0.13"
+            },
+            "checker": {
+              "engine": "native",
+              "name": "jvmcontract's own checker (CaDiCaL)",
+              "solver": "CaDiCaL 1.9.5 (bundled)",
+              "fallback": null,
+              "sat": {
+                "solver": "CaDiCaL",
+                "version": "1.9.5",
+                "source": "bundled by the Rust crate cadical 0.1.16",
+                "configuration": [
+                  "CaDiCaL's default options",
+                  "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+                  "the run's deadline through CaDiCaL's terminate callback",
+                  "native per-call conflict limits, with deterministic termination polls for scheduling"
+                ]
+              }
+            },
+            "gapMode": "strict",
+            "confirmation": null
+          }
+        }
+      }
+    ],
+    "label": "✗ Violation",
+    "obligationKeys": {
+      "property": "properties"
+    }
+  },
+  "evidence": {
+    "existingTests": null,
+    "before": null,
+    "after": {
+      "file": "target.json",
+      "startLine": 16,
+      "code": "\"redirected\": {"
+    },
+    "casesTotal": null,
+    "purityViolations": [],
+    "trustedCalls": [],
+    "sarif": null,
+    "output": "records/verifier-output.txt",
+    "statement": null,
+    "counterexamples": [
+      {
+        "input": "observe(code=4)",
+        "contract": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
+        "actual": "12",
+        "shrinkRuns": 0,
+        "witness": {
+          "inputs": [
+            {
+              "name": "code",
+              "type": "int",
+              "value": 4
+            }
+          ],
+          "call": {
+            "class": "arrayops.Cells",
+            "classFile": "arrayops/Cells.class",
+            "classFileSha256": null,
+            "classes": "after",
+            "method": "observe",
+            "descriptor": "(I)I",
+            "static": true,
+            "arguments": [
+              {
+                "name": "code",
+                "type": "int",
+                "value": 4,
+                "from": "code"
+              }
+            ],
+            "revision": "redirected"
+          }
+        }
+      }
+    ],
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int",
+    "problem": null,
+    "domain": "code: int",
+    "replay": {
+      "by": "jvm",
+      "reproduced": true
+    },
+    "property": {
+      "assert": "(code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
+      "assume": "code >= 0 && code < 14"
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "code",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "sharedArrays": false,
+        "text": "code: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "code >= 0 && code < 14",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against (code != 0 || result == 11) && (code != 1 || result == 1) && (code != 2 || result == 2) && (code != 3 || result == 12) && (code != 4 || result == 201) && (code != 5 || result == 1) && (code != 6 || result == 31) && (code != 7 || result == 41) && (code != 8 || result == 41) && (code != 9 || result == 52) && (code != 10 || result == 151) && (code != 11 || result == 102) && (code != 12 || result == 110) && (code != 13 || result == 151)",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 12,
+        "maxArrayLength": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gapMode": "strict",
+      "confirmation": null
+    }
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "records/execution.json",
+        "sha256": "430d2e9f6b2b624b5ccb67bc5999d8e0ce1c98fc87ddacd837ef6e56c783a1f5",
+        "bytes": 26465
+      },
+      {
+        "path": "records/verifier-output.txt",
+        "sha256": "e3cff2fa29c038353fa204c09448babc2ec7700a7471b21c90dfd2ba35a03e6f",
+        "bytes": 970
+      },
+      {
+        "path": "records/streams.json",
+        "sha256": "97eed0457889ff6385923cb81ecbf31e732e42bda8a4fc2ddb90d443e2a46861",
+        "bytes": 1997
+      },
+      {
+        "path": "records/control-redirected-jdk21.stdout",
+        "sha256": "933c4752bf63e433f87578ee7e232f149ade50acd2275aaa2666daea391552b3",
+        "bytes": 341
+      },
+      {
+        "path": "records/control-redirected-jdk21.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/controls.json",
+        "sha256": "7c6aa8c539871ef0c5ca959281b2261883eeee84a1ee91c2aa432af9c20c697e",
+        "bytes": 3834
+      },
+      {
+        "path": "records/verifier.stdout",
+        "sha256": "7792da63e9744dbee16afaec47904735fc296088fcd7fa7d0e4352087b32977c",
+        "bytes": 7384
+      },
+      {
+        "path": "records/verifier.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "records/verifier.json",
+        "sha256": "0f2318d733d620b35dac7db2396e0408346a7ff5f90ecbabd3d86944c5af41df",
+        "bytes": 19578
+      }
+    ]
+  }
+}

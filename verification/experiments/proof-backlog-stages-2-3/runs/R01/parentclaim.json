@@ -1,0 +1,200 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "unverifiable",
+    "target": "PublicCaller#exactSpelling(int,int,int)",
+    "domain": "a: int × b: int × c: int",
+    "assume": "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": null,
+    "proof": null,
+    "problem": "the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.lang.ref.SoftReference.<init>(Ljava/lang/Object;)V@jdk-21.0.13 (java.lang.ref.SoftReference.<init>(java.lang.Object) at com.fasterxml.jackson.core.util.BufferRecyclers.getBufferRecycler:82); jdk-primitive-method:java.lang.Object.hashCode()I@jdk-21.0.13 (java.lang.Object.hashCode() at java.util.concurrent.ConcurrentHashMap.putVal:1012). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation",
+    "statement": "/tmp/jvmcontract-property-77-1797328287818826095-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "unverifiable",
+        "message": "PublicCaller#exactSpelling(int,int,int) cannot be verified: the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.lang.ref.SoftReference.<init>(Ljava/lang/Object;)V@jdk-21.0.13 (java.lang.ref.SoftReference.<init>(java.lang.Object) at com.fasterxml.jackson.core.util.BufferRecyclers.getBufferRecycler:82); jdk-primitive-method:java.lang.Object.hashCode()I@jdk-21.0.13 (java.lang.Object.hashCode() at java.util.concurrent.ConcurrentHashMap.putVal:1012). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation",
+        "uri": null,
+        "line": 193
+      }
+    ],
+    "output": "✗ PublicCaller#exactSpelling(int,int,int) cannot be verified: the tool's own checker met 2 gaps, a construct it does not implement as the JVM does, and refused them (--gaps strict): jdk-constructor:java.lang.ref.SoftReference.<init>(Ljava/lang/Object;)V@jdk-21.0.13 (java.lang.ref.SoftReference.<init>(java.lang.Object) at com.fasterxml.jackson.core.util.BufferRecyclers.getBufferRecycler:82); jdk-primitive-method:java.lang.Object.hashCode()I@jdk-21.0.13 (java.lang.Object.hashCode() at java.util.concurrent.ConcurrentHashMap.putVal:1012). With --gaps assume it assumes instead what each gap's approximation states, and the verdict names the assumption, except where a gap has no approximation\n",
+    "work": "/tmp/jvmcontract-property-77-1797328287818826095-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.043004919,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 96,
+      "stage": null,
+      "native": {
+        "paths": 17,
+        "merges": 0,
+        "solver_calls": 17,
+        "solving_seconds": 0.000466125,
+        "gates_evaluated": 469,
+        "evaluating_seconds": 0.000020387,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 470,
+        "clauses": 1195,
+        "seconds": 0.040679718,
+        "loading_seconds": 0.008210333,
+        "decoding_seconds": 0.001937542,
+        "encoding_seconds": 0.003478041,
+        "witness_seconds": 0.0,
+        "assumed": [
+          "fresh ThreadLocal keys are used on the one executing platform thread of the check",
+          "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        ]
+      },
+      "gap_mode": "strict",
+      "gaps": [
+        {
+          "id": "jdk-constructor:java.lang.ref.SoftReference.<init>(Ljava/lang/Object;)V@jdk-21.0.13",
+          "kind": "jdk-constructor",
+          "call": "java.lang.ref.SoftReference.<init>(java.lang.Object)",
+          "sites": [
+            "com.fasterxml.jackson.core.util.BufferRecyclers.getBufferRecycler:82"
+          ],
+          "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
+          "treatment": "refused"
+        },
+        {
+          "id": "jdk-primitive-method:java.lang.Object.hashCode()I@jdk-21.0.13",
+          "kind": "jdk-primitive-method",
+          "call": "java.lang.Object.hashCode()",
+          "sites": [
+            "java.util.concurrent.ConcurrentHashMap.putVal:1012"
+          ],
+          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
+          "treatment": "refused"
+        }
+      ],
+      "deadline_seconds": 60.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 60.0,
+          "seconds": 0.041,
+          "ended": "no-verdict",
+          "ending": "no-verdict",
+          "phases": {
+            "loading": 0.008,
+            "lowering": 0.002,
+            "symbolic": 0.027,
+            "encoding": 0.003,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 470,
+            "clauses": 1195
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.056,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.041,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.014
+      }
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "a",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "a: int × b: int × c: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "a >= 0 && a < 26 && b >= 0 && b < 26 && c >= 0 && c < 26 && a != b && a != c && b != c",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "fresh ThreadLocal keys are used on the one executing platform thread of the check",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]
