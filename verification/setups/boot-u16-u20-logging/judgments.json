@@ -1,0 +1,16 @@
+[
+  {
+    "by": "setup agent of boot-u16-u20-logging (Claude Opus 5.5)",
+    "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels U16-U20",
+    "why": "The brief is a durable-brief/v1 entry of kind pull-requests (lineage legacy-import, generate disabled), not a Proof Workflow brief. It has no .routing.json sibling (briefs/accepted and llm-dlc/loops hold only the .md), and none of its five decision digests appears in any routing record in the repository. Its line about registering missing comparisons applies to an imported whole brief. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work. So setup prepares the pins and tasks by case label, as boot-u01-u05-archives and boot-u06-u10-json-conversion did.",
+    "rely": "may",
+    "at": "2026-12-15T17:32:22+00:00"
+  },
+  {
+    "by": "setup agent of boot-u16-u20-logging (Claude Opus 5.5)",
+    "what": "Every case uses the task template landed-tests at tests-run, keeping the runtime closure of core/spring-boot (template option runtime: [core/spring-boot]), with no extra modules or classpath scopes",
+    "why": "Each landing changed one or two production classes of core/spring-boot's logging package and the matching test classes (U16: Log4J2LoggingSystem, LogbackLoggingSystem; U17 and U19: JavaLoggingSystem; U18: Log4J2LoggingSystem; U20: ColorConverter), so the template runs those landed tests at the fix and at the parent. The brief's callers need Logback, jul-to-slf4j, log4j-api, log4j-core, log4j-jul and spring-test (MockEnvironment, for U19). core/spring-boot/build.gradle declares all of them as optional, and buildSrc's OptionalDependenciesPlugin makes every source set's runtimeClasspath extend optional (read at b75932f2), so the kept runtime scope holds them by coordinates and digest. Splitting that scope into separate Logback and Log4j2 classpaths, as the brief asks, is for the domain agent's caller and is not done here.",
+    "rely": "may",
+    "at": "2026-12-15T17:32:22+00:00"
+  }
+]
