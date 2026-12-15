@@ -5719,6 +5719,8 @@
     "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/sync.py",
     "llm-dlc/tools/sync_commands/check.py",
+    "llm-dlc/tools/viewer_snapshot/job_history.py",
+    "llm-dlc/tools/viewer_snapshot/snapshot_inventory.py",
     "llm-dlc/tools/vm_inventory.py",
     "llm-dlc/tools/writer_projections.py",
     "verification/capture.py",
@@ -6756,6 +6758,7 @@
     "llm-dlc/tools/test_shared_working_copy.py",
     "llm-dlc/tools/test_single_run.py",
     "llm-dlc/tools/test_turn_split.py",
+    "llm-dlc/tools/test_writer_staging.py",
     "verification/test_capture.py",
     "verification/test_pipeline.py"
    ],
@@ -10309,6 +10312,36 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/setups/spring-04-batch/reader_sources.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "setups",
+   "jobs": 2,
+   "lastJob": "20261214-210208-spring-04-batch-j10-reader-sources-172f8e5b",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "3755f425b4800aada2938e6407dc00124eacff5a",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261214-210208-spring-04-batch-j10-reader-sources-172f8e5b",
+    "at": "3755f425b4800aada2938e6407dc00124eacff5a"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/projects/spring-projects/spring-batch/3682/0ecc0521908a9892e4e18e09cee20dfd20580871-b9fa9c37867829762e61e499c1d16a20b1c9e9c9/evidence-notes.md",
+    "verification/projects/spring-projects/spring-batch/733/5ee6699ce3197878daa2ae0de18fd3b1d5958d4b-e5855c7e6bfb70ed7aea359c8a297dd87a4e9b23/evidence-notes.md",
+    "verification/readiness/c443740407d0cfb95cdd5241af96ff7a7250d44692d096b6445f30fef4168030.json",
+    "verification/readiness/cedb4c674e17034eb6ea6a2949608658607a2fe0c14927e54614815090bbfc92.json",
+    "verification/readiness/receipts/c443740407d0cfb95cdd5241af96ff7a7250d44692d096b6445f30fef4168030.json",
+    "verification/readiness/receipts/cedb4c674e17034eb6ea6a2949608658607a2fe0c14927e54614815090bbfc92.json"
+   ],
+   "pagesCount": 10,
+   "records": [
+    "llm-dlc/loops/spring-04-batch-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
    "script": "verification/setups/spring-boot-t01-t10/case_task.sh",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
@@ -10988,12 +11021,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 405,
+  "of": 406,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 11,
-   "supported campaign replay": 266,
+   "supported campaign replay": 267,
    "historical-only tool": 94,
    "orphan candidate": 31
   }
