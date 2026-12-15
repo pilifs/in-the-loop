@@ -15,7 +15,7 @@
     "module": "spring-batch-infrastructure",
     "provider": "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder",
     "setupTask": "reader-sources",
-    "runtimeSha256": "c2b7e68585f7f86ad925ae539ec3291b403a956f56b12176d8b1f253e48388b1",
+    "runtimeSha256": "18000764eda52ec461ae08eaf43b83de17c38d389000c286e7afcbc4dae14e92",
     "attestFreshBuild": false
   },
   "environments": {
@@ -66,7 +66,19 @@
       "requiresRoles": [
         "compile",
         "observation"
-      ]
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "fcd0e01f7441fba52d749b481e2028396747355bc349d2b9a2f73e37e3da4db2",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        },
+        "fix": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "695905c51800f0855e53fce2bbb76804b815ad7494001ee98cb7cff7d5446370",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        }
+      }
     },
     {
       "id": "J10.2",
@@ -95,7 +107,19 @@
       "requiresRoles": [
         "compile",
         "observation"
-      ]
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "fcd0e01f7441fba52d749b481e2028396747355bc349d2b9a2f73e37e3da4db2",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        },
+        "fix": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "695905c51800f0855e53fce2bbb76804b815ad7494001ee98cb7cff7d5446370",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        }
+      }
     },
     {
       "id": "J10.3",
@@ -124,7 +148,19 @@
       "requiresRoles": [
         "compile",
         "observation"
-      ]
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "fcd0e01f7441fba52d749b481e2028396747355bc349d2b9a2f73e37e3da4db2",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        },
+        "fix": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "695905c51800f0855e53fce2bbb76804b815ad7494001ee98cb7cff7d5446370",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        }
+      }
     },
     {
       "id": "J10.4",
@@ -153,9 +189,37 @@
       "requiresRoles": [
         "compile",
         "observation"
-      ]
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "fcd0e01f7441fba52d749b481e2028396747355bc349d2b9a2f73e37e3da4db2",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        },
+        "fix": {
+          "PublicCaller": "a15a73c53171b98257088026689c61ab3c207f64dc98a3b276ae8c70b445b8f6",
+          "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder": "695905c51800f0855e53fce2bbb76804b815ad7494001ee98cb7cff7d5446370",
+          "org.springframework.batch.item.file.FlatFileItemReader": "469c5f799202ceed8ec6ab489922a510ae0890e79451e4a8212ca4c3ca149575"
+        }
+      }
     }
   ],
   "questions": [],
-  "priorWork": "EW-1 uses identical LineHistory.java in the J04 and J10 caller folders. Each case compiles its own copy and adapter. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219. Supplemental setup task at 3755f425b480."
+  "priorWork": "EW-1 uses identical LineHistory.java in the J04 and J10 caller folders. Each case compiles its own copy and adapter. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219. Supplemental setup task at 3755f425b480.",
+  "limitations": [
+    "Partial build. Compile the pinned builder and its transitive Batch sources with JDK 8 and Spring Context 5.2.0.RELEASE. The upstream plugin fetch remains open. Two UTF-8 lines only. The direct reader and the full Gradle deployment remain open."
+  ],
+  "setupLimitation": {
+    "operation": "Resolve io.spring.gradle:spring-io-plugin:0.0.5.RELEASE in the original Gradle build. The release matcher then stopped at its mirror lookup. Only the separate pinned source build ran.",
+    "receipts": [
+      {
+        "title": "First withheld fetch",
+        "path": "verification/results/2026/12/14/20261214-211302-resolve-490f15a0c683-j10-build-the-jars/result.json"
+      },
+      {
+        "title": "Supplemental build and earlier release attempts",
+        "path": "verification/setups/spring-04-batch/setup-record.md"
+      }
+    ]
+  }
 }

@@ -1,0 +1,206 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/spring-projects/spring-batch/pull/3682",
+  "revisions": {
+    "parent": "0ecc0521908a9892e4e18e09cee20dfd20580871",
+    "fix": "b9fa9c37867829762e61e499c1d16a20b1c9e9c9"
+  },
+  "job": "20261215-000136-spring-04-batch-obse-j09-7b410e43",
+  "planSha256": "fbf4ebce32919aed28071201147ccbea37deb588437d59b6ceeafd154991d121",
+  "handoffSha256": "047a6c7b16242e85e985304b9e62849847c6ac5c3380d70242171c262649ca0b",
+  "rows": [
+    {
+      "claim": "J09.1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
+      }
+    },
+    {
+      "claim": "J09.2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
+      }
+    },
+    {
+      "claim": "J09.3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=absent, importA.read.count=1"
+      }
+    },
+    {
+      "claim": "J09.4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
+      }
+    },
+    {
+      "claim": "J09.1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent"
+      }
+    },
+    {
+      "claim": "J09.2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "first=2 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent"
+      }
+    },
+    {
+      "claim": "J09.3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=absent, importA.read.count=1"
+      }
+    },
+    {
+      "claim": "J09.4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent / restart=2,EOF / close=ok"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "J09.1",
+      "J09.2",
+      "J09.3",
+      "J09.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "reader-sources",
+          "match": "exact",
+          "version": "1.8.0_512",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+        },
+        "resolved": {
+          "version": "1.8.0_512",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+        },
+        "receiptKey": "c443740407d0cfb95cdd5241af96ff7a7250d44692d096b6445f30fef4168030",
+        "jobReceiptSha256": "b774790186c57eebeb073dcc1b64bc65b95706d6acf293bc8b0666415bec9bc1",
+        "revisions": {
+          "parent": "0ecc0521908a9892e4e18e09cee20dfd20580871",
+          "fix": "b9fa9c37867829762e61e499c1d16a20b1c9e9c9"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "reader-sources",
+          "match": "exact",
+          "version": "1.8.0_512",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+        },
+        "resolved": {
+          "version": "1.8.0_512",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "1b3ec50240b514550797325b1045300a0dc17dcc1a264c0a463fa3f5369f65d7"
+        },
+        "receiptKey": "c443740407d0cfb95cdd5241af96ff7a7250d44692d096b6445f30fef4168030",
+        "jobReceiptSha256": "b774790186c57eebeb073dcc1b64bc65b95706d6acf293bc8b0666415bec9bc1",
+        "revisions": {
+          "parent": "0ecc0521908a9892e4e18e09cee20dfd20580871",
+          "fix": "b9fa9c37867829762e61e499c1d16a20b1c9e9c9"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "22877a81b65319659d70f91fe6cd42430fa864365340718abb4871135c1f2d63",
+    "fields": {
+      "plan": "dfdd2a8c14c9ee973abe8c36ca04467292dbd99049bde3f85d18b5dfee07497a",
+      "handoff": "2b2e8336423712a527f226f44e64b27e096875c4e3318b167bdef9952292ef7f",
+      "jdk": "19d9b344cc42a97ce5287cda62db4cba6dd9cd76324f8a8b8db521f7028a2068",
+      "orderedClasspaths": "3d8078993e70feb5bdfee32a781465864ebed7f77eb2d31363793ae9dda5b008",
+      "caller": "60737a51034663007d330e362cd82380b618b77ffb3167a00928c41fb1841d54",
+      "inputs": "96b9858364e63eeee523b17933ed550c7e42c9efb14ed7b2d7e924faec6d528a",
+      "runtime": "fd611766c625ae8ce091c7162ac21ca5bd08fcc1ee2db69ad516aaa379b6fb19",
+      "classOrigins": "473c54c7f2d5774a3ab6e7d9ccd34bd036de0f8b56d3276bd2723babffa621cd",
+      "measurement": "dcf965bf8afb47b92e9e06d57c58a1681417643df6d2a23bc2e20db3758576e3"
+    },
+    "records": {
+      "observations.json": "2f0e1874c9282c82cca2c51b4f8e4ba1c54578026607deeff0213972eaf412b9",
+      "runtime.json": "08908c8e625a01a4faccada767024ba7bf1d724dfa74490afaa3b6ecac5e930c"
+    }
+  },
+  "classpath": {
+    "pins": {
+      "fix": [
+        {
+          "file": "fix/spring-batch-infrastructure-J09-readers.jar",
+          "sha256": "a85ecf8431991b080a428e9ec912d3f7f81b7f6b05af8c4a868cefc061b0c4fc"
+        },
+        {
+          "file": "dependencies/spring-core-5.2.4.RELEASE.jar",
+          "sha256": "e5e57e11606731abe1a858b25f58dc4d5b2254ddb77f33ce91cfa45d2719d5ba"
+        },
+        {
+          "file": "dependencies/jackson-databind-2.10.1.jar",
+          "sha256": "2d23f47001492233565adf5a34f225f2ae89564cee08024873ec36b7842ede46"
+        },
+        {
+          "file": "dependencies/spring-jcl-5.2.4.RELEASE.jar",
+          "sha256": "dcc3e21a7c78f2a9b98fd5e31f3e4332fc11e1ed35e3eae01ed4874de26d0efb"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.10.1.jar",
+          "sha256": "673f8ae16becea4fa937404b3a851417faf42df3bbc592028bbe2bfe0cc9d8cb"
+        },
+        {
+          "file": "dependencies/jackson-core-2.10.1.jar",
+          "sha256": "79bffbdcd349f69a5ac252e2b4096131704386af4fa14d95395ea9a0e423cf33"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/spring-batch-infrastructure-J09-readers.jar",
+          "sha256": "38de7f650fb6e571c85dcfa8eb03995ad6ff0a74e498fe22140bf9444f702ecf"
+        },
+        {
+          "file": "dependencies/spring-core-5.2.4.RELEASE.jar",
+          "sha256": "e5e57e11606731abe1a858b25f58dc4d5b2254ddb77f33ce91cfa45d2719d5ba"
+        },
+        {
+          "file": "dependencies/jackson-databind-2.10.1.jar",
+          "sha256": "2d23f47001492233565adf5a34f225f2ae89564cee08024873ec36b7842ede46"
+        },
+        {
+          "file": "dependencies/spring-jcl-5.2.4.RELEASE.jar",
+          "sha256": "dcc3e21a7c78f2a9b98fd5e31f3e4332fc11e1ed35e3eae01ed4874de26d0efb"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.10.1.jar",
+          "sha256": "673f8ae16becea4fa937404b3a851417faf42df3bbc592028bbe2bfe0cc9d8cb"
+        },
+        {
+          "file": "dependencies/jackson-core-2.10.1.jar",
+          "sha256": "79bffbdcd349f69a5ac252e2b4096131704386af4fa14d95395ea9a0e423cf33"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "1.8.0_512"
+}

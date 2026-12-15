@@ -26,7 +26,21 @@
       ],
       "history": "Leave the reader unnamed.",
       "prediction": "`open` throws `IllegalArgumentException` for a missing key prefix → first id `1` and `c.getInt(\"JsonItemReader.read.count\") == 1`.",
-      "refutation": "An opening failure, wrong key or count, or the wrong first id."
+      "refutation": "An opening failure, wrong key or count, or the wrong first id.",
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
+          "org.springframework.batch.item.json.JsonItemReader": "8b16cf681a2a3b5a06b64f87ae2315ce85edcb87646112f68c4076560f38db74",
+          "org.springframework.batch.item.json.JacksonJsonObjectReader": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
+          "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3"
+        },
+        "fix": {
+          "PublicCaller": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
+          "org.springframework.batch.item.json.JsonItemReader": "410b7fcee73d62c18c1845e23ffc3959f1a6c873e00c895bd4ea7c012a3a1671",
+          "org.springframework.batch.item.json.JacksonJsonObjectReader": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
+          "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3"
+        }
+      }
     },
     {
       "id": "J09.2",
@@ -47,7 +61,21 @@
       ],
       "history": "Reverse only the two JSON objects.",
       "prediction": "Same parent failure → first id `2` and the same key with count `1`.",
-      "refutation": "The id or count tracks the wrong quantity."
+      "refutation": "The id or count tracks the wrong quantity.",
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
+          "org.springframework.batch.item.json.JsonItemReader": "8b16cf681a2a3b5a06b64f87ae2315ce85edcb87646112f68c4076560f38db74",
+          "org.springframework.batch.item.json.JacksonJsonObjectReader": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
+          "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3"
+        },
+        "fix": {
+          "PublicCaller": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
+          "org.springframework.batch.item.json.JsonItemReader": "410b7fcee73d62c18c1845e23ffc3959f1a6c873e00c895bd4ea7c012a3a1671",
+          "org.springframework.batch.item.json.JacksonJsonObjectReader": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
+          "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3"
+        }
+      }
     },
     {
       "id": "J09.3",
@@ -68,7 +96,21 @@
       ],
       "history": "Call `setName(\"importA\")` before opening the original input.",
       "prediction": "Both read id `1` and write `importA.read.count` equal to `1`, without a `JsonItemReader.read.count` entry.",
-      "refutation": "A default key replaces or duplicates the requested key."
+      "refutation": "A default key replaces or duplicates the requested key.",
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
+          "org.springframework.batch.item.json.JsonItemReader": "8b16cf681a2a3b5a06b64f87ae2315ce85edcb87646112f68c4076560f38db74",
+          "org.springframework.batch.item.json.JacksonJsonObjectReader": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
+          "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3"
+        },
+        "fix": {
+          "PublicCaller": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
+          "org.springframework.batch.item.json.JsonItemReader": "410b7fcee73d62c18c1845e23ffc3959f1a6c873e00c895bd4ea7c012a3a1671",
+          "org.springframework.batch.item.json.JacksonJsonObjectReader": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
+          "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3"
+        }
+      }
     },
     {
       "id": "J09.4",
@@ -89,7 +131,21 @@
       ],
       "history": "On a successful unnamed checkpoint, open a fresh unnamed reader on the original resource with the saved context and read to EOF.",
       "prediction": "Parent fails before producing the checkpoint. The merge yields id `2` then `null`.",
-      "refutation": "A replay of item `1`, skipped item `2`, or an extra item."
+      "refutation": "A replay of item `1`, skipped item `2`, or an extra item.",
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
+          "org.springframework.batch.item.json.JsonItemReader": "8b16cf681a2a3b5a06b64f87ae2315ce85edcb87646112f68c4076560f38db74",
+          "org.springframework.batch.item.json.JacksonJsonObjectReader": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
+          "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3"
+        },
+        "fix": {
+          "PublicCaller": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
+          "org.springframework.batch.item.json.JsonItemReader": "410b7fcee73d62c18c1845e23ffc3959f1a6c873e00c895bd4ea7c012a3a1671",
+          "org.springframework.batch.item.json.JacksonJsonObjectReader": "f17890b7652e93ff34279b2c1011de5bd18b59666d5e9f02da6d40e03161ccaf",
+          "org.springframework.batch.item.support.AbstractItemCountingItemStreamItemReader": "9ef35b0a112ce2de8718af9801f2aaf773c445d880441d7b5b162b3b3e4734a3"
+        }
+      }
     }
   ]
 }

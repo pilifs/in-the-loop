@@ -1,0 +1,95 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-batch/pull/733",
+  "revisions": {
+    "parent": "5ee6699ce3197878daa2ae0de18fd3b1d5958d4b",
+    "fix": "e5855c7e6bfb70ed7aea359c8a297dd87a4e9b23"
+  },
+  "entry": "org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder",
+  "questions": [
+    {
+      "id": "J10.1",
+      "role": "Intent",
+      "basis": "No line starts with any member of an empty set. Both input lines are data.",
+      "deployment": "pins",
+      "control": "J10.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, map(B,2), item=B, EOF, close]"
+        },
+        "fix": {
+          "return": "[build, open, map(#A,1), item=#A, map(B,2), item=B, EOF, close]"
+        }
+      },
+      "args": [
+        "empty"
+      ],
+      "history": "Use `#A\\nB\\n` with the empty prefix list.",
+      "prediction": "`[(B,2)]` → `[(#A,1),(B,2)]`, followed by EOF.",
+      "refutation": "The merge skips `#A`, renumbers `B` or produces a trailing empty record."
+    },
+    {
+      "id": "J10.2",
+      "role": "Variation",
+      "basis": "Moving a data line to the end must preserve its text.",
+      "deployment": "pins",
+      "control": "J10.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, map(B,1), item=B, EOF, close]"
+        },
+        "fix": {
+          "return": "[build, open, map(B,1), item=B, map(#A,2), item=#A, EOF, close]"
+        }
+      },
+      "args": [
+        "reverse"
+      ],
+      "history": "Reverse only the lines to `B\\n#A\\n`.",
+      "prediction": "`[(B,1)]` → `[(B,1),(#A,2)]`, followed by EOF.",
+      "refutation": "A dropped last line or wrong physical index."
+    },
+    {
+      "id": "J10.3",
+      "role": "Control",
+      "basis": "The configured prefix excludes the first line but cannot change its physical position.",
+      "deployment": "pins",
+      "control": "J10.3",
+      "expected": {
+        "parent": {
+          "return": "[build, open, map(B,2), item=B, EOF, close]"
+        },
+        "fix": {
+          "return": "[build, open, map(B,2), item=B, EOF, close]"
+        }
+      },
+      "args": [
+        "hash"
+      ],
+      "history": "Set `comments(\"#\")` on the original input.",
+      "prediction": "Both return only `B` at line `2`, then EOF.",
+      "refutation": "The comment leaks or `B` becomes line `1`."
+    },
+    {
+      "id": "J10.4",
+      "role": "Challenge",
+      "basis": "The PR explicitly groups omitted and empty configuration. A conditional special case for explicit emptiness would separate them.",
+      "deployment": "pins",
+      "control": "J10.3",
+      "expected": {
+        "parent": {
+          "return": "omitted=[build, open, map(B,2), item=B, EOF, close] / empty=[build, open, map(B,2), item=B, EOF, close]"
+        },
+        "fix": {
+          "return": "omitted=[build, open, map(#A,1), item=#A, map(B,2), item=B, EOF, close] / empty=[build, open, map(#A,1), item=#A, map(B,2), item=B, EOF, close]"
+        }
+      },
+      "args": [
+        "both"
+      ],
+      "history": "Omit the comments call and compare against an explicitly empty list on the original input.",
+      "prediction": "Parent gives `[(B,2)]` in both histories → merge gives `[(#A,1),(B,2)]` in both.",
+      "refutation": "The two builder histories diverge or both keep filtering on the merge."
+    }
+  ]
+}

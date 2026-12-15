@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "baa1c7d1bb53dda75e0f5c2ec689114549f5a81583ef4f9e86cec44e91c8b663",
+  "runtimeSha256": "08908c8e625a01a4faccada767024ba7bf1d724dfa74490afaa3b6ecac5e930c",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "a7d156f4a41ae10df1821ea7916a2ac93237690392cf23dbff09a38b6f758657"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "f815ba0e9ab46852e2465ec7ea9705cce2b855ca7e84edfa44e262b739506639",
+        "UpgradeObservation.class": "ef23e90226d1d937b885b5c5e8e0029676e332539081ec864bdfd25811bb3d46"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "J09.1",
+          "outcome": {
+            "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J09.2",
+          "outcome": {
+            "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J09.3",
+          "outcome": {
+            "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=absent, importA.read.count=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J09.4",
+          "outcome": {
+            "return": "open=java.lang.IllegalArgumentException(Name must be assigned for the sake of defining the execution context keys prefix.), cause=null / close=ok / size=0, JsonItemReader.read.count=absent, importA.read.count=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J09.1",
+          "outcome": {
+            "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J09.2",
+          "outcome": {
+            "return": "first=2 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J09.3",
+          "outcome": {
+            "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=absent, importA.read.count=1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J09.4",
+          "outcome": {
+            "return": "first=1 / close=ok / size=1, JsonItemReader.read.count=1, importA.read.count=absent / restart=2,EOF / close=ok"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
