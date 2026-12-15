@@ -6,7 +6,7 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**141 candidates** from 78 reviews of 71 pull requests: 36 regression candidate(s) on a merged revision, 83 more to classify, 8 classified, 10 in the register, 4 registered prediction(s) that nothing observed.
+**145 candidates** from 80 reviews of 73 pull requests: 36 regression candidate(s) on a merged revision, 85 more to classify, 8 classified, 12 in the register, 4 registered prediction(s) that nothing observed.
 
 ## Regression candidates on a merged revision
 
@@ -163,7 +163,7 @@ The merge changed each of these. One classified a regression is ready to be conf
 
 Nobody has decided what these are.
 
-### The same on both revisions (53)
+### The same on both revisions (54)
 
 - <a id="rc-c7fd1b8a57"></a>**`RC-c7fd1b8a57`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · `B16.10` (Remaining defect) · registered as a defect; the same on both revisions
   Distinct one-byte values lack a lossless String representation through this codec on both revisions for the binary symbols in T.
@@ -337,6 +337,10 @@ Nobody has decided what these are.
   Both pins lack permit recovery when the synchronous call throws. The first caller catches the identical listener exception. Count is 0, the second call throws BulkheadFullException, and the events are [P,R].
   Parent `fc5636b379e5` returned `first=IllegalStateException sameException=true available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->threw(BulkheadFullException…`. Merge `7e3ab5252ed3` returned `first=IllegalStateException sameException=true available=0 second=BulkheadFullException events=P,R | start[available=1 events=] first->threw(IllegalStateException,the listener's own)[available=0 events=P] second->threw(BulkheadFullException…`.
   [Review](projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/review.md#remaining-defect--x418) · [Evidence](projects/resilience4j/resilience4j/2506/fc5636b379e5d94247fe1ad8d7521241eb26e9ea-7e3ab5252ed380b596e25240f19376a4435570b8/assessments/schedule-cover-1/runs/20261208-181125-pr-resilience4j-2506-review-a206aacc/observations.json)
+- <a id="rc-75fcad9b1e"></a>**`RC-75fcad9b1e`** · [spring-projects/spring-batch #5540](https://github.com/spring-projects/spring-batch/pull/5540) · `J07.5` (Remaining defect) · registered as a defect; the same on both revisions
+  Predict that both revisions close m1 a second time after the failed reopen. No second manager is acquired. The second open must report e as its cause.
+  Parent `c15bfcea7356` returned `[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]`. Merge `2c02bb783ae8` returned `[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]`.
+  [Review](projects/spring-projects/spring-batch/5540/c15bfcea73563f46fa030e1e978c50666b422019-2c02bb783ae8461c697ce47c1966a8da01ef2278/review.md#remaining-defect--j075) · [Evidence](projects/spring-projects/spring-batch/5540/c15bfcea73563f46fa030e1e978c50666b422019-2c02bb783ae8461c697ce47c1966a8da01ef2278/runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json)
 - <a id="rc-26a122a30d"></a>**`RC-26a122a30d`** · [spring-projects/spring-framework #37192](https://github.com/spring-projects/spring-framework/pull/37192) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both are predicted to emit text/plain;q=0.1234 unchanged. RFC 9110 permits a sender at most three digits after the decimal point.
   Parent `ee19b96ee9a6` returned `text/plain;q=0.1234`. Merge `2028eb3694ba` returned `text/plain;q=0.1234`.
@@ -419,7 +423,7 @@ Nobody has decided what these are.
   Parent `340b50c30ef3` violated the property at `3`, `4`, `6`, `7`, `8`. Submitted revision `b263d66d990f` violated the property at `6`, `7`, `8`.
   [Review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/review.md#formal-obligation--all-padding) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-fix.json) · [Evidence](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/runs/20261130-001320-pr-commons-cli-443-4-review-fa3238f9/native-parent.json) · not in the [newest review](projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/assessments/backlog-13-v1/review.md) of this pair of revisions
 
-### Questions for the maintainers (22)
+### Questions for the maintainers (23)
 
 - <a id="rc-025dfb9d52"></a>**`RC-025dfb9d52`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · a question for the maintainers
   Should the String API state that a custom table with non-UTF-8 wire symbols can lose information even when the byte API is invertible?
@@ -481,6 +485,9 @@ Nobody has decided what these are.
 - <a id="rc-01a1cc5d0e"></a>**`RC-01a1cc5d0e`** · [resilience4j/resilience4j #2507](https://github.com/resilience4j/resilience4j/pull/2507) · a question for the maintainers
   Is repeated build() on a configured ThreadPoolBulkheadConfig.Builder supported? Its Javadoc gives no reuse guarantee.
   [Review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/assessments/first-evidence-v1/review.md)
+- <a id="rc-8d19d47a6c"></a>**`RC-8d19d47a6c`** · [spring-projects/spring-batch #5540](https://github.com/spring-projects/spring-batch/pull/5540) · a question for the maintainers
+  After closing a manager successfully and then failing to acquire another, may cleanup call close again on the previously released manager? J07.5 distinguishes a permitted repeat from an ownership defect.
+  [Review](projects/spring-projects/spring-batch/5540/c15bfcea73563f46fa030e1e978c50666b422019-2c02bb783ae8461c697ce47c1966a8da01ef2278/review.md)
 - <a id="rc-2edfbeb071"></a>**`RC-2edfbeb071`** · [spring-projects/spring-boot #52282](https://github.com/spring-projects/spring-boot/pull/52282) · a question for the maintainers
   Should unmodifiableMappings(lazyCopy(DEFAULT)) reflect the lazy owner’s first write, or is it intended to keep the mappings visible at construction? This decides whether the second HTML lookup in B08.5 is a defect.
   [Review](projects/spring-projects/spring-boot/52282/6e3602f4a3d208d15e48e250d28653c85d324d76-aaca41eb4262b0570d610d97e30857fb3cb17089/review.md)
@@ -602,6 +609,16 @@ VF-065 holds these already.
   Parent `26538599508a` returned `keys=[au003Ab] / size=1 / a:b=null / au003Ab=String(1)=v`. Merge `a8113be3b9b1` threw `org.springframework.boot.json.JsonParseException`.
   [Review](projects/spring-projects/spring-boot/52528/26538599508a0a95c00c41298f8f2356a5a0436b-a8113be3b9b1263fbebafcf50c6c17d9341c68e6/review.md#remaining-defect--b065) · [Evidence](projects/spring-projects/spring-boot/52528/26538599508a0a95c00c41298f8f2356a5a0436b-a8113be3b9b1263fbebafcf50c6c17d9341c68e6/runs/20261214-201315-spring-03-boot-obser-b06-2e0bd02b/observations.json)
   In the register: [VF-065](findings.md), entry 33.
+- <a id="rc-352996179f"></a>**`RC-352996179f`** · [spring-projects/spring-batch #5367](https://github.com/spring-projects/spring-batch/pull/5367) · `J02.5` (Remaining defect) · registered as a defect; the same on both revisions
+  Predict both return `("STOPPED","d",null)` while `b` retains `e`. The promised preservation of the other properties would require `e` in the result.
+  Parent `2dd83d7342fe` returned `STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)`. Merge `c91b8ac7b34b` returned `STOPPED(d,null) / a=FAILED(d,null) / b=FAILED(d,e)`.
+  [Review](projects/spring-projects/spring-batch/5367/2dd83d7342fe29e37147ecde4c389dacbdde906c-c91b8ac7b34b9738b2aba93ebe28b4024062545b/review.md#remaining-defect--j025) · [Evidence](projects/spring-projects/spring-batch/5367/2dd83d7342fe29e37147ecde4c389dacbdde906c-c91b8ac7b34b9738b2aba93ebe28b4024062545b/runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json)
+  In the register: [VF-065](findings.md), entry 34.
+- <a id="rc-5481539ce2"></a>**`RC-5481539ce2`** · [spring-projects/spring-batch #5367](https://github.com/spring-projects/spring-batch/pull/5367) · `J02.6` (Remaining defect) · registered as a defect; the same on both revisions
+  Predict FAILED, description ‘d; detail’ and no exception on both revisions. The original b should retain e. The documented same-properties contract requires e on the returned status too.
+  Parent `2dd83d7342fe` returned `FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)`. Merge `c91b8ac7b34b` returned `FAILED(d; detail,null) / a=FAILED(d,null) / b=FAILED(d,e)`.
+  [Review](projects/spring-projects/spring-batch/5367/2dd83d7342fe29e37147ecde4c389dacbdde906c-c91b8ac7b34b9738b2aba93ebe28b4024062545b/review.md#remaining-defect--j026) · [Evidence](projects/spring-projects/spring-batch/5367/2dd83d7342fe29e37147ecde4c389dacbdde906c-c91b8ac7b34b9738b2aba93ebe28b4024062545b/runs/20261215-000136-spring-04-batch-obse-j02-29565841/observations.json)
+  In the register: [VF-065](findings.md), entry 34.
 
 ## Registered predictions that nothing observed
 
