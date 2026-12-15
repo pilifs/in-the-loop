@@ -378,7 +378,8 @@ here whatever the tool's own parallelism. At most ten fetch runs that may ask ou
 is done ([Setup is a request and jobs](#setup-is-a-request-and-jobs)).
 
 **Why:** the network the machine is on is constrained, and the user's address is theirs. A queue keeps the
-number of open connections at one whatever a build needs, so the count of files stops mattering.
+number of open connections to each host within its bound (one for most hosts, `fetch_cdn_per_host` for the
+known CDNs since 2026-12-15) whatever a build needs, so the count of files stops mattering.
 
 ## Setup is a request and jobs
 

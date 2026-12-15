@@ -1549,8 +1549,9 @@ def turn(url: str):
 def fetch_slot(sources: list[str]):
     """One of the machine's fetch slots, for as long as a fetch run lasts that may ask a repository outside the
     machine: at most `slots` such runs go on at once, whichever job, runner, checkout or store each is for. Their
-    requests still go one at a time (`turn`); what a slot bounds is how many build tools wait on that queue at
-    once. A run whose every source is on the machine takes none. Yields which slot it has and how long it waited."""
+    requests still take their turns per host (`turn`: a bounded number at once to each host); what a slot bounds is
+    how many build tools wait on those turns at once. A run whose every source is on the machine takes none. Yields
+    which slot it has and how long it waited."""
     if not any(outside(url) for url in sources):
         yield None
         return
@@ -2516,6 +2517,14 @@ def consumer_failure(step: dict, text: str, *, phase: str = "offline") -> Withhe
         return reason("toolchain-missing", f"JDK {missing[1]} missing: the build tool found no matching Java installation")
     if match := re.search(r"(?:release version (\d+) not supported|invalid (?:target|source) release:\s*(\d+))", log, re.I):
         return reason("unsupported-release", f"the compiler cannot build Java release {match[1] or match[2]}")
+    # case_task says what it found missing only after a build that ran through (jobs/case_task.py `built`, and javac in
+    # `from_sources`): a failed build returns before any of these lines. Its line is then the cause, ahead of the
+    # build's own [ERROR] and "What went wrong" lines, which a build that ran through also prints: a parent step whose
+    # tests may fail (`parentFailures`), Maven reporting failed tests under -Dmaven.test.failure.ignore, or a plugin
+    # that logs at error level and does not fail the build.
+    for outcome in ("zero-tests", "zero-changed-classes", "missing-jar", "missing-classpath", "missing-runtime-module", "missing-retained-bytes"):
+        if line := next((line for line in lines if line.startswith(f"case_task: {outcome} ")), None):
+            return reason(outcome, line)
     errors = [e for line in lines if line.startswith(("[ERROR]", "[FATAL]"))
               if (e := re.sub(r"^\[(?:ERROR|FATAL)\]\s*", "", line).strip()) and set(e) != {"-"}]
     mismatch = next((line for line in lines if re.search(
@@ -2542,15 +2551,15 @@ def consumer_failure(step: dict, text: str, *, phase: str = "offline") -> Withhe
                 detail.append(line)
             if detail:
                 return reason("gradle-build", " ".join(detail))
-    for outcome in ("zero-tests", "zero-changed-classes", "missing-jar", "missing-classpath", "missing-runtime-module", "missing-retained-bytes"):
-        if line := next((line for line in lines if line.startswith(f"case_task: {outcome} ")), None):
-            return reason(outcome, line)
     tail = " ".join(" ".join(lines).split()[-40:])[-400:]
     return reason("undiagnosed", "named nothing it lacks" + (f": {tail}" if tail else ""))
 
 
+# A fetch run's step that ran out of time is not among them: its clock also counts what the open door waited for (a
+# download slot taken on the first outside miss, each host's turn, a repository's Retry-After), which the offline
+# round does not wait for. The offline round, with the same limit, says whether the task itself is too slow.
 DETERMINISTIC_CONSUMER = frozenset({
-    "out-of-memory", "timeout", "toolchain-missing", "unsupported-release",
+    "out-of-memory", "toolchain-missing", "unsupported-release",
     "build-tool-version", "maven-model", "maven-extension", "maven-enforcer",
 })
 DEPENDENCY_ERROR = re.compile(
@@ -2882,6 +2891,9 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     # A retry after an `absent` withholding re-checks upstream rather than reusing cached 404s.
     use_absent = not (earlier and earlier.get("state") != "ready" and earlier.get("outcome") == "absent")
     unverified_urls = {}
+    # The paths a repository refused with an HTTP status (401, 403, 5xx, 429 or 503 twice): an answer, which another round
+    # would get again. A connection that dropped, was cut short or timed out is no answer, and the rounds ask again.
+    refused_by_status = set()
 
     def upstream(path: str) -> dict:
         """What the operation's repositories have for a path a door was asked for: from the first that has it,
@@ -2924,6 +2936,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                     continue
                 if e.outcome == "repository-unavailable":
                     unavailable = unavailable or e
+                    if e.status is not None:
+                        refused_by_status.add(path)
                     continue
                 if e.outcome == "unverifiable" and e.kept:
                     unverified_urls[path] = without_queries(url)
@@ -3043,7 +3057,9 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 record["retainedCaches"] = warm
             fault = next((r for r in said["refused"] if r["outcome"] in ("unauthorized-source", "digest-mismatch", "unnamed-repository")), None)
             if fault is None and not ok:
-                fault = next((r for r in said["refused"] if r["outcome"] == "repository-unavailable"), None)
+                # A repository that answered "no" with a status ends it here, where rounds would only ask it again
+                # (fifty of them, for a repository that answers 401). One whose connection failed is asked again by them.
+                fault = next((r for r in said["refused"] if r["outcome"] == "repository-unavailable" and r["path"] in refused_by_status), None)
             if fault:      # not something the task lacks: a source the machine may not ask or the operation does not name, or a file that is not what its repository says
                 receipt.setdefault("fetchRun", record)
                 raise Withheld("fetch", fault["outcome"], fault["why"], asked=fault["asked"] if fault["outcome"] in ("unauthorized-source", "unnamed-repository") else None)

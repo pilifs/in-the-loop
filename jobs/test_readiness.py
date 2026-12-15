@@ -460,19 +460,18 @@ class BuildDiagnostics(unittest.TestCase):
                               ("* What went wrong:\nAn ordinary Gradle failure", "gradle-build")]:
             self.assertEqual(readiness.consumer_failure({"name": "fix", "exitCode": 1}, text).outcome, outcome)
 
-    def test_build_errors_take_precedence_over_zero_tests_and_public_failed_receipt_preserves_why(self):
+    def test_build_errors_are_named_and_public_failed_receipt_preserves_why(self):
         import replay_storage
+        # A build that failed: case_task returns before any line of its own (test_case_task), so the build's error is named.
         log = "\n".join([
             "[ERROR]",
             "[ERROR] -------------------------------------------------------------",
             "[ERROR] COMPILATION ERROR :",
             "[ERROR] Running NullAway in JSpecify mode requires either JDK 22+ or passing the flag -XDaddTypeAnnotationsToSymbol=true",
-            "case_task: zero-tests fix ran none of the 2 selected tests",
         ])
         failure = readiness.consumer_failure({"name": "fix", "exitCode": 1}, log)
         self.assertEqual(failure.outcome, "maven-build")
         self.assertIn("Running NullAway in JSpecify mode requires either JDK 22+", failure.why)
-        self.assertNotIn("zero-tests", failure.why)
         gradle_log = "* What went wrong:\nExecution failed for task ':core:compileJava'.\n> Compilation failed\n* Try:\nRun with --info"
         gradle_fail = readiness.consumer_failure({"name": "fix", "exitCode": 1}, gradle_log)
         self.assertEqual(gradle_fail.outcome, "gradle-build")
@@ -489,6 +488,35 @@ class BuildDiagnostics(unittest.TestCase):
                          "Producer detail is in the verified private readiness record.")
         self.assertEqual(replay_storage.public_why(failed, "case-private"),
                          "Producer detail is in the verified private readiness record.")
+
+    def test_a_case_task_line_after_a_build_that_ran_through_is_the_cause(self):
+        # A parent step whose tests may fail: Maven reports the failed tests at error level under
+        # -Dmaven.test.failure.ignore and the build succeeds; then case_task finds no changed class. Its line is the cause.
+        maven = "\n".join([
+            "[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.2 s <<< FAILURE! - in g.ATest",
+            "[ERROR] Failures:",
+            "[ERROR]   ATest.fixed:12 expected: <1> but was: <2>",
+            "[INFO] BUILD SUCCESS",
+            "case_task: zero-changed-classes parent matched no classes for ['g/A']",
+        ])
+        failure = readiness.consumer_failure({"name": "parent", "exitCode": 1}, maven)
+        self.assertEqual(failure.outcome, "zero-changed-classes", failure.why)
+        # Gradle ends such a build in failure for the tests alone, and its jars are there to be judged.
+        gradle = "\n".join(["* What went wrong:", "Execution failed for task ':test'.", "> There were failing tests.",
+                             "case_task: missing-jar parent produced no JAR for ['core']"])
+        self.assertEqual(readiness.consumer_failure({"name": "parent", "exitCode": 1}, gradle).outcome, "missing-jar")
+
+    def test_a_fetch_run_that_ran_out_of_time_goes_on_to_the_offline_round(self):
+        # The fetch run's clock counts what its door waited for (a download slot, a host's turn): an offline round with
+        # the same limit says whether the task itself is too slow. A deterministic failure still ends the resolution.
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "consumer-fetch.log"
+            log.write_text("--- fix\nDownloading https://repo.example.invalid/g/a/1/a-1.jar\n")
+            record = {"exitedZero": False, "door": {"refused": [], "unverifiable": 0},
+                      "steps": [{"name": "fix", "run": "build", "exitCode": 124, "logStart": 6, "logEnd": log.stat().st_size}], "log": str(log)}
+            self.assertIsNone(readiness.fetch_run_failure(record))
+            record["steps"][0]["exitCode"] = 137
+            self.assertEqual(readiness.fetch_run_failure(record).outcome, "out-of-memory")
 
 
 class WhatIsWithheld(NestedBuild):

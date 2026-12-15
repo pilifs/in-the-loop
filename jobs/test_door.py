@@ -824,6 +824,29 @@ raise SystemExit(bool(missing))
         self.assertIn("NullAway JSpecifyMode requires JDK 22+", failed["why"])
         self.assertEqual(failed["starts"], {"fetchRun": 1, "offline": 0})
 
+    def test_a_connection_dropped_once_in_the_fetch_run_is_asked_again_by_the_rounds(self):
+        # A repository that answers with a status (the 401 above) is asked no more; a connection that closed with no
+        # answer at all is no such answer. The fetch run fails on it, and the rounds ask for the file again.
+        dropped = []
+
+        class DropsOnce(fixture.Quiet):
+            def do_GET(self):
+                if self.path.endswith("/nested-tool-2.0.jar") and not dropped:
+                    dropped.append(self.path)
+                    self.close_connection = True      # no status line: the client's connection is closed under it
+                    return
+                super().do_GET()
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(DropsOnce, directory=str(self.repository)))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        flaky = f"http://127.0.0.1:{server.server_address[1]}/"
+        receipt = self.resolve(self.operation(door={}, task=self.task(), repositories=[flaky]), allow=[self.url, flaky])
+        self.assertEqual(receipt["state"], "ready", receipt.get("why"))
+        self.assertEqual(len(dropped), 1)
+        self.assertEqual([r["outcome"] for r in receipt["fetchRun"]["door"]["refused"]], ["repository-unavailable"])
+        self.assertFalse(receipt["fetchRun"]["exitedZero"])
+
     def test_confirmed_404_negative_cache_skips_repeated_outside_misses_across_resolutions(self):
         missing = "g/optional/1.0/optional-1.0.module"
         with self.as_outside(absentTtl=3600):

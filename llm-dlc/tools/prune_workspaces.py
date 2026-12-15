@@ -298,8 +298,16 @@ def unfinished_loop(root: Path, name: str) -> str | None:
     return None
 
 
+def proof_line_workspace(project) -> str:
+    """The workspace the queue gives a case's phases: proof_line.py names it by `digest(project)`, a SHA-256 of the
+    project's canonical JSON (a string with its quotes), not of the bare string."""
+    canonical = json.dumps(project, sort_keys=True, separators=(",", ":"))
+    return "proof-line-" + hashlib.sha256(canonical.encode()).hexdigest()[:18]
+
+
 def active_queue_owners(root: Path) -> dict[str, str]:
-    """Workspaces currently owned by a live brief-queue entry (proof-line-*, early-setup-*, or active proving session)."""
+    """Workspaces currently owned by a live brief-queue entry (proof-line-*, early-setup-*, or active proving session).
+    An entry set aside in the dead-letter list still owns its workspace until it is archived: a release resumes it there."""
     owners: dict[str, str] = {}
     queue_file = root / "llm-dlc/loop-summaries/queue.json"
     try:
@@ -308,12 +316,16 @@ def active_queue_owners(root: Path) -> dict[str, str]:
         return owners
     if not isinstance(data, dict):
         return owners
-    for entry in data.get("entries") or []:
+    for entry in [*(data.get("entries") or []), *(data.get("deadLetter") or [])]:
         if not isinstance(entry, dict) or entry.get("state") in ("done", "removed"):
             continue
-        label = f"active queue entry {entry.get('name') or '?'} ({entry.get('state') or 'unknown'})"
+        aside = entry.get("deadLetter") if isinstance(entry.get("deadLetter"), dict) else None
+        if aside and aside.get("archive"):
+            continue
+        label = (f"{'set-aside' if aside else 'active'} queue entry {entry.get('name') or '?'} "
+                 f"({entry.get('state') or 'unknown'})")
         if project := entry.get("project"):
-            owners.setdefault("proof-line-" + hashlib.sha256(str(project).encode()).hexdigest()[:18], label)
+            owners.setdefault(proof_line_workspace(project), label)
         if ws_name := (entry.get("settings") or {}).get("workspace"):
             owners.setdefault(str(ws_name), label)
         if isinstance(entry.get("preparation"), dict) and entry["preparation"].get("workspace"):
@@ -334,6 +346,8 @@ def active_queue_owners(root: Path) -> dict[str, str]:
         gen = int(info.get("generation") or 0)
         base = "proof-line-proving-" + hashlib.sha256(str(key).encode()).hexdigest()[:12]
         owners.setdefault(base if not gen else f"{base}-g{gen}", f"active proving session {key}")
+        if info.get("workspace"):
+            owners.setdefault(str(info["workspace"]), f"active proving session {key}")
     return owners
 
 
