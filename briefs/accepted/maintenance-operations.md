@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: maintenance-operations
-revision: 2
-definitionSha256: b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910
-predecessor: 357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0
+revision: 3
+definitionSha256: 590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185
+predecessor: b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910
 recordKind: runnable
 ---
 
@@ -216,9 +216,9 @@ Hand the watcher a staged pilot plan. Start with corrected classification and re
     "lineage": {
       "kind": "amendment"
     },
-    "predecessor": "357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0",
+    "predecessor": "b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910",
     "queueName": "maintenance-operations",
-    "revision": 2
+    "revision": 3
   },
   "members": {},
   "prompts": {
@@ -341,7 +341,7 @@ Hand the watcher a staged pilot plan. Start with corrected classification and re
       "aimsToUnblock": [],
       "cycles": "0",
       "earlySetup": "no",
-      "holdAfter": "no",
+      "holdAfter": "yes",
       "kind": "product",
       "memory": "20G",
       "placement": {
@@ -368,7 +368,7 @@ Hand the watcher a staged pilot plan. Start with corrected classification and re
       "generatedBrief": "built-in",
       "handover": "kind product",
       "handoverCompactAt": "review override",
-      "holdAfter": "built-in",
+      "holdAfter": "amended",
       "kind": "front matter",
       "memory": "built-in",
       "model": "front matter",
@@ -451,8 +451,8 @@ Hand the watcher a staged pilot plan. Start with corrected classification and re
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `maintenance-operations` · **Revision:** `2` · **Record kind:** `runnable`
-- **Definition SHA-256:** `b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910` · **Predecessor:** `357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0`
+- **Brief ID:** `maintenance-operations` · **Revision:** `3` · **Record kind:** `runnable`
+- **Definition SHA-256:** `590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185` · **Predecessor:** `b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910`
 
 ### Runs and Results
 
@@ -475,6 +475,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-15T16:06:23Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | The user chose Astra 6.3 at ultra for the domain with handover at 550k, two review cycles, and placed it next after proof-backlog-stages-2-3… |
 | 2026-12-15T17:24:08Z | 1 → 2 | settings-change | Codex thread 01a252e4-85e7-7873-b8c8-5e8a76d69744 | body, identity.lineage.kind | Add the December 15 reviewed landing and stale family-turn recovery incident to maintenance validation |
+| 2026-12-15T17:56:52Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.holdAfter, settings.origins.holdAfter | The user asked the queue to hold after maintenance-operations. |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -486,6 +487,10 @@ Not yet executed.
     "ev-43c47b9db1100376": {
       "at": "2026-12-15T16:06:23Z",
       "kind": "created"
+    },
+    "ev-a566b401d1436249": {
+      "at": "2026-12-15T17:56:52Z",
+      "kind": "settings-change"
     },
     "ev-deb7a262454ab1ec": {
       "at": "2026-12-15T17:24:08Z",
@@ -550,9 +555,37 @@ Not yet executed.
       "priorDefinitionSha256": "357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0",
       "priorRevision": 1,
       "reason": "Add the December 15 reviewed landing and stale family-turn recovery incident to maintenance validation"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "settings.execution.holdAfter",
+        "settings.origins.holdAfter"
+      ],
+      "at": "2026-12-15T17:56:52Z",
+      "changes": [
+        {
+          "after": "yes",
+          "before": "no",
+          "field": "settings.execution.holdAfter"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.holdAfter"
+        }
+      ],
+      "eventId": "ev-a566b401d1436249",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "newRevision": 3,
+      "priorDefinitionSha256": "b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910",
+      "priorRevision": 2,
+      "reason": "The user asked the queue to hold after maintenance-operations."
     }
   ],
-  "definitionSha256": "b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910",
+  "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
