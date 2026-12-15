@@ -44,7 +44,8 @@ The request's keys, each as `problems` holds it to:
     keys                               the folder of public keys the batch's setup retained (OpenPGP files, an `allowed_signers`)
     resolveFrom[]                      the repositories a resolution asks, in order
     tools[]                            {"id", "kind"}, and for a JDK or a tree its "path"; for a file its "url" or "wrapperOf": {"source",
-                                       "revision"}, with any of "sha256"/"sha512", "checksumFile" (the publisher's checksum, kept), "path"
+                                       "revision"}, with any of "sha256"/"sha512", "checksumFile" (the publisher's checksum, kept),
+                                       "checksumUrl" (explicit publisher checksum URL fetched by the pin job), "path"
                                        (the file as held), "as" (where a task finds it, in its view), "tree" (the distribution as unpacked).
                                        A "jdk-distribution" is a JDK this machine does not hold, asked for by its release: its "url", or
                                        {"vendor": "temurin", "version": "17.0.10+7"} (that release) or {"feature": 27} (the latest of that
@@ -362,6 +363,8 @@ def problems(request) -> list[str]:
                 found.append(f"tool {tool['id']}: `{key}` is a whole path on the runner")
         if tool.get("url") is not None and not (isinstance(tool["url"], str) and re.match(r"(https?|file)://", tool["url"])):
             found.append(f"tool {tool['id']}: `url` is where the file is published (https://, http:// or file://)")
+        if tool.get("checksumUrl") is not None and not (isinstance(tool["checksumUrl"], str) and re.match(r"(https?|file)://", tool["checksumUrl"])):
+            found.append(f"tool {tool['id']}: `checksumUrl` is where the publisher's checksum is published (https://, http:// or file://)")
         if tool.get("as") is not None and (not isinstance(tool["as"], str) or tool["as"].startswith("/") or ".." in tool["as"].split("/")):
             found.append(f"tool {tool['id']}: `as` is where a task finds the file, relative to its view")
     if len(set(ids)) != len(ids):
@@ -935,6 +938,42 @@ def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], all
     held = Path(tool["path"]).expanduser() if tool.get("path") else None
     if held is not None and held.is_file():
         entry["held"] = {"path": tool["path"], kind: readiness.digest(held, kind), "bytes": held.stat().st_size}
+    if tool.get("checksumUrl"):
+        checksum_url = tool["checksumUrl"]
+        try:
+            checksum_dest = scratch / f"explicit-checksum-{sha256(checksum_url.encode())[:12]}"
+            readiness.download(checksum_url, checksum_dest, allow)
+            raw_text = checksum_dest.read_text(errors="replace")
+            if (value := readiness.checksum(raw_text, "sha512")) and not tool.get("sha256") and not said:
+                kind = "sha512"
+                said.append((value, f"the publisher's checksum at {checksum_url}"))
+                if held is not None and held.is_file():
+                    entry["held"] = {"path": tool["path"], kind: readiness.digest(held, kind), "bytes": held.stat().st_size}
+            elif (value := readiness.checksum(raw_text, kind)):
+                said.append((value, f"the publisher's checksum at {checksum_url}"))
+            elif (value := readiness.checksum(raw_text, "sha1")) and kind == "sha256" and url:
+                if held is not None and held.is_file():
+                    if readiness.digest(held, "sha1") != value:
+                        problems_.append(f"tool {tool['id']}: the file at {tool['path']} is not the sha1 at {checksum_url}")
+                        return entry
+                    said.append((readiness.digest(held), f"the publisher's sha1 at {checksum_url}, which the held file meets: its sha256, taken here"))
+                else:
+                    fetched = scratch / "pinned-by-sha1" / url.rsplit("/", 1)[-1]
+                    fetched.parent.mkdir(parents=True, exist_ok=True)
+                    readiness.download(url, fetched, allow)
+                    if readiness.digest(fetched, "sha1") != value:
+                        problems_.append(f"tool {tool['id']}: the file at {url} is not the sha1 at {checksum_url}")
+                        return entry
+                    said.append((readiness.digest(fetched), f"the publisher's sha1 at {checksum_url}, which the bytes the pin job fetched meet: their sha256, taken here"))
+            else:
+                raise ValueError("what is at that address is not a sha512, sha256 or sha1 checksum")
+            entry.pop("checksumAsked", None)
+        except (readiness.Withheld, OSError, IndexError, ValueError) as e:
+            entry["checksumAsked"] = {"url": checksum_url, "outcome": getattr(e, "outcome", type(e).__name__),
+                                      **({"refusedAt": e.asked} if getattr(e, "asked", None) else {}),
+                                      **({"why": str(getattr(e, "why", e))[:300]} if isinstance(e, readiness.Withheld) else {})}
+            problems_.append(f"tool {tool['id']}: could not read publisher checksum at {checksum_url}: {getattr(e, 'why', e)}")
+            return entry
     # The publisher's own checksum beside the file: asked under the fetcher's rule, like any other request. (Adoptium
     # publishes a JDK's as FILE.sha256.txt.)
     for beside in ((".sha256.txt", ".sha256") if tool["kind"] == "jdk-distribution" else (".sha256",)) if not said and kind == "sha256" and url else ():
@@ -952,19 +991,26 @@ def pin_tool(tool: dict, request: dict, scratch: Path, problems_: list[str], all
                                       **({"refusedAt": e.asked} if getattr(e, "asked", None) else {}),
                                       **({"why": str(getattr(e, "why", e))[:300]} if isinstance(e, readiness.Withheld) else {})}
     if not said and tool["kind"] == "maven-distribution" and url:
-        try:
-            checksum = scratch / "publisher.sha512"
-            readiness.download(url + ".sha512", checksum, allow)
-            value = checksum.read_text(errors="replace").split()[0].lower()
-            if hexadecimal(value, "sha512"):
-                kind = "sha512"
-                said.append((value, f"the publisher's checksum at {url}.sha512"))
-                entry.pop("checksumAsked", None)
-                if held is not None and held.is_file():
-                    entry["held"] = {"path": tool["path"], kind: readiness.digest(held, kind), "bytes": held.stat().st_size}
-        except (readiness.Withheld, OSError, IndexError):
-            pass  # the first missing checksum is already recorded
-    if not said and tool["kind"] == "file" and kind == "sha256" and url and "held" not in entry:
+        candidates = [url + ".sha512"]
+        if m := re.search(r"apache-maven-(\d+)\.(\d+\.\d+[\w.+-]*)-bin\.(?:zip|tar\.gz)$", url):
+            archive_url = f"https://archive.apache.org/dist/maven/maven-{m[1]}/{m[1]}.{m[2]}/binaries/{m[0]}.sha512"
+            if archive_url != url + ".sha512" and any(readiness.under_source(archive_url, base) for base in allow):
+                candidates.append(archive_url)
+        for sha512_url in candidates:
+            try:
+                checksum = scratch / "publisher.sha512"
+                readiness.download(sha512_url, checksum, allow)
+                value = readiness.checksum(checksum.read_text(errors="replace"), "sha512")
+                if value:
+                    kind = "sha512"
+                    said.append((value, f"the publisher's checksum at {sha512_url}"))
+                    entry.pop("checksumAsked", None)
+                    if held is not None and held.is_file():
+                        entry["held"] = {"path": tool["path"], kind: readiness.digest(held, kind), "bytes": held.stat().st_size}
+                    break
+            except (readiness.Withheld, OSError, IndexError):
+                pass  # the first missing checksum is already recorded
+    if not said and tool["kind"] in ("file", "maven-distribution") and kind == "sha256" and url and "held" not in entry:
         # A repository that states a sha1 beside its files and no sha256 (Maven Central, for much of what it holds):
         # the pin job fetches the file once, holds it to that sha1, and pins it by the sha256 of those bytes. A
         # resolution then fetches by the sha256, as it does every pinned file.

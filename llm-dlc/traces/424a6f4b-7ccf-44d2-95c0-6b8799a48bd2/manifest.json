@@ -476,6 +476,14 @@
       "summary": "Job results · 4 passed",
       "body": "Outputs applied for 4 of the 4 job(s). 20261215-072902-resolve-00c368c562c0-u12-build-the-jars: passed: 1 passed step(s) in 11m57s, peak 6.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-7bcac12b5b18-u13-build-the-jars: passed: 1 passed step(s) in 12m16s, peak 6.8 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars: passed: 1 passed step(s) in 13m03s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-de1591454b66-u11-build-the-jars: passed: 1 passed step(s) in 12m13s, peak 6.7 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the boot-u01-u05-archives-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d"
+    },
+    {
+      "change_id": "rxlosquwnwttpwqwwzzmurrqknwkxnwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add maven-distribution .sha1/Apache Archive .sha512 pinning and explicit tool checksumUrl (Slice 3.2)",
+      "body": "Support an optional explicit checksumUrl field on setup tools (validated in setup.problems and fetched inside pin_tool under the machine's source rules, accepting sha512, sha256, or sha1 verified against the distribution bytes). Extend maven-distribution pinning to try the official Apache Archive .sha512 when archive.apache.org is listed in fetch_allow and fall back to Maven Central's .sha1 verification (pinning the resulting sha256) so Maven wrappers never require out-of-pipeline fetches. Verified with jobs/test_setup.py (37 tests) and test_costs.py lint.",
+      "log_sha256": "202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d"
     }
   ],
   "logs": {

@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T07:50:46Z",
-  "duration_seconds": 9074,
+  "ended": "2026-12-15T07:51:10Z",
+  "duration_seconds": 9098,
   "stats": {
     "turns": 6,
-    "api_calls": 345,
-    "tool_calls": 599,
+    "api_calls": 347,
+    "tool_calls": 600,
     "tool_errors": 15,
     "compactions": 2,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 2986986,
-      "output_tokens": 307391,
-      "cache_read_input_tokens": 94192517,
+      "input_tokens": 2992523,
+      "output_tokens": 307825,
+      "cache_read_input_tokens": 95029563,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 250,
-    "Bash": 196,
+    "Bash": 197,
     "Edit": 77,
     "manage_task": 55,
     "update_steps": 16,
@@ -101,24 +101,24 @@
     {
       "index": 2,
       "started": "2026-12-15T07:08:17Z",
-      "ended": "2026-12-15T07:50:46Z",
+      "ended": "2026-12-15T07:51:10Z",
       "turns": 1,
-      "api_calls": 133,
+      "api_calls": 135,
       "usage": {
-        "input_tokens": 805433,
-        "output_tokens": 128835,
-        "cache_read_input_tokens": 31041362,
+        "input_tokens": 810970,
+        "output_tokens": 129269,
+        "cache_read_input_tokens": 31878408,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 420116
+      "peak_context_tokens": 421555
     }
   ],
   "log": {
-    "sha256": "e7b78b250897de2895cd5530d20831b7ee9f714c15d4bee5ff7d016d825ad9db",
-    "bytes": 4003693,
-    "lines": 1002,
+    "sha256": "e97b6102ee3d55b21f514cabd9b77a96bf680fa4ca1c96504b8747f18ff3ec56",
+    "bytes": 4007854,
+    "lines": 1005,
     "gzip_bytes": null,
-    "cutId": "c674ed2b355c4814f43c91c09c6ffbb58125befc1ae321e370a6b29e235062c1",
+    "cutId": "c69ac02c324c13b423686184f2f779b8a5579e9c098fbc3269c2ce05cbe228c3",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -355,6 +355,14 @@
       "summary": "Job results · 4 passed",
       "body": "Outputs applied for 4 of the 4 job(s). 20261215-072902-resolve-00c368c562c0-u12-build-the-jars: passed: 1 passed step(s) in 11m57s, peak 6.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-7bcac12b5b18-u13-build-the-jars: passed: 1 passed step(s) in 12m16s, peak 6.8 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars: passed: 1 passed step(s) in 13m03s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-de1591454b66-u11-build-the-jars: passed: 1 passed step(s) in 12m13s, peak 6.7 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the boot-u01-u05-archives-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "e7b78b250897de2895cd5530d20831b7ee9f714c15d4bee5ff7d016d825ad9db"
+    },
+    {
+      "change_id": "rxlosquwnwttpwqwwzzmurrqknwkxnwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add maven-distribution .sha1/Apache Archive .sha512 pinning and explicit tool checksumUrl (Slice 3.2)",
+      "body": "Support an optional explicit checksumUrl field on setup tools (validated in setup.problems and fetched inside pin_tool under the machine's source rules, accepting sha512, sha256, or sha1 verified against the distribution bytes). Extend maven-distribution pinning to try the official Apache Archive .sha512 when archive.apache.org is listed in fetch_allow and fall back to Maven Central's .sha1 verification (pinning the resulting sha256) so Maven wrappers never require out-of-pipeline fetches. Verified with jobs/test_setup.py (37 tests) and test_costs.py lint.",
+      "log_sha256": "e97b6102ee3d55b21f514cabd9b77a96bf680fa4ca1c96504b8747f18ff3ec56"
     }
   ],
   "logs": {
@@ -553,6 +561,15 @@
       "lines": 1002,
       "gzip_bytes": null,
       "cutId": "c674ed2b355c4814f43c91c09c6ffbb58125befc1ae321e370a6b29e235062c1",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "e97b6102ee3d55b21f514cabd9b77a96bf680fa4ca1c96504b8747f18ff3ec56": {
+      "url": null,
+      "bytes": 4007854,
+      "lines": 1005,
+      "gzip_bytes": null,
+      "cutId": "c69ac02c324c13b423686184f2f779b8a5579e9c098fbc3269c2ce05cbe228c3",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }

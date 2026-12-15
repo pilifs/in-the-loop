@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-15T06:58:24.279Z",
-  "duration_seconds": 2554258,
+  "ended": "2026-12-15T07:51:17.975Z",
+  "duration_seconds": 2557431,
   "stats": {
-    "turns": 4225,
-    "api_calls": 19044,
-    "tool_calls": 16594,
+    "turns": 4226,
+    "api_calls": 19046,
+    "tool_calls": 16596,
     "tool_errors": 167,
     "compactions": 45,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 47064,
-      "output_tokens": 7847501,
-      "cache_read_input_tokens": 6020596414,
-      "cache_creation_input_tokens": 27824337
+      "input_tokens": 47070,
+      "output_tokens": 7848735,
+      "cache_read_input_tokens": 6021414392,
+      "cache_creation_input_tokens": 27825396
     }
   },
   "tools": {
-    "Bash": 15950,
+    "Bash": 15952,
     "SendMessage": 305,
     "Edit": 102,
     "ToolSearch": 53,
@@ -747,24 +747,24 @@
     {
       "index": 45,
       "started": "2026-12-15T00:53:00.811Z",
-      "ended": "2026-12-15T06:58:24.279Z",
-      "turns": 41,
-      "api_calls": 266,
+      "ended": "2026-12-15T07:51:17.975Z",
+      "turns": 42,
+      "api_calls": 268,
       "usage": {
-        "input_tokens": 610,
-        "output_tokens": 132706,
-        "cache_read_input_tokens": 69697912,
-        "cache_creation_input_tokens": 386629
+        "input_tokens": 616,
+        "output_tokens": 133940,
+        "cache_read_input_tokens": 70515890,
+        "cache_creation_input_tokens": 387688
       },
-      "peak_context_tokens": 408784
+      "peak_context_tokens": 410017
     }
   ],
   "log": {
-    "sha256": "5f6e41fec992e1d4f015f92e49745ab682698bc9c73073e2b40dc7a13abd5318",
-    "bytes": 71885620,
-    "lines": 93901,
+    "sha256": "f2ea408ab0261021761e78918b263bfa285b15736f72a25e2f28708e582c8fbd",
+    "bytes": 71894124,
+    "lines": 93912,
     "gzip_bytes": null,
-    "cutId": "65ffe551ad3a1e49f25a34a8720528b5b17897e8ce1d6e6d08ff74fc8be799ec",
+    "cutId": "0a91516de6140d4f78e2d9dfb17b1049844b9a693aeec64e45e5d1e565af9141",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -53631,6 +53631,14 @@
       "summary": "Job results · 4 passed",
       "body": "Outputs applied for 4 of the 4 job(s). 20261215-072902-resolve-00c368c562c0-u12-build-the-jars: passed: 1 passed step(s) in 11m57s, peak 6.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-7bcac12b5b18-u13-build-the-jars: passed: 1 passed step(s) in 12m16s, peak 6.8 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars: passed: 1 passed step(s) in 13m03s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-de1591454b66-u11-build-the-jars: passed: 1 passed step(s) in 12m13s, peak 6.7 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the boot-u01-u05-archives-setup run, which keeps the queue while the run is under way.",
       "log_sha256": "5f6e41fec992e1d4f015f92e49745ab682698bc9c73073e2b40dc7a13abd5318"
+    },
+    {
+      "change_id": "rxlosquwnwttpwqwwzzmurrqknwkxnwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add maven-distribution .sha1/Apache Archive .sha512 pinning and explicit tool checksumUrl (Slice 3.2)",
+      "body": "Support an optional explicit checksumUrl field on setup tools (validated in setup.problems and fetched inside pin_tool under the machine's source rules, accepting sha512, sha256, or sha1 verified against the distribution bytes). Extend maven-distribution pinning to try the official Apache Archive .sha512 when archive.apache.org is listed in fetch_allow and fall back to Maven Central's .sha1 verification (pinning the resulting sha256) so Maven wrappers never require out-of-pipeline fetches. Verified with jobs/test_setup.py (37 tests) and test_costs.py lint.",
+      "log_sha256": "f2ea408ab0261021761e78918b263bfa285b15736f72a25e2f28708e582c8fbd"
     }
   ],
   "logs": {
@@ -74982,6 +74990,15 @@
       "lines": 93901,
       "gzip_bytes": null,
       "cutId": "65ffe551ad3a1e49f25a34a8720528b5b17897e8ce1d6e6d08ff74fc8be799ec",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "f2ea408ab0261021761e78918b263bfa285b15736f72a25e2f28708e582c8fbd": {
+      "url": null,
+      "bytes": 71894124,
+      "lines": 93912,
+      "gzip_bytes": null,
+      "cutId": "0a91516de6140d4f78e2d9dfb17b1049844b9a693aeec64e45e5d1e565af9141",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

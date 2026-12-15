@@ -675,6 +675,41 @@ class WhatThePinJobFinds(Fixture):
         self.assertEqual((entry["sha256"], entry["pinnedBy"]), (hashlib.sha256(b"another tool\n").hexdigest(), ["the file this machine holds, and nothing beside it"]))
 
     @cost("tool")
+    def test_maven_distribution_pins_via_sha1_fallback_and_explicit_checksum_url(self):
+        data = b"made-up maven distribution zip bytes\n"
+        sha1 = hashlib.sha1(data).hexdigest()
+        sha256 = hashlib.sha256(data).hexdigest()
+        sha512 = hashlib.sha512(data).hexdigest()
+        # Maven Central serves .sha1 beside apache-maven-X.Y.Z-bin.zip with no .sha256/.sha512.
+        self.publish("dist/apache-maven-3.9.9-bin.zip", data, checksum=False)
+        self.publish("dist/apache-maven-3.9.9-bin.zip.sha1", (sha1 + "\n").encode(), checksum=False)
+        # Explicit checksumUrl can serve an authoritative .sha512 from a separate location.
+        self.publish("checksums/apache-maven-3.9.9-bin.zip.sha512", (sha512 + "  apache-maven-3.9.9-bin.zip\n").encode(), checksum=False)
+
+        asked_sha1 = self.request(tools=[{"id": "maven-sha1", "kind": "maven-distribution",
+                                          "url": self.url + "dist/apache-maven-3.9.9-bin.zip"}])
+        asked_sha1["cases"][0].pop("jdk")
+        pinned_sha1 = self.pin(asked_sha1)
+        self.assertEqual(pinned_sha1["state"], "pinned", pinned_sha1["problems"])
+        row1 = self.entry(pinned_sha1, "tool:maven-sha1")
+        self.assertEqual(row1["sha256"], sha256)
+        self.assertIn(".sha1", row1["pinnedBy"][0])
+
+        asked_explicit = self.request(tools=[{"id": "maven-explicit", "kind": "maven-distribution",
+                                              "url": self.url + "dist/apache-maven-3.9.9-bin.zip",
+                                              "checksumUrl": self.url + "checksums/apache-maven-3.9.9-bin.zip.sha512"}])
+        asked_explicit["cases"][0].pop("jdk")
+        pinned_explicit = self.pin(asked_explicit)
+        self.assertEqual(pinned_explicit["state"], "pinned", pinned_explicit["problems"])
+        row2 = self.entry(pinned_explicit, "tool:maven-explicit")
+        self.assertEqual(row2["sha512"], sha512)
+        self.assertIn("checksums/apache-maven-3.9.9-bin.zip.sha512", row2["pinnedBy"][0])
+
+        # Invalid checksumUrl rejected by request validation.
+        bad = self.request(tools=[{"id": "bad-cs", "kind": "file", "url": self.url + "dist/apache-maven-3.9.9-bin.zip", "checksumUrl": "relative/file.sha256"}])
+        self.assertTrue(any("`checksumUrl`" in p for p in setup.problems(bad)))
+
+    @cost("tool")
     def test_a_mirror_is_cloned_from_a_repository_on_loopback_under_the_fetchers_rule_and_refused_from_a_source_not_allowed(self):
         """The online path of a pin: `git clone --mirror`, once, from a source the machine allows. The repository
         on loopback stands for a git host, and counts as outside here, as in the fetcher's own tests."""
