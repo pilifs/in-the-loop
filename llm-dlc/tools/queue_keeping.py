@@ -482,6 +482,7 @@ def tend(run: Run) -> dict | None:
                 early = start_runner(run, first)
     except Problem:
         early = None
+    dispatched = False
     if (run.read().get("workspace") or "").startswith("proof-line-"):
         data = queue_state.read(run.root)
         # The entries the dispatcher works on are the active family's (families.in_scope): until 2026-12-06 this asked
@@ -492,9 +493,13 @@ def tend(run: Run) -> dict | None:
             # A look, not a handover of its own: when another `next` is at work (a landing), this one does nothing
             # and waits for nobody; the next look asks again. With no Proof Workflow entry left for the dispatcher
             # (the last one was set aside, say) nothing is polled, and what an earlier look kept is still said.
+            dispatched = reaches
             dispatch = polled = queue_dispatch.poll(run.root) if reaches else {"busy": "nothing to dispatch"}
             if dispatch.get("busy") is not None:
                 dispatch = {}
+            # next already polled early setups. Keep that observation even if
+            # job collection or a foreground decision wins this look.
+            prepared = {"preparations": dispatch["preparations"]} if dispatch.get("preparations") else {}
             # What the dispatcher did by itself, and what it leaves to the watcher: a phase that stopped in a way that
             # takes judgment, a landing that was refused (its phase awaits a decision, its entry is set aside), an
             # entry with a named blocker set aside, an entry the line unblocked. Each is said once.
@@ -516,7 +521,7 @@ def tend(run: Run) -> dict | None:
                                     + [f"the landing of {r['run']} was refused ({r['why']})" for r in calls["refusedLandings"]]
                                     + [f"{r['name']} is set aside ({r['blocker']['why']})" for r in calls["deadLettered"]]
                                     + [f"{r['name']} is back in the queue, unblocked by {str(r.get('unblockedBy'))[:12]}" for r in calls["unblocked"]]),
-                        **{k: v for k, v in calls.items() if v},
+                        **{k: v for k, v in calls.items() if v}, **prepared,
                         "note": "a phase that stopped is continued (`single_run.py start RUN`) or landed as it is (`brief_queue.py "
                                 "next --finish RUN GENERATION`); a refused landing waits for the decision it names, then "
                                 "`brief_queue.py release NAME`; an entry that was set aside is in `brief_queue.py list`, and is asked "
@@ -535,13 +540,16 @@ def tend(run: Run) -> dict | None:
             # `reconciled`: entries settled without a run, their reviews being landed and reported already.
             started, settled = dispatch.get("startedRuns"), dispatch.get("reconciled")
             if got:
+                got.update(prepared)
                 if started:
                     got["dispatch"] = started
                 if settled:
                     got["reconciled"] = settled
             elif started or settled:
-                return {"kind": "assembly", "startedRuns": started or [], **({"reconciled": settled} if settled else {}),
+                return {"kind": "assembly", **prepared, "startedRuns": started or [], **({"reconciled": settled} if settled else {}),
                         **({"started": early} if early else {})}
+            elif prepared:
+                return {"kind": "preparation", **prepared, **({"started": early} if early else {})}
     if completed := completed_work(run, got, early, first):
         return completed
     status = first if (first is not None and not got and not early) else queue(run.root)
@@ -564,4 +572,15 @@ def tend(run: Run) -> dict | None:
         return {**admitted, **({"started": started, "note": f"{admitted['note']}. Meanwhile: {started['note']}"} if started else {})}
     if run.read().get("unansweredSaid"):
         run.update(unansweredSaid=None)       # answered, admitted or withdrawn: a later one that waits is said again
-    return admitted or early or start_runner(run, status)
+    activity = admitted or early or start_runner(run, status)
+    if activity:
+        return activity
+    # Ordinary foreground runs still need an independent look at opted-in
+    # setup owners. A setup poll cannot finish the foreground agent.
+    import early_setup
+    if not dispatched and (run.root / queue_state.QUEUE).is_file() and early_setup.relevant(queue_state.read(run.root)):
+        import brief_queue
+        import early_dispatch
+        if events := early_dispatch.poll(brief_queue, run.root):
+            return {"kind": "preparation", "preparations": events}
+    return None

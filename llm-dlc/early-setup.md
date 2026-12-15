@@ -1,0 +1,82 @@
+# Prepare an ordinary brief before its turn
+
+Use this for independent setup such as pinning a project, fetching inputs and checking a build.
+If the brief needs a change that an earlier brief has yet to land, leave early setup off.
+The watcher runs the usual setup agent in a private workspace. The foreground brief keeps
+its turn. The future brief stays queued, with its original domain session and review settings.
+
+## Try one brief
+
+1. Check that the [Viewer](tools/viewer_export/) understands the preparation fields and the
+   current runner reports format level 9 or later with no stale code in
+   `python3 jobs/pipeline.py view`. Let an older runner hand over before starting the pilot.
+2. Inspect `python3 llm-dlc/tools/brief_queue.py preparation`. The initial limits are
+   one active future brief and two future briefs in progress or ready. To preview a change,
+   run `python3 llm-dlc/tools/brief_queue.py preparation --concurrency 1 --ahead 2 --preview`.
+   Omit `--preview` to save the limits. Neither command starts work.
+3. Choose one fully written brief with setup enabled. Use `/update-brief NAME` to review
+   `earlySetup=yes` and confirm the preview. The command behind it is
+   `python3 llm-dlc/tools/brief_queue.py intake update NAME --set earlySetup=yes --reason "Independent setup"`.
+   For a legacy entry use `python3 llm-dlc/tools/brief_queue.py set NAME earlySetup=yes`.
+   New [intake](../briefs/README.md) supports the same choice. The default is **no** for
+   each brief, including existing entries and generated children. Only apply a rolling
+   selection when the user has authorized the criteria.
+4. Leave the watcher on its normal `next`, `watch` or `single_run.py wait` cycle. Each look
+   can start one eligible preparation in queue order. Review the separate run shown in
+   `preparation` or `intake show NAME`. The watcher follows the usual
+   [setup procedure](../.claude/skills/orchestrate-run/setup.md).
+5. When a setup needs to read its job results, continue **that run** with
+   `python3 llm-dlc/tools/single_run.py start RUN`. When satisfied, use
+   `python3 llm-dlc/tools/brief_queue.py next --finished RUN` with the exact preparation
+   run name. This records a ready handoff. Repeating the same verdict is safe.
+   Only the foreground queue step can land the private head, deliver its notes and
+   proceed to domain work.
+
+## Limits and priority
+
+A reservation, a running setup, a setup waiting for jobs and a stopped setup waiting for
+the watcher's decision each count as one active future brief. A ready handoff occupies
+only the ahead limit. The foreground has its own turn and leaves this window. Reducing
+a limit lets existing work finish. The assembly limits on sessions, setup, cases in flight,
+host capacity and spend still apply. Raising concurrency to two also needs space for
+two setups under those limits.
+
+Each brief has one setup owner. Its jobs can run together within the
+[runner's reserves](../jobs/README.md). Foreground jobs get first access to free capacity.
+Already running jobs finish normally. A shared readiness resolution needed by foreground
+work can still run for that consumer. An existing active job can therefore affect latency.
+The job view's `earlySetup` counts and deferral reasons help distinguish these cases.
+
+Early setup skips pending intake, generation, parked and excluded families, later work
+behind a hold, and workflows with a separate owner or worker view. Project entries and
+round members retain their own admission rules. [Whole-brief rosters](whole-brief.md)
+keep their separate `batch prepare` procedure. A global queue hold still applies.
+
+## Control and recovery
+
+Use `python3 llm-dlc/tools/brief_queue.py preparation` with these options.
+
+| Option | Effect |
+| --- | --- |
+| `--pause` or `--resume` | Stop or resume new early admissions. The foreground continues. Existing processes can finish. |
+| `--retry NAME` | After resolving a blocker, reopen a stopped controller for continuation or make a stale or cancelled attempt eligible for a fresh reservation. |
+| `--skip NAME --reason TEXT` | Discard a stopped or ready handoff and let ordinary setup run when due. Preserve its history and the brief's setting. |
+| `--preview` | Inspect the proposed policy and selection without saving or launching. |
+
+Changing the brief to `earlySetup=no` revokes its early job permit. Work already executing
+may need to finish before a new attempt. An interrupted reservation with no confirmed
+controller requires inspection. Reconcile an ambiguous launch with the writer before retrying.
+Never launch a replacement by hand. A blocked handoff waits for the watcher when it reaches
+the front. A stale or cancelled handoff falls back to ordinary setup once drained.
+
+The queue checks the brief body, setup settings and prompt, family, attachments, routing
+and referenced profile files. Queue moves and domain-only edits can reuse the handoff.
+Acceptance and reuse check the controller, clean private head, completed setup page,
+job attempts and readiness bundles in contributed setup records. A changed receipt blocks
+reuse. Recheck project-specific assumptions when judging the setup, especially any
+dependency on unfinished work in another brief.
+
+The queue journal records preparation state changes. The Viewer separates setup time before
+the turn, remaining setup wait and handoff delay. Time before a turn measures overlap.
+It cannot by itself establish how much faster the proof ran. Cancelled and stale work keeps
+its recorded cost, with missing cost reports handled by the normal reservation rules.

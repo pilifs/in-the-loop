@@ -46,7 +46,9 @@ python3 llm-dlc/tools/single_run.py setup NAME-setup --brief FILE [--workspace W
   signature that fails to verify. Relay it with the command that is theirs to run, and don't answer it yourself.
   Something refused (the classifier, a permission) is recorded by the agent and not worked round. A readiness
   that is withheld for want of an input no allowed source has stays withheld: it is a result, in the record.
-- **When it says setup is complete,** answer `stop`. Then:
+- **For an early preparation**, follow the [named watcher handoff](queue.md#early-setup) after judging
+  the same setup record. Leave acceptance, delivery and the later domain start to the queue.
+- **For a standalone setup**, when it says setup is complete, answer `stop`. Then:
   - land it if it had a workspace;
   - read the `## Setup record` section of its record. It is written by `python3 jobs/setup.py record`, in five
     sections: what was asked; what is ready, at which level, by which receipt; what was withheld, and why; the

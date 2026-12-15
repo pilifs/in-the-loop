@@ -20,7 +20,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-PAGES = ("ARCHITECTURE.md", "README.md", "briefs/README.md", "examples/tools/targets/README.md")
+PAGES = ("ARCHITECTURE.md", "README.md", "briefs/README.md", "llm-dlc/early-setup.md", "examples/tools/targets/README.md")
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 HEADING = re.compile(r"^#{1,6} +(.+?)\s*$")
 
@@ -79,7 +79,7 @@ TOOLS = Path(__file__).parent
 
 # These are the workflows that operate on a queue entry in memory. Reports of the same
 # shape are built elsewhere; the durable-file check applies to every production module.
-QUEUE_WORKFLOWS = {"brief_queue", "brief_intake", "intake_delivery", "project_submission", "proof_line",
+QUEUE_WORKFLOWS = {"brief_queue", "brief_intake", "intake_delivery", "early_setup", "early_dispatch", "project_submission", "proof_line",
                    "round_handoff", "rounds", "queue_blockers", "queue_merge", "dead_letter", "families",
                    "proving", "session_record"}
 ENTRY_NAMES = {"entry", "e", "child", "parent", "target", "made", "old", "mine"}

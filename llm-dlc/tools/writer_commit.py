@@ -76,9 +76,40 @@ def preparation(root, parents, *, full=False, sparse=(), abandon=False):
                 abandon_candidate(root, scratch_cid, failed=failed)
 
 
+def _join_manifests(checker, left, right):
+    """Recognize a checkout-relative rendering of the same cut.
+
+    Older syncs shortened edited paths by the checkout doing the capture,
+    even when the manifest recorded another workspace. Accept only the exact
+    projection into this producer's folder. Keep the original spelling and
+    let the normal union verify every other field and binding.
+    """
+    import trace_publication
+    merged = trace_publication.union(left, right, retain_bindings=True)
+    if merged is not None:
+        return merged
+    log = left.get("log") or {}
+    if (not isinstance(log, dict) or not log.get("cutId") or log != right.get("log")
+            or not left.get("workspace") or left["workspace"] != right.get("workspace")
+            or left.get("files_touched") == right.get("files_touched")):
+        return None
+    producer = checker.s.state.without_home(str(checker.producer_root))
+    if not producer or producer == left["workspace"]:
+        return None
+    prefix = producer + "/"
+    for original, local in ((left, right), (right, left)):
+        paths = original.get("files_touched")
+        if not isinstance(paths, list) or not all(isinstance(p, str) for p in paths):
+            return None
+        projected = sorted(p.removeprefix(prefix) for p in paths)
+        if projected == local.get("files_touched") and any(p.startswith(prefix) for p in paths):
+            return trace_publication.union({**left, "files_touched": paths}, {**right, "files_touched": paths},
+                                           retain_bindings=True)
+    return None
+
+
 def merge_inputs(authority, checker, parents, active):
     """Join only manifests changed on both sides. The current capture extends their combined inventory."""
-    import trace_publication
     from writer_checks import MANIFEST
 
     if len(parents) == 1:
@@ -101,7 +132,7 @@ def merge_inputs(authority, checker, parents, active):
             continue
         merged = checker.manifest(revisions[0], sid)
         for revision in revisions[1:]:
-            merged = trace_publication.union(merged, checker.manifest(revision, sid), retain_bindings=True)
+            merged = _join_manifests(checker, merged, checker.manifest(revision, sid))
             if merged is None:
                 raise WriterError(f"cannot reconcile the parent manifests for {sid}")
         if not merged.get("log"):

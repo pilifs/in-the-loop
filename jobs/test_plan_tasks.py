@@ -693,7 +693,10 @@ class TheRecordReadsThePinsAsTheGateDoes(unittest.TestCase):
             gate = {}
             for role, need in document["environments"].items():
                 try:
-                    project_environment.qualify(root, pair, {"environments": {role: need}, "route": document.get("route")}, handoff)
+                    # Compare the committed pins using the receipt the proof worker sees.
+                    # This isolated test has no host view of private readiness metadata.
+                    project_environment.qualify(root, pair, {"environments": {role: need}, "route": document.get("route")},
+                                                handoff, worker=True)
                 except project_pr.Problem as refusal:
                     if any(words in str(refusal) for words in self.RUNTIME):
                         gate[role] = str(refusal)

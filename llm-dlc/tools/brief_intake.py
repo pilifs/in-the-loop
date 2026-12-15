@@ -9,6 +9,7 @@ import re
 import brief_artifacts
 import brief_inbox as inbox
 import durable_brief as db
+import early_setup
 import queue_state as state
 import queue_settings as settings
 from queue_settings import Problem
@@ -33,7 +34,8 @@ def parser(sub):
             p.add_argument("--body", type=Path, help="replacement Markdown instructions")
         p.add_argument("--artifacts", choices=("yes", "no"))
         p.add_argument("--artifact-note", help="public execution guidance for the file router")
-        p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+        p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                       help="override one setting, e.g. earlySetup=yes to allow setup before this brief's turn")
         p.add_argument("--reason", default="", help="public reason, without private intake text")
         p.add_argument("--content", action="store_true", help="include instructions in this local review")
         where = p.add_mutually_exclusive_group()
@@ -57,8 +59,9 @@ def listing(root, data, all_entries):
                     "phase": e["state"], "kind": plan["kind"], "domain": plan["model"],
                     "family": (e.get("family") or {}).get("key") or e["name"],
                     "added": e.get("added"), "setAside": bool(e.get("deadLetter")),
-                    "pendingAdmission": bool(e.get("intake", {}).get("pending"))})
-    return {"inbox": inbox.inventory(root, data), "queue": out,
+                    "pendingAdmission": bool(e.get("intake", {}).get("pending")),
+                    "earlySetup": plan["earlySetup"], "preparation": early_setup.status(e)})
+    return {"inbox": inbox.inventory(root, data), "queue": out, "preparationQueue": early_setup.summary(data),
             "activeFamily": data.get("families", {}).get("active"), "hold": data.get("hold")}
 
 
@@ -66,11 +69,14 @@ def summary(api, data, entry):
     plan, origins = settings.resolved(data, entry)
     steps = api.steps_of(plan)
     follow = api.steps_of({**plan, "generate": "none"}) if plan["generate"] != "none" else ()
+    # Show the per-brief permission beside setup during review. Older run
+    # records and the ordinary phase settings keep their existing fields.
+    review_keys = {**settings.PHASE_KEYS, "setup": (*settings.PHASE_KEYS["setup"], "earlySetup")}
     return {"name": entry["name"], "copy": entry["copy"], "steps": list(steps),
             "settings": plan, "origins": origins,
             "afterGeneration": list(follow),
             "phases": {phase: {k: plan[k] for k in keys} if phase + "-start" in (*steps, *follow) else None
-                       for phase, keys in settings.PHASE_KEYS.items()},
+                       for phase, keys in review_keys.items()},
             "settingsBy": entry.get("settingsBy", "legacy"), "activeFamily": data.get("families", {}).get("active"),
             "queueHeld": bool(data.get("hold")), "family": (entry.get("family") or {}).get("key") or entry["name"],
             "artifacts": entry.get("durableBrief", {}).get("artifacts", {"enabled": False})}
@@ -93,6 +99,10 @@ def show(api, root, data, args):
     obj.update({k: entry[k] for k in ("state", "done", "runs", "ranWith", "reviewNote", "added", "ended",
                                       "deadLetter", "problem", "jobCheckpoint", "waiting", "attention", "landed",
                                       "checkpoint", "awaiting", "generatedBy", "queued", "approvedBrief") if k in entry})
+    obj["preparation"] = early_setup.status(entry)
+    obj["priorPreparations"] = [early_setup.status({"preparation": p})
+                                for p in (entry.get("preparation") or {}).get("prior", []) if isinstance(p, dict)]
+    obj["preparationQueue"] = early_setup.summary(data)
     obj["lifecycle"] = brief_lifecycle.lifecycle(root, entry, rows)
     obj["intake"] = entry.get("intake")
     obj["decisions"] = [{k: row[k] for k in ("action", "time", "by", "reason", "position", "other", "settings",
@@ -339,6 +349,7 @@ def prepare(api, root, data, args):
         raise Problem("the admitted record exceeds the checkpoint size limit")
     db.validate_definition(doc["definition"], root=root, check_plan=True)
     view = summary(api, data, entry)
+    settings.validate_early_setup(view["settings"], entry)
     # Fixed sessions are prerequisites. Check their availability without
     # resolving a late-bound previous session or drifting to today's defaults.
     rules = doc["definition"]["runtimeRules"]["phases"]
@@ -382,6 +393,9 @@ def prepare(api, root, data, args):
     request = state.digest([args.operation, name, view, previous, fingerprint, source.name,
                             db.sha256_bytes(note) if note is not None else None])
     view["preview"] = request
+    # A different brief's transient activity does not change this plan.
+    view["preparationQueue"] = early_setup.summary(data)
+    view["preparation"] = early_setup.status(entry)
     if args.content:
         view["body"] = body
         if note is not None:
@@ -404,9 +418,9 @@ def generated(root, entry, body):
     parent = db.read_admitted(root / entry["copy"], entry["durableBrief"]["definitionSha256"])
     definition = parent["definition"]
     flat = db.extract_flat_settings(definition)
-    flat["generate"] = "none"
+    flat["generate"], flat["earlySetup"] = "none", "no"
     doc = db.build(brief_id=entry["name"] + "-brief", body=body, flat_settings=flat,
-                   origins={**definition["settings"]["origins"], "generate": "workflow"},
+                   origins={**definition["settings"]["origins"], "generate": "workflow", "earlySetup": "workflow"},
                    prompts={k: v for k, v in definition["prompts"].items() if k != "generate"},
                    raw_review=definition["settings"]["phases"]["review"].get("raw"),
                    family=definition["identity"]["family"], root=root,

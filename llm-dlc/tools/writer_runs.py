@@ -159,6 +159,7 @@ def replace_brief(authority, root, name, source, expected):
             started = ledger.db.execute(
                 """SELECT 1 FROM commands WHERE kind='ContinueRun'
                 AND json_extract(payload,'$.entry')=? AND json_extract(payload,'$.memberGeneration')=?
+                AND json_extract(payload,'$.earlySetup') IS NULL
                 AND state IN ('launching','launch_unknown','started','completed') LIMIT 1""",
                 (name, entry.get("generation") or 0),
             ).fetchone()
@@ -290,6 +291,13 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     aggregate = "run/" + identifier(run.name)
     approved = brief_at(authority, run.root, entry, member_generation) if entry else None
     workspace = getattr(args, "workspace", None) or record.get("workspace")
+    import early_setup
+    preparation = queue.get("earlySetup")
+    if preparation or (workspace or "").startswith(early_setup.PREFIX):
+        if queue.get("phase") != "setup" or not workspace:
+            raise WriterError("invalid advance setup phase")
+        if why := early_setup.launch_refusal(run.root, data, entry, run.name, preparation, workspace):
+            raise WriterError(why)
     review = None
     reusable_qual = None
     always_private_continue = (
@@ -298,7 +306,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
         and not record.get("landed")
         and bool(record.get("startRevision"))
         and (
-            bool(workspace and workspace.startswith("proof-line-"))
+            bool(preparation) or bool(workspace and workspace.startswith("proof-line-"))
             or (
                 queue.get("phase") == "domain"
                 and (
@@ -483,6 +491,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
         "pollGeneration": writer_polls.ACTIVE_POLL.get(),
         "runControl": control,
         "phase": queue.get("phase"),
+        **({"earlySetup": preparation, "workspace": workspace} if preparation else {}),
         **({"review": review} if review else {}),
         **({"privateHead": private_head} if private_head else {}),
     }
@@ -529,6 +538,12 @@ def blocked(authority, ledger, run, command):
         and (entry.get("hold") or entry.get("parked") or entry.get("state") in ("removed", "dead-letter"))
     ):
         return "queue held or prerequisite not met"
+    if ticket := payload.get("earlySetup"):
+        import early_setup
+        if payload.get("phase") != "setup" or not payload.get("workspace"):
+            return "invalid preparation launch"
+        if why := early_setup.launch_refusal(run.root, data, entry, run.name, ticket, payload["workspace"]):
+            return why
     if entry and entry.get("intake", {}).get("pending"):
         return "brief admission still needs the matching commit receipt"
     if entry and entry.get("budgetStop"):
@@ -1162,6 +1177,7 @@ def intake_reservation(authority, entry):
         launched = ledger.db.execute(
             """SELECT 1 FROM commands WHERE kind='ContinueRun'
             AND json_extract(payload,'$.entry')=? AND json_extract(payload,'$.memberGeneration')=?
+            AND json_extract(payload,'$.earlySetup') IS NULL
             AND state IN ('launching','launch_unknown','started','completed') LIMIT 1""",
             (name, entry.get("generation") or 0),
         ).fetchone()

@@ -382,6 +382,8 @@ def derive_record_key(row_type: str, data: dict[str, Any], *, attempt: str | Non
 
 def public_setting(key: str, value: Any) -> bool:
     """Only named configuration labels cross the queue boundary, even in a seed."""
+    if key == "earlySetup":
+        return value in ("yes", "no")
     parts = key.split(".")
     if len(parts) > 2 or (len(parts) == 2 and parts[0] not in {"generate", "setup", "domain", "review"}):
         return False

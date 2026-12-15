@@ -37,6 +37,24 @@ By default the agent presents the objective, stopping point and a table of propo
 
 For unattended intake, finish the note and supporting files first. Move the finished Markdown into `inbox/auto/` last. This explicitly delegates assessment and admission to the active watcher. It can still ask for help. The queue and single-run waits check for changes at their regular polls, including when the queue is empty. A watcher needs to be running and waiting to notice arrivals. If it is away, the files wait. No background process starts a model. A hold continues to prevent starts. A position influences order within the existing family and capacity rules.
 
+## Prepare setup before the brief’s turn
+
+Early setup is **off by default for every brief**. For a fully written brief with an independent setup phase, ask the watcher to prepare it while another brief is running. During review use `--set earlySetup=yes`. You can also propose it in the Markdown file.
+
+```yaml
+---
+queue.generate: none
+queue.setup: claude-opus-5-5
+queue.earlySetup: yes
+---
+```
+
+This authorizes only setup. Domain work and review keep their place in the queue, ownership and session policy. Choose `no` if setup depends on changes still underway. Whole-brief rosters use their [own preparation controls](../llm-dlc/whole-brief.md). Project entries, round members, work with a separate agent or worker view, briefs awaiting generation or handoff, and briefs with setup disabled are ineligible.
+
+Use `/update-brief NAME` to change this decision while the brief is queued. The review shows any existing preparation. The queue checks prior work against amended inputs before using it. `earlySetup=no` leaves ordinary setup enabled when the brief’s turn comes. A new submission or generated child starts without this permission unless explicitly authorized. For automatic intake the watcher needs the user’s instruction for this brief, including a standing instruction that covers it. A file alone cannot grant permission.
+
+`/briefs` shows the current limits. `/brief NAME` and `/run-status NAME` show the separate preparation state and the owning run when present. The queue initially allows one concurrent early setup and two prepared ahead. See [the controls and recovery procedure](../llm-dlc/early-setup.md).
+
 ## Include supporting files
 
 Set `queue.artifacts: yes` in the top front matter or choose to include the folder during review. It defaults to off. Put regular, publishable files under `NAME.artifacts/`. Use `README.md` as a router explaining where to start. If omitted, the factory generates a path list. The optional `queue.artifactNote` is a single line of **public** guidance for the executing agent. Larger instructions belong in the router. Files can have subfolders. Use ordinary file names, with no links or special files.
@@ -67,7 +85,7 @@ python3 llm-dlc/tools/brief_queue.py intake update sample --before later --set c
 
 Use `--content` locally when the prose is needed. It includes any companion note in the preview. `--reason` is public. A watcher handling an explicit auto drop supplies a reason on preview and repeats that command with `--automatic "$PREVIEW"`. It waits for the drop to settle. A warning leaves it for interactive review. A queue edit has a recorded reason. `--body FILE` replaces instructions while retaining settings and the attachment inventory. Reviewed changes to unstarted legacy briefs explicitly convert the queue's working copy to a durable record and leave the original file in place.
 
-An accepted brief has a permanent [definition and delivery history](../llm-dlc/durable-briefs.md). Its execution choices are pinned. Session policies such as `previous` bind at launch. Host limits remain authoritative. A newly generated brief inherits the reviewed execution choices. Existing project, round, roster and portable record workflows retain their own admission procedures. Once a phase has started, inspect the actual plan and use its phase controls. Never replace a launched generation.
+An accepted brief has a permanent [definition and delivery history](../llm-dlc/durable-briefs.md). Its execution choices are pinned. Session policies such as `previous` bind at launch. Host limits remain authoritative. A newly generated brief inherits the reviewed execution choices. Existing project, round, roster and portable record workflows retain their own admission procedures. Once a foreground phase has started, inspect the actual plan and use its phase controls. Never replace a launched generation.
 
 The local queue can show a pending admission if publication was interrupted. `python3 llm-dlc/tools/brief_queue.py intake resume NAME` completes that decision using its saved inputs and the same journal files. The dispatcher and writer both withhold launch until committed bytes and writer selection agree. Keep any reported conflicting copy for inspection.
 

@@ -18,6 +18,8 @@ DATE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:
 LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,79}")
 JOB = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,159}")
 SOURCES = ("watch.json", "turns.jsonl")
+PREPARATION_STATES = ("reserved", "running", "waiting", "stopped", "ready", "blocked", "stale", "consumed", "cancelled")
+PREPARATION_TIMES = ("started", "readyAt", "foregroundAt", "consumedAt", "blockedAt", "invalidatedAt", "cancelledAt")
 STAGES = {"add", "done", "remove", "release", "reopen", "archive-dead-letter", "dead-letter",
           "reported", "setup-continued", "setup-reused", "case-job-checkpoint", "review-pending",
           "review-waived", "review-skipped", "review-warning", "delegate", "await-round", "settled"}
@@ -111,15 +113,28 @@ def by_entry(rows):
     return events, manual
 
 
+def _preparations(entry):
+    """Only direct prior attempts belong to this entry. Never traverse retained snapshots recursively."""
+    current = entry.get("preparation")
+    if not isinstance(current, dict):
+        return []
+    prior = current.get("prior")
+    attempts = [*prior, current] if isinstance(prior, list) else [current]
+    return [p for p in attempts if isinstance(p, dict) and p.get("state") in PREPARATION_STATES]
+
+
 def runs(entry, events):
-    """Historical replacements remain separate executions even when a phase is retried."""
-    result = {}
+    """The same setup can later become the ordinary setup. Bind each run only once."""
+    result = {("setup", name): {} for p in _preparations(entry) if (name := _label(p.get("run"), RUN))}
+    early_runs = set(result)
     for event in events:
         info = event.get("ranWith")
         if not isinstance(info, dict):
             info = {}
         phase, name = info.get("phase"), event.get("run")
         if event.get("action") == "start" and _label(name, RUN):
+            if not phase and ("setup", name) in early_runs:
+                phase = "setup"
             if not phase:
                 # Older journals omit ranWith. Prefer an explicit association over a suffix.
                 phase = next((p for p, r in (entry.get("runs") or {}).items() if r == name),
@@ -174,13 +189,17 @@ def _turns(legs, rows):
     return matched, uncertain
 
 
-def _executions(entry, phase, run, record, data, times):
+def _executions(entry, phase, run, record, data, times, prep=None):
     watch = data.get("watch.json", {})
+    if prep and not (watch or data.get("turns.jsonl")) and prep["state"] in ("reserved", "blocked", "cancelled", "stale"):
+        # Reservation timestamps alone cannot establish a launched leg.
+        return
     legs = watch.get("legs") or [{}]
     turns, uncertain = _turns(legs, data.get("turns.jsonl", []))
     current = (entry.get("runs") or {}).get(phase) == run
     landed = bool((entry.get("landed") or {}).get(run)) or current and phase + "-land" in entry.get("done", [])
     wait = entry.get("waiting") or {}
+    early = prep and prep["state"] in ("running", "waiting")
     for i, leg in enumerate(legs):
         last = i == len(legs)-1
         started, ended = _date(leg.get("started")), _date(leg.get("ended"))
@@ -189,7 +208,8 @@ def _executions(entry, phase, run, record, data, times):
             started, ended = _date(watch.get("started")), _date(watch.get("ended"))
             if started or ended:
                 source = "watch"
-            else:
+            elif not prep:
+                # Reservation, readiness and foreground handoff times cannot date execution.
                 started, ended = times.get((run, "start")), times.get((run, "land"))
                 if started or ended:
                     source = "journal"
@@ -198,11 +218,14 @@ def _executions(entry, phase, run, record, data, times):
             reported = _settings(watch, "domain")
         if not any(reported) and i == 0:
             reported = _settings(record.get("settings") or {}, phase)
-        configured = _settings(entry.get("settings") or {}, phase) if current else [None]*3
+        configured = _settings((prep or entry).get("settings") or {}, phase) if current or prep else [None]*3
         client, model, effort = reported if any(reported) else configured
         settings = "recorded" if any(reported) else "configured" if any(configured) else "unknown"
-        waiting = wait.get("run") == run and wait.get("legs") in (None, i+1) and last
+        waiting = last and (wait.get("run") == run and wait.get("legs") in (None, i+1)
+                            or bool(early and prep["state"] == "waiting"))
         jobs = set()
+        if last and prep and isinstance(prep.get("jobs"), list):
+            jobs.update(job for value in prep["jobs"] if (job := _label(value, JOB)))
         if last and (waiting or current and entry.get("state") == phase):
             for obs in entry.get("jobObservations") or []:
                 if obs.get("source") == "proving-session" or obs.get("job") == run:
@@ -218,7 +241,7 @@ def _executions(entry, phase, run, record, data, times):
         code = leg.get("status")
         status = ("failed" if type(code) is int and code != 0 else "landed" if last and landed else
                   "waiting" if waiting else "finished" if code == 0 else "stopped" if ended else
-                  "open" if started and current else "unknown")
+                  "open" if started and (early or current and not prep) else "unknown")
         yield dict(phase=phase, run=run, leg=i+1 if watch.get("legs") else None,
                    started=started, ended=ended, status=status, timeSource=source,
                    client=client, model=model, effort=effort, settingsSource=settings,
@@ -266,10 +289,13 @@ def project(entry, events, manual, read):
     for step in ["add", *(entry.get("done") or []), *(["done"] if entry.get("state") == "done" else [])]:
         if step not in observed and (step in STEPS or step in ("add", "done")):
             stage(step, entry.get({"add": "added", "done": "ended"}.get(step)), "queue")
+    attempts = _preparations(entry)
+    by_run = {_label(p.get("run"), RUN): p for p in attempts}
     executions = []
     for (phase, run), record in bindings.items():
         interventions.update(m["id"] for m in manual.get(run, []) if isinstance(m.get("id"), str))
-        executions.extend(_executions(entry, phase, run, record, read(run), times))
+        prep = by_run.get(run) if phase == "setup" else None
+        executions.extend(_executions(entry, phase, run, record, read(run), times, prep))
     complete = bool(events and all(s["at"] for s in stages)
                     and all(e["leg"] and e["started"] and e["ended"] for e in executions))
     project = re.match(r"^verification/projects/([\w.-]+/[\w.-]+)/", str(entry.get("project") or ""), re.ASCII)
@@ -287,11 +313,20 @@ def project(entry, events, manual, read):
                   watcherInterventions=len(interventions) if interventions else None,
                   history="complete" if complete else "partial" if events or bindings else "unknown",
                   stages=stages, executions=executions)
+    if attempts:
+        # Keep settings, generation, location, notes, and rejection reasons off the wire.
+        result["preparations"] = [
+            dict(state=p["state"], run=_label(p.get("run"), RUN), draining=p.get("draining") is True,
+                 **{key: _date(p.get(key)) for key in PREPARATION_TIMES})
+            for p in attempts
+        ]
     # Leave room for the case and transport envelope. Never truncate source identities.
     while len(json.dumps(result)) > 300_000:
         result["history"] = "partial"
         if len(stages) > 128:
             del stages[:len(stages)//2]
+        elif len(result.get("preparations", [])) > 128:
+            del result["preparations"][:len(result["preparations"])//2]
         elif executions:
             del executions[:max(1, len(executions)//2)]
         else:
