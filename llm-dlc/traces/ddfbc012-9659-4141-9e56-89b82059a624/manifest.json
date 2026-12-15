@@ -12,8 +12,8 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T08:15:13Z",
-  "duration_seconds": 10541,
+  "ended": "2026-12-15T08:15:36Z",
+  "duration_seconds": 10564,
   "stats": {
     "turns": 6,
     "api_calls": 438,
@@ -115,7 +115,7 @@
     {
       "index": 3,
       "started": "2026-12-15T08:02:47Z",
-      "ended": "2026-12-15T08:15:13Z",
+      "ended": "2026-12-15T08:15:36Z",
       "turns": 0,
       "api_calls": 51,
       "usage": {
@@ -128,11 +128,11 @@
     }
   ],
   "log": {
-    "sha256": "d56f5e715fb8b269f44b558cc8f9d38d26351945495fc6abe9cfcb2a1d9bd1b1",
-    "bytes": 4732222,
-    "lines": 1259,
+    "sha256": "4bcba75458159f867bfdd0e383168b0a94f53d5128edaaa26453321bb0fe36c4",
+    "bytes": 4732299,
+    "lines": 1260,
     "gzip_bytes": null,
-    "cutId": "d2e282d1ba0efa4b09ff3fff48d94ee37e3639882cd1b80c08da022411d3e6d2",
+    "cutId": "633fc7f7465127c223e7d75851812565e93d786095f673175d02982c5c10d51e",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -417,6 +417,14 @@
       "summary": "Filter Surefire integration tests, add transplant table, and support Gradle source-subset builds (Slice 4.3)",
       "body": "Recognize @SpringIntegrationTest, @Tag(integration-test/integration), and maven-surefire-plugin <excludes>/<excludedGroups> in case_task.integration_test_marker, case_task.plan, and template.landed_classes so PRs touching only integration tests drop to builds instead of failing with zero-tests (unless failsafe or explicit tests are set). Extract tests-transplant.json verdicts into setup.py template_decisions (upstreamTestDiscrimination + Transplant table in setup.render). Extend case_task.from_sources to support Gradle/POM-less modules, explicit sourceFiles/sourceModules/sourceJars, multi-release dirs, and labeled source-subset evidenceClass. Verified with jobs/test_case_task.py (28/28), jobs/test_template.py (28/28), jobs/test_setup.py (40/40), jobs/test_setup_hardening.py + llm-dlc/tools/test_architecture.py (21/21), and test_costs.py lint.",
       "log_sha256": "d56f5e715fb8b269f44b558cc8f9d38d26351945495fc6abe9cfcb2a1d9bd1b1"
+    },
+    {
+      "change_id": "zrkwqvqrylnmzulrrxszwurunvptoslk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "boot-u11-u15-messages U12-landed-tests · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261215-070000-boot-u11-u15-message-u12-landed-tests-afc90f19: passed: 3 passed step(s) in 9m54s, peak 5.2 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the boot-u01-u05-archives-setup run, which keeps the queue while the run is under way.",
+      "log_sha256": "4bcba75458159f867bfdd0e383168b0a94f53d5128edaaa26453321bb0fe36c4"
     }
   ],
   "logs": {
@@ -669,6 +677,15 @@
       "lines": 1259,
       "gzip_bytes": null,
       "cutId": "d2e282d1ba0efa4b09ff3fff48d94ee37e3639882cd1b80c08da022411d3e6d2",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "4bcba75458159f867bfdd0e383168b0a94f53d5128edaaa26453321bb0fe36c4": {
+      "url": null,
+      "bytes": 4732299,
+      "lines": 1260,
+      "gzip_bytes": null,
+      "cutId": "633fc7f7465127c223e7d75851812565e93d786095f673175d02982c5c10d51e",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }
