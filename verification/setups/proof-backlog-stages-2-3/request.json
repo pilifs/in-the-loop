@@ -1,0 +1,1539 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "proof-backlog-stages-2-3",
+  "created": "2026-12-15T05:30:00+00:00",
+  "title": "Proof backlog stages 2 and 3: re-verify, without rebuilding, the original deployments of the ten project positions (R01, R02, S01-S03, S08-S12) by their readiness receipts",
+  "askedBy": "the setup agent of briefs/accepted/proof-backlog-stages-2-3.md (Claude Opus 5.5)",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "60m"
+  },
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "sources": [
+    {
+      "name": "jackson-core",
+      "url": "https://github.com/FasterXML/jackson-core.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-core.git"
+    },
+    {
+      "name": "jackson-bom",
+      "url": "https://github.com/FasterXML/jackson-bom.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/jackson-bom.git"
+    },
+    {
+      "name": "commons-lang",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+      "url": "https://github.com/apache/commons-lang.git"
+    },
+    {
+      "name": "commons-collections",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-collections.git",
+      "url": "https://github.com/apache/commons-collections.git"
+    },
+    {
+      "name": "commons-io",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/commons-io.git",
+      "url": "https://github.com/apache/commons-io.git"
+    },
+    {
+      "name": "agrona",
+      "url": "https://github.com/aeron-io/agrona.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/agrona.git"
+    },
+    {
+      "name": "spring-boot",
+      "url": "https://github.com/spring-projects/spring-boot.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git"
+    }
+  ],
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://central.sonatype.com/repository/maven-snapshots/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "tools": [
+    {
+      "id": "jdk-21.0.13-9-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "maven-3.10.0",
+      "kind": "tree",
+      "path": "~/.sdkman/candidates/maven/3.10.0"
+    },
+    {
+      "id": "maven-wrapper-3.9.11-0a8e45f9de5adff0",
+      "kind": "maven-distribution",
+      "version": "3.9.11",
+      "as": "downloads/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11-bin.zip",
+      "wrapperOf": {
+        "source": "jackson-core",
+        "revision": "8059e7453b3bb578ac48d3ea7e20d786fce2294e"
+      },
+      "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip"
+    },
+    {
+      "id": "jdk-21",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem"
+    },
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "gradle-9.8.0-all",
+      "kind": "gradle-distribution",
+      "version": "9.8.0",
+      "wrapperOf": {
+        "source": "agrona",
+        "revision": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0"
+      },
+      "as": "downloads/gradle-9.8.0-all.zip"
+    },
+    {
+      "id": "gradle-9.8.1",
+      "kind": "gradle-distribution",
+      "version": "9.8.1",
+      "wrapperOf": {
+        "source": "spring-boot",
+        "revision": "07fc2a630ee9da4fa518f15d62b03d87a37588bc"
+      },
+      "as": "downloads/gradle-9.8.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.8.1-bin.zip.sha256"
+    }
+  ],
+  "operation": {},
+  "cases": [
+    {
+      "case": "pr-1698",
+      "source": "jackson-core",
+      "pullRequest": "https://github.com/fasterxml/jackson-core/pull/1698",
+      "revisions": {
+        "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+        "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "base": {
+          "path": "/usr/share/base-files",
+          "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door (this machine's S-batch mirror first, then Maven Central, then Central's snapshots for the jackson-base SNAPSHOT parent)."
+        },
+        "view": {
+          "env": "JC1698_VIEW"
+        },
+        "describes": {
+          "platform": "linux-x86_64",
+          "start": "empty dependency caches, the S batch's mirror first"
+        },
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://central.sonatype.com/repository/maven-snapshots/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "rebuilt-inputs",
+          "level": "builds",
+          "timeout": 3600,
+          "tools": [
+            "jdk-21.0.13-9-LTS",
+            "maven-3.10.0"
+          ],
+          "title": "pr-1698: rebuild its unreleased inputs (jackson-bom) from their own repositories",
+          "steps": [
+            {
+              "name": "rebuild",
+              "run": "python3 jobs/rebuild.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.rebuild.json \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "rebuilt.json"
+            },
+            {
+              "path": "rebuilt",
+              "tree": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "operation": {
+            "door": {
+              "tools": [
+                "maven"
+              ]
+            }
+          },
+          "describes": {
+            "template": "jobs/rebuild.py",
+            "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
+            "spec": {
+              "path": "verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.rebuild.json",
+              "sha256": "c9278c87fe0eaf27a1b906efdde96ce9c2220ca797642f34d698cc98add2c254"
+            },
+            "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+            "inputs": [
+              {
+                "source": "jackson-bom",
+                "branch": "2.18",
+                "version": "2.18.11-SNAPSHOT",
+                "provides": [
+                  "com.fasterxml.jackson:jackson-bom",
+                  "com.fasterxml.jackson:jackson-base"
+                ],
+                "why": "Both pins name the parent com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT (from jackson-bom's base module). Both resolutions (readiness 8d05196e18d3, c46c024ed5e0) were withheld at fetch as absent for it at every repository the request names (the S mirror, Maven Central, Central's snapshot repository): 2.18.11 was released on 2026-09-20 and its snapshots are gone. Its own parent, jackson-parent 2.18.4, is a release."
+              }
+            ],
+            "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "rebuild",
+                "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/pr-jackson-core-1698-e733eae1f0cd/cases/pr-1698.rebuild.json verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/rebuilt-inputs",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/pr-jackson-core-1698-e733eae1f0cd/out/pr-1698/rebuilt-inputs/rebuilt.json"
+            ]
+          }
+        }
+      ],
+      "rebuild": [
+        {
+          "source": "jackson-bom",
+          "branch": "2.18",
+          "version": "2.18.11-SNAPSHOT",
+          "provides": [
+            "com.fasterxml.jackson:jackson-bom",
+            "com.fasterxml.jackson:jackson-base"
+          ],
+          "why": "Both pins name the parent com.fasterxml.jackson:jackson-base:2.18.11-SNAPSHOT (from jackson-bom's base module). Both resolutions (readiness 8d05196e18d3, c46c024ed5e0) were withheld at fetch as absent for it at every repository the request names (the S mirror, Maven Central, Central's snapshot repository): 2.18.11 was released on 2026-09-20 and its snapshots are gone. Its own parent, jackson-parent 2.18.4, is a release."
+        }
+      ]
+    },
+    {
+      "case": "pr-1772",
+      "source": "jackson-core",
+      "pullRequest": "https://github.com/fasterxml/jackson-core/pull/1772",
+      "revisions": {
+        "parent": "8059e7453b3bb578ac48d3ea7e20d786fce2294e",
+        "fix": "7dafcba852a8d331cb9dc51dd644a05189fb06da"
+      },
+      "rebuild": [
+        {
+          "source": "jackson-bom",
+          "branch": "3.3",
+          "version": "3.3.0-SNAPSHOT",
+          "provides": [
+            "tools.jackson:jackson-bom",
+            "tools.jackson:jackson-base"
+          ],
+          "why": "Both pins (2026-10-12/13) name the parent tools.jackson:jackson-base:3.3.0-SNAPSHOT (jackson-bom's base module, whose own parent com.fasterxml:oss-parent:80 is a release). No repository on this machine holds it (the S mirror has jackson-base 3.1.x only, as #1775's setup found). jackson-bom 3.3.0 was released 2026-11-07, after the fix, and Central's snapshot repository expires and replaces such snapshots (the profile's note, VF-097 item 12), so what it serves now is not the fix-time state. In the bare mirror both 3.3 and 3.x resolve at the fix's time to 204a5f43 (2026-10-01), stating 3.3.0-SNAPSHOT; rebuilding by the one rule fixes the parent at the fix's time, as #1693, #1698, #1775 and #1825 did."
+        }
+      ],
+      "operation": {
+        "base": {
+          "path": "/usr/share/base-files",
+          "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, and every dependency through the door (this machine's S-batch mirror first, then Maven Central, then Central's snapshots, the Jackson profile's repository); the jackson-base 3.3.0-SNAPSHOT parent is rebuilt from jackson-bom."
+        },
+        "view": {
+          "env": "JC1772_VIEW"
+        },
+        "describes": {
+          "platform": "linux-x86_64",
+          "start": "empty dependency caches, the S batch's mirror first"
+        },
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://central.sonatype.com/repository/maven-snapshots/"
+        ]
+      },
+      "jdk": "jdk-21.0.13-9-LTS",
+      "tools": [
+        "jdk-21.0.13-9-LTS",
+        "maven-wrapper-3.9.11-0a8e45f9de5adff0",
+        "maven-3.10.0"
+      ],
+      "tasks": [
+        {
+          "name": "rebuilt-inputs",
+          "level": "builds",
+          "timeout": 3600,
+          "tools": [
+            "jdk-21.0.13-9-LTS",
+            "maven-3.10.0"
+          ],
+          "title": "pr-1772: rebuild its unreleased inputs (jackson-bom) from their own repositories",
+          "steps": [
+            {
+              "name": "rebuild",
+              "run": "python3 jobs/rebuild.py verification/setups/pr-jackson-core-1772-bce355eb3961/cases/pr-1772.rebuild.json \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "outputs": [
+            {
+              "path": "rebuilt.json"
+            },
+            {
+              "path": "rebuilt",
+              "tree": true
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "operation": {
+            "door": {
+              "tools": [
+                "maven"
+              ]
+            }
+          },
+          "describes": {
+            "template": "jobs/rebuild.py",
+            "templateSha256": "0ba0b3ac9dde251a540f7145cca8c1576b1e772ec1e9bcad9631b7ba62a33737",
+            "spec": {
+              "path": "verification/setups/pr-jackson-core-1772-bce355eb3961/cases/pr-1772.rebuild.json",
+              "sha256": "c2eb4234f91b494e4cf6daaf1f668695c12450f288b6855ffd8cb56b84e94fda"
+            },
+            "rule": "the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for",
+            "inputs": [
+              {
+                "source": "jackson-bom",
+                "branch": "3.3",
+                "version": "3.3.0-SNAPSHOT",
+                "provides": [
+                  "tools.jackson:jackson-bom",
+                  "tools.jackson:jackson-base"
+                ],
+                "why": "Both pins (2026-10-12/13) name the parent tools.jackson:jackson-base:3.3.0-SNAPSHOT (jackson-bom's base module, whose own parent com.fasterxml:oss-parent:80 is a release). No repository on this machine holds it (the S mirror has jackson-base 3.1.x only, as #1775's setup found). jackson-bom 3.3.0 was released 2026-11-07, after the fix, and Central's snapshot repository expires and replaces such snapshots (the profile's note, VF-097 item 12), so what it serves now is not the fix-time state. In the bare mirror both 3.3 and 3.x resolve at the fix's time to 204a5f43 (2026-10-01), stating 3.3.0-SNAPSHOT; rebuilding by the one rule fixes the parent at the fix's time, as #1693, #1698, #1775 and #1825 did."
+              }
+            ],
+            "is": "a reconstruction: what the inputs' own repositories build at the chosen revisions, not what their project published"
+          },
+          "consumer": {
+            "steps": [
+              {
+                "name": "rebuild",
+                "run": "REBUILT_TREE_TO=/tmp/rebuilt python3 jobs/rebuild.py verification/setups/pr-jackson-core-1772-bce355eb3961/cases/pr-1772.rebuild.json verification/setups/pr-jackson-core-1772-bce355eb3961/out/pr-1772/rebuilt-inputs",
+                "phase": "build"
+              }
+            ],
+            "outputs": [
+              "verification/setups/pr-jackson-core-1772-bce355eb3961/out/pr-1772/rebuilt-inputs/rebuilt.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "commons-lang-1749",
+      "source": "commons-lang",
+      "pullRequest": "https://github.com/apache/commons-lang/pull/1749",
+      "revisions": {
+        "fix": "98dc24990bf93234cf63ed5c5dd43a4f07847baa",
+        "parent": "1a7ffb62400e6d7a666943de7f0c81d218ea7d0c"
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "commons-lang-1749 (apache/commons-lang#1749): build the jars and run the landed test classes, at the fix and at the parent",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=98dc24990bf93234cf63ed5c5dd43a4f07847baa CASE_PARENT=1a7ffb62400e6d7a666943de7f0c81d218ea7d0c bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1749 fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=98dc24990bf93234cf63ed5c5dd43a4f07847baa CASE_PARENT=1a7ffb62400e6d7a666943de7f0c81d218ea7d0c bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1749 parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json"
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "build": "maven on jdk-21",
+            "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentHasLandedTests": true
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=98dc24990bf93234cf63ed5c5dd43a4f07847baa CASE_PARENT=1a7ffb62400e6d7a666943de7f0c81d218ea7d0c bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1749 fix verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=98dc24990bf93234cf63ed5c5dd43a4f07847baa CASE_PARENT=1a7ffb62400e6d7a666943de7f0c81d218ea7d0c bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1749 parent verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/reports/parent/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=98dc24990bf93234cf63ed5c5dd43a4f07847baa CASE_PARENT=1a7ffb62400e6d7a666943de7f0c81d218ea7d0c bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1749 transplant verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/tests-fix.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/artifacts-fix.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/tests-parent.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/artifacts-parent.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1749/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ],
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "base": {
+          "path": "/usr/share/base-files",
+          "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+        },
+        "view": {
+          "env": "JPFF_VIEW"
+        },
+        "rounds": 6,
+        "describes": {
+          "platform": "linux-x86_64",
+          "start": "empty dependency caches, the S batch's mirror first"
+        },
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/"
+        ]
+      }
+    },
+    {
+      "case": "commons-collections-704",
+      "source": "commons-collections",
+      "pullRequest": "https://github.com/apache/commons-collections/pull/704",
+      "revisions": {
+        "fix": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027",
+        "parent": "b219ccbe7b95250abd3ba3143edf340b7fad1943"
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "commons-collections-704 (apache/commons-collections#704): build the jars and run the landed test classes, at the fix and at the parent",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=6171ecbb1dc89f3e2d3bae659b6364995fbc6027 CASE_PARENT=b219ccbe7b95250abd3ba3143edf340b7fad1943 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-704 fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=6171ecbb1dc89f3e2d3bae659b6364995fbc6027 CASE_PARENT=b219ccbe7b95250abd3ba3143edf340b7fad1943 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-704 parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json"
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "build": "maven on jdk-21",
+            "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentHasLandedTests": true
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=6171ecbb1dc89f3e2d3bae659b6364995fbc6027 CASE_PARENT=b219ccbe7b95250abd3ba3143edf340b7fad1943 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-704 fix verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=6171ecbb1dc89f3e2d3bae659b6364995fbc6027 CASE_PARENT=b219ccbe7b95250abd3ba3143edf340b7fad1943 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-704 parent verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/reports/parent/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-collections.git\" CASE_FIX=6171ecbb1dc89f3e2d3bae659b6364995fbc6027 CASE_PARENT=b219ccbe7b95250abd3ba3143edf340b7fad1943 bash verification/setups/java-pr-fast-follow/case_task.sh commons-collections-704 transplant verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/tests-fix.json",
+              "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/artifacts-fix.json",
+              "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/tests-parent.json",
+              "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/artifacts-parent.json",
+              "verification/setups/java-pr-fast-follow/out/commons-collections-704/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ],
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "base": {
+          "path": "/usr/share/base-files",
+          "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+        },
+        "view": {
+          "env": "JPFF_VIEW"
+        },
+        "rounds": 6,
+        "describes": {
+          "platform": "linux-x86_64",
+          "start": "empty dependency caches, the S batch's mirror first"
+        },
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/"
+        ]
+      }
+    },
+    {
+      "case": "commons-io-932",
+      "source": "commons-io",
+      "pullRequest": "https://github.com/apache/commons-io/pull/932",
+      "revisions": {
+        "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9",
+        "parent": "841736875c179084964a688753c3857003e709a1"
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "commons-io-932 (apache/commons-io#932): build the jars and run the landed test classes, at the fix and at the parent",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=8b35938f980905e35a0f5274d0afaf5f2d5e2bd9 CASE_PARENT=841736875c179084964a688753c3857003e709a1 bash verification/setups/java-pr-fast-follow/case_task.sh commons-io-932 fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=8b35938f980905e35a0f5274d0afaf5f2d5e2bd9 CASE_PARENT=841736875c179084964a688753c3857003e709a1 bash verification/setups/java-pr-fast-follow/case_task.sh commons-io-932 parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json"
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "build": "maven on jdk-21",
+            "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentHasLandedTests": true
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=8b35938f980905e35a0f5274d0afaf5f2d5e2bd9 CASE_PARENT=841736875c179084964a688753c3857003e709a1 bash verification/setups/java-pr-fast-follow/case_task.sh commons-io-932 fix verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=8b35938f980905e35a0f5274d0afaf5f2d5e2bd9 CASE_PARENT=841736875c179084964a688753c3857003e709a1 bash verification/setups/java-pr-fast-follow/case_task.sh commons-io-932 parent verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/reports/parent/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-io.git\" CASE_FIX=8b35938f980905e35a0f5274d0afaf5f2d5e2bd9 CASE_PARENT=841736875c179084964a688753c3857003e709a1 bash verification/setups/java-pr-fast-follow/case_task.sh commons-io-932 transplant verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/tests-fix.json",
+              "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/artifacts-fix.json",
+              "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/tests-parent.json",
+              "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/artifacts-parent.json",
+              "verification/setups/java-pr-fast-follow/out/commons-io-932/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ],
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "base": {
+          "path": "/usr/share/base-files",
+          "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+        },
+        "view": {
+          "env": "JPFF_VIEW"
+        },
+        "rounds": 6,
+        "describes": {
+          "platform": "linux-x86_64",
+          "start": "empty dependency caches, the S batch's mirror first"
+        },
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/"
+        ]
+      }
+    },
+    {
+      "case": "commons-lang-1733",
+      "source": "commons-lang",
+      "pullRequest": "https://github.com/apache/commons-lang/pull/1733",
+      "revisions": {
+        "fix": "aafee70bfdfc7617ed509b54e3971441a3a5f57d",
+        "parent": "c3e09d34864d434ad671944d693d67ee07206cfc"
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "commons-lang-1733 (apache/commons-lang#1733): build the jars and run the landed test classes, at the fix and at the parent",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json"
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "build": "maven on jdk-21",
+            "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentHasLandedTests": true
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 fix verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 parent verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/reports/parent/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=aafee70bfdfc7617ed509b54e3971441a3a5f57d CASE_PARENT=c3e09d34864d434ad671944d693d67ee07206cfc bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1733 transplant verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-fix.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-fix.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-parent.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/artifacts-parent.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1733/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ],
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "base": {
+          "path": "/usr/share/base-files",
+          "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+        },
+        "view": {
+          "env": "JPFF_VIEW"
+        },
+        "rounds": 6,
+        "describes": {
+          "platform": "linux-x86_64",
+          "start": "empty dependency caches, the S batch's mirror first"
+        },
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/"
+        ]
+      }
+    },
+    {
+      "case": "commons-lang-1718",
+      "source": "commons-lang",
+      "pullRequest": "https://github.com/apache/commons-lang/pull/1718",
+      "revisions": {
+        "fix": "3e50a7f9cf103357d781483d41ec9c9386e69e9d",
+        "parent": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97"
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "commons-lang-1718 (apache/commons-lang#1718): build the jars and run the landed test classes, at the fix and at the parent",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=3e50a7f9cf103357d781483d41ec9c9386e69e9d CASE_PARENT=034fea0a8d8b87cd3bacdf52334186d3ec74aa97 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1718 fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=3e50a7f9cf103357d781483d41ec9c9386e69e9d CASE_PARENT=034fea0a8d8b87cd3bacdf52334186d3ec74aa97 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1718 parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json"
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "build": "maven on jdk-21",
+            "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentHasLandedTests": true
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=3e50a7f9cf103357d781483d41ec9c9386e69e9d CASE_PARENT=034fea0a8d8b87cd3bacdf52334186d3ec74aa97 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1718 fix verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=3e50a7f9cf103357d781483d41ec9c9386e69e9d CASE_PARENT=034fea0a8d8b87cd3bacdf52334186d3ec74aa97 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1718 parent verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/reports/parent/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=3e50a7f9cf103357d781483d41ec9c9386e69e9d CASE_PARENT=034fea0a8d8b87cd3bacdf52334186d3ec74aa97 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1718 transplant verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/tests-fix.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/artifacts-fix.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/tests-parent.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/artifacts-parent.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1718/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ],
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "base": {
+          "path": "/usr/share/base-files",
+          "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+        },
+        "view": {
+          "env": "JPFF_VIEW"
+        },
+        "rounds": 6,
+        "describes": {
+          "platform": "linux-x86_64",
+          "start": "empty dependency caches, the S batch's mirror first"
+        },
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/"
+        ]
+      }
+    },
+    {
+      "case": "commons-lang-1758",
+      "source": "commons-lang",
+      "pullRequest": "https://github.com/apache/commons-lang/pull/1758",
+      "revisions": {
+        "fix": "4c83821cf01bfd13314ffb6a026b9c2e96fd2b63",
+        "parent": "e0394dccff43d878051c7cbcbf3255b47858a439"
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 3600,
+          "title": "commons-lang-1758 (apache/commons-lang#1758): build the jars and run the landed test classes, at the fix and at the parent",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 CASE_PARENT=e0394dccff43d878051c7cbcbf3255b47858a439 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1758 fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 CASE_PARENT=e0394dccff43d878051c7cbcbf3255b47858a439 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1758 parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json"
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json"
+            }
+          ],
+          "resources": {
+            "cpus": 2,
+            "memory": "4G",
+            "duration": "30m"
+          },
+          "describes": {
+            "build": "maven on jdk-21",
+            "landedTests": "every *Test(s) class the landing changed under a src/test/java; an abstract one through its concrete subclasses",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentHasLandedTests": true
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 CASE_PARENT=e0394dccff43d878051c7cbcbf3255b47858a439 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1758 fix verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 CASE_PARENT=e0394dccff43d878051c7cbcbf3255b47858a439 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1758 parent verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests/reports/parent/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars CASE_MIRROR=\"$HOME/.cache/in-the-loop/git-mirrors/commons-lang.git\" CASE_FIX=4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 CASE_PARENT=e0394dccff43d878051c7cbcbf3255b47858a439 bash verification/setups/java-pr-fast-follow/case_task.sh commons-lang-1758 transplant verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests/tests-fix.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests/artifacts-fix.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests/tests-parent.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests/artifacts-parent.json",
+              "verification/setups/java-pr-fast-follow/out/commons-lang-1758/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ],
+      "jdk": "jdk-21",
+      "tools": [
+        "jdk-21",
+        "maven-3.10.0"
+      ],
+      "operation": {
+        "base": {
+          "path": "/usr/share/base-files",
+          "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first), and each Gradle distribution as a pinned input in the view."
+        },
+        "view": {
+          "env": "JPFF_VIEW"
+        },
+        "rounds": 6,
+        "describes": {
+          "platform": "linux-x86_64",
+          "start": "empty dependency caches, the S batch's mirror first"
+        },
+        "door": {
+          "tools": [
+            "maven"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/"
+        ]
+      }
+    },
+    {
+      "case": "p16-agrona-385",
+      "source": "agrona",
+      "pullRequest": "https://github.com/aeron-io/agrona/pull/385",
+      "revisions": {
+        "parent": "d001aad20e49bc5d21b0dc0e37a20a2aaa7468b0",
+        "fix": "35faefdf13054e7bf284d6f9982bde51d040c682"
+      },
+      "operation": {
+        "base": {
+          "path": "/usr/share/base-files",
+          "why": "No cache of an earlier campaign: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and each build tool distribution as a pinned input in the view."
+        },
+        "view": {
+          "env": "PT20_VIEW"
+        },
+        "describes": {
+          "platform": "linux-x86_64",
+          "start": "empty dependency caches, the S batch's mirror first"
+        },
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.8.0-all"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "p16-agrona-385: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "c098a2b11fe5609e4950d9521517ba7d5e6b369d49a529058482678a89cf3fc8",
+            "spec": {
+              "path": "verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json",
+              "sha256": "7caad08b7b3f0eb16fcb10a41fc886a03bcdeb3e378d14e3efaa69d1989e1b82"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of each changed module is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "aeron-io/agrona",
+              "settings": [
+                "native-library-left-out"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json fix verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json parent verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/java-pr-proof-transfer-20/cases/p16-agrona-385.json transplant verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-fix.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/artifacts-fix.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-parent.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/artifacts-parent.json",
+              "verification/setups/java-pr-proof-transfer-20/out/p16-agrona-385/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "B05",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52557",
+      "revisions": {
+        "parent": "7c1bef5e4d7d74642eca5defe24beec37f57810f",
+        "fix": "9ef5b48b9a077778763fc95224136c3aec843144"
+      },
+      "operation": {
+        "base": {
+          "path": "/usr/share/base-files",
+          "why": "No cache of an earlier campaign, as in spring-02-web: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the Gradle distribution as a pinned input in the view."
+        },
+        "view": {
+          "env": "SPRING03_VIEW"
+        },
+        "describes": {
+          "platform": "linux-x86_64",
+          "start": "empty dependency caches, the S batch's mirror first"
+        },
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.8.1"
+      ],
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "B05: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/spring-03-boot/cases/B05.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/spring-03-boot/cases/B05.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "60m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "3ca777485da9dee71f249f2c9322d47a72683aa77fcb7b22d72a535fc429144f",
+            "spec": {
+              "path": "verification/setups/spring-03-boot/cases/B05.json",
+              "sha256": "cfa3a33fa4d2a2da119403e311afdf33c82cea7bd12b00fecbd3da2714ad0ebf"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of core/spring-boot is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-03-boot/cases/B05.json fix verification/setups/spring-03-boot/out/B05/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/spring-03-boot/out/B05/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-03-boot/cases/B05.json parent verification/setups/spring-03-boot/out/B05/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/spring-03-boot/cases/B05.json transplant verification/setups/spring-03-boot/out/B05/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/spring-03-boot/out/B05/landed-tests/tests-fix.json",
+              "verification/setups/spring-03-boot/out/B05/landed-tests/artifacts-fix.json",
+              "verification/setups/spring-03-boot/out/B05/landed-tests/tests-parent.json",
+              "verification/setups/spring-03-boot/out/B05/landed-tests/artifacts-parent.json",
+              "verification/setups/spring-03-boot/out/B05/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "reuseReceipts": [
+    {
+      "case": "pr-1698",
+      "task": "rebuilt-inputs",
+      "role": "rebuild:jackson-bom",
+      "repo": "https://github.com/FasterXML/jackson-bom.git",
+      "commit": "51eb4657b141f598bb285763ac42492bd23a1da3",
+      "jdk": "jdk-21.0.13-9-LTS",
+      "toolDigest": "8e5e0c6201b46a3a94e1aeee3160d862ad47ab53aba9549a8f78ebda0a4032bc",
+      "key": "6092cf345d1c72921edf72bc4c1d049f3d9446e73c9456338816e88a31c6d515",
+      "sha256": "4dee369b9d8f915e770a08433dd218a7ae566927778bde973b532a3e7b5acbc8"
+    },
+    {
+      "case": "pr-1772",
+      "task": "rebuilt-inputs",
+      "role": "rebuild:jackson-bom",
+      "repo": "https://github.com/FasterXML/jackson-bom.git",
+      "commit": "204a5f43292dd0405aaad0955fbc8be80ef6dfe3",
+      "jdk": "jdk-21.0.13-9-LTS",
+      "toolDigest": "c3c3b18fb04b64ca655c8b1d193b3a71120496277d4a252470bfe7badc36ea46",
+      "key": "dab9ccad20083162a7e1adf34d21bb8b8c26dd75d096b73767956083ad7af0dc",
+      "sha256": "aa5e5440a9e5f729fc578129428f7e3f9bc4952515194b00d3c77a9e00bcd46e"
+    },
+    {
+      "case": "commons-lang-1749",
+      "task": "landed-tests",
+      "role": "fix",
+      "repo": "https://github.com/apache/commons-lang.git",
+      "commit": "98dc24990bf93234cf63ed5c5dd43a4f07847baa",
+      "jdk": "jdk-21",
+      "toolDigest": "1ee037764e1c391321e31911d1bf2828f92bc5c0b2ac5baa3934ecda84faafbb",
+      "key": "299cf11ec0c3f675fe4519aff391b6862be1a73bb4d9cae12dc171e9142a69f4",
+      "sha256": "6c9da94adaf98898cbd5c61e937a2524ac1c5cb7bf5c9ec6a13b8b88ab682a7c"
+    },
+    {
+      "case": "commons-collections-704",
+      "task": "landed-tests",
+      "role": "fix",
+      "repo": "https://github.com/apache/commons-collections.git",
+      "commit": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027",
+      "jdk": "jdk-21",
+      "toolDigest": "667f3e7e1b4ddf236741171dfddf595769fae6c61d062f7c0ac519770df802c0",
+      "key": "ef024dcb9c62827ebcee3ecbc34d175d530e3b788428bfd055f6de8d870f4b88",
+      "sha256": "327bdd1eddbdd4868715230638cb5ace380d6772decca20c75c3c911c3dc9127"
+    },
+    {
+      "case": "commons-io-932",
+      "task": "landed-tests",
+      "role": "fix",
+      "repo": "https://github.com/apache/commons-io.git",
+      "commit": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9",
+      "jdk": "jdk-21",
+      "toolDigest": "c68f9bf795889f2641b0e9f61e1e70113929e7c9c1b831da66c70c87984771c1",
+      "key": "93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098",
+      "sha256": "188fdc930cd0b6fac50f87271eee89bafadd84f3a130d0805895dadc1e73eef8"
+    },
+    {
+      "case": "commons-lang-1733",
+      "task": "landed-tests",
+      "role": "fix",
+      "repo": "https://github.com/apache/commons-lang.git",
+      "commit": "aafee70bfdfc7617ed509b54e3971441a3a5f57d",
+      "jdk": "jdk-21",
+      "toolDigest": "1ee037764e1c391321e31911d1bf2828f92bc5c0b2ac5baa3934ecda84faafbb",
+      "key": "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874",
+      "sha256": "f30b245a0c7ac5263c884373df9e69e7f10057db6b34db6675983b074d08d508"
+    },
+    {
+      "case": "commons-lang-1718",
+      "task": "landed-tests",
+      "role": "fix",
+      "repo": "https://github.com/apache/commons-lang.git",
+      "commit": "3e50a7f9cf103357d781483d41ec9c9386e69e9d",
+      "jdk": "jdk-21",
+      "toolDigest": "1ee037764e1c391321e31911d1bf2828f92bc5c0b2ac5baa3934ecda84faafbb",
+      "key": "d620cb9ff0bae704df84c1e90d03be7fa557317031f9365ef0e0d0d845015b96",
+      "sha256": "70a43ee254a5bbf04e826e358069be24f230cec388cbd5381042082dbd7c55ce"
+    },
+    {
+      "case": "commons-lang-1758",
+      "task": "landed-tests",
+      "role": "fix",
+      "repo": "https://github.com/apache/commons-lang.git",
+      "commit": "4c83821cf01bfd13314ffb6a026b9c2e96fd2b63",
+      "jdk": "jdk-21",
+      "toolDigest": "1ee037764e1c391321e31911d1bf2828f92bc5c0b2ac5baa3934ecda84faafbb",
+      "key": "528322a734553683b4dff9df49b88f7215a84befa9892fe4d3c55e1d74908fdd",
+      "sha256": "c677bc24715799a51f3229274ea86d90f1fdf507a45eeb89f3e53e60a32fbaed"
+    },
+    {
+      "case": "p16-agrona-385",
+      "task": "landed-tests",
+      "role": "fix",
+      "repo": "https://github.com/aeron-io/agrona.git",
+      "commit": "35faefdf13054e7bf284d6f9982bde51d040c682",
+      "jdk": "jdk-25.0.5-8-LTS",
+      "toolDigest": "b2d33d0d1e2c4d82efae1b407bc9463ab1f86812e021ba4a296dec970d4b5864",
+      "key": "fd31e2051785c3221de5ccbf685694b313ddc58c2dbf5a287d9d5d1f2295d4fd",
+      "sha256": "e1f6f5cc5eed4801a266d94b9946b0766ada965ef2eb737d76a4216d29ef5e9d"
+    },
+    {
+      "case": "B05",
+      "task": "landed-tests",
+      "role": "fix",
+      "repo": "https://github.com/spring-projects/spring-boot.git",
+      "commit": "9ef5b48b9a077778763fc95224136c3aec843144",
+      "jdk": "jdk-25.0.5-8-LTS",
+      "toolDigest": "06c83cc353f27cb11b5d1832f8a680cab7bf8c21cab2b1f66beb9f2369dbc1d6",
+      "key": "c13361ade4c079c3515623536771b4d6812cd9b3515a6476883536df972ab494",
+      "sha256": "7039dd421eb1b116ec628ad63d4550f845ac193cd0b70aab806dc81b62da46f2"
+    }
+  ]
+}
