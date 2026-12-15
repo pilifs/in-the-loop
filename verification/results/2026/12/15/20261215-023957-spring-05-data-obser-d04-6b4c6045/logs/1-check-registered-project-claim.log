@@ -1,0 +1,515 @@
+case=D04 step=fix revision=c0dd082f4e28a2cf13ee656f11036946e9d5c8bc tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.springframework.data.elasticsearch.client.elc.CriteriaQueryMappingUnitTests org.springframework.data.elasticsearch.core.query.CriteriaTest
+build: /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11/bin/mvn -B -e --no-transfer-progress --global-toolchains /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/toolchains.xml --toolchains /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.springframework.data.elasticsearch.client.elc.CriteriaQueryMappingUnitTests,org.springframework.data.elasticsearch.client.elc.CriteriaQueryMappingUnitTests$*,org.springframework.data.elasticsearch.core.query.CriteriaTest,org.springframework.data.elasticsearch.core.query.CriteriaTest$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/itl-preload/itl-preload.jar=/tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[WARNING] This build will only read from the build cache, since the clean lifecycle is not part of the build invocation.
+[WARNING] Unexpected error while contacting Develocity server at https://ge.spring.io/
+java.net.UnknownHostException: ge.spring.io: Temporary failure in name resolution
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Native Method)
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Inet6AddressImpl.java:52)
+    at java.net.InetAddress$PlatformResolver.lookupByName (InetAddress.java:1211)
+    at java.net.InetAddress.getAddressesFromNameService (InetAddress.java:1828)
+    at java.net.InetAddress$NameServiceAddresses.get (InetAddress.java:1139)
+    at java.net.InetAddress.getAllByName0 (InetAddress.java:1818)
+    at java.net.InetAddress.getAllByName (InetAddress.java:1688)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.SystemDefaultDnsResolver.resolve (SourceFile:45)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.DefaultHttpClientConnectionOperator.connect (SourceFile:112)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.PoolingHttpClientConnectionManager.connect (SourceFile:376)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.establishRoute (SourceFile:393)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.execute (SourceFile:236)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.ProtocolExec.execute (SourceFile:186)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RetryExec.execute (SourceFile:89)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RedirectExec.execute (SourceFile:110)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.InternalHttpClient.doExecute (SourceFile:185)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:72)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:221)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)
+    at com.gradle.maven.common.b.k.a (SourceFile:63)
+    at com.gradle.maven.common.b.c.b (SourceFile:69)
+    at com.gradle.maven.common.b.c.a (SourceFile:39)
+    at com.gradle.maven.cache.extension.config.b.a (SourceFile:35)
+    at com.gradle.maven.cache.extension.config.c.a (SourceFile:64)
+    at com.gradle.maven.cache.extension.b.f$1.a (SourceFile:143)
+    at com.gradle.maven.cache.extension.b.f$1.call (SourceFile:140)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute (SourceFile:209)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute (SourceFile:204)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute (SourceFile:66)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute (SourceFile:59)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.execute (SourceFile:166)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.execute (SourceFile:59)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.call (SourceFile:53)
+    at com.gradle.maven.cache.extension.b.f.d (SourceFile:140)
+    at com.gradle.maven.cache.extension.b.f.a (SourceFile:120)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:421)
+    at java.lang.Iterable.forEach (Iterable.java:75)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:419)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:370)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)
+    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)
+    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)
+    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)
+    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)
+    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)
+    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)
+    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)
+    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)
+    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:370)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:305)
+    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)
+    at org.apache.maven.eventspy.internal.EventSpyExecutionListener.sessionStarted (EventSpyExecutionListener.java:48)
+    at org.apache.maven.lifecycle.internal.DefaultExecutionEventCatapult.fire (DefaultExecutionEventCatapult.java:54)
+    at org.apache.maven.lifecycle.internal.DefaultExecutionEventCatapult.fire (DefaultExecutionEventCatapult.java:38)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:71)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:261)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:173)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:101)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:906)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:283)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:206)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[INFO] 
+[INFO] ---------< org.springframework.data:spring-data-elasticsearch >---------
+[INFO] Building Spring Data Elasticsearch 6.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-maven-version) @ spring-data-elasticsearch ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ spring-data-elasticsearch ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 13 resources from src/main/resources to target/classes
+[INFO] The encoding used to copy filtered properties files have not been set. This means that the same encoding will be used to copy filtered properties files as when copying other filtered resources. This might not be what you want! Run your build with --debug to see which files might be affected. Read more at https://maven.apache.org/plugins/maven-resources-plugin/examples/filtering-properties-files.html
+[INFO] 
+[INFO] --- kotlin:2.2.20:compile (compile) @ spring-data-elasticsearch ---
+[INFO] starting the daemon as: /home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java -cp /home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-build-tools-impl/2.2.20/kotlin-build-tools-impl-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-build-tools-api/2.2.20/kotlin-build-tools-api-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-stdlib/2.2.20/kotlin-stdlib-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/annotations/13.0/annotations-13.0.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.2.20/kotlin-compiler-embeddable-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-script-runtime/2.2.20/kotlin-script-runtime-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-daemon-embeddable/2.2.20/kotlin-daemon-embeddable-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-compiler-runner/2.2.20/kotlin-compiler-runner-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-daemon-client/2.2.20/kotlin-daemon-client-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-scripting-compiler-embeddable/2.2.20/kotlin-scripting-compiler-embeddable-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-scripting-common/2.2.20/kotlin-scripting-common-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-scripting-jvm/2.2.20/kotlin-scripting-jvm-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.2.20/kotlin-scripting-compiler-impl-embeddable-2.2.20.jar -Djava.awt.headless=true -Djava.rmi.server.hostname=127.0.0.1 -Xmx2g -XX:ReservedCodeCacheSize=320m -ea -XX:+UseCodeCacheFlushing -XX:+UseParallelGC -Dkotlin.daemon.initiator.marker.file=/tmp/kotlin-compiler-client-10386089956051222522-is-running --add-exports java.base/sun.nio.ch=ALL-UNNAMED org.jetbrains.kotlin.daemon.KotlinCompileDaemon --daemon-runFilesPath /home/filip/.local/share/kotlin/daemon --daemon-autoshutdownIdleSeconds=7200 --daemon-shutdownDelayMilliseconds=1800000 --daemon-compilerClasspath /home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-build-tools-impl/2.2.20/kotlin-build-tools-impl-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-build-tools-api/2.2.20/kotlin-build-tools-api-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-stdlib/2.2.20/kotlin-stdlib-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/annotations/13.0/annotations-13.0.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.2.20/kotlin-compiler-embeddable-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-script-runtime/2.2.20/kotlin-script-runtime-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-daemon-embeddable/2.2.20/kotlin-daemon-embeddable-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-compiler-runner/2.2.20/kotlin-compiler-runner-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-daemon-client/2.2.20/kotlin-daemon-client-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-scripting-compiler-embeddable/2.2.20/kotlin-scripting-compiler-embeddable-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-scripting-common/2.2.20/kotlin-scripting-common-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-scripting-jvm/2.2.20/kotlin-scripting-jvm-2.2.20.jar:/home/filip/.m2/repository/org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.2.20/kotlin-scripting-compiler-impl-embeddable-2.2.20.jar
+[INFO] [daemon] NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/itl-preload/itl-preload.jar=/tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/preload.log
+[INFO] #1 retrying connecting to the daemon 
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (java-compile) @ spring-data-elasticsearch ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 405 source files with javac [debug parameters release 17] to target/classes
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/main/java/org/springframework/data/elasticsearch/client/DefaultClientConfiguration.java:[99,43] getHostNameVerifier() in org.springframework.data.elasticsearch.client.ClientConfiguration has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/rest_client/RestClients.java:[70,44] getHostNameVerifier() in org.springframework.data.elasticsearch.client.ClientConfiguration has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchLegacyRestClientConfiguration.java:[72,24] org.springframework.data.elasticsearch.client.elc.rest_client.RestClients in org.springframework.data.elasticsearch.client.elc.rest_client has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchLegacyRestClientConfiguration.java:[88,44] getElasticsearchTransport(org.elasticsearch.client.RestClient,java.lang.String,@org.jspecify.annotations.Nullable co.elastic.clients.transport.TransportOptions,co.elastic.clients.json.JsonpMapper) in org.springframework.data.elasticsearch.client.elc.ElasticsearchClients has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchLegacyRestClientConfiguration.java:[70,24] org.springframework.data.elasticsearch.client.elc.rest_client.RestClients in org.springframework.data.elasticsearch.client.elc.rest_client has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchLegacyRestClientConfiguration.java:[86,44] getElasticsearchTransport(org.elasticsearch.client.RestClient,java.lang.String,@org.jspecify.annotations.Nullable co.elastic.clients.transport.TransportOptions,co.elastic.clients.json.JsonpMapper) in org.springframework.data.elasticsearch.client.elc.ElasticsearchClients has been deprecated and marked for removal
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchClients.java: Some input files use or override a deprecated API.
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchClients.java: Recompile with -Xlint:deprecation for details.
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/RequestConverter.java: Some input files use unchecked or unsafe operations.
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/RequestConverter.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- build-helper:3.6.0:add-test-source (add-jmh-source) @ spring-data-elasticsearch ---
+[INFO] Test Source directory: /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/jmh/java added.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ spring-data-elasticsearch ---
+[INFO] Copying 46 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- kotlin:2.2.20:test-compile (test-compile) @ spring-data-elasticsearch ---
+[INFO] 
+[INFO] --- kotlin:2.2.20:test-compile (jmh-compile) @ spring-data-elasticsearch ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (java-test-compile) @ spring-data-elasticsearch ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 263 source files with javac [debug parameters release 17] to target/test-classes
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/client/ClientConfigurationUnitTests.java:[148,47] getHostNameVerifier() in org.springframework.data.elasticsearch.client.ClientConfiguration has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/client/RestClientsTest.java:[152,49] org.springframework.data.elasticsearch.client.elc.rest_client.RestClients in org.springframework.data.elasticsearch.client.elc.rest_client has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/client/RestClientsTest.java:[157,49] org.springframework.data.elasticsearch.client.elc.rest_client.RestClients in org.springframework.data.elasticsearch.client.elc.rest_client has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/client/RestClientsTest.java:[164,71] org.springframework.data.elasticsearch.client.elc.rest_client.RestClients in org.springframework.data.elasticsearch.client.elc.rest_client has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/client/RestClientsTest.java:[169,49] org.springframework.data.elasticsearch.client.elc.rest_client.RestClients in org.springframework.data.elasticsearch.client.elc.rest_client has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/client/RestClientsTest.java:[529,42] org.springframework.data.elasticsearch.client.elc.rest_client.RestClients in org.springframework.data.elasticsearch.client.elc.rest_client has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/client/RestClientsTest.java:[530,74] createImperative(org.elasticsearch.client.RestClient) in org.springframework.data.elasticsearch.client.elc.ElasticsearchClients has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/client/elc/rest_client/ELCRestClientWiremockTests.java:[57,37] org.springframework.data.elasticsearch.client.elc.ElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/client/elc/rest_client/ELCRestClientWiremockTests.java:[57,37] org.springframework.data.elasticsearch.client.elc.ElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/client/elc/rest_client/ELCRestClientWiremockTests.java:[57,37] org.springframework.data.elasticsearch.client.elc.ElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/config/configuration/ElasticsearchLegacyRestClientConfigurationELCTests.java:[53,37] org.springframework.data.elasticsearch.client.elc.ElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/config/configuration/ElasticsearchLegacyRestClientConfigurationELCTests.java:[53,37] org.springframework.data.elasticsearch.client.elc.ElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/config/configuration/ElasticsearchLegacyRestClientConfigurationELCTests.java:[53,37] org.springframework.data.elasticsearch.client.elc.ElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/config/configuration/ReactiveElasticsearchLegacyRestClientConfigurationELCTests.java:[51,37] org.springframework.data.elasticsearch.client.elc.ReactiveElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/config/configuration/ReactiveElasticsearchLegacyRestClientConfigurationELCTests.java:[51,37] org.springframework.data.elasticsearch.client.elc.ReactiveElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/config/configuration/ReactiveElasticsearchLegacyRestClientConfigurationELCTests.java:[51,37] org.springframework.data.elasticsearch.client.elc.ReactiveElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/core/index/IndexTemplateIntegrationTests.java: Some input files use or override a deprecated API.
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/core/index/IndexTemplateIntegrationTests.java: Recompile with -Xlint:deprecation for details.
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/NestedObjectIntegrationTests.java: Some input files use unchecked or unsafe operations.
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/test/java/org/springframework/data/elasticsearch/NestedObjectIntegrationTests.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ spring-data-elasticsearch ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] Surefire report directory: /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/itl-preload/itl-preload.jar=/tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/preload.log
+[INFO] Running org.springframework.data.elasticsearch.client.elc.CriteriaQueryMappingUnitTests
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.394 s -- in org.springframework.data.elasticsearch.client.elc.CriteriaQueryMappingUnitTests
+[INFO] Running org.springframework.data.elasticsearch.core.query.CriteriaTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.822 s -- in org.springframework.data.elasticsearch.core.query.CriteriaTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- build-helper:3.6.0:add-source (add-kotlin-source) @ spring-data-elasticsearch ---
+[INFO] Source directory: /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/src/main/kotlin added.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ spring-data-elasticsearch ---
+[INFO] Building jar: /tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/target/spring-data-elasticsearch-6.0.0-SNAPSHOT.jar
+[INFO] 
+[INFO] >>> source:3.3.1:jar (attach-sources) > generate-sources @ spring-data-elasticsearch >>>
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-maven-version) @ spring-data-elasticsearch ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] <<< source:3.3.1:jar (attach-sources) < generate-sources @ spring-data-elasticsearch <<<
+[INFO] 
+[INFO] 
+[INFO] --- source:3.3.1:jar (attach-sources) @ spring-data-elasticsearch ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ spring-data-elasticsearch ---
+[INFO] Wrote classpath file '/tmp/project-proof-43xpryb7/build/.build-D04-fix-j8pqzkzz/tree/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:23 min
+[INFO] Finished at: 2026-12-15T03:09:55Z
+[INFO] ------------------------------------------------------------------------
+[INFO] 15 goals, 15 executed
+[WARNING] Unexpected error while contacting Develocity server at https://ge.spring.io/
+java.net.UnknownHostException: ge.spring.io: Temporary failure in name resolution
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Native Method)
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Inet6AddressImpl.java:52)
+    at java.net.InetAddress$PlatformResolver.lookupByName (InetAddress.java:1211)
+    at java.net.InetAddress.getAddressesFromNameService (InetAddress.java:1828)
+    at java.net.InetAddress$NameServiceAddresses.get (InetAddress.java:1139)
+    at java.net.InetAddress.getAllByName0 (InetAddress.java:1818)
+    at java.net.InetAddress.getAllByName (InetAddress.java:1688)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.SystemDefaultDnsResolver.resolve (SourceFile:45)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.DefaultHttpClientConnectionOperator.connect (SourceFile:112)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.PoolingHttpClientConnectionManager.connect (SourceFile:376)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.establishRoute (SourceFile:393)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.execute (SourceFile:236)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.ProtocolExec.execute (SourceFile:186)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RetryExec.execute (SourceFile:89)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RedirectExec.execute (SourceFile:110)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.InternalHttpClient.doExecute (SourceFile:185)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:72)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:221)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)
+    at com.gradle.maven.common.b.k.a (SourceFile:63)
+    at com.gradle.maven.common.b.c.b (SourceFile:69)
+    at com.gradle.maven.common.b.c.a (SourceFile:39)
+    at com.gradle.maven.scan.extension.internal.c.a.a (SourceFile:32)
+    at com.gradle.maven.scan.extension.internal.c.b (SourceFile:354)
+    at com.gradle.maven.scan.extension.MvnBuildScanExtension.f (SourceFile:65)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.lambda$transitionTo$12 (SourceFile:441)
+    at java.lang.Iterable.forEach (Iterable.java:75)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:439)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:370)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)
+    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)
+    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)
+    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)
+    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)
+    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)
+    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)
+    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)
+    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)
+    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:370)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:313)
+    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:908)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:283)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:206)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.
+build-exit=0
+{"buildExit": 0, "case": "D04", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.6.jar", "sha256": "8a80959465bb09848cd41a89301490c55b9d940dc6ec30d8abac0f63b39fd5d0"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "profile": [], "runtime": {".": {"entries": 43, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.data.elasticsearch.client.elc.CriteriaQueryMappingUnitTests", "org.springframework.data.elasticsearch.core.query.CriteriaTest"], "reports": 2, "revision": "c0dd082f4e28a2cf13ee656f11036946e9d5c8bc", "skipped": 0, "step": "fix", "tests": 12}
+binding control on spring-data-elasticsearch-6.0.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/data/elasticsearch/core/query/Criteria$CriteriaChain.class changed it is not bound
+1 jar(s) kept; changed classes found: 6
+case=D04 step=parent revision=9aa65560cc9e4c865c6f5ddc4d11170424917a8f tool=maven door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-21.0.13-9-LTS=21.0.13+9-LTS; the build runs on jdk-21.0.13-9-LTS
+main modules: .; landed test classes at this pin: org.springframework.data.elasticsearch.client.elc.CriteriaQueryMappingUnitTests; not at this pin: org.springframework.data.elasticsearch.core.query.CriteriaTest
+build: /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/maven-wrapper-3.9.11-0a8e45f9de5adff0/apache-maven-3.9.11/bin/mvn -B -e --no-transfer-progress --global-toolchains /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/toolchains.xml --toolchains /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/toolchains.xml -Drat.skip=true -Dcheckstyle.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true -Djapicmp.skip=true -Dmaven.javadoc.skip=true -Djacoco.skip=true -Danimal.sniffer.skip=true -Dcyclonedx.skip=true -Dspdx.skip=true -Denforcer.skip=true -Dspotless.check.skip=true -Dspotless.apply.skip=true -Drevapi.skip=true -Dlicense.skip=true -Dforbiddenapis.skip=true -Dbnd.baseline.skip=true -Dgpg.skip=true -Dmaven.source.skip=true -Dsortpom.skip=true -Dimpsort.skip=true -Dtest=org.springframework.data.elasticsearch.client.elc.CriteriaQueryMappingUnitTests,org.springframework.data.elasticsearch.client.elc.CriteriaQueryMappingUnitTests$* -Dsurefire.failIfNoSpecifiedTests=false package dependency:build-classpath -DincludeScope=runtime -Dmdep.outputFile=target/itl-runtime-classpath.txt
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/itl-preload/itl-preload.jar=/tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/preload.log
+[INFO] Error stacktraces are turned on.
+[INFO] Scanning for projects...
+[WARNING] This build will only read from the build cache, since the clean lifecycle is not part of the build invocation.
+[WARNING] Unexpected error while contacting Develocity server at https://ge.spring.io/
+java.net.UnknownHostException: ge.spring.io: Temporary failure in name resolution
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Native Method)
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Inet6AddressImpl.java:52)
+    at java.net.InetAddress$PlatformResolver.lookupByName (InetAddress.java:1211)
+    at java.net.InetAddress.getAddressesFromNameService (InetAddress.java:1828)
+    at java.net.InetAddress$NameServiceAddresses.get (InetAddress.java:1139)
+    at java.net.InetAddress.getAllByName0 (InetAddress.java:1818)
+    at java.net.InetAddress.getAllByName (InetAddress.java:1688)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.SystemDefaultDnsResolver.resolve (SourceFile:45)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.DefaultHttpClientConnectionOperator.connect (SourceFile:112)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.PoolingHttpClientConnectionManager.connect (SourceFile:376)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.establishRoute (SourceFile:393)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.execute (SourceFile:236)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.ProtocolExec.execute (SourceFile:186)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RetryExec.execute (SourceFile:89)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RedirectExec.execute (SourceFile:110)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.InternalHttpClient.doExecute (SourceFile:185)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:72)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:221)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)
+    at com.gradle.maven.common.b.k.a (SourceFile:63)
+    at com.gradle.maven.common.b.c.b (SourceFile:69)
+    at com.gradle.maven.common.b.c.a (SourceFile:39)
+    at com.gradle.maven.cache.extension.config.b.a (SourceFile:35)
+    at com.gradle.maven.cache.extension.config.c.a (SourceFile:64)
+    at com.gradle.maven.cache.extension.b.f$1.a (SourceFile:143)
+    at com.gradle.maven.cache.extension.b.f$1.call (SourceFile:140)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute (SourceFile:209)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute (SourceFile:204)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute (SourceFile:66)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute (SourceFile:59)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.execute (SourceFile:166)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.execute (SourceFile:59)
+    at org.gradle.internal.operations.DefaultBuildOperationRunner.call (SourceFile:53)
+    at com.gradle.maven.cache.extension.b.f.d (SourceFile:140)
+    at com.gradle.maven.cache.extension.b.f.a (SourceFile:120)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:421)
+    at java.lang.Iterable.forEach (Iterable.java:75)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:419)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:370)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)
+    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)
+    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)
+    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)
+    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)
+    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)
+    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)
+    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)
+    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)
+    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:370)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:305)
+    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)
+    at org.apache.maven.eventspy.internal.EventSpyExecutionListener.sessionStarted (EventSpyExecutionListener.java:48)
+    at org.apache.maven.lifecycle.internal.DefaultExecutionEventCatapult.fire (DefaultExecutionEventCatapult.java:54)
+    at org.apache.maven.lifecycle.internal.DefaultExecutionEventCatapult.fire (DefaultExecutionEventCatapult.java:38)
+    at org.apache.maven.lifecycle.internal.LifecycleStarter.execute (LifecycleStarter.java:71)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:261)
+    at org.apache.maven.DefaultMaven.doExecute (DefaultMaven.java:173)
+    at org.apache.maven.DefaultMaven.execute (DefaultMaven.java:101)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:906)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:283)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:206)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[INFO] 
+[INFO] ---------< org.springframework.data:spring-data-elasticsearch >---------
+[INFO] Building Spring Data Elasticsearch 6.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-maven-version) @ spring-data-elasticsearch ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ spring-data-elasticsearch ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 13 resources from src/main/resources to target/classes
+[INFO] The encoding used to copy filtered properties files have not been set. This means that the same encoding will be used to copy filtered properties files as when copying other filtered resources. This might not be what you want! Run your build with --debug to see which files might be affected. Read more at https://maven.apache.org/plugins/maven-resources-plugin/examples/filtering-properties-files.html
+[INFO] 
+[INFO] --- kotlin:2.2.20:compile (compile) @ spring-data-elasticsearch ---
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (java-compile) @ spring-data-elasticsearch ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 405 source files with javac [debug parameters release 17] to target/classes
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/main/java/org/springframework/data/elasticsearch/client/DefaultClientConfiguration.java:[99,43] getHostNameVerifier() in org.springframework.data.elasticsearch.client.ClientConfiguration has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/rest_client/RestClients.java:[70,44] getHostNameVerifier() in org.springframework.data.elasticsearch.client.ClientConfiguration has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchLegacyRestClientConfiguration.java:[72,24] org.springframework.data.elasticsearch.client.elc.rest_client.RestClients in org.springframework.data.elasticsearch.client.elc.rest_client has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchLegacyRestClientConfiguration.java:[88,44] getElasticsearchTransport(org.elasticsearch.client.RestClient,java.lang.String,@org.jspecify.annotations.Nullable co.elastic.clients.transport.TransportOptions,co.elastic.clients.json.JsonpMapper) in org.springframework.data.elasticsearch.client.elc.ElasticsearchClients has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchLegacyRestClientConfiguration.java:[70,24] org.springframework.data.elasticsearch.client.elc.rest_client.RestClients in org.springframework.data.elasticsearch.client.elc.rest_client has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/ReactiveElasticsearchLegacyRestClientConfiguration.java:[86,44] getElasticsearchTransport(org.elasticsearch.client.RestClient,java.lang.String,@org.jspecify.annotations.Nullable co.elastic.clients.transport.TransportOptions,co.elastic.clients.json.JsonpMapper) in org.springframework.data.elasticsearch.client.elc.ElasticsearchClients has been deprecated and marked for removal
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchClients.java: Some input files use or override a deprecated API.
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/ElasticsearchClients.java: Recompile with -Xlint:deprecation for details.
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/RequestConverter.java: Some input files use unchecked or unsafe operations.
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/main/java/org/springframework/data/elasticsearch/client/elc/RequestConverter.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- build-helper:3.6.0:add-test-source (add-jmh-source) @ spring-data-elasticsearch ---
+[INFO] Test Source directory: /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/jmh/java added.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ spring-data-elasticsearch ---
+[INFO] Copying 46 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- kotlin:2.2.20:test-compile (test-compile) @ spring-data-elasticsearch ---
+[INFO] 
+[INFO] --- kotlin:2.2.20:test-compile (jmh-compile) @ spring-data-elasticsearch ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (java-test-compile) @ spring-data-elasticsearch ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 262 source files with javac [debug parameters release 17] to target/test-classes
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/client/ClientConfigurationUnitTests.java:[148,47] getHostNameVerifier() in org.springframework.data.elasticsearch.client.ClientConfiguration has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/client/RestClientsTest.java:[152,49] org.springframework.data.elasticsearch.client.elc.rest_client.RestClients in org.springframework.data.elasticsearch.client.elc.rest_client has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/client/RestClientsTest.java:[157,49] org.springframework.data.elasticsearch.client.elc.rest_client.RestClients in org.springframework.data.elasticsearch.client.elc.rest_client has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/client/RestClientsTest.java:[164,71] org.springframework.data.elasticsearch.client.elc.rest_client.RestClients in org.springframework.data.elasticsearch.client.elc.rest_client has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/client/RestClientsTest.java:[169,49] org.springframework.data.elasticsearch.client.elc.rest_client.RestClients in org.springframework.data.elasticsearch.client.elc.rest_client has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/client/RestClientsTest.java:[529,42] org.springframework.data.elasticsearch.client.elc.rest_client.RestClients in org.springframework.data.elasticsearch.client.elc.rest_client has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/client/RestClientsTest.java:[530,74] createImperative(org.elasticsearch.client.RestClient) in org.springframework.data.elasticsearch.client.elc.ElasticsearchClients has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/client/elc/rest_client/ELCRestClientWiremockTests.java:[57,37] org.springframework.data.elasticsearch.client.elc.ElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/client/elc/rest_client/ELCRestClientWiremockTests.java:[57,37] org.springframework.data.elasticsearch.client.elc.ElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/client/elc/rest_client/ELCRestClientWiremockTests.java:[57,37] org.springframework.data.elasticsearch.client.elc.ElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/config/configuration/ElasticsearchLegacyRestClientConfigurationELCTests.java:[53,37] org.springframework.data.elasticsearch.client.elc.ElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/config/configuration/ElasticsearchLegacyRestClientConfigurationELCTests.java:[53,37] org.springframework.data.elasticsearch.client.elc.ElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/config/configuration/ElasticsearchLegacyRestClientConfigurationELCTests.java:[53,37] org.springframework.data.elasticsearch.client.elc.ElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/config/configuration/ReactiveElasticsearchLegacyRestClientConfigurationELCTests.java:[51,37] org.springframework.data.elasticsearch.client.elc.ReactiveElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/config/configuration/ReactiveElasticsearchLegacyRestClientConfigurationELCTests.java:[51,37] org.springframework.data.elasticsearch.client.elc.ReactiveElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[WARNING] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/config/configuration/ReactiveElasticsearchLegacyRestClientConfigurationELCTests.java:[51,37] org.springframework.data.elasticsearch.client.elc.ReactiveElasticsearchLegacyRestClientConfiguration in org.springframework.data.elasticsearch.client.elc has been deprecated and marked for removal
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/core/index/IndexTemplateIntegrationTests.java: Some input files use or override a deprecated API.
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/core/index/IndexTemplateIntegrationTests.java: Recompile with -Xlint:deprecation for details.
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/NestedObjectIntegrationTests.java: Some input files use unchecked or unsafe operations.
+[INFO] /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/test/java/org/springframework/data/elasticsearch/NestedObjectIntegrationTests.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ spring-data-elasticsearch ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] Surefire report directory: /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/target/surefire-reports
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+NOTE: Picked up JDK_JAVA_OPTIONS: -javaagent:/tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/itl-preload/itl-preload.jar=/tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/preload.log
+[INFO] Running org.springframework.data.elasticsearch.client.elc.CriteriaQueryMappingUnitTests
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.389 s -- in org.springframework.data.elasticsearch.client.elc.CriteriaQueryMappingUnitTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- build-helper:3.6.0:add-source (add-kotlin-source) @ spring-data-elasticsearch ---
+[INFO] Source directory: /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/src/main/kotlin added.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ spring-data-elasticsearch ---
+[INFO] Building jar: /tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/target/spring-data-elasticsearch-6.0.0-SNAPSHOT.jar
+[INFO] 
+[INFO] >>> source:3.3.1:jar (attach-sources) > generate-sources @ spring-data-elasticsearch >>>
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (enforce-maven-version) @ spring-data-elasticsearch ---
+[INFO] Skipping Rule Enforcement.
+[INFO] 
+[INFO] <<< source:3.3.1:jar (attach-sources) < generate-sources @ spring-data-elasticsearch <<<
+[INFO] 
+[INFO] 
+[INFO] --- source:3.3.1:jar (attach-sources) @ spring-data-elasticsearch ---
+[INFO] Skipping source per configuration.
+[INFO] 
+[INFO] --- dependency:3.8.1:build-classpath (default-cli) @ spring-data-elasticsearch ---
+[INFO] Wrote classpath file '/tmp/project-proof-43xpryb7/build/.build-D04-parent-v12iuzup/tree/target/itl-runtime-classpath.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  18.579 s
+[INFO] Finished at: 2026-12-15T03:10:19Z
+[INFO] ------------------------------------------------------------------------
+[INFO] 15 goals, 15 executed
+[WARNING] Unexpected error while contacting Develocity server at https://ge.spring.io/
+java.net.UnknownHostException: ge.spring.io: Temporary failure in name resolution
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Native Method)
+    at java.net.Inet6AddressImpl.lookupAllHostAddr (Inet6AddressImpl.java:52)
+    at java.net.InetAddress$PlatformResolver.lookupByName (InetAddress.java:1211)
+    at java.net.InetAddress.getAddressesFromNameService (InetAddress.java:1828)
+    at java.net.InetAddress$NameServiceAddresses.get (InetAddress.java:1139)
+    at java.net.InetAddress.getAllByName0 (InetAddress.java:1818)
+    at java.net.InetAddress.getAllByName (InetAddress.java:1688)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.SystemDefaultDnsResolver.resolve (SourceFile:45)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.DefaultHttpClientConnectionOperator.connect (SourceFile:112)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.conn.PoolingHttpClientConnectionManager.connect (SourceFile:376)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.establishRoute (SourceFile:393)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.MainClientExec.execute (SourceFile:236)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.ProtocolExec.execute (SourceFile:186)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RetryExec.execute (SourceFile:89)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.execchain.RedirectExec.execute (SourceFile:110)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.InternalHttpClient.doExecute (SourceFile:185)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:72)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:221)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:165)
+    at com.gradle.maven.extension.internal.dep.org.apache.http.impl.client.CloseableHttpClient.execute (SourceFile:140)
+    at com.gradle.maven.common.b.k.a (SourceFile:63)
+    at com.gradle.maven.common.b.c.b (SourceFile:69)
+    at com.gradle.maven.common.b.c.a (SourceFile:39)
+    at com.gradle.maven.scan.extension.internal.c.a.a (SourceFile:32)
+    at com.gradle.maven.scan.extension.internal.c.b (SourceFile:354)
+    at com.gradle.maven.scan.extension.MvnBuildScanExtension.f (SourceFile:65)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.lambda$transitionTo$12 (SourceFile:441)
+    at java.lang.Iterable.forEach (Iterable.java:75)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:439)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:370)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)
+    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)
+    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)
+    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)
+    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)
+    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)
+    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)
+    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)
+    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)
+    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)
+    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:370)
+    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:313)
+    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)
+    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:908)
+    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:283)
+    at org.apache.maven.cli.MavenCli.main (MavenCli.java:206)
+    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)
+    at java.lang.reflect.Method.invoke (Method.java:580)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)
+    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)
+[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.
+build-exit=0
+{"buildExit": 0, "case": "D04", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.6.jar", "sha256": "8a80959465bb09848cd41a89301490c55b9d940dc6ec30d8abac0f63b39fd5d0"}], "asked": true, "jvms": 1}, "buildOn": "jdk-21.0.13-9-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "jdks": {"jdk-21.0.13-9-LTS": {"feature": 21, "implementor": "Eclipse Adoptium", "version": "21.0.13+9-LTS"}}, "notAtThisPin": ["org.springframework.data.elasticsearch.core.query.CriteriaTest"], "parentSide": {"mode": "tests", "ran": 11}, "profile": [], "runtime": {".": {"entries": 43, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.data.elasticsearch.client.elc.CriteriaQueryMappingUnitTests"], "reports": 1, "revision": "9aa65560cc9e4c865c6f5ddc4d11170424917a8f", "skipped": 0, "step": "parent", "tests": 11}
+binding control on spring-data-elasticsearch-6.0.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/data/elasticsearch/core/query/Criteria$CriteriaChain.class changed it is not bound
+1 jar(s) kept; changed classes found: 6
+pins parent D04.1 {'return': 'reads=2, fieldCalls=2, stable=true'}
+pins parent D04.2 {'return': 'reads=5, fieldCalls=5, stable=true'}
+pins parent D04.3 {'return': 'equals=true/true, equalHash=true, other=false'}
+pins parent D04.4 {'return': 'negated=7, plain=null'}
+pins parent D04.5 {'return': 'field=b, equals=true/true, equalHash=true, self=7, fresh=7'}
+pins parent D04.6 {'return': 'negated=true, equals=true/true, equalHash=true, self=7, fresh=7'}
+pins parent D04.7 {'return': 'negated=true, equals=true/true, equalHash=true, self=7, fresh=7'}
+pins fix D04.1 {'return': 'reads=2, fieldCalls=0, stable=true'}
+pins fix D04.2 {'return': 'reads=5, fieldCalls=0, stable=true'}
+pins fix D04.3 {'return': 'equals=true/true, equalHash=true, other=false'}
+pins fix D04.4 {'return': 'negated=7, plain=null'}
+pins fix D04.5 {'return': 'field=b, equals=true/true, equalHash=false, self=7, fresh=null'}
+pins fix D04.6 {'return': 'negated=true, equals=true/true, equalHash=false, self=7, fresh=null'}
+pins fix D04.7 {'return': 'negated=true, equals=true/true, equalHash=true, self=7, fresh=7'}

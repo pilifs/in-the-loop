@@ -1,0 +1,504 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-023957-spring-05-data-obser-d06-b1975f6c",
+  "title": "Spring Data Elasticsearch #3082 · Preserve an index-only suffix on a mapped sort",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m59s, peak 1.4 GiB (estimated 7m00s, 5.0 GiB); 4 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-023957-spring-05-data-obser-d06-b1975f6c.json",
+    "sha256": "38ada527bc50cf2ef7153b9e755612bb7e7b01f2deb1be128d170d5a050aa405",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-023957-spring-05-data-obser-d06-b1975f6c",
+      "title": "Spring Data Elasticsearch #3082 · Preserve an index-only suffix on a mapped sort",
+      "description": "Compile one caller against the landing. Run 6 registered D06 histories in isolated JVMs on both original modules. Book and Author metadata only. Treat additional index segments as opaque after leaving the Java model. D06.5–6 probe a scalar and an unmapped object. No server-side sorting. Commons 3.5.0-20250516.105206-276 from setup.",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-spring-data-ela-3082-be0e6b5baa3b",
+      "batch": {
+        "id": "spring-05-data-observations",
+        "row": "d06",
+        "work": "b1975f6cec8257c28b02ba6641d067e3568c642a14815c8f23035e095abee38e"
+      },
+      "submitted": {
+        "at": "2026-12-15T02:39:57Z"
+      },
+      "needs": [
+        {
+          "readiness": "b757d6487270bef3057047d5a43123b5c6e0fa725ef2b0acd92f33c70aa72c68"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "5G",
+        "duration": "7m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0 ccb142d73da37db6098792e820a3c0e3c5d22d23e1cfa17c0fc3ba9125907112",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0",
+        "key": "ccb142d73da37db6098792e820a3c0e3c5d22d23e1cfa17c0fc3ba9125907112",
+        "inputs": {
+          "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/comparison.json": "fea0a94e44a879efbae5cb8b363c90a0733dcc9b27c44ae10b8c1e50f2b54ca0",
+          "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/plan.json": "bf47a977895b727842d2995e6bc620dcc59d1765e89117fba1c985a5176c1bda",
+          "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/handoff.json": "a04bc25a0d064c914d8ea0de33a4f7807ae6620ed4b6732a4ef0f0a4e6c78c92",
+          "llm-dlc/tools/project_worker.py": "d03fb1cb6724d517f3c88c0b238eadafb8d595b98b1bd56c7c3da79ccbf648d0",
+          "llm-dlc/tools/project_evidence.py": "2550d339e2d303bf0fe770a4b62f48906800622489686cbe36452dbd2aa7b1a3",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+          "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/public/comparison.json": "6c5543144304735161254d956675d5c4e0e81659bcd011e8abbd7ca5dd5667b3",
+          "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/public/runtime.json": "3ca70346a83686b20f97e45d034a567a483f8dece778291f5b589fa1657ee075",
+          "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/public/caller/MappingFixture.java": "b10638bcc8b42329423173dfa08aceb0ce6e2b3628ff4d3e4b6c059bcabb1382",
+          "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/public/caller/PublicCaller.java": "9c4d71622167a1fe3b5696cae04e48fefb82d9cde50b0c8afbe8028fa3d680e1"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "a24b4abf16cbe45faa0f2d659fe17f8ef3fe0bb4",
+  "runnerRoles": {
+    "source": "a24b4abf16cbe45faa0f2d659fe17f8ef3fe0bb4",
+    "requiredLevel": 6,
+    "capabilities": [
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "ff644b1185b392ffbce33608b720d20145d55354",
+        "digest": "809cc8bf75c334d68db2ae51a565343fb62a3d3f7ca84dcfba7e10612953d118",
+        "formatLevel": 8
+      },
+      "inputs": [
+        {
+          "key": "b757d6487270bef3057047d5a43123b5c6e0fa725ef2b0acd92f33c70aa72c68",
+          "bundleDigest": "6c872a8c25efaf9ee766fdf66680c12e09f646415695646ec9922d563d512a4b",
+          "resolvedBy": {
+            "job": "20261215-010323-resolve-b757d6487270-d06-build-the-jars",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "ff644b1185b392ffbce33608b720d20145d55354",
+        "digest": "809cc8bf75c334d68db2ae51a565343fb62a3d3f7ca84dcfba7e10612953d118",
+        "formatLevel": 8
+      }
+    }
+  },
+  "startedAt": "2026-12-15T03:07:23+00:00",
+  "finishedAt": "2026-12-15T03:10:30+00:00",
+  "wallSeconds": 187.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3889182,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "809cc8bf75c334d68db2ae51a565343fb62a3d3f7ca84dcfba7e10612953d118",
+      "commit": "ff644b1185b392ffbce33608b720d20145d55354",
+      "formatLevel": 8
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 8053063680,
+    "timeoutSeconds": 1680.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 5368709120,
+    "durationSeconds": 420.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1533767680,
+    "wallSeconds": 119.0,
+    "cpuSeconds": 161.5,
+    "memoryOfEstimate": 0.29,
+    "durationOfEstimate": 0.28
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0 ccb142d73da37db6098792e820a3c0e3c5d22d23e1cfa17c0fc3ba9125907112",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 1680.0,
+      "cancelled": false,
+      "wallSeconds": 119.023,
+      "cpuSeconds": 161.476,
+      "cpuThrottledSeconds": 1.015,
+      "peakMemoryBytes": 1533767680,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 464,
+        "bytes": 41238,
+        "sha256": "1666fadf694b0c391ee61077285533799e6aaf43ce96c928ef32d0588d2f26e4",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)",
+        "    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)",
+        "    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)",
+        "    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)",
+        "    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)",
+        "    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)",
+        "    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)",
+        "    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)",
+        "    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)",
+        "    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:370)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:313)",
+        "    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:908)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:283)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:206)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"D06\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.15.11.jar\", \"sha256\": \"316d2c0795c2a4d4c4756f2e6f9349837c7430ac34e0477ead874d05f5cc19e5\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from th",
+        "binding control on spring-data-elasticsearch-5.5.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/data/elasticsearch/core/convert/MappingElasticsearchConverter$Base.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 8",
+        "pins parent D06.1 {'return': '[sort_author.sort_name ASC, title DESC]'}",
+        "pins parent D06.2 {'return': '[title DESC, sort_author.sort_name ASC]'}",
+        "pins parent D06.3 {'return': '[sort_author.sort_name ASC, title DESC]'}",
+        "pins parent D06.4 {'return': '[sort_author.sort_name DESC, sort_author.sort_name ASC]'}",
+        "pins parent D06.5 {'return': '[title ASC]'}",
+        "pins parent D06.6 {'return': '[sort_author.variant ASC]'}",
+        "pins fix D06.1 {'return': '[sort_author.sort_name.raw ASC, title DESC]'}",
+        "pins fix D06.2 {'return': '[title DESC, sort_author.sort_name.raw ASC]'}",
+        "pins fix D06.3 {'return': '[sort_author.sort_name ASC, title DESC]'}",
+        "pins fix D06.4 {'return': '[sort_author.sort_name.folded DESC, sort_author.sort_name.raw ASC]'}",
+        "pins fix D06.5 {'return': '[title.raw ASC]'}",
+        "pins fix D06.6 {'return': '[sort_author.variant.sort_name ASC]'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/runs/20261215-023957-spring-05-data-obser-d06-b1975f6c/execution.json",
+      "change": "added",
+      "bytes": 18435,
+      "sha256": "dd89f2e75a97a5c98b83642b7d307068b54169b713b561760337661c2349d4a3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/runs/20261215-023957-spring-05-data-obser-d06-b1975f6c/fresh-builds.json",
+      "change": "added",
+      "bytes": 4111,
+      "sha256": "a2307f23dd9691771842a3522ef072c8171c58d91968dff68a40966005b82833",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/runs/20261215-023957-spring-05-data-obser-d06-b1975f6c/observations.json",
+      "change": "added",
+      "bytes": 3603,
+      "sha256": "48bdde546886fa26e5dcc2c70331fff9c0107ed3a7832a120cfdbcab21c750a7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/runs/20261215-023957-spring-05-data-obser-d06-b1975f6c/runtime.json",
+      "change": "added",
+      "bytes": 9067,
+      "sha256": "eb23908c2f7e07c604c250c959030a4f16c5f07a1beb6fbfad01f4c399604aa5",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-15T03:18:06+00:00",
+    "applied": [
+      "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/runs/20261215-023957-spring-05-data-obser-d06-b1975f6c/execution.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/runs/20261215-023957-spring-05-data-obser-d06-b1975f6c/fresh-builds.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/runs/20261215-023957-spring-05-data-obser-d06-b1975f6c/observations.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/runs/20261215-023957-spring-05-data-obser-d06-b1975f6c/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "f047295aa587fde81403cef99814f80af414a6274ffc7c51ae99016b94649fe2",
+    "disk": {
+      "resultBytes": 118784,
+      "retainedBytes": 3726610432
+    }
+  },
+  "attempt": {
+    "id": "20261215-023957-spring-05-data-obser-d06-b1975f6c.001.631984",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-023957-spring-05-data-obser-d06-b1975f6c/001-631984",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "b757d6487270bef3057047d5a43123b5c6e0fa725ef2b0acd92f33c70aa72c68",
+      "view": "/srv/in-the-loop/proof-data/work/20261215-023957-spring-05-data-obser-d06-b1975f6c/20261215-023957-spring-05-data-obser-d06-b1975f6c.001.631984/readiness/b757d6487270bef3",
+      "env": "SPRING05_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261215-023957-spring-05-data-obser-d06-b1975f6c/20261215-023957-spring-05-data-obser-d06-b1975f6c.001.631984/readiness/b757d6487270bef3/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261215-023957-spring-05-data-obser-d06-b1975f6c/20261215-023957-spring-05-data-obser-d06-b1975f6c.001.631984/readiness/b757d6487270bef3/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261215-023957-spring-05-data-obser-d06-b1975f6c/20261215-023957-spring-05-data-obser-d06-b1975f6c.001.631984/readiness/b757d6487270bef3/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "6c872a8c25efaf9ee766fdf66680c12e09f646415695646ec9922d563d512a4b",
+      "receiptAt": "2026-12-15T01:29:59+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.local/share/in-the-loop/proof-views/projects/github.com/spring-projects/spring-data-elasticsearch/mirror.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261215-010323-resolve-b757d6487270-d06-build-the-jars",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 1003.401,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 64.0,
+  "declared": [
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3082/2366f67bba249cdaa540ef98de8932997d0b4361-1ae6301c2f7a4c659c59f0fe3b164114d3c45dc0/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261215-023957-spring-05-data-obser-d06-b1975f6c.001.631984"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1646.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 187.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 64.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 119.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 161.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 119.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-15T03:06:22+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-15T03:07:20+00:00",
+      "admittedAt": "2026-12-15T03:07:23+00:00",
+      "startedAt": "2026-12-15T03:07:23+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 3.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 61.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T031030Z-995644e1ca0d558c",
+      "outputs": "20261215T031031Z-0920159c5d74ae92",
+      "diff": "20261215T031031Z-172068328cb5b55d"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-023957-spring-05-data-obser-d06-b1975f6c.001.631984",
+    "generation": "691b68c9a25a7cf89c822150f26939ed",
+    "access": "ordinary",
+    "review": {
+      "members": 84,
+      "bytes": 2406724,
+      "allocation": "26b69c896935cbcc92b9535e4a0a3acc",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 248989876224,
+    "peakBytes": 4010131456,
+    "endBytes": 3726585856,
+    "retainedBytes": 3726585856,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4010110976,
+        "bytes": 3726565376,
+        "inodes": 144140
+      }
+    }
+  }
+}

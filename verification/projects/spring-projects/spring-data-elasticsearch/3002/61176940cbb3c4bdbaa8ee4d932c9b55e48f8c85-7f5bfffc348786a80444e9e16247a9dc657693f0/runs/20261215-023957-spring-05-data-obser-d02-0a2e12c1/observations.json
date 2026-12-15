@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "79c5bb823ddb12d302a102c33ee23a5ef179f6d9cf67dc656e57b2d2ecb0f578",
+  "runtimeSha256": "0a52cb0ba096d6ad71af6bc830a3658b1ce008db8b67b1079f9755c7a5678bb0",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "38caae20d0ae053cf488cc43ac43742dac6f5dec695d9d88c0bab45395dd5633"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "35d3023c56eca4f85196d117ba40be354a83cad1c5cace1c5a2f6dedcdc2696e",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "D02.1",
+          "outcome": {
+            "return": "45,000000,135,000000 | tokens=4, rejected, restored=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D02.2",
+          "outcome": {
+            "return": "45,000000,-180,000000 | tokens=4, rejected, restored=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D02.3",
+          "outcome": {
+            "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D02.4",
+          "outcome": {
+            "return": "45,000000,135,000000 | tokens=4, rejected, restored=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D02.1",
+          "outcome": {
+            "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D02.2",
+          "outcome": {
+            "return": "45.000000,-180.000000 | tokens=2, parsed=[45.0, -180.0], restored=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D02.3",
+          "outcome": {
+            "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], restored=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D02.4",
+          "outcome": {
+            "return": "45.000000,135.000000 | tokens=2, parsed=[45.0, 135.0], matchesPoint=true, restored=true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

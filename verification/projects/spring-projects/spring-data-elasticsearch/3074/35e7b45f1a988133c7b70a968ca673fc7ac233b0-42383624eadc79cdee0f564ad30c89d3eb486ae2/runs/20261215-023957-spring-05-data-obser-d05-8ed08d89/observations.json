@@ -1,0 +1,103 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "7363d0ac61647e3d9137496d16f60f8219dd8632728eab2a1ca736b36f9db338",
+  "runtimeSha256": "02abd25f1a0aecee870b8418a1d2caf0a435704ef040ef36133e6a13389375f2",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/MappingFixture.java": "b10638bcc8b42329423173dfa08aceb0ce6e2b3628ff4d3e4b6c059bcabb1382",
+    "caller/PublicCaller.java": "9c4d71622167a1fe3b5696cae04e48fefb82d9cde50b0c8afbe8028fa3d680e1"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "MappingFixture.class": "46a95ec125967fe37c767912b89c72d173944f161e04df2e4c9c2a157bc6d47a",
+        "PublicCaller$Author.class": "d583a8ceac172c318590b896ee058b2e98fffba1f1738ec91b32093fa398703a",
+        "PublicCaller$Book.class": "117a23b37f2db6f8bce2e0705f871b7192db21b76fcf81a5cca0f272392be964",
+        "PublicCaller.class": "138b9b88255b3f4e5cff60f7ad0d1790178b0e70945a8f1c89b678c054fdf629",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "D05.1",
+          "outcome": {
+            "return": "[sortAuthor.sortName ASC, title DESC]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D05.2",
+          "outcome": {
+            "return": "[title DESC, sortAuthor.sortName ASC]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D05.3",
+          "outcome": {
+            "return": "[title DESC]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D05.4",
+          "outcome": {
+            "return": "[sortAuthor.sortName ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE] then [sortAuthor.sortName ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D05.5",
+          "outcome": {
+            "return": "[title.raw ASC]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D05.1",
+          "outcome": {
+            "return": "[sort_author.sort_name ASC, title DESC]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D05.2",
+          "outcome": {
+            "return": "[title DESC, sort_author.sort_name ASC]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D05.3",
+          "outcome": {
+            "return": "[title DESC]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D05.4",
+          "outcome": {
+            "return": "[sort_author.sort_name ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE] then [sort_author.sort_name ASC ignoreCase=true nulls=NULLS_LAST, title DESC ignoreCase=false nulls=NATIVE]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D05.5",
+          "outcome": {
+            "return": "[title ASC]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

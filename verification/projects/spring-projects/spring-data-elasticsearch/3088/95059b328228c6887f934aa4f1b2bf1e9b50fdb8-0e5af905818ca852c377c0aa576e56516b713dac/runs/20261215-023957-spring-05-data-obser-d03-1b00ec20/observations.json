@@ -1,0 +1,83 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "30883440364c7c6c97b3bfb93d9c79082275a2303197b4e3447738e36f66cfd1",
+  "runtimeSha256": "6df06c9b053af80d512a6e0fa8cb66766f4759744eefe31d0b50ac20547541e7",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "ea7bdc8facd8f129de79a804d64e59f1bae21c14bbe421c5e1cd6cd088cfe2f1"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "66676238ad1069e72125771d6cdfa85aa5bc223917198cde2bdb42c029846a6e",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "D03.1",
+          "outcome": {
+            "return": "size=1, kept=[third, fourth] 1*EXISTS/1*EQUALS=ciao, equals=true/true, hashContract=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D03.2",
+          "outcome": {
+            "return": "size=1, kept=[third, fourth] 1*EXISTS/1*EQUALS=hi, equals=true/true, hashContract=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D03.3",
+          "outcome": {
+            "return": "size=1, kept=[third, fourth] 1*EXISTS/1*EQUALS=ciao, equals=true/true, hashContract=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D03.4",
+          "outcome": {
+            "return": "contains=true/true, kept=[third, fourth] 1*EXISTS/1*EQUALS=ciao"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D03.1",
+          "outcome": {
+            "return": "size=2, kept=[third, fourth] 1*EXISTS/1*EQUALS=ciao | [third, fourth] 1*EXISTS/1*EQUALS=hi, equals=false/false, hashContract=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D03.2",
+          "outcome": {
+            "return": "size=2, kept=[third, fourth] 1*EXISTS/1*EQUALS=hi | [third, fourth] 1*EXISTS/1*EQUALS=ciao, equals=false/false, hashContract=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D03.3",
+          "outcome": {
+            "return": "size=1, kept=[third, fourth] 1*EXISTS/1*EQUALS=ciao, equals=true/true, hashContract=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D03.4",
+          "outcome": {
+            "return": "contains=false/true, kept=[third, fourth] 1*EXISTS/1*EQUALS=ciao"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

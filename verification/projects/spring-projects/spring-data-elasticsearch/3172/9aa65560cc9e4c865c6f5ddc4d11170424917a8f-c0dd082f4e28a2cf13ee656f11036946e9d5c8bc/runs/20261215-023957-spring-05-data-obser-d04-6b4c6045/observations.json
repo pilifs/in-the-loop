@@ -1,0 +1,134 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "01366de1071303da5b915e6d1c4a5cbccee268c7f467c75b9d438334d961e889",
+  "runtimeSha256": "41f43d1922116ca9b8568d7715cdb99e684c2f2f51fae66ca4fa767b14aa0721",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/Fields.java": "27a5b43fd69d30fb9f368bf33cd3b963638f706aa06a17982ad976261bd59e21",
+    "caller/PublicCaller.java": "03ace4a4f9b5249ece54a0be1b83889c0a3b4aba37e916cab35bca2b222868b0"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "Fields.class": "fa9f8832685d3dcb3ac375e5c88a860e309a2c7bda9d3e465565a6369baa8427",
+        "PublicCaller$CountedField.class": "1f3ebc664f28805bf79ce5dde72b28747345a1217b393f7bd49252b638ff9e33",
+        "PublicCaller.class": "3ad45b64a8d66fbc0b8e8b9ab1346c69f5efe3902c572a8735683545ef7df8f2",
+        "UpgradeObservation.class": "b9167bbf6140e144571e7571e78c8ab4db2a51413576ac60031d552959488670"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "D04.1",
+          "outcome": {
+            "return": "reads=2, fieldCalls=2, stable=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D04.2",
+          "outcome": {
+            "return": "reads=5, fieldCalls=5, stable=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D04.3",
+          "outcome": {
+            "return": "equals=true/true, equalHash=true, other=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D04.4",
+          "outcome": {
+            "return": "negated=7, plain=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D04.5",
+          "outcome": {
+            "return": "field=b, equals=true/true, equalHash=true, self=7, fresh=7"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D04.6",
+          "outcome": {
+            "return": "negated=true, equals=true/true, equalHash=true, self=7, fresh=7"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "D04.7",
+          "outcome": {
+            "return": "negated=true, equals=true/true, equalHash=true, self=7, fresh=7"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D04.1",
+          "outcome": {
+            "return": "reads=2, fieldCalls=0, stable=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D04.2",
+          "outcome": {
+            "return": "reads=5, fieldCalls=0, stable=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D04.3",
+          "outcome": {
+            "return": "equals=true/true, equalHash=true, other=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D04.4",
+          "outcome": {
+            "return": "negated=7, plain=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D04.5",
+          "outcome": {
+            "return": "field=b, equals=true/true, equalHash=false, self=7, fresh=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D04.6",
+          "outcome": {
+            "return": "negated=true, equals=true/true, equalHash=false, self=7, fresh=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "D04.7",
+          "outcome": {
+            "return": "negated=true, equals=true/true, equalHash=true, self=7, fresh=7"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
