@@ -460,12 +460,16 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| setup | 1 | original | established | claude / claude-opus-5-5 (high) | `385dfefa-bba` | $4.77 | `c8c30a6aa400` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
-| setup | deferred | new | phase-start | `new` | — |
+| setup | completed | new | phase-start | `385dfefa-bba6-49a9-a683-3624d1d185f6` | — |
 | domain | deferred | previous | phase-start | `previous` | — |
 | review | inactive | disabled | admission | `—` | — |
 
@@ -476,13 +480,27 @@ Not yet executed.
 | 2026-12-15T06:11:22Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Record the previous settings before the reviewed update |
 | 2026-12-15T06:11:22Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.artifacts.enabled, settings.execution.earlySetup, settings.origins.earlySetup | The user enabled early setup for the remaining briefs that support it |
 | 2026-12-15T09:29:55Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.scope.client, settings.origins.client, settings.origins.effort, settings.origins.model, settings.phases.d… | The user moved the remaining Boot U briefs' domain work to Claude Fable 5.2 at xhigh after boot-u01's Codex filter stop (VF-061). |
+| 2026-12-15T17:31:54Z | 3 → 3 | setup-handoff | prep-boot-u11-u15-messages-dc5f614eb111 | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u11-u15-messages-setup.md |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-15T17:31:54Z",
+      "causalOrder": [
+        "2026-12-15T17:31:54Z",
+        "setup-ann-3433b819e492a348"
+      ],
+      "digest": "3433b819e492a3483f8e1a89aa2f11336e69479afe6f4bf812d874598da3fdaa",
+      "eventId": "setup-ann-3433b819e492a348",
+      "kind": "setup-annotation",
+      "record": "llm-dlc/loops/boot-u11-u15-messages-setup.md",
+      "setupRun": "prep-boot-u11-u15-messages-dc5f614eb111"
+    }
+  ],
   "appliedEvents": {
     "ev-083c6d13b41015c3": {
       "at": "2026-12-15T06:11:22Z",
@@ -495,6 +513,50 @@ Not yet executed.
     "ev-5eb474356708b983": {
       "at": "2026-12-15T09:29:55Z",
       "kind": "settings-change"
+    },
+    "land-bind-6438fea66e0541": {
+      "at": "2026-12-15T17:31:54Z",
+      "causalOrder": [
+        "2026-12-15T17:31:54Z",
+        "1-land",
+        "6438fea66e0541"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-run-6438fea66e0541": {
+      "at": "2026-12-15T17:31:54Z",
+      "causalOrder": [
+        "2026-12-15T17:31:54Z",
+        "1-land",
+        "6438fea66e0541"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-bind-1874ef82a0f9d9": {
+      "at": "2026-12-15T06:50:33Z",
+      "causalOrder": [
+        "2026-12-15T06:50:33Z",
+        "0-launch",
+        "1874ef82a0f9d9"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-1874ef82a0f9d9": {
+      "at": "2026-12-15T06:50:33Z",
+      "causalOrder": [
+        "2026-12-15T06:50:33Z",
+        "0-launch",
+        "1874ef82a0f9d9"
+      ],
+      "kind": "run-recorded"
+    },
+    "setup-ann-3433b819e492a348": {
+      "at": "2026-12-15T17:31:54Z",
+      "causalOrder": [
+        "2026-12-15T17:31:54Z",
+        "setup-ann-3433b819e492a348"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-u11-u15-messages",
@@ -607,6 +669,26 @@ Not yet executed.
       "priorDefinitionSha256": "bcfa1b29fdaf44418b2ed2fec6525ba2e0f27e51b700e905f414d254ed1e86e2",
       "priorRevision": 2,
       "reason": "The user moved the remaining Boot U briefs' domain work to Claude Fable 5.2 at xhigh after boot-u01's Codex filter stop (VF-061)."
+    },
+    {
+      "actor": "prep-boot-u11-u15-messages-dc5f614eb111",
+      "affected": [
+        "annotations.setupRecord"
+      ],
+      "at": "2026-12-15T17:31:54Z",
+      "causalOrder": [
+        "2026-12-15T17:31:54Z",
+        "setup-ann-3433b819e492a348"
+      ],
+      "changes": [],
+      "eventId": "setup-ann-3433b819e492a348",
+      "eventRef": "3433b819e492a3483f8e1a89aa2f11336e69479afe6f4bf812d874598da3fdaa",
+      "kind": "setup-handoff",
+      "newDefinitionSha256": "0b543f3ee635267cf158ee30eddefd8b0755ef0d47502848488848d1cb38b575",
+      "newRevision": 3,
+      "priorDefinitionSha256": "0b543f3ee635267cf158ee30eddefd8b0755ef0d47502848488848d1cb38b575",
+      "priorRevision": 3,
+      "reason": "Attached setup record annotation from llm-dlc/loops/boot-u11-u15-messages-setup.md"
     }
   ],
   "definitionSha256": "0b543f3ee635267cf158ee30eddefd8b0755ef0d47502848488848d1cb38b575",
@@ -623,7 +705,38 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-15T17:31:54Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "nmsywxwrrkzrxtoqvrrmvrxsmouwknkm",
+      "briefRevision": 2,
+      "causalOrder": [
+        "2026-12-15T17:31:54Z",
+        "1-land",
+        "6438fea66e0541"
+      ],
+      "client": "claude",
+      "definitionSha256": "bcfa1b29fdaf44418b2ed2fec6525ba2e0f27e51b700e905f414d254ed1e86e2",
+      "effort": "high",
+      "endedAt": "2026-12-15T08:42:40Z",
+      "eventId": "land-run-6438fea66e0541",
+      "landedRevision": "c8c30a6aa400cbca95b0b30e1df6ca0bdfaefa17",
+      "model": "claude-opus-5-5",
+      "phase": "setup",
+      "runId": "prep-boot-u11-u15-messages-dc5f614eb111",
+      "session": "385dfefa-bba6-49a9-a683-3624d1d185f6",
+      "startedAt": "2026-12-15T06:50:33Z",
+      "status": "established",
+      "usage": {
+        "source": "single-prep-boot-u11-u15-messages-dc5f614eb111/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 4.772
+      },
+      "workspace": "early-setup-dc5f614eb1114ddbb1984bd05ce432cd"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -632,14 +745,44 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-15T17:31:54Z",
+      "attempt": 1,
+      "baseRevision": "nmsywxwrrkzrxtoqvrrmvrxsmouwknkm",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-15T17:31:54Z",
+        "1-land",
+        "6438fea66e0541"
+      ],
       "client": "claude",
+      "definitionSha256": "bcfa1b29fdaf44418b2ed2fec6525ba2e0f27e51b700e905f414d254ed1e86e2",
       "effort": "high",
+      "eventId": "land-bind-6438fea66e0541",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
+      "landedRevision": "c8c30a6aa400cbca95b0b30e1df6ca0bdfaefa17",
       "model": "claude-opus-5-5",
       "phase": "setup",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "client": "claude",
+        "session": "385dfefa-bba6-49a9-a683-3624d1d185f6"
+      },
+      "revision": 2,
+      "run": "prep-boot-u11-u15-messages-dc5f614eb111",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "completed",
+      "workspace": "early-setup-dc5f614eb1114ddbb1984bd05ce432cd"
     },
     {
       "bindingPoint": "phase-start",
