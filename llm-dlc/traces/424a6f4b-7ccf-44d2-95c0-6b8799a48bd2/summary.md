@@ -227,6 +227,36 @@ change `vvsnxqvuwwxt` · [log `202d04e9bce6`](https://terminalvalue.net/raw-trac
 
 Extend MAIN_FILE in case_task.py and release_candidates in template.py to recognize multi-release source trees (src/main/java[1-9][0-9]*/) and strip META-INF/versions/&lt;N>/ prefixes in case_task.inventory() so multi-release changed classes match. Generalize gradle_jar_modules to extra_jar_modules across both Maven and Gradle so unchanged modules explicitly named in template.runtime are always built and retained. Add strict post-build runtime retention auditing in case_task.audit_runtime_retention() and readiness.check_outputs() (emitting missing-runtime-module / missing-retained-bytes and recognizing them in consumer_failure) so cases requesting runtime closures cannot pass readiness with 0 JARs, missing own/sibling JARs, or missing retained runtime/&lt;sha256> bytes. Verified with jobs/test_case_task.py, jobs/test_template.py, jobs/test_classpath.py, jobs.test_readiness.DownloadPhaseCapacityTest (63 tests), and test_costs.py lint.
 
+### Job results · 4 passed
+
+change `sxqzrxqrktms` · [log `202d04e9bce6`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d.jsonl.gz)
+
+Outputs applied for 4 of the 4 job(s). 20261215-072902-resolve-00c368c562c0-u12-build-the-jars: passed: 1 passed step(s) in 11m57s, peak 6.1 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-7bcac12b5b18-u13-build-the-jars: passed: 1 passed step(s) in 12m16s, peak 6.8 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars: passed: 1 passed step(s) in 13m03s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-072902-resolve-de1591454b66-u11-build-the-jars: passed: 1 passed step(s) in 12m13s, peak 6.7 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the boot-u01-u05-archives-setup run, which keeps the queue while the run is under way.
+
+### Add maven-distribution .sha1/Apache Archive .sha512 pinning and explicit tool checksumUrl (Slice 3.2)
+
+change `rxlosquwnwtt` · [log `202d04e9bce6`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d.jsonl.gz)
+
+Support an optional explicit checksumUrl field on setup tools (validated in setup.problems and fetched inside pin_tool under the machine's source rules, accepting sha512, sha256, or sha1 verified against the distribution bytes). Extend maven-distribution pinning to try the official Apache Archive .sha512 when archive.apache.org is listed in fetch_allow and fall back to Maven Central's .sha1 verification (pinning the resulting sha256) so Maven wrappers never require out-of-pipeline fetches. Verified with jobs/test_setup.py (37 tests) and test_costs.py lint.
+
+### Job results · 1 passed
+
+change `skkprqlqlkys` · [log `202d04e9bce6`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d.jsonl.gz)
+
+Outputs applied for 1 of the 1 job(s). 20261215-072902-resolve-57f13aca999c-u14-build-the-jars: passed: 1 passed step(s) in 16m45s, peak 6.4 GiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.
+
+### Detect and unshallow shallow mirrors in setup.py and fix Gradle rebuild error text (Slice 3.3)
+
+change `ouzystkppmxv` · [log `202d04e9bce6`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d.jsonl.gz)
+
+Add setup.is_shallow() using git rev-parse --is-shallow-repository during obtain, track, and pin: automatically unshallow shallow mirrors within allowed sources when source.url is present (recording how='unshallowed'), or emit a dedicated shallow-clone blocker when history past the shallow boundary is missing. Fix pin's rebuild diagnostic to name gradle.properties for Gradle rebuilds instead of 'its root POM'. Verified with jobs/test_setup.py (38 tests) and test_costs.py lint.
+
+### Add CI-informed JDK selection fallback in template.py (Slice 4.1)
+
+change `purxpwvsynww` · [log `202d04e9bce6`](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d.jsonl.gz)
+
+Add template.ci_jdk_hint() reading .java-version, .sdkmanrc, and .github/workflows/*.yml (scalar java-version and matrix lists) at the pinned commit. Apply the hint in template.expanded() only when explicit case overrides, buildJdkId, profile jdk/jdkRules, and Gradle daemon JVM criteria leave JDK choice open, while still honoring Maven Enforcer javaBounds. Record the provenance file in task.describes.jdkFrom when the CI heuristic selected the JDK. Verified with jobs/test_template.py (26 tests) and test_costs.py lint.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/424a6f4b-7ccf-44d2-95c0-6b8799a48bd2/202d04e9bce6ee5099f67b37fe9b64fb939955031413dd2f487bc25b42ca1f0d.jsonl.gz) has every step in between: reasoning, tool calls and their results.
