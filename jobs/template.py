@@ -1053,7 +1053,7 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
         consumer.append(row)
     heavy = tool == "gradle"
     stated = {k: v for k, v in (profile.get("resources") or {}).items() if k not in SAID}
-    resources = stated or ({"cpus": 4, "memory": "6G", "duration": "60m"} if heavy else {"cpus": 2, "memory": "4G", "duration": "30m"})
+    resources = stated or ({"cpus": 4, "memory": "6G", "duration": "20m"} if heavy else {"cpus": 2, "memory": "4G", "duration": "15m"})
     outputs = [f"{kind}-{name}.json" for name in ("fix", "parent") for kind in ("tests", "artifacts")]
     outputs += [f"{stem}-{side}.{ext}" for flag, stem, ext in (
         ("effectivePom", "effective-pom", "xml"), ("activeProfiles", "active-profiles", "txt"),
@@ -1212,7 +1212,7 @@ def exact_sources_task(case: dict, folder: str, gone: str) -> dict:
             "steps": [{"name": "source-fix", "run": step("source-fix")}, {"name": "source-parent", "run": step("source-parent")}],
             "outputs": [{"path": "artifacts-fix.json", "archives": True}, {"path": "artifacts-parent.json", "archives": True},
                         {"path": "artifacts", "tree": True, "optional": True}],
-            "resources": {"cpus": 2, "memory": "4G", "duration": "20m"},
+            "resources": {"cpus": 2, "memory": "4G", "duration": "10m"},
             "describes": {"template": SCRIPT, "templateSha256": behavior_digest(SOURCES), "how": "javac over the module's own sources, resources and version template; its declared dependencies through the door",
                           "because": f"the build's parent {gone} is gone from every repository the request names"}}
 

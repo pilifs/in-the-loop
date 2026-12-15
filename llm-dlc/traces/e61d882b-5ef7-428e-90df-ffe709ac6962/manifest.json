@@ -43857,6 +43857,14 @@
       "summary": "boot-u11-u15-messages · 4 passed",
       "body": "Outputs applied for 4 of the 4 job(s). 20261215-070000-boot-u11-u15-message-u11-landed-tests-488e5866: passed: 3 passed step(s) in 10m14s, peak 5.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-070000-boot-u11-u15-message-u13-landed-tests-23e852f4: passed: 3 passed step(s) in 10m22s, peak 5.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-070000-boot-u11-u15-message-u14-landed-tests-364bbf28: passed: 3 passed step(s) in 10m06s, peak 5.2 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-070000-boot-u11-u15-message-u15-landed-tests-676ea49c: passed: 3 passed step(s) in 10m53s, peak 5.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.",
       "log_sha256": "9061df6a09c1bffe39b468e9e3278340ad4a96f5312f81eaefea5e41a346dfe7"
+    },
+    {
+      "change_id": "luxrxrtvqkqvsszuxvulwurrvpkoopuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Calibrate default template resource durations and add stuck-case budget cap (Slice 5.1)",
+      "body": "Calibrate template.py default resources.duration estimates to Dec job timings (20m Gradle, 15m Maven, 10m exact-sources) while preserving generous hard timeouts (5400s / 3600s / 1800s) and profile overrides. Document the explicit two-retry stuck-case budget cap in .claude/skills/run-setup/SKILL.md (shared via .agents/skills/run-setup symlink) and llm-dlc/loops/setup-agent-template.md so one failing outlier is withheld with a judgment call instead of stalling a batch. Verified with jobs/test_template.py (29/29), llm-dlc/tools/test_architecture.py (6/6), agent_client.py instructions --client codex (0 problems), and test_costs.py lint.",
+      "log_sha256": "9061df6a09c1bffe39b468e9e3278340ad4a96f5312f81eaefea5e41a346dfe7"
     }
   ],
   "logs": {

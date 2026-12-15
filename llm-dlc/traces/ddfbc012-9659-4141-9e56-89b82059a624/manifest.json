@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T08:16:34Z",
-  "duration_seconds": 10622,
+  "ended": "2026-12-15T08:17:23Z",
+  "duration_seconds": 10671,
   "stats": {
     "turns": 6,
-    "api_calls": 442,
-    "tool_calls": 743,
+    "api_calls": 447,
+    "tool_calls": 749,
     "tool_errors": 21,
     "compactions": 3,
     "peak_context_tokens": 511713,
     "usage": {
-      "input_tokens": 3876974,
-      "output_tokens": 379078,
-      "cache_read_input_tokens": 120121209,
+      "input_tokens": 3891753,
+      "output_tokens": 380508,
+      "cache_read_input_tokens": 121116230,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 296,
-    "Bash": 262,
-    "Edit": 103,
+    "Bash": 267,
+    "Edit": 104,
     "manage_task": 56,
     "update_steps": 21,
     "Write": 3,
@@ -118,24 +118,24 @@
     {
       "index": 3,
       "started": "2026-12-15T08:02:47Z",
-      "ended": "2026-12-15T08:16:34Z",
+      "ended": "2026-12-15T08:17:23Z",
       "turns": 0,
-      "api_calls": 55,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 382167,
-        "output_tokens": 41023,
-        "cache_read_input_tokens": 6945108,
+        "input_tokens": 396946,
+        "output_tokens": 42453,
+        "cache_read_input_tokens": 7940129,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 196689
+      "peak_context_tokens": 205317
     }
   ],
   "log": {
-    "sha256": "421c9bc41ee7c575e748772109c3126026947f12320bee81aa6ec17ba42b8f00",
-    "bytes": 4749384,
-    "lines": 1274,
+    "sha256": "4c75e42e552ea4ba36f5f10c31df95a67d4f1da5d56c91b063f111b8f3b8faca",
+    "bytes": 4772097,
+    "lines": 1288,
     "gzip_bytes": null,
-    "cutId": "67db66ad0e78a99d7fa8f9cfc483c007aeeab722a5cb7afbf21dae32d2e0be41",
+    "cutId": "c68bb792c9760feb4aaeb5587e50640c5844582c0b710bbb890eed33f5880ca8",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -436,6 +436,14 @@
       "summary": "boot-u11-u15-messages · 4 passed",
       "body": "Outputs applied for 4 of the 4 job(s). 20261215-070000-boot-u11-u15-message-u11-landed-tests-488e5866: passed: 3 passed step(s) in 10m14s, peak 5.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-070000-boot-u11-u15-message-u13-landed-tests-23e852f4: passed: 3 passed step(s) in 10m22s, peak 5.4 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-070000-boot-u11-u15-message-u14-landed-tests-364bbf28: passed: 3 passed step(s) in 10m06s, peak 5.2 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261215-070000-boot-u11-u15-message-u15-landed-tests-676ea49c: passed: 3 passed step(s) in 10m53s, peak 5.3 GiB (estimated 1h00m, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.",
       "log_sha256": "421c9bc41ee7c575e748772109c3126026947f12320bee81aa6ec17ba42b8f00"
+    },
+    {
+      "change_id": "luxrxrtvqkqvsszuxvulwurrvpkoopuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Calibrate default template resource durations and add stuck-case budget cap (Slice 5.1)",
+      "body": "Calibrate template.py default resources.duration estimates to Dec job timings (20m Gradle, 15m Maven, 10m exact-sources) while preserving generous hard timeouts (5400s / 3600s / 1800s) and profile overrides. Document the explicit two-retry stuck-case budget cap in .claude/skills/run-setup/SKILL.md (shared via .agents/skills/run-setup symlink) and llm-dlc/loops/setup-agent-template.md so one failing outlier is withheld with a judgment call instead of stalling a batch. Verified with jobs/test_template.py (29/29), llm-dlc/tools/test_architecture.py (6/6), agent_client.py instructions --client codex (0 problems), and test_costs.py lint.",
+      "log_sha256": "4c75e42e552ea4ba36f5f10c31df95a67d4f1da5d56c91b063f111b8f3b8faca"
     }
   ],
   "logs": {
@@ -706,6 +714,15 @@
       "lines": 1274,
       "gzip_bytes": null,
       "cutId": "67db66ad0e78a99d7fa8f9cfc483c007aeeab722a5cb7afbf21dae32d2e0be41",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "4c75e42e552ea4ba36f5f10c31df95a67d4f1da5d56c91b063f111b8f3b8faca": {
+      "url": null,
+      "bytes": 4772097,
+      "lines": 1288,
+      "gzip_bytes": null,
+      "cutId": "c68bb792c9760feb4aaeb5587e50640c5844582c0b710bbb890eed33f5880ca8",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }

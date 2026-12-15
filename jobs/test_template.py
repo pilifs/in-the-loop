@@ -985,6 +985,26 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         self.assertEqual(made_fs["task"]["level"], "tests-run")
         self.assertNotIn("skippedIntegrationTests", made_fs["task"]["describes"])
 
+    @cost("tool")
+    def test_calibrated_default_resource_durations_preserve_generous_timeouts(self):
+        # Unprofiled Maven defaults to 15m duration (with 3600s timeout), Gradle to 20m (with 5400s timeout),
+        # and exact-sources to 10m (with 1800s timeout).
+        empty_profiles = self.dir / "no-profiles"
+        empty_profiles.mkdir()
+        maven_req = self.asked(self.maven_fix, self.maven_parent)
+        maven_made = template.expanded(maven_req, maven_req["cases"][0], FOLDER, [], empty_profiles)
+        self.assertEqual(maven_made["task"]["resources"], {"cpus": 2, "memory": "4G", "duration": "15m"})
+        self.assertEqual(maven_made["task"]["timeout"], 3600)
+
+        gradle_req = self.asked(self.gradle_fix, self.gradle_parent)
+        gradle_made = template.expanded(gradle_req, gradle_req["cases"][0], FOLDER, [], empty_profiles)
+        self.assertEqual(gradle_made["task"]["resources"], {"cpus": 4, "memory": "6G", "duration": "20m"})
+        self.assertEqual(gradle_made["task"]["timeout"], 5400)
+
+        exact = template.exact_sources_task(maven_req["cases"][0], FOLDER, "g:parent:1-SNAPSHOT")
+        self.assertEqual(exact["resources"], {"cpus": 2, "memory": "4G", "duration": "10m"})
+        self.assertEqual(exact["timeout"], 1800)
+
 
 if __name__ == "__main__":
     unittest.main()

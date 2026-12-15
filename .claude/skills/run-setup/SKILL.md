@@ -176,6 +176,11 @@ setup made, and each is now a default that is recorded where a domain agent read
      the user what is asked for and why; don't add it, and don't route round it.
    - A readiness that is **withheld** names its stage and outcome (`absent`, `digest-mismatch`, `undiagnosed`,
      `tests-not-shown`, ...). It is a result: record it. Fill it only from a source the request may name.
+   - **Stuck-case budget cap:** Spend at most **two** retry iterations (rebuilds, resolution adjustments, or fallback
+     re-submissions) on any single case after its initial attempt. If a case is still withheld after two failed
+     retries, record a judgment call (`--rely may-not`) stating the root blocker and what was tried, keep that case
+     withheld in the setup record, and let the batch proceed with its ready cases rather than burning further turns
+     chasing one outlier.
 
 4. **Where a pin takes an input from its project's own unreleased builds** (a parent POM or a sibling
    repository's jar at a `-SNAPSHOT` version that no repository serves any more), rebuild it before any other
