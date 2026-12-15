@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-032603-spring-05-data-contr-d01-5b700b85",
+  "title": "D01 · Independently check FieldLaw#reciprocal(int) and its false control",
+  "description": "Rebuild both original Spring Data Elasticsearch modules under the selected setup. Verify all JAR entries and the original predicate classes. For each selector also retrieve a fresh descriptor from a real map. Self lookup must succeed, self equality must hold and comparison with null must fail. Record JVM readbacks and both strict native outcomes for the complete guard.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance",
+      "jvmcontract:prove"
+    ]
+  },
+  "expected": "Both revisions must record the caller census and native runs, including the deliberately false postcondition. The first-evidence qualifier decides the grades.",
+  "case": "pr-spring-data-ela-2859-51964a14ce2b",
+  "batch": {
+    "id": "spring-05-data-controls",
+    "row": "d01",
+    "work": "5b700b8558108d42cbcf15fdd54c4b48cfa2cb07a304f3c0ff7df30e350e638f"
+  },
+  "submitted": {
+    "at": "2026-12-15T03:26:03Z"
+  },
+  "needs": [
+    {
+      "readiness": "2129c07961180caaff7a017ff7d7458bbc5fa44f39470a028c2b3b8f7b61eddf"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "7G",
+    "duration": "9m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the selector property and independent controls",
+      "phase": "other",
+      "run": "python3 verification/experiments/spring-05-data/execute.py verification/experiments/spring-05-data/checks/d01/task.json bf89ca4b298f8231f9b86283a8428e7c1849827f9531d9263736d2dc70fc526f"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/selector-controls/runs"
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3023",
+  "revisions": {
+    "parent": "5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5",
+    "fix": "944e7e81ddf0482ea996be32253c9cbfd65d1e4f"
+  },
+  "routingSha256": "54052e010228b4e01d792bdce23b7188530cb32f085b3a770dff146b685143b3",
+  "brief": "llm-dlc/loops/spring-05-data.md",
+  "summary": "Spring Data Elasticsearch #3023 · Trace the Java-name fallback when the script alias is missing",
+  "entry": "Reassess the D10.5 discrepancy with distinct, fresh documents for direct lookup, ordinary bean mapping and the annotated bean. Each has plain=[ok]. Compare source membership and get(\"score\") before converter readback.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/assessments/alias-fallback/public",
+    "module": ".",
+    "provider": "org.springframework.data.elasticsearch.core.convert.MappingElasticsearchConverter",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "04e4e719129380fb512d5745c5b5d1a002548ef48216294bcb4148406ff29b70",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "verificationBatch": {
+    "name": "spring-05-data-controls",
+    "row": "d10"
+  },
+  "claims": [
+    {
+      "id": "D10.F1",
+      "role": "Intent",
+      "basis": "The document adapter falls back to fields, but the parent checks the Java spelling before reading an absent alias.",
+      "deployment": "pins",
+      "control": "D10.F3",
+      "expected": {
+        "parent": {
+          "return": "contains=false, get=[bronze], ordinary=\"bronze\", scripted=null, plain=\"ok\""
+        },
+        "fix": {
+          "return": "contains=false, get=[bronze], ordinary=\"bronze\", scripted=\"bronze\", plain=\"ok\""
+        }
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Read a Java-name field only, with no score in the source.",
+      "statement": "Expect the ordinary reader to set bronze on both sides. The scripted value changes from null to bronze.",
+      "falsifier": "A missing ordinary value or a landing that clears the initial read.",
+      "observerChallenge": {
+        "alternative": "A missing ordinary value or a landing that clears the initial read.",
+        "observation": "Read a Java-name field only, with no score in the source. Expect the ordinary reader to set bronze on both sides. The scripted value changes from null to bronze.",
+        "independentControl": "D10.F3 · No source or fields entry can supply a score."
+      }
+    },
+    {
+      "id": "D10.F2",
+      "role": "Variation",
+      "basis": "Changing the payload alone identifies the source of the later value.",
+      "deployment": "pins",
+      "control": "D10.F3",
+      "expected": {
+        "parent": {
+          "return": "contains=false, get=[copper], ordinary=\"copper\", scripted=null, plain=\"ok\""
+        },
+        "fix": {
+          "return": "contains=false, get=[copper], ordinary=\"copper\", scripted=\"copper\", plain=\"ok\""
+        }
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Change only the fallback value to copper.",
+      "statement": "Ordinary value copper on both. Scripted null then copper.",
+      "falsifier": "A stale bronze value or a change in the unrelated property.",
+      "observerChallenge": {
+        "alternative": "A stale bronze value or a change in the unrelated property.",
+        "observation": "Change only the fallback value to copper. Ordinary value copper on both. Scripted null then copper.",
+        "independentControl": "D10.F3 · No source or fields entry can supply a score."
+      }
+    },
+    {
+      "id": "D10.F3",
+      "role": "Control",
+      "basis": "No source or fields entry can supply a score.",
+      "deployment": "pins",
+      "control": "D10.F3",
+      "expected": {
+        "parent": {
+          "return": "contains=false, get=null, ordinary=\"\", scripted=\"\", plain=\"ok\""
+        },
+        "fix": {
+          "return": "contains=false, get=null, ordinary=\"\", scripted=\"\", plain=\"ok\""
+        }
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Supply neither score nor rating-score anywhere.",
+      "statement": "Both initializers remain empty and plain is ok.",
+      "falsifier": "An initializer is cleared or a score appears.",
+      "observerChallenge": {
+        "alternative": "An initializer is cleared or a score appears.",
+        "observation": "Supply neither score nor rating-score anywhere. Both initializers remain empty and plain is ok.",
+        "independentControl": "D10.F3 · No source or fields entry can supply a score."
+      }
+    },
+    {
+      "id": "D10.F4",
+      "role": "Challenge",
+      "basis": "The adapter gives the source priority over the fields map.",
+      "deployment": "pins",
+      "control": "D10.F3",
+      "expected": {
+        "parent": {
+          "return": "contains=true, get=silver, ordinary=\"silver\", scripted=null, plain=\"ok\""
+        },
+        "fix": {
+          "return": "contains=true, get=silver, ordinary=\"silver\", scripted=\"silver\", plain=\"ok\""
+        }
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Add a score of silver to the source while keeping score=[bronze] in the fields.",
+      "statement": "Direct and ordinary lookups select silver. Scripted null then silver.",
+      "falsifier": "The script property retains bronze while the ordinary property reads silver.",
+      "observerChallenge": {
+        "alternative": "The script property retains bronze while the ordinary property reads silver.",
+        "observation": "Add a score of silver to the source while keeping score=[bronze] in the fields. Direct and ordinary lookups select silver. Scripted null then silver.",
+        "independentControl": "D10.F3 · No source or fields entry can supply a score."
+      }
+    },
+    {
+      "id": "D10.F5",
+      "role": "Control",
+      "basis": "Both the old and new guards are true, so explicit alias assignment wins on both.",
+      "deployment": "pins",
+      "control": "D10.F5",
+      "expected": {
+        "parent": {
+          "return": "contains=false, get=[bronze], ordinary=\"bronze\", scripted=\"gold\", plain=\"ok\""
+        },
+        "fix": {
+          "return": "contains=false, get=[bronze], ordinary=\"bronze\", scripted=\"gold\", plain=\"ok\""
+        }
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "domain": "Supply both field spellings on an empty source.",
+      "statement": "Ordinary bronze and scripted gold on both.",
+      "falsifier": "The Java spelling wins over a present alias.",
+      "observerChallenge": {
+        "alternative": "The Java spelling wins over a present alias.",
+        "observation": "Supply both field spellings on an empty source. Ordinary bronze and scripted gold on both.",
+        "independentControl": "D10.F5 · Both the old and new guards are true, so explicit alias assignment wins on both."
+      }
+    }
+  ],
+  "questions": [
+    "When rating-score is absent, should a property annotated @ScriptedField(name=\"rating-score\") keep a value mapped from a separate field called score, or does an explicit script alias exclude that fallback?"
+  ],
+  "priorWork": "D10.5 was refuted on the landing in job 20261215-023957-spring-05-data-obser-d10-2714da52. The extra histories follow that observation. The original prediction is unchanged. Retain the same converter initializer at verification/projects/spring-projects/spring-data-elasticsearch/3023/5f297f1dc3da9102e6d0a58b8e1a1f4c73c3d4b5-944e7e81ddf0482ea996be32253c9cbfd65d1e4f/public/caller/MappingFixture.java from a24b4abf16cb.",
+  "limitations": [
+    "This follow-up was registered after D10.5. The two Java beans are independent. Getter values alone cannot establish how many writes occurred. No scripts ran."
+  ],
+  "assessment": "alias-fallback"
+}

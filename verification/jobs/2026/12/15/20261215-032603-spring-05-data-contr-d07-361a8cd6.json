@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-032603-spring-05-data-contr-d07-361a8cd6",
+  "title": "D07 · Independently check StoredAction#named(int) and its false control",
+  "description": "Rebuild both original Spring Data Elasticsearch modules under the selected setup. Verify all JAR entries and the original predicate classes. Independently inspect ScriptData.scriptName() and script(). The id-only builder must reject the missing action on both revisions. Record JVM readbacks and both strict native outcomes for the complete guard.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "original-jvm",
+      "source:provenance",
+      "jvmcontract:prove"
+    ]
+  },
+  "expected": "Both revisions must record the caller census and native runs, including the deliberately false postcondition. The first-evidence qualifier decides the grades.",
+  "case": "pr-spring-data-ela-3206-bc458932dfa3",
+  "batch": {
+    "id": "spring-05-data-controls",
+    "row": "d07",
+    "work": "361a8cd6d20d6a301c78bd8993592bf461c116411fd8dffca99cb2dead717ee3"
+  },
+  "submitted": {
+    "at": "2026-12-15T03:26:03Z"
+  },
+  "needs": [
+    {
+      "readiness": "c256ac187dfed9625cbc1c59b1f7c48ff936efb9f4b3ea57780d2aa026d93f35"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "7G",
+    "duration": "9m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the selector property and independent controls",
+      "phase": "other",
+      "run": "python3 verification/experiments/spring-05-data/execute.py verification/experiments/spring-05-data/checks/d07/task.json 9e6ec49e98bc5c6fcd350ddac5d2e83167537800e802d155226a741d9b7a19cc"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/selector-controls/runs"
+  ]
+}
