@@ -1,0 +1,187 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "a2b55e07f7cc1a1820f1c2d11032ed44eea4fe6b5b03c5137dc2511521111e1b",
+  "runtimeSha256": "4dc4615ac7a3223fc8683c9f2c6051a0d54c127572612266537ecb43dacde2c1",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "b4f36b1a7e19001525f4be2017e09d2445f5509fed49b4295e2c73f5802652b9"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "J01.1",
+          "outcome": {
+            "return": "name=<null>, value=v, type=java.lang.String, identifying=true"
+          },
+          "classBindings": {
+            "org.springframework.batch.core.job.parameters.JobParameter": {
+              "entry": "org/springframework/batch/core/job/parameters/JobParameter.class",
+              "sha256": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2",
+              "provider": "spring-batch-core-6.0.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-core-6.0.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J01.2",
+          "outcome": {
+            "return": "name=<null>, value=v, type=java.lang.String, identifying=false"
+          },
+          "classBindings": {
+            "org.springframework.batch.core.job.parameters.JobParameter": {
+              "entry": "org/springframework/batch/core/job/parameters/JobParameter.class",
+              "sha256": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2",
+              "provider": "spring-batch-core-6.0.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-core-6.0.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J01.3",
+          "outcome": {
+            "return": "name=p, value=v, type=java.lang.String, identifying=true"
+          },
+          "classBindings": {
+            "org.springframework.batch.core.job.parameters.JobParameter": {
+              "entry": "org/springframework/batch/core/job/parameters/JobParameter.class",
+              "sha256": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2",
+              "provider": "spring-batch-core-6.0.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-core-6.0.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "J01.4",
+          "outcome": {
+            "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+          },
+          "classBindings": {
+            "org.springframework.batch.core.job.parameters.JobParameter": {
+              "entry": "org/springframework/batch/core/job/parameters/JobParameter.class",
+              "sha256": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2",
+              "provider": "spring-batch-core-6.0.0-SNAPSHOT.jar",
+              "classpathEntry": "parent/spring-batch-core-6.0.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J01.1",
+          "outcome": {
+            "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+          },
+          "classBindings": {
+            "org.springframework.batch.core.job.parameters.JobParameter": {
+              "entry": "org/springframework/batch/core/job/parameters/JobParameter.class",
+              "sha256": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7",
+              "provider": "spring-batch-core-6.0.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-core-6.0.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J01.2",
+          "outcome": {
+            "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+          },
+          "classBindings": {
+            "org.springframework.batch.core.job.parameters.JobParameter": {
+              "entry": "org/springframework/batch/core/job/parameters/JobParameter.class",
+              "sha256": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7",
+              "provider": "spring-batch-core-6.0.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-core-6.0.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J01.3",
+          "outcome": {
+            "return": "name=p, value=v, type=java.lang.String, identifying=true"
+          },
+          "classBindings": {
+            "org.springframework.batch.core.job.parameters.JobParameter": {
+              "entry": "org/springframework/batch/core/job/parameters/JobParameter.class",
+              "sha256": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7",
+              "provider": "spring-batch-core-6.0.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-core-6.0.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "J01.4",
+          "outcome": {
+            "return": "java.lang.IllegalArgumentException(value must not be null), cause=null"
+          },
+          "classBindings": {
+            "org.springframework.batch.core.job.parameters.JobParameter": {
+              "entry": "org/springframework/batch/core/job/parameters/JobParameter.class",
+              "sha256": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7",
+              "provider": "spring-batch-core-6.0.0-SNAPSHOT.jar",
+              "classpathEntry": "fix/spring-batch-core-6.0.0-SNAPSHOT.jar"
+            },
+            "PublicCaller": {
+              "entry": "PublicCaller.class",
+              "sha256": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+              "provider": "fix"
+            }
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

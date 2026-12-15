@@ -1,14 +1,847 @@
 {
   "schema": "project-pr-review/v1",
-  "state": "blocked",
+  "workflow": "Proof Workflow",
   "url": "https://github.com/spring-projects/spring-batch/pull/5050",
-  "assessment": null,
-  "firstBlocker": "org.springframework.util.Assert: the supporting provider is absent from the prepared bundle",
-  "currentBlocker": "org.springframework.util.Assert: the supporting provider is absent from the prepared bundle",
-  "routingSha256": "f5e6c3f0d656cdaed423feac1ba3ce272df8c1bed019ad94e8e93395f229b5da",
-  "reuseFrom": null,
+  "kind": "landed",
+  "summary": "Spring Batch #5050 · Reject unnamed job parameters at construction",
   "revisions": {
     "parent": "b848638e5798a19d847798891b586908426487b0",
     "fix": "d6ce9f60c3b89076224ed6ffc016b59bf1547b7e"
-  }
+  },
+  "compare": "https://github.com/spring-projects/spring-batch/compare/b848638e5798a19d847798891b586908426487b0...d6ce9f60c3b89076224ed6ffc016b59bf1547b7e",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "J01.1",
+      "role": "Intent",
+      "basis": "The constructor requires a name for every parameter in the namespace.",
+      "deployment": "pins",
+      "control": "J01.3",
+      "expected": {
+        "parent": {
+          "return": "name=<null>, value=v, type=java.lang.String, identifying=true"
+        },
+        "fix": {
+          "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+        }
+      },
+      "domain": "Use `(null, \"v\")` for name and value.",
+      "statement": "Record `(null,\"v\",String.class,true)` → `IllegalArgumentException` with `name must not be null`.",
+      "falsifier": "A parent rejection or an unnamed record on the merge.",
+      "observerChallenge": {
+        "alternative": "A parent rejection or an unnamed record on the merge.",
+        "observation": "Use `(null, \"v\")` for name and value. Record `(null,\"v\",String.class,true)` → `IllegalArgumentException` with `name must not be null`.",
+        "independentControl": "J01.3 — Use `(\"p\",\"v\")`. Every required input is present."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "J01.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "name=<null>, value=v, type=java.lang.String, identifying=true"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J01.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J01.2",
+      "role": "Variation",
+      "basis": "The flag selects participation in job identity, independently of naming.",
+      "deployment": "pins",
+      "control": "J01.3",
+      "expected": {
+        "parent": {
+          "return": "name=<null>, value=v, type=java.lang.String, identifying=false"
+        },
+        "fix": {
+          "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+        }
+      },
+      "domain": "Change only `identifying` to `false`.",
+      "statement": "Same unnamed record with flag `false` → the same name error.",
+      "falsifier": "Only identifying parameters reject the missing name.",
+      "observerChallenge": {
+        "alternative": "Only identifying parameters reject the missing name.",
+        "observation": "Change only `identifying` to `false`. Same unnamed record with flag `false` → the same name error.",
+        "independentControl": "J01.3 — Use `(\"p\",\"v\")`. Every required input is present."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "J01.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "name=<null>, value=v, type=java.lang.String, identifying=false"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J01.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J01.3",
+      "role": "Control",
+      "basis": "Every required input is present.",
+      "deployment": "pins",
+      "control": "J01.3",
+      "expected": {
+        "parent": {
+          "return": "name=p, value=v, type=java.lang.String, identifying=true"
+        },
+        "fix": {
+          "return": "name=p, value=v, type=java.lang.String, identifying=true"
+        }
+      },
+      "domain": "Use `(\"p\",\"v\")`.",
+      "statement": "Both return `(\"p\",\"v\",String.class,true)`.",
+      "falsifier": "Any exception or altered component.",
+      "observerChallenge": {
+        "alternative": "Any exception or altered component.",
+        "observation": "Use `(\"p\",\"v\")`. Both return `(\"p\",\"v\",String.class,true)`.",
+        "independentControl": "Use `(\"p\",\"v\")`. Every required input is present."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "J01.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "name=p, value=v, type=java.lang.String, identifying=true"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J01.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "name=p, value=v, type=java.lang.String, identifying=true"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "J01.4",
+      "role": "Challenge",
+      "basis": "The overload supplies the identifying flag. Only the value is absent.",
+      "deployment": "pins",
+      "control": "J01.3",
+      "expected": {
+        "parent": {
+          "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+        },
+        "fix": {
+          "return": "java.lang.IllegalArgumentException(value must not be null), cause=null"
+        }
+      },
+      "domain": "Call the three-argument constructor with `(\"p\",null,String.class)`.",
+      "statement": "Both throw `IllegalArgumentException`. The message changes from `name must not be null` to `value must not be null`.",
+      "falsifier": "Either accepts the input or the merge blames the name.",
+      "observerChallenge": {
+        "alternative": "Either accepts the input or the merge blames the name.",
+        "observation": "Call the three-argument constructor with `(\"p\",null,String.class)`. Both throw `IllegalArgumentException`. The message changes from `name must not be null` to `value must not be null`.",
+        "independentControl": "J01.3 — Use `(\"p\",\"v\")`. Every required input is present."
+      },
+      "subjectId": "subject-e1906849876c",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "preparedClasses": {
+        "parent": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "6fc4817b599391e5fb88434e67a1200d4993d7c6906e23f4a27777d8dbe519f2"
+        },
+        "fix": {
+          "PublicCaller": "b70a34d7e2d6110da31c0a307932473cc4bf004833c2ec4baf186f2e6747c61b",
+          "org.springframework.batch.core.job.parameters.JobParameter": "b1c797a0d4dd3c8fb681d16cdb7a1b152f31b964794c3823b00f2fc3811f0ad7"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "J01.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "J01.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "java.lang.IllegalArgumentException(value must not be null), cause=null"
+          },
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-000136-spring-04-batch-obse-j01-5fd500d7",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "aad0ecde59dfe4c0aec6b170b8602f10555a9c68",
+      "finishedAt": "2026-12-15T00:19:25+00:00",
+      "receiptSha256": "fd5c871fadfd29149fed16be7a0a46044da2b3bf8c311a24a024c6ce69dc53d9",
+      "specification": "../../../../../jobs/2026/12/15/20261215-000136-spring-04-batch-obse-j01-5fd500d7.json",
+      "wallSeconds": 204.9,
+      "previousRegistration": "recorded against the preceding version of the plan or setup",
+      "evidence": "runs/20261215-000136-spring-04-batch-obse-j01-5fd500d7/execution.json",
+      "gradedAgainst": {
+        "revision": 0,
+        "planSha256": "02fadcee5842c4fa68ea482681cbef9b77845e7d9d16c28e88b8d22319f92ead",
+        "rows": [
+          {
+            "claim": "J01.1",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "name=<null>, value=v, type=java.lang.String, identifying=true"
+            }
+          },
+          {
+            "claim": "J01.2",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "name=<null>, value=v, type=java.lang.String, identifying=false"
+            }
+          },
+          {
+            "claim": "J01.3",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "name=p, value=v, type=java.lang.String, identifying=true"
+            }
+          },
+          {
+            "claim": "J01.4",
+            "side": "parent",
+            "conclusion": "matched",
+            "observation": {
+              "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+            }
+          },
+          {
+            "claim": "J01.1",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+            }
+          },
+          {
+            "claim": "J01.2",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+            }
+          },
+          {
+            "claim": "J01.3",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "name=p, value=v, type=java.lang.String, identifying=true"
+            }
+          },
+          {
+            "claim": "J01.4",
+            "side": "fix",
+            "conclusion": "matched",
+            "observation": {
+              "return": "java.lang.IllegalArgumentException(value must not be null), cause=null"
+            }
+          }
+        ],
+        "basis": "the attempt's own collected outcomes, held to the predictions of the plan it ran under; its artifacts' binding to the setup is not checked again here"
+      },
+      "openPairedClaims": {}
+    },
+    {
+      "job": "20261215-000136-spring-04-batch-obse-j01-cfa78265",
+      "state": "recorded-elsewhere",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "d176e25292453997c65e4fddd5efe2408c772400",
+      "finishedAt": "2026-12-15T00:31:52+00:00",
+      "receiptSha256": "b7ca84d187323f91037a196cfc8c895ee4f8c77b88d568c026088e27a9f8da95",
+      "specification": "../../../../../jobs/2026/12/15/20261215-000136-spring-04-batch-obse-j01-cfa78265.json",
+      "wallSeconds": 182.4,
+      "evidence": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/fresh-builds.json": [
+      "fix spring-batch-core-6.0.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "fix spring-batch-infrastructure-6.0.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-batch-core-6.0.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-batch-infrastructure-6.0.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/spring-04-batch/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-17.0.21-9",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/344771adb2ffb1b0f5751766c9a5277a94bcadb3243d5550aeaf2baf9eaf3e72.json",
+        "job": "20261214-210208-spring-04-batch-j01-landed-tests-d74ffcf3",
+        "jobStatus": "passed",
+        "conditions": [
+          {
+            "kind": "reconstructed-input",
+            "side": "both",
+            "by": [
+              "receipt c897ec9ed8a3"
+            ],
+            "what": "an unreleased input is a reconstruction: spring-framework at 830f846766e8 (7.0.0-SNAPSHOT), rebuilt from the input's own repository at the revision chosen by the rule (the last commit of the input's own repository, on the branch named, at or before the commit time of the case's fix, whose root POM states the version the case asks for), and laid as the tree e317de999845"
+          }
+        ]
+      },
+      {
+        "task": "rebuilt-inputs",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/c897ec9ed8a3d7200d303eec04c1d50b466c89394f23ac2da054adbb8b413430.json",
+        "job": "20261214-210208-spring-04-batch-j01-rebuilt-inputs-2786db5c",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "J01.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 1069.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Fresh caller and inputs. No earlier verdict or caller reused. The material comes from verification/setups/spring-04-batch at e1514b7bc219.",
+  "planRevision": {
+    "revision": 1,
+    "planSha256": "e1b80dc01e9b87efc54cb6c9c867e8e70b904a3f6d0ded2e4378da684b69f90e",
+    "frozenSha256": "02fadcee5842c4fa68ea482681cbef9b77845e7d9d16c28e88b8d22319f92ead",
+    "revisions": [
+      {
+        "revision": 1,
+        "by": {
+          "phase": "domain",
+          "run": "spring-04-batch"
+        },
+        "at": "2026-12-15T00:26:23Z",
+        "what": "Pin the compiled caller from the first measurement and each participating Batch class. Keep all inputs, controls, predictions and bounds.",
+        "why": "The Assert class came from the verified Framework rebuild outside the download bundle. Keep its original load check as separate evidence. Require the exact compiled caller and JobParameter bytes for the published comparison.",
+        "kinds": [
+          "check",
+          "control",
+          "observation",
+          "prediction"
+        ],
+        "planSha256": "e1b80dc01e9b87efc54cb6c9c867e8e70b904a3f6d0ded2e4378da684b69f90e",
+        "registers": [
+          "*",
+          "J01.1",
+          "J01.2",
+          "J01.3",
+          "J01.4"
+        ],
+        "afterEvidence": true,
+        "evidenceSeen": [
+          "20261215-000136-spring-04-batch-obse-j01-5fd500d7"
+        ]
+      }
+    ]
+  },
+  "planSha256": "e1b80dc01e9b87efc54cb6c9c867e8e70b904a3f6d0ded2e4378da684b69f90e",
+  "assessment": null,
+  "firstPublicationStop": {
+    "receipt": "first-publication-stop.json",
+    "sha256": "294c52679e99fc07798f0a14ce76ccd82177fa5b9ff56161a42366145f182dbc",
+    "reason": "org.springframework.util.Assert: the supporting provider is absent from the prepared bundle"
+  },
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "226df62d23c2d74cdf82729105894c44f7d2fa64202da39e17f42ba1141e4142"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-batch/pull/5050",
+    "revisions": {
+      "parent": "b848638e5798a19d847798891b586908426487b0",
+      "fix": "d6ce9f60c3b89076224ed6ffc016b59bf1547b7e"
+    },
+    "trees": {
+      "parent": "b598f6df5991af63efd46b86a247557f307cb625",
+      "fix": "5ad3f7da79de66ed7ed57062219d179211878113"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-e1906849876c",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-core/src/main/java/org/springframework/batch/core/job/parameters/JobParameter.java",
+            "blob": "30417e60f0a4333fcf00fa4210925745b0151659",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-core",
+              "type": "jar",
+              "path": "spring-batch-core/pom.xml",
+              "blob": "82622db796e45db280568dfad11798852a1be2d1"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-core/src/main/java/org/springframework/batch/core/job/parameters/JobParameter.java",
+            "blob": "ab40f81c172fa828dc3ae13a96ae32215f8c34ad",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-core",
+              "type": "jar",
+              "path": "spring-batch-core/pom.xml",
+              "blob": "82622db796e45db280568dfad11798852a1be2d1"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-e24975dbe866",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-batch-core/src/test/java/org/springframework/batch/core/JobParameterTests.java",
+            "blob": "ce4d22b220da3913667e0cb8fe48a37276c92fcd",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-core",
+              "type": "jar",
+              "path": "spring-batch-core/pom.xml",
+              "blob": "82622db796e45db280568dfad11798852a1be2d1"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "spring-batch-core/src/test/java/org/springframework/batch/core/JobParameterTests.java",
+            "blob": "f8e1bd59e48e09568c1087dd186f4f5b2acdab38",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-batch-core",
+              "type": "jar",
+              "path": "spring-batch-core/pom.xml",
+              "blob": "82622db796e45db280568dfad11798852a1be2d1"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "J01.1",
+      "domain": "Use `(null, \"v\")` for name and value.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Record `(null,\"v\",String.class,true)` → `IllegalArgumentException` with `name must not be null`.",
+      "basis": "The constructor requires a name for every parameter in the namespace.",
+      "falsifier": "A parent rejection or an unnamed record on the merge.",
+      "control": "J01.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "name=<null>, value=v, type=java.lang.String, identifying=true"
+        },
+        "fix": {
+          "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "observed": {
+            "return": "name=<null>, value=v, type=java.lang.String, identifying=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "observed": {
+            "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J01.2",
+      "domain": "Change only `identifying` to `false`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Same unnamed record with flag `false` → the same name error.",
+      "basis": "The flag selects participation in job identity, independently of naming.",
+      "falsifier": "Only identifying parameters reject the missing name.",
+      "control": "J01.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "name=<null>, value=v, type=java.lang.String, identifying=false"
+        },
+        "fix": {
+          "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "observed": {
+            "return": "name=<null>, value=v, type=java.lang.String, identifying=false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "observed": {
+            "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J01.3",
+      "domain": "Use `(\"p\",\"v\")`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return `(\"p\",\"v\",String.class,true)`.",
+      "basis": "Every required input is present.",
+      "falsifier": "Any exception or altered component.",
+      "control": "J01.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "name=p, value=v, type=java.lang.String, identifying=true"
+        },
+        "fix": {
+          "return": "name=p, value=v, type=java.lang.String, identifying=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "observed": {
+            "return": "name=p, value=v, type=java.lang.String, identifying=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "observed": {
+            "return": "name=p, value=v, type=java.lang.String, identifying=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "J01.4",
+      "domain": "Call the three-argument constructor with `(\"p\",null,String.class)`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both throw `IllegalArgumentException`. The message changes from `name must not be null` to `value must not be null`.",
+      "basis": "The overload supplies the identifying flag. Only the value is absent.",
+      "falsifier": "Either accepts the input or the merge blames the name.",
+      "control": "J01.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+        },
+        "fix": {
+          "return": "java.lang.IllegalArgumentException(value must not be null), cause=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "observed": {
+            "return": "java.lang.IllegalArgumentException(name must not be null), cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-000136-spring-04-batch-obse-j01-cfa78265/observations.json",
+          "observed": {
+            "return": "java.lang.IllegalArgumentException(value must not be null), cause=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "J01.1",
+      "J01.2",
+      "J01.3",
+      "J01.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "17.0.21+9",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+        },
+        "resolved": {
+          "version": "17.0.21+9",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+        },
+        "receiptKey": "344771adb2ffb1b0f5751766c9a5277a94bcadb3243d5550aeaf2baf9eaf3e72",
+        "jobReceiptSha256": "dbb274f5a669d6fd774e770bda66e326c1872d1902f16a013b97ba6fe8c4e644",
+        "revisions": {
+          "parent": "b848638e5798a19d847798891b586908426487b0",
+          "fix": "d6ce9f60c3b89076224ed6ffc016b59bf1547b7e"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "17.0.21+9",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+        },
+        "resolved": {
+          "version": "17.0.21+9",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+        },
+        "receiptKey": "344771adb2ffb1b0f5751766c9a5277a94bcadb3243d5550aeaf2baf9eaf3e72",
+        "jobReceiptSha256": "dbb274f5a669d6fd774e770bda66e326c1872d1902f16a013b97ba6fe8c4e644",
+        "revisions": {
+          "parent": "b848638e5798a19d847798891b586908426487b0",
+          "fix": "d6ce9f60c3b89076224ed6ffc016b59bf1547b7e"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Four String parameter constructions on the two locked Batch cores. JDK 17 and a reconstruction of Spring Framework 7.0.0-SNAPSHOT at 830f846766e8. Other types, null type and repository persistence remain open.",
+  "findings": []
 }
