@@ -1595,6 +1595,14 @@
       "summary": "Queue the resolution of 5 readiness request(s) (verification pending)",
       "body": "Jobs: 20261215-072902-resolve-00c368c562c0-u12-build-the-jars, 20261215-072902-resolve-57f13aca999c-u14-build-the-jars, 20261215-072902-resolve-7bcac12b5b18-u13-build-the-jars, 20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars, 20261215-072902-resolve-de1591454b66-u11-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: 00c368c562c0 for 20261215-070000-boot-u11-u15-message-u12-landed-tests-afc90f19; 57f13aca999c for 20261215-070000-boot-u11-u15-message-u14-landed-tests-364bbf28; 7bcac12b5b18 for 20261215-070000-boot-u11-u15-message-u13-landed-tests-23e852f4; b5aeb3f7060c for 20261215-070000-boot-u11-u15-message-u15-landed-tests-676ea49c; de1591454b66 for 20261215-070000-boot-u11-u15-message-u11-landed-tests-488e5866. Admitted by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.",
       "log_sha256": "83ef7fce0e6805037bb3717ff4d2b80a4458168d7c5a1b42d1371785ac3dc472"
+    },
+    {
+      "change_id": "pmrromwxutpxyvzynqxsurxqtuvrlvyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Scope download slots to active fetch phases across all resolutions and raise default downloads limit to 5",
+      "body": "Defer download admission (download_at_start=0) for all resolution jobs (routed and unrouted, labeled and previously queued), stamp download-admission=on-miss unconditionally in pipeline.cmd_resolve, and forward ITL_DOWNLOAD_STATE/ITL_DOWNLOAD_CLAIM for any resolution job with a resource-bearing runner claim. Add readiness.download_phase() around active fetch phases (pinned downloads, fetch_run, round misses, and non-door need fetches) so warm-cache or local-only resolutions take 0 download slots, cold fetches acquire on_miss + fetch_slot once on the first outside miss (surfacing the acquired fetch slot dict into fetchRun.slot without per-request claim thrashing), and slots release immediately before offline compilation/tests. Bypass the negative-miss cache on explicit retries after an absent withholding so newly published artifacts succeed on resolve --again. Raise proof_line.DEFAULTS['downloads'] from 2 to 5 (allowing 5 foreground or 4 early-setup concurrent fetchers while preserving 1 foreground slot). Verified with jobs/test_delayed_setup.py, jobs/test_readiness.py, jobs/test_door.py (93 tests), jobs/test_family_gate.py, jobs/test_workloads.py, llm-dlc/tools/test_architecture.py, llm-dlc/tools/test_wave_operations.py, llm-dlc/tools/test_writer_unblock.py (103 tests), and test_costs.py lint.",
+      "log_sha256": "83ef7fce0e6805037bb3717ff4d2b80a4458168d7c5a1b42d1371785ac3dc472"
     }
   ],
   "logs": {

@@ -27,9 +27,11 @@ def step_env(runner, job, result, work, env) -> None:
     if runner.runner.get("data_root"):
         env["ITL_RESOLUTION_WORK"] = str(work.parent / "resolution")
         env["ITL_STORAGE_ACCESS"] = core.storage.worker_access(core.batch.assembly_records.identity(job))
-    if (job.get("labels") or {}).get("download-admission") == ["on-miss"]:
-        claim = json.loads((runner.state / "claims" / job["id"]).read_bytes())
-        env.update(ITL_DOWNLOAD_STATE=str(runner.state), ITL_DOWNLOAD_CLAIM=claim["generation"])
+    claim_path = runner.state / "claims" / job["id"]
+    if claim_path.is_file():
+        claim = json.loads(claim_path.read_bytes())
+        if claim.get("generation") and "resources" in claim:
+            env.update(ITL_DOWNLOAD_STATE=str(runner.state), ITL_DOWNLOAD_CLAIM=claim["generation"])
     early = (getattr(runner, "running", {}).get(job["id"]) or {}).get("earlySetup", False)
     env["ITL_FETCH_ALLOW"] = json.dumps(runner.runner["fetch_allow"])
     # How it asks: per-host concurrency, per-host gaps, miss-cache TTL, and warning thresholds (readiness.FETCH_RULE).

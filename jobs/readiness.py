@@ -1580,6 +1580,39 @@ def _retry_after(headers) -> float:
 
 _DOWNLOAD_LOCK = threading.Lock()
 _ACTIVE_DOWNLOADS = {}
+_DOWNLOAD_PHASES = 0
+_PHASE_SLOTS = []
+
+
+class _DownloadPhase:
+    def __init__(self) -> None:
+        self.slot = None
+
+
+@contextlib.contextmanager
+def download_phase():
+    """Keep a resolution's on-miss download slot held from its first outside fetch until the active fetch phase ends,
+    then release it immediately before offline verification runs. A phase whose inputs are all local or cached takes
+    no download slot at all."""
+    global _DOWNLOAD_PHASES
+    phase = _DownloadPhase()
+    with _DOWNLOAD_LOCK:
+        _DOWNLOAD_PHASES += 1
+        _PHASE_SLOTS.append(phase)
+    try:
+        yield phase
+    finally:
+        stacks = []
+        with _DOWNLOAD_LOCK:
+            if phase in _PHASE_SLOTS:
+                _PHASE_SLOTS.remove(phase)
+            _DOWNLOAD_PHASES = max(0, _DOWNLOAD_PHASES - 1)
+            if _DOWNLOAD_PHASES == 0:
+                for claim, entry in list(_ACTIVE_DOWNLOADS.items()):
+                    if entry[1] <= 0:
+                        stacks.append(_ACTIVE_DOWNLOADS.pop(claim)[0])
+        for stack in stacks:
+            stack.close()
 
 
 @contextlib.contextmanager
@@ -1594,16 +1627,27 @@ def download_capacity(url):
             with contextlib.ExitStack() as stack:
                 waited = stack.enter_context(assembly_capacity.on_miss(*claim))
                 slot = stack.enter_context(fetch_slot([url]))
-                NOTICED["downloadWaitSeconds"] = NOTICED.get("downloadWaitSeconds", 0.0) + waited + (slot or {}).get("waitedSeconds", 0)
-                _ACTIVE_DOWNLOADS[claim] = [stack.pop_all(), 0]
-        _ACTIVE_DOWNLOADS[claim][1] += 1
+                with _NOTICE_LOCK:
+                    NOTICED["downloadWaitSeconds"] = NOTICED.get("downloadWaitSeconds", 0.0) + waited + (slot or {}).get("waitedSeconds", 0)
+                _ACTIVE_DOWNLOADS[claim] = [stack.pop_all(), 0, slot]
+        entry = _ACTIVE_DOWNLOADS[claim]
+        entry[1] += 1
+        if entry[2] is not None:
+            for phase in _PHASE_SLOTS:
+                if phase.slot is None:
+                    phase.slot = entry[2]
     try:
         yield
     finally:
+        to_close = None
         with _DOWNLOAD_LOCK:
-            _ACTIVE_DOWNLOADS[claim][1] -= 1
-            if not _ACTIVE_DOWNLOADS[claim][1]:
-                _ACTIVE_DOWNLOADS.pop(claim)[0].close()
+            entry = _ACTIVE_DOWNLOADS.get(claim)
+            if entry is not None:
+                entry[1] -= 1
+                if entry[1] <= 0 and _DOWNLOAD_PHASES == 0:
+                    to_close = _ACTIVE_DOWNLOADS.pop(claim)[0]
+        if to_close is not None:
+            to_close.close()
 
 
 def download(url: str, dest: Path, allow: list[str], timeout: float = 120, ends: list | None = None) -> int:
@@ -1763,7 +1807,7 @@ def checksum(text, kind):
 
 
 def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store | None = None, aside: Path | None = None, changing: bool = False,
-               pin: dict | None = None) -> dict:
+               pin: dict | None = None, use_absent: bool = True) -> dict:
     """A repository's file into staging, and the record of it. Something vouches for every staged file:
 
     - the repository's own checksum beside it, staged with it: `.sha1`, and where a repository serves none, its
@@ -1798,7 +1842,7 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
         vouched_beside(dest, kept[1]["verifiedBy"])
         return {"path": rel, "source": url, "bytes": kept[1]["bytes"], "verifiedBy": kept[1]["verifiedBy"], "reused": True,
                 "seconds": round(time.monotonic() - started, 3)}
-    if cacheable_absent and (was_absent := store.absent(url)):
+    if use_absent and cacheable_absent and (was_absent := store.absent(url)):
         err = Withheld("fetch", "absent", f"{url}: HTTP {was_absent.get('status', 404)} (cached absent)")
         err.status = was_absent.get("status", 404)
         err.cached = True
@@ -1832,7 +1876,7 @@ def fetch_file(url: str, staging: Path, rel: str, allow: list[str], store: Store
             # Gradle's own build, and each further question would be answered "not here".
             for kind in VOUCHERS[:1] if door.signature(rel) else VOUCHERS:
                 sidecar = f"{url}.{kind}"
-                if cacheable_absent and store.absent(sidecar):
+                if use_absent and cacheable_absent and store.absent(sidecar):
                     continue
                 try:
                     download(sidecar, vouching[kind], allow)
@@ -1901,7 +1945,7 @@ def _from_first(coordinate: tuple, repositories: list[str], fetch, content: dict
 
 
 def fetch_coordinate(coordinate: tuple, repositories: list[str], staging: Path, under: str, allow: list[str], store: Store | None = None,
-                     pins: dict | None = None, content: dict | None = None) -> list[dict]:
+                     pins: dict | None = None, content: dict | None = None, use_absent: bool = True) -> list[dict]:
     """A Maven module's POM, its Gradle module metadata when the POM says it was published with it (Gradle then
     refuses the POM alone), and its JAR when it is not a POM-only module, from the first repository that has it,
     each verified against the repository's own SHA-1."""
@@ -1914,7 +1958,8 @@ def fetch_coordinate(coordinate: tuple, repositories: list[str], staging: Path, 
             suffix = wanted.pop(0)
             rel = f"{under}/{stem}{suffix}"
             try:
-                got.append(fetch_file(base + stem + suffix, staging, rel, allow, store, pin=(pins or {}).get(stem + suffix)))
+                got.append(fetch_file(base + stem + suffix, staging, rel, allow, store, pin=(pins or {}).get(stem + suffix),
+                                      use_absent=use_absent))
             except Withheld as e:
                 if suffix != ".pom" and e.outcome == "absent":
                     (staging / rel).unlink(missing_ok=True)
@@ -1928,13 +1973,13 @@ def fetch_coordinate(coordinate: tuple, repositories: list[str], staging: Path, 
 
 
 def fetch_named(named: tuple, repositories: list[str], staging: Path, under: str, allow: list[str], store: Store | None = None,
-                pins: dict | None = None, content: dict | None = None) -> list[dict]:
+                pins: dict | None = None, content: dict | None = None, use_absent: bool = True) -> list[dict]:
     """One file of a module that a tool named (a classifier's JAR, a variant's), from the first repository that
     has it, verified as every other."""
     group, artifact, version, name = named
     folder = f"{group.replace('.', '/')}/{artifact}/{version}/"
     return _from_first(named[:3], repositories, lambda base: [fetch_file(base + folder + name, staging, f"{under}/{folder}{name}", allow, store,
-                                                                         pin=(pins or {}).get(folder + name))], content)
+                                                                         pin=(pins or {}).get(folder + name), use_absent=use_absent)], content)
 
 
 def fetch_pinned(pin: dict, staging: Path, allow: list[str], store: Store | None = None) -> dict:
@@ -2820,6 +2865,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     content = (spec or {}).get("content") or {}                                      # what a repository says it holds
     owned = [h for h in (held_of(Path("/nowhere"), operation, host=True) if spec else []) if h.get("owns")]
 
+    # A retry after an `absent` withholding re-checks upstream rather than reusing cached 404s.
+    use_absent = not (earlier and earlier.get("state") != "ready" and earlier.get("outcome") == "absent")
     unverified_urls = {}
 
     def upstream(path: str) -> dict:
@@ -2854,7 +2901,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         for url in addresses:
             try:
                 got = fetch_file(url, staging, rel, allow, store, aside=work / "unverified", changing=door.mutable(path),
-                                 pin=pins.get(path) or pins.get(url))
+                                 pin=pins.get(path) or pins.get(url), use_absent=use_absent)
             except Withheld as e:
                 if lacks(e, url, content):
                     e.outcome = "absent"       # this repository's way of saying it has no such file, as the operation states
@@ -2896,7 +2943,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
     def module(coordinate: tuple) -> list[dict]:
         """A module, and the parents its POM names (a POM cannot be read without them), as far up as a
         repository has them. A parent no repository here has is left to the task to ask for: the base may hold it."""
-        got = fetch_coordinate(coordinate, repositories, staging, under, allow, store, pins, content)
+        got = fetch_coordinate(coordinate, repositories, staging, under, allow, store, pins, content, use_absent=use_absent)
         modules.add(coordinate)
         child = coordinate
         for _ in range(12):
@@ -2905,7 +2952,7 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             if not parent or parent in modules:
                 break
             try:
-                more = fetch_coordinate(parent, repositories, staging, under, allow, store, pins, content)
+                more = fetch_coordinate(parent, repositories, staging, under, allow, store, pins, content, use_absent=use_absent)
             except Withheld as e:
                 if e.outcome not in ("absent", "repository-unavailable", "unverifiable"):
                     raise
@@ -2952,13 +2999,16 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 over = store.root / "work" / f"{k[:16]}-over-{secrets.token_hex(4)}"
             had, since = len(brought), len(asked)
             try:
-                with (contextlib.nullcontext(None) if os.environ.get("ITL_DOWNLOAD_STATE") else fetch_slot(repositories)) as slot:      # one of the machine's, when a repository of it is outside
-                    started = time.monotonic()
-                    ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door,
-                                                   scratch=work / f"scratch-{tag}", over=over)
+                with (download_phase() if os.environ.get("ITL_DOWNLOAD_STATE") else fetch_slot(repositories)) as slot_ref:      # one of the machine's, when a repository of it is outside
+                    try:
+                        started = time.monotonic()
+                        ok, steps, seen = run_consumer(operation, view, out, cwd, log, base, extra_ro=[staging], fetched=laid, the_door=the_door,
+                                                       scratch=work / f"scratch-{tag}", over=over)
+                    finally:
+                        # The fetch run is over: the door asks nobody from here on, whoever still held a connection to it.
+                        the_door.end()
+                slot = slot_ref.slot if isinstance(slot_ref, _DownloadPhase) else slot_ref
             finally:
-                # The fetch run is over: the door asks nobody from here on, whoever still held a connection to it.
-                the_door.end()
                 said = the_door.summary()
                 try:
                     warm = keep_gradle_cache(work / f"scratch-{tag}", work / "scratch", operation, staging, said)
@@ -2989,7 +3039,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
         if spec:
             # The fetch run: the task's own steps once, behind an open door. Its pinned inputs first, since the tool
             # it starts may be one of them.
-            staged += [{**fetch_pinned(pin, staging, allow, store), "phase": "pinned"} for _, pin in need]
+            with download_phase():
+                staged += [{**fetch_pinned(pin, staging, allow, store), "phase": "pinned"} for _, pin in need]
             pinned, need = list(staged), []
             receipt["fetchRun"] = fetch_run("fetch", pinned)
             if not receipt["fetchRun"]["exitedZero"] and (early := fetch_run_failure(receipt["fetchRun"])):
@@ -3009,18 +3060,19 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 if forgot:
                     entry["forgot"] = forgot
             nowhere = []
-            for kind, item in need:
-                try:
-                    got = [fetch_pinned(item, staging, allow, store)] if kind == "pinned" else module(item) if kind == "module" else \
-                        fetch_named(item, repositories, staging, under, allow, store, pins, content)
-                except Withheld as e:
-                    if kind == "pinned" or e.outcome != "absent":
-                        raise
-                    nowhere.append(e)      # one line of a log read as a module no source has: the others may be all the task lacks
-                    continue
-                got = [{**f, "phase": "pinned" if kind == "pinned" else f"before round {n}"} for f in got]
-                entry["fetched"] += got
-                staged += got
+            with download_phase():
+                for kind, item in need:
+                    try:
+                        got = [fetch_pinned(item, staging, allow, store)] if kind == "pinned" else module(item) if kind == "module" else \
+                            fetch_named(item, repositories, staging, under, allow, store, pins, content, use_absent=use_absent)
+                    except Withheld as e:
+                        if kind == "pinned" or e.outcome != "absent":
+                            raise
+                        nowhere.append(e)      # one line of a log read as a module no source has: the others may be all the task lacks
+                        continue
+                    got = [{**f, "phase": "pinned" if kind == "pinned" else f"before round {n}"} for f in got]
+                    entry["fetched"] += got
+                    staged += got
             if nowhere:
                 entry["absent"] = [e.why for e in nowhere]
                 if not entry["fetched"]:
@@ -3083,7 +3135,8 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                 phase[0] = f"before round {n + 1}"
                 before = len(asked)
                 try:
-                    faults = collect_misses(missed, upstream)
+                    with download_phase():
+                        faults = collect_misses(missed, upstream)
                     if faults:
                         entry["misses"] = faults
                         first = faults[0]

@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-15T05:19:32Z",
-  "ended": "2026-12-15T07:27:53Z",
-  "duration_seconds": 7701,
+  "ended": "2026-12-15T07:30:14Z",
+  "duration_seconds": 7842,
   "stats": {
     "turns": 5,
-    "api_calls": 284,
-    "tool_calls": 501,
+    "api_calls": 286,
+    "tool_calls": 503,
     "tool_errors": 15,
     "compactions": 2,
     "peak_context_tokens": 510673,
     "usage": {
-      "input_tokens": 2643742,
-      "output_tokens": 261499,
-      "cache_read_input_tokens": 73785649,
+      "input_tokens": 2648569,
+      "output_tokens": 262401,
+      "cache_read_input_tokens": 74260747,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 207,
-    "Bash": 165,
+    "Bash": 167,
     "Edit": 58,
     "manage_task": 55,
     "update_steps": 12,
@@ -99,24 +99,24 @@
     {
       "index": 2,
       "started": "2026-12-15T07:08:17Z",
-      "ended": "2026-12-15T07:27:53Z",
+      "ended": "2026-12-15T07:30:14Z",
       "turns": 0,
-      "api_calls": 72,
+      "api_calls": 74,
       "usage": {
-        "input_tokens": 462189,
-        "output_tokens": 82943,
-        "cache_read_input_tokens": 10634494,
+        "input_tokens": 467016,
+        "output_tokens": 83845,
+        "cache_read_input_tokens": 11109592,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 238216
+      "peak_context_tokens": 240995
     }
   ],
   "log": {
-    "sha256": "fdd1615efa7d54d82df63852ab681e4a8ba57e2fc39f0fb57f2c683a920aff7d",
-    "bytes": 3463286,
-    "lines": 828,
+    "sha256": "61433e497d3c5f0ecb51b4091cf15cd23b722cc2f0403772d1e51abd0038124a",
+    "bytes": 3472403,
+    "lines": 832,
     "gzip_bytes": null,
-    "cutId": "0a0cd67e9b3367a19d5829242c2e4936921ca292619b93e34cffbd7d3d815681",
+    "cutId": "46759a090776d60f1934a520166021fec5d6e7a244bbd909f00a8eb352fe372f",
     "generation": 1,
     "stream": "ddfbc012-9659-4141-9e56-89b82059a624"
   },
@@ -321,6 +321,14 @@
       "summary": "Queue the resolution of 5 readiness request(s) (verification pending)",
       "body": "Jobs: 20261215-072902-resolve-00c368c562c0-u12-build-the-jars, 20261215-072902-resolve-57f13aca999c-u14-build-the-jars, 20261215-072902-resolve-7bcac12b5b18-u13-build-the-jars, 20261215-072902-resolve-b5aeb3f7060c-u15-build-the-jars, 20261215-072902-resolve-de1591454b66-u11-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: 00c368c562c0 for 20261215-070000-boot-u11-u15-message-u12-landed-tests-afc90f19; 57f13aca999c for 20261215-070000-boot-u11-u15-message-u14-landed-tests-364bbf28; 7bcac12b5b18 for 20261215-070000-boot-u11-u15-message-u13-landed-tests-23e852f4; b5aeb3f7060c for 20261215-070000-boot-u11-u15-message-u15-landed-tests-676ea49c; de1591454b66 for 20261215-070000-boot-u11-u15-message-u11-landed-tests-488e5866. Admitted by the watcher of the prep-boot-u06-u10-json-conversion-9a885ba00aa1 run, which keeps the queue while the run is under way.",
       "log_sha256": "fdd1615efa7d54d82df63852ab681e4a8ba57e2fc39f0fb57f2c683a920aff7d"
+    },
+    {
+      "change_id": "pmrromwxutpxyvzynqxsurxqtuvrlvyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Scope download slots to active fetch phases across all resolutions and raise default downloads limit to 5",
+      "body": "Defer download admission (download_at_start=0) for all resolution jobs (routed and unrouted, labeled and previously queued), stamp download-admission=on-miss unconditionally in pipeline.cmd_resolve, and forward ITL_DOWNLOAD_STATE/ITL_DOWNLOAD_CLAIM for any resolution job with a resource-bearing runner claim. Add readiness.download_phase() around active fetch phases (pinned downloads, fetch_run, round misses, and non-door need fetches) so warm-cache or local-only resolutions take 0 download slots, cold fetches acquire on_miss + fetch_slot once on the first outside miss (surfacing the acquired fetch slot dict into fetchRun.slot without per-request claim thrashing), and slots release immediately before offline compilation/tests. Bypass the negative-miss cache on explicit retries after an absent withholding so newly published artifacts succeed on resolve --again. Raise proof_line.DEFAULTS['downloads'] from 2 to 5 (allowing 5 foreground or 4 early-setup concurrent fetchers while preserving 1 foreground slot). Verified with jobs/test_delayed_setup.py, jobs/test_readiness.py, jobs/test_door.py (93 tests), jobs/test_family_gate.py, jobs/test_workloads.py, llm-dlc/tools/test_architecture.py, llm-dlc/tools/test_wave_operations.py, llm-dlc/tools/test_writer_unblock.py (103 tests), and test_costs.py lint.",
+      "log_sha256": "61433e497d3c5f0ecb51b4091cf15cd23b722cc2f0403772d1e51abd0038124a"
     }
   ],
   "logs": {
@@ -483,6 +491,15 @@
       "lines": 828,
       "gzip_bytes": null,
       "cutId": "0a0cd67e9b3367a19d5829242c2e4936921ca292619b93e34cffbd7d3d815681",
+      "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
+      "generation": 1
+    },
+    "61433e497d3c5f0ecb51b4091cf15cd23b722cc2f0403772d1e51abd0038124a": {
+      "url": null,
+      "bytes": 3472403,
+      "lines": 832,
+      "gzip_bytes": null,
+      "cutId": "46759a090776d60f1934a520166021fec5d6e7a244bbd909f00a8eb352fe372f",
       "stream": "ddfbc012-9659-4141-9e56-89b82059a624",
       "generation": 1
     }

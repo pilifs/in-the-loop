@@ -115,7 +115,7 @@ def early_reason(state, data, request, *, fetch):
     if fetch and data["policy"]["downloads"] < 2:
         return "early setup leaves the last download slot for foreground work"
     spare = headroom(data)
-    # A local task takes no download slot. Routed resolutions reserve at the first miss.
+    # A local task takes no download slot. Resolutions reserve at the first outside miss.
     spare["downloads"] = int(bool(request["downloads"]))
     tested = {k: request[k] + spare[k] for k in spare}
     if why := reason(state, data, tested):
@@ -148,9 +148,10 @@ def on_miss(state, job, claim_at):
             if claim.get("generation") != claim_at:
                 raise ValueError("resolution attempt no longer owns its download claim")
             data = read(state)
-            reserve = int(bool(claim["resources"].get("earlySetup")))
+            resources = claim.setdefault("resources", {})
+            reserve = int(bool(resources.get("earlySetup")))
             if not data or _download_available(state, data, reserve):
-                claim["resources"]["downloads"] = 1
+                resources["downloads"] = 1
                 write(path, claim)
                 break
         time.sleep(0.2)
@@ -161,5 +162,5 @@ def on_miss(state, job, claim_at):
             if path.exists():
                 claim = json.loads(path.read_bytes())
                 if claim.get("generation") == claim_at:
-                    claim["resources"]["downloads"] = 0
+                    claim.setdefault("resources", {})["downloads"] = 0
                     write(path, claim)

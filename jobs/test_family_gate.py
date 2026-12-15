@@ -255,6 +255,29 @@ class AdvanceSetup(unittest.TestCase):
         self.assertFalse(cap._download_available(self.root, data, reserve=1))
         self.assertTrue(cap._download_available(self.root, data))
 
+    def test_all_resolution_jobs_defer_download_admission_and_downloads_5_leaves_foreground_headroom(self):
+        # Resolution jobs take 0 download slots at start whether routed/labeled or not; non-resolution fetch jobs still take 1.
+        base = {"schema": "itl-job/v2", "environment": {"network": "fetch"}, "steps": [{"name": "s", "run": "true"}]}
+        unlabeled_res = {**base, "id": "r1", "purpose": "resolve", "workload": "resolution"}
+        labeled_res = {**unlabeled_res, "id": "r2", "labels": {"download-admission": ["on-miss"]}}
+        other_fetch = {**base, "id": "f1", "purpose": "build", "workload": "generic"}
+        self.assertTrue(self.p.fetches(unlabeled_res) and self.p.fetches(other_fetch))
+        self.assertEqual(self.p.download_at_start(unlabeled_res), 0)
+        self.assertEqual(self.p.download_at_start(labeled_res), 0)
+        self.assertEqual(self.p.download_at_start(other_fetch), 1)
+        # With downloads=5, early setup can take up to 4 concurrent download slots while reserving 1 for foreground.
+        cap = self.p.assembly_capacity
+        policy = dict(cpus=16, memoryGiB=16, memoryFloorGiB=0, downloads=5, spoolGiB=16, sessionSpoolGiB=1,
+                      proofReserveCPUs=2, proofReserveGiB=2)
+        data = dict(policy=policy, controllers={})
+        claims = self.root / "claims"
+        claims.mkdir(exist_ok=True)
+        for i in range(4):
+            self.assertTrue(cap._download_available(self.root, data, reserve=1), f"slot {i + 1} should fit early setup")
+            (claims / f"early-{i}").write_text(json.dumps({"resources": cap.demand(1, 1, download=1)}))
+        self.assertFalse(cap._download_available(self.root, data, reserve=1), "5th slot stays reserved for foreground")
+        self.assertTrue(cap._download_available(self.root, data, reserve=0), "foreground takes the 5th slot")
+
     def test_speculative_disk_forecast_does_not_latch_foreground(self):
         runner = self.p.Runner.__new__(self.p.Runner)
         runner.running, runner.disk_held = {}, None

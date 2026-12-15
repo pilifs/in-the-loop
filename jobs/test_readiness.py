@@ -1358,5 +1358,64 @@ class DynamicHostConcurrencyTest(unittest.TestCase):
                 self.assertNotIn("127.0.0.1", json.loads(hosts_file.read_text()))
 
 
+class DownloadPhaseCapacityTest(unittest.TestCase):
+    def test_download_phase_acquires_on_first_outside_miss_once_and_releases_before_offline_build(self):
+        import contextlib
+        import assembly_capacity
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            state = root / "state"
+            claims = state / "claims"
+            claims.mkdir(parents=True)
+            assembly_capacity.configure(state, {
+                "cpus": 8, "memoryGiB": 16, "memoryFloorGiB": 0, "downloads": 5, "spoolGiB": 16,
+                "sessionSpoolGiB": 1, "proofReserveCPUs": 1, "proofReserveGiB": 2,
+            })
+            claim_path = claims / "job-res-1"
+            claim_path.write_text(json.dumps({
+                "pid": os.getpid(), "generation": "gen-1",
+                "resources": assembly_capacity.demand(2, 1 << 30, download=0, spool=1 << 20),
+            }))
+            env = {
+                "ITL_DOWNLOAD_STATE": str(state),
+                "ITL_DOWNLOAD_CLAIM": "gen-1",
+                "VERIFY_JOB_ID": "job-res-1",
+                "ITL_FETCH_QUEUE": str(root / "queue.lock"),
+                "ITL_FETCH_RULE": json.dumps({"gap": 0, "local": ["127.0.0.1"], "slots": 5}),
+            }
+            entered = []
+            real_on_miss = assembly_capacity.on_miss
+
+            @contextlib.contextmanager
+            def spy_on_miss(*args):
+                entered.append(args)
+                with real_on_miss(*args) as waited:
+                    yield waited
+
+            with unittest.mock.patch.dict(os.environ, env), \
+                 unittest.mock.patch.object(assembly_capacity, "on_miss", side_effect=spy_on_miss):
+                # Local-only phase takes 0 download slots.
+                with readiness.download_phase() as local_phase:
+                    with readiness.download_capacity("http://127.0.0.1:8080/a.pom"):
+                        self.assertEqual(json.loads(claim_path.read_text())["resources"]["downloads"], 0)
+                self.assertIsNone(local_phase.slot)
+                self.assertEqual(len(entered), 0)
+                self.assertEqual(json.loads(claim_path.read_text())["resources"]["downloads"], 0)
+
+                # Outside fetch phase acquires on_miss once across multiple downloads and releases on phase exit.
+                with readiness.download_phase() as outside_phase:
+                    with readiness.download_capacity("https://repo.maven.apache.org/maven2/a.pom"):
+                        self.assertEqual(json.loads(claim_path.read_text())["resources"]["downloads"], 1)
+                    # Between requests inside the same fetch phase, the slot stays held without thrashing.
+                    self.assertEqual(json.loads(claim_path.read_text())["resources"]["downloads"], 1)
+                    with readiness.download_capacity("https://repo.maven.apache.org/maven2/b.pom"):
+                        self.assertEqual(json.loads(claim_path.read_text())["resources"]["downloads"], 1)
+                self.assertEqual((outside_phase.slot["slot"], outside_phase.slot["of"]), (1, 5))
+                self.assertEqual(len(entered), 1)
+                # Released immediately when the fetch phase exits (before offline build/test rounds).
+                self.assertEqual(json.loads(claim_path.read_text())["resources"]["downloads"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

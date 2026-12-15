@@ -1391,8 +1391,8 @@ def setup_order(gate, queue):
 
 
 def download_at_start(job):
-    return int(fetches(job) and not (workload_name(job) == "resolution" and
-               (job.get("labels") or {}).get("download-admission") == ["on-miss"]))
+    """Resolution jobs acquire a download slot only on an outside fetch miss, never across offline builds."""
+    return int(fetches(job) and workload_name(job) != "resolution")
 
 
 def plan(job, config):
@@ -3599,7 +3599,7 @@ def cmd_resolve(args):
             "description": f"Makes the operation in {readiness.FOLDER}/{key}.json ready on this runner (jobs/readiness.py): it runs the "
                            f"operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes "
                            f"a bundle and a receipt once the task has run through with no network. Asked for by: {', '.join(request['wantedBy'])}.",
-            "purpose": "resolve", "workload": "resolution", "labels": {"readiness": [key], **({"download-admission": ["on-miss"]} if operation.get("storage") else {})},
+            "purpose": "resolve", "workload": "resolution", "labels": {"readiness": [key], "download-admission": ["on-miss"]},
             **({"case": str(operation["consumer"])} if operation.get("consumer") else {}),
             "links": {"jobs": request["wantedBy"], "paths": [f"{readiness.FOLDER}/{key}.json"]},
             "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",

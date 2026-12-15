@@ -38,7 +38,7 @@ STAGES = ("generate", "setup", "domain")
 # a phase, whatever it cost, and a queue that stored its policy before then still holds that key: it is kept, and
 # read only for a stage whose own reservation is set to 0.
 DEFAULTS = {"mode": "pipeline", "generate": 1, "setup": 1, "domain": 1, "sessions": 3, "cpus": 8,
-            "memoryGiB": 48, "memoryFloorGiB": 8, "downloads": 2, "spoolGiB": 24, "high": 3, "low": 1,
+            "memoryGiB": 48, "memoryFloorGiB": 8, "downloads": 5, "spoolGiB": 24, "high": 3, "low": 1,
             "projectShare": 2, "maxStarts": 100, "sessionCPUs": 2, "sessionGiB": 8, "sessionSpoolGiB": 1,
             "proofReserveCPUs": 1, "proofReserveGiB": 2, "phaseCents": 500, "maxSpendCents": 50000,
             "generateReserveCents": 1200, "setupReserveCents": 1600, "domainReserveCents": 7600,
