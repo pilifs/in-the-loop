@@ -1695,7 +1695,7 @@ class ScopedSetupRecord(unittest.TestCase):
         self.assertEqual(decided["said"]["fix"]["evidenceClass"], "source-subset")
         self.assertIn("each side's record says which of its settings applied", "\n".join(decided["may"]))
 
-        # 3. setup.render compacts repetitive JDK/ByteBuddy/runtime/profile boilerplate into one table while keeping unique lines & JSON intact.
+        # 3. setup.render compacts repetitive JDK/ByteBuddy/runtime/binding boilerplate into one table while keeping unique lines & JSON intact.
         doc = {
             "request": "batches/b/request.json",
             "lock": {"path": "batches/b/input-lock.json", "state": "pinned", "entries": 1},
@@ -1718,6 +1718,8 @@ class ScopedSetupRecord(unittest.TestCase):
         self.assertNotIn("the build was offered each JDK as the release it is", rendered)
         self.assertNotIn("Byte Buddy's agent (byte-buddy-agent.jar) was loaded at the start", rendered)
         self.assertIn("C09 landed-tests: ready at `tests-run` by receipt `aaaaaaaaaaaa`.", rendered)
+        # The profile a case starts from is still named: the table lists only the settings that applied.
+        self.assertIn("C09 landed-tests: it starts from the build profile of spring-projects/spring-framework (skip-x)", rendered)
         self.assertIn("source-subset build", rendered)
         # Underlying JSON structure retains every verbatim line.
         self.assertTrue(any("Byte Buddy's agent" in line for line in doc["rely"]["may"]))

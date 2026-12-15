@@ -951,7 +951,7 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         (work / "pom.xml").write_text(
             "<project><modelVersion>4.0.0</modelVersion><groupId>g</groupId><artifactId>a</artifactId><version>1</version>"
             "<build><plugins><plugin><artifactId>maven-surefire-plugin</artifactId>"
-            "<configuration><excludes><exclude>**/*IntegrationTests.java</exclude></excludes></configuration>"
+            "<configuration><excludedGroups>slow-it</excludedGroups></configuration>"
             "</plugin></plugins></build></project>\n"
         )
         (work / "src/main/java/g").mkdir(parents=True)
@@ -961,7 +961,7 @@ class ACaseOfTheTemplate(test_setup.Fixture):
         parent = subprocess.run(["git", "-C", str(work), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
         (work / "src/main/java/g/A.java").write_text("package g; class A { int v = 2; }\n")
         (work / "src/test/java/g").mkdir(parents=True)
-        (work / "src/test/java/g/AIntegrationTests.java").write_text("package g; class AIntegrationTests { @Test void it() {} }\n")
+        (work / "src/test/java/g/AIntegrationTests.java").write_text('package g; @Tag("slow-it") class AIntegrationTests { @Test void it() {} }\n')
         (work / "src/test/java/g/BTests.java").write_text("package g; @SpringIntegrationTest class BTests { @Test void it() {} }\n")
         subprocess.run(["git", "-C", str(work), "add", "-A"], check=True)
         subprocess.run(["git", "-C", str(work), "commit", "-q", "-m", "fix"], check=True)

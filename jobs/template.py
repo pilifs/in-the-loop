@@ -494,8 +494,12 @@ def declared_snapshots(mirror: Path, revision: str, base: str = "") -> list[dict
 
 def ci_jdk_hint(mirror: Path, revision: str, base: str = "", files: set[str] | None = None) -> dict | None:
     """Fallback JDK feature hint read from `.java-version`, `.sdkmanrc`, or `.github/workflows/*.yml` at the pinned
-    commit. Used only when explicit case overrides, build toolchains/daemon criteria, profile `jdk`/`jdkRules`, and
-    Maven Enforcer bounds leave the JDK open."""
+    commit (a workflow's matrix gives its highest release). `expanded` uses it only when no case `jdk`, no
+    `buildJdkId`, no profile `jdk`, no Gradle daemon JVM criteria and no matching profile `jdkRules` name the JDK the
+    build runs on; the root POM's Maven Enforcer bounds still clamp it, and a hint they move is not recorded as the
+    JDK's source (`describes.jdkFrom`). Maven toolchains are not consulted: they pick the JDK a toolchain-aware
+    plugin compiles with, not the one Maven runs on. A JDK chosen here is part of the task, so it is in its
+    readiness key: a case whose repository gained such a file is resolved again."""
     prefix = base.strip("/") + "/" if base.strip("/") else ""
     present = files if files is not None else set(files_at(mirror, revision))
 
@@ -683,8 +687,8 @@ def changed_paths(mirror: Path, revisions: dict, base: str) -> list[str]:
 
 def landed_classes(mirror: Path, revisions: dict, base: str, layout: dict | None, changed=None,
                    *, include_integration: bool = False, skipped_integration: list[dict] | None = None) -> list[str]:
-    """The landed test classes of a case, as the step will find them (excluding Surefire-excluded integration tests
-    unless `include_integration` is set)."""
+    """The landed test classes of a case, as the step will find them (excluding integration tests, by
+    `case_task.integration_test_marker`, unless `include_integration` is set)."""
     import case_task
     if changed is None:
         changed = changed_paths(mirror, revisions, base)

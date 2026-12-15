@@ -3938,9 +3938,11 @@ def render(document: dict) -> str:
              + f"{(c['case'] + ': ') if c.get('case') else ''}{c['what']} By {c['by']}: {c['why']}" + (f" ({c['note']})" if c.get("note") else "")
              + (f" Replaces J{c['supersedes']}." if c.get("supersedes") else "") for c in document["judgments"]]
     rely_may = list(document["rely"]["may"])
-    # Compact repetitive per-case JDK / Byte Buddy / runtime-closure / build-binding / profile boilerplate in
-    # setup-record.md into one concise table when ready rows carry structured template decisions (full structured
-    # details and verbatim `rely.may` lines remain intact in setup-record.json).
+    # Compact repetitive per-case JDK / Byte Buddy / runtime-closure / build-binding boilerplate in setup-record.md
+    # into one concise table when ready rows carry structured template decisions (full structured details and
+    # verbatim `rely.may` lines remain intact in setup-record.json). The line naming the build profile a case starts
+    # from stays: the table's column lists only the settings that applied, and where none did it said nothing of
+    # the profile at all.
     template_rows = [r for r in document["ready"] if isinstance(r.get("template"), dict) and any(r["template"].get(s) for s in ("fix", "parent"))]
     compact_table = ""
     if template_rows:
@@ -3949,8 +3951,7 @@ def render(document: dict) -> str:
             r"at the (?:fix|parent), the build was offered each JDK as the release it is|"
             r"at the (?:fix|parent), Byte Buddy's agent \(|"
             r"at the (?:fix|parent), the runtime closure was kept: |"
-            r"the job's build of the (?:fix|parent) is bound to the build its resolution proved: |"
-            r"it starts from the build profile of )"
+            r"the job's build of the (?:fix|parent) is bound to the build its resolution proved: )"
         )
         covered_prefixes = {f"{r['case']} {r['task']}" for r in template_rows if r.get("case") and r.get("task")}
         kept_may = []
