@@ -1,0 +1,42 @@
+[
+  {
+    "by": "the setup agent of spring-05-data (Claude Opus 5.5)",
+    "what": "No routing index and no comparison registration: every case uses the landed-tests template with runtime: true (the single spring-data-elasticsearch module's runtime closure kept for an independently compiled caller)",
+    "why": "The brief has no .routing.json sibling and names no Proof Workflow comparison or plan; its comparison index lists one runtime subject for all ten cases and the route build-proof, whose minimum input is the original module, ordered dependencies and the observation JVM, which the kept runtime closure supplies, as in spring-01 to spring-04.",
+    "at": "2026-12-15T01:00:16+00:00"
+  },
+  {
+    "by": "the setup agent of spring-05-data (Claude Opus 5.5)",
+    "what": "D05 runs MappingElasticsearchConverterUnitTests in place of its landed test class",
+    "why": "The landing changed RepositoryPartQueryIntegrationTests, an abstract class tagged integration-test through @SpringIntegrationTest: the POM's default-test execution excludes that group and its concrete subclasses need a running Elasticsearch, which the brief rules out of scope (claims are about the in-memory converter). The unit tests of the changed class are neighbouring evidence that both sides build and their converter tests run, not a regression test of #3074.",
+    "case": "D05",
+    "at": "2026-12-15T01:00:16+00:00"
+  },
+  {
+    "by": "the setup agent of spring-05-data (Claude Opus 5.5)",
+    "what": "D06 runs MappingElasticsearchConverterUnitTests in place of its landed test class",
+    "why": "Same reason as D05: its landed RepositoryPartQueryIntegrationTests is integration-tagged and needs a cluster. The named class is neighbouring evidence, not a regression test of #3082.",
+    "case": "D06",
+    "at": "2026-12-15T01:00:16+00:00"
+  },
+  {
+    "by": "the setup agent of spring-05-data (Claude Opus 5.5)",
+    "what": "D01 names CriteriaQueryMappingUnitTests, at tests-run",
+    "why": "The landing changed SimpleField alone and no test. CriteriaQueryMappingUnitTests (client/elc) exists at both pins and maps Criteria built over SimpleField, so it shows the test class path of both sides works; it is neighbouring evidence, not a test of the new equals/hashCode.",
+    "case": "D01",
+    "at": "2026-12-15T01:00:16+00:00"
+  },
+  {
+    "by": "the setup agent of spring-05-data (Claude Opus 5.5)",
+    "what": "D02 stays at the level builds",
+    "why": "The landing changed Geohash alone and no test, and no unit test at either pin touches Geohash (only Geo*IntegrationTests and NativeQueryIntegrationTests, which need a cluster). The brief's claims are a caller's observations of Geohash.toLatLon, which a build with its runtime closure supports.",
+    "case": "D02",
+    "at": "2026-12-15T01:00:16+00:00"
+  },
+  {
+    "by": "the setup agent of spring-05-data (Claude Opus 5.5)",
+    "what": "JDK 21 and each pin's Maven wrapper, as expand read them; no case-level setting",
+    "why": "No build profile for spring-data-elasticsearch existed. The POMs inherit spring-data-parent, which is a remote SNAPSHOT, so nothing on this machine shows a toolchain or an Error Prone/NullAway JDK requirement beyond what expand found; the first task round decides whether a pin needs another JDK, as JSpecify mode did for spring-04.",
+    "at": "2026-12-15T01:00:17+00:00"
+  }
+]
