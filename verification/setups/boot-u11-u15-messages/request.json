@@ -1,0 +1,194 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "boot-u11-u15-messages",
+  "created": "2026-12-15T07:00:00+00:00",
+  "title": "Setup for boot-u11-u15-messages: both pins of five merged Spring Boot pull requests to message sources (core/spring-boot-autoconfigure), the validation message interpolator and the properties loader (core/spring-boot), built with each caller's runtime closure, and their landed tests run at the fix and at the parent",
+  "askedBy": "the setup agent of llm-dlc/loops/boot-u11-u15-messages.md (Claude Opus 5.5), following the /run-setup skill's steps",
+  "pinNetwork": "fetch",
+  "pinResources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "sources": [
+    {
+      "name": "spring-boot",
+      "url": "https://github.com/spring-projects/spring-boot.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git"
+    }
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign, as in boot-u01-u05-archives and boot-u06-u10-json-conversion: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the Gradle distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "BOOTU11_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "cases": [
+    {
+      "case": "U11",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/51484",
+      "revisions": {
+        "parent": "2772023050341e293af9fc38b53115e810aa5cfb",
+        "fix": "4e534dd80e6c8ea0eb354f782bae31dc2028fb00"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "core/spring-boot-autoconfigure",
+          "core/spring-boot-test"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "U12",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52872",
+      "revisions": {
+        "parent": "bc329b57d1dde87e4af07c516e1ce8a8143e5077",
+        "fix": "a28cc138eea239e9a3a400043e3bbf78d499f7bd"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "core/spring-boot-autoconfigure",
+          "core/spring-boot-test"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "U13",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52829",
+      "revisions": {
+        "parent": "bab1d6ef59066459ced0ed18b5620d5d13374fc8",
+        "fix": "00eb79cfdf1e23790a25f63ecfd64ff4123bd8de"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "core/spring-boot-autoconfigure"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "U14",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52180",
+      "revisions": {
+        "parent": "a6332d94a1f07bbe302db96c7e03022f95f238c9",
+        "fix": "14793c32c8e17333b38dbc52b751054ed1ad0951"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "core/spring-boot"
+        ],
+        "inspectConfigurations": [
+          "testRuntimeClasspath"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    },
+    {
+      "case": "U15",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52270",
+      "revisions": {
+        "parent": "01ab90a29820b1ab099b4b674eead68de4896b42",
+        "fix": "76427ff43040524ada8b8d14ff57d86dc62c51a7"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "core/spring-boot"
+        ]
+      },
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      }
+    }
+  ],
+  "tools": []
+}

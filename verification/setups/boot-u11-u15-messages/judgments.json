@@ -1,0 +1,27 @@
+[
+  {
+    "by": "setup agent of boot-u11-u15-messages (Claude Opus 5.5)",
+    "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels U11-U15",
+    "why": "The brief is a durable-brief/v1 entry of kind pull-requests (lineage legacy-import, generate disabled, wholeBrief empty), not a Proof Workflow brief: no .routing.json sibling exists in briefs/accepted or llm-dlc/loops, and no whole-brief import file exists. Its line about registering missing comparisons applies to an imported whole brief. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares pins and tasks by case label, as boot-u01-u05-archives and boot-u06-u10-json-conversion did.",
+    "at": "2026-12-15T06:53:44+00:00"
+  },
+  {
+    "by": "setup agent of boot-u11-u15-messages (Claude Opus 5.5)",
+    "what": "Every case uses the task template at tests-run, keeping the runtime closure of the modules each public scenario calls: core/spring-boot-autoconfigure (U11-U13) with core/spring-boot-test (U11, U12), and core/spring-boot (U14, U15)",
+    "why": "Each landing changes one main class with a landed test beside it (MessageSourceAutoConfigurationTests for U11-U13, MessageSourceMessageInterpolatorTests for U14, OriginTrackedPropertiesLoaderTests for U15), which the template runs at the fix and, where the parent holds it, at the parent. Every claim targets shipped-runtime with the original module, ordered dependencies and an observation JVM. U11 and U12's scenarios use ApplicationContextRunner and AutoConfigurations from core/spring-boot-test, which autoconfigure takes only in its tests, so that module's jar and runtime scope are kept at the same pin; core/spring-boot comes as autoconfigure's api sibling. Read a caller's class path with python3 jobs/classpath.py write RECEIPT --module MODULE, never by hand.",
+    "at": "2026-12-15T06:53:45+00:00"
+  },
+  {
+    "by": "setup agent of boot-u11-u15-messages (Claude Opus 5.5)",
+    "what": "U14 also records core/spring-boot's testRuntimeClasspath at both pins (inspectConfigurations), so the domain agent has a Jakarta Validation provider resolved at the pin",
+    "why": "The brief's U14 scenario runs MessageInterpolatorFactory with a common validation provider such as Hibernate Validator, kept fixed on both sides. core/spring-boot takes jakarta.validation-api as optional and hibernate-validator only as testImplementation, so the runtime closure alone has no provider. The test runtime configuration at each pin names the provider and its EL implementation by coordinates and digest; which provider jar the caller loads, and keeping it the same on both sides, stays the domain agent's choice.",
+    "case": "U14",
+    "at": "2026-12-15T06:53:45+00:00"
+  },
+  {
+    "by": "setup agent of boot-u11-u15-messages (Claude Opus 5.5)",
+    "what": "No reuse of an earlier deployment: none of the ten pins is a pin of an earlier setup's ready task",
+    "why": "The brief allows reusing a deployment only when its pins and inputs match. U14's parent a6332d94 is U06's fix and U14's fix 14793c32 is U07's parent in boot-u06-u10-json-conversion, but those tasks keep a different runtime closure (no testRuntimeClasspath) and had no receipt when this request was written, so each case is resolved in its own task.",
+    "at": "2026-12-15T06:53:45+00:00"
+  }
+]
