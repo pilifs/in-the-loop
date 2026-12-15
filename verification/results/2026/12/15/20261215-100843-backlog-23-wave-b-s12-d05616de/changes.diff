@@ -1,0 +1,3868 @@
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S12/pins/fix/control.json
+@@ -0,0 +1,152 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#control(int)",
++    "domain": "r: int",
++    "assume": "r == -999",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
++    "statement": "/tmp/jvmcontract-property-2020-1797346323784793526-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#control(int) cannot be verified: outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
++        "uri": null,
++        "line": 28
++      }
++    ],
++    "output": "✗ Study#control(int) cannot be verified: outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS\n",
++    "work": "/tmp/jvmcontract-property-2020-1797346323784793526-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.004891369,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 1,
++        "merges": 0,
++        "solver_calls": 1,
++        "solving_seconds": 0.000019446,
++        "gates_evaluated": 63,
++        "evaluating_seconds": 2.635e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 64,
++        "clauses": 94,
++        "seconds": 0.003266052,
++        "loading_seconds": 0.000059112,
++        "decoding_seconds": 0.000048832,
++        "encoding_seconds": 0.000063278,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.003,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.003,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 64,
++            "clauses": 94
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.029,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.003,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.026
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "r",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "r: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "r == -999",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "25.0.5"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S12/pins/fix/edges.json
+@@ -0,0 +1,639 @@
++[
++  {
++    "m": "-9223372036854775808",
++    "r": "-1000",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775809,
++    "expected": "ArithmeticException",
++    "parsed": false
++  },
++  {
++    "m": "-9223372036854775808",
++    "r": "-999",
++    "text": "-9223372036854775808us",
++    "phase": "ok",
++    "detail": [
++      "-9223372036855",
++      "224192000"
++    ],
++    "q": -9223372036854775808,
++    "expected": "-9223372036854775808us",
++    "parsed": true
++  },
++  {
++    "m": "-9223372036854775808",
++    "r": "-1",
++    "text": "-9223372036854775808us",
++    "phase": "ok",
++    "detail": [
++      "-9223372036855",
++      "224192000"
++    ],
++    "q": -9223372036854775808,
++    "expected": "-9223372036854775808us",
++    "parsed": true
++  },
++  {
++    "m": "-9223372036854775808",
++    "r": "0",
++    "text": "-9223372036854775808us",
++    "phase": "ok",
++    "detail": [
++      "-9223372036855",
++      "224192000"
++    ],
++    "q": -9223372036854775808,
++    "expected": "-9223372036854775808us",
++    "parsed": true
++  },
++  {
++    "m": "-9223372036854775808",
++    "r": "1",
++    "text": "-9223372036854775807us",
++    "phase": "ok",
++    "detail": [
++      "-9223372036855",
++      "224193000"
++    ],
++    "q": -9223372036854775807,
++    "expected": "-9223372036854775807us",
++    "parsed": true
++  },
++  {
++    "m": "-9223372036854775808",
++    "r": "999",
++    "text": "-9223372036854775807us",
++    "phase": "ok",
++    "detail": [
++      "-9223372036855",
++      "224193000"
++    ],
++    "q": -9223372036854775807,
++    "expected": "-9223372036854775807us",
++    "parsed": true
++  },
++  {
++    "m": "-9223372036854775808",
++    "r": "1000",
++    "text": "-9223372036854775807us",
++    "phase": "ok",
++    "detail": [
++      "-9223372036855",
++      "224193000"
++    ],
++    "q": -9223372036854775807,
++    "expected": "-9223372036854775807us",
++    "parsed": true
++  },
++  {
++    "m": "-9223372036854775807",
++    "r": "-1000",
++    "text": "-9223372036854775808us",
++    "phase": "ok",
++    "detail": [
++      "-9223372036855",
++      "224192000"
++    ],
++    "q": -9223372036854775808,
++    "expected": "-9223372036854775808us",
++    "parsed": true
++  },
++  {
++    "m": "-9223372036854775807",
++    "r": "-999",
++    "text": "-9223372036854775807us",
++    "phase": "ok",
++    "detail": [
++      "-9223372036855",
++      "224193000"
++    ],
++    "q": -9223372036854775807,
++    "expected": "-9223372036854775807us",
++    "parsed": true
++  },
++  {
++    "m": "-9223372036854775807",
++    "r": "-1",
++    "text": "-9223372036854775807us",
++    "phase": "ok",
++    "detail": [
++      "-9223372036855",
++      "224193000"
++    ],
++    "q": -9223372036854775807,
++    "expected": "-9223372036854775807us",
++    "parsed": true
++  },
++  {
++    "m": "-9223372036854775807",
++    "r": "0",
++    "text": "-9223372036854775807us",
++    "phase": "ok",
++    "detail": [
++      "-9223372036855",
++      "224193000"
++    ],
++    "q": -9223372036854775807,
++    "expected": "-9223372036854775807us",
++    "parsed": true
++  },
++  {
++    "m": "-9223372036854775807",
++    "r": "1",
++    "text": "-9223372036854775806us",
++    "phase": "ok",
++    "detail": [
++      "-9223372036855",
++      "224194000"
++    ],
++    "q": -9223372036854775806,
++    "expected": "-9223372036854775806us",
++    "parsed": true
++  },
++  {
++    "m": "-9223372036854775807",
++    "r": "999",
++    "text": "-9223372036854775806us",
++    "phase": "ok",
++    "detail": [
++      "-9223372036855",
++      "224194000"
++    ],
++    "q": -9223372036854775806,
++    "expected": "-9223372036854775806us",
++    "parsed": true
++  },
++  {
++    "m": "-9223372036854775807",
++    "r": "1000",
++    "text": "-9223372036854775806us",
++    "phase": "ok",
++    "detail": [
++      "-9223372036855",
++      "224194000"
++    ],
++    "q": -9223372036854775806,
++    "expected": "-9223372036854775806us",
++    "parsed": true
++  },
++  {
++    "m": "-1",
++    "r": "-1000",
++    "text": "-2us",
++    "phase": "ok",
++    "detail": [
++      "-1",
++      "999998000"
++    ],
++    "q": -2,
++    "expected": "-2us",
++    "parsed": true
++  },
++  {
++    "m": "-1",
++    "r": "-999",
++    "text": "-1us",
++    "phase": "ok",
++    "detail": [
++      "-1",
++      "999999000"
++    ],
++    "q": -1,
++    "expected": "-1us",
++    "parsed": true
++  },
++  {
++    "m": "-1",
++    "r": "-1",
++    "text": "-1us",
++    "phase": "ok",
++    "detail": [
++      "-1",
++      "999999000"
++    ],
++    "q": -1,
++    "expected": "-1us",
++    "parsed": true
++  },
++  {
++    "m": "-1",
++    "r": "0",
++    "text": "-1us",
++    "phase": "ok",
++    "detail": [
++      "-1",
++      "999999000"
++    ],
++    "q": -1,
++    "expected": "-1us",
++    "parsed": true
++  },
++  {
++    "m": "-1",
++    "r": "1",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "-1",
++    "r": "999",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "-1",
++    "r": "1000",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "0",
++    "r": "-1000",
++    "text": "-1us",
++    "phase": "ok",
++    "detail": [
++      "-1",
++      "999999000"
++    ],
++    "q": -1,
++    "expected": "-1us",
++    "parsed": true
++  },
++  {
++    "m": "0",
++    "r": "-999",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "0",
++    "r": "-1",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "0",
++    "r": "0",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "0",
++    "r": "1",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "0",
++    "r": "999",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "0",
++    "r": "1000",
++    "text": "1us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "1000"
++    ],
++    "q": 1,
++    "expected": "1us",
++    "parsed": true
++  },
++  {
++    "m": "1",
++    "r": "-1000",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "1",
++    "r": "-999",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "1",
++    "r": "-1",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "1",
++    "r": "0",
++    "text": "1us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "1000"
++    ],
++    "q": 1,
++    "expected": "1us",
++    "parsed": true
++  },
++  {
++    "m": "1",
++    "r": "1",
++    "text": "1us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "1000"
++    ],
++    "q": 1,
++    "expected": "1us",
++    "parsed": true
++  },
++  {
++    "m": "1",
++    "r": "999",
++    "text": "1us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "1000"
++    ],
++    "q": 1,
++    "expected": "1us",
++    "parsed": true
++  },
++  {
++    "m": "1",
++    "r": "1000",
++    "text": "2us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "2000"
++    ],
++    "q": 2,
++    "expected": "2us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775806",
++    "r": "-1000",
++    "text": "9223372036854775805us",
++    "phase": "ok",
++    "detail": [
++      "9223372036854",
++      "775805000"
++    ],
++    "q": 9223372036854775805,
++    "expected": "9223372036854775805us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775806",
++    "r": "-999",
++    "text": "9223372036854775805us",
++    "phase": "ok",
++    "detail": [
++      "9223372036854",
++      "775805000"
++    ],
++    "q": 9223372036854775805,
++    "expected": "9223372036854775805us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775806",
++    "r": "-1",
++    "text": "9223372036854775805us",
++    "phase": "ok",
++    "detail": [
++      "9223372036854",
++      "775805000"
++    ],
++    "q": 9223372036854775805,
++    "expected": "9223372036854775805us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775806",
++    "r": "0",
++    "text": "9223372036854775806us",
++    "phase": "ok",
++    "detail": [
++      "9223372036854",
++      "775806000"
++    ],
++    "q": 9223372036854775806,
++    "expected": "9223372036854775806us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775806",
++    "r": "1",
++    "text": "9223372036854775806us",
++    "phase": "ok",
++    "detail": [
++      "9223372036854",
++      "775806000"
++    ],
++    "q": 9223372036854775806,
++    "expected": "9223372036854775806us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775806",
++    "r": "999",
++    "text": "9223372036854775806us",
++    "phase": "ok",
++    "detail": [
++      "9223372036854",
++      "775806000"
++    ],
++    "q": 9223372036854775806,
++    "expected": "9223372036854775806us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775806",
++    "r": "1000",
++    "text": "9223372036854775807us",
++    "phase": "ok",
++    "detail": [
++      "9223372036854",
++      "775807000"
++    ],
++    "q": 9223372036854775807,
++    "expected": "9223372036854775807us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775807",
++    "r": "-1000",
++    "text": "9223372036854775806us",
++    "phase": "ok",
++    "detail": [
++      "9223372036854",
++      "775806000"
++    ],
++    "q": 9223372036854775806,
++    "expected": "9223372036854775806us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775807",
++    "r": "-999",
++    "text": "9223372036854775806us",
++    "phase": "ok",
++    "detail": [
++      "9223372036854",
++      "775806000"
++    ],
++    "q": 9223372036854775806,
++    "expected": "9223372036854775806us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775807",
++    "r": "-1",
++    "text": "9223372036854775806us",
++    "phase": "ok",
++    "detail": [
++      "9223372036854",
++      "775806000"
++    ],
++    "q": 9223372036854775806,
++    "expected": "9223372036854775806us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775807",
++    "r": "0",
++    "text": "9223372036854775807us",
++    "phase": "ok",
++    "detail": [
++      "9223372036854",
++      "775807000"
++    ],
++    "q": 9223372036854775807,
++    "expected": "9223372036854775807us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775807",
++    "r": "1",
++    "text": "9223372036854775807us",
++    "phase": "ok",
++    "detail": [
++      "9223372036854",
++      "775807000"
++    ],
++    "q": 9223372036854775807,
++    "expected": "9223372036854775807us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775807",
++    "r": "999",
++    "text": "9223372036854775807us",
++    "phase": "ok",
++    "detail": [
++      "9223372036854",
++      "775807000"
++    ],
++    "q": 9223372036854775807,
++    "expected": "9223372036854775807us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775807",
++    "r": "1000",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775808,
++    "expected": "ArithmeticException",
++    "parsed": false
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S12/pins/fix/parse.json
+@@ -0,0 +1,158 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#parse(long,int)",
++    "domain": "m: long × r: int",
++    "assume": "r >= -1000 && r <= 1000",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
++    "statement": "/tmp/jvmcontract-property-2019-1797346323741943649-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#parse(long,int) cannot be verified: outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
++        "uri": null,
++        "line": 21
++      }
++    ],
++    "output": "✗ Study#parse(long,int) cannot be verified: outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS\n",
++    "work": "/tmp/jvmcontract-property-2019-1797346323741943649-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.003801205,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 1,
++        "merges": 0,
++        "solver_calls": 2,
++        "solving_seconds": 0.000031168,
++        "gates_evaluated": 50,
++        "evaluating_seconds": 2.945e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 105,
++        "clauses": 217,
++        "seconds": 0.002219059,
++        "loading_seconds": 0.000055884,
++        "decoding_seconds": 0.000052768,
++        "encoding_seconds": 0.000067385,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.002,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.002,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 105,
++            "clauses": 217
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.026,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.002,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.024
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "m",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "r",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "m: long × r: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "r >= -1000 && r <= 1000",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "25.0.5"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S12/pins/fix/print.json
+@@ -0,0 +1,158 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#print(long,int)",
++    "domain": "m: long × r: int",
++    "assume": "r >= -1000 && r <= 1000",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
++    "statement": "/tmp/jvmcontract-property-2018-1797346323699779767-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#print(long,int) cannot be verified: outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
++        "uri": null,
++        "line": 12
++      }
++    ],
++    "output": "✗ Study#print(long,int) cannot be verified: outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS\n",
++    "work": "/tmp/jvmcontract-property-2018-1797346323699779767-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.004856833,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 1,
++        "merges": 0,
++        "solver_calls": 2,
++        "solving_seconds": 0.000027161,
++        "gates_evaluated": 50,
++        "evaluating_seconds": 3.056e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 105,
++        "clauses": 217,
++        "seconds": 0.003362483,
++        "loading_seconds": 0.000050593,
++        "decoding_seconds": 0.000046748,
++        "encoding_seconds": 0.000061686,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.003,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.003,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 105,
++            "clauses": 217
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.028,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.003,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.025
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "m",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "r",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "m: long × r: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "r >= -1000 && r <= 1000",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "25.0.5"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S12/pins/fix/wrong.json
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#wrong(int)",
++    "domain": "r: int",
++    "assume": "r == -999",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.springframework.boot.convert.DurationStyle.<init>:78). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "/tmp/jvmcontract-property-2021-1797346323827109984-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#wrong(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.springframework.boot.convert.DurationStyle.<init>:78). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 30
++      }
++    ],
++    "output": "✗ Study#wrong(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.springframework.boot.convert.DurationStyle.<init>:78). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "/tmp/jvmcontract-property-2021-1797346323827109984-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.004330617,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 2,
++        "merges": 0,
++        "solver_calls": 1,
++        "solving_seconds": 0.000019446,
++        "gates_evaluated": 63,
++        "evaluating_seconds": 3.496e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 64,
++        "clauses": 94,
++        "seconds": 0.002739215,
++        "loading_seconds": 0.000423873,
++        "decoding_seconds": 0.000046297,
++        "encoding_seconds": 0.000036107,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5",
++          "kind": "jdk-static-method",
++          "call": "java.util.regex.Pattern.compile(java.lang.String)",
++          "sites": [
++            "org.springframework.boot.convert.DurationStyle.<init>:78"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.003,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.002,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 64,
++            "clauses": 94
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.027,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.003,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.024
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "r",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "r: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "r == -999",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "25.0.5"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S12/pins/parent/control.json
+@@ -0,0 +1,152 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#control(int)",
++    "domain": "r: int",
++    "assume": "r == -999",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
++    "statement": "/tmp/jvmcontract-property-2016-1797346323615932485-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#control(int) cannot be verified: outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
++        "uri": null,
++        "line": 28
++      }
++    ],
++    "output": "✗ Study#control(int) cannot be verified: outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS\n",
++    "work": "/tmp/jvmcontract-property-2016-1797346323615932485-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.003719612,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 1,
++        "merges": 0,
++        "solver_calls": 1,
++        "solving_seconds": 0.000017944,
++        "gates_evaluated": 63,
++        "evaluating_seconds": 2.735e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 64,
++        "clauses": 94,
++        "seconds": 0.002323705,
++        "loading_seconds": 0.000050284,
++        "decoding_seconds": 0.000043371,
++        "encoding_seconds": 0.000036127,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.002,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.002,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 64,
++            "clauses": 94
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.027,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.002,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.025
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "r",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "r: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "r == -999",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "25.0.5"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S12/pins/parent/edges.json
+@@ -0,0 +1,639 @@
++[
++  {
++    "m": "-9223372036854775808",
++    "r": "-1000",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775809,
++    "expected": "ArithmeticException",
++    "parsed": false
++  },
++  {
++    "m": "-9223372036854775808",
++    "r": "-999",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775808,
++    "expected": "-9223372036854775808us",
++    "parsed": false
++  },
++  {
++    "m": "-9223372036854775808",
++    "r": "-1",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775808,
++    "expected": "-9223372036854775808us",
++    "parsed": false
++  },
++  {
++    "m": "-9223372036854775808",
++    "r": "0",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775808,
++    "expected": "-9223372036854775808us",
++    "parsed": false
++  },
++  {
++    "m": "-9223372036854775808",
++    "r": "1",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775807,
++    "expected": "-9223372036854775807us",
++    "parsed": false
++  },
++  {
++    "m": "-9223372036854775808",
++    "r": "999",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775807,
++    "expected": "-9223372036854775807us",
++    "parsed": false
++  },
++  {
++    "m": "-9223372036854775808",
++    "r": "1000",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775807,
++    "expected": "-9223372036854775807us",
++    "parsed": false
++  },
++  {
++    "m": "-9223372036854775807",
++    "r": "-1000",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775808,
++    "expected": "-9223372036854775808us",
++    "parsed": false
++  },
++  {
++    "m": "-9223372036854775807",
++    "r": "-999",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775807,
++    "expected": "-9223372036854775807us",
++    "parsed": false
++  },
++  {
++    "m": "-9223372036854775807",
++    "r": "-1",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775807,
++    "expected": "-9223372036854775807us",
++    "parsed": false
++  },
++  {
++    "m": "-9223372036854775807",
++    "r": "0",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775807,
++    "expected": "-9223372036854775807us",
++    "parsed": false
++  },
++  {
++    "m": "-9223372036854775807",
++    "r": "1",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775806,
++    "expected": "-9223372036854775806us",
++    "parsed": false
++  },
++  {
++    "m": "-9223372036854775807",
++    "r": "999",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775806,
++    "expected": "-9223372036854775806us",
++    "parsed": false
++  },
++  {
++    "m": "-9223372036854775807",
++    "r": "1000",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": -9223372036854775806,
++    "expected": "-9223372036854775806us",
++    "parsed": false
++  },
++  {
++    "m": "-1",
++    "r": "-1000",
++    "text": "-2us",
++    "phase": "ok",
++    "detail": [
++      "-1",
++      "999998000"
++    ],
++    "q": -2,
++    "expected": "-2us",
++    "parsed": true
++  },
++  {
++    "m": "-1",
++    "r": "-999",
++    "text": "-1us",
++    "phase": "ok",
++    "detail": [
++      "-1",
++      "999999000"
++    ],
++    "q": -1,
++    "expected": "-1us",
++    "parsed": true
++  },
++  {
++    "m": "-1",
++    "r": "-1",
++    "text": "-1us",
++    "phase": "ok",
++    "detail": [
++      "-1",
++      "999999000"
++    ],
++    "q": -1,
++    "expected": "-1us",
++    "parsed": true
++  },
++  {
++    "m": "-1",
++    "r": "0",
++    "text": "-1us",
++    "phase": "ok",
++    "detail": [
++      "-1",
++      "999999000"
++    ],
++    "q": -1,
++    "expected": "-1us",
++    "parsed": true
++  },
++  {
++    "m": "-1",
++    "r": "1",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "-1",
++    "r": "999",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "-1",
++    "r": "1000",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "0",
++    "r": "-1000",
++    "text": "-1us",
++    "phase": "ok",
++    "detail": [
++      "-1",
++      "999999000"
++    ],
++    "q": -1,
++    "expected": "-1us",
++    "parsed": true
++  },
++  {
++    "m": "0",
++    "r": "-999",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "0",
++    "r": "-1",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "0",
++    "r": "0",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "0",
++    "r": "1",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "0",
++    "r": "999",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "0",
++    "r": "1000",
++    "text": "1us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "1000"
++    ],
++    "q": 1,
++    "expected": "1us",
++    "parsed": true
++  },
++  {
++    "m": "1",
++    "r": "-1000",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "1",
++    "r": "-999",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "1",
++    "r": "-1",
++    "text": "0us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "0"
++    ],
++    "q": 0,
++    "expected": "0us",
++    "parsed": true
++  },
++  {
++    "m": "1",
++    "r": "0",
++    "text": "1us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "1000"
++    ],
++    "q": 1,
++    "expected": "1us",
++    "parsed": true
++  },
++  {
++    "m": "1",
++    "r": "1",
++    "text": "1us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "1000"
++    ],
++    "q": 1,
++    "expected": "1us",
++    "parsed": true
++  },
++  {
++    "m": "1",
++    "r": "999",
++    "text": "1us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "1000"
++    ],
++    "q": 1,
++    "expected": "1us",
++    "parsed": true
++  },
++  {
++    "m": "1",
++    "r": "1000",
++    "text": "2us",
++    "phase": "ok",
++    "detail": [
++      "0",
++      "2000"
++    ],
++    "q": 2,
++    "expected": "2us",
++    "parsed": true
++  },
++  {
++    "m": "9223372036854775806",
++    "r": "-1000",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775805,
++    "expected": "9223372036854775805us",
++    "parsed": false
++  },
++  {
++    "m": "9223372036854775806",
++    "r": "-999",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775805,
++    "expected": "9223372036854775805us",
++    "parsed": false
++  },
++  {
++    "m": "9223372036854775806",
++    "r": "-1",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775805,
++    "expected": "9223372036854775805us",
++    "parsed": false
++  },
++  {
++    "m": "9223372036854775806",
++    "r": "0",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775806,
++    "expected": "9223372036854775806us",
++    "parsed": false
++  },
++  {
++    "m": "9223372036854775806",
++    "r": "1",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775806,
++    "expected": "9223372036854775806us",
++    "parsed": false
++  },
++  {
++    "m": "9223372036854775806",
++    "r": "999",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775806,
++    "expected": "9223372036854775806us",
++    "parsed": false
++  },
++  {
++    "m": "9223372036854775806",
++    "r": "1000",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775807,
++    "expected": "9223372036854775807us",
++    "parsed": false
++  },
++  {
++    "m": "9223372036854775807",
++    "r": "-1000",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775806,
++    "expected": "9223372036854775806us",
++    "parsed": false
++  },
++  {
++    "m": "9223372036854775807",
++    "r": "-999",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775806,
++    "expected": "9223372036854775806us",
++    "parsed": false
++  },
++  {
++    "m": "9223372036854775807",
++    "r": "-1",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775806,
++    "expected": "9223372036854775806us",
++    "parsed": false
++  },
++  {
++    "m": "9223372036854775807",
++    "r": "0",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775807,
++    "expected": "9223372036854775807us",
++    "parsed": false
++  },
++  {
++    "m": "9223372036854775807",
++    "r": "1",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775807,
++    "expected": "9223372036854775807us",
++    "parsed": false
++  },
++  {
++    "m": "9223372036854775807",
++    "r": "999",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775807,
++    "expected": "9223372036854775807us",
++    "parsed": false
++  },
++  {
++    "m": "9223372036854775807",
++    "r": "1000",
++    "text": "-",
++    "phase": "print",
++    "detail": [
++      "java.lang.ArithmeticException",
++      "null"
++    ],
++    "q": 9223372036854775808,
++    "expected": "ArithmeticException",
++    "parsed": false
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S12/pins/parent/parse.json
+@@ -0,0 +1,158 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#parse(long,int)",
++    "domain": "m: long × r: int",
++    "assume": "r >= -1000 && r <= 1000",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
++    "statement": "/tmp/jvmcontract-property-2015-1797346323574973802-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#parse(long,int) cannot be verified: outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
++        "uri": null,
++        "line": 21
++      }
++    ],
++    "output": "✗ Study#parse(long,int) cannot be verified: outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS\n",
++    "work": "/tmp/jvmcontract-property-2015-1797346323574973802-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.003435069,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 1,
++        "merges": 0,
++        "solver_calls": 2,
++        "solving_seconds": 0.000025437,
++        "gates_evaluated": 50,
++        "evaluating_seconds": 3.597e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 105,
++        "clauses": 217,
++        "seconds": 0.001991593,
++        "loading_seconds": 0.000051466,
++        "decoding_seconds": 0.000043982,
++        "encoding_seconds": 0.000061307,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.002,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.002,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 105,
++            "clauses": 217
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.03,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.002,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.027
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "m",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "r",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "m: long × r: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "r >= -1000 && r <= 1000",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "25.0.5"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S12/pins/parent/print.json
+@@ -0,0 +1,158 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#print(long,int)",
++    "domain": "m: long × r: int",
++    "assume": "r >= -1000 && r <= 1000",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
++    "statement": "/tmp/jvmcontract-property-2014-1797346323532221227-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#print(long,int) cannot be verified: outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS",
++        "uri": null,
++        "line": 12
++      }
++    ],
++    "output": "✗ Study#print(long,int) cannot be verified: outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS\n",
++    "work": "/tmp/jvmcontract-property-2014-1797346323532221227-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.003614685,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 1,
++        "merges": 0,
++        "solver_calls": 2,
++        "solving_seconds": 0.000031399,
++        "gates_evaluated": 50,
++        "evaluating_seconds": 3.307e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 105,
++        "clauses": 217,
++        "seconds": 0.002024395,
++        "loading_seconds": 0.000051576,
++        "decoding_seconds": 0.000050175,
++        "encoding_seconds": 0.000064412,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.002,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.002,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 105,
++            "clauses": 217
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.028,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.002,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.026
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "m",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "r",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "m: long × r: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "r >= -1000 && r <= 1000",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "25.0.5"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S12/pins/parent/wrong.json
+@@ -0,0 +1,164 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "Study#wrong(int)",
++    "domain": "r: int",
++    "assume": "r == -999",
++    "assert": "result",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.springframework.boot.convert.DurationStyle.<init>:78). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "/tmp/jvmcontract-property-2017-1797346323657481113-0/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "Study#wrong(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.springframework.boot.convert.DurationStyle.<init>:78). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 30
++      }
++    ],
++    "output": "✗ Study#wrong(int) cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.springframework.boot.convert.DurationStyle.<init>:78). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "/tmp/jvmcontract-property-2017-1797346323657481113-0",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.006636028,
++      "properties": 1,
++      "unwind": 32,
++      "max_array_length": 96,
++      "stage": null,
++      "native": {
++        "paths": 2,
++        "merges": 0,
++        "solver_calls": 1,
++        "solving_seconds": 0.000019416,
++        "gates_evaluated": 63,
++        "evaluating_seconds": 3.196e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 64,
++        "clauses": 94,
++        "seconds": 0.004725647,
++        "loading_seconds": 0.000451967,
++        "decoding_seconds": 0.000051596,
++        "encoding_seconds": 0.000038382,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5",
++          "kind": "jdk-static-method",
++          "call": "java.util.regex.Pattern.compile(java.lang.String)",
++          "sites": [
++            "org.springframework.boot.convert.DurationStyle.<init>:78"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 60.0,
++          "seconds": 0.005,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.004,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 64,
++            "clauses": 94
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.031,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.005,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.026
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "r",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "r: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "r == -999",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 32,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
++        "classes": 40,
++        "jdk": "25.0.5"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/proof-backlog-stages-2-3/runs/S12/summary.json
+@@ -0,0 +1,1293 @@
++{
++  "card": "S12",
++  "registration": "ebb5f815e82cd1d869e0c3e5c28923436b701e9437cf2cc8baf7fbeb4ae144a9",
++  "job": "20261215-100843-backlog-23-wave-b-s12-d05616de",
++  "source": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
++  "deployments": {
++    "pins": {
++      "parent": {
++        "classpath": [
++          {
++            "file": "spring-boot-4.0.10-SNAPSHOT.jar",
++            "sha256": "5afa64a5cf987d873cc325ab6f56605443d8ca802da0bdb76b61946dfb3fd0de"
++          },
++          {
++            "file": "spring-context-7.0.10.jar",
++            "sha256": "f0065166b6a5101a871ab8702d6c4011cf39faed370a64e7ef14a3ad2bf2a99a"
++          },
++          {
++            "file": "spring-test-7.0.10.jar",
++            "sha256": "73c18292b63e814c415c1c470fcc47be1e21442b80ee31a0bcd949e53d0c49bd"
++          },
++          {
++            "file": "spring-web-7.0.10.jar",
++            "sha256": "76ddb03d236547f6852def8cb303e1cf2cd2c1954dec5bf2abd87d11b89dfee7"
++          },
++          {
++            "file": "spring-aop-7.0.10.jar",
++            "sha256": "babf50a645f4f788e1267078cf891e472f657cabf65518055cf5214220574e3f"
++          },
++          {
++            "file": "spring-beans-7.0.10.jar",
++            "sha256": "bd67c6fc887afa30cbcb489ff4f82bf19f818e79ab1cf1bef98dff8a289108ec"
++          },
++          {
++            "file": "spring-expression-7.0.10.jar",
++            "sha256": "12067b66548f7613fa8938ca6051a6d1dd8c397bf478e0bb1adb9936358ec81d"
++          },
++          {
++            "file": "spring-core-7.0.10.jar",
++            "sha256": "a236f31a7c07e3a1a8e7839ec5c0d47b5cc75709132db50416d5dad320341f12"
++          },
++          {
++            "file": "logback-classic-1.5.38.jar",
++            "sha256": "afb439c61fa287c9e1925523b13baab03617e724406a389d48b61c2c3e46b700"
++          },
++          {
++            "file": "gson-2.13.2.jar",
++            "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
++          },
++          {
++            "file": "reactor-core-3.8.8.jar",
++            "sha256": "0a4987b728de02b097ca4707493b12771a3b126013c7e25353be32383ede8f12"
++          },
++          {
++            "file": "jakarta.servlet-api-6.1.0.jar",
++            "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
++          },
++          {
++            "file": "jakarta.validation-api-3.1.1.jar",
++            "sha256": "63ce00156388c365f3ac1be71fcfaf114682fc0c452020b5df6e7ec236e142ab"
++          },
++          {
++            "file": "groovy-5.0.8.jar",
++            "sha256": "942993eee2a6a8f5fcbc1bc76c1ab18d179d598c9b29c8fc96a0138b162e0fa8"
++          },
++          {
++            "file": "log4j-core-2.25.5.jar",
++            "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072"
++          },
++          {
++            "file": "log4j-jul-2.25.5.jar",
++            "sha256": "23c0b34c3c31811bea7716a33137d1e9e8e228f9f8c240b69f30cdca9afe9a7a"
++          },
++          {
++            "file": "log4j-api-2.25.5.jar",
++            "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863"
++          },
++          {
++            "file": "crac-1.5.0.jar",
++            "sha256": "f4426e1641c8f0fa2f025a4cd7c40c285abaf265930e6717adfcaef03d034850"
++          },
++          {
++            "file": "kotlin-reflect-2.2.21.jar",
++            "sha256": "44380abf37d245ce5c0f294f43512d1c39a59642bfa463922c74e96877cf49f8"
++          },
++          {
++            "file": "kotlin-stdlib-2.2.21.jar",
++            "sha256": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
++          },
++          {
++            "file": "jul-to-slf4j-2.0.20.jar",
++            "sha256": "062249d0677a0e08039120a2292a8db064c69d04282bf562af2e54c53ff06976"
++          },
++          {
++            "file": "snakeyaml-2.5.jar",
++            "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++          },
++          {
++            "file": "jackson-core-3.1.7.jar",
++            "sha256": "7608c367fd8a92666d28711519599543c180298259963184ce04d2947a8f71e7"
++          },
++          {
++            "file": "jackson-databind-3.1.7.jar",
++            "sha256": "48c781de87e2016e1f0d973748a27130f11643e7ac080173f40e2d9669d84be3"
++          },
++          {
++            "file": "annotations-13.0.jar",
++            "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
++          },
++          {
++            "file": "commons-logging-1.3.6.jar",
++            "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
++          },
++          {
++            "file": "micrometer-observation-1.16.8.jar",
++            "sha256": "e9640e8a4c77fe458deada6db9b8e1c094e519ebc333a3d005c15eebb1be942c"
++          },
++          {
++            "file": "micrometer-commons-1.16.8.jar",
++            "sha256": "66ebb98b23ec65300b5b670f8ff49e1cc1400e71ebb7881390cd10bc6ed492ad"
++          },
++          {
++            "file": "jspecify-1.0.1.jar",
++            "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++          },
++          {
++            "file": "logback-core-1.5.38.jar",
++            "sha256": "a855a0fc97b1d06f4efb1c3bba5ebd0eb508d8b58e68e89e4bbc23a85135c883"
++          },
++          {
++            "file": "reactive-streams-1.0.4.jar",
++            "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++          },
++          {
++            "file": "slf4j-api-2.0.20.jar",
++            "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++          },
++          {
++            "file": "error_prone_annotations-2.41.0.jar",
++            "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
++          },
++          {
++            "file": "jackson-annotations-2.21.jar",
++            "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++          }
++        ],
++        "providers": {
++          "org.springframework.boot.convert.DurationStyle": [
++            0,
++            "8cc128fdb45e60ce1c26201f3c3e2ea148140720148cd257b5b6d7c95d9ca03c"
++          ],
++          "org.springframework.boot.convert.DurationStyle$Unit": [
++            0,
++            "02a66f1316fc04c61ba20bbe4a8a98faac09f6849c441e81d77c2ac4133e93d6"
++          ]
++        },
++        "checks": [
++          {
++            "id": "print",
++            "role": "primary",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.074,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#print(long,int)",
++              "--classes",
++              "/tmp/tmpx8gq3j5r/pins/parent/classes",
++              "--classpath",
++              "/tmp/tmpx8gq3j5r/jars/parent/spring-boot-4.0.10-SNAPSHOT.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-context/7.0.10/spring-context-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-test/7.0.10/spring-test-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-web/7.0.10/spring-web-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-aop/7.0.10/spring-aop-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-beans/7.0.10/spring-beans-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-expression/7.0.10/spring-expression-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-core/7.0.10/spring-core-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-classic/1.5.38/logback-classic-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/projectreactor/reactor-core/3.8.8/reactor-core-3.8.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/servlet/jakarta.servlet-api/6.1.0/jakarta.servlet-api-6.1.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/groovy/groovy/5.0.8/groovy-5.0.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-core/2.25.5/log4j-core-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-jul/2.25.5/log4j-jul-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-api/2.25.5/log4j-api-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/crac/crac/1.5.0/crac-1.5.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-reflect/2.2.21/kotlin-reflect-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-stdlib/2.2.21/kotlin-stdlib-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/jul-to-slf4j/2.0.20/jul-to-slf4j-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-databind/3.1.7/jackson-databind-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/annotations/13.0/annotations-13.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/commons-logging/commons-logging/1.3.6/commons-logging-1.3.6.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-observation/1.16.8/micrometer-observation-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-commons/1.16.8/micrometer-commons-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-core/1.5.38/logback-core-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "r >= -1000 && r <= 1000",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "print.json",
++            "sha256": "3c57f3161b80d7bb04ebf842d4c689bfb7dc8dc9977b027ccd6876ee8ea2f5da",
++            "usage": {
++              "cpuSeconds": 0.0338,
++              "peakRssBytes": 71675904,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS"
++          },
++          {
++            "id": "parse",
++            "role": "secondary",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.041,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#parse(long,int)",
++              "--classes",
++              "/tmp/tmpx8gq3j5r/pins/parent/classes",
++              "--classpath",
++              "/tmp/tmpx8gq3j5r/jars/parent/spring-boot-4.0.10-SNAPSHOT.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-context/7.0.10/spring-context-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-test/7.0.10/spring-test-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-web/7.0.10/spring-web-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-aop/7.0.10/spring-aop-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-beans/7.0.10/spring-beans-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-expression/7.0.10/spring-expression-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-core/7.0.10/spring-core-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-classic/1.5.38/logback-classic-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/projectreactor/reactor-core/3.8.8/reactor-core-3.8.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/servlet/jakarta.servlet-api/6.1.0/jakarta.servlet-api-6.1.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/groovy/groovy/5.0.8/groovy-5.0.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-core/2.25.5/log4j-core-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-jul/2.25.5/log4j-jul-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-api/2.25.5/log4j-api-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/crac/crac/1.5.0/crac-1.5.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-reflect/2.2.21/kotlin-reflect-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-stdlib/2.2.21/kotlin-stdlib-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/jul-to-slf4j/2.0.20/jul-to-slf4j-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-databind/3.1.7/jackson-databind-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/annotations/13.0/annotations-13.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/commons-logging/commons-logging/1.3.6/commons-logging-1.3.6.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-observation/1.16.8/micrometer-observation-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-commons/1.16.8/micrometer-commons-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-core/1.5.38/logback-core-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "r >= -1000 && r <= 1000",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "parse.json",
++            "sha256": "4ddce03026076845f2b6af6bc13b0bd5ebb401137aa31b270eeeb676230e7649",
++            "usage": {
++              "cpuSeconds": 0.0347,
++              "peakRssBytes": 71675904,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS"
++          },
++          {
++            "id": "control",
++            "role": "positive",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.041,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#control(int)",
++              "--classes",
++              "/tmp/tmpx8gq3j5r/pins/parent/classes",
++              "--classpath",
++              "/tmp/tmpx8gq3j5r/jars/parent/spring-boot-4.0.10-SNAPSHOT.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-context/7.0.10/spring-context-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-test/7.0.10/spring-test-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-web/7.0.10/spring-web-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-aop/7.0.10/spring-aop-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-beans/7.0.10/spring-beans-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-expression/7.0.10/spring-expression-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-core/7.0.10/spring-core-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-classic/1.5.38/logback-classic-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/projectreactor/reactor-core/3.8.8/reactor-core-3.8.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/servlet/jakarta.servlet-api/6.1.0/jakarta.servlet-api-6.1.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/groovy/groovy/5.0.8/groovy-5.0.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-core/2.25.5/log4j-core-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-jul/2.25.5/log4j-jul-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-api/2.25.5/log4j-api-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/crac/crac/1.5.0/crac-1.5.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-reflect/2.2.21/kotlin-reflect-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-stdlib/2.2.21/kotlin-stdlib-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/jul-to-slf4j/2.0.20/jul-to-slf4j-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-databind/3.1.7/jackson-databind-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/annotations/13.0/annotations-13.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/commons-logging/commons-logging/1.3.6/commons-logging-1.3.6.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-observation/1.16.8/micrometer-observation-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-commons/1.16.8/micrometer-commons-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-core/1.5.38/logback-core-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "r == -999",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "control.json",
++            "sha256": "1f54433e0d5facd11ad869e0b5c7e33534cb794fa7198c91ba317c3595319be1",
++            "usage": {
++              "cpuSeconds": 0.0311,
++              "peakRssBytes": 71675904,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS"
++          },
++          {
++            "id": "wrong",
++            "role": "negative",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.041,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#wrong(int)",
++              "--classes",
++              "/tmp/tmpx8gq3j5r/pins/parent/classes",
++              "--classpath",
++              "/tmp/tmpx8gq3j5r/jars/parent/spring-boot-4.0.10-SNAPSHOT.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-context/7.0.10/spring-context-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-test/7.0.10/spring-test-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-web/7.0.10/spring-web-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-aop/7.0.10/spring-aop-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-beans/7.0.10/spring-beans-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-expression/7.0.10/spring-expression-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-core/7.0.10/spring-core-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-classic/1.5.38/logback-classic-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/projectreactor/reactor-core/3.8.8/reactor-core-3.8.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/servlet/jakarta.servlet-api/6.1.0/jakarta.servlet-api-6.1.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/groovy/groovy/5.0.8/groovy-5.0.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-core/2.25.5/log4j-core-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-jul/2.25.5/log4j-jul-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-api/2.25.5/log4j-api-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/crac/crac/1.5.0/crac-1.5.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-reflect/2.2.21/kotlin-reflect-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-stdlib/2.2.21/kotlin-stdlib-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/jul-to-slf4j/2.0.20/jul-to-slf4j-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-databind/3.1.7/jackson-databind-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/annotations/13.0/annotations-13.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/commons-logging/commons-logging/1.3.6/commons-logging-1.3.6.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-observation/1.16.8/micrometer-observation-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-commons/1.16.8/micrometer-commons-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-core/1.5.38/logback-core-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "r == -999",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "wrong.json",
++            "sha256": "e778f14009b42c54bec7a81f1920e96858257ea22136b924d6b560449e9c4fde",
++            "usage": {
++              "cpuSeconds": 0.0371,
++              "peakRssBytes": 71675904,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.springframework.boot.convert.DurationStyle.<init>:78). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++          }
++        ],
++        "flags": [],
++        "predicateClasses": {
++          "Study.class": "af9e77d49d147ed4c2d0481299df78f1e906dbcafbba3c30d927f059b2e4569e"
++        },
++        "replayClasses": {
++          "Edges.class": "55168217af9f6ec8dbfeb4aff6b64d3aca691a325934201ce15c0fb3242856b3",
++          "HistoryReadback.class": "bf648ed562fdb292833e0675649231331947a38212e34fef599896c630e4013a",
++          "PublicCaller.class": "7ade8500b8fba2234d32b7d5e90bf74da7b8ce7c51c6815ad5f7e421bd42cd75",
++          "Readback.class": "733281518d6dff40b08791016bd1763c8d66c21ea759423921c944cfe9d0010b",
++          "Replay.class": "4732175f65a7c515435a9785fe545ce5c17a620abb4b91540c304f8fb62f1043"
++        },
++        "points": [
++          {
++            "id": "S12.1",
++            "args": [
++              "max"
++            ],
++            "expected": {
++              "return": "print threw java.lang.ArithmeticException cause=null"
++            },
++            "actual": {
++              "return": "print threw java.lang.ArithmeticException cause=null"
++            },
++            "match": true
++          },
++          {
++            "id": "S12.2",
++            "args": [
++              "min"
++            ],
++            "expected": {
++              "return": "print threw java.lang.ArithmeticException cause=null"
++            },
++            "actual": {
++              "return": "print threw java.lang.ArithmeticException cause=null"
++            },
++            "match": true
++          },
++          {
++            "id": "S12.3",
++            "args": [
++              "fraction"
++            ],
++            "expected": {
++              "return": "-1us"
++            },
++            "actual": {
++              "return": "-1us"
++            },
++            "match": true
++          },
++          {
++            "id": "S12.4",
++            "args": [
++              "bucket"
++            ],
++            "expected": {
++              "return": "+999ns print threw java.lang.ArithmeticException cause=null / +1000ns print threw java.lang.ArithmeticException cause=null"
++            },
++            "actual": {
++              "return": "+999ns print threw java.lang.ArithmeticException cause=null / +1000ns print threw java.lang.ArithmeticException cause=null"
++            },
++            "match": true
++          },
++          {
++            "id": "S12.5",
++            "args": [
++              "negative"
++            ],
++            "expected": {
++              "return": "-999ns print threw java.lang.ArithmeticException cause=null / -1000ns print threw java.lang.ArithmeticException cause=null"
++            },
++            "actual": {
++              "return": "-999ns print threw java.lang.ArithmeticException cause=null / -1000ns print threw java.lang.ArithmeticException cause=null"
++            },
++            "match": true
++          },
++          {
++            "id": "control",
++            "args": [
++              -999
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "wrong",
++            "args": [
++              -999
++            ],
++            "expected": {
++              "return": "false"
++            },
++            "actual": {
++              "return": "false"
++            },
++            "match": true
++          }
++        ],
++        "boundaries": [
++          {
++            "id": "print",
++            "args": [
++              -9223372036854775808,
++              -999
++            ],
++            "expected": {
++              "return": "false"
++            },
++            "actual": {
++              "return": "false"
++            },
++            "match": true
++          },
++          {
++            "id": "print",
++            "args": [
++              9223372036854775807,
++              999
++            ],
++            "expected": {
++              "return": "false"
++            },
++            "actual": {
++              "return": "false"
++            },
++            "match": true
++          },
++          {
++            "id": "print",
++            "args": [
++              0,
++              -999
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "print",
++            "args": [
++              -9223372036854775808,
++              -1000
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "print",
++            "args": [
++              9223372036854775807,
++              1000
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "parse",
++            "args": [
++              -9223372036854775808,
++              -999
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "parse",
++            "args": [
++              9223372036854775807,
++              999
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "parse",
++            "args": [
++              0,
++              -999
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "parse",
++            "args": [
++              -9223372036854775808,
++              -1000
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "parse",
++            "args": [
++              9223372036854775807,
++              1000
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          }
++        ],
++        "pointSeconds": 0.9937
++      },
++      "fix": {
++        "classpath": [
++          {
++            "file": "spring-boot-4.0.10-SNAPSHOT.jar",
++            "sha256": "4a243a81dedea1ab61159131182eb7297a6da1aee772d8d84dbc0ec02de4aa90"
++          },
++          {
++            "file": "spring-context-7.0.10.jar",
++            "sha256": "f0065166b6a5101a871ab8702d6c4011cf39faed370a64e7ef14a3ad2bf2a99a"
++          },
++          {
++            "file": "spring-test-7.0.10.jar",
++            "sha256": "73c18292b63e814c415c1c470fcc47be1e21442b80ee31a0bcd949e53d0c49bd"
++          },
++          {
++            "file": "spring-web-7.0.10.jar",
++            "sha256": "76ddb03d236547f6852def8cb303e1cf2cd2c1954dec5bf2abd87d11b89dfee7"
++          },
++          {
++            "file": "spring-aop-7.0.10.jar",
++            "sha256": "babf50a645f4f788e1267078cf891e472f657cabf65518055cf5214220574e3f"
++          },
++          {
++            "file": "spring-beans-7.0.10.jar",
++            "sha256": "bd67c6fc887afa30cbcb489ff4f82bf19f818e79ab1cf1bef98dff8a289108ec"
++          },
++          {
++            "file": "spring-expression-7.0.10.jar",
++            "sha256": "12067b66548f7613fa8938ca6051a6d1dd8c397bf478e0bb1adb9936358ec81d"
++          },
++          {
++            "file": "spring-core-7.0.10.jar",
++            "sha256": "a236f31a7c07e3a1a8e7839ec5c0d47b5cc75709132db50416d5dad320341f12"
++          },
++          {
++            "file": "logback-classic-1.5.38.jar",
++            "sha256": "afb439c61fa287c9e1925523b13baab03617e724406a389d48b61c2c3e46b700"
++          },
++          {
++            "file": "gson-2.13.2.jar",
++            "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
++          },
++          {
++            "file": "reactor-core-3.8.8.jar",
++            "sha256": "0a4987b728de02b097ca4707493b12771a3b126013c7e25353be32383ede8f12"
++          },
++          {
++            "file": "jakarta.servlet-api-6.1.0.jar",
++            "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
++          },
++          {
++            "file": "jakarta.validation-api-3.1.1.jar",
++            "sha256": "63ce00156388c365f3ac1be71fcfaf114682fc0c452020b5df6e7ec236e142ab"
++          },
++          {
++            "file": "groovy-5.0.8.jar",
++            "sha256": "942993eee2a6a8f5fcbc1bc76c1ab18d179d598c9b29c8fc96a0138b162e0fa8"
++          },
++          {
++            "file": "log4j-core-2.25.5.jar",
++            "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072"
++          },
++          {
++            "file": "log4j-jul-2.25.5.jar",
++            "sha256": "23c0b34c3c31811bea7716a33137d1e9e8e228f9f8c240b69f30cdca9afe9a7a"
++          },
++          {
++            "file": "log4j-api-2.25.5.jar",
++            "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863"
++          },
++          {
++            "file": "crac-1.5.0.jar",
++            "sha256": "f4426e1641c8f0fa2f025a4cd7c40c285abaf265930e6717adfcaef03d034850"
++          },
++          {
++            "file": "kotlin-reflect-2.2.21.jar",
++            "sha256": "44380abf37d245ce5c0f294f43512d1c39a59642bfa463922c74e96877cf49f8"
++          },
++          {
++            "file": "kotlin-stdlib-2.2.21.jar",
++            "sha256": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
++          },
++          {
++            "file": "jul-to-slf4j-2.0.20.jar",
++            "sha256": "062249d0677a0e08039120a2292a8db064c69d04282bf562af2e54c53ff06976"
++          },
++          {
++            "file": "snakeyaml-2.5.jar",
++            "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++          },
++          {
++            "file": "jackson-core-3.1.7.jar",
++            "sha256": "7608c367fd8a92666d28711519599543c180298259963184ce04d2947a8f71e7"
++          },
++          {
++            "file": "jackson-databind-3.1.7.jar",
++            "sha256": "48c781de87e2016e1f0d973748a27130f11643e7ac080173f40e2d9669d84be3"
++          },
++          {
++            "file": "annotations-13.0.jar",
++            "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
++          },
++          {
++            "file": "commons-logging-1.3.6.jar",
++            "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
++          },
++          {
++            "file": "micrometer-observation-1.16.8.jar",
++            "sha256": "e9640e8a4c77fe458deada6db9b8e1c094e519ebc333a3d005c15eebb1be942c"
++          },
++          {
++            "file": "micrometer-commons-1.16.8.jar",
++            "sha256": "66ebb98b23ec65300b5b670f8ff49e1cc1400e71ebb7881390cd10bc6ed492ad"
++          },
++          {
++            "file": "jspecify-1.0.1.jar",
++            "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++          },
++          {
++            "file": "logback-core-1.5.38.jar",
++            "sha256": "a855a0fc97b1d06f4efb1c3bba5ebd0eb508d8b58e68e89e4bbc23a85135c883"
++          },
++          {
++            "file": "reactive-streams-1.0.4.jar",
++            "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++          },
++          {
++            "file": "slf4j-api-2.0.20.jar",
++            "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++          },
++          {
++            "file": "error_prone_annotations-2.41.0.jar",
++            "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
++          },
++          {
++            "file": "jackson-annotations-2.21.jar",
++            "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++          }
++        ],
++        "providers": {
++          "org.springframework.boot.convert.DurationStyle": [
++            0,
++            "8cc128fdb45e60ce1c26201f3c3e2ea148140720148cd257b5b6d7c95d9ca03c"
++          ],
++          "org.springframework.boot.convert.DurationStyle$Unit": [
++            0,
++            "3457e70a8d66ae7aa01b48e9c76cc3e9e079ac9ede83a28ad27098647ef31caa"
++          ]
++        },
++        "checks": [
++          {
++            "id": "print",
++            "role": "primary",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.041,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#print(long,int)",
++              "--classes",
++              "/tmp/tmpx8gq3j5r/pins/fix/classes",
++              "--classpath",
++              "/tmp/tmpx8gq3j5r/jars/fix/spring-boot-4.0.10-SNAPSHOT.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-context/7.0.10/spring-context-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-test/7.0.10/spring-test-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-web/7.0.10/spring-web-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-aop/7.0.10/spring-aop-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-beans/7.0.10/spring-beans-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-expression/7.0.10/spring-expression-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-core/7.0.10/spring-core-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-classic/1.5.38/logback-classic-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/projectreactor/reactor-core/3.8.8/reactor-core-3.8.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/servlet/jakarta.servlet-api/6.1.0/jakarta.servlet-api-6.1.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/groovy/groovy/5.0.8/groovy-5.0.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-core/2.25.5/log4j-core-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-jul/2.25.5/log4j-jul-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-api/2.25.5/log4j-api-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/crac/crac/1.5.0/crac-1.5.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-reflect/2.2.21/kotlin-reflect-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-stdlib/2.2.21/kotlin-stdlib-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/jul-to-slf4j/2.0.20/jul-to-slf4j-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-databind/3.1.7/jackson-databind-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/annotations/13.0/annotations-13.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/commons-logging/commons-logging/1.3.6/commons-logging-1.3.6.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-observation/1.16.8/micrometer-observation-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-commons/1.16.8/micrometer-commons-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-core/1.5.38/logback-core-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "r >= -1000 && r <= 1000",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "print.json",
++            "sha256": "3d2b0c8c4ff426acef8916ad40943bac044c0fae713133f98a7c44115e52e69d",
++            "usage": {
++              "cpuSeconds": 0.0334,
++              "peakRssBytes": 71675904,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS"
++          },
++          {
++            "id": "parse",
++            "role": "secondary",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.041,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#parse(long,int)",
++              "--classes",
++              "/tmp/tmpx8gq3j5r/pins/fix/classes",
++              "--classpath",
++              "/tmp/tmpx8gq3j5r/jars/fix/spring-boot-4.0.10-SNAPSHOT.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-context/7.0.10/spring-context-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-test/7.0.10/spring-test-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-web/7.0.10/spring-web-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-aop/7.0.10/spring-aop-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-beans/7.0.10/spring-beans-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-expression/7.0.10/spring-expression-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-core/7.0.10/spring-core-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-classic/1.5.38/logback-classic-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/projectreactor/reactor-core/3.8.8/reactor-core-3.8.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/servlet/jakarta.servlet-api/6.1.0/jakarta.servlet-api-6.1.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/groovy/groovy/5.0.8/groovy-5.0.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-core/2.25.5/log4j-core-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-jul/2.25.5/log4j-jul-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-api/2.25.5/log4j-api-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/crac/crac/1.5.0/crac-1.5.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-reflect/2.2.21/kotlin-reflect-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-stdlib/2.2.21/kotlin-stdlib-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/jul-to-slf4j/2.0.20/jul-to-slf4j-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-databind/3.1.7/jackson-databind-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/annotations/13.0/annotations-13.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/commons-logging/commons-logging/1.3.6/commons-logging-1.3.6.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-observation/1.16.8/micrometer-observation-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-commons/1.16.8/micrometer-commons-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-core/1.5.38/logback-core-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "r >= -1000 && r <= 1000",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "parse.json",
++            "sha256": "ed1e80b03bbdfd52cb15b99e5f1ce6b2aa119fae35c937434ce49cab53972d80",
++            "usage": {
++              "cpuSeconds": 0.0323,
++              "peakRssBytes": 71675904,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS"
++          },
++          {
++            "id": "control",
++            "role": "positive",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.041,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#control(int)",
++              "--classes",
++              "/tmp/tmpx8gq3j5r/pins/fix/classes",
++              "--classpath",
++              "/tmp/tmpx8gq3j5r/jars/fix/spring-boot-4.0.10-SNAPSHOT.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-context/7.0.10/spring-context-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-test/7.0.10/spring-test-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-web/7.0.10/spring-web-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-aop/7.0.10/spring-aop-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-beans/7.0.10/spring-beans-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-expression/7.0.10/spring-expression-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-core/7.0.10/spring-core-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-classic/1.5.38/logback-classic-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/projectreactor/reactor-core/3.8.8/reactor-core-3.8.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/servlet/jakarta.servlet-api/6.1.0/jakarta.servlet-api-6.1.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/groovy/groovy/5.0.8/groovy-5.0.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-core/2.25.5/log4j-core-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-jul/2.25.5/log4j-jul-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-api/2.25.5/log4j-api-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/crac/crac/1.5.0/crac-1.5.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-reflect/2.2.21/kotlin-reflect-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-stdlib/2.2.21/kotlin-stdlib-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/jul-to-slf4j/2.0.20/jul-to-slf4j-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-databind/3.1.7/jackson-databind-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/annotations/13.0/annotations-13.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/commons-logging/commons-logging/1.3.6/commons-logging-1.3.6.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-observation/1.16.8/micrometer-observation-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-commons/1.16.8/micrometer-commons-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-core/1.5.38/logback-core-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "r == -999",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "control.json",
++            "sha256": "8beb0399ba8b5bde69337d51145dbc62c742d1d3692f52967d4f3366020c01d1",
++            "usage": {
++              "cpuSeconds": 0.0364,
++              "peakRssBytes": 71675904,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "outside the fragment: reads static field java.time.temporal.ChronoUnit.MICROS"
++          },
++          {
++            "id": "wrong",
++            "role": "negative",
++            "status": "exited",
++            "exit": 1,
++            "seconds": 0.041,
++            "argv": [
++              "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c547288867c13e395b351e6b2923b36570cfc359/jvmcontract",
++              "prove",
++              "Study#wrong(int)",
++              "--classes",
++              "/tmp/tmpx8gq3j5r/pins/fix/classes",
++              "--classpath",
++              "/tmp/tmpx8gq3j5r/jars/fix/spring-boot-4.0.10-SNAPSHOT.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-context/7.0.10/spring-context-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-test/7.0.10/spring-test-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-web/7.0.10/spring-web-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-aop/7.0.10/spring-aop-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-beans/7.0.10/spring-beans-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-expression/7.0.10/spring-expression-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/springframework/spring-core/7.0.10/spring-core-7.0.10.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-classic/1.5.38/logback-classic-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/projectreactor/reactor-core/3.8.8/reactor-core-3.8.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/servlet/jakarta.servlet-api/6.1.0/jakarta.servlet-api-6.1.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/jakarta/validation/jakarta.validation-api/3.1.1/jakarta.validation-api-3.1.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/groovy/groovy/5.0.8/groovy-5.0.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-core/2.25.5/log4j-core-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-jul/2.25.5/log4j-jul-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/apache/logging/log4j/log4j-api/2.25.5/log4j-api-2.25.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/crac/crac/1.5.0/crac-1.5.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-reflect/2.2.21/kotlin-reflect-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/kotlin/kotlin-stdlib/2.2.21/kotlin-stdlib-2.2.21.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/jul-to-slf4j/2.0.20/jul-to-slf4j-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-core/3.1.7/jackson-core-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/tools/jackson/core/jackson-databind/3.1.7/jackson-databind-3.1.7.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jetbrains/annotations/13.0/annotations-13.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/commons-logging/commons-logging/1.3.6/commons-logging-1.3.6.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-observation/1.16.8/micrometer-observation-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/io/micrometer/micrometer-commons/1.16.8/micrometer-commons-1.16.8.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/ch/qos/logback/logback-core/1.5.38/logback-core-1.5.38.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.jar:/srv/in-the-loop/proof-data/work/20261215-100843-backlog-23-wave-b-s12-d05616de/20261215-100843-backlog-23-wave-b-s12-d05616de.001.ad3b5c/readiness/c13361ade4c079c3/m2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar",
++              "--engine",
++              "native",
++              "--gaps",
++              "strict",
++              "--assume",
++              "r == -999",
++              "--assert",
++              "result",
++              "--unwind",
++              "32",
++              "--max-array-length",
++              "96",
++              "--timeout",
++              "60",
++              "--json"
++            ],
++            "output": "wrong.json",
++            "sha256": "571e3dbca2bde60c763f5da462802f98dd6903f7bad7f1f9da7fd9ed481ff618",
++            "usage": {
++              "cpuSeconds": 0.0332,
++              "peakRssBytes": 71675904,
++              "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
++            },
++            "facts": {
++              "version": 1,
++              "verdict": "unverifiable",
++              "complete": false,
++              "vacuity": null,
++              "proof": null,
++              "fresh": true,
++              "reproduced": null,
++              "replayedBy": null,
++              "assumedGaps": [],
++              "contractGaps": []
++            },
++            "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.regex.Pattern.compile(Ljava/lang/String;)Ljava/util/regex/Pattern;@jdk-25.0.5 (java.util.regex.Pattern.compile(java.lang.String) at org.springframework.boot.convert.DurationStyle.<init>:78). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++          }
++        ],
++        "flags": [],
++        "predicateClasses": {
++          "Study.class": "af9e77d49d147ed4c2d0481299df78f1e906dbcafbba3c30d927f059b2e4569e"
++        },
++        "replayClasses": {
++          "Edges.class": "55168217af9f6ec8dbfeb4aff6b64d3aca691a325934201ce15c0fb3242856b3",
++          "HistoryReadback.class": "bf648ed562fdb292833e0675649231331947a38212e34fef599896c630e4013a",
++          "PublicCaller.class": "7ade8500b8fba2234d32b7d5e90bf74da7b8ce7c51c6815ad5f7e421bd42cd75",
++          "Readback.class": "733281518d6dff40b08791016bd1763c8d66c21ea759423921c944cfe9d0010b",
++          "Replay.class": "4732175f65a7c515435a9785fe545ce5c17a620abb4b91540c304f8fb62f1043"
++        },
++        "points": [
++          {
++            "id": "S12.1",
++            "args": [
++              "max"
++            ],
++            "expected": {
++              "return": "9223372036854775807us"
++            },
++            "actual": {
++              "return": "9223372036854775807us"
++            },
++            "match": true
++          },
++          {
++            "id": "S12.2",
++            "args": [
++              "min"
++            ],
++            "expected": {
++              "return": "-9223372036854775808us"
++            },
++            "actual": {
++              "return": "-9223372036854775808us"
++            },
++            "match": true
++          },
++          {
++            "id": "S12.3",
++            "args": [
++              "fraction"
++            ],
++            "expected": {
++              "return": "-1us"
++            },
++            "actual": {
++              "return": "-1us"
++            },
++            "match": true
++          },
++          {
++            "id": "S12.4",
++            "args": [
++              "bucket"
++            ],
++            "expected": {
++              "return": "+999ns 9223372036854775807us parsedAsEndpoint=true / +1000ns print threw java.lang.ArithmeticException cause=null"
++            },
++            "actual": {
++              "return": "+999ns 9223372036854775807us parsedAsEndpoint=true / +1000ns print threw java.lang.ArithmeticException cause=null"
++            },
++            "match": true
++          },
++          {
++            "id": "S12.5",
++            "args": [
++              "negative"
++            ],
++            "expected": {
++              "return": "-999ns -9223372036854775808us parsedAsEndpoint=true / -1000ns print threw java.lang.ArithmeticException cause=null"
++            },
++            "actual": {
++              "return": "-999ns -9223372036854775808us parsedAsEndpoint=true / -1000ns print threw java.lang.ArithmeticException cause=null"
++            },
++            "match": true
++          },
++          {
++            "id": "control",
++            "args": [
++              -999
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "wrong",
++            "args": [
++              -999
++            ],
++            "expected": {
++              "return": "false"
++            },
++            "actual": {
++              "return": "false"
++            },
++            "match": true
++          }
++        ],
++        "boundaries": [
++          {
++            "id": "print",
++            "args": [
++              -9223372036854775808,
++              -999
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "print",
++            "args": [
++              9223372036854775807,
++              999
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "print",
++            "args": [
++              0,
++              -999
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "print",
++            "args": [
++              -9223372036854775808,
++              -1000
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "print",
++            "args": [
++              9223372036854775807,
++              1000
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "parse",
++            "args": [
++              -9223372036854775808,
++              -999
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "parse",
++            "args": [
++              9223372036854775807,
++              999
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "parse",
++            "args": [
++              0,
++              -999
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "parse",
++            "args": [
++              -9223372036854775808,
++              -1000
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          },
++          {
++            "id": "parse",
++            "args": [
++              9223372036854775807,
++              1000
++            ],
++            "expected": {
++              "return": "true"
++            },
++            "actual": {
++              "return": "true"
++            },
++            "match": true
++          }
++        ],
++        "pointSeconds": 1.2061
++      }
++    }
++  },
++  "guardReader": "32c5be4fbcfdfafa5c66b6bcd683f107afe0a046d47d44c488ca80a889985fb7",
++  "product": "f6788a4e8a33e473641d2745d44a9d5da9d01d1fd391fe48f6d89c716d402a4e",
++  "jdk": {
++    "name": "25.0.5.0+8-tem",
++    "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
++  },
++  "roles": {
++    "eligible": [
++      "S12.1",
++      "S12.2",
++      "S12.3",
++      "S12.4",
++      "S12.5"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "c13361ade4c079c3515623536771b4d6812cd9b3515a6476883536df972ab494",
++        "jobReceiptSha256": "0da835e32a588c68e5465655a37525f43204350174c0b749fee1864e439342f6",
++        "revisions": {
++          "parent": "7c1bef5e4d7d74642eca5defe24beec37f57810f",
++          "fix": "9ef5b48b9a077778763fc95224136c3aec843144"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "c13361ade4c079c3515623536771b4d6812cd9b3515a6476883536df972ab494",
++        "jobReceiptSha256": "0da835e32a588c68e5465655a37525f43204350174c0b749fee1864e439342f6",
++        "revisions": {
++          "parent": "7c1bef5e4d7d74642eca5defe24beec37f57810f",
++          "fix": "9ef5b48b9a077778763fc95224136c3aec843144"
++        }
++      },
++      "checker": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "c13361ade4c079c3515623536771b4d6812cd9b3515a6476883536df972ab494",
++        "jobReceiptSha256": "0da835e32a588c68e5465655a37525f43204350174c0b749fee1864e439342f6",
++        "revisions": {
++          "parent": "7c1bef5e4d7d74642eca5defe24beec37f57810f",
++          "fix": "9ef5b48b9a077778763fc95224136c3aec843144"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "buildChanges": []
++}
