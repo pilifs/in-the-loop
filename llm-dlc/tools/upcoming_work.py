@@ -240,13 +240,14 @@ def queue_rows(root, data, jobs, now):
                 # originating there retain its immutable generation.
                 if phase == "setup" and run_id == preparation.get("run"):
                     owners[run_id]["preparationGeneration"] = generation(preparation.get("generation"))
+        if preparation.get("state") in early_setup.OPEN and name(preparation.get("run")):
+            owners.setdefault(preparation["run"], dict(
+                brief=key, generation=tracking, preparationGeneration=generation(preparation.get("generation")),
+                family=family, phase="setup"))
         run_id, status = queue.due_run(root, data, entry)
         if not run_id and preparation.get("state") in early_setup.BUSY:
             run_id = preparation.get("run")
             status = queue.run_state(root, run_id) if run_id else "none"
-            prep_gen = generation(preparation.get("generation"))
-            if name(run_id):
-                owners[run_id] = dict(brief=key, generation=tracking, preparationGeneration=prep_gen, family=family, phase="setup")
         run = run_record.Run(root, run_id) if run_id else None
         record = run.read() if run else {}
         leg = len(record.get("legs") or []) if record else None
@@ -428,7 +429,7 @@ def job_rows(root, view, now, owners, runs, service):
         batch_row = name(job["batch"].get("row")) if isinstance(job.get("batch"), dict) else None
         member, prep_gen = _one(labels, "proof-generation"), _one(labels, "early-setup")
         owner = owners.get(producer, {})
-        expected = owner.get("scopeGeneration") or owner.get("generation")
+        expected = owner["scopeGeneration"] if owner.get("scopeGeneration") is not None else owner.get("generation")
         stale = bool(owner and ((member and member != str(expected)) or
                                (prep_gen and prep_gen != owner.get("preparationGeneration"))))
         if stale:

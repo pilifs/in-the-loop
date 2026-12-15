@@ -668,6 +668,58 @@ class KeeperDecisions(unittest.TestCase):
             self.assertEqual(sum(bool(r.result().get("collected")) for r in (first, second)), 1)
             take.assert_called_once()
 
+    def test_delegated_collection_keeps_dependents_and_siblings_visible(self):
+        from datetime import datetime, timezone
+
+        now = datetime.now(timezone.utc).isoformat()
+        self.run.update(loop={"ended": True})
+        self.row.update(state="finished", result={"status": "passed", "finishedAt": now})
+        sibling = {"id": "sibling", "state": "running", "labels": dict(self.row["labels"])}
+        other = {"id": "other", "state": "finished", "purpose": "resolve", "result": {"status": "passed", "finishedAt": now}}
+        self.status["jobs"] = [self.row, sibling, other]
+        rows = {j["id"]: j for j in self.status["jobs"]}
+        plan = queue_keeping.proposals(self.root, self.status)[0]
+        # An active sibling prevents false closing_phase even with an out-of-scope urgent finish.
+        self.assertIsNone(queue_keeping.delegated(self.root, plan, rows, self.status))
+        # A waiting dependent on the authorized finished job makes it immediately collectible.
+        sibling.update(state="waiting", needs=[{"job": "one"}])
+        scoped = queue_keeping.delegated(self.root, plan, rows, self.status)
+        self.assertEqual(scoped["jobs"], ["one"])
+
+    def test_pre_submission_pending_clears_and_collection_error_keeps_mail(self):
+        state = keeper_receipts.read(self.root)
+        state["pending"]["collect"] = {"action": "collect", "key": "old", "jobs": ["one"], "owners": ["boot"],
+                                       "owner": "the maintenance service", "observedAt": 1.0}
+        keeper_receipts.save(self.root, state)
+        self.row.update(state="finished", purpose="resolve")
+        self.status["jobs"] = [self.row, {"id": "other", "state": "finished", "purpose": "resolve"}]
+        with mock.patch.object(queue_keeping, "commit_collection", return_value=({}, ["one"], None)) as take:
+            out = self.serve()
+            self.assertEqual(out["collected"], ["one"])
+            take.assert_called_once()
+        self.assertFalse(queue_keeping.keeper_pending(self.root))
+        # A pre-submission crash marker with no active plan clears instead of sticking forever.
+        state = keeper_receipts.read(self.root)
+        state["pending"]["collect"] = {"action": "collect", "key": "old", "jobs": ["one"], "owners": ["boot"],
+                                       "owner": "the maintenance service", "observedAt": 1.0}
+        keeper_receipts.save(self.root, state)
+        self.status["jobs"] = []
+        self.serve()
+        self.assertFalse(queue_keeping.keeper_pending(self.root))
+        # A collection error must not discard previously queued service mail for the run.
+        state = keeper_receipts.read(self.root)
+        state["mail"]["boot"] = {"earlier": "batch"}
+        keeper_receipts.save(self.root, state)
+        self.status["jobs"] = [self.row]
+        with (mock.patch.object(queue_keeping, "commit_collection", side_effect=queue_keeping.Problem("dirty index")),
+              self.assertRaisesRegex(queue_keeping.Problem, "dirty index")):
+            queue_keeping.collect(self.run)
+        self.assertEqual(keeper_receipts.read(self.root)["mail"].get("boot"), {"earlier": "batch"})
+        self.status["jobs"] = []
+        delivered = queue_keeping.collect(self.run)
+        self.assertEqual([r["id"] for r in delivered["collected"]], ["earlier"])
+        self.assertNotIn("boot", keeper_receipts.read(self.root)["mail"])
+
 
 if __name__ == "__main__":
     unittest.main()

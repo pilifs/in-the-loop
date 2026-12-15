@@ -575,8 +575,8 @@ def _owner_allowed(root, plan, run, service, rows):
                     return False
             records[name] = record
         for job in plan["jobs"]:
-            row = rows[job]
-            record = records.get(_identity(row)[0])
+            row = rows.get(job)
+            record = row and records.get(_identity(row)[0])
             if not record:
                 return False
             labels = row.get("labels") or {}
@@ -605,11 +605,14 @@ def delegated(root, plan, rows, status):
         scoped["requests"] = hashlib.sha256(json.dumps(asks, sort_keys=True).encode()).hexdigest()
         return scoped
     if action == "collect":
-        # An out-of-scope urgent finish cannot pull ordinary successes forward.
-        selected = {**status, "jobs": [row for row in rows.values() if row["id"] in allowed]}
+        # An out-of-scope urgent finish cannot pull ordinary successes forward,
+        # while waiting dependents and active sibling jobs stay visible.
+        spool = Path((status.get("snapshot") or {}).get("stateDir") or root / "verification/.state")
+        staged = any(p.parent.parent.name in allowed for p in (spool / "assembly-staging").glob("*/*/result.json"))
+        selected = {**status, "jobs": [row for row in rows.values() if not _local_finish(row) or row["id"] in allowed]}
         for field in ("stagedForRelease", "collectedNotCommitted"):
             selected[field] = sorted(allowed.intersection(status.get(field) or []))
-        if batch_settling(selected) and not closing_phase(root, selected["jobs"]):
+        if not staged and batch_settling(selected) and not closing_phase(root, selected["jobs"]):
             return None
     return _proposal(action, rows, allowed)
 
@@ -712,7 +715,7 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
     with writer(root):
         locked = time.monotonic()
         state = keeper_receipts.read(root)
-        if active or state["pending"]:
+        if not status or active or state["pending"]:
             status = queue(root)
         if not status:
             plan = _proposal("view", {}, [])
@@ -749,17 +752,21 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
                 plans = {p["action"]: p for p in proposals(root, status, automatic=automatic)}
                 refresh = False
             plan = plans.get(action)
-            if pending := state["pending"].get(action):
+            pending = state["pending"].get(action)
+            reconciling = bool(pending and (pending.get("submission") or pending.get("spawning")))
+            if reconciling:
                 # Reconcile before taking a new selection. Never authorize a
                 # new effect using an abandoned owner's plan.
-                if pending.get("submission") or pending.get("spawning"):
-                    plan = {k: pending[k] for k in ("action", "key", "jobs", "owners", "keys", "requests") if k in pending}
+                plan = {k: pending[k] for k in ("action", "key", "jobs", "owners", "keys", "requests") if k in pending}
+            elif pending and not plan:
+                state["pending"].pop(action, None)
+                keeper_receipts.save(root, state)
             if not plan:
                 if action == "resolve" and not status.get("drain"):
                     keeper_receipts.observe(root, state, action, [], audience=False)
                 continue
 
-            if service and not pending:
+            if service and not reconciling:
                 scoped = delegated(root, plan, rows, status)
                 if scoped != plan:
                     excluded = set(plan["jobs"]) - set(scoped["jobs"] if scoped else ())
@@ -786,7 +793,8 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
             keeper_receipts.save(root, state)
             report["outcomes"].extend(outcomes)
             report.update(done)
-        if run and "collect" in actions and (mail := state["mail"].pop(run.name, {})):
+        if (run and "collect" in actions and not report.get("collectionError") and not report.get("queueError")
+                and (mail := state["mail"].pop(run.name, {}))):
             report["collected"] = sorted(set(report.get("collected", [])) | set(mail))
             keeper_receipts.save(root, state)
     return report

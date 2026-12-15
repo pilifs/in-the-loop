@@ -20,8 +20,6 @@ import writer_ledger
 import writer_upcoming as upcoming
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 
@@ -103,6 +101,14 @@ class Projection(unittest.TestCase):
             observed = work.job_rows(root, {"jobs": [receipt]}, 0, owners, runs, {})[0][0]
             self.assertEqual((observed["group"], observed["run"], observed["brief"], observed["batch"],
                               observed["batchRow"]), ("settled", "prep", "sample", "first", "package"))
+            ready = queue_state.new_entry("prepared")
+            ready["preparation"] = {"state": "ready", "run": "prep-ready", "generation": "ready-gen"}
+            _, _, ready_owners, ready_runs = work.queue_rows(root, {"entries": [ready], "defaults": {}}, view, 0)
+            ready_job = {"id": "ready-job", "state": "collected", "result": {"status": "passed"},
+                         "submitted": {"run": "single-prep-ready"}, "labels": {"early-setup": ["ready-gen"]}}
+            observed_ready = work.job_rows(root, {"jobs": [ready_job]}, 0, ready_owners, ready_runs, {})[0][0]
+            self.assertEqual((observed_ready["group"], observed_ready["brief"], observed_ready["phase"]),
+                             ("settled", "prepared", "setup"))
             run.update(legs=[{}, {}])
             self.assertEqual(observe()["state"], "unknown")
 

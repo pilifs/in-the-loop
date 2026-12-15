@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-15T16:15:55Z",
-  "duration_seconds": 228814,
+  "ended": "2026-12-15T18:58:49Z",
+  "duration_seconds": 238588,
   "stats": {
-    "turns": 19,
-    "api_calls": 566,
-    "tool_calls": 932,
-    "tool_errors": 41,
+    "turns": 21,
+    "api_calls": 615,
+    "tool_calls": 1010,
+    "tool_errors": 42,
     "compactions": 5,
     "peak_context_tokens": 510136,
     "usage": {
-      "input_tokens": 5972337,
-      "output_tokens": 537999,
-      "cache_read_input_tokens": 149868552,
+      "input_tokens": 6406781,
+      "output_tokens": 600026,
+      "cache_read_input_tokens": 162374789,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 413,
-    "Read": 367,
-    "manage_task": 108,
-    "Edit": 43,
+    "Bash": 442,
+    "Read": 401,
+    "manage_task": 119,
+    "Edit": 47,
     "Write": 1
   },
   "files_touched": [
@@ -60,12 +60,16 @@
     "llm-dlc/tools/batch_rollout.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/queue_history.py",
+    "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/queue_state.py",
     "llm-dlc/tools/test_brief_batch.py",
+    "llm-dlc/tools/test_queue_keeping.py",
     "llm-dlc/tools/test_stripe_application.py",
     "llm-dlc/tools/test_writer_gates.py",
     "llm-dlc/tools/test_writer_merges.py",
     "llm-dlc/tools/test_writer_staging.py",
+    "llm-dlc/tools/test_writer_upcoming.py",
+    "llm-dlc/tools/upcoming_work.py",
     "llm-dlc/tools/writer_runs.py",
     "llm-dlc/tools/writer_workspace.py",
     "verification/experiments/merged-pr-effort/calibration.py",
@@ -149,24 +153,24 @@
     {
       "index": 5,
       "started": "2026-12-15T16:13:09Z",
-      "ended": "2026-12-15T16:15:55Z",
-      "turns": 0,
-      "api_calls": 16,
+      "ended": "2026-12-15T18:58:49Z",
+      "turns": 2,
+      "api_calls": 65,
       "usage": {
-        "input_tokens": 84221,
-        "output_tokens": 9997,
-        "cache_read_input_tokens": 654939,
+        "input_tokens": 518665,
+        "output_tokens": 72024,
+        "cache_read_input_tokens": 13161176,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 73046
+      "peak_context_tokens": 375277
     }
   ],
   "log": {
-    "sha256": "f2441b8e0e2f140ec0cbdcfcb4d3701e7c7e5fb0471e3d41dbd54ab1c968acb1",
-    "bytes": 7140958,
-    "lines": 1606,
+    "sha256": "7311df176408ba3aab4fc3319fbd7bec4a1de4ecdc56b029b1bea6adaa6246d0",
+    "bytes": 7973984,
+    "lines": 1746,
     "gzip_bytes": null,
-    "cutId": "f876d1885e00d3bbcc6ccfea6bfa67d67f14897ca6e92426f216328908884ee0",
+    "cutId": "28faf1bd7a0c5675ae0fa42463906adacbe522da23e944604e9eef5276ec74f3",
     "generation": 1,
     "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
   },
@@ -315,6 +319,14 @@
       "summary": "Record pre-landing review notes for proof-backlog-stages-2-3",
       "body": "Audited commits 96e431841095..b1667b57ad1a (oqpsvnlr..xozsvpur, 20 commits, 322 files) against briefs/accepted/proof-backlog-stages-2-3.md and attached the pre-landing Review & Fixer Notes annotation via brief_records.py review-notes. No fixes were required; verified via backlog23_reopen.py, decoder/reopen_eof.py, jobs/setup.py check, project_plan.py check on all 10 new assessments, jobs/test_script_inventory.py, lib/tools/test_costs.py lint, retired.py check, and finding_numbers.py check.",
       "log_sha256": "f2441b8e0e2f140ec0cbdcfcb4d3701e7c7e5fb0471e3d41dbd54ab1c968acb1"
+    },
+    {
+      "change_id": "zvosxvxluwsvykxzpotqkqwuppuvnyss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden delegated keeper subsetting, recovery, mail, and open setup ownership",
+      "body": "Fix four pre-landing edge cases in maintenance-operations: (1) preserve non-local-finish jobs and assembly-staging checks in queue_keeping.delegated() so waiting dependents and active siblings of a stopped run are evaluated accurately when splitting out-of-scope finishes; (2) distinguish reconcilable submission/spawning pending markers from pre-submission crash markers in queue_keeping.keep(), re-read a pre-lock None view under the workspace lock, and guard rows.get() in _owner_allowed(); (3) keep service-collected mail in state['mail'] when collect(run) hits a collectionError or queueError; (4) retain brief/phase ownership in upcoming_work.queue_rows() for ready/blocked open preparations and handle falsy 0 scopeGeneration. Updated lib/tests/costs.json and added regression tests. Verified with 81 tests across test_queue_keeping, test_writer_{upcoming,maintenance,private,review,backlog,workflows,gates}, 52 tests across jobs/test_view and test_capture_store, rehearse_keeper.py, maintenance_replay.py, test_script_inventory.py, and test_costs.py lint.",
+      "log_sha256": "7311df176408ba3aab4fc3319fbd7bec4a1de4ecdc56b029b1bea6adaa6246d0"
     }
   ],
   "logs": {
@@ -444,6 +456,15 @@
       "lines": 1606,
       "gzip_bytes": null,
       "cutId": "f876d1885e00d3bbcc6ccfea6bfa67d67f14897ca6e92426f216328908884ee0",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "7311df176408ba3aab4fc3319fbd7bec4a1de4ecdc56b029b1bea6adaa6246d0": {
+      "url": null,
+      "bytes": 7973984,
+      "lines": 1746,
+      "gzip_bytes": null,
+      "cutId": "28faf1bd7a0c5675ae0fa42463906adacbe522da23e944604e9eef5276ec74f3",
       "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
       "generation": 1
     }
