@@ -3,7 +3,7 @@ from collections import Counter
 import json
 from pathlib import Path
 
-from . import bundle, control_source, controls, digest, encode, files, finite_calls
+from . import bundle, control_focus, control_source, controls, digest, encode, files, finite_calls
 
 SCHEMA = "factory-finite-cases/v1"
 
@@ -14,6 +14,7 @@ def arguments(p):
                    help="signed exchange matching the registered proposal")
     p.add_argument("--against", nargs=2, action="append", default=[], metavar=("FILE", "FINGERPRINT"),
                    help="retain first differences on this same proposal (repeatable)")
+    p.add_argument("--focus", type=Path, help="one-question proposal registered in all exchanges")
     p.add_argument("--allow", action="append", default=[], metavar="ROLE", help="original role declaration (repeatable)")
     p.add_argument("--out", type=Path, required=True, help="write a new private regression file")
 
@@ -22,7 +23,7 @@ def _decision(answer):
     return dict(verdict=answer["verdict"], sides=answer["sides"])
 
 
-def _select(rows, labels, expected, others):
+def _select(rows, labels, expected, others, target=None):
     """Select by observed behaviour. Always keep the intact call behind a failed omission."""
     keep, shapes = set(), set()
     differences = [{} for _ in others]
@@ -34,10 +35,10 @@ def _select(rows, labels, expected, others):
         if kind == "history":
             row = rows[detail]
             shape = (row["verdict"], row["control"] == row["id"], encode(goal))
-            if shape not in shapes:
+            if detail == target or shape not in shapes:
                 shapes.add(shape)
                 keep.add(group)
-        elif kind in ("branch", "simulation"):
+        elif kind in ("branch", "simulation", "probe"):
             keep.add(group)
         for other, found in zip(others, differences, strict=True):
             if kind not in found and (actual := _decision(other[pos])) != goal:
@@ -46,13 +47,15 @@ def _select(rows, labels, expected, others):
     return keep, differences
 
 
-def freeze(data, sha, allow, reference, against):
+def freeze(data, sha, allow, reference, against, focus=None):
     calls = {}
     # The signed choice selects the proposal. Reconstruct the same alternatives and declaration first.
     report = controls.compare(data, sha, set(), allow, calls=calls)
+    if focus is not None:
+        control_focus.focus(report, focus)
     rows = report["rows"]
     primaries = list(control_source._primary(data, rows))
-    inputs, labels = control_source._questions(data, rows, calls)
+    inputs, labels = control_focus.questions(data, report, calls)
     request = digest(inputs)
 
     def verify(pair):
@@ -68,9 +71,9 @@ def freeze(data, sha, allow, reference, against):
             raise ValueError("compare exchanges registered for the same control proposal")
         exchanges.append(meta)
         others.append(answers)
-    if control_source._score(report, primaries, ref, expected, labels):
+    if control_focus.score(report, primaries, ref, expected, labels):
         raise ValueError("the reference failed its registered proposal or an independent check")
-    keep, differences = _select(rows, labels, expected, others)
+    keep, differences = _select(rows, labels, expected, others, focus["target"] if focus else None)
     cases, group = [], -1
     groups = json.loads(inputs)
     for pos, (kind, detail) in enumerate(labels):
@@ -84,7 +87,9 @@ def freeze(data, sha, allow, reference, against):
         item = dict(group=group, call=pos, kind=kind, index=i, case=row["case"], id=row["id"],
                     reviewSha256=row["reviewSha256"], expected=_decision(expected[pos]),
                     inputs=finite_calls.inputs(groups[group]).decode("ascii"))
-        if kind == "simulation":
+        if kind == "probe":
+            item.update(kind="simulation", test="Failed control checks · " + (", ".join(detail["failed"]) or "none"))
+        elif kind == "simulation":
             item["test"] = detail["test"]
         else:
             origin = row if kind == "history" else detail
@@ -99,7 +104,7 @@ def freeze(data, sha, allow, reference, against):
                 adapterSha256=files.source_digest(finite_calls), require=choice["require"], allow=report["allow"],
                 reference=dict(identity(ref), comparisonSha256=choice["sha256"]),
                 against=[dict(identity(m), first=first) for m, first in zip(exchanges, differences, strict=True)],
-                totalCalls=len(labels), cases=cases)
+                totalCalls=len(labels), cases=cases, **(dict(focus=focus) if focus else {}))
 
 
 def run(args, offline):
@@ -108,7 +113,7 @@ def run(args, offline):
     sys.addaudithook(offline)
     bundle._hex(args.evidence[1])
     data, sha = files.read(*args.evidence)
-    case = freeze(data, sha, set(args.allow), args.reference, args.against)
+    case = freeze(data, sha, set(args.allow), args.reference, args.against, bundle.read(args.focus) if args.focus else None)
     pin = files.save(args.out, case)
     counts = Counter(r["kind"] for r in case["cases"])
     print(f"Kept {counts['history']} historical pairs with their omission checks, "

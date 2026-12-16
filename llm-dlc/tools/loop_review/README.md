@@ -10,6 +10,9 @@ python3 llm-dlc/tools/loop.py controls --html controls.html
 See why a control that still passed would reopen 25 decisions under a stricter policy.
 Trace an indirect change to its first failed check and copy a pinned command for the chosen alternative.
 
+[Reopen only the Tika detector](controls.md#reopen-one-question).
+A reviewer can save a question from the page, compare the narrowest rule that changes it and check the other decisions that must change with it.
+
 [Check a publisher edit](controls.md#check-an-edit-to-the-publisher) against those decisions, the two worker branches and simulated evidence loss.
 See the first disagreement, what it means for the PR and which other proposals the same edit would satisfy.
 

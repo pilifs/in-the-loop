@@ -13,7 +13,12 @@ def render(report, pin):
     style = STYLE + EXTRA
     policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; "
               f"style-src {integrity(style)}; script-src {integrity(SCRIPT)}")
-    payload = encode(dict(report, originalSha256=pin)).decode().replace("<", r"\u003c")
+    can_draft = False
+    if report.get("focus") and report.get("implementation"):
+        from . import control_focus, digest
+        can_draft = (report["evidenceSha256"] == control_focus.INVENTORY and
+                     report["implementation"]["sourceSha256"] == digest(control_focus.draft(report["focus"])))
+    payload = encode(dict(report, originalSha256=pin, localDraft=can_draft)).decode().replace("<", r"\u003c")
     return f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}">
@@ -34,10 +39,16 @@ def render(report, pin):
 <section id="implementation" hidden aria-label="Check the rule edit">
   <div class="line"><strong id="match" role="status"></strong><small id="registration"></small></div>
   <div id="checks" class="actions"></div>
+  <details id="probes" hidden></details>
   <details id="primary"><summary></summary><p></p><div></div></details>
+  <details id="patch" hidden><summary>Check the patch in a trusted checkout</summary>
+    <p>Verify the witness and comparison pins independently. The checkout regenerates the rule and test expectations from the recorded choice. This writes a patch for inspection.</p>
+    <code class="source"></code>
+  </details>
   <details id="source"><summary>Rule edit and local witness</summary></details>
   <details id="alternatives"><summary>Compare this edit with every proposal</summary></details>
 </section>
+<p id="preview" hidden></p>
 <div class="review">
 <details id="catalog"><summary>Find a question</summary>
   <input id="search" type="search" aria-label="Search questions, controls or PRs" autocomplete="off"
@@ -52,7 +63,7 @@ def render(report, pin):
   <p>Use a trusted reader with an independently obtained digest. Keep the evidence private.</p>
   <code class="source" id="command"></code>
   <p id="scope"></p>
-  <p>Select Follow dependencies to propagate a change through the named controls.
+  <p><span id="propagate">Select Follow dependencies to propagate a change through the named controls.</span>
   The records describe the original review. No JVM ran here and no policy was installed.</p>
   <div id="pins"></div>
 </details>
@@ -75,6 +86,12 @@ button,summary,label {overflow-wrap:anywhere}
 #guards label:has(:checked) b {color:#064e49}
 #guards span {display:block}
 #guards b {font-size:14px}
+#guards .fork {grid-column:1 / -1}
+.fork {background:#e6f2ef;border-radius:9px;padding:10px 12px;overflow-wrap:anywhere}
+.fork p {margin:3px 0 6px}
+#saveFocus {background:var(--teal);color:white}
+#preview button {margin-left:8px}
+#probes summary {color:var(--tone)}
 #totals button {padding:9px 14px}
 #totals span {font-size:13px}
 #result {margin:11px 0 14px;gap:8px;font-size:14px}
@@ -135,7 +152,7 @@ mark {background:#ffe3b0;color:#623b0d}
 SCRIPT = r"""
 "use strict";
 const el=id=>document.getElementById(id),num=n=>n.toLocaleString("en-US");
-const report=JSON.parse(el("report").textContent),{rows,choices,guards,allow,implementation:edit}=report;
+const report=JSON.parse(el("report").textContent),{rows,choices,guards,allow,focus:plan,implementation:edit}=report;
 const names={changed:"Changed",unexpected:"Unexpected",unknown:"Outside scope",preserved:"Preserved",all:"All"};
 const tone={changed:"intended",intended:"intended",unexpected:"unexpected",unknown:"unknown",preserved:"preserved",all:"unknown"};
 const project=q=>{
@@ -156,7 +173,7 @@ function pin(box,label,value){
   add(box,"code",value,"source");
 }
 const labels=new Map(guards.map(g=>[g.id,g.label]));
-const toggles=guards.map(g=>{
+const toggles=plan?[]:guards.map(g=>{
   const label=add(el("guards"),"label"),input=add(label,"input");
   input.type="checkbox";
   input.value=g.id;
@@ -180,14 +197,14 @@ const filters=Object.keys(names).map(key=>{
 const lookup=new Map(rows.map((q,i)=>[JSON.stringify([q.case,q.id]),i]));
 const terms=rows.map(q=>[project(q),q.case,q.role,q.id,q.statement,q.control,q.controlStatement,q.domain,q.gap]
   .join(" ").toLowerCase());
-let choice,states,filter,selected,results,offset,checks;
+let choice,required,states,filter,selected,results,offset,checks;
 const size=25;
 function source(){
   el("allow").prepend("Proposal · ");
   el("implementation").hidden=false;
   const box=el("source");
   add(box,"p","The local witness recorded answers from a candidate process. Worker imports are unsigned. "+
-    "Changing requirements compares the same answers with a different proposal. "+
+    (plan?"":"Changing requirements compares the same answers with a different proposal. ")+
     "The invariant checks remove evidence and require the edited rule to leave the question open.");
   if(edit.diff){
     const patch=add(box,"div",null,"patch");
@@ -201,6 +218,7 @@ function source(){
   for(const [name,sha] of [["Candidate source",edit.sourceSha256],["Candidate program",edit.programSha256],
     ["Inputs",edit.inputsSha256],["Answers",edit.answersSha256],["Local witness key",edit.witness],
     ["Witness journal",edit.journalSha256],["Comparison reader",edit.readerSha256]])pin(box,name+" SHA-256",sha);
+  if(plan){el("alternatives").hidden=true;return}
   const list=add(el("alternatives"),"div");
   for(const c of [...choices].sort((a,b)=>a.mismatches.length-b.mismatches.length)){
     const b=add(list,"button",c.require.map(k=>labels.get(k)).join(" + ")||"Original requirements");
@@ -211,10 +229,29 @@ function source(){
   }
 }
 function compare(){
-  const {branches,generated,invariants,violations}=edit;
+  const {branches,invariants,violations,probes=[]}=edit;
   const {mismatches,branchMismatches,simulated,primary}=choice;
   const n=rows.length-choice.unknown;
-  el("implementation").className=mismatches.length||branchMismatches.length||simulated.length||violations.length?"alert":"preserved";
+  const failed=probes.filter(p=>!p.ok);
+  el("implementation").className=mismatches.length||branchMismatches.length||simulated.length||
+    violations.length||failed.length?"alert":"preserved";
+  if(probes.length){
+    const box=el("probes");
+    box.hidden=false;
+    box.open=!!failed.length;
+    box.className=failed.length?"alert":"preserved";
+    box.replaceChildren();
+    add(box,"summary","Generated control checks · "+num(failed.length)+" of "+num(probes.length)+" differ");
+    add(box,"p","Each example varies which of the four direct checks the control fails.");
+    for(const p of failed)add(box,"p","Failed checks · "+(p.failed.map(id=>labels.get(id)).join(", ")||"none")+
+      " · expected "+p.expected+" · edit "+p.actual+(Object.keys(p.sides).length?" · unexpected side verdicts":""));
+  }
+  if(report.localDraft&&!choice.unexpected&&el("implementation").className==="preserved"){
+    el("patch").hidden=false;
+    el("patch").querySelector("code").textContent="python3 llm-dlc/tools/loop.py publisher --focus focus.json"+
+      " --evidence reviews.loop "+report.evidenceSha256+" --witness candidate.loop "+edit.witness+
+      " --expect "+choice.sha256+" --out publisher.patch";
+  }
   el("registration").textContent=choice===choices[edit.registered]?"Registered proposal":"Exploring another proposal";
   el("match").textContent="Rule edit · "+num(n-mismatches.length)+" of "+num(n)+" historical decisions match the proposal";
   for(const b of el("alternatives").querySelectorAll("button"))b.disabled=choice===choices[b.value];
@@ -231,7 +268,7 @@ function compare(){
   if(branches.length)check("Fresh decisions · "+branchMismatches.length+" of "+branches.length+" differ",
     [...branchMismatches.map(i=>branches[i].index),...branches.map(b=>b.index)],branchMismatches.length);
   else add(el("checks"),"span","No fresh decisions","tag unknown");
-  check("Simulated differences · "+num(simulated.length)+" of "+num(generated-invariants),
+  check("Simulated differences · "+num(simulated.length)+" of "+num(edit.simulations.length),
     [...simulated,...edit.simulations].map(s=>s.index),simulated.length);
   check("Invariant violations · "+num(violations.length)+" of "+num(invariants),violations.map(s=>s.index),violations.length);
   const panel=el("primary"),list=panel.querySelector("div");
@@ -247,9 +284,10 @@ function compare(){
 }
 function choose(candidate){
   choice=candidate;
-  for(const t of toggles)t.checked=choice.require.includes(t.value);
+  required=plan?.acceptAny??choice.require;
+  for(const t of toggles)t.checked=required.includes(t.value);
   states=rows.map((q,i)=>q.gap!=null?"unknown":Object.hasOwn(choice.reopened,i)?
-    (allow.includes(q.role)?"intended":"unexpected"):"preserved");
+    ((plan?i===plan.target:allow.includes(q.role))?"intended":"unexpected"):"preserved");
   for(const b of filters)b.firstChild.textContent=num(b.value==="all"?rows.length:choice[b.value]);
   el("impact").textContent=count(choice.assessments,"assessment")+" affected · "+num(choice.intended)+
     " intended · "+num(choice.unexpected)+" unexpected · "+num(choice.indirect)+" indirect · "+
@@ -260,23 +298,29 @@ function choose(candidate){
   const indirect=rows.findIndex((_,i)=>choice.reopened[i]?.length>1);
   el("indirect").hidden=indirect<0;
   el("indirect").onclick=()=>jump(indirect);
-  const requirements=choice.require.length?choice.require:["none"];
+  const requirements=required.length?required:["none"];
   el("command").textContent="python3 -I reader.pyz controls --evidence reviews.loop "+report.evidenceSha256+
-    requirements.map(name=>" --require "+name).join("")+
+    (plan?" --focus focus.json":requirements.map(name=>" --require "+name).join(""))+
     allow.map(role=>" --allow '"+role.replaceAll("'","'\\''")+"'").join("")+
     (edit?" --witness candidate.loop "+edit.witness:"")+" --expect "+choice.sha256;
   el("reset").hidden=choice===choices[report.selected];
   if(edit)compare();
   filter=choice.changed?"changed":"all";
   el("search").value="";
-  browse(choice.first);
+  browse(plan?.target??choice.first);
 }
 function browse(prefer){
   for(const b of filters)b.setAttribute("aria-pressed",b.value===filter);
   for(const b of checks?.keys()||[])b.setAttribute("aria-pressed",b===filter);
   const term=el("search").value.trim().toLowerCase();
-  const candidates=checks?.has(filter)?[...checks.get(filter)]:rows.map((_,i)=>i).filter(i=>filter==="all"||filter===states[i]||
-    filter==="changed"&&["intended","unexpected"].includes(states[i]));
+  const preview=el("preview");
+  preview.hidden=!filter.additional;
+  if(filter.additional){
+    preview.textContent="Other questions the fork would reopen. Status tags still show the current proposal.";
+    add(preview,"button","Back to "+filter.id+" →").onclick=()=>jump(filter.target);
+  }
+  const candidates=filter.additional??(checks?.has(filter)?[...checks.get(filter)]:rows.map((_,i)=>i).filter(i=>
+    filter==="all"||filter===states[i]||filter==="changed"&&["intended","unexpected"].includes(states[i])));
   results=candidates.filter(i=>terms[i].includes(term));
   selected=results.includes(prefer)?prefer:results[0];
   offset=Math.max(0,Math.floor(results.indexOf(selected)/size))*size;
@@ -338,10 +382,77 @@ function readings(box,sides,expected,highlight=false){
     }
   }
 }
+function fork(box,q){
+  if(!q.failures.length){
+    add(box,"p","This control passes all four direct checks. A stricter rule that accepts a control passing all four checks cannot reopen this question directly.");
+    return;
+  }
+  const additional=[];
+  if(!plan)rows.forEach((r,i)=>{
+    if(i!==selected&&!r.gap&&q.failures.every(id=>r.failures.includes(id)))additional.push(i);
+  });
+  const focus=plan??{schema:"factory-control-focus/v1",evidenceSha256:report.evidenceSha256,target:selected,
+    case:q.case,id:q.id,reviewSha256:q.reviewSha256,acceptAny:q.failures,additional};
+  const panel=add(box,"div",null,"fork");
+  add(panel,"b",(plan?"Focused rule · ":"Fork at ")+q.id+" · "+(focus.additional.length?
+    count(focus.additional.length,"other question")+" would reopen":"Only this question would reopen"));
+  const names=focus.acceptAny.map(id=>labels.get(id));
+  add(panel,"p","Keep a control if it passes "+(names.length>1?"at least one of these checks · ":"")+names.join(" or ")+
+    ".");
+  const compare=add(panel,"details");
+  add(compare,"summary","Why these checks?");
+  add(compare,"p","The target fails each check named above. Any control that fails those same checks must also reopen "+
+    "if the rule uses only the four direct checks and never rewards a failed check. This rule keeps every other decision.");
+  for(const id of focus.acceptAny){
+    const n=rows.filter(r=>!r.gap&&r.failures.includes(id)).length;
+    add(compare,"div",labels.get(id)+" alone · "+count(n,"reopening"));
+  }
+  if(names.length>1)add(compare,"b","Accept any one · "+count(focus.additional.length+1,"reopening"));
+  const actions=add(panel,"div",null,"actions");
+  const save=add(actions,"button","Save focus.json ↓");
+  save.id="saveFocus";
+  save.onclick=()=>{
+    const link=document.createElement("a");
+    link.download="focus.json";
+    const json=JSON.stringify(focus,Object.keys(focus).sort()).replace(/[\u007f-\uffff]/g,
+      c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"));
+    link.href=URL.createObjectURL(new Blob([json+"\n"],{type:"application/json"}));
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  if(plan){
+    const target=add(actions,"button","Open target →");
+    target.id="target";
+    target.onclick=()=>jump(plan.target);
+  }else{
+    const info=add(panel,"details");
+    info.className="review-command";
+    add(info,"summary","Review this fork in a trusted checkout");
+    add(info,"p","Run the generated rule locally and keep the signed answers. The proposal contains no program.");
+    add(info,"code","python3 llm-dlc/tools/loop.py controls --focus focus.json --evidence reviews.loop "+
+      report.evidenceSha256+" --record candidate.loop --html focused.html","source");
+  }
+  if(focus.additional.length){
+    const extras=add(actions,"button","Inspect other questions →");
+    extras.id="extras";
+    extras.onclick=()=>{
+      filter=plan?"unexpected":focus;
+      el("search").value="";
+      el("catalog").open=true;
+      browse();
+      el(plan?"catalog":"preview").scrollIntoView();
+    };
+  }
+}
 function cause(notice,q){
   const chain=choice.reopened[selected];
   if(!chain){
-    add(notice,"div",choice.require.length?"The selected checks preserve this verdict.":"The original control rule applies.");
+    if(plan){
+      const passed=plan.acceptAny.filter(id=>!q.failures.includes(id));
+      add(notice,"div","The control passes "+passed.map(id=>labels.get(id)).join(" and ")+". One passing check is enough.");
+      return;
+    }
+    add(notice,"div",required.length?"The selected checks preserve this verdict.":"The original control rule applies.");
     return;
   }
   const root=rows[chain.at(-1)];
@@ -354,7 +465,7 @@ function cause(notice,q){
       add(links,"button",rows[i].id).onclick=()=>jump(i);
     }
   }
-  const failed=root.failures.filter(id=>choice.require.includes(id));
+  const failed=root.failures.filter(id=>required.includes(id));
   add(notice,"div",root.id+" relies on “"+root.control+"”, which fails "+
     failed.map(id=>labels.get(id)).join(" · "));
 }
@@ -415,10 +526,11 @@ function inspect(){
   }else{
     cause(notice,q);
     if(edit)implementation(box);
+    if(!plan)fork(box,q);
     add(box,"h3","Question · "+q.subject);
     if(q.deployment||q.subjectId)add(box,"small",[q.subjectId,q.deployment&&"Deployment · "+q.deployment].filter(Boolean).join(" · "));
     add(box,"p",q.domain);
-    const highlight=q.failures.includes("stable")&&choice.require.includes("stable");
+    const highlight=q.failures.includes("stable")&&required.includes("stable");
     readings(box,q.sides,q.expected,highlight&&q.control===q.id);
     const line=add(box,"div",null,"line");
     add(line,"h3","Control · "+q.control);
@@ -445,13 +557,19 @@ function inspect(){
 }
 el("revision").textContent=report.revision.slice(0,12);
 el("coverage").textContent=num(rows.length-choices[report.selected].unknown)+" of "+count(rows.length,"question")+" assessed";
-el("allow").textContent=allow.length?"Reopening counts as intended for these roles · "+allow.join(" · "):
+if(plan){
+  el("allow").textContent="Only "+project(rows[plan.target])+" · "+plan.id+" is intended to reopen. All other changes are unexpected.";
+  el("guards").setAttribute("aria-label","Fixed control rule");
+  el("help").remove();
+  el("propagate").remove();
+  fork(el("guards"),rows[plan.target]);
+}else el("allow").textContent=allow.length?"Reopening counts as intended for these roles · "+allow.join(" · "):
   "Try stricter controls on the same readings. Every change counts as unexpected.";
 el("scope").textContent=count(report.reviews,"review")+" in this import · "+num(report.withQuestions)+
   " with questions · "+count(report.assessments,"assessment")+" checked on "+count(report.jobs,"job")+
   ". The reader compares published observations and grades. It does not authenticate the workers.";
 for(const [label,sha] of [["Original report",report.originalSha256],["Evidence",report.evidenceSha256],
-    ["All alternatives",report.comparisonSha256],["Decision rule",report.ruleSha256],["Reader",report.readerSha256]])pin(el("pins"),label+" SHA-256",sha);
+    [plan?"Focused rule":"All alternatives",report.comparisonSha256],["Decision rule",report.ruleSha256],["Reader",report.readerSha256]])pin(el("pins"),label+" SHA-256",sha);
 el("prev").onclick=()=>{offset-=size;page()};
 el("next").onclick=()=>{offset+=size;page()};
 el("search").oninput=()=>browse();

@@ -19,6 +19,45 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## Can the publisher reopen just one question?
+
+[Try the Tika detector fork](../tools/loop_review/controls.md#reopen-one-question).
+Only **one of 943** assessed decisions could reopen alone using the four direct checks.
+For 538 others, at least one more question must change.
+The remaining 404 pass all four checks.
+Another 338 questions are outside this analysis.
+
+| Requirement for a control | Questions reopened | Assessments affected |
+|---|---:|---:|
+| Same prediction | 25 | 8 |
+| Same subject | 4 | 4 |
+| Either | 1 | 1 |
+
+Only the detector in Apache Tika #3543 fails both checks.
+The rule uses neither the project name nor the question ID.
+The factory’s actual summary in a disposable checkout changed from covered to partial.
+The registry intent kept its verdict. The detector’s observations still match, but the rule reopens that question.
+The new rule gave the same pattern on the separately collected Tika job, and preserved both Hop decisions.
+The factory itself still uses the original rule.
+
+An independent search enumerated the 166 nonconstant monotone Boolean functions on the four checks.
+They gave 21 distinct sets of reopenings on the recorded inputs.
+For every eligible target, the proposal reopened exactly the intersection of all reachable sets containing it.
+This is a minimum for those inputs and checks. A different control definition or dependency rule may separate other questions.
+
+Commons Text #770 exposed the value of generating examples.
+Omitting the self-control alternative matched all 943 historical decisions, five worker decisions, two fragment examples and 9,909 evidence removal checks.
+It failed two of the 16 generated combinations.
+The smaller 79-call regression caught both failures.
+Even the correct edit would reopen two other assessments alongside the chosen `q7`. The patch writer refused it.
+
+The 412-byte [detector proposal](../tools/loop_review/examples/tika-control.json) led to a signed comparison with digest `40656686638742710d61fdec0920b4d2dba13517281f31d31e190a8610661c49`.
+The patch with SHA-256 `445faaba41ebbf45ac59f5ea0170e451caa4f0f614b11fedf05e28ead267b3cb` reproduced from both local Git and the evidence envelope.
+The applied case matched all 10,875 calls and the assessment summary without Git or network access.
+The browser passed 96 choice changes and 15 byte-identical downloads at widths of 320, 390 and 1,280 pixels.
+Seven fresh Python 3.14.4 processes with warm files on the same Ryzen host took a median **301 ms** for the proposal, **632 ms** to record the local implementation and **511 ms** to verify it with the standalone reader.
+Each includes startup, the pinned inventory and HTML generation. No new worker execution was needed.
+
 ## What would the publisher tell maintainers?
 
 [Repeat the regression and draft a patch](../tools/loop_review/controls.md#bring-the-rule-into-the-checkout).

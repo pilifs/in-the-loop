@@ -23,7 +23,9 @@ def parser():
     meter.arguments(commands.add_parser("model-budget", help=meter.__doc__, allow_abbrev=False))
     paths.arguments(commands.add_parser("paths", help=paths.__doc__, allow_abbrev=False))
     proof_fork.arguments(commands.add_parser("fork", help=proof_fork.__doc__, allow_abbrev=False))
-    controls.arguments(commands.add_parser("controls", help=controls.__doc__, allow_abbrev=False))
+    control = commands.add_parser("controls", help=controls.__doc__, allow_abbrev=False)
+    controls.arguments(control)
+    control.add_argument("--focus", type=Path, help="review a one-question fork. With --record alone, run the locally generated rule")
     control_cases.arguments(commands.add_parser("control-cases", help=control_cases.__doc__, allow_abbrev=False))
     claims.arguments(commands.add_parser("claims", help=claims.__doc__, allow_abbrev=False))
     turns.arguments(commands.add_parser("turns", help=turns.__doc__, allow_abbrev=False))
@@ -464,6 +466,9 @@ def main():
         from loop_review import proof_fork
         return proof_fork.run(args, offline)
     if args.command == "controls":
+        if args.focus:
+            from loop_review import control_focus
+            return control_focus.run(args, offline)
         from loop_review import controls
         return controls.run(args, offline)
     if args.command == "control-cases":

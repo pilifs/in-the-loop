@@ -23,6 +23,74 @@ T6.4 predicts a different event trace on the two revisions.
 The additional rule would therefore reopen T6.1 as well.
 Follow the buttons in the explanation to the control behind each change.
 
+## Reopen one question
+
+Start with a question whose control you would challenge.
+In the page above, open **Find a question**, select **All** and search for `#3543`.
+Open **detector**, then **Why these checks?**
+
+* Requiring the same predicted values on both revisions would reopen 25 decisions.
+* Requiring the question and its control to cover the same subject would reopen four.
+* Accepting **either** keeps the registry question and all the other assessed decisions.
+  Only the detector reopens. Its control fails both checks.
+
+Select **Save focus.json**.
+This small unsigned proposal names the target and its review digest, binds the inventory, and lists the additional decisions the rule would reopen.
+It contains no program or permission to publish.
+For this question the [example](examples/tika-control.json) is the same file.
+
+```sh
+tool=llm-dlc/tools/loop.py
+focus=llm-dlc/tools/loop_review/examples/tika-control.json
+mkdir -p "$HOME/.cache/in-the-loop"
+out=$(mktemp -d "$HOME/.cache/in-the-loop/focus.XXXXXXXX")
+python3 "$tool" controls --focus "$focus" --check --record "$out/candidate.loop" --html "$out/detector.html"
+```
+
+In a trusted checkout, `--focus` with `--record` regenerates the rule locally, records its exact inputs and observes a separate process running that rule.
+The [reader](control_focus.py) rejects a changed target, proposal or list of additional decisions before recording.
+With a different local implementation, add `--source FILE` to test that file instead.
+Omit both `--source` and `--record` for the proposal alone.
+Use `--draft-rule FILE` to inspect the code.
+A previously saved inventory can replace Git with `--evidence FILE SHA256`.
+
+**Primary outcomes** shows the Tika assessment changing from covered to partial.
+**Fresh decisions** shows what would happen on the two existing worker packets.
+Open **Check the patch in a trusted checkout** to reproduce the signed answers and draft a [tested patch](#bring-the-rule-into-the-checkout).
+Use your own paths for the proposal, evidence and exchange. If you started from Git, omit the `--evidence` pair.
+With the witness fingerprint and focused comparison digest from the recording, the command above continues as follows.
+
+```sh
+python3 "$tool" publisher --focus "$focus" --witness "$out/candidate.loop" "$witness" \
+  --expect "$comparison" --out "$out/publisher.patch"
+git apply --check "$out/publisher.patch"
+```
+
+### When a question cannot stand alone
+
+The search considers rules based on the four direct checks.
+Passing all four must suffice, and failing another check can never help a control.
+Consequently, if a rule rejects the target it must reject every control that fails at least the same checks.
+Accepting a control that passes any one of the target’s failed checks attains this minimum.
+The rule leaves the original registration and receipt checks in place.
+If the target passes all four, the page explains why these checks cannot reopen it.
+This comparison excludes propagation, role exceptions and changes to the measurements.
+
+For Commons Text #770, select **All** and search for `q7`.
+Open a result for that PR and select **Inspect other questions**.
+The same combination of three failed checks occurs in two other assessments.
+Only the chosen question is intended to change. The two others remain unexpected.
+The focused review’s `--check` returns 1, and the patch writer refuses the edit.
+A matching implementation can still supply regression inputs to `control-cases --focus FILE`.
+
+Every focused source comparison tries 16 generated pairs, one for each pass or fail combination of the four checks.
+All readings match their predictions. The examples vary the prediction fragments, subject, deployment and whether the control names itself.
+The scenarios test the rule on constructed arguments. They supply no new JVM evidence.
+The portable reader can verify the same proposal and signed answers from the original inventory.
+Use the command in **Reproduce this choice and check its limits**.
+
+[What the search found](../../loops/getintheloop-north-star-results.md#can-the-publisher-reopen-just-one-question)
+
 ## Try the rules
 
 | Requirement | CLI value | What it would require |
