@@ -218,6 +218,7 @@ function inspect(row,focus){
     dependent:"An earlier launch needs evidence. The next request and its results remain open."
   };
   const notice=add(box,"div",explanation[row.outcome],"notice "+row.outcome);
+  if(row.reusedSetup)add(notice,"div","The queue reused a handoff without launching a new setup.");
   if(row.gap)add(notice,"div","Missing evidence · "+row.gap);
   if(row.blockedBy){
     const prev=rows.find(r=>r.run===row.blockedBy);
@@ -261,7 +262,7 @@ function inspect(row,focus){
   const ev=add(box,"details");
   add(ev,"summary","Launch evidence and digests");
   for(const [k,v] of Object.entries({"Run":row.run,"Generation":row.generation,"Start":row.start,
-    "Tool revision":row.toolRevision,"Effort decision":row.effortReceipt,"Original input":row.before,
+    "Tool revision":row.toolRevision,"Effort decision":row.effortReceipt,"Queue choice digest":row.launchChoice,"Original input":row.before,
     "Proposed input":row.after,"Original finish":row.finish,"Finish carried over":row.historicalFinish??"None",
     "Initial prompt digest before guidance":cost?.promptSha256,"Base commit":cost?.baseCommit,
     "Frozen brief":row.brief,"Brief digest":row.briefSha256,

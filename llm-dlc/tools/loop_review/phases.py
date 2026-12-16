@@ -13,8 +13,8 @@ from viewer_snapshot.snapshot_inventory import Audit
 EVENT = re.compile(r"(verification/projects/.+)/assembly/([0-9a-f]{64})/([0-9a-f]{64})\.json")
 
 
-def handoff_at(git, path, current, expected):
-    """A setup correction can replace the deployment after launch. Only exact bytes at this path count."""
+def _bytes_at(git, path, current, expected):
+    """Setup or domain work can replace a handoff or plan after launch. Require exact bytes at this path."""
     if current and digest(current) == expected:
         return git.sha, current
     revisions = git._git_text("--literal-pathspecs", "log", "-32", "--format=%H", git.sha, "--", path)
@@ -49,7 +49,11 @@ def read(git, *, all_handoffs=False):
         raise ValueError("missing phase starts")
     for group in groups.values():
         stages = [stage for stage in STAGES if (stage, "start") in group]
-        if not stages or tuple(stages) != STAGES[:len(stages)] or any(s not in stages for s, _ in group):
+        domain = group.get(("domain", "start"))
+        expected = STAGES[:len(stages)]
+        if domain and domain[1].get("reusedSetup") is True:
+            expected = ("generate", "domain")
+        if not stages or tuple(stages) != expected or any(s not in stages for s, _ in group):
             raise ValueError("missing phase start or predecessor")
     if len({generation for _, generation in groups}) != len(groups):
         raise ValueError("one generation belongs to several comparisons")
@@ -72,11 +76,22 @@ def read(git, *, all_handoffs=False):
             plans[case, digest(raw)] = p
     jobs, handoffs = set(), {}
     for (case, generation), group in groups.items():
+        for stage in ("setup", "domain"):
+            if not (began := group.get((stage, "start"))):
+                continue
+            expected = (began[1].get("launchChoice") or {}).get("planSha256")
+            if expected and (case, expected) not in plans:
+                path = f"{case}/plan.json"
+                earlier = _bytes_at(git, path, blobs.get(path), expected)
+                if earlier:
+                    revision, raw = earlier
+                    plans[case, expected] = revision, path
+                    blobs[revision, path] = raw
         domain = group.get(("domain", "start"))
-        if not domain or not (all_handoffs or domain[1].get("intakeEffortSha256")):
+        if not domain or not (all_handoffs or domain[1].get("intakeEffortSha256") or domain[1].get("launchChoice")):
             continue
         path = f"{case}/handoff.json"
-        found = handoff_at(git, path, blobs.get(path), domain[1]["handoffSha256"])
+        found = _bytes_at(git, path, blobs.get(path), domain[1]["handoffSha256"])
         if found:
             revision, raw = found
             bound = json.loads(raw)
@@ -118,6 +133,11 @@ def baseline(case, generation, group, stage, blobs, plans, handoffs, receipts, *
     base = f"{case}/assembly/{generation}"
     row = dict(case=case, generation=generation, stage=stage, start=path, run=start["producer"],
                toolRevision=start["toolRevision"], finish=None)
+    if start.get("reusedSetup") is True:
+        pair = json.loads(blobs[f"{case}/comparison.json"])
+        if stage != "domain" or (pair.get("setup") or {}).get("created") is not False:
+            raise ValueError(f"unconfirmed setup reuse at {path}")
+        row["reusedSetup"] = True
     if end := group.get((stage, "finish")):
         if any(start[k] != end[1][k] for k in ("producer", "toolRevision", "profile")):
             raise ValueError(f"unrelated phase finish at {end[0]}")
@@ -132,11 +152,22 @@ def baseline(case, generation, group, stage, blobs, plans, handoffs, receipts, *
                 or freeze[1]["producer"] != group["generate", "start"][1]["producer"]):
             raise ValueError(f"frozen question differs at {path}")
         row.update(brief=brief, briefSha256=sha)
-    if not cost and not start.get("intakeEffortReceipt") and not start.get("intakeEffortSha256"):
+    if (not cost and "launchChoice" not in start
+            and not start.get("intakeEffortReceipt") and not start.get("intakeEffortSha256")):
         return dict(row, gap="no recorded invocation")
     pair = json.loads(blobs[f"{case}/comparison.json"])
     revs = dict(parent=pair["before"], fix=pair["after"])
-    if cost is not None:
+    if "launchChoice" in start:
+        choice = start["launchChoice"]
+        requested = choice["requested"]
+        if (choice["schema"] != "proof-launch-choice/v1" or set(requested) != {"client", "model", "effort"}
+                or not requested["client"] or stage == "generate" and choice["planSha256"] is not None
+                or invoke(requested, stage) != choice["selectedInvocation"] or cost is not None
+                or start.get("intakeEffortReceipt") or start.get("intakeEffortSha256")):
+            raise ValueError(f"launch choice does not reproduce at {path}")
+        row.update(launchChoice=event_key(choice), requested=requested, invocation=choice["selectedInvocation"])
+        evidence = dict(plan=choice["planSha256"], handoff=start.get("handoffSha256"))
+    elif cost is not None:
         if start.get("intakeEffortReceipt") or start.get("intakeEffortSha256"):
             raise ValueError("two invocation sources for the same start")
         original = {k: cost[k] for k in ("client", "model", "effort")}
@@ -167,6 +198,8 @@ def baseline(case, generation, group, stage, blobs, plans, handoffs, receipts, *
             return dict(row, gap="launch plan unavailable")
         if json.loads(blobs[plan])["revisions"] != revs:
             raise ValueError(f"plan belongs to another revision pair at {plan}")
+        if isinstance(plan, tuple):
+            row["planRevision"], plan = plan
         row.update(plan=plan, planSha256=evidence["plan"])
     if stage == "domain":
         if start["handoffSha256"] != evidence["handoff"]:

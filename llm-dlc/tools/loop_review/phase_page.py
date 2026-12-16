@@ -133,7 +133,8 @@ function inspect(group, pick) {
       "Recorded input":row.before,"Proposed input":row.after,"Start":row.start,"Effort receipt":row.effortReceipt,
       "Frozen brief":row.brief,"Original brief digest":row.briefSha256,
       "Replacement brief digest":row.outcome==="fresh" && replacement,"Launch plan":row.plan,
-      "Launch plan digest":row.planSha256,"Handoff digest":row.handoffSha256,"Linked finish":row.historicalFinish})) {
+      "Launch plan revision":row.planRevision,"Launch plan digest":row.planSha256,
+      "Queue choice digest":row.launchChoice,"Handoff digest":row.handoffSha256,"Linked finish":row.historicalFinish})) {
     if(v){add(details,"small",k);add(details,"code",v,"source");}
   }
   if (row.tasks) {

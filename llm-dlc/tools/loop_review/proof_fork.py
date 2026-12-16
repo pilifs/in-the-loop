@@ -66,7 +66,12 @@ def _check_launches(launches):
             raise ValueError("ambiguous generation or phase producer")
         seen.add(run)
         index = phase_replay.STAGES.index(stage)
-        if index and (not ordered or ordered[-1] != (case, gen, index - 1)):
+        predecessor = index - 1
+        if r.get("reusedSetup") is True:
+            if stage != "domain":
+                raise ValueError("only domain can reuse a setup")
+            predecessor = 0
+        if index and (not ordered or ordered[-1] != (case, gen, predecessor)):
             raise ValueError("missing preceding phase")
         ordered.append((case, gen, index))
         for action in ("start", "finish"):
@@ -90,6 +95,11 @@ def _check_launches(launches):
                     or not cost["legs"] or stage != "generate" and
                     (cost["planSha256"] != r["planSha256"] or cost["baseCommit"] != r["planRevision"])):
                 raise ValueError("unbound phase charge")
+        elif "launchChoice" in r:
+            choice = dict(schema="proof-launch-choice/v1", requested=r["requested"], selectedInvocation=r["invocation"],
+                          planSha256=r.get("planSha256"))
+            if digest(encode(choice)) != r["launchChoice"]:
+                raise ValueError("phase differs from the queue's launch choice")
         elif not r.get("effortReceipt"):
             raise ValueError("missing invocation source")
         choices = r["choices"]

@@ -392,6 +392,9 @@ The checkout can restore reviewed proposals to the original identities after reb
 It joins the two cohorts by job ID, refuses to transfer exceptions to changed occurrences and reports lost coverage and new passing jobs over a threshold.
 [Phase review](llm-dlc/tools/loop_review/phases.md) checks launch inputs and effort choices from the Proof Workflow.
 [The phase reader](llm-dlc/tools/loop_review/phases.py) uses the client’s invocation planner and resolves launch plans, handoffs and task receipts by digest before comparing a change.
+On a new start without an intake decision, the [dispatcher](llm-dlc/tools/proof_line.py) can record the queue's acknowledged choice of client, model and effort and the plan digest observed before setup or domain work.
+The observation is part of the immutable start. Recovery keeps the first record and never infers a missing choice from newer defaults.
+A domain that skips a setup session records reuse. The reader checks the comparison and handoff without adding a launch to the count.
 The [shared comparison](llm-dlc/tools/loop_review/phase_replay.py) stops reuse of phase finishes within a generation after a changed frozen brief or effort setting.
 [A proof fork](llm-dlc/tools/loop_review/fork.md) follows the same change into other generations that cite the original setup.
 The [importer](llm-dlc/tools/loop_review/fork_capture.py) records the client planner's choices, reconciles labelled jobs with their sealed attempts and checks published question paths against the worker history.

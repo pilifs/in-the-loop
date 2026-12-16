@@ -68,3 +68,21 @@ This checkout-only comparison checks phase decisions at the factory boundary.
 It does not reconstruct the complete message, provider version, conversation, enabled tools or model output.
 Every historical finish is an observation about the original run.
 A changed input never borrows the original response.
+
+## Read a new launch
+
+For a fresh Proof Workflow start without an intake effort receipt, the dispatcher can include a `proof-launch-choice/v1` observation in the existing start event.
+It checks that the returned start names the run, that the queue record identifies this entry and stage, and that the client, model and effort match the launch settings.
+It records those three requested identifiers, the result of the client planner and the SHA-256 of the plan before setup or domain dispatch when available.
+The record describes an acknowledged queue choice. A provider response, prompt text, session identifier and later continuations are outside its scope.
+
+If the controller was already running and the queue lost its acknowledgement, another pass keeps the original event.
+A launch without that evidence stays unknown. The importer searches for the recorded plan in retained revisions and up to 32 earlier changes to the plan file.
+A missing plan leaves a gap. A different resolved invocation fails the check.
+
+A verified setup can supply the original deployment without a new setup session.
+When the queue has completed the setup steps without a setup run, the domain event records `reusedSetup`.
+The reader requires a comparison that names an existing setup and checks its task receipts for a comparable domain launch.
+A missing setup start by itself cannot establish reuse.
+An effort edit can target only a phase that actually launched.
+Use [the fork review](fork.md) to follow the earlier setup into this assessment.
