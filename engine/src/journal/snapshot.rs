@@ -1,7 +1,7 @@
 //! A snapshot is a cache of state for replay. The journal remains the
 //! authority for committed effects and the only source for writable resume.
 use super::{
-    check_header, digest::sha256_hex, invalid, scan_tail, Head, Identity, Journal, JournalRule, Owner,
+    check_encoding, check_header, digest::sha256_hex, invalid, scan_tail, Head, Identity, Journal, JournalRule, Owner,
     Payload, HASH_BYTES, MAX_BYTES,
 };
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
@@ -61,9 +61,11 @@ impl<R: JournalRule, S> Journal<R, S> {
         for state in &self.owner.states {
             row.0.clear();
             row.line(state)?;
-            if serde_json::from_slice::<R::State>(&row.0)? != *state {
+            let decoded: R::State = serde_json::from_slice(&row.0)?;
+            if decoded != *state {
                 return Err(invalid("snapshot state does not round trip"));
             }
+            check_encoding(&row.0, &decoded)?;
             if !page.0.is_empty() && page.0.len() + 1 + row.0.len() > PAGE_BYTES {
                 index.page(&mut out, &page.0)?;
                 page.0.clear();
@@ -124,7 +126,6 @@ where
 
     snapshot.rewind()?;
     let mut states = Vec::new();
-    let mut row = Payload::<0>::default();
     for (size, digest) in index.pages {
         if size == 0 || size as usize > MAX_BYTES {
             return Err(invalid("invalid snapshot page length"));
@@ -139,11 +140,7 @@ where
                 return Err(invalid("extra snapshot state"));
             }
             let state: R::State = serde_json::from_slice(line)?;
-            row.0.clear();
-            row.line(&state)?;
-            if row.0 != line {
-                return Err(invalid("snapshot state encoding differs"));
-            }
+            check_encoding(line, &state)?;
             states.push(state);
         }
     }

@@ -341,6 +341,41 @@ fn journal_inputs_decode_once_on_recovery_and_must_round_trip_on_commit() {
 }
 
 #[test]
+fn a_codec_that_changes_signed_zero_cannot_issue_a_receipt_or_snapshot_pin() {
+    fn normalize<'de, D: serde::Deserializer<'de>>(d: D) -> Result<f64, D::Error> {
+        let value: f64 = serde::Deserialize::deserialize(d)?;
+        Ok(if value == 0. { 0. } else { value })
+    }
+
+    #[derive(Default, PartialEq, serde::Serialize, serde::Deserialize)]
+    struct Value(#[serde(deserialize_with = "normalize")] f64);
+
+    #[derive(serde::Serialize)]
+    struct Negate;
+    impl Rule for Negate {
+        type State = Value;
+        type Input = Value;
+        type Decision = ();
+        type Effect = ();
+
+        fn transition(&self, state: &mut Value, _: At, input: &Value, _: &mut Vec<()>) {
+            state.0 = -input.0;
+        }
+    }
+
+    let event = |input| Event { run: 0, input: Value(input) };
+    let mut bytes = Vec::new();
+    let writer = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, Negate).unwrap();
+    let (writer, _) = writer.commit(0, &[event(0.)]).unwrap();
+    assert!(writer.snapshot(Vec::new()).is_err());
+    let (writer, tip) = writer.commit(1, &[event(1.)]).unwrap();
+    writer.snapshot(Vec::new()).unwrap();
+    assert!(writer.commit(2, &[event(2.), event(-0.)]).is_err());
+    let (owner, _) = recover(bytes.as_slice(), ID, Negate, Some(&tip.head)).unwrap();
+    assert_eq!(owner.state(0).unwrap().0, -1.);
+}
+
+#[test]
 fn a_pin_rejects_rollback_and_replay_rejects_edits_and_spliced_groups() {
     let mut bytes = Vec::new();
     let writer = Journal::create(Memory { bytes: &mut bytes, fail: false }, ID, Review).unwrap();

@@ -238,6 +238,32 @@ impl<const PREFIX: usize> Payload<PREFIX> {
 
 type Frame = Payload<4>;
 
+// A decoder can change the spelling of an equal value (e.g. -0.0 to
+// 0.0). Check the same bytes recovery will expect, without allocating
+// another frame. A skipped field can instead change the value without
+// changing any bytes, so writers must also check value equality.
+fn check_encoding(bytes: &[u8], value: &impl Serialize) -> io::Result<()> {
+    struct Compare<'a>(&'a [u8]);
+
+    impl Write for Compare<'_> {
+        fn write(&mut self, part: &[u8]) -> io::Result<usize> {
+            self.0 = self.0.strip_prefix(part).ok_or_else(|| invalid("encoding differs"))?;
+            Ok(part.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    let mut remaining = Compare(bytes);
+    serde_json::to_writer(&mut remaining, value)?;
+    if !remaining.0.is_empty() {
+        return Err(invalid("encoding shortened"));
+    }
+    Ok(())
+}
+
 impl Frame {
     fn body(&self) -> &[u8] {
         &self.0[4..]
@@ -302,11 +328,12 @@ impl<R: JournalRule, S: Store> Journal<R, S> {
         // A lossy serializer could create a journal its own writer cannot
         // read. Keep this check on commit and release its copy before replay.
         {
-            let (_, _, decoded): (&str, u64, Vec<Event<R::Input>>) =
-                serde_json::from_slice(self.batch.frame.body())?;
+            let line = self.batch.frame.body();
+            let (_, _, decoded): (&str, u64, Vec<Event<R::Input>>) = serde_json::from_slice(line)?;
             if decoded != events {
                 return Err(invalid("input does not round trip"));
             }
+            check_encoding(line, &(&self.head.sha256, first, &decoded))?;
         }
         let mut staged = Vec::with_capacity(events.len());
         self.batch.outcomes(&mut self.owner, first, events, |at, decision, effects| {

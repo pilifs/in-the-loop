@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-16T14:58:47.099Z",
-  "ended": "2026-12-16T17:54:36.752Z",
-  "duration_seconds": 10550,
+  "ended": "2026-12-16T18:00:25.606Z",
+  "duration_seconds": 10899,
   "stats": {
-    "turns": 5,
-    "api_calls": 890,
-    "tool_calls": 1525,
-    "tool_errors": 18,
-    "compactions": 4,
+    "turns": 6,
+    "api_calls": 922,
+    "tool_calls": 1577,
+    "tool_errors": 19,
+    "compactions": 5,
     "peak_context_tokens": 362579,
     "usage": {
-      "input_tokens": 1587670,
-      "output_tokens": 310106,
-      "cache_read_input_tokens": 195786877,
+      "input_tokens": 1704530,
+      "output_tokens": 320757,
+      "cache_read_input_tokens": 199153027,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 785,
-    "Bash": 683,
-    "followup_task": 19,
-    "spawn_agent": 15,
-    "apply_patch": 13,
+    "exec": 808,
+    "Bash": 705,
+    "followup_task": 20,
+    "spawn_agent": 18,
+    "apply_patch": 16,
     "send_message": 9,
     "list_agents": 1
   },
@@ -43,6 +43,8 @@
     "engine/examples/turns.rs",
     "engine/review_benchmark.py",
     "engine/src/causal.rs",
+    "engine/src/journal.rs",
+    "engine/src/journal/snapshot.rs",
     "lib/tests/event_engine.rs",
     "llm-dlc/loops/getintheloop-north-star-2-results.md",
     "llm-dlc/tools/loop.py",
@@ -118,24 +120,38 @@
     {
       "index": 4,
       "started": "2026-12-16T17:29:29.528Z",
-      "ended": "2026-12-16T17:54:36.752Z",
+      "ended": "2026-12-16T17:57:13.288Z",
       "turns": 1,
-      "api_calls": 141,
+      "api_calls": 145,
       "usage": {
-        "input_tokens": 269616,
-        "output_tokens": 49462,
-        "cache_read_input_tokens": 26471009,
+        "input_tokens": 271313,
+        "output_tokens": 54302,
+        "cache_read_input_tokens": 27546580,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 268247
+      "peak_context_tokens": 269890
+    },
+    {
+      "index": 5,
+      "started": "2026-12-16T17:57:13.296Z",
+      "ended": "2026-12-16T18:00:25.606Z",
+      "turns": 1,
+      "api_calls": 28,
+      "usage": {
+        "input_tokens": 115163,
+        "output_tokens": 5811,
+        "cache_read_input_tokens": 2290579,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 121163
     }
   ],
   "log": {
-    "sha256": "28554f383636036144c1925e5497fc54fc8893dc116aaee504eca98c93625295",
-    "bytes": 12956862,
-    "lines": 7343,
+    "sha256": "e1fca72c5fc69a419dff601a0874180ceb1d53c8c5ab697d3c30280f70ec3264",
+    "bytes": 13851485,
+    "lines": 7601,
     "gzip_bytes": null,
-    "cutId": "0cfb2a208d61bc98d26cf6bcbcdea0e2b81f19beb21a171720203438d45282c3",
+    "cutId": "14d5d674385ac92bb37e770da2e80329970e9049e43300367eda0478309e74cb",
     "generation": 1,
     "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776"
   },
@@ -324,6 +340,14 @@
       "summary": "Fork warm event histories by copying only touched states",
       "body": "Share the validated replay loop between a dense owner and sparse branches. Compare sibling suffixes on the union of touched slots or detach a candidate for longer replay. A 256-slot edit after a million synthetic lease events took 26.90 microseconds with a sparse branch and 784.90 with a full copy. Every output and state matched. The turn example also matched cold replay. All 386 selected tests passed, plus debug and release engine tests, both reader checks and the timeout oracle.",
       "log_sha256": "28554f383636036144c1925e5497fc54fc8893dc116aaee504eca98c93625295"
+    },
+    {
+      "change_id": "kstkplppuqovorwmnsurpnlxrzwwpoyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reject journal values whose encoding changes on recovery",
+      "body": "Compare decoded inputs and snapshot states with their exact bytes before publishing receipts and pins. Keep the value check for omitted fields. The signed-zero codec regression reproduced the original failure, then passed in both Rust profiles. All 124 selected tests passed and ten local storage trials produced the same journal and state.",
+      "log_sha256": "e1fca72c5fc69a419dff601a0874180ceb1d53c8c5ab697d3c30280f70ec3264"
     }
   ],
   "logs": {
@@ -531,6 +555,15 @@
       "lines": 7343,
       "gzip_bytes": null,
       "cutId": "0cfb2a208d61bc98d26cf6bcbcdea0e2b81f19beb21a171720203438d45282c3",
+      "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
+      "generation": 1
+    },
+    "e1fca72c5fc69a419dff601a0874180ceb1d53c8c5ab697d3c30280f70ec3264": {
+      "url": null,
+      "bytes": 13851485,
+      "lines": 7601,
+      "gzip_bytes": null,
+      "cutId": "14d5d674385ac92bb37e770da2e80329970e9049e43300367eda0478309e74cb",
       "stream": "01a27f5c-ee78-73b2-9efc-7da67962e776",
       "generation": 1
     }

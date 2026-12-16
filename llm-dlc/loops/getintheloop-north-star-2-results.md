@@ -4,6 +4,17 @@
 The [brief](../../briefs/accepted/getintheloop-north-star-2.md) asks how quickly a reviewer can learn the consequences of a change.
 The new process used locally cached evidence. Rebuilding that evidence from Git takes additional time.
 
+## Checking a journal before acknowledging it
+
+A test decoder that changed negative zero into positive zero could obtain a snapshot pin that failed on recovery.
+The [writer](../../engine/src/journal.rs) now compares re-encoded bytes directly with the bounded buffer and retains the separate value check for skipped fields.
+The [regression](../../lib/tests/event_engine.rs) rejects both a faulty snapshot and an entire batch containing one such input, then recovers the last accepted head.
+
+Five alternating pairs of the [storage workload](../../engine/README.md#measure-local-persistence) on CPU 6 produced ten identical files for 100,000 lease events across 4,096 slots in 98 groups.
+Median commit time was 573.42 ms before the check and 560.52 ms with it. Local sync latency varies.
+The 501,430-byte snapshot took 3.20 ms before and 4.01 ms with the extra check.
+Every full replay and 672-event catch-up produced state checksum `112d14d69f31eea0`.
+
 ## Comparing a small edit on a large prefix
 
 After one million synthetic lease events, a reviewer can borrow the parent and replay two different suffixes without cloning its entire 16 MiB state table.

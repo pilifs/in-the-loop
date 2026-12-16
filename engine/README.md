@@ -408,6 +408,9 @@ Each subsequent payload begins with `[parentSha256, firstOffset, events]`, follo
 LF separates rows with no trailing LF.
 The parent digest commits to the exact preceding bytes, including batch boundaries.
 Keep the rule, configuration, slot mapping and encoding stable for the revision. Use lossless deterministic serializers and sorted maps.
+Before committing inputs or returning a snapshot pin, the writer decodes the values and checks both value equality and the exact re-encoded bytes.
+The first check catches fields skipped by the codec. The second catches a decoder that normalizes a signed zero.
+Rules still own the meaning of their values and must exclude mutable shared state and lossy formats.
 Keep large artifacts outside the log and bind their digests. Store pins independently.
 The format is for local experiments with trusted inputs. It provides neither access control nor proof of origin.
 
