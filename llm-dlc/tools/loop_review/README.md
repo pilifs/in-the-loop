@@ -19,6 +19,16 @@ The [standalone reader](#share-and-verify) includes the same small example.
 Run `python3 -I reader.pyz demo --html review.html` with no checkout, Git history, network or worker.
 The example uses disposable jobs. No command in this walkthrough runs the source inside a review.
 
+## Try a real model budget decision
+
+```sh
+python3 llm-dlc/tools/loop.py model-budget --tokens 252237 --html budget.html
+```
+
+[Compare the final refusal and the next request](model-budget.md) on a real planner history.
+Move the limit by one token or select the example prompt edit.
+The standalone reader includes all four public operator reports and both profiles.
+
 ## Review your own changes
 
 [Check an edit already in the checkout](impact.md) with `python3 llm-dlc/tools/loop.py impact --check`.

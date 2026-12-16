@@ -12,6 +12,37 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## A model request that missed its ceiling by 2,237 tokens
+
+[Open the comparison](../tools/loop_review/model-budget.md) with the standalone reader or checkout.
+Across four frozen operator reports the reader reproduced **16 reservations followed by charges and one refusal**.
+Two cases stopped at intake before any reservation.
+The original meter lost its next context measurement after two calls.
+The revised meter recorded fourteen calls and the first refused request.
+
+| Proposed ceiling per case | First difference on the revised meter | Original charges still supported there |
+|---:|---|---:|
+| 225,703 | Request 14 refused, 15 dependent | 57,150 |
+| 225,704 through 252,236 | All recorded budget decisions hold | 66,253 |
+| 252,237 | Request 15 fits but its reply and charge are unknown | 66,253 |
+
+The earlier 250,000-token run stopped with 183,747 available.
+The final context measurement was 175,744 bytes, with 10,240 more tokens reserved for framing and generation.
+A new authorized run that can cover the measured reservation would be needed to observe another answer.
+The four reports remain unchanged and no case was retried.
+
+The same prompt appeared on requests 2 through 14 with the same session and model.
+Measured context grew from 13,602 to 158,314 bytes.
+Editing request 2 left only the first charge of 230 tokens on that branch.
+The reader withheld the budget decision itself and 13 dependent decisions, including the last refusal.
+The other history’s two recorded charges remained available.
+
+The comparison agreed with the frozen reservation and settlement code at 528 decisions across 51 ceilings and with the reservation code on 10,000 generated inputs.
+I checked both source inventories and all four report seals and attachments.
+Seven fresh processes per change on warm files in an isolated network namespace took a median 129 ms for the higher ceiling and 115 ms for the prompt edit, including checking the input hashes, recomputing the comparisons and writing HTML.
+The offline reader reproduced all eight browser choices and rejected six separately altered inputs.
+Chromium exercised the boundaries, dependencies and intake gaps at 390 and 1,280 pixels.
+
 ## What a changed prompt can keep
 
 A [private turn review](../tools/loop_review/turns.md) now starts with the exact text handed to the Codex CLI.

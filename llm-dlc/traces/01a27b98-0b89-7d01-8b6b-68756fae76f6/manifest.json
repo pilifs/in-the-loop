@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T04:08:31.608Z",
-  "duration_seconds": 24219,
+  "ended": "2026-12-16T04:14:46.573Z",
+  "duration_seconds": 24594,
   "stats": {
     "turns": 15,
-    "api_calls": 1884,
-    "tool_calls": 3186,
+    "api_calls": 1907,
+    "tool_calls": 3226,
     "tool_errors": 42,
     "compactions": 12,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 3513284,
-      "output_tokens": 769983,
-      "cache_read_input_tokens": 355074705,
+      "input_tokens": 3536770,
+      "output_tokens": 783121,
+      "cache_read_input_tokens": 360072123,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1657,
-    "Bash": 1343,
+    "exec": 1680,
+    "Bash": 1360,
     "apply_patch": 86,
     "spawn_agent": 46,
     "followup_task": 26,
@@ -257,24 +257,24 @@
     {
       "index": 12,
       "started": "2026-12-16T03:53:11.648Z",
-      "ended": "2026-12-16T04:08:31.608Z",
+      "ended": "2026-12-16T04:14:46.573Z",
       "turns": 1,
-      "api_calls": 76,
+      "api_calls": 99,
       "usage": {
-        "input_tokens": 204742,
-        "output_tokens": 32574,
-        "cache_read_input_tokens": 11100714,
+        "input_tokens": 228228,
+        "output_tokens": 45712,
+        "cache_read_input_tokens": 16098132,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 207336
+      "peak_context_tokens": 230608
     }
   ],
   "log": {
-    "sha256": "da854d33012f54e2ac589860121bacd4727170ce96b7dba575ebf0a8aaaf25d0",
-    "bytes": 28012825,
-    "lines": 15040,
+    "sha256": "4f97a181486eea8463e5390c57d2d0ac2898378b01e8d2eda63f4c00e67e2dc5",
+    "bytes": 28210110,
+    "lines": 15231,
     "gzip_bytes": null,
-    "cutId": "a898fd9dbb1012e3847114664bccd6bce101d4f5b73236de0bb639bbb4cbada9",
+    "cutId": "0fcd171185cf1c669162d6efeff1f4702e178a51d97afb956dac507194d7437e",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -615,6 +615,14 @@
       "summary": "Follow a prompt change through signed local client observations",
       "body": "The Codex adapter can now sign a private start and close without passing observer settings to the child. The reader checks the ordered projection with the same completion rule and can open either final text independently. A prompt edit cuts off the historical reply and downstream context. These are opt-in local observations with no provider authentication.\n\nChecked the actual cycle and summary in a disposable feature loop with the stand-in. Across eight calls on three sessions, editing turn 2 blocked 3 and 5, interruption at 6 blocked 7 and three observations survived. Eight interrupted prefixes, twelve rejected inputs and sixteen completion controls exercised the boundary. Seven isolated reader runs reproduced the interactive page byte for byte in a median 141 ms. Chromium checked both widths. All 2,784 selected tests passed in c55f31573c7c4469bc2f2b145f9691bc and tier lint passed.",
       "log_sha256": "da854d33012f54e2ac589860121bacd4727170ce96b7dba575ebf0a8aaaf25d0"
+    },
+    {
+      "change_id": "qxzrzspmrkrunlpszukmkumoyptlwvrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay the token refusal at the next measured model request",
+      "body": "Include four frozen operator reports and their profiles in the offline reader. Check all 17 available reservation decisions and let a reviewer move the ceiling or edit a planner prompt. At 252,237 tokens the last reservation fits exactly. At 225,703 an earlier request loses admission. A prompt edit needs a new context measurement before a budget decision can be made. No case ran again.\n\nCompared 528 decisions across 51 ceilings with the frozen operator code and checked 10,000 generated reservation inputs. Verified the sources, seals, launch and evidence attachments. Seven isolated processes per edit took a median 129 ms to check and render the higher ceiling and 115 ms for the prompt. Eight browser choices reproduced at both widths. Six altered source files were rejected. All 288 selected tests passed in 191e2325f4df4b3ca417cf13b5388fc3 and tier lint passed.",
+      "log_sha256": "4f97a181486eea8463e5390c57d2d0ac2898378b01e8d2eda63f4c00e67e2dc5"
     }
   ],
   "logs": {
@@ -993,6 +1001,15 @@
       "lines": 15040,
       "gzip_bytes": null,
       "cutId": "a898fd9dbb1012e3847114664bccd6bce101d4f5b73236de0bb639bbb4cbada9",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "4f97a181486eea8463e5390c57d2d0ac2898378b01e8d2eda63f4c00e67e2dc5": {
+      "url": null,
+      "bytes": 28210110,
+      "lines": 15231,
+      "gzip_bytes": null,
+      "cutId": "0fcd171185cf1c669162d6efeff1f4702e178a51d97afb956dac507194d7437e",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

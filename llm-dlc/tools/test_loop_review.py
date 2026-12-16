@@ -35,6 +35,22 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_planner_refusal_and_lost_prompt_measurement(self):
+        from loop_review import meter
+
+        limit, cases = meter.load()
+        def assess(tokens, edit=None):
+            return meter.compare(limit, cases, tokens, edit)["cases"][0]["rows"]
+        self.assertEqual(assess(252236)[-1]["proposed"], "refuse")
+        last = assess(252237)[-1]
+        self.assertEqual((last["outcome"], last["retainedCharge"]), ("fresh", None))
+        self.assertEqual(assess(225703)[-1]["blockedBy"], 14)
+        original = cases[0]["rows"][1]["prompt"]
+        self.assertEqual(sum(r["prompt"] == original for r in cases[0]["rows"]), 13)
+        changed = assess(limit, dict(case="verified", number=2, prompt=digest(b"New task")))
+        self.assertEqual(changed[1]["outcome"], "unmeasured")
+        self.assertTrue(all(r["proposed"] is None and r["retainedCharge"] is None for r in changed[1:]))
+
     def test_offline_example_keeps_the_last_step_open_until_the_eighth_job(self):
         from loop_review import demo
 
