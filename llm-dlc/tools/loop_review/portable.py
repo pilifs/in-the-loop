@@ -4,10 +4,10 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from . import ROOT
 
-MODULES = ("__init__", "admission", "admission_page", "admissions", "bundle", "capacity", "capacity_cli",
+MODULES = ("__init__", "admission", "admission_page", "admissions", "answer_v1", "bundle", "capacity", "capacity_cli",
            "capacity_calibration", "capacity_fork", "capacity_page", "capacity_simulation", "delivery", "downstream",
            "edits", "engine", "files", "impact", "implementation", "observation", "outbox", "page",
-           "projection", "recheck", "session_case", "session_page", "session_replay", "session_worker", "sessions",
+           "projection", "proposal", "recheck", "session_case", "session_page", "session_replay", "session_worker", "sessions",
            "time_v1", "witness", "worker_cli", "worker_page", "worker_simulation", "workers")
 
 

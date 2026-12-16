@@ -93,6 +93,7 @@ The reader checks argument types, count, ordering, question digests, consistent 
 The original [witness protocol](witness.md) checks a separate, fixed list of normalized calls against a proposal.
 The source comparison is unsigned. Its offline check recomputes the questions and report.
 It gives no independent evidence of execution. A publisher signature covers only the imported history.
+For a signed sequence of these three rounds with the actual source edits, [record a proposal](proposal.md).
 [Measured results](../../loops/getintheloop-north-star-results.md#start-with-the-source-edit)
 
 ## Keep a review as a regression test

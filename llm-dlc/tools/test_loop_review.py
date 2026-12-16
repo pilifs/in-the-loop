@@ -30,6 +30,55 @@ def history():
 
 
 class Review(unittest.TestCase):
+    def test_signed_edit_uses_its_own_limits_for_later_questions(self):
+        from loop_review import exchange, proposal
+
+        h = history()
+        report = files.review(h, digest(encode(h)), engine.DEFAULT)
+        package, _ = bundle.seal(h, report, {})
+        sources = dict(choices=proposal.BASE, rules=proposal._source(rules).decode())
+        candidate, _ = proposal.build(sources)
+        plan = dict(package=package, intent=None, candidates=[candidate, candidate])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "review"
+            with exchange.journal(path, proposal.FRAME) as (pin, publish):
+                publish(plan)
+
+                def respond(program, attempt, q):
+                    # Two replies with the same program identity, independent of the checkout's current policy.
+                    calls = []
+                    for kind, purpose, *args in q["calls"]:
+                        if kind == "warning":
+                            calls.append(rules.warn(*args))
+                        else:
+                            estimate, explicit, ceiling = args
+                            resources = {} if explicit is None else {"timeout": explicit}
+                            calls.append(301.0 if attempt["number"] == 1 else rules.job_limit(estimate, resources, ceiling))
+                    steps = [rules.step_limit(limit, {"timeout": explicit}) for limit, explicit in q["steps"]]
+                    answers = dict(schema=implementation.ANSWERS, code=attempt["code"],
+                                   calls=calls, steps=steps, questionsSha256=digest(encode(q)))
+                    event = dict(status="returned", exit=0, answers=answers, elapsedNs=1)
+                    publish(event)
+                    return event
+
+                proposal.evaluate(plan, publish, respond)
+            raw = path.read_bytes()
+        with mock.patch.object(implementation, "answer", side_effect=AssertionError("offline replay ran code")):
+            summary, report, _ = proposal.inspect(raw, fingerprint=pin)
+            first, second = summary["attempts"]
+            self.assertFalse(summary["ok"])
+            self.assertEqual((first["open"], second["open"]), (1, 0))
+            self.assertEqual(report["impact"]["withheldWarnings"], 1)
+            for index in (1, 2):
+                self.assertNotEqual(first["rounds"][index]["questionsSha256"], second["rounds"][index]["questionsSha256"])
+            prefix = b"".join(raw.splitlines(True)[:-1])
+            partial, _, _ = proposal.inspect(prefix, fingerprint=pin, selected=2)
+            self.assertFalse(partial["ok"])
+            self.assertEqual(partial["attempts"][1]["status"], "awaiting report")
+            with self.assertRaisesRegex(ValueError, "signature"):
+                proposal.inspect(raw.replace(b'301.0', b'302.0'), fingerprint=pin)
+        self.assertTrue(proposal.inspect(raw, fingerprint=pin, selected=2)[0]["ok"])
+
     def test_source_edit_keeps_typed_partial_inputs_and_stops_at_a_changed_step(self):
         import runner_time
         import timeout_policy

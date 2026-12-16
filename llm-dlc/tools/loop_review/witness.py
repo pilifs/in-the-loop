@@ -21,7 +21,7 @@ def check_candidate(candidate):
         bundle._hex(sha)
 
 
-def _verify(raw, fingerprint):
+def _verify(raw, fingerprint, schema=FRAME):
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -39,7 +39,7 @@ def _verify(raw, fingerprint):
         except InvalidSignature:
             raise ValueError("invalid witness signature") from None
         if (set(body) != {"schema", "witness", "previous", "sequence", "unixNs", "event"}
-                or body["schema"] != FRAME or body["previous"] != prior
+                or body["schema"] != schema or body["previous"] != prior
                 or type(body["sequence"]) is not int or body["sequence"] != index
                 or type(body["unixNs"]) is not int or body["unixNs"] < 0):
             raise ValueError("broken witness sequence or previous digest")

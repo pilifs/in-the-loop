@@ -111,16 +111,10 @@ def validate_questions(q):
 
 def answer(q):
     """Run the candidate checkout's own functions. The input never names a module or command."""
-    validate_questions(q)
-    import runner_time
-    import timeout_policy as candidate
+    from . import answer_v1
 
-    steps = [candidate.step_limit(limit, {} if explicit is None else {"timeout": explicit})
-             for limit, explicit in q["steps"]]
-    calls = [runner_time.warning(candidate, *args) if kind == "warning" else runner_time.budget(candidate, *args)
-             for kind, *args in q["calls"]]
-    return dict(schema=ANSWERS, questionsSha256=digest(encode(q)), calls=calls, steps=steps,
-                code=dict(choices=files.source_digest(runner_time), rules=files.source_digest(candidate)))
+    validate_questions(q)
+    return answer_v1.answer(q, digest(encode(q)))
 
 
 def _answers(keys, values):

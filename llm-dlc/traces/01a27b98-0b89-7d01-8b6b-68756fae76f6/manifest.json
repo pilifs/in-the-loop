@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-15T21:24:52.371Z",
-  "ended": "2026-12-16T02:23:49.616Z",
-  "duration_seconds": 17937,
+  "ended": "2026-12-16T02:35:19.846Z",
+  "duration_seconds": 18627,
   "stats": {
     "turns": 12,
-    "api_calls": 1426,
-    "tool_calls": 2395,
+    "api_calls": 1471,
+    "tool_calls": 2477,
     "tool_errors": 36,
     "compactions": 9,
     "peak_context_tokens": 389388,
     "usage": {
-      "input_tokens": 2700825,
-      "output_tokens": 569079,
-      "cache_read_input_tokens": 274247371,
+      "input_tokens": 2756415,
+      "output_tokens": 591646,
+      "cache_read_input_tokens": 281732037,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1251,
-    "Bash": 1031,
-    "apply_patch": 34,
+    "exec": 1294,
+    "Bash": 1062,
+    "apply_patch": 41,
     "spawn_agent": 34,
-    "followup_task": 24,
+    "followup_task": 25,
     "send_message": 17,
     "list_agents": 4
   },
@@ -63,6 +63,8 @@
     "llm-dlc/tools/loop_review/implementation.py",
     "llm-dlc/tools/loop_review/page.py",
     "llm-dlc/tools/loop_review/portable.py",
+    "llm-dlc/tools/loop_review/proposal.py",
+    "llm-dlc/tools/loop_review/proposal_writer.py",
     "llm-dlc/tools/loop_review/quorum/rehearse.py",
     "llm-dlc/tools/loop_review/runner_case.py",
     "llm-dlc/tools/loop_review/witness.py",
@@ -202,24 +204,24 @@
     {
       "index": 9,
       "started": "2026-12-16T02:15:02.900Z",
-      "ended": "2026-12-16T02:23:49.616Z",
+      "ended": "2026-12-16T02:35:19.846Z",
       "turns": 1,
-      "api_calls": 38,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 133824,
-        "output_tokens": 16325,
-        "cache_read_input_tokens": 3655409,
+        "input_tokens": 189414,
+        "output_tokens": 38892,
+        "cache_read_input_tokens": 11140075,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 140121
+      "peak_context_tokens": 194411
     }
   ],
   "log": {
-    "sha256": "9d7237aaa778dc2130f361ed989a4745540e2f7fea0ebe1524203f44411aa498",
-    "bytes": 21594639,
-    "lines": 11300,
+    "sha256": "bc85609cb9f7b8818758e431c01cafa528bda5c64e8c1e6c469eae79c81ff795",
+    "bytes": 22034314,
+    "lines": 11708,
     "gzip_bytes": null,
-    "cutId": "8208e2ca658e6c667e216b410d25a13d426bee67a46a14f8a9b268e69033d731",
+    "cutId": "48e8c504115e95db5272dea789e65300a17ad459eeb3f95b3f6e71eb82de692a",
     "generation": 1,
     "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6"
   },
@@ -472,6 +474,14 @@
       "summary": "Give live step rules the same inputs as historical replay",
       "body": "A rule that looked for the command in the step specification could pass every projected check and differ at all 5,793 assessed steps. The runner now supplies only the budget and parsed override, with the existing explicit zero ceiling handled before the call. Keep both runner versions available for capacity review.\n\nReopened the 5,793 step specifications by digest. The command-sensitive control now agreed on all of them. Compared values, types and errors on 20,000 generated specifications with the original rule. The changed tests passed across 158 suites with 2,826 executed and no skips. The test inventory lint passed.",
       "log_sha256": "9d7237aaa778dc2130f361ed989a4745540e2f7fea0ebe1524203f44411aa498"
+    },
+    {
+      "change_id": "rwmkluppklymnuoulxvvoxowzxopwtmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share signed runner edits and their consequences in one file",
+      "body": "Register trusted edits against a numbered import. Sign a start and response for each round, ask about steps under the returned budgets and withhold warnings behind changed requests. An offline reviewer reconstructs the programs as data and verifies every exchange, including unsuccessful attempts. The browser switches between source diffs and their effects.\n\nOn 4,031 jobs the first draft changed 1,949 requests. Only the third matched the declared warning and all 71 controls. The portable reader reproduced the HTML offline, checked all drafts in a median 767 ms without rendering and withheld success on all 21 incomplete prefixes. Tested 18 negative controls and both browser widths. All 282 changed tests passed across 10 suites. After isolating the test fixture from the active policy, reran all 17 review tests on the original and proposed rules. Cost lint passed.",
+      "log_sha256": "bc85609cb9f7b8818758e431c01cafa528bda5c64e8c1e6c469eae79c81ff795"
     }
   ],
   "logs": {
@@ -751,6 +761,15 @@
       "lines": 11300,
       "gzip_bytes": null,
       "cutId": "8208e2ca658e6c667e216b410d25a13d426bee67a46a14f8a9b268e69033d731",
+      "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+      "generation": 1
+    },
+    "bc85609cb9f7b8818758e431c01cafa528bda5c64e8c1e6c469eae79c81ff795": {
+      "url": null,
+      "bytes": 22034314,
+      "lines": 11708,
+      "gzip_bytes": null,
+      "cutId": "48e8c504115e95db5272dea789e65300a17ad459eeb3f95b3f6e71eb82de692a",
       "stream": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
       "generation": 1
     }

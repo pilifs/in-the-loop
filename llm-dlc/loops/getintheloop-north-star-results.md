@@ -12,6 +12,39 @@ A second comparison follows an earlier warning from a brief to a collected job w
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
 
+## Three drafts in one review
+
+The [source review](../tools/loop_review/proposal.md) used the existing signed import at `73efcaffb19e` and the numbered test-only warning proposal.
+One 1,923,085-byte file holds the three source pairs, history, intent and 22 signed frames.
+The review digest is `dbdedd10c0848c5f306857a67513bbff52b612f77b537b4f13b1bd5b1cf04b96`.
+The local witness fingerprint is `4b4145f7d10c1eab6fd763d3e816bd5f4e8d3d7fd6fdc497f2eb5731afe1451c`.
+
+| Draft | Distinct budget / step / warning calls including controls | Changed jobs | Worker outcomes open | Inbox flags changed / open | Failed controls |
+|---|---:|---:|---:|---:|---:|
+| Also set the budget multiplier to one | 410 / 70 / 303 | 1,949 | 1,949 | 0 / 187 | 6 |
+| Warn at or above 1.25 on tests | 410 / 77 / 445 | 1 | 0 | 1 / 0 | 1 |
+| Warn strictly above 1.25 on tests | 410 / 77 / 445 | 1 | 0 | 1 / 0 | 0 |
+
+The first draft cut the budget for job 149 from 1,200 seconds to 300.
+The reader withheld 1,940 dependent warnings.
+Only the third draft matched the proposed behavior, including the generated boundary.
+All three assessed 3,873 of 4,031 jobs, 169 only partially.
+The third report reproduced with a separate reader built from the strict source and an opening for job 3,296.
+The local key makes no claim about other registrations, independent execution or deployment.
+
+On 16 December, seven fresh Python processes on this host with warm files took a median 781 ms to register and observe the strict draft against the existing import.
+That includes three isolated launches, signing, syncing the journal and printing the result.
+Verification of all three drafts from a portable reader in a separate network namespace with an empty executable path took a median 767 ms.
+Selecting the third verdict still verified every exchange.
+Writing the interactive page took the median to 1,014 ms and reproduced the checkout HTML byte for byte each time.
+Chromium switched between the three diffs and job views offline at widths of 390 and 1,280 pixels.
+
+All 21 whole-frame prefixes remained incomplete.
+Eighteen controls failed as expected, including a re-signed substitution of the second draft's warning response for the first and a changed program digest binding.
+A separate process that failed on the warning round left the next attempt assessable.
+The reader rejected the full set and accepted only the explicitly selected correction.
+An altered reference inbox cache also failed before a new import could be signed.
+
 ## Start with the source edit
 
 [One command](../tools/loop_review/impact.md) checks a working tree even when the edit came before the proposal.

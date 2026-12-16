@@ -12,12 +12,15 @@ from loop_review import PORTABLE, bundle, digest, edits, encode, engine, files
 
 
 def parser():
-    from loop_review import capacity_cli, impact
+    from loop_review import capacity_cli, impact, proposal as source_review
 
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = cli.add_subparsers(dest="command", required=True)
     impact.arguments(commands.add_parser("impact", help=impact.__doc__, allow_abbrev=False))
+    source_review.arguments(commands.add_parser("review", help=source_review.__doc__, allow_abbrev=False))
     if not PORTABLE:
+        from loop_review import proposal_writer
+        proposal_writer.arguments(commands.add_parser("propose", help=proposal_writer.__doc__, allow_abbrev=False))
         from loop_review.quorum import rehearse
         rehearse.arguments(commands.add_parser("rehearse-inbox", help=rehearse.__doc__, allow_abbrev=False))
         witness = commands.add_parser("witness", help="observe local runner answers under a fresh signing key", allow_abbrev=False)
@@ -413,6 +416,12 @@ def evaluate(args):
 def main():
     started = time.perf_counter()
     args = parser().parse_args()
+    if args.command == "review":
+        from loop_review import proposal as source_review
+        return source_review.run(args, offline)
+    if args.command == "propose":
+        from loop_review import proposal_writer
+        return proposal_writer.run(args)
     if args.command == "impact":
         from loop_review import impact
         return impact.run(args, offline)

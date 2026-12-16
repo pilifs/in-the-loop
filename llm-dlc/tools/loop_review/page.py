@@ -3,19 +3,33 @@ from base64 import b64encode
 from hashlib import sha256
 import json
 
-from . import edits
+from . import edits, encode
 from .engine import DEFAULT, PURPOSES
 
 
-def render(report: dict, evidence=None, comparison=None, *, branch=None, checked=False, implementation=None, journal=None, witness=None) -> str:
+def _changes(report, other):
+    """Store shared job evidence once. The browser only selects precomputed answers."""
+    changed = {}
+    for before, after in zip(report["rows"], other["rows"], strict=True):
+        fields = {k: v for k, v in after.items() if v is not before.get(k) and encode(v) != encode(before[k])}
+        if fields:
+            changed[before["id"]] = fields
+    return dict(impact=other["impact"], summary=other["summary"], inbox=other.get("inbox"), changes=changed)
+
+
+def render(report: dict, evidence=None, comparison=None, *, branch=None, checked=False, implementation=None,
+           journal=None, witness=None, proposal=None, views=None) -> str:
     """Allow only the fixed program and stylesheet. Report values enter the DOM as text."""
     def integrity(text):
         return "'sha256-" + b64encode(sha256(text.encode()).digest()).decode() + "'"
 
-    fixed = implementation or journal or witness or report.get("impact")
+    fixed = implementation or journal or witness or proposal or report.get("impact")
     view = dict(report, baseline=DEFAULT, disclosure=evidence, alternate={} if fixed else edits.alternatives(report),
                 parent=edits.identity(report), allPurposes=PURPOSES, comparison=comparison,
-                branch=branch, sourceChecked=checked, implementation=implementation, journal=journal, witness=witness)
+                branch=branch, sourceChecked=checked, implementation=implementation, journal=journal, witness=witness,
+                proposal=proposal)
+    if views:
+        view["attempts"] = {n: _changes(report, other) for n, other in views.items() if other is not report}
     if not fixed and report["policy"]["keepJobs"]:
         view["purposeOffer"] = edits.offer(report, view["alternate"], view["parent"])
     payload = json.dumps(view, sort_keys=True, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
@@ -111,7 +125,16 @@ p {margin:6px 0 14px;font-size:14px;overflow-wrap:anywhere}
 #witness .line {margin:5px 0;justify-content:flex-start;font-size:14px}
 #witness button {padding:5px 8px}
 #witness button[aria-pressed=true] {background:#0f4847;color:white}
+#witness .attempt {gap:5px 12px;align-items:baseline;border-top:1px solid var(--edge);padding-top:6px}
+#witness .attempt code {font-size:12px;color:var(--muted)}
+#witness details,#implementation details {margin-top:10px;padding-top:8px}
 #implementation .notice {margin:8px 0}
+.patch {overflow:auto;max-height:19rem;border:1px solid var(--edge);border-radius:6px;margin:8px 0}
+.patch code {display:block;white-space:pre-wrap;tab-size:4;padding:1px 10px;min-height:1.5em}
+.patch .added {background:#def5e6;color:#0a5233}
+.patch .removed {background:#ffe9e2;color:#863120}
+.patch .file {background:#eaf0f2;color:#254b55;font-weight:600}
+.patch .range {background:#edf4ff;color:#315697}
 #conflicts {background:white;border:1px solid var(--edge);margin:12px 0;padding:14px;overflow-wrap:anywhere}
 #conflicts strong {font-size:16px}
 #conflicts button {margin:2px 8px 6px 0;text-align:left}
@@ -187,13 +210,22 @@ main {padding-bottom:36px}
 SCRIPT = r"""
 "use strict";
 const el = id => document.getElementById(id);
+const viewData = JSON.parse(el("report").textContent);
+const switched = viewData.proposal?.attempts.find(a =>
+  location.hash === "#attempt-"+a.number && viewData.attempts?.[a.number]);
+if (switched) {
+  const {changes, ...result} = viewData.attempts[switched.number];
+  Object.assign(viewData, result);
+  for (const row of viewData.rows) Object.assign(row,changes[row.id]);
+  viewData.proposal.selected = switched.number;
+}
 const {revision,historySha256,baseline,policy,summary,rows:original,fork,disclosure,inbox,alternate,parent:binding,allPurposes,
-  comparison,branch,sourceChecked,implementation:checked,purposeOffer,journal,witness,impact:sourceEdit}
-  = JSON.parse(el("report").textContent);
+  comparison,branch,sourceChecked,implementation:checked,purposeOffer,journal,witness,proposal:observation,impact:sourceEdit}
+  = viewData;
 const choice = witness?.attempts.find(a => a.comparison && location.hash === "#attempt-"+a.number);
 const implementation = choice?.comparison ?? checked;
 const viewing = choice?.number ?? witness?.selected;
-if (witness) window.addEventListener("hashchange", () => location.reload());
+if (witness || observation) window.addEventListener("hashchange", () => location.reload());
 let rows = original;
 const jobs = new Set(), purposes = new Set();
 const branched = branch?.links.jobs[0];
@@ -329,6 +361,58 @@ if (witness) {
   fields(el("identity"), {"Witness key SHA-256":witness.fingerprint, "Challenge":witness.challengeSha256,
     "Exchange journal":witness.transcriptSha256});
 }
+if (observation) {
+  const box = el("witness"), {complete,ok,pinned,attempts,selected} = observation;
+  box.hidden = false;
+  box.className = complete && ok && (pinned || observation.filePinned) ? "preserved" : "alert";
+  const heading = add(box,"div",null,"line");
+  add(heading,"strong","Local witness · "+(pinned ? "Key matched" : "Signature valid · key unpinned"));
+  add(heading,"span",complete ? "All attempts accounted for" : "Incomplete journal · Results remain open");
+  const scope = observation.scope === "all" ? "All attempts" : "Attempt "+observation.scope;
+  add(heading,"small",scope+(ok ? " · Check passed" : " · Check did not pass"));
+  if (observation.filePinned) add(heading,"small","File digest matched");
+  const receipt = section(box,"Signed rounds and program digests");
+  fields(receipt,{"Witness key SHA-256":observation.fingerprint,"Journal SHA-256":observation.transcriptSha256});
+  for (const a of attempts) {
+    const line = add(box,"div",null,"line attempt");
+    const control = add(line,"button","Attempt "+a.number);
+    control.disabled = a.number === selected || a.status !== "returned";
+    control.setAttribute("aria-pressed",a.number === selected);
+    control.onclick = () => { location.hash = "attempt-"+a.number; };
+    add(line,"code",a.programSha256.slice(0,12));
+    if (a.number === selected) add(line,"span","Viewing","tag intended");
+    if (a.status === "returned") {
+      add(line,"span",num(a.changed)+" changed · "+num(a.open)+" open");
+      add(line,"span",num(a.drift)+" mismatches · "+num(a.controls)+" controls failed · "+
+        num(a.unexpected)+" unexpected · "+num(a.violations)+" violations",
+        "tag "+(a.drift || a.controls || a.unexpected || a.violations ? "alert" : "preserved"));
+    } else add(line,"span",a.status,"tag alert");
+    const item = section(receipt,"Attempt "+a.number+" · "+a.status);
+    fields(item,{"Program SHA-256":a.programSha256,"runner_time.py":a.code.choices,
+      "timeout_policy.py":a.code.rules,"Report SHA-256":a.reportSha256});
+    for (const r of a.rounds) {
+      add(item,"b",r.kind+" · "+num(r.inputs)+" inputs · "+r.status);
+      fields(item,{"Questions":r.questionsSha256,"Answers":r.answersSha256,
+        "Elapsed":r.elapsedNs == null ? null : num(r.elapsedNs/1e6)+" ms"});
+    }
+  }
+  if (observation.reproduced) add(box,"p",scope+" · Answers reproduced by the local runner functions.");
+  add(box,"small","The witness reports local process exchanges. Other registrations may exist. Deployment and independent execution remain unverified.");
+  box.append(receipt);
+}
+function sourceDiff(panel, attempt) {
+  const label = "Attempt "+attempt.number+" · Source changes from version 1";
+  if (!attempt.diff) return add(panel,"p",label+" · None");
+  const view = section(panel,label);
+  view.open = true;
+  const patch = add(view,"div",null,"patch");
+  patch.tabIndex = 0;
+  for (const line of attempt.diff.split("\n")) {
+    const kind = /^(--- |\+\+\+ )/.test(line) ? "file" : line.startsWith("@@") ? "range" :
+      line.startsWith("+") ? "added" : line.startsWith("-") ? "removed" : "";
+    add(patch,"code",line,kind);
+  }
+}
 const deliveries = new Map(journal?.rows.map(r => [r.job,r]));
 const atCut = r => r.earlier ?? r.status;
 const toAck = new Set((journal?.rows ?? []).filter(r => atCut(r) === "awaiting acknowledgement").map(r => r.job));
@@ -374,7 +458,10 @@ if (sourceEdit) {
   add(panel,"p","Candidate vs. "+(intentSha256 ? "declared intent" : "expected preservation")+" · "+
     num(drift.length)+" jobs with mismatches"+(missed ? " · "+num(missed)+" kept their old decision despite an expected change" : ""));
   generated(panel,sourceEdit.generated,controls);
-  add(panel,"small","Unsigned answers for normalized limits and warnings. Replay checks the comparison. Worker execution and new stop decisions remain unverified.");
+  if (observation) sourceDiff(panel,observation.attempts.find(a => a.number === observation.selected));
+  add(panel,"small",observation ?
+    "Replay checked the program digest against the supplied source and used earlier answers to reconstruct later questions. Worker outcomes after changed requests remain open." :
+    "Unsigned answers for normalized limits and warnings. Replay checks the comparison. Worker execution and new stop decisions remain unverified.");
   fields(el("identity"), {"Intent SHA-256":intentSha256 ?? "Preserve the baseline", "Rule inputs":sourceEdit.questionsSha256,
     "Candidate answers":sourceEdit.answersSha256, "runner_time.py":code.choices, "timeout_policy.py":code.rules});
 }

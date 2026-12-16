@@ -1,4 +1,5 @@
 """Witness one trusted reader in a fresh local process. Never included in the offline reader."""
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import stat
@@ -76,11 +77,54 @@ def sources(raw):
     return code
 
 
-def run(args):
+@contextmanager
+def journal(path, schema):
+    """One signing key per file. Each start is durable before launching its process."""
+    import time
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from . import digest, encode
+
+    key = Ed25519PrivateKey.generate()
+    public = key.public_key().public_bytes_raw()
+    pin = digest(public)
+    head, sequence = None, 0
+
+    def publish(event):
+        nonlocal head, sequence
+        body = dict(schema=schema, witness=public.hex(), previous=head, sequence=sequence,
+                    unixNs=time.time_ns(), event=event)
+        raw = encode(dict(body=body, signature=key.sign(encode(body)).hex()))
+        stream.write(raw + b"\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+        head, sequence = digest(raw), sequence + 1
+
+    with open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+        yield pin, publish
+
+
+def response(program, item, questions):
     import json
     import time
+    from . import encode, implementation
 
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    start = time.monotonic_ns()
+    status, code, raw = observe(program, encode(questions) + b"\n")
+    elapsed = time.monotonic_ns() - start
+    answers = None
+    if raw is not None:
+        try:
+            answer = json.loads(raw)
+            implementation.validate(questions, answer)
+            if raw != encode(answer) + b"\n" or answer["code"] != item["code"]:
+                raise ValueError("unexpected answer bytes or code")
+            answers = answer
+        except (ValueError, TypeError, KeyError, OverflowError, RecursionError):
+            status = "invalid"
+    return dict(status=status, exit=code, answers=answers, elapsedNs=elapsed)
+
+
+def run(args):
     from . import bundle, digest, encode, implementation, witness
 
     request = bundle.read(args.challenge)
@@ -95,40 +139,13 @@ def run(args):
     if len(args.candidate) > witness.MAX_ATTEMPTS:
         raise ValueError(f"at most {witness.MAX_ATTEMPTS} candidates in one registration")
     programs = [_candidate(*pair) for pair in args.candidate]
-    key = Ed25519PrivateKey.generate()
-    public = key.public_key().public_bytes_raw()
-    pin = digest(public)
-    head, sequence = None, 0
-
-    def publish(event):
-        nonlocal head, sequence
-        body = dict(schema=witness.FRAME, witness=public.hex(), previous=head, sequence=sequence,
-                    unixNs=time.time_ns(), event=event)
-        raw = encode(dict(body=body, signature=key.sign(encode(body)).hex()))
-        stream.write(raw + b"\n")
-        stream.flush()
-        os.fsync(stream.fileno())
-        head, sequence = digest(raw), sequence + 1
-
-    with open(args.out, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+    with journal(args.out, witness.FRAME) as (pin, publish):
         publish(dict(challengeSha256=digest(encode(request)), candidates=[item for item, _ in programs]))
         print("Registered", len(programs), "attempts · witness fingerprint", pin, flush=True)
         for number, (item, program) in enumerate(programs, 1):
             publish(dict(start=number, programSha256=item["programSha256"]))
-            start = time.monotonic_ns()
-            status, code, raw = observe(program, encode(questions) + b"\n")
-            elapsed = time.monotonic_ns() - start
-            answers = None
-            if raw is not None:
-                try:
-                    answer = json.loads(raw)
-                    implementation.validate(questions, answer)
-                    if raw != encode(answer) + b"\n" or answer["code"] != item["code"]:
-                        raise ValueError("unexpected answer bytes or code")
-                    answers = answer
-                except (ValueError, TypeError, KeyError, OverflowError, RecursionError):
-                    status = "invalid"
-            publish(dict(status=status, exit=code, answers=answers, elapsedNs=elapsed))
-            print(f"Attempt {number} · {status} · {elapsed/1e6:.1f} ms", flush=True)
+            event = response(program, item, questions)
+            publish(event)
+            print(f"Attempt {number} · {event['status']} · {event['elapsedNs']/1e6:.1f} ms", flush=True)
     _, responses = witness.inspect(args.out.read_bytes(), request, pin)
     return int(len(responses) != len(programs))

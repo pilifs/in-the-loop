@@ -296,6 +296,10 @@ When [an earlier exchange](llm-dlc/tools/loop_review/witness.md#older-exchanges)
 The checkout’s [local witness](llm-dlc/tools/loop_review/exchange.py) signs the requested candidate order, starts and responses under a separate ephemeral key.
 The [offline verifier](llm-dlc/tools/loop_review/witness.py) checks the [exchange journal](llm-dlc/tools/loop_review/witness.md) against the exact review and leaves interrupted attempts unresolved.
 This is a local observation without independent host or provider attribution.
+[One-file source review](llm-dlc/tools/loop_review/proposal.md) registers a sequence of edits before asking each implementation its own follow-up questions.
+The [writer](llm-dlc/tools/loop_review/proposal_writer.py) records the numbered import, declaration, source bytes, program identities and signed exchanges with the [answer adapter](llm-dlc/tools/loop_review/answer_v1.py).
+The [reader](llm-dlc/tools/loop_review/proposal.py) rebuilds the program bytes, questions and consequences for every registered attempt without executing incoming code.
+The [browser](llm-dlc/tools/loop_review/page.py) switches between the verified reports and their source diffs.
 The reader [groups conflicting calls](llm-dlc/tools/loop_review/implementation.md#when-identical-inputs-need-different-answers) and bounds unavoidable differences for a deterministic rule.
 The [proposal reader](llm-dlc/tools/loop_review/edits.py) can replace named exceptions with their purposes after comparing the broader rule on the same jobs.
 [Admission review](llm-dlc/tools/loop_review/admissions.md) checks the explicit job prerequisite gate at recorded admissions.

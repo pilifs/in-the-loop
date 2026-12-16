@@ -5,6 +5,9 @@ It compares the runner’s actual job budgets, step limits and warnings with rec
 Add `--intent RECEIPT` for an intentional change.
 [Keep the review as a regression test](impact.md#keep-a-review-as-a-regression-test) with `--save-case FILE`.
 
+[Send the edit and its evidence in one file](proposal.md) with `loop.py propose`.
+Use `loop.py review` to compare the registered drafts and their consequences offline.
+
 [Turn a proposal into a runner edit](implementation.md) and check the actual code against the review, including an equality case that history alone misses.
 
 [Witness both implementations](witness.md) to record the exact question, program, order and response for each attempt under a separate signing key.

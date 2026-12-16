@@ -1,5 +1,6 @@
 """Compare actual time-rule edits with every supported observation, then with declared intent."""
 from collections import Counter
+from functools import partial
 import json
 from pathlib import Path
 import sys
@@ -48,7 +49,10 @@ def _example():
             raise ValueError("the local Git import differs from the reference corpus")
         immutable.publish(doc, HISTORY.encode() + b"\n" + data + b"\n")
         immutable.publish(notices, extra + b"\n")
-    return files.load(doc, HISTORY), bundle.read(notices)
+    inbox = bundle.read(notices)
+    if digest(encode(inbox)) != INBOX:
+        raise ValueError("unexpected reference inbox")
+    return files.load(doc, HISTORY), inbox
 
 
 def _inputs(args):
@@ -197,7 +201,11 @@ def _summary(rows, history):
 
 
 def compare(history, sha, intent, inbox, answer):
-    """Rebuild the baseline before asking for code decisions. Stop at each changed request."""
+    return prepare(history, sha, intent, inbox)(answer)
+
+
+def prepare(history, sha, intent, inbox):
+    """Validate the shared history and intent once. Each candidate gets its own decisions."""
     policy = engine.DEFAULT
     if intent is not None:
         policy = files.reproduce(intent, history, sha)["policy"]
@@ -211,10 +219,15 @@ def compare(history, sha, intent, inbox, answer):
         if errors:
             raise ValueError(f"baseline violation for {fact['id']} · {errors[0]}")
         rows.append(dict(id=fact["id"], purpose=fact.get("purpose"), evidence=fact, checkedJournals=checked,
-                         planGap=plan, warningGap=warning, outcome="unknown", reason=None, open=False,
-                         before={}, after={}, steps=[], violations=[], drift=[]))
+                         planGap=plan, warningGap=warning))
     if all(r["planGap"] and r["warningGap"] for r in rows):
         raise ValueError("no supported observations")
+    return partial(_apply, history, sha, intent, inbox, policy, rows)
+
+
+def _apply(history, sha, intent, inbox, policy, baseline, answer):
+    rows = [dict(row, outcome="unknown", reason=None, open=False, before={}, after={}, steps=[],
+                 violations=[], drift=[]) for row in baseline]
     responses = []
 
     def ask(kind, calls=(), steps=()):
@@ -275,10 +288,11 @@ def compare(history, sha, intent, inbox, answer):
     return report, responses
 
 
-def _describe(report, replay):
+def _describe(report, replay, *, witnessed=False):
     s, i = report["summary"], report["impact"]
     print(f"Runner source review · {report['revision'][:12]} · " +
-          ("replayed answers (execution unverified)" if replay else "computed in isolated local processes"))
+          ("replayed witnessed answers" if witnessed else
+           "replayed answers (execution unverified)" if replay else "computed in isolated local processes"))
     print(f"runner_time.py {i['code']['choices'][:12]} · timeout_policy.py {i['code']['rules'][:12]}")
     print(f"{s['assessed']:,}/{s['total']:,} jobs assessed ({i['partial']:,} partial) · "
           f"{s['preserved']:,} preserved · {s['intended']:,} intended · {s['unexpected']:,} unexpected · "

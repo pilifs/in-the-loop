@@ -1,0 +1,232 @@
+"""Reproduce a signed source review without executing code from the proposal."""
+import difflib
+import io
+import json
+from pathlib import Path
+import sys
+from zipfile import ZipFile, ZipInfo
+
+from . import answer_v1, bundle, digest, encode, files, impact, implementation, rules, witness
+
+FRAME = "factory-source-review/v1"
+NAMES = {"choices": "runner_time.py", "rules": "timeout_policy.py"}
+KINDS = ("budget", "step", "warning")
+
+# The original runner_time.py at the introduction of the purpose argument.
+BASE = '''"""The runner's time decisions by purpose. Only the caller can dispatch work or read a clock."""
+
+
+def budget(rules, purpose, estimate, explicit, ceiling):
+    resources = {} if explicit is None else {"timeout": explicit}
+    return rules.job_limit(estimate, resources, ceiling)
+
+
+def warning(rules, purpose, ratio):
+    return rules.warn(ratio)
+'''
+
+
+def _source(module):
+    return module.__loader__.get_data(module.__file__)
+
+
+def build(sources):
+    """Reconstruct the exact three-member program as bytes only, even in the portable reader."""
+    if set(sources) != set(NAMES) or any(not isinstance(s, str) for s in sources.values()):
+        raise ValueError("expected both time rule sources")
+    raw = {key: s.encode("utf-8") for key, s in sources.items()}
+    # Parse the text without invoking codecs named by a supplied encoding cookie.
+    impact.check_scope(sources["rules"])
+    out = io.BytesIO()
+    members = {"__main__.py": _source(answer_v1), **{name: raw[k] for k, name in NAMES.items()}}
+    with ZipFile(out, "w") as archive:
+        for name, data in members.items():
+            info = ZipInfo(name)
+            info.create_system = 3
+            archive.writestr(info, data)
+    program = out.getvalue()
+    return dict(sources=sources, programSha256=digest(program)), program
+
+
+def _attempt(number, candidate):
+    sources = candidate["sources"]
+    before = dict(choices=BASE, rules=_source(rules).decode())
+    diff = []
+    for key, name in NAMES.items():
+        for line in difflib.unified_diff(before[key].splitlines(True), sources[key].splitlines(True),
+                                         f"a/jobs/{name}", f"b/jobs/{name}"):
+            diff.append(line if line.endswith("\n") else line + "\n\\ No newline at end of file\n")
+    return dict(number=number, programSha256=candidate["programSha256"], status="unstarted", rounds=[],
+                code={k: digest(v.encode()) for k, v in sources.items()}, diff="".join(diff))
+
+
+class MissingFrame(Exception):
+    """A signed prefix ended before the next whole event."""
+
+
+class NoResponse(Exception):
+    """The signed completion reports an unsuccessful process."""
+
+
+def _compare(compare, attempt, program, confirm, respond, reproduce):
+    """The writer and reader take the same path through the three conditional requests."""
+    number = attempt["number"]
+
+    def ask(q):
+        n = len(attempt["rounds"])
+        sha = digest(encode(q))
+        confirm(dict(attempt=number, kind=KINDS[n], questionsSha256=sha, programSha256=attempt["programSha256"]))
+        attempt.update(status="unconfirmed")
+        row = dict(kind=KINDS[n], questionsSha256=sha, inputs=len(q["calls"]) + len(q["steps"]), status="unconfirmed")
+        attempt["rounds"].append(row)
+        event = respond(program, attempt, q)
+        witness._close(event, attempt, q)
+        row.update(status=event["status"], exit=event["exit"], elapsedNs=event["elapsedNs"])
+        if event["status"] != "returned":
+            attempt.update(status=event["status"])
+            raise NoResponse
+        attempt["status"] = "awaiting report" if n == len(KINDS) - 1 else f"awaiting {KINDS[n + 1]} round"
+        answer = event["answers"]
+        row["answersSha256"] = digest(encode(answer))
+        if reproduce:
+            local = implementation.answer(q)
+            if local["code"] != answer["code"]:
+                raise ValueError("the trusted reader's own time sources differ from the selected edit")
+            if encode(local) != encode(answer):
+                raise ValueError(f"local runner did not reproduce the witnessed {KINDS[n]} response")
+        return answer
+
+    report, _ = compare(ask)
+    sha = digest(encode(report))
+    confirm(dict(attempt=number, reportSha256=sha))
+    s, i = report["summary"], report["impact"]
+    attempt.update(status="returned", reportSha256=sha, drift=i["drift"], controls=len(i["controls"]),
+                   violations=s["violations"], unexpected=s["unexpected"], changed=s["intended"] + s["unexpected"],
+                   open=s["open"])
+    return report
+
+
+def evaluate(plan, confirm, respond, selected=None, reproduce=False, views=None):
+    if set(plan) != {"package", "intent", "candidates"}:
+        raise ValueError("unexpected proposal registration")
+    candidates = plan["candidates"]
+    if not isinstance(candidates, list) or not 1 <= len(candidates) <= witness.MAX_ATTEMPTS:
+        raise ValueError(f"register between one and {witness.MAX_ATTEMPTS} candidates")
+    if selected is not None and not 1 <= selected <= len(candidates):
+        raise ValueError("attempt outside the registered range")
+    if reproduce and selected is None and len(candidates) > 1:
+        raise ValueError("choose --attempt when reproducing one of several candidates")
+    package = plan["package"]
+    history = package["history"]
+    compare = impact.prepare(history, package["body"]["review"]["historySha256"], plan["intent"], history["inbox"])
+    attempts, displayed, complete, viewing = [], None, True, selected
+    for number, candidate in enumerate(candidates, 1):
+        rebuilt, program = build(candidate["sources"])
+        if rebuilt != candidate:
+            raise ValueError("candidate archive does not match its source and the version 1 adapter")
+        attempt = _attempt(number, candidate)
+        attempts.append(attempt)
+        if not complete:
+            continue
+        try:
+            report = _compare(compare, attempt, program, confirm, respond, reproduce and selected in (None, number))
+        except MissingFrame:
+            complete = False
+        except NoResponse:
+            continue
+        else:
+            if views is not None:
+                views[number] = report
+            if number == selected or selected is None and displayed is None:
+                displayed = report
+                viewing = number
+    checked = [attempts[selected - 1]] if selected else attempts
+    passed = all(a["status"] == "returned" and not (a["drift"] or a["controls"] or a["violations"] or a["unexpected"])
+                 for a in checked)
+    summary = dict(attempts=attempts, complete=complete, ok=complete and passed, scope=selected or "all",
+                   selected=viewing, reproduced=bool(reproduce and displayed))
+    return summary, displayed
+
+
+def inspect(raw, *, expected=None, fingerprint=None, publisher=None, openings=(), selected=None, reproduce=False,
+            views=None):
+    sha = digest(raw)
+    if expected is not None and sha != expected:
+        raise ValueError("source review differs from supplied digest")
+    if fingerprint is None and expected is None:
+        raise ValueError("supply the review file SHA-256 or the witness fingerprint")
+    if fingerprint is not None:
+        bundle._hex(fingerprint)
+    key = fingerprint or digest(bundle._hex(json.loads(raw.partition(b"\n")[0])["body"]["witness"]))
+    frames = witness._verify(raw, key, schema=FRAME)
+
+    def take():
+        try:
+            return next(frames)[1]
+        except StopIteration:
+            raise MissingFrame from None
+
+    def confirm(expected):
+        if encode(take()) != encode(expected):
+            raise ValueError("signed request or report differs from the reconstructed review")
+
+    try:
+        plan = take()
+    except MissingFrame:
+        raise ValueError("missing source review registration") from None
+    _, evidence = bundle.inspect(plan["package"], openings, publisher)
+    summary, displayed = evaluate(plan, confirm, lambda *_: take(), selected, reproduce, views)
+    if next(frames, None) is not None:
+        raise ValueError("unexpected frame after the registered attempts")
+    summary.update(transcriptSha256=sha, fingerprint=key, pinned=fingerprint is not None, filePinned=expected is not None)
+    return summary, displayed, evidence
+
+
+def arguments(parser):
+    parser.add_argument("file", type=Path, help="signed source review including the numbered history")
+    parser.add_argument("--expect", help="pin the SHA-256 of this entire file")
+    parser.add_argument("--expect-witness", help="pin the local witness key (required without --expect)")
+    parser.add_argument("--publisher", help="also require this import publisher fingerprint")
+    parser.add_argument("--attempt", type=int, help="check one registered edit (default: require all to match)")
+    parser.add_argument("--open", type=Path, action="append", help="verify an opening for the embedded import")
+    parser.add_argument("--check-runner", action="store_true", help="also ask this trusted reader's own runner functions")
+    parser.add_argument("--html", type=Path, help="write the selected edit and its consequences")
+    parser.add_argument("--json", action="store_true", help="print the selected report, all attempts and evidence")
+
+
+def describe_attempt(a):
+    if a["status"] != "returned":
+        return f"{a['status']} after {len(a['rounds'])} starts"
+    return (f"{a['changed']:,} changed · {a['open']:,} open · {a['drift']:,} mismatches · "
+            f"{a['controls']} failed controls · {a['unexpected']:,} unexpected · {a['violations']:,} violations")
+
+
+def run(args, offline):
+    sys.addaudithook(offline)
+    views = {} if args.html else None
+    summary, report, evidence = inspect(args.file.read_bytes(), expected=args.expect, fingerprint=args.expect_witness,
+                                        publisher=args.publisher, selected=args.attempt, reproduce=args.check_runner,
+                                        openings=[bundle.read(p) for p in args.open or []], views=views)
+    if args.html and report:
+        from . import page
+        files.put(args.html, page.render(report, evidence, proposal=summary, views=views).encode())
+    elif args.html:
+        print("No complete report to render for this selection.", file=sys.stderr)
+    if args.json:
+        sys.stdout.buffer.write(encode(dict(proposal=summary, report=report, evidence=evidence)) + b"\n")
+    else:
+        print("Signed import ·", evidence["publisher"], "·", "pinned" if evidence["pinned"] else "unpinned")
+        print("Local witness ·", summary["fingerprint"], "·", "pinned" if summary["pinned"] else "unpinned")
+        state = "complete" if summary["complete"] else "INCOMPLETE"
+        print("Source review ·", summary["transcriptSha256"], "·", state + (" · file digest matched" if summary["filePinned"] else ""))
+        scope = f"attempt {args.attempt}" if args.attempt else "all attempts"
+        print("Checking", scope, "· local process observations only · other registrations may exist")
+        for a in summary["attempts"]:
+            print(f"  {a['number']} · {a['programSha256'][:12]} · {describe_attempt(a)}")
+        if report:
+            selected = summary["selected"]
+            print(f"Viewing attempt {selected} · report SHA-256", summary["attempts"][selected-1]["reportSha256"])
+            impact._describe(report, replay=True, witnessed=True)
+            if summary["reproduced"]:
+                print("All three answers reproduced by the local runner functions.")
+    return int(not summary["ok"])
