@@ -31,6 +31,11 @@ def compare():
     return review, views, collections
 
 
+def render(review, views, first, last):
+    return page.render(review.report, review.evidence, proposal=review.summary, views=views,
+                       followup=dict(last, previous=first))
+
+
 def run(args, offline):
     sys.addaudithook(offline)
     review, views, (first, last) = compare()
@@ -43,8 +48,7 @@ def run(args, offline):
         print(f"After {result['summary']['total']} jobs ·", "observed" if result["ok"] else "open")
         repair.describe_followup(result)
     if args.html:
-        html = page.render(review.report, review.evidence, proposal=review.summary, views=views,
-                           followup=dict(last, previous=first))
+        html = render(review, views, first, last)
         files.put(args.html, html.encode())
         print("Open", args.html.resolve(), "· switch between collections and compare the three attempts")
     return int(first["ok"] or not last["ok"])

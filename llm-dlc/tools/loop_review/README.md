@@ -1,5 +1,43 @@
 # Review a change to the factory
 
+## Try four reviews in one file
+
+From the repository root, use Python 3.11 or later with cryptography 40 or later.
+Choose a new output path. No Git history, network access, model or worker is needed.
+
+```sh
+python3 llm-dlc/tools/loop.py tour --html tour.html
+```
+
+Open `tour.html` in a browser with JavaScript enabled.
+Start with **Start stall checks earlier**.
+Follow the passing crossing into the later history, try **2.000×**, then **Save proposal**.
+The [download](window.md#start-with-the-reader-alone) works with the standalone reader and the original Git histories.
+Switch between the four reviews without losing your selection.
+
+| Review | What is recorded | What to try |
+|---|---|---|
+| [Stall checks](window.md) | Two histories of real jobs | Inspect the last crossing on a failed job |
+| [Model budget](model-budget.md) | Four planner reports | Remove one token, then try the prompt edit |
+| [Prompt fork](turns.md) | Signed observations from a stand-in client | Trace each blocked turn to the first unsupported reply |
+| [Runner fix](repair.md#the-eight-job-example) | Worker receipts from a disposable repository | Switch to the eighth job and inspect the newly supported decision |
+
+### Check a received tour before opening it
+
+Use a [trusted build of the reader](#share-and-verify) at the same source revision.
+Verify the reader independently of the file you received.
+
+```sh
+python3 -I reader.pyz tour --verify tour.html
+```
+
+The reader replays all four examples and compares the complete regenerated file with the received bytes.
+Add `--expect SHA256` for a separately obtained tour digest.
+A different reader version can produce different HTML.
+The check never runs code or accepts inputs from the received page.
+It establishes agreement with this reader. The original evidence limits still apply.
+The **Reproduce all four reviews** section includes commands and digests for each standalone page.
+
 ## Choose an earlier stall threshold
 
 With Python 3.11 or later and a fresh output path, open a real review without Git, a worker or a network connection.

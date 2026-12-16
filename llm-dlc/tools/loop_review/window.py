@@ -2,7 +2,9 @@
 from bisect import bisect_left
 from collections import Counter
 from functools import cache
+import json
 from pathlib import Path
+import re
 
 from . import PORTABLE, digest, encode, engine, files, recheck, rules, window_example
 
@@ -142,21 +144,17 @@ def arguments(parser):
     parser.add_argument("--check", action="store_true", help="require the choice to fit each observed window")
 
 
-def select(first, token, args):
-    import json
-    import re
-
-    if args.choice:
-        choice = json.loads(args.choice.read_bytes())
+def select(first, token, choice, multiplier):
+    if choice is not None:
         tick = choice["tick"]
         if (type(tick) is not int or not START <= tick <= END
                 or encode(choice) != encode(dict(token, tick=tick, preview=preview(first, tick)))):
             raise ValueError("choice differs from the first window or its preview")
         return tick
-    if args.multiplier is not None:
-        if not re.fullmatch(r"[1-4](?:\.[0-9]{1,3})?", args.multiplier):
+    if multiplier is not None:
+        if not re.fullmatch(r"[1-4](?:\.[0-9]{1,3})?", multiplier):
             raise ValueError("choose a multiplier from 1 to 4 with up to three decimal places")
-        return round(float(args.multiplier) * 1000)
+        return round(float(multiplier) * 1000)
     return first["lower"]
 
 
@@ -203,21 +201,18 @@ def inputs(args, offline):
     return files.load(args.history), files.load(args.later) if args.later else None, None
 
 
-def run(args, offline):
-    allowed = sorted(set(args.allow or ["all"]))
-    if "all" in allowed and len(allowed) > 1:
-        raise ValueError("specify all or individual purposes")
-    original, later, names = inputs(args, offline)
+def compare(original, later, names, *, allowed, example, choice=None, multiplier=None):
+    """Choose from the first cohort before looking for new constraints in the second."""
     start = files.review(*original, policy(START, allowed))
     group = cohort(start)
     first = window_example.identify(group, names) if names else group
     token = binding(first, allowed)
-    tick = select(first, token, args)
+    tick = select(first, token, choice, multiplier)
     chosen = policy(tick, allowed)
     report = files.review(*original, chosen) if tick != START else start
     validate(group, report, tick)
+    followup = None
     data = dict(schema=SCHEMA, first=first, later=None, selection=token, tick=tick, allowed=allowed)
-    groups = [first]
     if later:
         current = files.review(*later, policy(START, allowed))
         group = cohort(current)
@@ -225,17 +220,31 @@ def run(args, offline):
         validate(group, followup, tick)
         second = window_example.identify(group, names) if names else group
         data.update(later=second, transfer=continuity(start, current))
-        groups.append(second)
 
     # The sample can justify a window and an edit. Only original contexts
     # can supply full receipts with the worker request for every occurrence.
-    if args.example:
+    if example:
         data.update(exampleSha256=window_example.PIN, policy=chosen)
     else:
         data["review"] = files.receipt(report)
         if later:
             data["followup"] = files.receipt(followup)
 
+    return data, report, followup
+
+
+def run(args, offline):
+    allowed = sorted(set(args.allow or ["all"]))
+    if "all" in allowed and len(allowed) > 1:
+        raise ValueError("specify all or individual purposes")
+    original, later, names = inputs(args, offline)
+    choice = json.loads(args.choice.read_bytes()) if args.choice else None
+    if args.choice and not isinstance(choice, dict):
+        raise ValueError("expected a window proposal")
+    data, report, followup = compare(original, later, names, allowed=allowed, example=args.example,
+                                     choice=choice, multiplier=args.multiplier)
+    tick = data["tick"]
+    groups = [group for group in (data["first"], data["later"]) if group]
     sha = digest(encode(data))
     if args.expect is not None and sha != args.expect:
         raise ValueError("comparison differs from the supplied pin")

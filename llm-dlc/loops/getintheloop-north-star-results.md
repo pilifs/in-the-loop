@@ -1,9 +1,9 @@
 # Reviewing changes to the proof factory
 
-**Nine of the twelve passing jobs that newly crossed an earlier stall threshold were resolving dependencies.**
-Preserving the original rule for resolution leaves three historical passes to inspect.
+**Starting stall checks at two estimates kept five failed jobs over a new threshold without adding a crossing on any recorded pass.**
+The comparison covers 3,725 of 4,031 budgets and leaves 1,949 changed requests without a supported outcome.
 The factory still runs its original policy.
-[Open the review or reproduce it offline](../tools/loop_review/README.md)
+[Try the comparison offline](../tools/loop_review/README.md#try-four-reviews-in-one-file)
 
 ## What a reviewer can do now
 
@@ -11,6 +11,13 @@ Working with the factory’s recorded time decisions, a teammate can reproduce t
 A second comparison follows an earlier warning from a brief to a collected job without changing the worker request.
 Both cases use the same time rules as live jobs.
 The observer neither dispatches new work nor changes host budgets.
+
+[One offline file](../tools/loop_review/README.md#try-four-reviews-in-one-file) now carries the stall review, the model budget, a signed stand-in prompt fork and a worker correction.
+The trusted reader independently regenerated all four pages and the entire 296,628-byte file.
+On the same Ryzen host, seven fresh processes per operation with warm files and an isolated network took a median 356 ms to write the tour and 357 ms to verify it.
+Six altered copies and a different pin failed verification.
+Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
+The four embedded pages matched the individual commands byte for byte.
 
 ## When the earliest choice stops working
 
