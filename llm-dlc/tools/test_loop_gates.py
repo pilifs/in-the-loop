@@ -218,3 +218,57 @@ class AdmissionReview(unittest.TestCase):
         data["history"]["jobs"][0].update(status="failed", finishedAt="2026-12-16")
         with self.assertRaisesRegex(ValueError, "time zone"):
             gates.context(data, "pin")
+
+    def test_grouped_losses_match_independent_reconciliation_through_replacements(self):
+        data = scenario(69)
+        inputs, jobs = data["inputs"], data["history"]["jobs"]
+        # A later replacement can still conceal a qualifying earlier pass.
+        inputs["job068"].update(needs=[], supersedes="job000")
+        # Removing one of two independent index entries leaves a match.
+        shared = dict(path="verification/results/index.json", sha256="a" * 64)
+        other = dict(path="verification/results/undated/index.json", sha256="b" * 64)
+        for i, f in enumerate(jobs):
+            key = f["id"]
+            paths = [f"jobs/{key}.json", f"results/{key}/result.json"]
+            f["sources"] = [dict(path=p, sha256="e" * 64) for p in paths]
+            f["sources"].append(shared if i % 2 else other)
+        jobs[1]["sources"].extend([dict(shared), other])
+        context, rows = self.checked(data)
+        for unit in ("result", "index"):
+            batch, _ = gates.losses(context, rows, POLICY, unit, audit=True)
+            with mock.patch.object(native, "library", return_value=None):
+                self.assertEqual(batch, gates.losses(context, rows, POLICY, unit)[0])
+        self.assertEqual(sum(r["observations"] for r in batch), 68)
+        for result in batch:
+            broken = []
+            for f in jobs:
+                copied = dict(f, sources=[s for s in f["sources"] if s["path"] != result["source"]])
+                broken.append(copied)
+            partial = dict(data, history=dict(data["history"], jobs=broken, sourceGaps=result["observations"]))
+            summary = gates.compare(*self.checked(partial), POLICY)["summary"]
+            for k, value in result.items():
+                if k not in ("observations", "source"):
+                    self.assertEqual(value, summary[k])
+        focused, details = gates.losses(context, rows, POLICY, "result", "job068")
+        self.assertEqual(focused[0]["matched"], len(rows) - 1)
+        self.assertEqual(focused[0]["unknown"], len(rows))
+        self.assertIn("prerequisite line", details[0]["reason"])
+        self.assertEqual(details[-1]["reason"], "Prerequisite admission unresolved")
+
+    def test_visibility_tie_loses_its_baseline_and_bad_groups_are_refused(self):
+        data = scenario(2)
+        jobs = data["history"]["jobs"]
+        jobs[0]["collectedAt"] = jobs[1]["admittedAt"]
+        context, rows = self.checked(data)
+        result, detail = gates.losses(context, rows, POLICY, "result", "job000")
+        self.assertEqual((result[0]["matched"], result[0]["unknown"]), (0, 1))
+        self.assertIn("prerequisite line", detail[0]["reason"])
+        with self.assertRaises(ValueError):
+            gates.losses(context, rows, POLICY, "result", "absent")
+        for path in (None, "../index.json", "verification/results/index.json"):
+            for key, f in context["evidence"].items():
+                f["sources"] = [dict(path=path, sha256=("a" if key == "job000" else "b") * 64)]
+            with self.assertRaises(ValueError):
+                gates.losses(context, rows, POLICY, "index")
+        with self.assertRaises(ValueError):
+            gates.losses(*self.checked(self.partial()), POLICY, "result")

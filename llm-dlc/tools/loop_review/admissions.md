@@ -110,6 +110,45 @@ Both entry points refuse a replacement cycle, a non-integer attempt number or an
 Both readers check the order of admission, start, finish and collection across missing intermediate clocks.
 A timestamp must include its time zone and represent an exact microsecond. A pass that finished after admission cannot support a declaration even if execution started later.
 
+## Which missing evidence could hide a surprise?
+
+Suppose all jobs must wait for collection, and only verification jobs may change.
+The [December import](#open-the-review) has five unexpected changes.
+Which records would a reviewer need to retain to keep seeing those changes?
+Use the saved input above, with the local command or the standalone reader.
+
+```sh
+python3 "$tool" admissions "$out/jobs.loop" --collect-before all --allow verify --losses result \
+  --expect cc9526e445acc16df7f466d8289ab0e8381c3027de3e5c94fee4dc17aa2fecc1
+python3 "$tool" admissions "$out/jobs.loop" --collect-before all --allow verify --losses result \
+  --focus 20261214-210208-spring-04-batch-pin-pin-58372473 \
+  --expect a072bc17d563a89eaf4d43638294ca14aa182e96931ac755ed508ffbf1917b40
+python3 "$tool" admissions "$out/jobs.loop" --collect-before all --allow verify --losses index --json \
+  --expect 13e2070525f3007ea8a999f8568ce7cda550609271d748e4c0f982c96ea20203
+```
+
+The first command hides one result at a time. It includes every consumer and every possible replacement on the lines they requested.
+Jobs outside those lines that have no prerequisites cannot affect this comparison.
+The second shows what happens when a single Spring preparation result loses support.
+Eight admissions become unknown, including two previously classified as unexpected.
+The third groups observations by shared result index. A second index that independently lists the same result still supports it.
+Use `--focus verification/results/2026/12/05/index.json` to see the decisions affected by that specific loss.
+
+Each simulation holds declarations, timestamps, policy, worker outcomes and any time comparison fixed.
+It withholds the use of those results to justify admissions. A missing alternative may conceal another earlier pass, even when it was an unsuccessful replacement.
+The affected admission and any other decision that loses sufficient evidence remain unknown.
+An independent known blocker can still establish a dependent change.
+A missing file in a fresh import can also remove a declaration. In that case use the [import rules](#review-an-incomplete-import).
+No file is removed by a simulation.
+
+Use a reconciled history without baseline violations. A fixed start and named exceptions are supported.
+The command shows up to ten sources, ordered first by hidden surprises.
+`--check` fails for an unexpected change in the original comparison, a hidden changed or dependent decision, or an unsupported time change in any selected scenario.
+Use `--json` for all groups. The `factory-admission-losses/v1` digest covers the [canonical encoding](sharing.md#what-is-bound) after removing `lossesSha256`.
+The full parent report digest and the simulation scope are included. Focusing on one source produces a separate digest.
+Each row counts observations excluded in the relevant subset, matched gates and all comparison outcomes.
+A focused report also gives individual differences, including a changed reason for an already unknown decision.
+
 ## Review an incomplete import
 
 When the capture retains every declaration, the reader can attribute a missing index entry or result to a specific job.

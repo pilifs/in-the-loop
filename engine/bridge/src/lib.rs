@@ -134,6 +134,7 @@ enum Operation<'a> {
     Baseline(Vec<precedence::baseline::Observation>, Vec<precedence::baseline::Use>),
     Handoffs(Vec<precedence::handoffs::Source>, Vec<precedence::handoffs::Use>),
     Gates(Vec<precedence::Step>),
+    Losses(Vec<precedence::Step>, Vec<[bool; 3]>, Vec<Option<u32>>, Vec<precedence::rollout::Basis>, Vec<Vec<u32>>),
     Cutovers(Vec<precedence::Step>, Vec<[bool; 3]>, usize, Vec<usize>),
     Causal(u64, u64, Vec<(u32, causal::Cause)>, Vec<causal::Step>, Vec<Option<u64>>),
     Timeout(Vec<(f64, f64, Vec<timeout::Trace>)>),
@@ -284,6 +285,10 @@ pub unsafe extern "C" fn itl_query_v1(
                     results.push(precedence::Gate.transition(&mut state, at, step, &mut Vec::new()));
                 }
                 serde_json::to_vec(&results).ok()
+            }
+            Operation::Losses(steps, labels, parents, bases, scenarios) => {
+                let summaries = precedence::rollout::losses(&steps, &labels, &parents, &bases, &scenarios)?;
+                serde_json::to_vec(&summaries).ok()
             }
             Operation::Cutovers(steps, labels, dated, cuts) => {
                 let summaries = precedence::rollout::cutovers(&steps, &labels, dated, &cuts)?;

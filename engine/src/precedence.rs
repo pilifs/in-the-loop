@@ -292,16 +292,31 @@ pub fn sweep(
     mut active: impl FnMut(usize) -> u64,
     mut visit: impl FnMut(usize, u64, u64, u64),
 ) -> Result<(), Error> {
+    variations(steps, width, |i| (active(i), 0), |i, d, b, u, _| visit(i, d, b, u))
+}
+
+// Each alternative may independently activate a proposal and lose
+// baseline support. A gap overrides even an otherwise certain blocker.
+// Feed the resulting mark to the next decision, never the unmasked one.
+fn variations(
+    steps: &[Step],
+    width: u32,
+    mut masks: impl FnMut(usize) -> (u64, u64),
+    mut visit: impl FnMut(usize, u64, u64, u64, u64),
+) -> Result<(), Error> {
     if !(1..=64).contains(&width) || steps.len() > u32::MAX as usize {
         return Err(Error::TooLarge);
     }
     let lanes = u64::MAX >> (64 - width);
     let mut prior = Vec::with_capacity(steps.len());
     for (i, step) in steps.iter().enumerate() {
-        let d = evaluate(|j| prior.get(j).copied(), step, lanes, active(i) & lanes, false);
+        let (active, losses) = masks(i);
+        let missing = if step.supported { lanes & losses } else { 0 };
+        let d = evaluate(|j| prior.get(j).copied(), step, lanes, active & lanes, false);
         let mark = d.mark();
-        visit(i, d.direct, d.dependent, mark.unknown);
-        prior.push(mark);
+        let unknown = mark.unknown | missing;
+        visit(i, d.direct & !missing, d.dependent & !missing, unknown, missing);
+        prior.push(Mark { changed: mark.changed & !missing, unknown });
     }
     Ok(())
 }

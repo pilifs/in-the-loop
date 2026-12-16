@@ -2568,3 +2568,59 @@ fn prerequisite_baseline_uses_only_unique_witnesses_even_on_overlapping_lines() 
         }
     }
 }
+
+#[test]
+fn simultaneous_evidence_losses_match_one_branch_per_scenario() {
+    use precedence::{rollout::{losses, Basis}, Finding, Gate, Source, State, Step, Visibility};
+    // Observation 2 is the unique witness, but hiding either 1 or 3
+    // also conceals a potential success. A loss under 4 matters only
+    // to the later requests for 4, never to decision 4 itself.
+    let parents = [None, Some(0), Some(0), Some(1), None, Some(4), None, None];
+    let bases = [
+        Basis(4, vec![0, 0]), Basis(6, vec![4, 4]), Basis(7, vec![6]),
+    ];
+    let step = |sources| Step { supported: true, selected: true, visibility: Visibility::Later, sources };
+    let steps = [
+        step(vec![Source(None, false, false)]),
+        step(vec![Source(Some(0), false, false)]),
+        step(vec![Source(Some(1), false, false), Source(None, true, false)]),
+    ];
+    let labels = [[false, false, true], [true, true, true], [true, true, false]];
+    let cases: Vec<Vec<u32>> = (0..256).map(|mask| {
+        (0..8).filter(|i| mask & (1 << i) != 0).collect()
+    }).collect();
+    let all = losses(&steps, &labels, &parents, &bases, &cases).unwrap();
+    assert_eq!(all.len(), cases.len());
+    for (lost, summary) in cases.iter().zip(all) {
+        let mut state = State::default();
+        let mut missing = 0;
+        let mut counts = [0; 4];
+        for (i, template) in steps.iter().enumerate() {
+            let mut s = step(template.sources.clone());
+            let required: &[u32] = match i {
+                0 => &[0, 1, 2, 3, 4],
+                1 => &[4, 5, 6],
+                _ => &[6, 7],
+            };
+            s.supported = !required.iter().any(|id| lost.contains(id));
+            missing += usize::from(!s.supported);
+            let at = At { offset: i as u64, run: 0 };
+            match Gate.transition(&mut state, at, &s, &mut Vec::new()).0 {
+                Finding::Changed => counts[0] += 1,
+                Finding::Dependent => counts[1] += 1,
+                Finding::Same => counts[2] += 1,
+                _ => counts[3] += 1,
+            }
+        }
+        assert_eq!([summary.direct, summary.dependent, 0, summary.unknown], counts);
+        assert_eq!(summary.missing, missing);
+        assert_eq!(summary.first, (counts[0] > 0).then_some(0));
+    }
+    for invalid in [vec![vec![8]], vec![vec![0]; 4097]] {
+        assert!(losses(&steps, &labels, &parents, &bases, &invalid).is_none());
+    }
+    let mut cycle = parents;
+    cycle[0] = Some(3);
+    assert!(losses(&steps, &labels, &cycle, &bases, &cases).is_none());
+    assert!(losses(&steps, &labels, &parents, &bases[..2], &cases).is_none());
+}

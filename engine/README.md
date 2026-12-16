@@ -165,6 +165,30 @@ The caller supplies the first position of each tied group and the length of the 
 The adapter checks every 32nd summary starting with the first against scalar replay.
 [Compare a change at every recorded start](../llm-dlc/tools/loop_review/admissions.md#compare-all-start-times)
 
+### Measure the effect of losing evidence
+
+[Loss sweeps](src/precedence/rollout.rs) share the cutover counters and the ordered gate transition.
+A scenario names an arbitrary set of observations that a reviewer can no longer rely on.
+An observation can support its own decision and the uniqueness of a witness on each ancestor line.
+A successful decision requires both forms of evidence. Even a failed alternative may conceal a success once the evidence is unavailable.
+
+The engine places up to 64 scenarios in each word. It propagates losses up the forest before processing the ordered decisions.
+At each step a masked baseline takes precedence over a known change. Later decisions receive that masked outcome.
+A separate counter tracks lost baseline support even when the proposed outcome was already unknown.
+Memory is linear in the forest, decisions and input sets. A call accepts up to 4,096 scenarios.
+The adapter groups losses by result or by shared index and compares every 32nd answer, including the first, with independent scalar replay.
+
+[Capture a private admissions history](../llm-dlc/tools/loop_review/admissions.md#open-the-review) and [inspect a result or shared index](../llm-dlc/tools/loop_review/admissions.md#which-missing-evidence-could-hide-a-surprise).
+Measure after decoding, with the release library built and the same history for both runs.
+
+```sh
+ITL_ENGINE=rust taskset -c 6 python3 engine/review_benchmark.py --admissions "$out/jobs.loop"
+ITL_ENGINE=python taskset -c 6 python3 engine/review_benchmark.py --admissions "$out/jobs.loop"
+```
+
+The benchmark checks every result scenario against scalar replay, then times eleven preparations and eleven sweeps separately.
+Sweeps include conversion, periodic checks and assembling the summaries. Both modes print a digest of the same ordered answers.
+
 ### Check a result published before completion
 
 The [handoff check](src/precedence/handoffs.rs) handles an output that another worker can use while its producer still runs.

@@ -479,6 +479,8 @@ Admission and worker paths share that projection. The adapter checks runner iden
 An [attributed gap](llm-dlc/tools/loop_review/admissions.md#review-an-incomplete-import) leaves every affected substitution line uncertain. A partial report cannot pass `--check` or protect a time change.
 The worker path review requires the whole inventory. A declaration can supply a direct dependency only before the start and any known admission.
 `admissions --cutovers` [compares all recorded start times](llm-dlc/tools/loop_review/admissions.md#compare-all-start-times) in [batches of 64](engine/src/precedence/rollout.rs) with periodic reference comparisons.
+`admissions --losses` [simulates a missing result or shared index](llm-dlc/tools/loop_review/admissions.md#which-missing-evidence-could-hide-a-surprise).
+The adapter groups corroborating sources and binds each simulation to the original report. The same Rust sweep propagates losses up replacement lines and through subsequent decisions.
 The [source-only reference](llm-dlc/tools/loop_review/admission.py) applies the [runner’s prerequisite rule](jobs/scheduling.py) to earlier passes, follows replacements and tests a proposal to wait for collection.
 It can derive per-job exceptions needed to preserve a reviewed time change and checks them together.
 The [private export](llm-dlc/tools/loop_review/admissions.py) includes the same inputs and reader as the [browser comparison](llm-dlc/tools/loop_review/admission_page.py).

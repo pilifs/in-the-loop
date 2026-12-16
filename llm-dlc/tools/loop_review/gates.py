@@ -354,6 +354,113 @@ def protect(report):
     return dict(report["policy"], keep=sorted(keep.union(report["policy"]["keep"])))
 
 
+def _summary(item, rows):
+    changed, dependent, unknown = item["direct"], item["dependent"], item["unknown"]
+
+    def name(i):
+        return None if i is None else rows[i]["id"]
+
+    return dict(preserved=len(rows) - changed - dependent - unknown, dependent=dependent,
+                intended=changed - item["unexpected"], unexpected=item["unexpected"], unknown=unknown,
+                passes=item["passes"], lost=item["lost"], first=name(item["first"]), firstLost=name(item["first_lost"]))
+
+
+def _scenarios(facts, unit):
+    """Only the evidence of consumers and their full substitution lines matters."""
+    if unit not in ("result", "index"):
+        raise ValueError("choose result or index evidence")
+    groups, pins = {}, {}
+    for key, fact in facts.items():
+        if not fact.get("status"):
+            continue
+        if unit == "result":
+            groups[key] = [key]
+            continue
+        indexes = set()
+        refs = fact.get("sources")
+        if not isinstance(refs, list):
+            raise ValueError(f"missing result sources for {key}")
+        for ref in refs:
+            if not isinstance(ref, dict) or not isinstance(ref.get("path"), str):
+                raise ValueError(f"invalid result source for {key}")
+            path = ref["path"]
+            if path.endswith("/index.json"):
+                if (not re.fullmatch(r"verification/results/(?:(?:[0-9]{4}/[0-9]{2}/[0-9]{2}|undated)/)?index.json", path)
+                        or not isinstance(ref.get("sha256"), str) or not re.fullmatch("[a-f0-9]{64}", ref["sha256"])
+                        or pins.setdefault(path, ref["sha256"]) != ref["sha256"]):
+                    raise ValueError("inconsistent result index")
+                indexes.add(path)
+                groups.setdefault(path, [])
+        if not indexes:
+            raise ValueError(f"no result index for {key}")
+        # After losing one file a second index can still corroborate this result.
+        if len(indexes) == 1:
+            path, = indexes
+            groups[path].append(key)
+    if not groups:
+        raise ValueError("no result evidence for the recorded prerequisites")
+    return dict(sorted(groups.items()))
+
+
+def losses(context, baselines, policy, unit, focus=None, *, audit=False):
+    """Withdraw result support while keeping declarations, policy and clocks fixed."""
+    if context.get("sourceGaps") or any(r["violations"] for r in baselines):
+        raise ValueError("loss simulation needs a reconciled import without baseline violations")
+    facts = context["evidence"]
+    groups = _scenarios(facts, unit)
+    if focus is not None:
+        if focus not in groups:
+            raise ValueError("focus must name an evidence group in this simulation")
+        groups = {focus: groups[focus]}
+    steps, labels = _project(context, baselines, policy)
+    matched = sum(s["supported"] for s in steps)
+    ids = {k: i for i, k in enumerate(facts)}
+    parents = [ids.get(f["supersedes"]) for f in facts.values()]
+    bases = [(ids[r["id"]], [ids[e["job"]] for e in r["needs"]]) for r in baselines]
+
+    def scalar(lost):
+        # Walk upward from each unavailable observation. Its own decision
+        # needs that observation, never its replacements unless declared.
+        line = set()
+        for k in lost:
+            while k in facts and k not in line:
+                line.add(k)
+                k = facts[k]["supersedes"]
+        rows = []
+        for r in baselines:
+            if not r["gap"]:
+                if r["id"] in lost:
+                    r = dict(r, gap="Incomplete result evidence for this admission")
+                elif any(e["job"] in line for e in r["needs"]):
+                    r = dict(r, gap="Missing result evidence on a prerequisite line")
+            rows.append(r)
+        report = admission.compare(context, rows, policy)
+        summary = {k: report["summary"][k] for k in (*admission.OUTCOMES, "first", "firstLost", "passes", "lost", "matched")}
+        return summary, report["rows"]
+
+    keys, rows, details = list(groups), [], None
+    for offset in range(0, len(keys), 4096):
+        group = keys[offset:offset + 4096]
+        batch = None
+        if native.library():
+            scenarios = [[ids[k] for k in groups[name]] for name in group]
+            batch = native.query({"Losses": (steps, labels, parents, bases, scenarios)})
+            if len(batch) != len(group):
+                raise ValueError("missing evidence loss summary")
+        for n, key in enumerate(group):
+            if batch is not None:
+                summary = dict(_summary(batch[n], baselines), matched=matched - batch[n]["missing"])
+            if batch is None or audit or n % 32 == 0:
+                reference, checked = scalar(set(groups[key]))
+                if batch is not None and encode(summary) != encode(reference):
+                    raise ValueError(f"loss scenario differs from full replay at {key}")
+                summary = reference
+                if focus is not None:
+                    details = checked
+            rows.append(dict(source=key, observations=len(groups[key]), **summary))
+    return rows, details
+
+
 def cutovers(context, baselines, policy, *, audit=False):
     """Compare all distinct start instants, including the whole tied group.
 
@@ -385,12 +492,7 @@ def cutovers(context, baselines, policy, *, audit=False):
             if batch is None:
                 summary = scalar(i)
             else:
-                item = batch[n]
-                changed, dependent, unknown = item["direct"], item["dependent"], item["unknown"]
-                summary = dict(preserved=len(steps) - changed - dependent - unknown, dependent=dependent,
-                               intended=changed - item["unexpected"], unexpected=item["unexpected"], unknown=unknown,
-                               passes=item["passes"], lost=item["lost"], first=name(item["first"]),
-                               firstLost=name(item["first_lost"]))
+                summary = _summary(batch[n], baselines)
                 if (audit or n % 32 == 0) and encode(summary) != encode(scalar(i)):
                     raise ValueError(f"cutover differs from full replay at {name(i)}")
             rows.append(dict(at=name(i), admittedAt=baselines[i]["at"].isoformat(), **summary))

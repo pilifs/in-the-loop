@@ -302,6 +302,26 @@ def record(mode):
           "event_sha256", pin)
 
 
+def admissions(path):
+    """Include decoding at the native boundary and periodic scalar comparisons."""
+    from loop_review import admissions, files, gates
+
+    sys.addaudithook(offline)
+    data, sha = files.read(path)
+    if digest(encode(data)) != sha:
+        raise ValueError("expected a canonical admission import")
+    policy = dict(admissions.BASE, collectBefore="all", allow=["verify"])
+    prepared = gates.context(data, sha)
+    expected = gates.losses(*prepared, policy, "result", audit=True)[0]
+    (context, rows), cold = timed(lambda: gates.context(data, sha), 11)
+    (answers, _), elapsed = timed(lambda: gates.losses(context, rows, policy, "result"), 11)
+    if encode(answers) != encode(expected):
+        raise ValueError("evidence losses differ from full replay")
+    print("engine", "rust" if native.library() else "python", "jobs", context["total"],
+          "decisions", len(rows), "scenarios", len(answers), "prepare_ms", cold,
+          "losses_ms", elapsed, "answers_sha256", digest(encode(answers)))
+
+
 def occupancy(path):
     """Check a prepared comparison and its source-only reproduction on one capture."""
     from loop_review import files, reservations
@@ -371,6 +391,8 @@ if __name__ == "__main__":
         prompts()
     elif len(sys.argv) == 3 and sys.argv[1] == "--record" and sys.argv[2] in ("whole", "batches"):
         record(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "--admissions":
+        admissions(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "--occupancy":
         occupancy(sys.argv[2])
     elif len(sys.argv) == 4 and sys.argv[1] == "--inbox":
@@ -380,4 +402,4 @@ if __name__ == "__main__":
     elif len(sys.argv) == 1:
         run()
     else:
-        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --record whole|batches | --occupancy CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
+        sys.exit("usage: python3 engine/review_benchmark.py [--startup | --calls | --follow | --launches | --prompts | --record whole|batches | --admissions CAPTURE | --occupancy CAPTURE | --inbox PACKAGE PIN | --selection PACKAGE INDEX PIN]")
