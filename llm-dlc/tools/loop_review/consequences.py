@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from . import PORTABLE, bundle, control_focus, control_source, controls, digest, encode, files, finite_forks, finite_paths
-from . import impact, precision, prepared_test, proposal, review_reference
+from . import finite_match, impact, precision, prepared_test, review_reference
 
 SCHEMA = "factory-finite-consequences/v1"
 WITNESS = "8d8a5d98863ee9bcdeaafa427cdf8d14f079532eceb65d23b3eff1e76a3dd8c0"
@@ -20,6 +20,7 @@ def arguments(p):
     if not PORTABLE:
         p.add_argument("--save-basis", type=Path, help="new private directory for the four replay inputs")
     p.add_argument("--pick", type=Path, help="replace the budget choice with a pick on the same signed parent")
+    p.add_argument("--match", action="store_true", help="compare a full budget pick with prior worker experiments")
     p.add_argument("--focus", type=Path, help="replace the publisher proposal with a signed one-question fork")
     p.add_argument("--witness", nargs=2, metavar=("FILE", "FINGERPRINT"), help="signed answers for --focus")
     p.add_argument("--scope", type=Path, help="declare the additional worker effects in an exported scope")
@@ -130,21 +131,17 @@ class Review:
         if bool(args.focus) != bool(args.witness):
             raise ValueError("supply --focus and --witness together")
         self.example = args.example
-        pin, key, _, attempt = review_reference.EXAMPLES[self.example]
-        ref = review_reference._example(self.example + "-review.ref")
         if args.basis:
             sys.addaudithook(offline)
             basis = [args.basis / name for name in ("history.loop", "inputs.loop")]
             data, _ = files.read(args.basis / "reviews.loop", control_focus.INVENTORY)
         else:
-            basis = review_reference._december(ref)
+            basis = review_reference._december(review_reference._example(self.example + "-review.ref"))
             data = controls._capture(impact.REVISION)
-        raw = review_reference.restore(ref, basis, pin)
-        self.review = proposal.verify(raw, expected=pin, fingerprint=key, selected=attempt)
-        if not self.review.summary["ok"]:
-            raise ValueError("worker review failed its registered checks")
+        self.review = finite_match.parent(self.example, basis)
         self.planner = precision.Planner(self.review)
         self.publisher, rows, self.primary, self.meta = _publisher(data, args.focus, args.witness)
+        self.experiments = finite_match.Experiments(basis, self.example, self.review, self.meta)
         study = self.planner.study
         if args.basis:
             links, _ = files.read(args.basis / "links.loop", finite_paths.LINKS)
@@ -163,7 +160,7 @@ class Review:
                               ("reviews", data), ("links", links)):
                 files.save(folder / (name + ".loop"), doc)
 
-    def compare(self, pick=None, scope=None):
+    def compare(self, pick=None, scope=None, *, match=False):
         packet = None
         if self.example == "tika":
             detector = json.loads(review_reference._example("tika-prepared.json"))
@@ -174,6 +171,8 @@ class Review:
         elif pick is None:
             packet = "hop-test.loop"
         complete = pick is not None and pick.get("schema") == finite_forks.PICK
+        if match and not complete:
+            raise ValueError("matching prior measurements requires a full budget pick")
         if complete:
             selection = self.menu.replay(pick)
         else:
@@ -192,7 +191,14 @@ class Review:
                       summary=choice["summary"], plans=self.planner.study.original["summary"]["plans"],
                       jobs=len(target.rows), requests=requests, additional=additional, expanded=False)
         expansion = finite_paths.expansion(worker, self.publisher, rows, scope)
-        observed, fresh = _observation(target, rows, self.meta, packet) if packet else (None, None)
+
+        def observe(origin, name):
+            return _observation(origin, rows, self.meta, name)
+
+        observed, fresh = observe(target, packet) if packet else (None, None)
+        extra = {}
+        if match:
+            extra["matches"], fresh = self.experiments.compare(target, rows, requests, observe)
         views = {}
         pairs = [("original", "publisher", False, None), ("budget", "both", True, None)]
         if fresh:
@@ -205,7 +211,7 @@ class Review:
                     historySha256=graph["historySha256"], evidenceSha256=graph["evidenceSha256"],
                     linksSha256=finite_paths.LINKS, worker=worker, observation=observed, publisher=self.publisher,
                     rows=rows, views=views, primary=self.primary, expansion=expansion,
-                    **(dict(routes=finite_forks.routes(self.planner.study, rows)) if complete else {}))
+                    **extra, **(dict(routes=finite_forks.routes(self.planner.study, rows)) if complete else {}))
 
 
 def _describe(report, pin):
@@ -232,6 +238,12 @@ def _describe(report, pin):
     if observed := report["observation"]:
         print(f"Separate test · {observed['freshJob']} · {len(observed['rows'])} matching readings · "
               f"{observed['stepSeconds']:g}s on step · {observed['wallSeconds']:g}s overall")
+    for case in report.get("matches", []):
+        print(f"Earlier experiment · {case['freshJob']} · {case['status']} · {case['reason']}")
+        if case["observation"]:
+            print("  Original journal", case["journalSha256"])
+            print("  Shared request context", case["contextSha256"])
+            print("  Separate answers", len(case["indices"]), "· measured seconds", case["observation"]["wallSeconds"])
     print("Publisher target ·", focus["case"], "·", focus["id"], "· accept", " or ".join(focus["acceptAny"]))
     for name, view in views.items():
         counts = view["counts"]
@@ -255,14 +267,14 @@ def _read(path):
 def run(args, offline):
     pick = _read(args.pick) if args.pick else None
     scope = _read(args.scope) if args.scope else None
-    if args.forks and any((args.pick, args.scope, args.save_scope, args.html, args.verify,
+    if args.forks and any((args.match, args.pick, args.scope, args.save_scope, args.html, args.verify,
                            args.check, args.json, args.expect is not None)):
         raise ValueError("use --forks separately from checking or displaying an individual pick")
     review = Review(args, offline)
     if args.forks:
         finite_forks.serve(review, sys.stdin.buffer, sys.stdout.buffer)
         return 0
-    report = review.compare(pick, scope)
+    report = review.compare(pick, scope, match=args.match)
     raw = encode(report)
     pin = digest(raw)
     if args.expect is not None and pin != args.expect:

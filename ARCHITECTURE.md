@@ -445,6 +445,8 @@ The [comparison](llm-dlc/tools/loop_review/consequences.py) withholds verdicts a
 The [fork planner](llm-dlc/tools/loop_review/finite_forks.py) ranks eligible budget groups on the expanded inventory and can exclude groups that affect protected questions.
 A returned choice declares its full effect and must reproduce it by forward replay.
 The [local pipe](llm-dlc/tools/loop_review/consequences.md#try-several-choices-in-one-reader) reuses the verified parent and publisher calls across choices.
+An optional [evidence check](llm-dlc/tools/loop_review/finite_match.py) compares each changed measurement with the earlier experiments in the witnessed publisher exchange.
+It verifies both request encodings, the common execution inputs and the original branch authorization before using any readings in a separate comparison.
 Only the runner acts on live jobs.
 [Worker claims](jobs/assembly_capacity.py) stage outside the active ledger before an exclusive link or a download charge update.
 Under the same budget lock the [runner](jobs/pipeline.py) releases claims and on restart clears interrupted writes and dead local owners.

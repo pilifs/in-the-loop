@@ -92,8 +92,9 @@ def routes(study, rows):
 
 
 def _checked(review, data):
-    if set(data) - {"pick", "scope"} or any(not isinstance(v, dict) for v in data.values()):
-        raise ValueError("provide a question index or a budget pick with optional scope")
+    if (set(data) - {"pick", "scope", "match"} or type(data.get("match", False)) is not bool
+            or any(not isinstance(data[k], dict) for k in ("pick", "scope") if k in data)):
+        raise ValueError("provide a question index or a budget pick with optional scope or match flag")
     report = review.compare(**data)
     views = {k: dict(counts=v["counts"], assessed=v["assessed"]) for k, v in report["views"].items()}
     final = report["views"].get("combined", report["views"]["both"])
@@ -102,7 +103,7 @@ def _checked(review, data):
                if r["causes"] or final["states"][i] in ("intended", "unexpected")]
     return dict(kind="checked", reportSha256=digest(encode(report)), worker=report["worker"],
                 expansion=report["expansion"], observation=report["observation"], views=views, affected=changed,
-                routes=report.get("routes"),
+                routes=report.get("routes"), **({"matches": report["matches"]} if "matches" in report else {}),
                 inScope=not (report["worker"]["additional"] or report["publisher"]["focus"]["additional"]))
 
 

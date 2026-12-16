@@ -66,6 +66,31 @@ class Review(unittest.TestCase):
         self.assertEqual(checked["outcomes"], ["partial"])
         self.assertEqual(checked["states"], ["preserved", "intended"])
 
+    def test_matching_an_experiment_checks_the_step_even_with_an_identical_job_limit(self):
+        from types import SimpleNamespace
+        from loop_review import finite_match, impact
+
+        fact, = history()["jobs"]
+        row = engine.compare(fact, dict(engine.DEFAULT, multiplier=2, allow=["all"]), engine.baseline(fact))
+        old = dict(row, steps=[dict(s) for s in row["steps"]])
+        for side, key in (("before", "recordedRequest"), ("after", "candidateRequest")):
+            old[key] = impact._request(fact, row[side]["timeout"], [[1, float(row["steps"][0][side])]])
+        graph = dict(historySha256="a"*64, evidenceSha256="b"*64)
+        link = dict(bundleSha256="c"*64)
+        pick = SimpleNamespace(graph=graph, origin=dict(pickSha256="d"*64), select=lambda *_: (row, link))
+        source = SimpleNamespace(graph=graph, origin=dict(number=1), select=lambda *_: (old, link))
+        self.assertNotEqual(old["candidateRequest"], row["candidateRequest"])
+        context = finite_match.context(pick, fact["id"])
+        self.assertEqual(context, finite_match.context(source, fact["id"]))
+        old["steps"][0]["after"] = 90.0
+        with self.assertRaisesRegex(ValueError, "native encoding"):
+            finite_match.context(source, fact["id"])
+        old["candidateRequest"] = impact._request(fact, row["after"]["timeout"], [[1, 90.0]])
+        self.assertNotEqual(context, finite_match.context(source, fact["id"]))
+        row["steps"][0]["after"] = 90.0
+        with self.assertRaisesRegex(ValueError, "step limit"):
+            finite_match.context(pick, fact["id"])
+
     def test_budget_pick_keeps_unlinked_peers_and_separates_replacements(self):
         from types import SimpleNamespace
         from loop_review import finite_forks, paths, precision

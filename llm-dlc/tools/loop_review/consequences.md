@@ -67,8 +67,8 @@ Select **Publisher target** in that page. Tika still changes under the stricter 
 Choose **Separate run** to see the Hop test and its four readings.
 
 * Use `--pick FILE` with a saved [budget pick](precision.md) on the selected parent. The reader solves the original request again and replays every changed dependency.
-  Only the exact prepared Tika pick or the original witnessed Hop selection has a corresponding measurement in this comparison.
-  Even the individual Tika job proposal lacks its own registered response.
+  Only the exact prepared Tika pick or the original witnessed Hop selection has its own attached measurement.
+  For a new full budget pick, use [the separate evidence check](#which-earlier-runs-still-apply) to compare other experiments.
 * To substitute another [focused publisher review](controls.md#reopen-one-question), provide both `--focus FILE` and `--witness FILE FINGERPRINT`.
   The reader checks the original exchange and rejects implementation disagreements, including failed simulations.
   A correct implementation may still reopen more questions than intended.
@@ -117,6 +117,46 @@ The new format declares the affected set directly. The earlier budget picks use 
 A new pick has no worker attachment, even if it chooses the same jobs as the earlier Tika proposal.
 Use the original proposal with its scope file to review the separate measurement.
 
+## Which earlier runs still apply?
+
+Choose **Estimate** for Lucene #16982, question **adjacent** in **cursor-audit-1**.
+Save **budget.json** and compare it to [the same selection](examples/lucene-estimate.json).
+Add `--match` to check both earlier experiments for this proposal.
+
+```sh
+python3 "$tool" consequences --basis "$out/inputs" --pick "$examples/lucene-estimate.json" \
+  --match --check --html "$out/matched.html"
+python3 "$tool" consequences --basis "$out/inputs" --pick "$examples/hop-prepared.json" \
+  --match --check --html "$out/hop-prepared.html"
+```
+
+Open **matched.html** and choose **Inspect the earlier experiments**.
+The Lucene change also affects Tika.
+Follow **detector** and compare the last two columns.
+The old experiment can support three Tika decisions.
+Lucene still needs evidence.
+To see a refusal, choose **Estimate** under the detector and save a new proposal.
+That changes an earlier setup input.
+The experiment depended on the original setup.
+
+In **hop-prepared.html** the two request digests differ.
+The [matcher](finite_match.py) verifies each in its own format.
+The signed implementation binds the effective step limits explicitly.
+The budget pick binds the job limit and derives those limits with the pinned step rule.
+The common comparison binds the entire recorded job including its opaque context, both sets of limits, the prepared input and the history and dependency digests.
+It requires the same bytes for both experiments.
+
+Only a direct measurement with its unchanged setup can supply evidence.
+The reader restores the experiment’s signed parent and its exact original pick or attempt before checking the packet.
+It checks every question and control against the proposed dependency paths and the witnessed publisher answers.
+The new pick keeps its own digest, declared effects and unanswered requests.
+No execution authority transfers.
+The last column reports the previous experiment on comparable inputs.
+It gives no guarantee that a new execution would return the same readings.
+Unrelated experiments contribute nothing and need no additional worker journal replay.
+
+[Reach and timings](../../loops/getintheloop-north-star-results.md#which-earlier-runs-still-apply)
+
 ## Try several choices in one reader
 
 Start the [offline reader](README.md#share-and-verify) with `python3 -I reader.pyz consequences --basis inputs --forks`.
@@ -138,6 +178,7 @@ Send `{"pick": PICK}` with one returned object in place of `PICK`.
 A `checked` reply gives the report digest, counts, affected questions, scope status and paths.
 For an earlier pick, send the returned `expansion` as `scope` with that pick to declare the additional effects.
 A refused line leaves the next trial independent.
+For a full budget pick, include `"match":true` alongside `"pick"` to receive the experiment checks under `matches`.
 Only checked replies replay the complete change. A choice is a preview.
 To reproduce a checked reply in a new process, save the pick as sorted compact JSON with one trailing LF and use `--pick FILE --expect SHA256`.
 

@@ -19,6 +19,36 @@ Six altered copies and a different pin failed verification.
 Chromium at 390 and 1,280 pixels preserved the downloaded proposal and the selected evidence across all four reviews.
 The four embedded pages matched the individual commands byte for byte.
 
+## Which earlier runs still apply?
+
+[Try a change to Lucene #16982](../tools/loop_review/consequences.md#which-earlier-runs-still-apply).
+The estimate group changes 34 worker requests and reaches 78 questions.
+Five are outside the finite assessment.
+Of the other 73, the [Tika worker](../tools/loop_review/precision.md#test-one-request-in-a-pick) already measured three on the proposed inputs.
+Including that experiment takes supported primary outcomes from 101 to 102 of 114.
+Tika becomes partial under the proposed publisher.
+Lucene still needs evidence.
+The comparison SHA-256 is `7e6cee73ab1d90b50f129a945d2e55cd62e64682b8f2870ed1d2ffd099ce21f7`.
+
+The [prepared Hop fork](../tools/loop_review/examples/hop-prepared.json) checks a measurement registered on another signed parent.
+It recovers both decisions on matching inputs after verifying the two request encodings.
+Its comparison SHA-256 is `ea8af8e2566f78c24ad53675df8157c9fc127a0fea069e13cf97e506e274ae75`.
+Selecting the individual job grouping for the same question changes setup and recovers neither decision.
+Every changed request remains open in its own proposal.
+
+On the Tika parent, the 3,177 single-target choices across the three groupings yielded 63 refusals and 3,114 proposals.
+I compared the proposals with an independent walk of the dependencies and replayed all 188 distinct sets of changed jobs through the standalone reader with matching enabled.
+The earlier runs could support answers in **77 proposals for Tika and four for Hop**.
+In seven other proposals affecting Tika and 480 others affecting Hop, a required input changed upstream.
+The number of proposals counts distinct reviewer choices, including ones choosing the same jobs.
+
+One network-isolated Python 3.14.4 reader on the Ryzen AI Max+ 395 with warm files took 1,854 ms to start.
+Across the 188 sets the median round trip was 169 ms.
+The maximum was 1,274 ms on first loading the second signed parent.
+This includes local JSON, replay and verification of applicable experiments, excluding HTML.
+Chromium at 320, 390 and 1,280 pixels returned all 30 tested proposal downloads byte for byte.
+No new jobs ran.
+
 ## Which other questions must change?
 
 [Try protecting one input in a different PR](../tools/loop_review/consequences.md#choose-what-else-can-change).
